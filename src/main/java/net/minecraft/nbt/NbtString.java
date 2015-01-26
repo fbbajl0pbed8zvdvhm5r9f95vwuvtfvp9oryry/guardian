@@ -2,6 +2,7 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
 public class NbtString extends NbtElement {
     private String value;
@@ -10,22 +11,22 @@ public class NbtString extends NbtElement {
         this.value = "";
     }
 
-    public NbtString(String var1) {
-        this.value = var1;
-        if (var1 == null) {
+    public NbtString(String string) {
+        this.value = string;
+        if (string == null) {
             throw new IllegalArgumentException("Empty string not allowed");
         }
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeUTF(this.value);
+    void write(DataOutput output) throws IOException {
+        output.writeUTF(this.value);
     }
 
     @Override
-    void read(DataInput var1, int var2, PositionTracker var3) {
-        this.value = var1.readUTF();
-        var3.add(16 * this.value.length());
+    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        this.value = input.readUTF();
+        tracker.add(16 * this.value.length());
     }
 
     @Override
@@ -49,13 +50,13 @@ public class NbtString extends NbtElement {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!super.equals(var1)) {
+    public boolean equals(Object other) {
+        if (!super.equals(other)) {
             return false;
         }
 
-        NbtString var2 = (NbtString)var1;
-        return this.value == null && var2.value == null || this.value != null && this.value.equals(var2.value);
+        NbtString nbtString = (NbtString)other;
+        return this.value == null && nbtString.value == null || this.value != null && this.value.equals(nbtString.value);
     }
 
     @Override

@@ -14,10 +14,10 @@ public class GoToEntityTargetGoal extends Goal {
     private double speed;
     private float maxDistance;
 
-    public GoToEntityTargetGoal(PathAwareEntity var1, double var2, float var4) {
-        this.mob = var1;
-        this.speed = var2;
-        this.maxDistance = var4;
+    public GoToEntityTargetGoal(PathAwareEntity pathAwareEntity, double d, float f) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
+        this.maxDistance = f;
         this.setCategoryBits(1);
     }
 
@@ -32,14 +32,14 @@ public class GoToEntityTargetGoal extends Goal {
             return false;
         }
 
-        Vec3d var1 = RandomVectorGenerator.method_2800(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
-        if (var1 == null) {
+        Vec3d vec3d = RandomVectorGenerator.method_2800(this.mob, 16, 7, new Vec3d(this.target.x, this.target.y, this.target.z));
+        if (vec3d == null) {
             return false;
         }
 
-        this.x = var1.x;
-        this.y = var1.y;
-        this.z = var1.z;
+        this.x = vec3d.x;
+        this.y = vec3d.y;
+        this.z = vec3d.z;
         return true;
     }
 

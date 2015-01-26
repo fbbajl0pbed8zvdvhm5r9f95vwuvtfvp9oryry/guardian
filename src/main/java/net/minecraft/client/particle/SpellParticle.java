@@ -13,10 +13,10 @@ public class SpellParticle extends Particle {
     private static final Random spellRandom = new Random();
     private int textureIndex = 128;
 
-    protected SpellParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, 0.5 - spellRandom.nextDouble(), var10, 0.5 - spellRandom.nextDouble());
+    protected SpellParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.5 - spellRandom.nextDouble(), h, 0.5 - spellRandom.nextDouble());
         this.velocityY *= 0.2F;
-        if (var8 == 0.0 && var12 == 0.0) {
+        if (g == 0.0 && i == 0.0) {
             this.velocityX *= 0.1F;
             this.velocityZ *= 0.1F;
         }
@@ -27,10 +27,10 @@ public class SpellParticle extends Particle {
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.maxAge * 32.0F;
-        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
-        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = (this.age + tickDelta) / this.maxAge * 32.0F;
+        f = MathHelper.clamp(f, 0.0F, 1.0F);
+        super.draw(builder, entity, tickDelta, g, h, i, j, k);
     }
 
     @Override
@@ -59,8 +59,59 @@ public class SpellParticle extends Particle {
         }
     }
 
-    public void setTextureIndex(int var1) {
-        this.textureIndex = var1;
+    public void setTextureIndex(int index) {
+        this.textureIndex = index;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class AmbientMobSpellFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+            particle.setColorAlpha(0.15F);
+            particle.setColor((float)velocityX, (float)velocityY, (float)velocityZ);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class InstantSpellFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+            ((SpellParticle)particle).setTextureIndex(144);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class MobSpellFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+            particle.setColor((float)velocityX, (float)velocityY, (float)velocityZ);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class SpellFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class WitchSpellFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new SpellParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+            ((SpellParticle)particle).setTextureIndex(144);
+            float f = world.random.nextFloat() * 0.5F + 0.35F;
+            particle.setColor(1.0F * f, 0.0F * f, 1.0F * f);
+            return particle;
+        }
     }
 }
 

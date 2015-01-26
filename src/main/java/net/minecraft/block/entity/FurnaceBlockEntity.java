@@ -44,51 +44,51 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return this.stacks[var1];
+    public ItemStack getInvStack(int slot) {
+        return this.stacks[slot];
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (this.stacks[var1] != null) {
-            if (this.stacks[var1].count <= var2) {
-                ItemStack var4 = this.stacks[var1];
-                this.stacks[var1] = null;
-                return var4;
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (this.stacks[slot] != null) {
+            if (this.stacks[slot].count <= amount) {
+                ItemStack itemStack = this.stacks[slot];
+                this.stacks[slot] = null;
+                return itemStack;
             }
 
-            ItemStack var3 = this.stacks[var1].split(var2);
-            if (this.stacks[var1].count == 0) {
-                this.stacks[var1] = null;
+            ItemStack itemStack2 = this.stacks[slot].split(amount);
+            if (this.stacks[slot].count == 0) {
+                this.stacks[slot] = null;
             }
 
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (this.stacks[var1] != null) {
-            ItemStack var2 = this.stacks[var1];
-            this.stacks[var1] = null;
-            return var2;
+    public ItemStack removeInvStack(int slot) {
+        if (this.stacks[slot] != null) {
+            ItemStack itemStack = this.stacks[slot];
+            this.stacks[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        boolean var3 = var2 != null && var2.equalsIgnoreNbt(this.stacks[var1]) && ItemStack.equalsIgnoreDamage(var2, this.stacks[var1]);
-        this.stacks[var1] = var2;
-        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
-            var2.count = this.getInvMaxStackAmount();
+    public void setInvStack(int slot, ItemStack stack) {
+        boolean bl = stack != null && stack.equalsIgnoreNbt(this.stacks[slot]) && ItemStack.equalsIgnoreDamage(stack, this.stacks[slot]);
+        this.stacks[slot] = stack;
+        if (stack != null && stack.count > this.getInvMaxStackAmount()) {
+            stack.count = this.getInvMaxStackAmount();
         }
 
-        if (var1 == 0 && !var3) {
-            this.totalCookTime = this.getStackCookTime(var2);
+        if (slot == 0 && !bl) {
+            this.totalCookTime = this.getStackCookTime(stack);
             this.cookTime = 0;
             this.markDirty();
         }
@@ -104,53 +104,53 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String name) {
+        this.customName = name;
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        NbtList nbtList = nbt.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            byte var5 = var4.getByte("Slot");
-            if (var5 >= 0 && var5 < this.stacks.length) {
-                this.stacks[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot");
+            if (j >= 0 && j < this.stacks.length) {
+                this.stacks[j] = ItemStack.fromNbt(nbtCompound);
             }
         }
 
-        this.fuelTime = var1.getShort("BurnTime");
-        this.cookTime = var1.getShort("CookTime");
-        this.totalCookTime = var1.getShort("CookTimeTotal");
+        this.fuelTime = nbt.getShort("BurnTime");
+        this.cookTime = nbt.getShort("CookTime");
+        this.totalCookTime = nbt.getShort("CookTimeTotal");
         this.totalFuelTime = getBurnTime(this.stacks[1]);
-        if (var1.contains("CustomName", 8)) {
-            this.customName = var1.getString("CustomName");
+        if (nbt.contains("CustomName", 8)) {
+            this.customName = nbt.getString("CustomName");
         }
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putShort("BurnTime", (short)this.fuelTime);
-        var1.putShort("CookTime", (short)this.cookTime);
-        var1.putShort("CookTimeTotal", (short)this.totalCookTime);
-        NbtList var2 = new NbtList();
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putShort("BurnTime", (short)this.fuelTime);
+        nbt.putShort("CookTime", (short)this.cookTime);
+        nbt.putShort("CookTimeTotal", (short)this.totalCookTime);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.stacks.length; var3++) {
-            if (this.stacks[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.stacks[var3].toNbt(var4);
-                var2.add(var4);
+        for (int i = 0; i < this.stacks.length; i++) {
+            if (this.stacks[i] != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.stacks[i].toNbt(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
-        var1.put("Items", var2);
+        nbt.put("Items", nbtList);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.customName);
+            nbt.putString("CustomName", this.customName);
         }
     }
 
@@ -164,14 +164,14 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean isLit(Inventory var0) {
-        return var0.getProperty(0) > 0;
+    public static boolean isLit(Inventory inventory) {
+        return inventory.getProperty(0) > 0;
     }
 
     @Override
     public void tick() {
-        boolean var1 = this.isFueled();
-        boolean var2 = false;
+        boolean bl = this.isFueled();
+        boolean bl2 = false;
         if (this.isFueled()) {
             this.fuelTime--;
         }
@@ -181,12 +181,12 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
                 if (!this.isFueled() && this.canAcceptRecipeOutput()) {
                     this.totalFuelTime = this.fuelTime = getBurnTime(this.stacks[1]);
                     if (this.isFueled()) {
-                        var2 = true;
+                        bl2 = true;
                         if (this.stacks[1] != null) {
                             this.stacks[1].count--;
                             if (this.stacks[1].count == 0) {
-                                Item var3 = this.stacks[1].getItem().getRecipeRemainder();
-                                this.stacks[1] = var3 != null ? new ItemStack(var3) : null;
+                                Item item = this.stacks[1].getItem().getRecipeRemainder();
+                                this.stacks[1] = item != null ? new ItemStack(item) : null;
                             }
                         }
                     }
@@ -198,7 +198,7 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
                         this.cookTime = 0;
                         this.totalCookTime = this.getStackCookTime(this.stacks[0]);
                         this.craftRecipe();
-                        var2 = true;
+                        bl2 = true;
                     }
                 } else {
                     this.cookTime = 0;
@@ -207,18 +207,18 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
                 this.cookTime = MathHelper.clamp(this.cookTime - 2, 0, this.totalCookTime);
             }
 
-            if (var1 != this.isFueled()) {
-                var2 = true;
+            if (bl != this.isFueled()) {
+                bl2 = true;
                 FurnaceBlock.setBlockState(this.isFueled(), this.world, this.pos);
             }
         }
 
-        if (var2) {
+        if (bl2) {
             this.markDirty();
         }
     }
 
-    public int getStackCookTime(ItemStack var1) {
+    public int getStackCookTime(ItemStack stack) {
         return 200;
     }
 
@@ -226,27 +226,27 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
         if (this.stacks[0] == null) {
             return false;
         } else {
-            ItemStack var1 = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
-            if (var1 == null) {
+            ItemStack itemStack = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
+            if (itemStack == null) {
                 return false;
             } else if (this.stacks[2] == null) {
                 return true;
-            } else if (!this.stacks[2].equalsIgnoreNbt(var1)) {
+            } else if (!this.stacks[2].equalsIgnoreNbt(itemStack)) {
                 return false;
             } else {
                 return this.stacks[2].count < this.getInvMaxStackAmount() && this.stacks[2].count < this.stacks[2].getMaxCount()
                     ? true
-                    : this.stacks[2].count < var1.getMaxCount();
+                    : this.stacks[2].count < itemStack.getMaxCount();
             }
         }
     }
 
     public void craftRecipe() {
         if (this.canAcceptRecipeOutput()) {
-            ItemStack var1 = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
+            ItemStack itemStack = SmeltingRecipeRegistry.getInstance().getResult(this.stacks[0]);
             if (this.stacks[2] == null) {
-                this.stacks[2] = var1.copy();
-            } else if (this.stacks[2].getItem() == var1.getItem()) {
+                this.stacks[2] = itemStack.copy();
+            } else if (this.stacks[2].getItem() == itemStack.getItem()) {
                 this.stacks[2].count++;
             }
 
@@ -264,93 +264,93 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
         }
     }
 
-    public static int getBurnTime(ItemStack var0) {
-        if (var0 == null) {
+    public static int getBurnTime(ItemStack stack) {
+        if (stack == null) {
             return 0;
         }
 
-        Item var1 = var0.getItem();
-        if (var1 instanceof BlockItem && Block.getBlockFromItem(var1) != Blocks.AIR) {
-            Block var2 = Block.getBlockFromItem(var1);
-            if (var2 == Blocks.WOODEN_SLAB) {
+        Item item = stack.getItem();
+        if (item instanceof BlockItem && Block.getBlockFromItem(item) != Blocks.AIR) {
+            Block block = Block.getBlockFromItem(item);
+            if (block == Blocks.WOODEN_SLAB) {
                 return 150;
             }
 
-            if (var2.getMaterial() == Material.WOOD) {
+            if (block.getMaterial() == Material.WOOD) {
                 return 300;
             }
 
-            if (var2 == Blocks.COAL_BLOCK) {
+            if (block == Blocks.COAL_BLOCK) {
                 return 16000;
             }
         }
 
-        if (var1 instanceof ToolItem && ((ToolItem)var1).getMaterialAsString().equals("WOOD")) {
+        if (item instanceof ToolItem && ((ToolItem)item).getMaterialAsString().equals("WOOD")) {
             return 200;
-        } else if (var1 instanceof SwordItem && ((SwordItem)var1).getToolMaterial().equals("WOOD")) {
+        } else if (item instanceof SwordItem && ((SwordItem)item).getToolMaterial().equals("WOOD")) {
             return 200;
-        } else if (var1 instanceof HoeItem && ((HoeItem)var1).getAsString().equals("WOOD")) {
+        } else if (item instanceof HoeItem && ((HoeItem)item).getAsString().equals("WOOD")) {
             return 200;
-        } else if (var1 == Items.STICK) {
+        } else if (item == Items.STICK) {
             return 100;
-        } else if (var1 == Items.COAL) {
+        } else if (item == Items.COAL) {
             return 1600;
-        } else if (var1 == Items.LAVA_BUCKET) {
+        } else if (item == Items.LAVA_BUCKET) {
             return 20000;
-        } else if (var1 == Item.fromBlock(Blocks.SAPLING)) {
+        } else if (item == Item.fromBlock(Blocks.SAPLING)) {
             return 100;
         } else {
-            return var1 == Items.BLAZE_ROD ? 2400 : 0;
+            return item == Items.BLAZE_ROD ? 2400 : 0;
         }
     }
 
-    public static boolean isFuel(ItemStack var0) {
-        return getBurnTime(var0) > 0;
+    public static boolean isFuel(ItemStack stack) {
+        return getBurnTime(stack) > 0;
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
-        if (var1 == 2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
+        if (slot == 2) {
             return false;
         } else {
-            return var1 != 1 ? true : isFuel(var2) || FurnaceFuelSlot.isBucket(var2);
+            return slot != 1 ? true : isFuel(stack) || FurnaceFuelSlot.isBucket(stack);
         }
     }
 
     @Override
-    public int[] getAvailableSlots(Direction var1) {
-        if (var1 == Direction.DOWN) {
+    public int[] getAvailableSlots(Direction side) {
+        if (side == Direction.DOWN) {
             return outputs;
         } else {
-            return var1 == Direction.UP ? inputs : fuelInputs;
+            return side == Direction.UP ? inputs : fuelInputs;
         }
     }
 
     @Override
-    public boolean canInsertInvStack(int var1, ItemStack var2, Direction var3) {
-        return this.isValidInvStack(var1, var2);
+    public boolean canInsertInvStack(int slot, ItemStack stack, Direction dir) {
+        return this.isValidInvStack(slot, stack);
     }
 
     @Override
-    public boolean canExtractInvStack(int var1, ItemStack var2, Direction var3) {
-        if (var3 == Direction.DOWN && var1 == 1) {
-            Item var4 = var2.getItem();
-            if (var4 != Items.WATER_BUCKET && var4 != Items.BUCKET) {
+    public boolean canExtractInvStack(int slot, ItemStack stack, Direction dir) {
+        if (dir == Direction.DOWN && slot == 1) {
+            Item item = stack.getItem();
+            if (item != Items.WATER_BUCKET && item != Items.BUCKET) {
                 return false;
             }
         }
@@ -364,13 +364,13 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new FurnaceScreenHandler(var1, this);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new FurnaceScreenHandler(inventory, this);
     }
 
     @Override
-    public int getProperty(int var1) {
-        switch (var1) {
+    public int getProperty(int key) {
+        switch (key) {
             case 0:
                 return this.fuelTime;
             case 1:
@@ -385,19 +385,19 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
-        switch (var1) {
+    public void setProperty(int id, int value) {
+        switch (id) {
             case 0:
-                this.fuelTime = var2;
+                this.fuelTime = value;
                 break;
             case 1:
-                this.totalFuelTime = var2;
+                this.totalFuelTime = value;
                 break;
             case 2:
-                this.cookTime = var2;
+                this.cookTime = value;
                 break;
             case 3:
-                this.totalCookTime = var2;
+                this.totalCookTime = value;
         }
     }
 
@@ -408,8 +408,8 @@ public class FurnaceBlockEntity extends LockableContainerBlockEntity implements 
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.stacks.length; var1++) {
-            this.stacks[var1] = null;
+        for (int i = 0; i < this.stacks.length; i++) {
+            this.stacks[i] = null;
         }
     }
 }

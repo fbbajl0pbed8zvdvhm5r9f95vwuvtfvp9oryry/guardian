@@ -9,25 +9,25 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 
 @Environment(EnvType.CLIENT)
-public class MobSpawnerBlockEntityRenderer extends BlockEntityRenderer {
-    public void render(MobSpawnerBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
+public class MobSpawnerBlockEntityRenderer extends BlockEntityRenderer<MobSpawnerBlockEntity> {
+    public void render(MobSpawnerBlockEntity mobSpawnerBlockEntity, double d, double e, double f, float g, int i) {
         GlStateManager.pushMatrix();
-        GlStateManager.translate((float)var2 + 0.5F, (float)var4, (float)var6 + 0.5F);
-        renderEntity(var1.getLogic(), var2, var4, var6, var8);
+        GlStateManager.translate((float)d + 0.5F, (float)e, (float)f + 0.5F);
+        renderEntity(mobSpawnerBlockEntity.getLogic(), d, e, f, g);
         GlStateManager.popMatrix();
     }
 
-    public static void renderEntity(SpawnerBlockEntityBehavior var0, double var1, double var3, double var5, float var7) {
-        Entity var8 = var0.getRenderedEntity(var0.getWorld());
-        if (var8 != null) {
-            float var9 = 0.4375F;
+    public static void renderEntity(SpawnerBlockEntityBehavior behavior, double x, double y, double z, float tickDelta) {
+        Entity entity = behavior.getRenderedEntity(behavior.getWorld());
+        if (entity != null) {
+            float f = 0.4375F;
             GlStateManager.translate(0.0F, 0.4F, 0.0F);
-            GlStateManager.rotate((float)(var0.method_8464() + (var0.method_8463() - var0.method_8464()) * var7) * 10.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate((float)(behavior.method_8464() + (behavior.method_8463() - behavior.method_8464()) * tickDelta) * 10.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(-30.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.translate(0.0F, -0.4F, 0.0F);
-            GlStateManager.scale(var9, var9, var9);
-            var8.refreshPositionAndAngles(var1, var3, var5, 0.0F, 0.0F);
-            MinecraftClient.getInstance().getEntityRenderManager().render(var8, 0.0, 0.0, 0.0, 0.0F, var7);
+            GlStateManager.scale(f, f, f);
+            entity.refreshPositionAndAngles(x, y, z, 0.0F, 0.0F);
+            MinecraftClient.getInstance().getEntityRenderManager().render(entity, 0.0, 0.0, 0.0, 0.0F, tickDelta);
         }
     }
 }

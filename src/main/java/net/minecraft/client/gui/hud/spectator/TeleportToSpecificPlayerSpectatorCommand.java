@@ -17,14 +17,14 @@ public class TeleportToSpecificPlayerSpectatorCommand implements SpectatorMenuCo
     private final GameProfile gameProfile;
     private final Identifier skinId;
 
-    public TeleportToSpecificPlayerSpectatorCommand(GameProfile var1) {
-        this.gameProfile = var1;
-        this.skinId = AbstractClientPlayerEntity.getSkinId(var1.getName());
-        AbstractClientPlayerEntity.loadSkin(this.skinId, var1.getName());
+    public TeleportToSpecificPlayerSpectatorCommand(GameProfile gameProfile) {
+        this.gameProfile = gameProfile;
+        this.skinId = AbstractClientPlayerEntity.getSkinId(gameProfile.getName());
+        AbstractClientPlayerEntity.loadSkin(this.skinId, gameProfile.getName());
     }
 
     @Override
-    public void use(SpectatorMenu var1) {
+    public void use(SpectatorMenu menu) {
         MinecraftClient.getInstance().getNetworkHandler().sendPacket(new SpectatorTeleportC2SPacket(this.gameProfile.getId()));
     }
 
@@ -34,9 +34,9 @@ public class TeleportToSpecificPlayerSpectatorCommand implements SpectatorMenuCo
     }
 
     @Override
-    public void renderIcon(float var1, int var2) {
+    public void renderIcon(float brightness, int alpha) {
         MinecraftClient.getInstance().getTextureManager().bindTexture(this.skinId);
-        GlStateManager.color(1.0F, 1.0F, 1.0F, var2 / 255.0F);
+        GlStateManager.color(1.0F, 1.0F, 1.0F, alpha / 255.0F);
         DrawableHelper.drawTexture(2, 2, 8.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
         DrawableHelper.drawTexture(2, 2, 40.0F, 8.0F, 8, 8, 12, 12, 64.0F, 64.0F);
     }

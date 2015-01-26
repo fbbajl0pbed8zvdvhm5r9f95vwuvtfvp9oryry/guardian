@@ -16,6 +16,7 @@ import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.CameraView;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.WorldRenderer;
 import net.minecraft.client.render.entity.model.AbstractZombieModel;
 import net.minecraft.client.render.entity.model.ChickenEntityModel;
@@ -96,14 +97,13 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class EntityRenderDispatcher {
-    private Map renderers = Maps.newHashMap();
-    private Map modelRenderers = Maps.newHashMap();
+    private Map<Class<? extends Entity>, EntityRenderer<? extends Entity>> renderers = Maps.newHashMap();
+    private Map<String, PlayerEntityRenderer> modelRenderers = Maps.newHashMap();
     private PlayerEntityRenderer playerRenderer;
     private TextRenderer textRenderer;
     private double CAMERA_X;
@@ -123,8 +123,8 @@ public class EntityRenderDispatcher {
     private boolean renderShadows = true;
     private boolean renderHitboxes = false;
 
-    public EntityRenderDispatcher(TextureManager var1, ItemRenderer var2) {
-        this.textureManager = var1;
+    public EntityRenderDispatcher(TextureManager textureManager, ItemRenderer itemRenderer) {
+        this.textureManager = textureManager;
         this.renderers.put(CaveSpiderEntity.class, new CaveSpiderEntityRenderer(this));
         this.renderers.put(SpiderEntity.class, new SpiderEntityRenderer(this));
         this.renderers.put(PigEntity.class, new PigEntityRenderer(this, new PigEntityModel(), 0.7F));
@@ -159,20 +159,20 @@ public class EntityRenderDispatcher {
         this.renderers.put(WitherEntity.class, new WitherEntityRenderer(this));
         this.renderers.put(Entity.class, new AreaEffectCloudEntityRenderer(this));
         this.renderers.put(PaintingEntity.class, new PaintingEntityRenderer(this));
-        this.renderers.put(ItemFrameEntity.class, new ItemFrameEntityRenderer(this, var2));
+        this.renderers.put(ItemFrameEntity.class, new ItemFrameEntityRenderer(this, itemRenderer));
         this.renderers.put(LeashKnotEntity.class, new LeashKnotEntityRenderer(this));
         this.renderers.put(AbstractArrowEntity.class, new BaseArrowEntityRenderer(this));
-        this.renderers.put(SnowballEntity.class, new FlyingItemEntityRenderer(this, Items.SNOWBALL, var2));
-        this.renderers.put(EnderPearlEntity.class, new FlyingItemEntityRenderer(this, Items.ENDER_PEARL, var2));
-        this.renderers.put(EyeOfEnderEntity.class, new FlyingItemEntityRenderer(this, Items.EYE_OF_ENDER, var2));
-        this.renderers.put(EggEntity.class, new FlyingItemEntityRenderer(this, Items.EGG, var2));
-        this.renderers.put(PotionEntity.class, new FlyingPotionEntityRenderer(this, var2));
-        this.renderers.put(ExperienceBottleEntity.class, new FlyingItemEntityRenderer(this, Items.EXPERIENCE_BOTTLE, var2));
-        this.renderers.put(FireworkRocketEntity.class, new FlyingItemEntityRenderer(this, Items.FIREWORKS, var2));
+        this.renderers.put(SnowballEntity.class, new FlyingItemEntityRenderer<>(this, Items.SNOWBALL, itemRenderer));
+        this.renderers.put(EnderPearlEntity.class, new FlyingItemEntityRenderer<>(this, Items.ENDER_PEARL, itemRenderer));
+        this.renderers.put(EyeOfEnderEntity.class, new FlyingItemEntityRenderer<>(this, Items.EYE_OF_ENDER, itemRenderer));
+        this.renderers.put(EggEntity.class, new FlyingItemEntityRenderer<>(this, Items.EGG, itemRenderer));
+        this.renderers.put(PotionEntity.class, new FlyingPotionEntityRenderer(this, itemRenderer));
+        this.renderers.put(ExperienceBottleEntity.class, new FlyingItemEntityRenderer<>(this, Items.EXPERIENCE_BOTTLE, itemRenderer));
+        this.renderers.put(FireworkRocketEntity.class, new FlyingItemEntityRenderer<>(this, Items.FIREWORKS, itemRenderer));
         this.renderers.put(FireballEntity.class, new FireballEntityRenderer(this, 2.0F));
         this.renderers.put(SmallFireballEntity.class, new FireballEntityRenderer(this, 0.5F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullEntityRenderer(this));
-        this.renderers.put(ItemEntity.class, new ItemEntityRenderer(this, var2));
+        this.renderers.put(ItemEntity.class, new ItemEntityRenderer(this, itemRenderer));
         this.renderers.put(ExperienceOrbEntity.class, new ExperienceOrbEntityRenderer(this));
         this.renderers.put(TntEntity.class, new TntEntityRenderer(this));
         this.renderers.put(FallingBlockEntity.class, new FallingBlockEntityRenderer(this));
@@ -189,160 +189,160 @@ public class EntityRenderDispatcher {
         this.modelRenderers.put("slim", new PlayerEntityRenderer(this, true));
     }
 
-    public void updateCamera(double var1, double var3, double var5) {
-        this.CAMERA_X = var1;
-        this.CAMERA_Y = var3;
-        this.CAMERA_Z = var5;
+    public void updateCamera(double x, double y, double z) {
+        this.CAMERA_X = x;
+        this.CAMERA_Y = y;
+        this.CAMERA_Z = z;
     }
 
-    public EntityRenderer getRenderer(Class var1) {
-        EntityRenderer var2 = (EntityRenderer)this.renderers.get(var1);
-        if (var2 == null && var1 != Entity.class) {
-            var2 = this.getRenderer(var1.getSuperclass());
-            this.renderers.put(var1, var2);
+    public <T extends Entity> EntityRenderer<T> getRenderer(Class<? extends Entity> clazz) {
+        EntityRenderer<? extends Entity> entityRenderer = this.renderers.get(clazz);
+        if (entityRenderer == null && clazz != Entity.class) {
+            entityRenderer = this.getRenderer((Class<? extends Entity>)clazz.getSuperclass());
+            this.renderers.put(clazz, entityRenderer);
         }
 
-        return var2;
+        return (EntityRenderer<T>)entityRenderer;
     }
 
-    public EntityRenderer getRenderer(Entity var1) {
-        if (var1 instanceof AbstractClientPlayerEntity) {
-            String var2 = ((AbstractClientPlayerEntity)var1).getModel();
-            PlayerEntityRenderer var3 = (PlayerEntityRenderer)this.modelRenderers.get(var2);
-            return var3 != null ? var3 : this.playerRenderer;
+    public <T extends Entity> EntityRenderer<T> getRenderer(Entity entity) {
+        if (entity instanceof AbstractClientPlayerEntity) {
+            String string = ((AbstractClientPlayerEntity)entity).getModel();
+            PlayerEntityRenderer playerEntityRenderer = this.modelRenderers.get(string);
+            return playerEntityRenderer != null ? playerEntityRenderer : this.playerRenderer;
         } else {
-            return this.getRenderer(var1.getClass());
+            return this.getRenderer((Class<? extends Entity>)entity.getClass());
         }
     }
 
-    public void updateCamera(World var1, TextRenderer var2, Entity var3, Entity var4, GameOptions var5, float var6) {
-        this.world = var1;
-        this.options = var5;
-        this.field_11098 = var3;
-        this.field_7998 = var4;
-        this.textRenderer = var2;
-        if (var3 instanceof LivingEntity && ((LivingEntity)var3).isSleeping()) {
-            BlockState var7 = var1.getBlockState(new BlockPos(var3));
-            Block var8 = var7.getBlock();
-            if (var8 == Blocks.BED) {
-                int var9 = ((Direction)var7.get(BedBlock.FACING)).getHorizontal();
-                this.yaw = var9 * 90 + 180;
+    public void updateCamera(World world, TextRenderer textRenderer, Entity entity, Entity entity2, GameOptions gameOptions, float f) {
+        this.world = world;
+        this.options = gameOptions;
+        this.field_11098 = entity;
+        this.field_7998 = entity2;
+        this.textRenderer = textRenderer;
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).isSleeping()) {
+            BlockState blockState = world.getBlockState(new BlockPos(entity));
+            Block block = blockState.getBlock();
+            if (block == Blocks.BED) {
+                int i = blockState.get(BedBlock.FACING).getHorizontal();
+                this.yaw = i * 90 + 180;
                 this.pitch = 0.0F;
             }
         } else {
-            this.yaw = var3.prevYaw + (var3.yaw - var3.prevYaw) * var6;
-            this.pitch = var3.prevPitch + (var3.pitch - var3.prevPitch) * var6;
+            this.yaw = entity.prevYaw + (entity.yaw - entity.prevYaw) * f;
+            this.pitch = entity.prevPitch + (entity.pitch - entity.prevPitch) * f;
         }
 
-        if (var5.perspective == 2) {
+        if (gameOptions.perspective == 2) {
             this.yaw += 180.0F;
         }
 
-        this.cameraX = var3.prevTickX + (var3.x - var3.prevTickX) * var6;
-        this.cameraY = var3.prevTickY + (var3.y - var3.prevTickY) * var6;
-        this.cameraZ = var3.prevTickZ + (var3.z - var3.prevTickZ) * var6;
+        this.cameraX = entity.prevTickX + (entity.x - entity.prevTickX) * f;
+        this.cameraY = entity.prevTickY + (entity.y - entity.prevTickY) * f;
+        this.cameraZ = entity.prevTickZ + (entity.z - entity.prevTickZ) * f;
     }
 
-    public void setYaw(float var1) {
-        this.yaw = var1;
+    public void setYaw(float yaw) {
+        this.yaw = yaw;
     }
 
     public boolean shouldRenderShadows() {
         return this.renderShadows;
     }
 
-    public void setRenderShadows(boolean var1) {
-        this.renderShadows = var1;
+    public void setRenderShadows(boolean value) {
+        this.renderShadows = value;
     }
 
-    public void setRenderHitboxes(boolean var1) {
-        this.renderHitboxes = var1;
+    public void setRenderHitboxes(boolean renderHitboxes) {
+        this.renderHitboxes = renderHitboxes;
     }
 
     public boolean getRenderHitboxes() {
         return this.renderHitboxes;
     }
 
-    public boolean renderEntity(Entity var1, float var2) {
-        return this.method_6915(var1, var2, false);
+    public boolean renderEntity(Entity entity, float f) {
+        return this.method_6915(entity, f, false);
     }
 
-    public boolean shouldRender(Entity var1, CameraView var2, double var3, double var5, double var7) {
-        EntityRenderer var9 = this.getRenderer(var1);
-        return var9 != null && var9.shouldRender(var1, var2, var3, var5, var7);
+    public boolean shouldRender(Entity entity, CameraView cameraView, double d, double e, double f) {
+        EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
+        return entityRenderer != null && entityRenderer.shouldRender(entity, cameraView, d, e, f);
     }
 
-    public boolean method_6915(Entity var1, float var2, boolean var3) {
-        if (var1.ticksAlive == 0) {
-            var1.prevTickX = var1.x;
-            var1.prevTickY = var1.y;
-            var1.prevTickZ = var1.z;
+    public boolean method_6915(Entity entity, float f, boolean bl) {
+        if (entity.ticksAlive == 0) {
+            entity.prevTickX = entity.x;
+            entity.prevTickY = entity.y;
+            entity.prevTickZ = entity.z;
         }
 
-        double var4 = var1.prevTickX + (var1.x - var1.prevTickX) * var2;
-        double var6 = var1.prevTickY + (var1.y - var1.prevTickY) * var2;
-        double var8 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var2;
-        float var10 = var1.prevYaw + (var1.yaw - var1.prevYaw) * var2;
-        int var11 = var1.getLightmapCoordinates(var2);
-        if (var1.isOnFire()) {
-            var11 = 15728880;
+        double d = entity.prevTickX + (entity.x - entity.prevTickX) * f;
+        double e = entity.prevTickY + (entity.y - entity.prevTickY) * f;
+        double g = entity.prevTickZ + (entity.z - entity.prevTickZ) * f;
+        float h = entity.prevYaw + (entity.yaw - entity.prevYaw) * f;
+        int i = entity.getLightmapCoordinates(f);
+        if (entity.isOnFire()) {
+            i = 15728880;
         }
 
-        int var12 = var11 % 65536;
-        int var13 = var11 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var12 / 1.0F, var13 / 1.0F);
+        int j = i % 65536;
+        int k = i / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, j / 1.0F, k / 1.0F);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        return this.method_6913(var1, var4 - this.CAMERA_X, var6 - this.CAMERA_Y, var8 - this.CAMERA_Z, var10, var2, var3);
+        return this.method_6913(entity, d - this.CAMERA_X, e - this.CAMERA_Y, g - this.CAMERA_Z, h, f, bl);
     }
 
-    public void method_10204(Entity var1, float var2) {
-        double var3 = var1.prevTickX + (var1.x - var1.prevTickX) * var2;
-        double var5 = var1.prevTickY + (var1.y - var1.prevTickY) * var2;
-        double var7 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var2;
-        EntityRenderer var9 = this.getRenderer(var1);
-        if (var9 != null && this.textureManager != null) {
-            int var10 = var1.getLightmapCoordinates(var2);
-            int var11 = var10 % 65536;
-            int var12 = var10 / 65536;
-            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var11 / 1.0F, var12 / 1.0F);
+    public void method_10204(Entity entity, float f) {
+        double d = entity.prevTickX + (entity.x - entity.prevTickX) * f;
+        double e = entity.prevTickY + (entity.y - entity.prevTickY) * f;
+        double g = entity.prevTickZ + (entity.z - entity.prevTickZ) * f;
+        EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
+        if (entityRenderer != null && this.textureManager != null) {
+            int i = entity.getLightmapCoordinates(f);
+            int j = i % 65536;
+            int k = i / 65536;
+            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, j / 1.0F, k / 1.0F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            var9.method_10208(var1, var3 - this.CAMERA_X, var5 - this.CAMERA_Y, var7 - this.CAMERA_Z);
+            entityRenderer.method_10208(entity, d - this.CAMERA_X, e - this.CAMERA_Y, g - this.CAMERA_Z);
         }
     }
 
-    public boolean render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
-        return this.method_6913(var1, var2, var4, var6, var8, var9, false);
+    public boolean render(Entity entity, double d, double e, double f, float g, float h) {
+        return this.method_6913(entity, d, e, f, g, h, false);
     }
 
-    public boolean method_6913(Entity var1, double var2, double var4, double var6, float var8, float var9, boolean var10) {
-        EntityRenderer var11 = null;
+    public boolean method_6913(Entity entity, double d, double e, double f, float g, float h, boolean bl) {
+        EntityRenderer<Entity> entityRenderer = null;
 
         try {
-            var11 = this.getRenderer(var1);
-            if (var11 != null && this.textureManager != null) {
+            entityRenderer = this.getRenderer(entity);
+            if (entityRenderer != null && this.textureManager != null) {
                 try {
-                    if (var11 instanceof LivingEntityRenderer) {
-                        ((LivingEntityRenderer)var11).method_10253(this.field_11101);
+                    if (entityRenderer instanceof LivingEntityRenderer) {
+                        ((LivingEntityRenderer)entityRenderer).method_10253(this.field_11101);
                     }
 
-                    var11.render(var1, var2, var4, var6, var8, var9);
-                } catch (Throwable var18) {
-                    throw new CrashException(CrashReport.create(var18, "Rendering entity in world"));
+                    entityRenderer.render(entity, d, e, f, g, h);
+                } catch (Throwable throwable) {
+                    throw new CrashException(CrashReport.create(throwable, "Rendering entity in world"));
                 }
 
                 try {
                     if (!this.field_11101) {
-                        var11.postRender(var1, var2, var4, var6, var8, var9);
+                        entityRenderer.postRender(entity, d, e, f, g, h);
                     }
-                } catch (Throwable var17) {
-                    throw new CrashException(CrashReport.create(var17, "Post-rendering entity in world"));
+                } catch (Throwable throwable2) {
+                    throw new CrashException(CrashReport.create(throwable2, "Post-rendering entity in world"));
                 }
 
-                if (this.renderHitboxes && !var1.isInvisible() && !var10) {
+                if (this.renderHitboxes && !entity.isInvisible() && !bl) {
                     try {
-                        this.renderHitbox(var1, var2, var4, var6, var8, var9);
-                    } catch (Throwable var16) {
-                        throw new CrashException(CrashReport.create(var16, "Rendering entity hitbox in world"));
+                        this.renderHitbox(entity, d, e, f, g, h);
+                    } catch (Throwable throwable3) {
+                        throw new CrashException(CrashReport.create(throwable3, "Rendering entity hitbox in world"));
                     }
                 }
             } else if (this.textureManager != null) {
@@ -350,52 +350,48 @@ public class EntityRenderDispatcher {
             }
 
             return true;
-        } catch (Throwable var19) {
-            CrashReport var13 = CrashReport.create(var19, "Rendering entity in world");
-            CrashReportSection var14 = var13.addElement("Entity being rendered");
-            var1.populateCrashReport(var14);
-            CrashReportSection var15 = var13.addElement("Renderer details");
-            var15.add("Assigned renderer", var11);
-            var15.add("Location", CrashReportSection.createPositionString(var2, var4, var6));
-            var15.add("Rotation", var8);
-            var15.add("Delta", var9);
-            throw new CrashException(var13);
+        } catch (Throwable throwable4) {
+            CrashReport crashReport = CrashReport.create(throwable4, "Rendering entity in world");
+            CrashReportSection crashReportSection = crashReport.addElement("Entity being rendered");
+            entity.populateCrashReport(crashReportSection);
+            CrashReportSection crashReportSection2 = crashReport.addElement("Renderer details");
+            crashReportSection2.add("Assigned renderer", entityRenderer);
+            crashReportSection2.add("Location", CrashReportSection.createPositionString(d, e, f));
+            crashReportSection2.add("Rotation", g);
+            crashReportSection2.add("Delta", h);
+            throw new CrashException(crashReport);
         }
     }
 
-    private void renderHitbox(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+    private void renderHitbox(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.depthMask(false);
         GlStateManager.disableTexture();
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
-        float var10 = var1.width / 2.0F;
-        Box var11 = var1.getBoundingBox();
-        Box var12 = new Box(
-            var11.minX - var1.x + var2,
-            var11.minY - var1.y + var4,
-            var11.minZ - var1.z + var6,
-            var11.maxX - var1.x + var2,
-            var11.maxY - var1.y + var4,
-            var11.maxZ - var1.z + var6
+        float i = entity.width / 2.0F;
+        Box box = entity.getBoundingBox();
+        Box box2 = new Box(
+            box.minX - entity.x + d,
+            box.minY - entity.y + e,
+            box.minZ - entity.z + f,
+            box.maxX - entity.x + d,
+            box.maxY - entity.y + e,
+            box.maxZ - entity.z + f
         );
-        WorldRenderer.method_9896(var12, 16777215);
-        if (var1 instanceof LivingEntity) {
-            float var13 = 0.01F;
-            WorldRenderer.method_9896(
-                new Box(var2 - var10, var4 + var1.getEyeHeight() - 0.01F, var6 - var10, var2 + var10, var4 + var1.getEyeHeight() + 0.01F, var6 + var10),
-                16711680
-            );
+        WorldRenderer.drawBox(box2, 255, 255, 255, 255);
+        if (entity instanceof LivingEntity) {
+            float j = 0.01F;
+            WorldRenderer.drawBox(new Box(d - i, e + entity.getEyeHeight() - 0.01F, f - i, d + i, e + entity.getEyeHeight() + 0.01F, f + i), 255, 0, 0, 255);
         }
 
-        Tessellator var16 = Tessellator.getInstance();
-        BufferBuilder var14 = var16.getBuffer();
-        Vec3d var15 = var1.getRotationVector(var9);
-        var14.method_9737(3);
-        var14.method_21807(255);
-        var14.method_9742(var2, var4 + var1.getEyeHeight(), var6);
-        var14.method_9742(var2 + var15.x * 2.0, var4 + var1.getEyeHeight() + var15.y * 2.0, var6 + var15.z * 2.0);
-        var16.draw();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        Vec3d vec3d = entity.getRotationVector(h);
+        bufferBuilder.begin(3, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(d, e + entity.getEyeHeight(), f).color(0, 0, 255, 255).next();
+        bufferBuilder.vertex(d + vec3d.x * 2.0, e + entity.getEyeHeight() + vec3d.y * 2.0, f + vec3d.z * 2.0).color(0, 0, 255, 255).next();
+        tessellator.draw();
         GlStateManager.enableTexture();
         GlStateManager.enableLighting();
         GlStateManager.enableCull();
@@ -403,23 +399,23 @@ public class EntityRenderDispatcher {
         GlStateManager.depthMask(true);
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
-    public double squaredDistanceToCamera(double var1, double var3, double var5) {
-        double var7 = var1 - this.cameraX;
-        double var9 = var3 - this.cameraY;
-        double var11 = var5 - this.cameraZ;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public double squaredDistanceToCamera(double x, double y, double z) {
+        double d = x - this.cameraX;
+        double e = y - this.cameraY;
+        double f = z - this.cameraZ;
+        return d * d + e * e + f * f;
     }
 
     public TextRenderer getTextRenderer() {
         return this.textRenderer;
     }
 
-    public void method_10206(boolean var1) {
-        this.field_11101 = var1;
+    public void method_10206(boolean bl) {
+        this.field_11101 = bl;
     }
 }
 

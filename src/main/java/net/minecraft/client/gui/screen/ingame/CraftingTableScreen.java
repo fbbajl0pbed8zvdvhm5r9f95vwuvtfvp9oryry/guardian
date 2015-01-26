@@ -14,27 +14,27 @@ import net.minecraft.world.World;
 public class CraftingTableScreen extends HandledScreen {
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/crafting_table.png");
 
-    public CraftingTableScreen(PlayerInventory var1, World var2) {
-        this(var1, var2, BlockPos.ORIGIN);
+    public CraftingTableScreen(PlayerInventory playerInventory, World world) {
+        this(playerInventory, world, BlockPos.ORIGIN);
     }
 
-    public CraftingTableScreen(PlayerInventory var1, World var2, BlockPos var3) {
-        super(new CraftingScreenHandler(var1, var2, var3));
+    public CraftingTableScreen(PlayerInventory playerInventory, World world, BlockPos blockPos) {
+        super(new CraftingScreenHandler(playerInventory, world, blockPos));
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         this.textRenderer.draw(I18n.translate("container.crafting"), 28, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

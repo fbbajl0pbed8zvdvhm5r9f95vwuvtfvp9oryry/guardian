@@ -2,7 +2,6 @@ package net.minecraft.client.util;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1932;
 import net.minecraft.client.twitch.StreamMetadata;
 import net.minecraft.client.twitch.TwitchStream;
 import tv.twitch.ErrorCode;
@@ -13,8 +12,8 @@ import tv.twitch.chat.ChatUserInfo;
 public class NullTwitchStream implements TwitchStreamProvider {
     private final Throwable throwable;
 
-    public NullTwitchStream(Throwable var1) {
-        this.throwable = var1;
+    public NullTwitchStream(Throwable throwable) {
+        this.throwable = throwable;
     }
 
     @Override
@@ -45,11 +44,11 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
-    public void method_7248(StreamMetadata var1, long var2) {
+    public void method_7248(StreamMetadata streamData, long l) {
     }
 
     @Override
-    public void method_10470(StreamMetadata var1, long var2, long var4) {
+    public void method_10470(StreamMetadata streamData, long l, long m) {
     }
 
     @Override
@@ -116,12 +115,12 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
-    public ChatUserInfo getUserInfo(String var1) {
+    public ChatUserInfo getUserInfo(String username) {
         return null;
     }
 
     @Override
-    public void sendChatMessage(String var1) {
+    public void sendChatMessage(String chatMessage) {
     }
 
     @Override
@@ -140,7 +139,7 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
-    public void toggleMic(boolean var1) {
+    public void toggleMic(boolean micEnabled) {
     }
 
     @Override
@@ -149,8 +148,8 @@ public class NullTwitchStream implements TwitchStreamProvider {
     }
 
     @Override
-    public class_1932 method_7247() {
-        return class_1932.ERROR;
+    public TwitchStreamProvider.Reason getReason() {
+        return TwitchStreamProvider.Reason.ERROR;
     }
 
     public Throwable getThrowable() {

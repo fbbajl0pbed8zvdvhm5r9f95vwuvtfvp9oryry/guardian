@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.class_2638;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ChestBlock;
@@ -14,17 +13,17 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class ChestMinecartEntity extends StorageMinecartEntity {
-    public ChestMinecartEntity(World var1) {
-        super(var1);
+    public ChestMinecartEntity(World world) {
+        super(world);
     }
 
-    public ChestMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public ChestMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(Item.fromBlock(Blocks.CHEST), 1, 0.0F);
         }
@@ -36,8 +35,8 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
     }
 
     @Override
-    public class_2638 method_11169() {
-        return class_2638.CHEST;
+    public AbstractMinecartEntity.Type getMinecartType() {
+        return AbstractMinecartEntity.Type.CHEST;
     }
 
     @Override
@@ -56,8 +55,8 @@ public class ChestMinecartEntity extends StorageMinecartEntity {
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestScreenHandler(var1, this, var2);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new ChestScreenHandler(inventory, this, player);
     }
 }
 

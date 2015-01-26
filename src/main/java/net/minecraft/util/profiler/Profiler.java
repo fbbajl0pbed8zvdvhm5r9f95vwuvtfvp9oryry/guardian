@@ -2,20 +2,21 @@ package net.minecraft.util.profiler;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Profiler {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final List path = Lists.newArrayList();
-    private final List timeList = Lists.newArrayList();
+    private final List<String> path = Lists.newArrayList();
+    private final List<Long> timeList = Lists.newArrayList();
     public boolean enabled;
     private String fullLocation = "";
-    private final Map profilingLocationTimes = Maps.newHashMap();
+    private final Map<String, Long> profilingLocationTimes = Maps.newHashMap();
 
     public void reset() {
         this.profilingLocationTimes.clear();
@@ -23,13 +24,13 @@ public class Profiler {
         this.path.clear();
     }
 
-    public void push(String var1) {
+    public void push(String location) {
         if (this.enabled) {
             if (this.fullLocation.length() > 0) {
                 this.fullLocation = this.fullLocation + ".";
             }
 
-            this.fullLocation = this.fullLocation + var1;
+            this.fullLocation = this.fullLocation + location;
             this.path.add(this.fullLocation);
             this.timeList.add(System.nanoTime());
         }
@@ -37,84 +38,109 @@ public class Profiler {
 
     public void pop() {
         if (this.enabled) {
-            long var1 = System.nanoTime();
-            long var3 = (Long)this.timeList.remove(this.timeList.size() - 1);
+            long l = System.nanoTime();
+            long m = this.timeList.remove(this.timeList.size() - 1);
             this.path.remove(this.path.size() - 1);
-            long var5 = var1 - var3;
+            long n = l - m;
             if (this.profilingLocationTimes.containsKey(this.fullLocation)) {
-                this.profilingLocationTimes.put(this.fullLocation, (Long)this.profilingLocationTimes.get(this.fullLocation) + var5);
+                this.profilingLocationTimes.put(this.fullLocation, this.profilingLocationTimes.get(this.fullLocation) + n);
             } else {
-                this.profilingLocationTimes.put(this.fullLocation, var5);
+                this.profilingLocationTimes.put(this.fullLocation, n);
             }
 
-            if (var5 > 100000000L) {
-                LOGGER.warn("Something's taking too long! '" + this.fullLocation + "' took aprox " + var5 / 1000000.0 + " ms");
+            if (n > 100000000L) {
+                LOGGER.warn("Something's taking too long! '" + this.fullLocation + "' took aprox " + n / 1000000.0 + " ms");
             }
 
-            this.fullLocation = !this.path.isEmpty() ? (String)this.path.get(this.path.size() - 1) : "";
+            this.fullLocation = !this.path.isEmpty() ? this.path.get(this.path.size() - 1) : "";
         }
     }
 
-    public List getData(String var1) {
+    public List<Profiler.Section> getData(String location) {
         if (!this.enabled) {
             return null;
         }
 
-        String var2 = var1;
-        long var3 = this.profilingLocationTimes.containsKey("root") ? (Long)this.profilingLocationTimes.get("root") : 0L;
-        long var5 = this.profilingLocationTimes.containsKey(var1) ? (Long)this.profilingLocationTimes.get(var1) : -1L;
-        ArrayList var7 = Lists.newArrayList();
-        if (var1.length() > 0) {
-            var1 = var1 + ".";
+        String string = location;
+        long l = this.profilingLocationTimes.containsKey("root") ? this.profilingLocationTimes.get("root") : 0L;
+        long m = this.profilingLocationTimes.containsKey(location) ? this.profilingLocationTimes.get(location) : -1L;
+        List<Profiler.Section> list = Lists.newArrayList();
+        if (location.length() > 0) {
+            location = location + ".";
         }
 
-        long var8 = 0L;
+        long n = 0L;
 
-        for (String var11 : this.profilingLocationTimes.keySet()) {
-            if (var11.length() > var1.length() && var11.startsWith(var1) && var11.indexOf(".", var1.length() + 1) < 0) {
-                var8 += this.profilingLocationTimes.get(var11);
+        for (String string2 : this.profilingLocationTimes.keySet()) {
+            if (string2.length() > location.length() && string2.startsWith(location) && string2.indexOf(".", location.length() + 1) < 0) {
+                n += this.profilingLocationTimes.get(string2);
             }
         }
 
-        float var20 = (float)var8;
-        if (var8 < var5) {
-            var8 = var5;
+        float f = (float)n;
+        if (n < m) {
+            n = m;
         }
 
-        if (var3 < var8) {
-            var3 = var8;
+        if (l < n) {
+            l = n;
         }
 
-        for (String var12 : this.profilingLocationTimes.keySet()) {
-            if (var12.length() > var1.length() && var12.startsWith(var1) && var12.indexOf(".", var1.length() + 1) < 0) {
-                long var13 = (Long)this.profilingLocationTimes.get(var12);
-                double var15 = var13 * 100.0 / var8;
-                double var17 = var13 * 100.0 / var3;
-                String var19 = var12.substring(var1.length());
-                var7.add(new class_840(var19, var15, var17));
+        for (String string3 : this.profilingLocationTimes.keySet()) {
+            if (string3.length() > location.length() && string3.startsWith(location) && string3.indexOf(".", location.length() + 1) < 0) {
+                long o = this.profilingLocationTimes.get(string3);
+                double d = o * 100.0 / n;
+                double e = o * 100.0 / l;
+                String string4 = string3.substring(location.length());
+                list.add(new Profiler.Section(string4, d, e));
             }
         }
 
-        for (String var23 : this.profilingLocationTimes.keySet()) {
-            this.profilingLocationTimes.put(var23, (Long)this.profilingLocationTimes.get(var23) * 999L / 1000L);
+        for (String string5 : this.profilingLocationTimes.keySet()) {
+            this.profilingLocationTimes.put(string5, this.profilingLocationTimes.get(string5) * 999L / 1000L);
         }
 
-        if ((float)var8 > var20) {
-            var7.add(new class_840("unspecified", ((float)var8 - var20) * 100.0 / var8, ((float)var8 - var20) * 100.0 / var3));
+        if ((float)n > f) {
+            list.add(new Profiler.Section("unspecified", ((float)n - f) * 100.0 / n, ((float)n - f) * 100.0 / l));
         }
 
-        Collections.sort(var7);
-        var7.add(0, new class_840(var2, 100.0, var8 * 100.0 / var3));
-        return var7;
+        Collections.sort(list);
+        list.add(0, new Profiler.Section(string, 100.0, n * 100.0 / l));
+        return list;
     }
 
-    public void swap(String var1) {
+    public void swap(String location) {
         this.pop();
-        this.push(var1);
+        this.push(location);
     }
 
     public String getCurrentLocation() {
-        return this.path.size() == 0 ? "[UNKNOWN]" : (String)this.path.get(this.path.size() - 1);
+        return this.path.size() == 0 ? "[UNKNOWN]" : this.path.get(this.path.size() - 1);
+    }
+
+    public static final class Section implements Comparable<Profiler.Section> {
+        public double relativePercentage;
+        public double absolutePercentage;
+        public String name;
+
+        public Section(String string, double d, double e) {
+            this.name = string;
+            this.relativePercentage = d;
+            this.absolutePercentage = e;
+        }
+
+        public int compareTo(Profiler.Section section) {
+            if (section.relativePercentage < this.relativePercentage) {
+                return -1;
+            } else {
+                return section.relativePercentage > this.relativePercentage ? 1 : section.name.compareTo(this.name);
+            }
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getColor() {
+            return (this.name.hashCode() & 11184810) + 4473924;
+        }
     }
 }
 

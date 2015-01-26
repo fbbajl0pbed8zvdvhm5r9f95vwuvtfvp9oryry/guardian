@@ -7,21 +7,21 @@ import com.google.common.collect.Lists;
 import java.util.Collection;
 import net.minecraft.util.math.Direction;
 
-public class DirectionProperty extends EnumProperty {
-    protected DirectionProperty(String var1, Collection var2) {
-        super(var1, Direction.class, var2);
+public class DirectionProperty extends EnumProperty<Direction> {
+    protected DirectionProperty(String string, Collection<Direction> collection) {
+        super(string, Direction.class, collection);
     }
 
-    public static DirectionProperty of(String var0) {
-        return of(var0, Predicates.alwaysTrue());
+    public static DirectionProperty of(String name) {
+        return of(name, Predicates.alwaysTrue());
     }
 
-    public static DirectionProperty of(String var0, Predicate var1) {
-        return of(var0, Collections2.filter(Lists.newArrayList(Direction.values()), var1));
+    public static DirectionProperty of(String name, Predicate<Direction> directionPredicate) {
+        return of(name, Collections2.filter(Lists.newArrayList(Direction.values()), directionPredicate));
     }
 
-    public static DirectionProperty of(String var0, Collection var1) {
-        return new DirectionProperty(var0, var1);
+    public static DirectionProperty of(String name, Collection<Direction> values) {
+        return new DirectionProperty(name, values);
     }
 }
 

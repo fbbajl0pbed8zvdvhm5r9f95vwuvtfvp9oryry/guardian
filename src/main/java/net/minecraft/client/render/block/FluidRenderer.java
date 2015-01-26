@@ -24,228 +24,236 @@ public class FluidRenderer {
     }
 
     protected void onResourceReload() {
-        SpriteAtlasTexture var1 = MinecraftClient.getInstance().getSpriteAtlasTexture();
-        this.lavaSprites[0] = var1.getSprite("minecraft:blocks/lava_still");
-        this.lavaSprites[1] = var1.getSprite("minecraft:blocks/lava_flow");
-        this.waterSprites[0] = var1.getSprite("minecraft:blocks/water_still");
-        this.waterSprites[1] = var1.getSprite("minecraft:blocks/water_flow");
+        SpriteAtlasTexture spriteAtlasTexture = MinecraftClient.getInstance().getSpriteAtlasTexture();
+        this.lavaSprites[0] = spriteAtlasTexture.getSprite("minecraft:blocks/lava_still");
+        this.lavaSprites[1] = spriteAtlasTexture.getSprite("minecraft:blocks/lava_flow");
+        this.waterSprites[0] = spriteAtlasTexture.getSprite("minecraft:blocks/water_still");
+        this.waterSprites[1] = spriteAtlasTexture.getSprite("minecraft:blocks/water_flow");
     }
 
-    public boolean render(BlockView var1, BlockState var2, BlockPos var3, BufferBuilder var4) {
-        AbstractFluidBlock var5 = (AbstractFluidBlock)var2.getBlock();
-        var5.setBoundingBox(var1, var3);
-        Sprite[] var6 = var5.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
-        int var7 = var5.getBlendColor(var1, var3);
-        float var8 = (var7 >> 16 & 0xFF) / 255.0F;
-        float var9 = (var7 >> 8 & 0xFF) / 255.0F;
-        float var10 = (var7 & 0xFF) / 255.0F;
-        boolean var11 = var5.isSideInvisible(var1, var3.up(), Direction.UP);
-        boolean var12 = var5.isSideInvisible(var1, var3.down(), Direction.DOWN);
-        boolean[] var13 = new boolean[]{
-            var5.isSideInvisible(var1, var3.north(), Direction.NORTH),
-            var5.isSideInvisible(var1, var3.south(), Direction.SOUTH),
-            var5.isSideInvisible(var1, var3.west(), Direction.WEST),
-            var5.isSideInvisible(var1, var3.east(), Direction.EAST)
+    public boolean render(BlockView world, BlockState state, BlockPos pos, BufferBuilder buffer) {
+        AbstractFluidBlock abstractFluidBlock = (AbstractFluidBlock)state.getBlock();
+        abstractFluidBlock.setBoundingBox(world, pos);
+        Sprite[] sprites = abstractFluidBlock.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
+        int i = abstractFluidBlock.getBlendColor(world, pos);
+        float f = (i >> 16 & 0xFF) / 255.0F;
+        float g = (i >> 8 & 0xFF) / 255.0F;
+        float h = (i & 0xFF) / 255.0F;
+        boolean bl = abstractFluidBlock.isSideInvisible(world, pos.up(), Direction.UP);
+        boolean bl2 = abstractFluidBlock.isSideInvisible(world, pos.down(), Direction.DOWN);
+        boolean[] bls = new boolean[]{
+            abstractFluidBlock.isSideInvisible(world, pos.north(), Direction.NORTH),
+            abstractFluidBlock.isSideInvisible(world, pos.south(), Direction.SOUTH),
+            abstractFluidBlock.isSideInvisible(world, pos.west(), Direction.WEST),
+            abstractFluidBlock.isSideInvisible(world, pos.east(), Direction.EAST)
         };
-        if (!var11 && !var12 && !var13[0] && !var13[1] && !var13[2] && !var13[3]) {
+        if (!bl && !bl2 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
             return false;
         }
 
-        boolean var14 = false;
-        float var15 = 0.5F;
-        float var16 = 1.0F;
-        float var17 = 0.8F;
-        float var18 = 0.6F;
-        Material var19 = var5.getMaterial();
-        float var20 = this.getFluidHeight(var1, var3, var19);
-        float var21 = this.getFluidHeight(var1, var3.south(), var19);
-        float var22 = this.getFluidHeight(var1, var3.east().south(), var19);
-        float var23 = this.getFluidHeight(var1, var3.east(), var19);
-        double var24 = var3.getX();
-        double var26 = var3.getY();
-        double var28 = var3.getZ();
-        float var30 = 0.001F;
-        if (var11) {
-            var14 = true;
-            Sprite var31 = var6[0];
-            float var32 = (float)AbstractFluidBlock.getDirection(var1, var3, var19);
-            if (var32 > -999.0F) {
-                var31 = var6[1];
+        boolean bl3 = false;
+        float j = 0.5F;
+        float k = 1.0F;
+        float l = 0.8F;
+        float m = 0.6F;
+        Material material = abstractFluidBlock.getMaterial();
+        float n = this.getFluidHeight(world, pos, material);
+        float o = this.getFluidHeight(world, pos.south(), material);
+        float p = this.getFluidHeight(world, pos.east().south(), material);
+        float q = this.getFluidHeight(world, pos.east(), material);
+        double d = pos.getX();
+        double e = pos.getY();
+        double r = pos.getZ();
+        float s = 0.001F;
+        if (bl) {
+            bl3 = true;
+            Sprite sprite = sprites[0];
+            float t = (float)AbstractFluidBlock.getDirection(world, pos, material);
+            if (t > -999.0F) {
+                sprite = sprites[1];
             }
 
-            var20 -= var30;
-            var21 -= var30;
-            var22 -= var30;
-            var23 -= var30;
-            float var33;
-            float var34;
-            float var35;
-            float var36;
-            float var37;
-            float var38;
-            float var39;
-            float var40;
-            if (var32 < -999.0F) {
-                var33 = var31.getFrameU(0.0);
-                var37 = var31.getFrameV(0.0);
-                var34 = var33;
-                var38 = var31.getFrameV(16.0);
-                var35 = var31.getFrameU(16.0);
-                var39 = var38;
-                var36 = var35;
-                var40 = var37;
+            n -= s;
+            o -= s;
+            p -= s;
+            q -= s;
+            float u;
+            float w;
+            float y;
+            float ab;
+            float v;
+            float x;
+            float z;
+            float bb;
+            if (t < -999.0F) {
+                u = sprite.getFrameU(0.0);
+                v = sprite.getFrameV(0.0);
+                w = u;
+                x = sprite.getFrameV(16.0);
+                y = sprite.getFrameU(16.0);
+                z = x;
+                ab = y;
+                bb = v;
             } else {
-                float var41 = MathHelper.sin(var32) * 0.25F;
-                float var42 = MathHelper.cos(var32) * 0.25F;
-                float var43 = 8.0F;
-                var33 = var31.getFrameU(8.0F + (-var42 - var41) * 16.0F);
-                var37 = var31.getFrameV(8.0F + (-var42 + var41) * 16.0F);
-                var34 = var31.getFrameU(8.0F + (-var42 + var41) * 16.0F);
-                var38 = var31.getFrameV(8.0F + (var42 + var41) * 16.0F);
-                var35 = var31.getFrameU(8.0F + (var42 + var41) * 16.0F);
-                var39 = var31.getFrameV(8.0F + (var42 - var41) * 16.0F);
-                var36 = var31.getFrameU(8.0F + (var42 - var41) * 16.0F);
-                var40 = var31.getFrameV(8.0F + (-var42 - var41) * 16.0F);
+                float cb = MathHelper.sin(t) * 0.25F;
+                float db = MathHelper.cos(t) * 0.25F;
+                float eb = 8.0F;
+                u = sprite.getFrameU(8.0F + (-db - cb) * 16.0F);
+                v = sprite.getFrameV(8.0F + (-db + cb) * 16.0F);
+                w = sprite.getFrameU(8.0F + (-db + cb) * 16.0F);
+                x = sprite.getFrameV(8.0F + (db + cb) * 16.0F);
+                y = sprite.getFrameU(8.0F + (db + cb) * 16.0F);
+                z = sprite.getFrameV(8.0F + (db - cb) * 16.0F);
+                ab = sprite.getFrameU(8.0F + (db - cb) * 16.0F);
+                bb = sprite.getFrameV(8.0F + (-db - cb) * 16.0F);
             }
 
-            var4.method_21804(var5.getBrightness(var1, var3));
-            var4.method_21803(var16 * var8, var16 * var9, var16 * var10);
-            var4.method_9728(var24 + 0.0, var26 + var20, var28 + 0.0, var33, var37);
-            var4.method_9728(var24 + 0.0, var26 + var21, var28 + 1.0, var34, var38);
-            var4.method_9728(var24 + 1.0, var26 + var22, var28 + 1.0, var35, var39);
-            var4.method_9728(var24 + 1.0, var26 + var23, var28 + 0.0, var36, var40);
-            if (var5.shouldDisableCullingSides(var1, var3.up())) {
-                var4.method_9728(var24 + 0.0, var26 + var20, var28 + 0.0, var33, var37);
-                var4.method_9728(var24 + 1.0, var26 + var23, var28 + 0.0, var36, var40);
-                var4.method_9728(var24 + 1.0, var26 + var22, var28 + 1.0, var35, var39);
-                var4.method_9728(var24 + 0.0, var26 + var21, var28 + 1.0, var34, var38);
+            int nb = abstractFluidBlock.getBrightness(world, pos);
+            int ob = nb >> 16 & 65535;
+            int pb = nb & 65535;
+            float qb = k * f;
+            float rb = k * g;
+            float sb = k * h;
+            buffer.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(u, v).texture2(ob, pb).next();
+            buffer.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(w, x).texture2(ob, pb).next();
+            buffer.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(y, z).texture2(ob, pb).next();
+            buffer.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(ab, bb).texture2(ob, pb).next();
+            if (abstractFluidBlock.shouldDisableCullingSides(world, pos.up())) {
+                buffer.vertex(d + 0.0, e + n, r + 0.0).color(qb, rb, sb, 1.0F).texture(u, v).texture2(ob, pb).next();
+                buffer.vertex(d + 1.0, e + q, r + 0.0).color(qb, rb, sb, 1.0F).texture(ab, bb).texture2(ob, pb).next();
+                buffer.vertex(d + 1.0, e + p, r + 1.0).color(qb, rb, sb, 1.0F).texture(y, z).texture2(ob, pb).next();
+                buffer.vertex(d + 0.0, e + o, r + 1.0).color(qb, rb, sb, 1.0F).texture(w, x).texture2(ob, pb).next();
             }
         }
 
-        if (var12) {
-            var4.method_21804(var5.getBrightness(var1, var3.down()));
-            var4.method_21803(var15, var15, var15);
-            float var53 = var6[0].getMinU();
-            float var55 = var6[0].getMaxU();
-            float var57 = var6[0].getMinV();
-            float var59 = var6[0].getMaxV();
-            var4.method_9728(var24, var26, var28 + 1.0, var53, var59);
-            var4.method_9728(var24, var26, var28, var53, var57);
-            var4.method_9728(var24 + 1.0, var26, var28, var55, var57);
-            var4.method_9728(var24 + 1.0, var26, var28 + 1.0, var55, var59);
-            var14 = true;
+        if (bl2) {
+            float tb = sprites[0].getMinU();
+            float ub = sprites[0].getMaxU();
+            float vb = sprites[0].getMinV();
+            float wb = sprites[0].getMaxV();
+            int xb = abstractFluidBlock.getBrightness(world, pos.down());
+            int yb = xb >> 16 & 65535;
+            int zb = xb & 65535;
+            buffer.vertex(d, e, r + 1.0).color(j, j, j, 1.0F).texture(tb, wb).texture2(yb, zb).next();
+            buffer.vertex(d, e, r).color(j, j, j, 1.0F).texture(tb, vb).texture2(yb, zb).next();
+            buffer.vertex(d + 1.0, e, r).color(j, j, j, 1.0F).texture(ub, vb).texture2(yb, zb).next();
+            buffer.vertex(d + 1.0, e, r + 1.0).color(j, j, j, 1.0F).texture(ub, wb).texture2(yb, zb).next();
+            bl3 = true;
         }
 
-        for (int var54 = 0; var54 < 4; var54++) {
-            int var56 = 0;
-            int var58 = 0;
-            if (var54 == 0) {
-                var58--;
+        for (int ac = 0; ac < 4; ac++) {
+            int bc = 0;
+            int cc = 0;
+            if (ac == 0) {
+                cc--;
             }
 
-            if (var54 == 1) {
-                var58++;
+            if (ac == 1) {
+                cc++;
             }
 
-            if (var54 == 2) {
-                var56--;
+            if (ac == 2) {
+                bc--;
             }
 
-            if (var54 == 3) {
-                var56++;
+            if (ac == 3) {
+                bc++;
             }
 
-            BlockPos var60 = var3.add(var56, 0, var58);
-            Sprite var52 = var6[1];
-            if (var13[var54]) {
-                double var44;
-                float var61;
-                float var62;
-                double var63;
-                double var64;
-                double var65;
-                if (var54 == 0) {
-                    var61 = var20;
-                    var62 = var23;
-                    var63 = var24;
-                    var65 = var24 + 1.0;
-                    var64 = var28 + var30;
-                    var44 = var28 + var30;
-                } else if (var54 == 1) {
-                    var61 = var22;
-                    var62 = var21;
-                    var63 = var24 + 1.0;
-                    var65 = var24;
-                    var64 = var28 + 1.0 - var30;
-                    var44 = var28 + 1.0 - var30;
-                } else if (var54 == 2) {
-                    var61 = var21;
-                    var62 = var20;
-                    var63 = var24 + var30;
-                    var65 = var24 + var30;
-                    var64 = var28 + 1.0;
-                    var44 = var28;
+            BlockPos blockPos = pos.add(bc, 0, cc);
+            Sprite sprite2 = sprites[1];
+            if (bls[ac]) {
+                float dc;
+                float ec;
+                double fc;
+                double hc;
+                double gc;
+                double ic;
+                if (ac == 0) {
+                    dc = n;
+                    ec = q;
+                    fc = d;
+                    gc = d + 1.0;
+                    hc = r + s;
+                    ic = r + s;
+                } else if (ac == 1) {
+                    dc = p;
+                    ec = o;
+                    fc = d + 1.0;
+                    gc = d;
+                    hc = r + 1.0 - s;
+                    ic = r + 1.0 - s;
+                } else if (ac == 2) {
+                    dc = o;
+                    ec = n;
+                    fc = d + s;
+                    gc = d + s;
+                    hc = r + 1.0;
+                    ic = r;
                 } else {
-                    var61 = var23;
-                    var62 = var22;
-                    var63 = var24 + 1.0 - var30;
-                    var65 = var24 + 1.0 - var30;
-                    var64 = var28;
-                    var44 = var28 + 1.0;
+                    dc = q;
+                    ec = p;
+                    fc = d + 1.0 - s;
+                    gc = d + 1.0 - s;
+                    hc = r;
+                    ic = r + 1.0;
                 }
 
-                var14 = true;
-                float var46 = var52.getFrameU(0.0);
-                float var47 = var52.getFrameU(8.0);
-                float var48 = var52.getFrameV((1.0F - var61) * 16.0F * 0.5F);
-                float var49 = var52.getFrameV((1.0F - var62) * 16.0F * 0.5F);
-                float var50 = var52.getFrameV(8.0);
-                var4.method_21804(var5.getBrightness(var1, var60));
-                float var51 = 1.0F;
-                var51 *= var54 < 2 ? var17 : var18;
-                var4.method_21803(var16 * var51 * var8, var16 * var51 * var9, var16 * var51 * var10);
-                var4.method_9728(var63, var26 + var61, var64, var46, var48);
-                var4.method_9728(var65, var26 + var62, var44, var47, var49);
-                var4.method_9728(var65, var26 + 0.0, var44, var47, var50);
-                var4.method_9728(var63, var26 + 0.0, var64, var46, var50);
-                var4.method_9728(var63, var26 + 0.0, var64, var46, var50);
-                var4.method_9728(var65, var26 + 0.0, var44, var47, var50);
-                var4.method_9728(var65, var26 + var62, var44, var47, var49);
-                var4.method_9728(var63, var26 + var61, var64, var46, var48);
+                bl3 = true;
+                float bd = sprite2.getFrameU(0.0);
+                float cd = sprite2.getFrameU(8.0);
+                float dd = sprite2.getFrameV((1.0F - dc) * 16.0F * 0.5F);
+                float ed = sprite2.getFrameV((1.0F - ec) * 16.0F * 0.5F);
+                float fd = sprite2.getFrameV(8.0);
+                int gd = abstractFluidBlock.getBrightness(world, blockPos);
+                int hd = gd >> 16 & 65535;
+                int id = gd & 65535;
+                float jd = ac < 2 ? l : m;
+                float kd = k * jd * f;
+                float ld = k * jd * g;
+                float md = k * jd * h;
+                buffer.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture2(hd, id).next();
+                buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
+                buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();
+                buffer.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture2(hd, id).next();
+                buffer.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture2(hd, id).next();
+                buffer.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture2(hd, id).next();
+                buffer.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture2(hd, id).next();
+                buffer.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture2(hd, id).next();
             }
         }
 
-        return var14;
+        return bl3;
     }
 
-    private float getFluidHeight(BlockView var1, BlockPos var2, Material var3) {
-        int var4 = 0;
-        float var5 = 0.0F;
+    private float getFluidHeight(BlockView world, BlockPos pos, Material material) {
+        int i = 0;
+        float f = 0.0F;
 
-        for (int var6 = 0; var6 < 4; var6++) {
-            BlockPos var7 = var2.add(-(var6 & 1), 0, -(var6 >> 1 & 1));
-            if (var1.getBlockState(var7.up()).getBlock().getMaterial() == var3) {
+        for (int j = 0; j < 4; j++) {
+            BlockPos blockPos = pos.add(-(j & 1), 0, -(j >> 1 & 1));
+            if (world.getBlockState(blockPos.up()).getBlock().getMaterial() == material) {
                 return 1.0F;
             }
 
-            BlockState var8 = var1.getBlockState(var7);
-            Material var9 = var8.getBlock().getMaterial();
-            if (var9 == var3) {
-                int var10 = (Integer)var8.get(AbstractFluidBlock.LEVEL);
-                if (var10 >= 8 || var10 == 0) {
-                    var5 += AbstractFluidBlock.getHeightPercent(var10) * 10.0F;
-                    var4 += 10;
+            BlockState blockState = world.getBlockState(blockPos);
+            Material material2 = blockState.getBlock().getMaterial();
+            if (material2 == material) {
+                int k = blockState.get(AbstractFluidBlock.LEVEL);
+                if (k >= 8 || k == 0) {
+                    f += AbstractFluidBlock.getHeightPercent(k) * 10.0F;
+                    i += 10;
                 }
 
-                var5 += AbstractFluidBlock.getHeightPercent(var10);
-                var4++;
-            } else if (!var9.isSolid()) {
-                var5++;
-                var4++;
+                f += AbstractFluidBlock.getHeightPercent(k);
+                i++;
+            } else if (!material2.isSolid()) {
+                f++;
+                i++;
             }
         }
 
-        return 1.0F - var5 / var4;
+        return 1.0F - f / i;
     }
 }
 

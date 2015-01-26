@@ -9,31 +9,30 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.item.Item;
-import net.minecraft.util.class_166;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class RedstoneTorchBlock extends TorchBlock {
-    private static Map turnOffEntries = Maps.newHashMap();
+    private static Map<World, List<RedstoneTorchBlock.TurnOffEntry>> turnOffEntries = Maps.newHashMap();
     private final boolean lit;
 
-    private boolean isBurnedOut(World var1, BlockPos var2, boolean var3) {
-        if (!turnOffEntries.containsKey(var1)) {
-            turnOffEntries.put(var1, Lists.newArrayList());
+    private boolean isBurnedOut(World world, BlockPos pos, boolean turnOff) {
+        if (!turnOffEntries.containsKey(world)) {
+            turnOffEntries.put(world, Lists.newArrayList());
         }
 
-        List var4 = (List)turnOffEntries.get(var1);
-        if (var3) {
-            var4.add(new class_166(var2, var1.getLastUpdateTime()));
+        List<RedstoneTorchBlock.TurnOffEntry> list = turnOffEntries.get(world);
+        if (turnOff) {
+            list.add(new RedstoneTorchBlock.TurnOffEntry(pos, world.getLastUpdateTime()));
         }
 
-        int var5 = 0;
+        int i = 0;
 
-        for (int var6 = 0; var6 < var4.size(); var6++) {
-            class_166 var7 = (class_166)var4.get(var6);
-            if (var7.field_9637.equals(var2) && ++var5 >= 8) {
+        for (int j = 0; j < list.size(); j++) {
+            RedstoneTorchBlock.TurnOffEntry turnOffEntry = list.get(j);
+            if (turnOffEntry.pos.equals(pos) && ++i >= 8) {
                 return true;
             }
         }
@@ -41,102 +40,102 @@ public class RedstoneTorchBlock extends TorchBlock {
         return false;
     }
 
-    protected RedstoneTorchBlock(boolean var1) {
-        this.lit = var1;
+    protected RedstoneTorchBlock(boolean bl) {
+        this.lit = bl;
         this.setTickRandomly(true);
         this.setItemGroup(null);
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 2;
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
+    public void onCreation(World world, BlockPos pos, BlockState state) {
         if (this.lit) {
-            for (Direction var7 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var7), this);
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
         }
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
         if (this.lit) {
-            for (Direction var7 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var7), this);
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
         }
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return this.lit && var3.get(FACING) != var4 ? 15 : 0;
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return this.lit && state.get(FACING) != facing ? 15 : 0;
     }
 
-    private boolean shouldNotBeLit(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
-        return var1.isEmittingRedstonePower(var2.offset(var4), var4);
-    }
-
-    @Override
-    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    private boolean shouldNotBeLit(World world, BlockPos pos, BlockState state) {
+        Direction direction = state.get(FACING).getOpposite();
+        return world.isEmittingRedstonePower(pos.offset(direction), direction);
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        boolean var5 = this.shouldNotBeLit(var1, var2, var3);
-        List var6 = (List)turnOffEntries.get(var1);
+    public void onRandomTick(World world, BlockPos pos, BlockState state, Random rand) {
+    }
 
-        while (var6 != null && !var6.isEmpty() && var1.getLastUpdateTime() - ((class_166)var6.get(0)).field_297 > 60L) {
-            var6.remove(0);
+    @Override
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        boolean bl = this.shouldNotBeLit(world, pos, state);
+        List<RedstoneTorchBlock.TurnOffEntry> list = turnOffEntries.get(world);
+
+        while (list != null && !list.isEmpty() && world.getLastUpdateTime() - list.get(0).time > 60L) {
+            list.remove(0);
         }
 
         if (this.lit) {
-            if (var5) {
-                var1.setBlockState(var2, Blocks.UNLIT_REDSTONE_TORCH.getDefaultState().with(FACING, var3.get(FACING)), 3);
-                if (this.isBurnedOut(var1, var2, true)) {
-                    var1.playSound(
-                        var2.getX() + 0.5F,
-                        var2.getY() + 0.5F,
-                        var2.getZ() + 0.5F,
+            if (bl) {
+                world.setBlockState(pos, Blocks.UNLIT_REDSTONE_TORCH.getDefaultState().with(FACING, state.get(FACING)), 3);
+                if (this.isBurnedOut(world, pos, true)) {
+                    world.playSound(
+                        pos.getX() + 0.5F,
+                        pos.getY() + 0.5F,
+                        pos.getZ() + 0.5F,
                         "random.fizz",
                         0.5F,
-                        2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F
+                        2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
                     );
 
-                    for (int var7 = 0; var7 < 5; var7++) {
-                        double var8 = var2.getX() + var4.nextDouble() * 0.6 + 0.2;
-                        double var10 = var2.getY() + var4.nextDouble() * 0.6 + 0.2;
-                        double var12 = var2.getZ() + var4.nextDouble() * 0.6 + 0.2;
-                        var1.addParticle(ParticleType.SMOKE, var8, var10, var12, 0.0, 0.0, 0.0);
+                    for (int i = 0; i < 5; i++) {
+                        double d = pos.getX() + rand.nextDouble() * 0.6 + 0.2;
+                        double e = pos.getY() + rand.nextDouble() * 0.6 + 0.2;
+                        double f = pos.getZ() + rand.nextDouble() * 0.6 + 0.2;
+                        world.addParticle(ParticleType.SMOKE, d, e, f, 0.0, 0.0, 0.0);
                     }
 
-                    var1.createAndScheduleBlockTick(var2, var1.getBlockState(var2).getBlock(), 160);
+                    world.createAndScheduleBlockTick(pos, world.getBlockState(pos).getBlock(), 160);
                 }
             }
-        } else if (!var5 && !this.isBurnedOut(var1, var2, false)) {
-            var1.setBlockState(var2, Blocks.REDSTONE_TORCH.getDefaultState().with(FACING, var3.get(FACING)), 3);
+        } else if (!bl && !this.isBurnedOut(world, pos, false)) {
+            world.setBlockState(pos, Blocks.REDSTONE_TORCH.getDefaultState().with(FACING, state.get(FACING)), 3);
         }
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.neighborUpdate(var1, var2, var3)) {
-            if (this.lit == this.shouldNotBeLit(var1, var2, var3)) {
-                var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!this.neighborUpdate(world, pos, state)) {
+            if (this.lit == this.shouldNotBeLit(world, pos, state)) {
+                world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
             }
         }
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var4 == Direction.DOWN ? this.getWeakRedstonePower(var1, var2, var3, var4) : 0;
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return facing == Direction.DOWN ? this.getWeakRedstonePower(view, pos, state, facing) : 0;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.REDSTONE_TORCH);
     }
 
@@ -147,33 +146,43 @@ public class RedstoneTorchBlock extends TorchBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomDisplayTick(World world, BlockPos pos, BlockState state, Random rand) {
         if (this.lit) {
-            double var5 = var2.getX() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var7 = var2.getY() + 0.7F + (var4.nextFloat() - 0.5F) * 0.2;
-            double var9 = var2.getZ() + 0.5F + (var4.nextFloat() - 0.5F) * 0.2;
-            Direction var11 = (Direction)var3.get(FACING);
-            if (var11.method_10538().method_10546()) {
-                Direction var12 = var11.getOpposite();
-                double var13 = 0.27F;
-                var5 += 0.27F * var12.getOffsetX();
-                var7 += 0.22F;
-                var9 += 0.27F * var12.getOffsetZ();
+            double d = pos.getX() + 0.5 + (rand.nextDouble() - 0.5) * 0.2;
+            double e = pos.getY() + 0.7 + (rand.nextDouble() - 0.5) * 0.2;
+            double f = pos.getZ() + 0.5 + (rand.nextDouble() - 0.5) * 0.2;
+            Direction direction = state.get(FACING);
+            if (direction.getAxis().isHorizontal()) {
+                Direction direction2 = direction.getOpposite();
+                double g = 0.27;
+                d += 0.27 * direction2.getOffsetX();
+                e += 0.22;
+                f += 0.27 * direction2.getOffsetZ();
             }
 
-            var1.addParticle(ParticleType.REDSTONE, var5, var7, var9, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.REDSTONE, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(Blocks.REDSTONE_TORCH);
     }
 
     @Override
-    public boolean isEqualTo(Block var1) {
-        return var1 == Blocks.UNLIT_REDSTONE_TORCH || var1 == Blocks.REDSTONE_TORCH;
+    public boolean isEqualTo(Block block) {
+        return block == Blocks.UNLIT_REDSTONE_TORCH || block == Blocks.REDSTONE_TORCH;
+    }
+
+    static class TurnOffEntry {
+        BlockPos pos;
+        long time;
+
+        public TurnOffEntry(BlockPos blockPos, long l) {
+            this.pos = blockPos;
+            this.time = l;
+        }
     }
 }
 

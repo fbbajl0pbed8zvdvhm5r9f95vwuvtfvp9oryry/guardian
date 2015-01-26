@@ -19,16 +19,16 @@ public class NineGoldRecipeDispatcher {
         {Blocks.SLIME_BLOCK, new ItemStack(Items.SLIME_BALL, 9)}
     };
 
-    public void register(RecipeDispatcher var1) {
-        for (int var2 = 0; var2 < this.recipe.length; var2++) {
-            Block var3 = (Block)this.recipe[var2][0];
-            ItemStack var4 = (ItemStack)this.recipe[var2][1];
-            var1.registerShapedRecipe(new ItemStack(var3), "###", "###", "###", '#', var4);
-            var1.registerShapedRecipe(var4, "#", '#', var3);
+    public void register(RecipeDispatcher recipes) {
+        for (int i = 0; i < this.recipe.length; i++) {
+            Block block = (Block)this.recipe[i][0];
+            ItemStack itemStack = (ItemStack)this.recipe[i][1];
+            recipes.registerShapedRecipe(new ItemStack(block), "###", "###", "###", '#', itemStack);
+            recipes.registerShapedRecipe(itemStack, "#", '#', block);
         }
 
-        var1.registerShapedRecipe(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
-        var1.registerShapedRecipe(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
+        recipes.registerShapedRecipe(new ItemStack(Items.GOLD_INGOT), "###", "###", "###", '#', Items.GOLD_NUGGET);
+        recipes.registerShapedRecipe(new ItemStack(Items.GOLD_NUGGET, 9), "#", '#', Items.GOLD_INGOT);
     }
 }
 

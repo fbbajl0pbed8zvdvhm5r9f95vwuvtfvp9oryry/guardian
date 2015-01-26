@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.class_4531;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -16,50 +15,65 @@ import org.apache.logging.log4j.Logger;
 public class FindNearestEntityGoal extends Goal {
     private static final Logger LOGGER = LogManager.getLogger();
     private MobEntity mob;
-    private final Predicate targetPredicate;
-    private final class_929 field_11953;
+    private final Predicate<LivingEntity> targetPredicate;
+    private final FollowTargetGoal.DistanceComparator field_11953;
     private LivingEntity target;
-    private Class targetClass;
+    private Class<? extends LivingEntity> targetClass;
 
-    public FindNearestEntityGoal(MobEntity var1, Class var2) {
-        this.mob = var1;
-        this.targetClass = var2;
-        if (var1 instanceof PathAwareEntity) {
+    public FindNearestEntityGoal(MobEntity mobEntity, Class<? extends LivingEntity> class_) {
+        this.mob = mobEntity;
+        this.targetClass = class_;
+        if (mobEntity instanceof PathAwareEntity) {
             LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
         }
 
-        this.targetPredicate = new class_4531(this);
-        this.field_11953 = new class_929(var1);
+        this.targetPredicate = new Predicate<LivingEntity>() {
+            public boolean apply(LivingEntity livingEntity) {
+                double d = FindNearestEntityGoal.this.method_11019();
+                if (livingEntity.isSneaking()) {
+                    d *= 0.8F;
+                }
+
+                if (livingEntity.isInvisible()) {
+                    return false;
+                } else {
+                    return livingEntity.distanceTo(FindNearestEntityGoal.this.mob) > d
+                        ? false
+                        : TrackTargetGoal.method_11025(FindNearestEntityGoal.this.mob, livingEntity, false, true);
+                }
+            }
+        };
+        this.field_11953 = new FollowTargetGoal.DistanceComparator(mobEntity);
     }
 
     @Override
     public boolean canStart() {
-        double var1 = this.method_11019();
-        List var3 = this.mob.world.getEntitiesInBox(this.targetClass, this.mob.getBoundingBox().expand(var1, 4.0, var1), this.targetPredicate);
-        Collections.sort(var3, this.field_11953);
-        if (var3.isEmpty()) {
+        double d = this.method_11019();
+        List<LivingEntity> list = this.mob.world.getEntitiesInBox(this.targetClass, this.mob.getBoundingBox().expand(d, 4.0, d), this.targetPredicate);
+        Collections.sort(list, this.field_11953);
+        if (list.isEmpty()) {
             return false;
         }
 
-        this.target = (LivingEntity)var3.get(0);
+        this.target = list.get(0);
         return true;
     }
 
     @Override
     public boolean shouldContinue() {
-        LivingEntity var1 = this.mob.getTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.mob.getTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        if (!var1.isAlive()) {
+        if (!livingEntity.isAlive()) {
             return false;
         }
 
-        double var2 = this.method_11019();
-        return this.mob.squaredDistanceTo(var1) > var2 * var2
+        double d = this.method_11019();
+        return this.mob.squaredDistanceTo(livingEntity) > d * d
             ? false
-            : !(var1 instanceof ServerPlayerEntity) || !((ServerPlayerEntity)var1).interactionManager.isCreative();
+            : !(livingEntity instanceof ServerPlayerEntity) || !((ServerPlayerEntity)livingEntity).interactionManager.isCreative();
     }
 
     @Override
@@ -75,8 +89,8 @@ public class FindNearestEntityGoal extends Goal {
     }
 
     protected double method_11019() {
-        EntityAttributeInstance var1 = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
-        return var1 == null ? 16.0 : var1.getValue();
+        EntityAttributeInstance entityAttributeInstance = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return entityAttributeInstance == null ? 16.0 : entityAttributeInstance.getValue();
     }
 }
 

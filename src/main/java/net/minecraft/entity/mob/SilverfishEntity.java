@@ -1,34 +1,38 @@
 package net.minecraft.entity.mob;
 
-import net.minecraft.class_2654;
-import net.minecraft.class_2655;
+import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.InfestedBlock;
 import net.minecraft.entity.EntityGroup;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class SilverfishEntity extends HostileEntity {
-    private class_2655 field_12087;
+    private SilverfishEntity.CallForHelpGoal callForHelpGoal;
 
-    public SilverfishEntity(World var1) {
-        super(var1);
+    public SilverfishEntity(World world) {
+        super(world);
         this.setBounds(0.4F, 0.3F);
         this.goals.add(1, new SwimGoal(this));
-        this.goals.add(3, this.field_12087 = new class_2655(this));
+        this.goals.add(3, this.callForHelpGoal = new SilverfishEntity.CallForHelpGoal(this));
         this.goals.add(4, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
-        this.goals.add(5, new class_2654(this));
+        this.goals.add(5, new SilverfishEntity.WanderAndInfestGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, true));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, true));
+        this.attackGoals.add(2, new FollowTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -70,20 +74,20 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
-        if (var1 instanceof EntityDamageSource || var1 == DamageSource.MAGIC) {
-            this.field_12087.method_11212();
+        if (source instanceof EntityDamageSource || source == DamageSource.MAGIC) {
+            this.callForHelpGoal.onHurt();
         }
 
-        return super.damage(var1, var2);
+        return super.damage(source, amount);
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
@@ -99,8 +103,8 @@ public class SilverfishEntity extends HostileEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlockState(var1.down()).getBlock() == Blocks.STONE ? 10.0F : super.getPathfindingFavor(var1);
+    public float getPathfindingFavor(BlockPos pos) {
+        return this.world.getBlockState(pos.down()).getBlock() == Blocks.STONE ? 10.0F : super.getPathfindingFavor(pos);
     }
 
     @Override
@@ -111,8 +115,8 @@ public class SilverfishEntity extends HostileEntity {
     @Override
     public boolean canSpawn() {
         if (super.canSpawn()) {
-            PlayerEntity var1 = this.world.getClosestPlayer(this, 5.0);
-            return var1 == null;
+            PlayerEntity playerEntity = this.world.getClosestPlayer(this, 5.0);
+            return playerEntity == null;
         } else {
             return false;
         }
@@ -121,6 +125,116 @@ public class SilverfishEntity extends HostileEntity {
     @Override
     public EntityGroup getGroup() {
         return EntityGroup.ARTHROPOD;
+    }
+
+    static class CallForHelpGoal extends Goal {
+        private SilverfishEntity silverfish;
+        private int delay;
+
+        public CallForHelpGoal(SilverfishEntity silverfishEntity) {
+            this.silverfish = silverfishEntity;
+        }
+
+        public void onHurt() {
+            if (this.delay == 0) {
+                this.delay = 20;
+            }
+        }
+
+        @Override
+        public boolean canStart() {
+            return this.delay > 0;
+        }
+
+        @Override
+        public void tick() {
+            this.delay--;
+            if (this.delay <= 0) {
+                World world = this.silverfish.world;
+                Random random = this.silverfish.getRandom();
+                BlockPos blockPos = new BlockPos(this.silverfish);
+
+                for (int i = 0; i <= 5 && i >= -5; i = i <= 0 ? 1 - i : 0 - i) {
+                    for (int j = 0; j <= 10 && j >= -10; j = j <= 0 ? 1 - j : 0 - j) {
+                        for (int k = 0; k <= 10 && k >= -10; k = k <= 0 ? 1 - k : 0 - k) {
+                            BlockPos blockPos2 = blockPos.add(j, i, k);
+                            BlockState blockState = world.getBlockState(blockPos2);
+                            if (blockState.getBlock() == Blocks.MONSTER_EGG) {
+                                if (world.getGameRules().getBoolean("mobGriefing")) {
+                                    world.removeBlock(blockPos2, true);
+                                } else {
+                                    world.setBlockState(blockPos2, blockState.get(InfestedBlock.VARIANT).getBlockState(), 3);
+                                }
+
+                                if (random.nextBoolean()) {
+                                    return;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    static class WanderAndInfestGoal extends WanderAroundGoal {
+        private final SilverfishEntity silverfish;
+        private Direction direction;
+        private boolean canInfest;
+
+        public WanderAndInfestGoal(SilverfishEntity silverfishEntity) {
+            super(silverfishEntity, 1.0, 10);
+            this.silverfish = silverfishEntity;
+            this.setCategoryBits(1);
+        }
+
+        @Override
+        public boolean canStart() {
+            if (this.silverfish.getTarget() != null) {
+                return false;
+            }
+
+            if (!this.silverfish.getNavigation().isIdle()) {
+                return false;
+            }
+
+            Random random = this.silverfish.getRandom();
+            if (random.nextInt(10) == 0) {
+                this.direction = Direction.random(random);
+                BlockPos blockPos = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.direction);
+                BlockState blockState = this.silverfish.world.getBlockState(blockPos);
+                if (InfestedBlock.isInfestable(blockState)) {
+                    this.canInfest = true;
+                    return true;
+                }
+            }
+
+            this.canInfest = false;
+            return super.canStart();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return this.canInfest ? false : super.shouldContinue();
+        }
+
+        @Override
+        public void start() {
+            if (!this.canInfest) {
+                super.start();
+            } else {
+                World world = this.silverfish.world;
+                BlockPos blockPos = new BlockPos(this.silverfish.x, this.silverfish.y + 0.5, this.silverfish.z).offset(this.direction);
+                BlockState blockState = world.getBlockState(blockPos);
+                if (InfestedBlock.isInfestable(blockState)) {
+                    world.setBlockState(
+                        blockPos, Blocks.MONSTER_EGG.getDefaultState().with(InfestedBlock.VARIANT, InfestedBlock.Variants.getByBlockState(blockState)), 3
+                    );
+                    this.silverfish.playSpawnEffects();
+                    this.silverfish.remove();
+                }
+            }
+        }
     }
 }
 

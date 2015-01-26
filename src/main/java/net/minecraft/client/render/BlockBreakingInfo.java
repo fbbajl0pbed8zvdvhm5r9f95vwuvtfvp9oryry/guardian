@@ -11,29 +11,29 @@ public class BlockBreakingInfo {
     private int stage;
     private int lastUpdateTick;
 
-    public BlockBreakingInfo(int var1, BlockPos var2) {
-        this.actorNetworkId = var1;
-        this.pos = var2;
+    public BlockBreakingInfo(int i, BlockPos blockPos) {
+        this.actorNetworkId = i;
+        this.pos = blockPos;
     }
 
     public BlockPos getPos() {
         return this.pos;
     }
 
-    public void setStage(int var1) {
-        if (var1 > 10) {
-            var1 = 10;
+    public void setStage(int stage) {
+        if (stage > 10) {
+            stage = 10;
         }
 
-        this.stage = var1;
+        this.stage = stage;
     }
 
     public int getStage() {
         return this.stage;
     }
 
-    public void setLastUpdateTick(int var1) {
-        this.lastUpdateTick = var1;
+    public void setLastUpdateTick(int lastUpdateTick) {
+        this.lastUpdateTick = lastUpdateTick;
     }
 
     public int getLastUpdateTick() {

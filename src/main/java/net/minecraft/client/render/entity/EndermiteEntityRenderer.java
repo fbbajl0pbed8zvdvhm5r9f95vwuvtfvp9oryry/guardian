@@ -7,18 +7,18 @@ import net.minecraft.entity.mob.EndermiteEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermiteEntityRenderer extends MobEntityRenderer {
+public class EndermiteEntityRenderer extends MobEntityRenderer<EndermiteEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/endermite.png");
 
-    public EndermiteEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new EndermiteEntityModel(), 0.3F);
+    public EndermiteEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new EndermiteEntityModel(), 0.3F);
     }
 
-    protected float method_5771(EndermiteEntity var1) {
+    protected float method_5771(EndermiteEntity endermiteEntity) {
         return 180.0F;
     }
 
-    protected Identifier getTexture(EndermiteEntity var1) {
+    protected Identifier getTexture(EndermiteEntity endermiteEntity) {
         return TEXTURE;
     }
 }

@@ -5,77 +5,77 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ResourcePackScreen;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public abstract class ResourcePackWidget implements class_1803 {
+public abstract class ResourcePackWidget implements EntryListWidget.Entry {
     private static final Identifier RESOURCE_PACKS_TEX = new Identifier("textures/gui/resource_packs.png");
     protected final MinecraftClient client;
     protected final ResourcePackScreen screen;
 
-    public ResourcePackWidget(ResourcePackScreen var1) {
-        this.screen = var1;
+    public ResourcePackWidget(ResourcePackScreen resourcePackScreen) {
+        this.screen = resourcePackScreen;
         this.client = MinecraftClient.getInstance();
     }
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
+    public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
         this.bindIcon();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
-        if ((this.client.options.touchscreen || var8) && this.isVisible()) {
+        DrawableHelper.drawTexture(x, y, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        if ((this.client.options.touchscreen || hovered) && this.isVisible()) {
             this.client.getTextureManager().bindTexture(RESOURCE_PACKS_TEX);
-            DrawableHelper.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
+            DrawableHelper.fill(x, y, x + 32, y + 32, -1601138544);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            int var9 = var6 - var2;
-            int var10 = var7 - var3;
+            int i = mouseX - x;
+            int j = mouseY - y;
             if (this.isNotSelected()) {
-                if (var9 < 32) {
-                    DrawableHelper.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                if (i < 32) {
+                    DrawableHelper.drawTexture(x, y, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(x, y, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.isSelected()) {
-                    if (var9 < 16) {
-                        DrawableHelper.drawTexture(var2, var3, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (i < 16) {
+                        DrawableHelper.drawTexture(x, y, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.drawTexture(var2, var3, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(x, y, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canSortUp()) {
-                    if (var9 < 32 && var9 > 16 && var10 < 16) {
-                        DrawableHelper.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (i < 32 && i > 16 && j < 16) {
+                        DrawableHelper.drawTexture(x, y, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(x, y, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
 
                 if (this.canSortDown()) {
-                    if (var9 < 32 && var9 > 16 && var10 > 16) {
-                        DrawableHelper.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                    if (i < 32 && i > 16 && j > 16) {
+                        DrawableHelper.drawTexture(x, y, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
-                        DrawableHelper.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                        DrawableHelper.drawTexture(x, y, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                     }
                 }
             }
         }
 
-        String var13 = this.getName();
-        int var14 = this.client.textRenderer.getStringWidth(var13);
-        if (var14 > 157) {
-            var13 = this.client.textRenderer.trimToWidth(var13, 157 - this.client.textRenderer.getStringWidth("...")) + "...";
+        String string = this.getName();
+        int k = this.client.textRenderer.getStringWidth(string);
+        if (k > 157) {
+            string = this.client.textRenderer.trimToWidth(string, 157 - this.client.textRenderer.getStringWidth("...")) + "...";
         }
 
-        this.client.textRenderer.drawWithShadow(var13, var2 + 32 + 2, var3 + 1, 16777215);
-        List var11 = this.client.textRenderer.wrapLines(this.getDescription(), 157);
+        this.client.textRenderer.drawWithShadow(string, x + 32 + 2, y + 1, 16777215);
+        List<String> list = this.client.textRenderer.wrapLines(this.getDescription(), 157);
 
-        for (int var12 = 0; var12 < 2 && var12 < var11.size(); var12++) {
-            this.client.textRenderer.drawWithShadow((String)var11.get(var12), var2 + 32 + 2, var3 + 12 + 10 * var12, 8421504);
+        for (int l = 0; l < 2 && l < list.size(); l++) {
+            this.client.textRenderer.drawWithShadow(list.get(l), x + 32 + 2, y + 12 + 10 * l, 8421504);
         }
     }
 
@@ -98,20 +98,20 @@ public abstract class ResourcePackWidget implements class_1803 {
     }
 
     protected boolean canSortUp() {
-        List var1 = this.screen.getContainingList(this);
-        int var2 = var1.indexOf(this);
-        return var2 > 0 && ((ResourcePackWidget)var1.get(var2 - 1)).isVisible();
+        List<ResourcePackWidget> list = this.screen.getContainingList(this);
+        int i = list.indexOf(this);
+        return i > 0 && list.get(i - 1).isVisible();
     }
 
     protected boolean canSortDown() {
-        List var1 = this.screen.getContainingList(this);
-        int var2 = var1.indexOf(this);
-        return var2 >= 0 && var2 < var1.size() - 1 && ((ResourcePackWidget)var1.get(var2 + 1)).isVisible();
+        List<ResourcePackWidget> list = this.screen.getContainingList(this);
+        int i = list.indexOf(this);
+        return i >= 0 && i < list.size() - 1 && list.get(i + 1).isVisible();
     }
 
     @Override
-    public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (this.isVisible() && var5 <= 32) {
+    public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
+        if (this.isVisible() && x <= 32) {
             if (this.isNotSelected()) {
                 this.screen.getContainingList(this).remove(this);
                 this.screen.getSelectedPacks().add(0, this);
@@ -119,27 +119,27 @@ public abstract class ResourcePackWidget implements class_1803 {
                 return true;
             }
 
-            if (var5 < 16 && this.isSelected()) {
+            if (x < 16 && this.isSelected()) {
                 this.screen.getContainingList(this).remove(this);
                 this.screen.getAvailablePacks().add(0, this);
                 this.screen.markDirty();
                 return true;
             }
 
-            if (var5 > 16 && var6 < 16 && this.canSortUp()) {
-                List var9 = this.screen.getContainingList(this);
-                int var10 = var9.indexOf(this);
-                var9.remove(this);
-                var9.add(var10 - 1, this);
+            if (x > 16 && y < 16 && this.canSortUp()) {
+                List<ResourcePackWidget> list = this.screen.getContainingList(this);
+                int i = list.indexOf(this);
+                list.remove(this);
+                list.add(i - 1, this);
                 this.screen.markDirty();
                 return true;
             }
 
-            if (var5 > 16 && var6 > 16 && this.canSortDown()) {
-                List var7 = this.screen.getContainingList(this);
-                int var8 = var7.indexOf(this);
-                var7.remove(this);
-                var7.add(var8 + 1, this);
+            if (x > 16 && y > 16 && this.canSortDown()) {
+                List<ResourcePackWidget> list2 = this.screen.getContainingList(this);
+                int j = list2.indexOf(this);
+                list2.remove(this);
+                list2.add(j + 1, this);
                 this.screen.markDirty();
                 return true;
             }
@@ -149,11 +149,11 @@ public abstract class ResourcePackWidget implements class_1803 {
     }
 
     @Override
-    public void method_9473(int var1, int var2, int var3) {
+    public void updatePosition(int index, int x, int y) {
     }
 
     @Override
-    public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
     }
 }
 

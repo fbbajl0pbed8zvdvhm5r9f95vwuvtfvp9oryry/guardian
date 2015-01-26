@@ -2,7 +2,6 @@ package net.minecraft.entity.effect;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +24,9 @@ public class StatusEffectStrings {
     public static final String GOLDEN_CARROT = "-0+1+2-3+13&4-4";
     public static final String WATER_BREATHING = "+0-1+2+3+13&4-4";
     public static final String RABBIT_FOOT = "+0+1-2+3&4-4+13";
-    private static final Map field_9162 = Maps.newHashMap();
-    private static final Map field_9163 = Maps.newHashMap();
-    private static final Map field_9164 = Maps.newHashMap();
+    private static final Map<Integer, String> field_9162 = Maps.newHashMap();
+    private static final Map<Integer, String> field_9163 = Maps.newHashMap();
+    private static final Map<Integer, Integer> field_9164 = Maps.newHashMap();
     private static final String[] field_4427 = new String[]{
         "potion.prefix.mundane",
         "potion.prefix.uninteresting",
@@ -63,59 +62,59 @@ public class StatusEffectStrings {
         "potion.prefix.stinky"
     };
 
-    public static boolean method_3469(int var0, int var1) {
-        return (var0 & 1 << var1) != 0;
+    public static boolean method_3469(int i, int j) {
+        return (i & 1 << j) != 0;
     }
 
-    private static int method_3479(int var0, int var1) {
-        return method_3469(var0, var1) ? 1 : 0;
+    private static int method_3479(int i, int j) {
+        return method_3469(i, j) ? 1 : 0;
     }
 
-    private static int method_3480(int var0, int var1) {
-        return method_3469(var0, var1) ? 0 : 1;
+    private static int method_3480(int i, int j) {
+        return method_3469(i, j) ? 0 : 1;
     }
 
-    public static int method_3468(int var0) {
-        return method_3470(var0, 5, 4, 3, 2, 1);
+    public static int method_3468(int i) {
+        return method_3470(i, 5, 4, 3, 2, 1);
     }
 
-    public static int method_3475(Collection var0) {
-        int var1 = 3694022;
-        if (var0 != null && !var0.isEmpty()) {
-            float var2 = 0.0F;
-            float var3 = 0.0F;
-            float var4 = 0.0F;
-            float var5 = 0.0F;
+    public static int method_3475(Collection<StatusEffectInstance> collection) {
+        int i = 3694022;
+        if (collection != null && !collection.isEmpty()) {
+            float f = 0.0F;
+            float g = 0.0F;
+            float h = 0.0F;
+            float j = 0.0F;
 
-            for (StatusEffectInstance var7 : var0) {
-                if (var7.shouldShowParticles()) {
-                    int var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()].getColor();
+            for (StatusEffectInstance statusEffectInstance : collection) {
+                if (statusEffectInstance.shouldShowParticles()) {
+                    int k = StatusEffect.STATUS_EFFECTS[statusEffectInstance.getEffectId()].getColor();
 
-                    for (int var9 = 0; var9 <= var7.getAmplifier(); var9++) {
-                        var2 += (var8 >> 16 & 0xFF) / 255.0F;
-                        var3 += (var8 >> 8 & 0xFF) / 255.0F;
-                        var4 += (var8 >> 0 & 0xFF) / 255.0F;
-                        var5++;
+                    for (int l = 0; l <= statusEffectInstance.getAmplifier(); l++) {
+                        f += (k >> 16 & 0xFF) / 255.0F;
+                        g += (k >> 8 & 0xFF) / 255.0F;
+                        h += (k >> 0 & 0xFF) / 255.0F;
+                        j++;
                     }
                 }
             }
 
-            if (var5 == 0.0F) {
+            if (j == 0.0F) {
                 return 0;
             }
 
-            var2 = var2 / var5 * 255.0F;
-            var3 = var3 / var5 * 255.0F;
-            var4 = var4 / var5 * 255.0F;
-            return (int)var2 << 16 | (int)var3 << 8 | (int)var4;
+            f = f / j * 255.0F;
+            g = g / j * 255.0F;
+            h = h / j * 255.0F;
+            return (int)f << 16 | (int)g << 8 | (int)h;
         } else {
-            return var1;
+            return i;
         }
     }
 
-    public static boolean method_4633(Collection var0) {
-        for (StatusEffectInstance var2 : var0) {
-            if (!var2.isAmbient()) {
+    public static boolean method_4633(Collection<StatusEffectInstance> collection) {
+        for (StatusEffectInstance statusEffectInstance : collection) {
+            if (!statusEffectInstance.isAmbient()) {
                 return false;
             }
         }
@@ -124,179 +123,179 @@ public class StatusEffectStrings {
     }
 
     @Environment(EnvType.CLIENT)
-    public static int getColor(int var0, boolean var1) {
-        Integer var2 = IntegerStorage.get(var0);
-        if (!var1) {
-            if (field_9164.containsKey(var2)) {
-                return (Integer)field_9164.get(var2);
+    public static int getColor(int i, boolean bl) {
+        Integer integer = IntegerStorage.get(i);
+        if (!bl) {
+            if (field_9164.containsKey(integer)) {
+                return field_9164.get(integer);
             }
 
-            int var3 = method_3475(getPotionEffects(var2, false));
-            field_9164.put(var2, var3);
-            return var3;
+            int j = method_3475(getPotionEffects(integer, false));
+            field_9164.put(integer, j);
+            return j;
         } else {
-            return method_3475(getPotionEffects(var2, true));
+            return method_3475(getPotionEffects(integer, true));
         }
     }
 
-    public static String method_3478(int var0) {
-        int var1 = method_3468(var0);
-        return field_4427[var1];
+    public static String method_3478(int i) {
+        int j = method_3468(i);
+        return field_4427[j];
     }
 
-    private static int method_3476(boolean var0, boolean var1, boolean var2, int var3, int var4, int var5, int var6) {
-        int var7 = 0;
-        if (var0) {
-            var7 = method_3480(var6, var4);
-        } else if (var3 != -1) {
-            if (var3 == 0 && method_3481(var6) == var4) {
-                var7 = 1;
-            } else if (var3 == 1 && method_3481(var6) > var4) {
-                var7 = 1;
-            } else if (var3 == 2 && method_3481(var6) < var4) {
-                var7 = 1;
+    private static int method_3476(boolean bl, boolean bl2, boolean bl3, int i, int j, int k, int l) {
+        int m = 0;
+        if (bl) {
+            m = method_3480(l, j);
+        } else if (i != -1) {
+            if (i == 0 && method_3481(l) == j) {
+                m = 1;
+            } else if (i == 1 && method_3481(l) > j) {
+                m = 1;
+            } else if (i == 2 && method_3481(l) < j) {
+                m = 1;
             }
         } else {
-            var7 = method_3479(var6, var4);
+            m = method_3479(l, j);
         }
 
-        if (var1) {
-            var7 *= var5;
+        if (bl2) {
+            m *= k;
         }
 
-        if (var2) {
-            var7 *= -1;
+        if (bl3) {
+            m *= -1;
         }
 
-        return var7;
+        return m;
     }
 
-    private static int method_3481(int var0) {
-        int var1;
-        for (var1 = 0; var0 > 0; var1++) {
-            var0 &= var0 - 1;
+    private static int method_3481(int i) {
+        int j;
+        for (j = 0; i > 0; j++) {
+            i &= i - 1;
         }
 
-        return var1;
+        return j;
     }
 
-    private static int method_3474(String var0, int var1, int var2, int var3) {
-        if (var1 < var0.length() && var2 >= 0 && var1 < var2) {
-            int var4 = var0.indexOf(124, var1);
-            if (var4 >= 0 && var4 < var2) {
-                int var17 = method_3474(var0, var1, var4 - 1, var3);
-                if (var17 > 0) {
-                    return var17;
+    private static int method_3474(String string, int i, int j, int k) {
+        if (i < string.length() && j >= 0 && i < j) {
+            int l = string.indexOf(124, i);
+            if (l >= 0 && l < j) {
+                int m = method_3474(string, i, l - 1, k);
+                if (m > 0) {
+                    return m;
                 }
 
-                int var19 = method_3474(var0, var4 + 1, var2, var3);
-                return var19 > 0 ? var19 : 0;
+                int n = method_3474(string, l + 1, j, k);
+                return n > 0 ? n : 0;
             } else {
-                int var5 = var0.indexOf(38, var1);
-                if (var5 >= 0 && var5 < var2) {
-                    int var18 = method_3474(var0, var1, var5 - 1, var3);
-                    if (var18 <= 0) {
+                int o = string.indexOf(38, i);
+                if (o >= 0 && o < j) {
+                    int p = method_3474(string, i, o - 1, k);
+                    if (p <= 0) {
                         return 0;
                     } else {
-                        int var20 = method_3474(var0, var5 + 1, var2, var3);
-                        if (var20 <= 0) {
+                        int q = method_3474(string, o + 1, j, k);
+                        if (q <= 0) {
                             return 0;
                         } else {
-                            return var18 > var20 ? var18 : var20;
+                            return p > q ? p : q;
                         }
                     }
                 } else {
-                    boolean var6 = false;
-                    boolean var7 = false;
-                    boolean var8 = false;
-                    boolean var9 = false;
-                    boolean var10 = false;
-                    byte var11 = -1;
-                    int var12 = 0;
-                    int var13 = 0;
-                    int var14 = 0;
+                    boolean bl = false;
+                    boolean bl2 = false;
+                    boolean bl3 = false;
+                    boolean bl4 = false;
+                    boolean bl5 = false;
+                    int r = -1;
+                    int s = 0;
+                    int t = 0;
+                    int u = 0;
 
-                    for (int var15 = var1; var15 < var2; var15++) {
-                        char var16 = var0.charAt(var15);
-                        if (var16 >= '0' && var16 <= '9') {
-                            if (var6) {
-                                var13 = var16 - '0';
-                                var7 = true;
+                    for (int v = i; v < j; v++) {
+                        char c = string.charAt(v);
+                        if (c >= '0' && c <= '9') {
+                            if (bl) {
+                                t = c - '0';
+                                bl2 = true;
                             } else {
-                                var12 *= 10;
-                                var12 += var16 - '0';
-                                var8 = true;
+                                s *= 10;
+                                s += c - '0';
+                                bl3 = true;
                             }
-                        } else if (var16 == '*') {
-                            var6 = true;
-                        } else if (var16 == '!') {
-                            if (var8) {
-                                var14 += method_3476(var9, var7, var10, var11, var12, var13, var3);
-                                var9 = false;
-                                var10 = false;
-                                var6 = false;
-                                var7 = false;
-                                var8 = false;
-                                var13 = 0;
-                                var12 = 0;
-                                var11 = -1;
-                            }
-
-                            var9 = true;
-                        } else if (var16 == '-') {
-                            if (var8) {
-                                var14 += method_3476(var9, var7, var10, var11, var12, var13, var3);
-                                var9 = false;
-                                var10 = false;
-                                var6 = false;
-                                var7 = false;
-                                var8 = false;
-                                var13 = 0;
-                                var12 = 0;
-                                var11 = -1;
+                        } else if (c == '*') {
+                            bl = true;
+                        } else if (c == '!') {
+                            if (bl3) {
+                                u += method_3476(bl4, bl2, bl5, r, s, t, k);
+                                bl4 = false;
+                                bl5 = false;
+                                bl = false;
+                                bl2 = false;
+                                bl3 = false;
+                                t = 0;
+                                s = 0;
+                                r = -1;
                             }
 
-                            var10 = true;
-                        } else if (var16 != '=' && var16 != '<' && var16 != '>') {
-                            if (var16 == '+' && var8) {
-                                var14 += method_3476(var9, var7, var10, var11, var12, var13, var3);
-                                var9 = false;
-                                var10 = false;
-                                var6 = false;
-                                var7 = false;
-                                var8 = false;
-                                var13 = 0;
-                                var12 = 0;
-                                var11 = -1;
+                            bl4 = true;
+                        } else if (c == '-') {
+                            if (bl3) {
+                                u += method_3476(bl4, bl2, bl5, r, s, t, k);
+                                bl4 = false;
+                                bl5 = false;
+                                bl = false;
+                                bl2 = false;
+                                bl3 = false;
+                                t = 0;
+                                s = 0;
+                                r = -1;
+                            }
+
+                            bl5 = true;
+                        } else if (c != '=' && c != '<' && c != '>') {
+                            if (c == '+' && bl3) {
+                                u += method_3476(bl4, bl2, bl5, r, s, t, k);
+                                bl4 = false;
+                                bl5 = false;
+                                bl = false;
+                                bl2 = false;
+                                bl3 = false;
+                                t = 0;
+                                s = 0;
+                                r = -1;
                             }
                         } else {
-                            if (var8) {
-                                var14 += method_3476(var9, var7, var10, var11, var12, var13, var3);
-                                var9 = false;
-                                var10 = false;
-                                var6 = false;
-                                var7 = false;
-                                var8 = false;
-                                var13 = 0;
-                                var12 = 0;
-                                var11 = -1;
+                            if (bl3) {
+                                u += method_3476(bl4, bl2, bl5, r, s, t, k);
+                                bl4 = false;
+                                bl5 = false;
+                                bl = false;
+                                bl2 = false;
+                                bl3 = false;
+                                t = 0;
+                                s = 0;
+                                r = -1;
                             }
 
-                            if (var16 == '=') {
-                                var11 = 0;
-                            } else if (var16 == '<') {
-                                var11 = 2;
-                            } else if (var16 == '>') {
-                                var11 = 1;
+                            if (c == '=') {
+                                r = 0;
+                            } else if (c == '<') {
+                                r = 2;
+                            } else if (c == '>') {
+                                r = 1;
                             }
                         }
                     }
 
-                    if (var8) {
-                        var14 += method_3476(var9, var7, var10, var11, var12, var13, var3);
+                    if (bl3) {
+                        u += method_3476(bl4, bl2, bl5, r, s, t, k);
                     }
 
-                    return var14;
+                    return u;
                 }
             }
         } else {
@@ -304,146 +303,146 @@ public class StatusEffectStrings {
         }
     }
 
-    public static List getPotionEffects(int var0, boolean var1) {
-        ArrayList var2 = null;
+    public static List<StatusEffectInstance> getPotionEffects(int i, boolean bl) {
+        List<StatusEffectInstance> list = null;
 
-        for (StatusEffect var6 : StatusEffect.STATUS_EFFECTS) {
-            if (var6 != null && (!var6.method_2448() || var1)) {
-                String var7 = (String)field_9162.get(var6.getId());
-                if (var7 != null) {
-                    int var8 = method_3474(var7, 0, var7.length(), var0);
-                    if (var8 > 0) {
-                        int var9 = 0;
-                        String var10 = (String)field_9163.get(var6.getId());
-                        if (var10 != null) {
-                            var9 = method_3474(var10, 0, var10.length(), var0);
-                            if (var9 < 0) {
-                                var9 = 0;
+        for (StatusEffect statusEffect : StatusEffect.STATUS_EFFECTS) {
+            if (statusEffect != null && (!statusEffect.method_2448() || bl)) {
+                String string = field_9162.get(statusEffect.getId());
+                if (string != null) {
+                    int l = method_3474(string, 0, string.length(), i);
+                    if (l > 0) {
+                        int m = 0;
+                        String string2 = field_9163.get(statusEffect.getId());
+                        if (string2 != null) {
+                            m = method_3474(string2, 0, string2.length(), i);
+                            if (m < 0) {
+                                m = 0;
                             }
                         }
 
-                        if (var6.isInstant()) {
-                            var8 = 1;
+                        if (statusEffect.isInstant()) {
+                            l = 1;
                         } else {
-                            var8 = 1200 * (var8 * 3 + (var8 - 1) * 2);
-                            var8 >>= var9;
-                            var8 = (int)Math.round(var8 * var6.method_2446());
-                            if ((var0 & 16384) != 0) {
-                                var8 = (int)Math.round(var8 * 0.75 + 0.5);
+                            l = 1200 * (l * 3 + (l - 1) * 2);
+                            l >>= m;
+                            l = (int)Math.round(l * statusEffect.method_2446());
+                            if ((i & 16384) != 0) {
+                                l = (int)Math.round(l * 0.75 + 0.5);
                             }
                         }
 
-                        if (var2 == null) {
-                            var2 = Lists.newArrayList();
+                        if (list == null) {
+                            list = Lists.newArrayList();
                         }
 
-                        StatusEffectInstance var11 = new StatusEffectInstance(var6.getId(), var8, var9);
-                        if ((var0 & 16384) != 0) {
-                            var11.setSplash(true);
+                        StatusEffectInstance statusEffectInstance = new StatusEffectInstance(statusEffect.getId(), l, m);
+                        if ((i & 16384) != 0) {
+                            statusEffectInstance.setSplash(true);
                         }
 
-                        var2.add(var11);
+                        list.add(statusEffectInstance);
                     }
                 }
             }
         }
 
-        return var2;
+        return list;
     }
 
-    private static int method_3471(int var0, int var1, boolean var2, boolean var3, boolean var4) {
-        if (var4) {
-            if (!method_3469(var0, var1)) {
+    private static int method_3471(int i, int j, boolean bl, boolean bl2, boolean bl3) {
+        if (bl3) {
+            if (!method_3469(i, j)) {
                 return 0;
             }
-        } else if (var2) {
-            var0 &= ~(1 << var1);
-        } else if (var3) {
-            if ((var0 & 1 << var1) == 0) {
-                var0 |= 1 << var1;
+        } else if (bl) {
+            i &= ~(1 << j);
+        } else if (bl2) {
+            if ((i & 1 << j) == 0) {
+                i |= 1 << j;
             } else {
-                var0 &= ~(1 << var1);
+                i &= ~(1 << j);
             }
         } else {
-            var0 |= 1 << var1;
+            i |= 1 << j;
         }
 
-        return var0;
+        return i;
     }
 
-    public static int getStatusEffectData(int var0, String var1) {
-        byte var2 = 0;
-        int var3 = var1.length();
-        boolean var4 = false;
-        boolean var5 = false;
-        boolean var6 = false;
-        boolean var7 = false;
-        int var8 = 0;
+    public static int getStatusEffectData(int i, String string) {
+        int j = 0;
+        int k = string.length();
+        boolean bl = false;
+        boolean bl2 = false;
+        boolean bl3 = false;
+        boolean bl4 = false;
+        int l = 0;
 
-        for (int var9 = var2; var9 < var3; var9++) {
-            char var10 = var1.charAt(var9);
-            if (var10 >= '0' && var10 <= '9') {
-                var8 *= 10;
-                var8 += var10 - '0';
-                var4 = true;
-            } else if (var10 == '!') {
-                if (var4) {
-                    var0 = method_3471(var0, var8, var6, var5, var7);
-                    var7 = false;
-                    var5 = false;
-                    var6 = false;
-                    var4 = false;
-                    var8 = 0;
+        for (int m = j; m < k; m++) {
+            char c = string.charAt(m);
+            if (c >= '0' && c <= '9') {
+                l *= 10;
+                l += c - '0';
+                bl = true;
+            } else if (c == '!') {
+                if (bl) {
+                    i = method_3471(i, l, bl3, bl2, bl4);
+                    bl4 = false;
+                    bl2 = false;
+                    bl3 = false;
+                    bl = false;
+                    l = 0;
                 }
 
-                var5 = true;
-            } else if (var10 == '-') {
-                if (var4) {
-                    var0 = method_3471(var0, var8, var6, var5, var7);
-                    var7 = false;
-                    var5 = false;
-                    var6 = false;
-                    var4 = false;
-                    var8 = 0;
+                bl2 = true;
+            } else if (c == '-') {
+                if (bl) {
+                    i = method_3471(i, l, bl3, bl2, bl4);
+                    bl4 = false;
+                    bl2 = false;
+                    bl3 = false;
+                    bl = false;
+                    l = 0;
                 }
 
-                var6 = true;
-            } else if (var10 == '+') {
-                if (var4) {
-                    var0 = method_3471(var0, var8, var6, var5, var7);
-                    var7 = false;
-                    var5 = false;
-                    var6 = false;
-                    var4 = false;
-                    var8 = 0;
+                bl3 = true;
+            } else if (c == '+') {
+                if (bl) {
+                    i = method_3471(i, l, bl3, bl2, bl4);
+                    bl4 = false;
+                    bl2 = false;
+                    bl3 = false;
+                    bl = false;
+                    l = 0;
                 }
-            } else if (var10 == '&') {
-                if (var4) {
-                    var0 = method_3471(var0, var8, var6, var5, var7);
-                    var7 = false;
-                    var5 = false;
-                    var6 = false;
-                    var4 = false;
-                    var8 = 0;
+            } else if (c == '&') {
+                if (bl) {
+                    i = method_3471(i, l, bl3, bl2, bl4);
+                    bl4 = false;
+                    bl2 = false;
+                    bl3 = false;
+                    bl = false;
+                    l = 0;
                 }
 
-                var7 = true;
+                bl4 = true;
             }
         }
 
-        if (var4) {
-            var0 = method_3471(var0, var8, var6, var5, var7);
+        if (bl) {
+            i = method_3471(i, l, bl3, bl2, bl4);
         }
 
-        return var0 & 32767;
+        return i & 32767;
     }
 
-    public static int method_3470(int var0, int var1, int var2, int var3, int var4, int var5) {
-        return (method_3469(var0, var1) ? 16 : 0)
-            | (method_3469(var0, var2) ? 8 : 0)
-            | (method_3469(var0, var3) ? 4 : 0)
-            | (method_3469(var0, var4) ? 2 : 0)
-            | (method_3469(var0, var5) ? 1 : 0);
+    public static int method_3470(int i, int j, int k, int l, int m, int n) {
+        return (method_3469(i, j) ? 16 : 0)
+            | (method_3469(i, k) ? 8 : 0)
+            | (method_3469(i, l) ? 4 : 0)
+            | (method_3469(i, m) ? 2 : 0)
+            | (method_3469(i, n) ? 1 : 0);
     }
 
     static {

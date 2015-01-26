@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.class_2558;
-import net.minecraft.class_2560;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.LockableScreenHandlerFactory;
@@ -14,7 +12,6 @@ import net.minecraft.inventory.DoubleInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
@@ -28,17 +25,17 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class ChestBlock extends BlockWithEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
     /**
      * 0 = normal
      * 1 = trapped
      */
     public final int type;
 
-    protected ChestBlock(int var1) {
+    protected ChestBlock(int i) {
         super(Material.WOOD);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
-        this.type = var1;
+        this.type = i;
         this.setItemGroup(ItemGroup.DECORATIONS);
         this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
     }
@@ -59,14 +56,14 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        if (var1.getBlockState(var2.north()).getBlock() == this) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        if (view.getBlockState(pos.north()).getBlock() == this) {
             this.setBoundingBox(0.0625F, 0.0F, 0.0F, 0.9375F, 0.875F, 0.9375F);
-        } else if (var1.getBlockState(var2.south()).getBlock() == this) {
+        } else if (view.getBlockState(pos.south()).getBlock() == this) {
             this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 1.0F);
-        } else if (var1.getBlockState(var2.west()).getBlock() == this) {
+        } else if (view.getBlockState(pos.west()).getBlock() == this) {
             this.setBoundingBox(0.0F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
-        } else if (var1.getBlockState(var2.east()).getBlock() == this) {
+        } else if (view.getBlockState(pos.east()).getBlock() == this) {
             this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 1.0F, 0.875F, 0.9375F);
         } else {
             this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
@@ -74,228 +71,228 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        this.getNearbyChest(var1, var2, var3);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        this.getNearbyChest(world, pos, state);
 
-        for (Direction var5 : class_2560.HORIZONTAL) {
-            BlockPos var6 = var2.offset(var5);
-            BlockState var7 = var1.getBlockState(var6);
-            if (var7.getBlock() == this) {
-                this.getNearbyChest(var1, var6, var7);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            BlockPos blockPos = pos.offset(direction);
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() == this) {
+                this.getNearbyChest(world, blockPos, blockState);
             }
         }
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getDefaultState().with(FACING, var8.getHorizontalDirection());
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return this.getDefaultState().with(FACING, entity.getHorizontalDirection());
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        Direction var6 = Direction.fromHorizontal(MathHelper.floor(var4.yaw * 4.0F / 360.0F + 0.5) & 3).getOpposite();
-        var3 = var3.with(FACING, var6);
-        BlockPos var7 = var2.north();
-        BlockPos var8 = var2.south();
-        BlockPos var9 = var2.west();
-        BlockPos var10 = var2.east();
-        boolean var11 = this == var1.getBlockState(var7).getBlock();
-        boolean var12 = this == var1.getBlockState(var8).getBlock();
-        boolean var13 = this == var1.getBlockState(var9).getBlock();
-        boolean var14 = this == var1.getBlockState(var10).getBlock();
-        if (!var11 && !var12 && !var13 && !var14) {
-            var1.setBlockState(var2, var3, 3);
-        } else if (var6.method_10538() != class_2558.X || !var11 && !var12) {
-            if (var6.method_10538() == class_2558.Z && (var13 || var14)) {
-                if (var13) {
-                    var1.setBlockState(var9, var3, 3);
+    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+        Direction direction = Direction.fromHorizontal(MathHelper.floor(placer.yaw * 4.0F / 360.0F + 0.5) & 3).getOpposite();
+        state = state.with(FACING, direction);
+        BlockPos blockPos = pos.north();
+        BlockPos blockPos2 = pos.south();
+        BlockPos blockPos3 = pos.west();
+        BlockPos blockPos4 = pos.east();
+        boolean bl = this == world.getBlockState(blockPos).getBlock();
+        boolean bl2 = this == world.getBlockState(blockPos2).getBlock();
+        boolean bl3 = this == world.getBlockState(blockPos3).getBlock();
+        boolean bl4 = this == world.getBlockState(blockPos4).getBlock();
+        if (!bl && !bl2 && !bl3 && !bl4) {
+            world.setBlockState(pos, state, 3);
+        } else if (direction.getAxis() != Direction.Axis.X || !bl && !bl2) {
+            if (direction.getAxis() == Direction.Axis.Z && (bl3 || bl4)) {
+                if (bl3) {
+                    world.setBlockState(blockPos3, state, 3);
                 } else {
-                    var1.setBlockState(var10, var3, 3);
+                    world.setBlockState(blockPos4, state, 3);
                 }
 
-                var1.setBlockState(var2, var3, 3);
+                world.setBlockState(pos, state, 3);
             }
         } else {
-            if (var11) {
-                var1.setBlockState(var7, var3, 3);
+            if (bl) {
+                world.setBlockState(blockPos, state, 3);
             } else {
-                var1.setBlockState(var8, var3, 3);
+                world.setBlockState(blockPos2, state, 3);
             }
 
-            var1.setBlockState(var2, var3, 3);
+            world.setBlockState(pos, state, 3);
         }
 
-        if (var5.hasCustomName()) {
-            BlockEntity var15 = var1.getBlockEntity(var2);
-            if (var15 instanceof ChestBlockEntity) {
-                ((ChestBlockEntity)var15).setTranslationKeyName(var5.getCustomName());
+        if (itemStack.hasCustomName()) {
+            BlockEntity blockEntity = world.getBlockEntity(pos);
+            if (blockEntity instanceof ChestBlockEntity) {
+                ((ChestBlockEntity)blockEntity).setTranslationKeyName(itemStack.getCustomName());
             }
         }
     }
 
-    public BlockState getNearbyChest(World var1, BlockPos var2, BlockState var3) {
-        if (var1.isClient) {
-            return var3;
+    public BlockState getNearbyChest(World world, BlockPos pos, BlockState state) {
+        if (world.isClient) {
+            return state;
         }
 
-        BlockState var4 = var1.getBlockState(var2.north());
-        BlockState var5 = var1.getBlockState(var2.south());
-        BlockState var6 = var1.getBlockState(var2.west());
-        BlockState var7 = var1.getBlockState(var2.east());
-        Direction var8 = (Direction)var3.get(FACING);
-        Block var9 = var4.getBlock();
-        Block var10 = var5.getBlock();
-        Block var11 = var6.getBlock();
-        Block var12 = var7.getBlock();
-        if (var9 != this && var10 != this) {
-            boolean var22 = var9.isFullBlock();
-            boolean var23 = var10.isFullBlock();
-            if (var11 == this || var12 == this) {
-                BlockPos var24 = var11 == this ? var2.west() : var2.east();
-                BlockState var25 = var1.getBlockState(var24.north());
-                BlockState var26 = var1.getBlockState(var24.south());
-                var8 = Direction.SOUTH;
-                Direction var27;
-                if (var11 == this) {
-                    var27 = (Direction)var6.get(FACING);
+        BlockState blockState = world.getBlockState(pos.north());
+        BlockState blockState2 = world.getBlockState(pos.south());
+        BlockState blockState3 = world.getBlockState(pos.west());
+        BlockState blockState4 = world.getBlockState(pos.east());
+        Direction direction = state.get(FACING);
+        Block block = blockState.getBlock();
+        Block block2 = blockState2.getBlock();
+        Block block3 = blockState3.getBlock();
+        Block block4 = blockState4.getBlock();
+        if (block != this && block2 != this) {
+            boolean bl = block.isFullBlock();
+            boolean bl2 = block2.isFullBlock();
+            if (block3 == this || block4 == this) {
+                BlockPos blockPos2 = block3 == this ? pos.west() : pos.east();
+                BlockState blockState7 = world.getBlockState(blockPos2.north());
+                BlockState blockState8 = world.getBlockState(blockPos2.south());
+                direction = Direction.SOUTH;
+                Direction direction4;
+                if (block3 == this) {
+                    direction4 = blockState3.get(FACING);
                 } else {
-                    var27 = (Direction)var7.get(FACING);
+                    direction4 = blockState4.get(FACING);
                 }
 
-                if (var27 == Direction.NORTH) {
-                    var8 = Direction.NORTH;
+                if (direction4 == Direction.NORTH) {
+                    direction = Direction.NORTH;
                 }
 
-                Block var19 = var25.getBlock();
-                Block var20 = var26.getBlock();
-                if ((var22 || var19.isFullBlock()) && !var23 && !var20.isFullBlock()) {
-                    var8 = Direction.SOUTH;
+                Block block7 = blockState7.getBlock();
+                Block block8 = blockState8.getBlock();
+                if ((bl || block7.isFullBlock()) && !bl2 && !block8.isFullBlock()) {
+                    direction = Direction.SOUTH;
                 }
 
-                if ((var23 || var20.isFullBlock()) && !var22 && !var19.isFullBlock()) {
-                    var8 = Direction.NORTH;
+                if ((bl2 || block8.isFullBlock()) && !bl && !block7.isFullBlock()) {
+                    direction = Direction.NORTH;
                 }
             }
         } else {
-            BlockPos var13 = var9 == this ? var2.north() : var2.south();
-            BlockState var14 = var1.getBlockState(var13.west());
-            BlockState var15 = var1.getBlockState(var13.east());
-            var8 = Direction.EAST;
-            Direction var16;
-            if (var9 == this) {
-                var16 = (Direction)var4.get(FACING);
+            BlockPos blockPos = block == this ? pos.north() : pos.south();
+            BlockState blockState5 = world.getBlockState(blockPos.west());
+            BlockState blockState6 = world.getBlockState(blockPos.east());
+            direction = Direction.EAST;
+            Direction direction2;
+            if (block == this) {
+                direction2 = blockState.get(FACING);
             } else {
-                var16 = (Direction)var5.get(FACING);
+                direction2 = blockState2.get(FACING);
             }
 
-            if (var16 == Direction.WEST) {
-                var8 = Direction.WEST;
+            if (direction2 == Direction.WEST) {
+                direction = Direction.WEST;
             }
 
-            Block var17 = var14.getBlock();
-            Block var18 = var15.getBlock();
-            if ((var11.isFullBlock() || var17.isFullBlock()) && !var12.isFullBlock() && !var18.isFullBlock()) {
-                var8 = Direction.EAST;
+            Block block5 = blockState5.getBlock();
+            Block block6 = blockState6.getBlock();
+            if ((block3.isFullBlock() || block5.isFullBlock()) && !block4.isFullBlock() && !block6.isFullBlock()) {
+                direction = Direction.EAST;
             }
 
-            if ((var12.isFullBlock() || var18.isFullBlock()) && !var11.isFullBlock() && !var17.isFullBlock()) {
-                var8 = Direction.WEST;
+            if ((block4.isFullBlock() || block6.isFullBlock()) && !block3.isFullBlock() && !block5.isFullBlock()) {
+                direction = Direction.WEST;
             }
         }
 
-        var3 = var3.with(FACING, var8);
-        var1.setBlockState(var2, var3, 3);
-        return var3;
+        state = state.with(FACING, direction);
+        world.setBlockState(pos, state, 3);
+        return state;
     }
 
-    public BlockState changeFacing(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = null;
+    public BlockState changeFacing(World world, BlockPos blockPos, BlockState blockState) {
+        Direction direction = null;
 
-        for (Direction var6 : class_2560.HORIZONTAL) {
-            BlockState var7 = var1.getBlockState(var2.offset(var6));
-            if (var7.getBlock() == this) {
-                return var3;
+        for (Direction direction2 : Direction.DirectionType.HORIZONTAL) {
+            BlockState blockState2 = world.getBlockState(blockPos.offset(direction2));
+            if (blockState2.getBlock() == this) {
+                return blockState;
             }
 
-            if (var7.getBlock().isFullBlock()) {
-                if (var4 != null) {
-                    var4 = null;
+            if (blockState2.getBlock().isFullBlock()) {
+                if (direction != null) {
+                    direction = null;
                     break;
                 }
 
-                var4 = var6;
+                direction = direction2;
             }
         }
 
-        if (var4 != null) {
-            return var3.with(FACING, var4.getOpposite());
+        if (direction != null) {
+            return blockState.with(FACING, direction.getOpposite());
         }
 
-        Direction var8 = (Direction)var3.get(FACING);
-        if (var1.getBlockState(var2.offset(var8)).getBlock().isFullBlock()) {
-            var8 = var8.getOpposite();
+        Direction direction3 = blockState.get(FACING);
+        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isFullBlock()) {
+            direction3 = direction3.getOpposite();
         }
 
-        if (var1.getBlockState(var2.offset(var8)).getBlock().isFullBlock()) {
-            var8 = var8.rotateYClockwise();
+        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isFullBlock()) {
+            direction3 = direction3.rotateYClockwise();
         }
 
-        if (var1.getBlockState(var2.offset(var8)).getBlock().isFullBlock()) {
-            var8 = var8.getOpposite();
+        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isFullBlock()) {
+            direction3 = direction3.getOpposite();
         }
 
-        return var3.with(FACING, var8);
+        return blockState.with(FACING, direction3);
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        int var3 = 0;
-        BlockPos var4 = var2.west();
-        BlockPos var5 = var2.east();
-        BlockPos var6 = var2.north();
-        BlockPos var7 = var2.south();
-        if (var1.getBlockState(var4).getBlock() == this) {
-            if (this.isSurroundedBySameType(var1, var4)) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        int i = 0;
+        BlockPos blockPos = pos.west();
+        BlockPos blockPos2 = pos.east();
+        BlockPos blockPos3 = pos.north();
+        BlockPos blockPos4 = pos.south();
+        if (world.getBlockState(blockPos).getBlock() == this) {
+            if (this.isSurroundedBySameType(world, blockPos)) {
                 return false;
             }
 
-            var3++;
+            i++;
         }
 
-        if (var1.getBlockState(var5).getBlock() == this) {
-            if (this.isSurroundedBySameType(var1, var5)) {
+        if (world.getBlockState(blockPos2).getBlock() == this) {
+            if (this.isSurroundedBySameType(world, blockPos2)) {
                 return false;
             }
 
-            var3++;
+            i++;
         }
 
-        if (var1.getBlockState(var6).getBlock() == this) {
-            if (this.isSurroundedBySameType(var1, var6)) {
+        if (world.getBlockState(blockPos3).getBlock() == this) {
+            if (this.isSurroundedBySameType(world, blockPos3)) {
                 return false;
             }
 
-            var3++;
+            i++;
         }
 
-        if (var1.getBlockState(var7).getBlock() == this) {
-            if (this.isSurroundedBySameType(var1, var7)) {
+        if (world.getBlockState(blockPos4).getBlock() == this) {
+            if (this.isSurroundedBySameType(world, blockPos4)) {
                 return false;
             }
 
-            var3++;
+            i++;
         }
 
-        return var3 <= 1;
+        return i <= 1;
     }
 
-    private boolean isSurroundedBySameType(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2).getBlock() != this) {
+    private boolean isSurroundedBySameType(World world, BlockPos pos) {
+        if (world.getBlockState(pos).getBlock() != this) {
             return false;
         }
 
-        for (Direction var4 : class_2560.HORIZONTAL) {
-            if (var1.getBlockState(var2.offset(var4)).getBlock() == this) {
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (world.getBlockState(pos.offset(direction)).getBlock() == this) {
                 return true;
             }
         }
@@ -304,79 +301,83 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        super.neighborUpdate(var1, var2, var3, var4);
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        if (var5 instanceof ChestBlockEntity) {
-            var5.resetBlock();
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        super.neighborUpdate(world, pos, state, block);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof ChestBlockEntity) {
+            blockEntity.resetBlock();
         }
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (var4 instanceof Inventory) {
-            ItemScatterer.spawn(var1, var2, (Inventory)var4);
-            var1.updateHorizontalAdjacent(var2, this);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof Inventory) {
+            ItemScatterer.spawn(world, pos, (Inventory)blockEntity);
+            world.updateHorizontalAdjacent(pos, this);
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (world.isClient) {
             return true;
         }
 
-        LockableScreenHandlerFactory var9 = this.createScreenHandlerFactory(var1, var2);
-        if (var9 != null) {
-            var4.openInventory(var9);
+        LockableScreenHandlerFactory lockableScreenHandlerFactory = this.createScreenHandlerFactory(world, pos);
+        if (lockableScreenHandlerFactory != null) {
+            player.openInventory(lockableScreenHandlerFactory);
             if (this.type == 0) {
-                var4.incrementStat(Stats.CHEST_OPENED);
+                player.incrementStat(Stats.CHEST_OPENED);
             } else if (this.type == 1) {
-                var4.incrementStat(Stats.TRAPPED_CHEST_TRIGGERED);
+                player.incrementStat(Stats.TRAPPED_CHEST_TRIGGERED);
             }
         }
 
         return true;
     }
 
-    public LockableScreenHandlerFactory createScreenHandlerFactory(World var1, BlockPos var2) {
-        BlockEntity var3 = var1.getBlockEntity(var2);
-        if (!(var3 instanceof ChestBlockEntity)) {
+    public LockableScreenHandlerFactory createScreenHandlerFactory(World world, BlockPos pos) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (!(blockEntity instanceof ChestBlockEntity)) {
             return null;
         }
 
-        NamedScreenHandlerFactory var4 = (ChestBlockEntity)var3;
-        if (this.isChestBlocked(var1, var2)) {
+        LockableScreenHandlerFactory lockableScreenHandlerFactory = (ChestBlockEntity)blockEntity;
+        if (this.isChestBlocked(world, pos)) {
             return null;
         }
 
-        for (Direction var6 : class_2560.HORIZONTAL) {
-            BlockPos var7 = var2.offset(var6);
-            Block var8 = var1.getBlockState(var7).getBlock();
-            if (var8 == this) {
-                if (this.isChestBlocked(var1, var7)) {
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            BlockPos blockPos = pos.offset(direction);
+            Block block = world.getBlockState(blockPos).getBlock();
+            if (block == this) {
+                if (this.isChestBlocked(world, blockPos)) {
                     return null;
                 }
 
-                BlockEntity var9 = var1.getBlockEntity(var7);
-                if (var9 instanceof ChestBlockEntity) {
-                    if (var6 != Direction.WEST && var6 != Direction.NORTH) {
-                        var4 = new DoubleInventory("container.chestDouble", var4, (ChestBlockEntity)var9);
+                BlockEntity blockEntity2 = world.getBlockEntity(blockPos);
+                if (blockEntity2 instanceof ChestBlockEntity) {
+                    if (direction != Direction.WEST && direction != Direction.NORTH) {
+                        lockableScreenHandlerFactory = new DoubleInventory(
+                            "container.chestDouble", lockableScreenHandlerFactory, (ChestBlockEntity)blockEntity2
+                        );
                     } else {
-                        var4 = new DoubleInventory("container.chestDouble", (ChestBlockEntity)var9, var4);
+                        lockableScreenHandlerFactory = new DoubleInventory(
+                            "container.chestDouble", (ChestBlockEntity)blockEntity2, lockableScreenHandlerFactory
+                        );
                     }
                 }
             }
         }
 
-        return var4;
+        return lockableScreenHandlerFactory;
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new ChestBlockEntity();
     }
 
@@ -386,39 +387,39 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
         if (!this.emitsRedstonePower()) {
             return 0;
         }
 
-        int var5 = 0;
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        if (var6 instanceof ChestBlockEntity) {
-            var5 = ((ChestBlockEntity)var6).viewerCount;
+        int i = 0;
+        BlockEntity blockEntity = view.getBlockEntity(pos);
+        if (blockEntity instanceof ChestBlockEntity) {
+            i = ((ChestBlockEntity)blockEntity).viewerCount;
         }
 
-        return MathHelper.clamp(var5, 0, 15);
+        return MathHelper.clamp(i, 0, 15);
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var4 == Direction.UP ? this.getWeakRedstonePower(var1, var2, var3, var4) : 0;
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return facing == Direction.UP ? this.getWeakRedstonePower(view, pos, state, facing) : 0;
     }
 
-    private boolean isChestBlocked(World var1, BlockPos var2) {
-        return this.isUnderSolidBlock(var1, var2) || this.hasCatOnTop(var1, var2);
+    private boolean isChestBlocked(World world, BlockPos pos) {
+        return this.isUnderSolidBlock(world, pos) || this.hasCatOnTop(world, pos);
     }
 
-    private boolean isUnderSolidBlock(World var1, BlockPos var2) {
-        return var1.getBlockState(var2.up()).getBlock().isFullCube();
+    private boolean isUnderSolidBlock(World world, BlockPos pos) {
+        return world.getBlockState(pos.up()).getBlock().isFullCube();
     }
 
-    private boolean hasCatOnTop(World var1, BlockPos var2) {
-        for (Entity var4 : var1.getEntitiesInBox(
-            OcelotEntity.class, new Box(var2.getX(), var2.getY() + 1, var2.getZ(), var2.getX() + 1, var2.getY() + 2, var2.getZ() + 1)
+    private boolean hasCatOnTop(World world, BlockPos pos) {
+        for (Entity entity : world.getEntitiesInBox(
+            OcelotEntity.class, new Box(pos.getX(), pos.getY() + 1, pos.getZ(), pos.getX() + 1, pos.getY() + 2, pos.getZ() + 1)
         )) {
-            OcelotEntity var5 = (OcelotEntity)var4;
-            if (var5.isSitting()) {
+            OcelotEntity ocelotEntity = (OcelotEntity)entity;
+            if (ocelotEntity.isSitting()) {
                 return true;
             }
         }
@@ -432,23 +433,23 @@ public class ChestBlock extends BlockWithEntity {
     }
 
     @Override
-    public int getComparatorOutput(World var1, BlockPos var2) {
-        return ScreenHandler.calculateComparatorOutput(this.createScreenHandlerFactory(var1, var2));
+    public int getComparatorOutput(World world, BlockPos pos) {
+        return ScreenHandler.calculateComparatorOutput(this.createScreenHandlerFactory(world, pos));
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        Direction var2 = Direction.getById(var1);
-        if (var2.method_10538() == class_2558.Y) {
-            var2 = Direction.NORTH;
+    public BlockState stateFromData(int data) {
+        Direction direction = Direction.getById(data);
+        if (direction.getAxis() == Direction.Axis.Y) {
+            direction = Direction.NORTH;
         }
 
-        return this.getDefaultState().with(FACING, var2);
+        return this.getDefaultState().with(FACING, direction);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((Direction)var1.get(FACING)).getId();
+    public int getData(BlockState state) {
+        return state.get(FACING).getId();
     }
 
     @Override

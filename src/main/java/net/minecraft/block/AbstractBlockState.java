@@ -5,45 +5,54 @@ import com.google.common.base.Joiner;
 import com.google.common.collect.Iterables;
 import java.util.Collection;
 import java.util.Iterator;
-import net.minecraft.class_4678;
+import java.util.Map.Entry;
 import net.minecraft.state.property.Property;
 
 public abstract class AbstractBlockState implements BlockState {
     private static final Joiner JOINER = Joiner.on(',');
-    private static final Function BLOCKSTATE_PROPERTY_ENTRY_FUNCTION = new class_4678();
+    private static final Function<Entry<Property, Comparable>, String> BLOCKSTATE_PROPERTY_ENTRY_FUNCTION = new Function<Entry<Property, Comparable>, String>() {
+        public String apply(Entry<Property, Comparable> entry) {
+            if (entry == null) {
+                return "<NULL>";
+            }
+
+            Property property = entry.getKey();
+            return property.getName() + "=" + property.name(entry.getValue());
+        }
+    };
 
     @Override
-    public BlockState withDefaultValue(Property var1) {
-        return this.with(var1, (Comparable)getNextPropertyValue(var1.getValues(), this.get(var1)));
+    public <T extends Comparable<T>> BlockState withDefaultValue(Property<T> property) {
+        return this.with(property, getNextPropertyValue(property.getValues(), this.get(property)));
     }
 
-    protected static Object getNextPropertyValue(Collection var0, Object var1) {
-        Iterator var2 = var0.iterator();
+    protected static <T> T getNextPropertyValue(Collection<T> possibleValues, T value) {
+        Iterator<T> iterator = possibleValues.iterator();
 
-        while (var2.hasNext()) {
-            if (var2.next().equals(var1)) {
-                if (var2.hasNext()) {
-                    return var2.next();
+        while (iterator.hasNext()) {
+            if (iterator.next().equals(value)) {
+                if (iterator.hasNext()) {
+                    return iterator.next();
                 }
 
-                return var0.iterator().next();
+                return possibleValues.iterator().next();
             }
         }
 
-        return var2.next();
+        return iterator.next();
     }
 
     @Override
     public String toString() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(Block.REGISTRY.getIdentifier(this.getBlock()));
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append(Block.REGISTRY.getIdentifier(this.getBlock()));
         if (!this.getPropertyMap().isEmpty()) {
-            var1.append("[");
-            JOINER.appendTo(var1, Iterables.transform(this.getPropertyMap().entrySet(), BLOCKSTATE_PROPERTY_ENTRY_FUNCTION));
-            var1.append("]");
+            stringBuilder.append("[");
+            JOINER.appendTo(stringBuilder, Iterables.transform(this.getPropertyMap().entrySet(), BLOCKSTATE_PROPERTY_ENTRY_FUNCTION));
+            stringBuilder.append("]");
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 }
 

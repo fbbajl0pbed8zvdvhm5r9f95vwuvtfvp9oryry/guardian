@@ -93,68 +93,68 @@ public class RabbitEntityModel extends EntityModel {
         this.method_9645(this.field_10579, 0.0F, 0.0F, 0.0F);
     }
 
-    private void method_9645(ModelPart var1, float var2, float var3, float var4) {
-        var1.posX = var2;
-        var1.posY = var3;
-        var1.posZ = var4;
+    private void method_9645(ModelPart modelPart, float f, float g, float h) {
+        modelPart.posX = f;
+        modelPart.posY = g;
+        modelPart.posZ = h;
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         if (this.child) {
-            float var8 = 2.0F;
+            float f = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.translate(0.0F, 5.0F * var7, 2.0F * var7);
-            this.field_10575.render(var7);
-            this.field_10577.render(var7);
-            this.field_10576.render(var7);
-            this.field_10579.render(var7);
+            GlStateManager.translate(0.0F, 5.0F * scale, 2.0F * scale);
+            this.field_10575.render(scale);
+            this.field_10577.render(scale);
+            this.field_10576.render(scale);
+            this.field_10579.render(scale);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scale(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translate(0.0F, 24.0F * var7, 0.0F);
-            this.field_10568.render(var7);
-            this.field_10569.render(var7);
-            this.field_10570.render(var7);
-            this.field_10571.render(var7);
-            this.field_10572.render(var7);
-            this.field_10573.render(var7);
-            this.field_10574.render(var7);
-            this.field_10578.render(var7);
+            GlStateManager.scale(1.0F / f, 1.0F / f, 1.0F / f);
+            GlStateManager.translate(0.0F, 24.0F * scale, 0.0F);
+            this.field_10568.render(scale);
+            this.field_10569.render(scale);
+            this.field_10570.render(scale);
+            this.field_10571.render(scale);
+            this.field_10572.render(scale);
+            this.field_10573.render(scale);
+            this.field_10574.render(scale);
+            this.field_10578.render(scale);
             GlStateManager.popMatrix();
         } else {
-            this.field_10568.render(var7);
-            this.field_10569.render(var7);
-            this.field_10570.render(var7);
-            this.field_10571.render(var7);
-            this.field_10572.render(var7);
-            this.field_10573.render(var7);
-            this.field_10574.render(var7);
-            this.field_10575.render(var7);
-            this.field_10576.render(var7);
-            this.field_10577.render(var7);
-            this.field_10578.render(var7);
-            this.field_10579.render(var7);
+            this.field_10568.render(scale);
+            this.field_10569.render(scale);
+            this.field_10570.render(scale);
+            this.field_10571.render(scale);
+            this.field_10572.render(scale);
+            this.field_10573.render(scale);
+            this.field_10574.render(scale);
+            this.field_10575.render(scale);
+            this.field_10576.render(scale);
+            this.field_10577.render(scale);
+            this.field_10578.render(scale);
+            this.field_10579.render(scale);
         }
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        float var8 = var3 - var7.ticksAlive;
-        RabbitEntity var9 = (RabbitEntity)var7;
-        this.field_10579.posX = this.field_10575.posX = this.field_10576.posX = this.field_10577.posX = var5 * (float) (Math.PI / 180.0);
-        this.field_10579.posY = this.field_10575.posY = var4 * (float) (Math.PI / 180.0);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        float f = tickDelta - entity.ticksAlive;
+        RabbitEntity rabbitEntity = (RabbitEntity)entity;
+        this.field_10579.posX = this.field_10575.posX = this.field_10576.posX = this.field_10577.posX = headPitch * (float) (Math.PI / 180.0);
+        this.field_10579.posY = this.field_10575.posY = age * (float) (Math.PI / 180.0);
         this.field_10576.posY = this.field_10579.posY - (float) (Math.PI / 12);
         this.field_10577.posY = this.field_10579.posY + (float) (Math.PI / 12);
-        this.field_10580 = MathHelper.sin(var9.getJumpProgress(var8) * (float) Math.PI);
+        this.field_10580 = MathHelper.sin(rabbitEntity.getJumpProgress(f) * (float) Math.PI);
         this.field_10570.posX = this.field_10571.posX = (this.field_10580 * 50.0F - 21.0F) * (float) (Math.PI / 180.0);
         this.field_10568.posX = this.field_10569.posX = this.field_10580 * 50.0F * (float) (Math.PI / 180.0);
         this.field_10573.posX = this.field_10574.posX = (this.field_10580 * -40.0F - 11.0F) * (float) (Math.PI / 180.0);
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
     }
 }
 

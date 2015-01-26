@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.LivingEntity;
@@ -15,34 +14,34 @@ import net.minecraft.world.World;
 public class HayBlock extends PillarBlock {
     public HayBlock() {
         super(Material.GRASS, MaterialColor.YELLOW);
-        this.setDefaultState(this.stateManager.getDefaultState().with(AXIS, class_2558.Y));
+        this.setDefaultState(this.stateManager.getDefaultState().with(AXIS, Direction.Axis.Y));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        class_2558 var2 = class_2558.Y;
-        int var3 = var1 & 12;
-        if (var3 == 4) {
-            var2 = class_2558.X;
-        } else if (var3 == 8) {
-            var2 = class_2558.Z;
+    public BlockState stateFromData(int data) {
+        Direction.Axis axis = Direction.Axis.Y;
+        int i = data & 12;
+        if (i == 4) {
+            axis = Direction.Axis.X;
+        } else if (i == 8) {
+            axis = Direction.Axis.Z;
         }
 
-        return this.getDefaultState().with(AXIS, var2);
+        return this.getDefaultState().with(AXIS, axis);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        byte var2 = 0;
-        class_2558 var3 = (class_2558)var1.get(AXIS);
-        if (var3 == class_2558.X) {
-            var2 |= 4;
-        } else if (var3 == class_2558.Z) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        Direction.Axis axis = state.get(AXIS);
+        if (axis == Direction.Axis.X) {
+            i |= 4;
+        } else if (axis == Direction.Axis.Z) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -51,13 +50,13 @@ public class HayBlock extends PillarBlock {
     }
 
     @Override
-    protected ItemStack createStackFromBlock(BlockState var1) {
+    protected ItemStack createStackFromBlock(BlockState state) {
         return new ItemStack(Item.fromBlock(this), 1, 0);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return super.getStateFromData(var1, var2, var3, var4, var5, var6, var7, var8).with(AXIS, var3.method_10538());
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return super.getStateFromData(world, pos, dir, x, y, z, id, entity).with(AXIS, dir.getAxis());
     }
 }
 

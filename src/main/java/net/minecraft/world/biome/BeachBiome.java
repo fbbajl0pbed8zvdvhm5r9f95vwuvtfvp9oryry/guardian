@@ -3,8 +3,8 @@ package net.minecraft.world.biome;
 import net.minecraft.block.Blocks;
 
 public class BeachBiome extends Biome {
-    public BeachBiome(int var1) {
-        super(var1);
+    public BeachBiome(int i) {
+        super(i);
         this.passiveEntries.clear();
         this.topBlock = Blocks.SAND.getDefaultState();
         this.baseBlock = Blocks.SAND.getDefaultState();

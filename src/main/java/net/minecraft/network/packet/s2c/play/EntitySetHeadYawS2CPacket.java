@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -8,37 +9,37 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.World;
 
-public class EntitySetHeadYawS2CPacket implements Packet {
+public class EntitySetHeadYawS2CPacket implements Packet<ClientPlayPacketListener> {
     private int entity;
     private byte headYaw;
 
     public EntitySetHeadYawS2CPacket() {
     }
 
-    public EntitySetHeadYawS2CPacket(Entity var1, byte var2) {
-        this.entity = var1.getEntityId();
-        this.headYaw = var2;
+    public EntitySetHeadYawS2CPacket(Entity entity, byte b) {
+        this.entity = entity.getEntityId();
+        this.headYaw = b;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.entity = var1.readVarInt();
-        this.headYaw = var1.readByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.entity = buf.readVarInt();
+        this.headYaw = buf.readByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.entity);
-        var1.writeByte(this.headYaw);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.entity);
+        buf.writeByte(this.headYaw);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEntitySetHeadYaw(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEntitySetHeadYaw(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getEntity(World var1) {
-        return var1.getEntityById(this.entity);
+    public Entity getEntity(World world) {
+        return world.getEntityById(this.entity);
     }
 
     @Environment(EnvType.CLIENT)

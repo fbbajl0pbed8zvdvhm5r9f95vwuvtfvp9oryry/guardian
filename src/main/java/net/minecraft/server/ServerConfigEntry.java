@@ -2,18 +2,18 @@ package net.minecraft.server;
 
 import com.google.gson.JsonObject;
 
-public class ServerConfigEntry {
-    private final Object object;
+public class ServerConfigEntry<T> {
+    private final T object;
 
-    public ServerConfigEntry(Object var1) {
-        this.object = var1;
+    public ServerConfigEntry(T object) {
+        this.object = object;
     }
 
-    protected ServerConfigEntry(Object var1, JsonObject var2) {
-        this.object = var1;
+    protected ServerConfigEntry(T object, JsonObject jsonObject) {
+        this.object = object;
     }
 
-    Object getKey() {
+    T getKey() {
         return this.object;
     }
 
@@ -21,7 +21,7 @@ public class ServerConfigEntry {
         return false;
     }
 
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
     }
 }
 

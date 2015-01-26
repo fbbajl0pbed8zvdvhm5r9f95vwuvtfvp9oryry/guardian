@@ -1,14 +1,14 @@
 package net.minecraft.scoreboard;
 
 import java.util.List;
-import net.minecraft.class_2292;
+import net.minecraft.entity.player.PlayerEntity;
 
 public class GenericScoreboardCriteria implements ScoreboardCriterion {
     private final String name;
 
-    public GenericScoreboardCriteria(String var1) {
-        this.name = var1;
-        ScoreboardCriterion.OBJECTIVES.put(var1, this);
+    public GenericScoreboardCriteria(String string) {
+        this.name = string;
+        ScoreboardCriterion.OBJECTIVES.put(string, this);
     }
 
     @Override
@@ -17,7 +17,7 @@ public class GenericScoreboardCriteria implements ScoreboardCriterion {
     }
 
     @Override
-    public int method_4918(List var1) {
+    public int method_4918(List<PlayerEntity> players) {
         return 0;
     }
 
@@ -27,8 +27,8 @@ public class GenericScoreboardCriteria implements ScoreboardCriterion {
     }
 
     @Override
-    public class_2292 method_9367() {
-        return class_2292.INTEGER;
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return ScoreboardCriterion.RenderType.INTEGER;
     }
 }
 

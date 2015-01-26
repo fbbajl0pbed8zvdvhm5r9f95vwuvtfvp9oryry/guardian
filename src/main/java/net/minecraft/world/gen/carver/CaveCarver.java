@@ -2,209 +2,207 @@ package net.minecraft.world.gen.carver;
 
 import com.google.common.base.Objects;
 import java.util.Random;
-import net.minecraft.class_2210;
-import net.minecraft.class_2553;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SandBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkBlockStateStorage;
 
 public class CaveCarver extends Carver {
-    protected void carveCave(long var1, int var3, int var4, ChunkBlockStateStorage var5, double var6, double var8, double var10) {
-        this.carveCave(var1, var3, var4, var5, var6, var8, var10, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
+    protected void carveCave(long seed, int mainChunkX, int mainChunkZ, ChunkBlockStateStorage chunkStorage, double x, double y, double z) {
+        this.carveCave(seed, mainChunkX, mainChunkZ, chunkStorage, x, y, z, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
 
     protected void carveCave(
-        long var1,
-        int var3,
-        int var4,
-        ChunkBlockStateStorage var5,
-        double var6,
-        double var8,
-        double var10,
-        float var12,
-        float var13,
-        float var14,
-        int var15,
-        int var16,
-        double var17
+        long seed,
+        int mainChunkX,
+        int mainChunkZ,
+        ChunkBlockStateStorage chunkStorage,
+        double x,
+        double y,
+        double z,
+        float baseWidth,
+        float xzAngle,
+        float yAngle,
+        int branch,
+        int branchCount,
+        double heightWidthRatio
     ) {
-        double var19 = var3 * 16 + 8;
-        double var21 = var4 * 16 + 8;
-        float var23 = 0.0F;
-        float var24 = 0.0F;
-        Random var25 = new Random(var1);
-        if (var16 <= 0) {
-            int var26 = this.complexity * 16 - 16;
-            var16 = var26 - var25.nextInt(var26 / 4);
+        double d = mainChunkX * 16 + 8;
+        double e = mainChunkZ * 16 + 8;
+        float f = 0.0F;
+        float g = 0.0F;
+        Random random = new Random(seed);
+        if (branchCount <= 0) {
+            int i = this.complexity * 16 - 16;
+            branchCount = i - random.nextInt(i / 4);
         }
 
-        boolean var58 = false;
-        if (var15 == -1) {
-            var15 = var16 / 2;
-            var58 = true;
+        boolean bl = false;
+        if (branch == -1) {
+            branch = branchCount / 2;
+            bl = true;
         }
 
-        int var27 = var25.nextInt(var16 / 2) + var16 / 4;
-        boolean var28 = var25.nextInt(6) == 0;
+        int j = random.nextInt(branchCount / 2) + branchCount / 4;
+        boolean bl2 = random.nextInt(6) == 0;
 
-        while (var15 < var16) {
-            double var29 = 1.5 + MathHelper.sin(var15 * (float) Math.PI / var16) * var12 * 1.0F;
-            double var31 = var29 * var17;
-            float var33 = MathHelper.cos(var14);
-            float var34 = MathHelper.sin(var14);
-            var6 += MathHelper.cos(var13) * var33;
-            var8 += var34;
-            var10 += MathHelper.sin(var13) * var33;
-            if (var28) {
-                var14 *= 0.92F;
+        while (branch < branchCount) {
+            double h = 1.5 + MathHelper.sin(branch * (float) Math.PI / branchCount) * baseWidth * 1.0F;
+            double k = h * heightWidthRatio;
+            float l = MathHelper.cos(yAngle);
+            float m = MathHelper.sin(yAngle);
+            x += MathHelper.cos(xzAngle) * l;
+            y += m;
+            z += MathHelper.sin(xzAngle) * l;
+            if (bl2) {
+                yAngle *= 0.92F;
             } else {
-                var14 *= 0.7F;
+                yAngle *= 0.7F;
             }
 
-            var14 += var24 * 0.1F;
-            var13 += var23 * 0.1F;
-            var24 *= 0.9F;
-            var23 *= 0.75F;
-            var24 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 2.0F;
-            var23 += (var25.nextFloat() - var25.nextFloat()) * var25.nextFloat() * 4.0F;
-            if (!var58 && var15 == var27 && var12 > 1.0F && var16 > 0) {
+            yAngle += g * 0.1F;
+            xzAngle += f * 0.1F;
+            g *= 0.9F;
+            f *= 0.75F;
+            g += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 2.0F;
+            f += (random.nextFloat() - random.nextFloat()) * random.nextFloat() * 4.0F;
+            if (!bl && branch == j && baseWidth > 1.0F && branchCount > 0) {
                 this.carveCave(
-                    var25.nextLong(),
-                    var3,
-                    var4,
-                    var5,
-                    var6,
-                    var8,
-                    var10,
-                    var25.nextFloat() * 0.5F + 0.5F,
-                    var13 - (float) (Math.PI / 2),
-                    var14 / 3.0F,
-                    var15,
-                    var16,
+                    random.nextLong(),
+                    mainChunkX,
+                    mainChunkZ,
+                    chunkStorage,
+                    x,
+                    y,
+                    z,
+                    random.nextFloat() * 0.5F + 0.5F,
+                    xzAngle - (float) (Math.PI / 2),
+                    yAngle / 3.0F,
+                    branch,
+                    branchCount,
                     1.0
                 );
                 this.carveCave(
-                    var25.nextLong(),
-                    var3,
-                    var4,
-                    var5,
-                    var6,
-                    var8,
-                    var10,
-                    var25.nextFloat() * 0.5F + 0.5F,
-                    var13 + (float) (Math.PI / 2),
-                    var14 / 3.0F,
-                    var15,
-                    var16,
+                    random.nextLong(),
+                    mainChunkX,
+                    mainChunkZ,
+                    chunkStorage,
+                    x,
+                    y,
+                    z,
+                    random.nextFloat() * 0.5F + 0.5F,
+                    xzAngle + (float) (Math.PI / 2),
+                    yAngle / 3.0F,
+                    branch,
+                    branchCount,
                     1.0
                 );
                 return;
             }
 
-            if (var58 || var25.nextInt(4) != 0) {
-                double var35 = var6 - var19;
-                double var37 = var10 - var21;
-                double var39 = var16 - var15;
-                double var41 = var12 + 2.0F + 16.0F;
-                if (var35 * var35 + var37 * var37 - var39 * var39 > var41 * var41) {
+            if (bl || random.nextInt(4) != 0) {
+                double n = x - d;
+                double o = z - e;
+                double p = branchCount - branch;
+                double q = baseWidth + 2.0F + 16.0F;
+                if (n * n + o * o - p * p > q * q) {
                     return;
                 }
 
-                if (!(var6 < var19 - 16.0 - var29 * 2.0)
-                    && !(var10 < var21 - 16.0 - var29 * 2.0)
-                    && !(var6 > var19 + 16.0 + var29 * 2.0)
-                    && !(var10 > var21 + 16.0 + var29 * 2.0)) {
-                    int var59 = MathHelper.floor(var6 - var29) - var3 * 16 - 1;
-                    int var36 = MathHelper.floor(var6 + var29) - var3 * 16 + 1;
-                    int var60 = MathHelper.floor(var8 - var31) - 1;
-                    int var38 = MathHelper.floor(var8 + var31) + 1;
-                    int var61 = MathHelper.floor(var10 - var29) - var4 * 16 - 1;
-                    int var40 = MathHelper.floor(var10 + var29) - var4 * 16 + 1;
-                    if (var59 < 0) {
-                        var59 = 0;
+                if (!(x < d - 16.0 - h * 2.0) && !(z < e - 16.0 - h * 2.0) && !(x > d + 16.0 + h * 2.0) && !(z > e + 16.0 + h * 2.0)) {
+                    int r = MathHelper.floor(x - h) - mainChunkX * 16 - 1;
+                    int s = MathHelper.floor(x + h) - mainChunkX * 16 + 1;
+                    int t = MathHelper.floor(y - k) - 1;
+                    int u = MathHelper.floor(y + k) + 1;
+                    int v = MathHelper.floor(z - h) - mainChunkZ * 16 - 1;
+                    int w = MathHelper.floor(z + h) - mainChunkZ * 16 + 1;
+                    if (r < 0) {
+                        r = 0;
                     }
 
-                    if (var36 > 16) {
-                        var36 = 16;
+                    if (s > 16) {
+                        s = 16;
                     }
 
-                    if (var60 < 1) {
-                        var60 = 1;
+                    if (t < 1) {
+                        t = 1;
                     }
 
-                    if (var38 > 248) {
-                        var38 = 248;
+                    if (u > 248) {
+                        u = 248;
                     }
 
-                    if (var61 < 0) {
-                        var61 = 0;
+                    if (v < 0) {
+                        v = 0;
                     }
 
-                    if (var40 > 16) {
-                        var40 = 16;
+                    if (w > 16) {
+                        w = 16;
                     }
 
-                    boolean var62 = false;
+                    boolean bl3 = false;
 
-                    for (int var42 = var59; !var62 && var42 < var36; var42++) {
-                        for (int var43 = var61; !var62 && var43 < var40; var43++) {
-                            for (int var44 = var38 + 1; !var62 && var44 >= var60 - 1; var44--) {
-                                if (var44 >= 0 && var44 < 256) {
-                                    BlockState var45 = var5.get(var42, var44, var43);
-                                    if (var45.getBlock() == Blocks.FLOWING_WATER || var45.getBlock() == Blocks.WATER) {
-                                        var62 = true;
+                    for (int ab = r; !bl3 && ab < s; ab++) {
+                        for (int bb = v; !bl3 && bb < w; bb++) {
+                            for (int cb = u + 1; !bl3 && cb >= t - 1; cb--) {
+                                if (cb >= 0 && cb < 256) {
+                                    BlockState blockState = chunkStorage.get(ab, cb, bb);
+                                    if (blockState.getBlock() == Blocks.FLOWING_WATER || blockState.getBlock() == Blocks.WATER) {
+                                        bl3 = true;
                                     }
 
-                                    if (var44 != var60 - 1 && var42 != var59 && var42 != var36 - 1 && var43 != var61 && var43 != var40 - 1) {
-                                        var44 = var60;
+                                    if (cb != t - 1 && ab != r && ab != s - 1 && bb != v && bb != w - 1) {
+                                        cb = t;
                                     }
                                 }
                             }
                         }
                     }
 
-                    if (!var62) {
-                        class_2553 var63 = new class_2553();
+                    if (!bl3) {
+                        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-                        for (int var64 = var59; var64 < var36; var64++) {
-                            double var65 = (var64 + var3 * 16 + 0.5 - var6) / var29;
+                        for (int db = r; db < s; db++) {
+                            double eb = (db + mainChunkX * 16 + 0.5 - x) / h;
 
-                            for (int var46 = var61; var46 < var40; var46++) {
-                                double var47 = (var46 + var4 * 16 + 0.5 - var10) / var29;
-                                boolean var49 = false;
-                                if (var65 * var65 + var47 * var47 < 1.0) {
-                                    for (int var50 = var38; var50 > var60; var50--) {
-                                        double var51 = (var50 - 1 + 0.5 - var8) / var31;
-                                        if (var51 > -0.7 && var65 * var65 + var51 * var51 + var47 * var47 < 1.0) {
-                                            BlockState var53 = var5.get(var64, var50, var46);
-                                            BlockState var54 = (BlockState)Objects.firstNonNull(var5.get(var64, var50 + 1, var46), Blocks.AIR.getDefaultState());
-                                            if (var53.getBlock() == Blocks.GRASS || var53.getBlock() == Blocks.MYCELIUM) {
-                                                var49 = true;
+                            for (int fb = v; fb < w; fb++) {
+                                double gb = (fb + mainChunkZ * 16 + 0.5 - z) / h;
+                                boolean bl4 = false;
+                                if (eb * eb + gb * gb < 1.0) {
+                                    for (int hb = u; hb > t; hb--) {
+                                        double ib = (hb - 1 + 0.5 - y) / k;
+                                        if (ib > -0.7 && eb * eb + ib * ib + gb * gb < 1.0) {
+                                            BlockState blockState2 = chunkStorage.get(db, hb, fb);
+                                            BlockState blockState3 = (BlockState)Objects.firstNonNull(
+                                                chunkStorage.get(db, hb + 1, fb), Blocks.AIR.getDefaultState()
+                                            );
+                                            if (blockState2.getBlock() == Blocks.GRASS || blockState2.getBlock() == Blocks.MYCELIUM) {
+                                                bl4 = true;
                                             }
 
-                                            if (this.canCarveBlock(var53, var54)) {
-                                                if (var50 - 1 < 10) {
-                                                    var5.set(var64, var50, var46, Blocks.LAVA.getDefaultState());
+                                            if (this.canCarveBlock(blockState2, blockState3)) {
+                                                if (hb - 1 < 10) {
+                                                    chunkStorage.set(db, hb, fb, Blocks.LAVA.getDefaultState());
                                                 } else {
-                                                    var5.set(var64, var50, var46, Blocks.AIR.getDefaultState());
-                                                    if (var54.getBlock() == Blocks.SAND) {
-                                                        var5.set(
-                                                            var64,
-                                                            var50 + 1,
-                                                            var46,
-                                                            var54.get(SandBlock.sandType) == class_2210.RED_SAND
+                                                    chunkStorage.set(db, hb, fb, Blocks.AIR.getDefaultState());
+                                                    if (blockState3.getBlock() == Blocks.SAND) {
+                                                        chunkStorage.set(
+                                                            db,
+                                                            hb + 1,
+                                                            fb,
+                                                            blockState3.get(SandBlock.sandType) == SandBlock.SandType.RED_SAND
                                                                 ? Blocks.RED_SANDSTONE.getDefaultState()
                                                                 : Blocks.SANDSTONE.getDefaultState()
                                                         );
                                                     }
 
-                                                    if (var49 && var5.get(var64, var50 - 1, var46).getBlock() == Blocks.DIRT) {
-                                                        var63.method_10512(var64 + var3 * 16, 0, var46 + var4 * 16);
-                                                        var5.set(var64, var50 - 1, var46, this.world.getBiome(var63).topBlock.getBlock().getDefaultState());
+                                                    if (bl4 && chunkStorage.get(db, hb - 1, fb).getBlock() == Blocks.DIRT) {
+                                                        mutable.setPosition(db + mainChunkX * 16, 0, fb + mainChunkZ * 16);
+                                                        chunkStorage.set(db, hb - 1, fb, this.world.getBiome(mutable).topBlock.getBlock().getDefaultState());
                                                     }
                                                 }
                                             }
@@ -214,67 +212,67 @@ public class CaveCarver extends Carver {
                             }
                         }
 
-                        if (var58) {
+                        if (bl) {
                             break;
                         }
                     }
                 }
             }
 
-            var15++;
+            branch++;
         }
     }
 
-    protected boolean canCarveBlock(BlockState var1, BlockState var2) {
-        if (var1.getBlock() == Blocks.STONE) {
+    protected boolean canCarveBlock(BlockState block, BlockState blockBelow) {
+        if (block.getBlock() == Blocks.STONE) {
             return true;
-        } else if (var1.getBlock() == Blocks.DIRT) {
+        } else if (block.getBlock() == Blocks.DIRT) {
             return true;
-        } else if (var1.getBlock() == Blocks.GRASS) {
+        } else if (block.getBlock() == Blocks.GRASS) {
             return true;
-        } else if (var1.getBlock() == Blocks.TERRACOTTA) {
+        } else if (block.getBlock() == Blocks.TERRACOTTA) {
             return true;
-        } else if (var1.getBlock() == Blocks.STAINED_TERRACOTTA) {
+        } else if (block.getBlock() == Blocks.STAINED_TERRACOTTA) {
             return true;
-        } else if (var1.getBlock() == Blocks.SANDSTONE) {
+        } else if (block.getBlock() == Blocks.SANDSTONE) {
             return true;
-        } else if (var1.getBlock() == Blocks.RED_SANDSTONE) {
+        } else if (block.getBlock() == Blocks.RED_SANDSTONE) {
             return true;
-        } else if (var1.getBlock() == Blocks.MYCELIUM) {
+        } else if (block.getBlock() == Blocks.MYCELIUM) {
             return true;
         } else {
-            return var1.getBlock() == Blocks.SNOW_LAYER
+            return block.getBlock() == Blocks.SNOW_LAYER
                 ? true
-                : (var1.getBlock() == Blocks.SAND || var1.getBlock() == Blocks.GRAVEL) && var2.getBlock().getMaterial() != Material.WATER;
+                : (block.getBlock() == Blocks.SAND || block.getBlock() == Blocks.GRAVEL) && blockBelow.getBlock().getMaterial() != Material.WATER;
         }
     }
 
     @Override
-    protected void carve(World var1, int var2, int var3, int var4, int var5, ChunkBlockStateStorage var6) {
-        int var7 = this.random.nextInt(this.random.nextInt(this.random.nextInt(15) + 1) + 1);
+    protected void carve(World world, int chunkX, int chunkZ, int mainChunkX, int mainChunkZ, ChunkBlockStateStorage chunkStorage) {
+        int i = this.random.nextInt(this.random.nextInt(this.random.nextInt(15) + 1) + 1);
         if (this.random.nextInt(7) != 0) {
-            var7 = 0;
+            i = 0;
         }
 
-        for (int var8 = 0; var8 < var7; var8++) {
-            double var9 = var2 * 16 + this.random.nextInt(16);
-            double var11 = this.random.nextInt(this.random.nextInt(120) + 8);
-            double var13 = var3 * 16 + this.random.nextInt(16);
-            int var15 = 1;
+        for (int j = 0; j < i; j++) {
+            double d = chunkX * 16 + this.random.nextInt(16);
+            double e = this.random.nextInt(this.random.nextInt(120) + 8);
+            double f = chunkZ * 16 + this.random.nextInt(16);
+            int k = 1;
             if (this.random.nextInt(4) == 0) {
-                this.carveCave(this.random.nextLong(), var4, var5, var6, var9, var11, var13);
-                var15 += this.random.nextInt(4);
+                this.carveCave(this.random.nextLong(), mainChunkX, mainChunkZ, chunkStorage, d, e, f);
+                k += this.random.nextInt(4);
             }
 
-            for (int var16 = 0; var16 < var15; var16++) {
-                float var17 = this.random.nextFloat() * (float) Math.PI * 2.0F;
-                float var18 = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
-                float var19 = this.random.nextFloat() * 2.0F + this.random.nextFloat();
+            for (int l = 0; l < k; l++) {
+                float g = this.random.nextFloat() * (float) Math.PI * 2.0F;
+                float h = (this.random.nextFloat() - 0.5F) * 2.0F / 8.0F;
+                float m = this.random.nextFloat() * 2.0F + this.random.nextFloat();
                 if (this.random.nextInt(10) == 0) {
-                    var19 *= this.random.nextFloat() * this.random.nextFloat() * 3.0F + 1.0F;
+                    m *= this.random.nextFloat() * this.random.nextFloat() * 3.0F + 1.0F;
                 }
 
-                this.carveCave(this.random.nextLong(), var4, var5, var6, var9, var11, var13, var19, var17, var18, 0, 0, 1.0);
+                this.carveCave(this.random.nextLong(), mainChunkX, mainChunkZ, chunkStorage, d, e, f, m, g, h, 0, 0, 1.0);
             }
         }
     }

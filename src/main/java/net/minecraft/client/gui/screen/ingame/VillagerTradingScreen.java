@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_424;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.resource.language.I18n;
@@ -27,89 +27,89 @@ public class VillagerTradingScreen extends HandledScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Identifier TEXTURE = new Identifier("textures/gui/container/villager.png");
     private Trader trader;
-    private class_424 field_1406;
-    private class_424 field_1407;
+    private VillagerTradingScreen.PaginationButton nextButton;
+    private VillagerTradingScreen.PaginationButton previousButton;
     private int page;
     private Text title;
 
-    public VillagerTradingScreen(PlayerInventory var1, Trader var2, World var3) {
-        super(new VillagerScreenHandler(var1, var2, var3));
-        this.trader = var2;
-        this.title = var2.getName();
+    public VillagerTradingScreen(PlayerInventory playerInventory, Trader trader, World world) {
+        super(new VillagerScreenHandler(playerInventory, trader, world));
+        this.trader = trader;
+        this.title = trader.getName();
     }
 
     @Override
     public void init() {
         super.init();
-        int var1 = (this.width - this.backgroundWidth) / 2;
-        int var2 = (this.height - this.backgroundHeight) / 2;
-        this.buttons.add(this.field_1406 = new class_424(1, var1 + 120 + 27, var2 + 24 - 1, true));
-        this.buttons.add(this.field_1407 = new class_424(2, var1 + 36 - 19, var2 + 24 - 1, false));
-        this.field_1406.active = false;
-        this.field_1407.active = false;
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.buttons.add(this.nextButton = new VillagerTradingScreen.PaginationButton(1, i + 120 + 27, j + 24 - 1, true));
+        this.buttons.add(this.previousButton = new VillagerTradingScreen.PaginationButton(2, i + 36 - 19, j + 24 - 1, false));
+        this.nextButton.active = false;
+        this.previousButton.active = false;
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
-        String var3 = this.title.asUnformattedString();
-        this.textRenderer.draw(var3, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(var3) / 2, 6, 4210752);
+    protected void drawForeground(int mouseX, int mouseY) {
+        String string = this.title.asUnformattedString();
+        this.textRenderer.draw(string, this.backgroundWidth / 2 - this.textRenderer.getStringWidth(string) / 2, 6, 4210752);
         this.textRenderer.draw(I18n.translate("container.inventory"), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
     public void tick() {
         super.tick();
-        TraderOfferList var1 = this.trader.getOffers(this.client.player);
-        if (var1 != null) {
-            this.field_1406.active = this.page < var1.size() - 1;
-            this.field_1407.active = this.page > 0;
+        TraderOfferList traderOfferList = this.trader.getOffers(this.client.player);
+        if (traderOfferList != null) {
+            this.nextButton.active = this.page < traderOfferList.size() - 1;
+            this.previousButton.active = this.page > 0;
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        boolean var2 = false;
-        if (var1 == this.field_1406) {
+    protected void buttonClicked(ButtonWidget button) {
+        boolean bl = false;
+        if (button == this.nextButton) {
             this.page++;
-            TraderOfferList var3 = this.trader.getOffers(this.client.player);
-            if (var3 != null && this.page >= var3.size()) {
-                this.page = var3.size() - 1;
+            TraderOfferList traderOfferList = this.trader.getOffers(this.client.player);
+            if (traderOfferList != null && this.page >= traderOfferList.size()) {
+                this.page = traderOfferList.size() - 1;
             }
 
-            var2 = true;
-        } else if (var1 == this.field_1407) {
+            bl = true;
+        } else if (button == this.previousButton) {
             this.page--;
             if (this.page < 0) {
                 this.page = 0;
             }
 
-            var2 = true;
+            bl = true;
         }
 
-        if (var2) {
+        if (bl) {
             ((VillagerScreenHandler)this.screenHandler).setRecipeIndex(this.page);
-            PacketByteBuf var4 = new PacketByteBuf(Unpooled.buffer());
-            var4.writeInt(this.page);
-            this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", var4));
+            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+            packetByteBuf.writeInt(this.page);
+            this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|TrSel", packetByteBuf));
         }
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        TraderOfferList var6 = this.trader.getOffers(this.client.player);
-        if (var6 != null && !var6.isEmpty()) {
-            int var7 = this.page;
-            if (var7 < 0 || var7 >= var6.size()) {
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        TraderOfferList traderOfferList = this.trader.getOffers(this.client.player);
+        if (traderOfferList != null && !traderOfferList.isEmpty()) {
+            int k = this.page;
+            if (k < 0 || k >= traderOfferList.size()) {
                 return;
             }
 
-            TradeOffer var8 = (TradeOffer)var6.get(var7);
-            if (var8.isDisabled()) {
+            TradeOffer tradeOffer = traderOfferList.get(k);
+            if (tradeOffer.isDisabled()) {
                 this.client.getTextureManager().bindTexture(TEXTURE);
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.disableLighting();
@@ -120,17 +120,17 @@ public class VillagerTradingScreen extends HandledScreen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
-        TraderOfferList var4 = this.trader.getOffers(this.client.player);
-        if (var4 != null && !var4.isEmpty()) {
-            int var5 = (this.width - this.backgroundWidth) / 2;
-            int var6 = (this.height - this.backgroundHeight) / 2;
-            int var7 = this.page;
-            TradeOffer var8 = (TradeOffer)var4.get(var7);
-            ItemStack var9 = var8.getFirstStack();
-            ItemStack var10 = var8.getSecondStack();
-            ItemStack var11 = var8.getResult();
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        super.render(mouseX, mouseY, tickDelta);
+        TraderOfferList traderOfferList = this.trader.getOffers(this.client.player);
+        if (traderOfferList != null && !traderOfferList.isEmpty()) {
+            int i = (this.width - this.backgroundWidth) / 2;
+            int j = (this.height - this.backgroundHeight) / 2;
+            int k = this.page;
+            TradeOffer tradeOffer = traderOfferList.get(k);
+            ItemStack itemStack = tradeOffer.getFirstStack();
+            ItemStack itemStack2 = tradeOffer.getSecondStack();
+            ItemStack itemStack3 = tradeOffer.getResult();
             GlStateManager.pushMatrix();
             DiffuseLighting.enable();
             GlStateManager.disableLighting();
@@ -138,25 +138,26 @@ public class VillagerTradingScreen extends HandledScreen {
             GlStateManager.enableColorMaterial();
             GlStateManager.enableLighting();
             this.itemRenderer.zOffset = 100.0F;
-            this.itemRenderer.renderInGuiWithOverrides(var9, var5 + 36, var6 + 24);
-            this.itemRenderer.renderGuiItemOverlay(this.textRenderer, var9, var5 + 36, var6 + 24);
-            if (var10 != null) {
-                this.itemRenderer.renderInGuiWithOverrides(var10, var5 + 62, var6 + 24);
-                this.itemRenderer.renderGuiItemOverlay(this.textRenderer, var10, var5 + 62, var6 + 24);
+            this.itemRenderer.renderInGuiWithOverrides(itemStack, i + 36, j + 24);
+            this.itemRenderer.renderGuiItemOverlay(this.textRenderer, itemStack, i + 36, j + 24);
+            if (itemStack2 != null) {
+                this.itemRenderer.renderInGuiWithOverrides(itemStack2, i + 62, j + 24);
+                this.itemRenderer.renderGuiItemOverlay(this.textRenderer, itemStack2, i + 62, j + 24);
             }
 
-            this.itemRenderer.renderInGuiWithOverrides(var11, var5 + 120, var6 + 24);
-            this.itemRenderer.renderGuiItemOverlay(this.textRenderer, var11, var5 + 120, var6 + 24);
+            this.itemRenderer.renderInGuiWithOverrides(itemStack3, i + 120, j + 24);
+            this.itemRenderer.renderGuiItemOverlay(this.textRenderer, itemStack3, i + 120, j + 24);
             this.itemRenderer.zOffset = 0.0F;
             GlStateManager.disableLighting();
-            if (this.isPointWithinBounds(36, 24, 16, 16, var1, var2) && var9 != null) {
-                this.renderTooltip(var9, var1, var2);
-            } else if (var10 != null && this.isPointWithinBounds(62, 24, 16, 16, var1, var2) && var10 != null) {
-                this.renderTooltip(var10, var1, var2);
-            } else if (var11 != null && this.isPointWithinBounds(120, 24, 16, 16, var1, var2) && var11 != null) {
-                this.renderTooltip(var11, var1, var2);
-            } else if (var8.isDisabled() && (this.isPointWithinBounds(83, 21, 28, 21, var1, var2) || this.isPointWithinBounds(83, 51, 28, 21, var1, var2))) {
-                this.renderTooltip(I18n.translate("merchant.deprecated"), var1, var2);
+            if (this.isPointWithinBounds(36, 24, 16, 16, mouseX, mouseY) && itemStack != null) {
+                this.renderTooltip(itemStack, mouseX, mouseY);
+            } else if (itemStack2 != null && this.isPointWithinBounds(62, 24, 16, 16, mouseX, mouseY) && itemStack2 != null) {
+                this.renderTooltip(itemStack2, mouseX, mouseY);
+            } else if (itemStack3 != null && this.isPointWithinBounds(120, 24, 16, 16, mouseX, mouseY) && itemStack3 != null) {
+                this.renderTooltip(itemStack3, mouseX, mouseY);
+            } else if (tradeOffer.isDisabled()
+                && (this.isPointWithinBounds(83, 21, 28, 21, mouseX, mouseY) || this.isPointWithinBounds(83, 51, 28, 21, mouseX, mouseY))) {
+                this.renderTooltip(I18n.translate("merchant.deprecated"), mouseX, mouseY);
             }
 
             GlStateManager.popMatrix();
@@ -168,6 +169,38 @@ public class VillagerTradingScreen extends HandledScreen {
 
     public Trader getTrader() {
         return this.trader;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PaginationButton extends ButtonWidget {
+        private final boolean isRight;
+
+        public PaginationButton(int i, int j, int k, boolean bl) {
+            super(i, j, k, 12, 19, "");
+            this.isRight = bl;
+        }
+
+        @Override
+        public void render(MinecraftClient client, int mouseX, int mouseY) {
+            if (this.visible) {
+                client.getTextureManager().bindTexture(VillagerTradingScreen.TEXTURE);
+                GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+                boolean bl = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+                int i = 0;
+                int j = 176;
+                if (!this.active) {
+                    j += this.width * 2;
+                } else if (bl) {
+                    j += this.width;
+                }
+
+                if (!this.isRight) {
+                    i += this.height;
+                }
+
+                this.drawTexture(this.x, this.y, j, i, this.width, this.height);
+            }
+        }
     }
 }
 

@@ -2,21 +2,21 @@ package net.minecraft.util.registry;
 
 import org.apache.commons.lang3.Validate;
 
-public class BiDefaultedRegistry extends SimpleRegistry {
-    private final Object defaultKey;
-    private Object defaultValue;
+public class BiDefaultedRegistry<K, V> extends SimpleRegistry<K, V> {
+    private final K defaultKey;
+    private V defaultValue;
 
-    public BiDefaultedRegistry(Object var1) {
-        this.defaultKey = var1;
+    public BiDefaultedRegistry(K object) {
+        this.defaultKey = object;
     }
 
     @Override
-    public void add(int var1, Object var2, Object var3) {
-        if (this.defaultKey.equals(var2)) {
-            this.defaultValue = var3;
+    public void add(int id, K identifier, V object) {
+        if (this.defaultKey.equals(identifier)) {
+            this.defaultValue = object;
         }
 
-        super.add(var1, var2, var3);
+        super.add(id, identifier, object);
     }
 
     public void validateDefaultKey() {
@@ -24,15 +24,15 @@ public class BiDefaultedRegistry extends SimpleRegistry {
     }
 
     @Override
-    public Object get(Object var1) {
-        Object var2 = super.get(var1);
-        return var2 == null ? this.defaultValue : var2;
+    public V get(K key) {
+        V object = super.get(key);
+        return object == null ? this.defaultValue : object;
     }
 
     @Override
-    public Object getByRawId(int var1) {
-        Object var2 = super.getByRawId(var1);
-        return var2 == null ? this.defaultValue : var2;
+    public V getByRawId(int index) {
+        V object = super.getByRawId(index);
+        return object == null ? this.defaultValue : object;
     }
 }
 

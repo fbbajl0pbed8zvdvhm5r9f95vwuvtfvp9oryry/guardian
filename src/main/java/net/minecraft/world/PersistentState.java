@@ -6,8 +6,8 @@ public abstract class PersistentState {
     public final String id;
     private boolean dirty;
 
-    public PersistentState(String var1) {
-        this.id = var1;
+    public PersistentState(String string) {
+        this.id = string;
     }
 
     public abstract void fromNbt(NbtCompound nbt);
@@ -18,8 +18,8 @@ public abstract class PersistentState {
         this.setDirty(true);
     }
 
-    public void setDirty(boolean var1) {
-        this.dirty = var1;
+    public void setDirty(boolean dirty) {
+        this.dirty = dirty;
     }
 
     public boolean isDirty() {

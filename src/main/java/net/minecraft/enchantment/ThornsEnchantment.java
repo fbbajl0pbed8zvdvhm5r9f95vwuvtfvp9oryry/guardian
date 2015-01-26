@@ -9,19 +9,19 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.Identifier;
 
 public class ThornsEnchantment extends Enchantment {
-    public ThornsEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentTarget.TORSO);
+    public ThornsEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentTarget.TORSO);
         this.setName("thorns");
     }
 
     @Override
-    public int getMinimumPower(int var1) {
-        return 10 + 20 * (var1 - 1);
+    public int getMinimumPower(int level) {
+        return 10 + 20 * (level - 1);
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return super.getMinimumPower(var1) + 50;
+    public int getMaximumPower(int level) {
+        return super.getMinimumPower(level) + 50;
     }
 
     @Override
@@ -30,31 +30,31 @@ public class ThornsEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean isAcceptableItem(ItemStack var1) {
-        return var1.getItem() instanceof ArmorItem ? true : super.isAcceptableItem(var1);
+    public boolean isAcceptableItem(ItemStack stack) {
+        return stack.getItem() instanceof ArmorItem ? true : super.isAcceptableItem(stack);
     }
 
     @Override
-    public void onDamaged(LivingEntity var1, Entity var2, int var3) {
-        Random var4 = var1.getRandom();
-        ItemStack var5 = EnchantmentHelper.chooseEquipmentWith(Enchantment.THORNS, var1);
-        if (shouldDamageAttacker(var3, var4)) {
-            var2.damage(DamageSource.thorns(var1), getDamageAmount(var3, var4));
-            var2.playSound("damage.thorns", 0.5F, 1.0F);
-            if (var5 != null) {
-                var5.damage(3, var1);
+    public void onDamaged(LivingEntity livingEntity, Entity entity, int power) {
+        Random random = livingEntity.getRandom();
+        ItemStack itemStack = EnchantmentHelper.chooseEquipmentWith(Enchantment.THORNS, livingEntity);
+        if (shouldDamageAttacker(power, random)) {
+            entity.damage(DamageSource.thorns(livingEntity), getDamageAmount(power, random));
+            entity.playSound("damage.thorns", 0.5F, 1.0F);
+            if (itemStack != null) {
+                itemStack.damage(3, livingEntity);
             }
-        } else if (var5 != null) {
-            var5.damage(1, var1);
+        } else if (itemStack != null) {
+            itemStack.damage(1, livingEntity);
         }
     }
 
-    public static boolean shouldDamageAttacker(int var0, Random var1) {
-        return var0 <= 0 ? false : var1.nextFloat() < 0.15F * var0;
+    public static boolean shouldDamageAttacker(int level, Random random) {
+        return level <= 0 ? false : random.nextFloat() < 0.15F * level;
     }
 
-    public static int getDamageAmount(int var0, Random var1) {
-        return var0 > 10 ? var0 - 10 : 1 + var1.nextInt(4);
+    public static int getDamageAmount(int level, Random random) {
+        return level > 10 ? level - 10 : 1 + random.nextInt(4);
     }
 }
 

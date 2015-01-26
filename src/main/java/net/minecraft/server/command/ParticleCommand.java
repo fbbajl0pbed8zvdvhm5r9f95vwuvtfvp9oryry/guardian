@@ -23,85 +23,85 @@ public class ParticleCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.particle.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 8) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 8) {
             throw new IncorrectUsageException("commands.particle.usage");
         }
 
-        boolean var3 = false;
-        ParticleType var4 = null;
+        boolean bl = false;
+        ParticleType particleType = null;
 
-        for (ParticleType var8 : ParticleType.values()) {
-            if (var8.hasArguments()) {
-                if (var2[0].startsWith(var8.getName())) {
-                    var3 = true;
-                    var4 = var8;
+        for (ParticleType particleType2 : ParticleType.values()) {
+            if (particleType2.hasArguments()) {
+                if (args[0].startsWith(particleType2.getName())) {
+                    bl = true;
+                    particleType = particleType2;
                     break;
                 }
-            } else if (var2[0].equals(var8.getName())) {
-                var3 = true;
-                var4 = var8;
+            } else if (args[0].equals(particleType2.getName())) {
+                bl = true;
+                particleType = particleType2;
                 break;
             }
         }
 
-        if (!var3) {
-            throw new CommandException("commands.particle.notFound", var2[0]);
+        if (!bl) {
+            throw new CommandException("commands.particle.notFound", args[0]);
         }
 
-        String var30 = var2[0];
-        Vec3d var31 = var1.getPos();
-        double var32 = (float)parseDouble(var31.x, var2[1], true);
-        double var9 = (float)parseDouble(var31.y, var2[2], true);
-        double var11 = (float)parseDouble(var31.z, var2[3], true);
-        double var13 = (float)parseDouble(var2[4]);
-        double var15 = (float)parseDouble(var2[5]);
-        double var17 = (float)parseDouble(var2[6]);
-        double var19 = (float)parseDouble(var2[7]);
-        int var21 = 0;
-        if (var2.length > 8) {
-            var21 = parseClampedInt(var2[8], 0);
+        String string = args[0];
+        Vec3d vec3d = source.getPos();
+        double d = (float)parseDouble(vec3d.x, args[1], true);
+        double e = (float)parseDouble(vec3d.y, args[2], true);
+        double f = (float)parseDouble(vec3d.z, args[3], true);
+        double g = (float)parseDouble(args[4]);
+        double h = (float)parseDouble(args[5]);
+        double k = (float)parseDouble(args[6]);
+        double l = (float)parseDouble(args[7]);
+        int m = 0;
+        if (args.length > 8) {
+            m = parseClampedInt(args[8], 0);
         }
 
-        boolean var22 = false;
-        if (var2.length > 9 && "force".equals(var2[9])) {
-            var22 = true;
+        boolean bl2 = false;
+        if (args.length > 9 && "force".equals(args[9])) {
+            bl2 = true;
         }
 
-        World var23 = var1.getWorld();
-        if (var23 instanceof ServerWorld) {
-            ServerWorld var24 = (ServerWorld)var23;
-            int[] var25 = new int[var4.getArgs()];
-            if (var4.hasArguments()) {
-                String[] var26 = var2[0].split("_", 3);
+        World world = source.getWorld();
+        if (world instanceof ServerWorld) {
+            ServerWorld serverWorld = (ServerWorld)world;
+            int[] is = new int[particleType.getArgs()];
+            if (particleType.hasArguments()) {
+                String[] strings = args[0].split("_", 3);
 
-                for (int var27 = 1; var27 < var26.length; var27++) {
+                for (int n = 1; n < strings.length; n++) {
                     try {
-                        var25[var27 - 1] = Integer.parseInt(var26[var27]);
-                    } catch (NumberFormatException var29) {
-                        throw new CommandException("commands.particle.notFound", var2[0]);
+                        is[n - 1] = Integer.parseInt(strings[n]);
+                    } catch (NumberFormatException numberFormatException) {
+                        throw new CommandException("commands.particle.notFound", args[0]);
                     }
                 }
             }
 
-            var24.addParticle(var4, var22, var32, var9, var11, var21, var13, var15, var17, var19, var25);
-            run(var1, this, "commands.particle.success", var30, Math.max(var21, 1));
+            serverWorld.addParticle(particleType, bl2, d, e, f, m, g, h, k, l, is);
+            run(source, this, "commands.particle.success", string, Math.max(m, 1));
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, ParticleType.getNames());
-        } else if (var2.length > 1 && var2.length <= 4) {
-            return method_10707(var2, 1, var3);
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, ParticleType.getNames());
+        } else if (args.length > 1 && args.length <= 4) {
+            return method_10707(args, 1, pos);
         } else {
-            return var2.length == 10 ? method_2894(var2, "normal", "force") : null;
+            return args.length == 10 ? method_2894(args, "normal", "force") : null;
         }
     }
 }

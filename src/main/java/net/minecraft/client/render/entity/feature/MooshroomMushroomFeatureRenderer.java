@@ -12,31 +12,32 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.passive.MooshroomEntity;
 
 @Environment(EnvType.CLIENT)
-public class MooshroomMushroomFeatureRenderer implements FeatureRenderer {
+public class MooshroomMushroomFeatureRenderer implements FeatureRenderer<MooshroomEntity> {
     private final MooshroomEntityRenderer mooshroomRenderer;
 
-    public MooshroomMushroomFeatureRenderer(MooshroomEntityRenderer var1) {
-        this.mooshroomRenderer = var1;
+    public MooshroomMushroomFeatureRenderer(MooshroomEntityRenderer mooshroomEntityRenderer) {
+        this.mooshroomRenderer = mooshroomEntityRenderer;
     }
 
-    public void render(MooshroomEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (!var1.isBaby() && !var1.isInvisible()) {
-            BlockRenderManager var9 = MinecraftClient.getInstance().getBlockRenderManager();
+    public void render(MooshroomEntity mooshroomEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!mooshroomEntity.isBaby() && !mooshroomEntity.isInvisible()) {
+            BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
             this.mooshroomRenderer.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
             GlStateManager.enableCull();
+            GlStateManager.cullFace(1028);
             GlStateManager.pushMatrix();
             GlStateManager.scale(1.0F, -1.0F, 1.0F);
             GlStateManager.translate(0.2F, 0.35F, 0.5F);
             GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.pushMatrix();
             GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-            var9.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+            blockRenderManager.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
             GlStateManager.translate(0.1F, 0.0F, -0.6F);
             GlStateManager.rotate(42.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-            var9.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+            blockRenderManager.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
@@ -45,8 +46,9 @@ public class MooshroomMushroomFeatureRenderer implements FeatureRenderer {
             GlStateManager.translate(0.0F, 0.7F, -0.2F);
             GlStateManager.rotate(12.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.translate(-0.5F, -0.5F, 0.5F);
-            var9.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
+            blockRenderManager.renderBlockEntity(Blocks.RED_MUSHROOM.getDefaultState(), 1.0F);
             GlStateManager.popMatrix();
+            GlStateManager.cullFace(1029);
             GlStateManager.disableCull();
         }
     }

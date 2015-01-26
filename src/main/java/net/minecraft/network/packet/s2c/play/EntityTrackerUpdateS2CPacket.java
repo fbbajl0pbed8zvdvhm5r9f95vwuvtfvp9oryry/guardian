@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,40 +9,40 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityTrackerUpdateS2CPacket implements Packet {
+public class EntityTrackerUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
-    private List trackedValues;
+    private List<DataTracker.DataEntry> trackedValues;
 
     public EntityTrackerUpdateS2CPacket() {
     }
 
-    public EntityTrackerUpdateS2CPacket(int var1, DataTracker var2, boolean var3) {
-        this.id = var1;
-        if (var3) {
-            this.trackedValues = var2.getEntries();
+    public EntityTrackerUpdateS2CPacket(int i, DataTracker dataTracker, boolean bl) {
+        this.id = i;
+        if (bl) {
+            this.trackedValues = dataTracker.getEntries();
         } else {
-            this.trackedValues = var2.getChangedEntries();
+            this.trackedValues = dataTracker.getChangedEntries();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.trackedValues = DataTracker.deserializePacket(var1);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.trackedValues = DataTracker.deserializePacket(buf);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        DataTracker.writeData(this.trackedValues, var1);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        DataTracker.writeData(this.trackedValues, buf);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEntityTrackerUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEntityTrackerUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getTrackedValues() {
+    public List<DataTracker.DataEntry> getTrackedValues() {
         return this.trackedValues;
     }
 

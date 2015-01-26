@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -7,7 +8,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 
-public class OpenScreenS2CPacket implements Packet {
+public class OpenScreenS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private String name;
     private Text text;
@@ -17,45 +18,45 @@ public class OpenScreenS2CPacket implements Packet {
     public OpenScreenS2CPacket() {
     }
 
-    public OpenScreenS2CPacket(int var1, String var2, Text var3) {
-        this(var1, var2, var3, 0);
+    public OpenScreenS2CPacket(int i, String string, Text text) {
+        this(i, string, text, 0);
     }
 
-    public OpenScreenS2CPacket(int var1, String var2, Text var3, int var4) {
-        this.id = var1;
-        this.name = var2;
-        this.text = var3;
-        this.slots = var4;
+    public OpenScreenS2CPacket(int i, String string, Text text, int j) {
+        this.id = i;
+        this.name = string;
+        this.text = text;
+        this.slots = j;
     }
 
-    public OpenScreenS2CPacket(int var1, String var2, Text var3, int var4, int var5) {
-        this(var1, var2, var3, var4);
-        this.entityId = var5;
+    public OpenScreenS2CPacket(int i, String string, Text text, int j, int k) {
+        this(i, string, text, j);
+        this.entityId = k;
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onOpenScreen(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onOpenScreen(this);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readUnsignedByte();
-        this.name = var1.readString(32);
-        this.text = var1.readText();
-        this.slots = var1.readUnsignedByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readUnsignedByte();
+        this.name = buf.readString(32);
+        this.text = buf.readText();
+        this.slots = buf.readUnsignedByte();
         if (this.name.equals("EntityHorse")) {
-            this.entityId = var1.readInt();
+            this.entityId = buf.readInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.id);
-        var1.writeString(this.name);
-        var1.writeText(this.text);
-        var1.writeByte(this.slots);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.id);
+        buf.writeString(this.name);
+        buf.writeText(this.text);
+        buf.writeByte(this.slots);
         if (this.name.equals("EntityHorse")) {
-            var1.writeInt(this.entityId);
+            buf.writeInt(this.entityId);
         }
     }
 

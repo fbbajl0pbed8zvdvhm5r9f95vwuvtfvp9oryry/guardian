@@ -14,39 +14,39 @@ public class PathNode {
     PathNode previous;
     public boolean visited;
 
-    public PathNode(int var1, int var2, int var3) {
-        this.posX = var1;
-        this.posY = var2;
-        this.posZ = var3;
-        this.hashCode = hash(var1, var2, var3);
+    public PathNode(int i, int j, int k) {
+        this.posX = i;
+        this.posY = j;
+        this.posZ = k;
+        this.hashCode = hash(i, j, k);
     }
 
-    public static int hash(int var0, int var1, int var2) {
-        return var1 & 0xFF | (var0 & 32767) << 8 | (var2 & 32767) << 24 | (var0 < 0 ? Integer.MIN_VALUE : 0) | (var2 < 0 ? 32768 : 0);
+    public static int hash(int x, int y, int z) {
+        return y & 0xFF | (x & 32767) << 8 | (z & 32767) << 24 | (x < 0 ? Integer.MIN_VALUE : 0) | (z < 0 ? 32768 : 0);
     }
 
-    public float getDistance(PathNode var1) {
-        float var2 = var1.posX - this.posX;
-        float var3 = var1.posY - this.posY;
-        float var4 = var1.posZ - this.posZ;
-        return MathHelper.sqrt(var2 * var2 + var3 * var3 + var4 * var4);
+    public float getDistance(PathNode node) {
+        float f = node.posX - this.posX;
+        float g = node.posY - this.posY;
+        float h = node.posZ - this.posZ;
+        return MathHelper.sqrt(f * f + g * g + h * h);
     }
 
-    public float getSquaredDistance(PathNode var1) {
-        float var2 = var1.posX - this.posX;
-        float var3 = var1.posY - this.posY;
-        float var4 = var1.posZ - this.posZ;
-        return var2 * var2 + var3 * var3 + var4 * var4;
+    public float getSquaredDistance(PathNode node) {
+        float f = node.posX - this.posX;
+        float g = node.posY - this.posY;
+        float h = node.posZ - this.posZ;
+        return f * f + g * g + h * h;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof PathNode)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof PathNode)) {
             return false;
         }
 
-        PathNode var2 = (PathNode)var1;
-        return this.hashCode == var2.hashCode && this.posX == var2.posX && this.posY == var2.posY && this.posZ == var2.posZ;
+        PathNode pathNode = (PathNode)object;
+        return this.hashCode == pathNode.hashCode && this.posX == pathNode.posX && this.posY == pathNode.posY && this.posZ == pathNode.posZ;
     }
 
     @Override

@@ -1,19 +1,19 @@
 package net.minecraft.block;
 
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.state.property.DirectionProperty;
+import net.minecraft.util.math.Direction;
 
 public abstract class FacingBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
 
-    protected FacingBlock(Material var1) {
-        super(var1);
+    protected FacingBlock(Material material) {
+        super(material);
     }
 
-    protected FacingBlock(Material var1, MaterialColor var2) {
-        super(var1, var2);
+    protected FacingBlock(Material material, MaterialColor materialColor) {
+        super(material, materialColor);
     }
 }
 

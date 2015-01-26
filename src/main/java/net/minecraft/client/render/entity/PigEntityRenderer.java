@@ -8,15 +8,15 @@ import net.minecraft.entity.passive.PigEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class PigEntityRenderer extends MobEntityRenderer {
+public class PigEntityRenderer extends MobEntityRenderer<PigEntity> {
     private static final Identifier PIG_TEX = new Identifier("textures/entity/pig/pig.png");
 
-    public PigEntityRenderer(EntityRenderDispatcher var1, EntityModel var2, float var3) {
-        super(var1, var2, var3);
+    public PigEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, EntityModel entityModel, float f) {
+        super(entityRenderDispatcher, entityModel, f);
         this.addFeature(new PigSaddleFeatureRenderer(this));
     }
 
-    protected Identifier getTexture(PigEntity var1) {
+    protected Identifier getTexture(PigEntity pigEntity) {
         return PIG_TEX;
     }
 }

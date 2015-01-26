@@ -18,21 +18,21 @@ import net.minecraft.world.World;
 public class AbstractSignBlock extends BlockWithEntity {
     protected AbstractSignBlock() {
         super(Material.WOOD);
-        float var1 = 0.25F;
-        float var2 = 1.0F;
-        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+        float f = 0.25F;
+        float g = 1.0F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getSelectionBox(World var1, BlockPos var2) {
-        this.setBoundingBox(var1, var2);
-        return super.getSelectionBox(var1, var2);
+    public Box getSelectionBox(World world, BlockPos pos) {
+        this.setBoundingBox(world, pos);
+        return super.getSelectionBox(world, pos);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class AbstractSignBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean blocksMovement(BlockView var1, BlockPos var2) {
+    public boolean blocksMovement(BlockView view, BlockPos pos) {
         return true;
     }
 
@@ -51,34 +51,34 @@ public class AbstractSignBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new SignBlockEntity();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.SIGN;
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        return var9 instanceof SignBlockEntity ? ((SignBlockEntity)var9).onActivate(var4) : false;
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        return blockEntity instanceof SignBlockEntity ? ((SignBlockEntity)blockEntity).onActivate(player) : false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Items.SIGN;
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return !this.isAdjacentToCactus(var1, var2) && super.canBePlacedAtPos(var1, var2);
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return !this.isAdjacentToCactus(world, pos) && super.canBePlacedAtPos(world, pos);
     }
 }
 

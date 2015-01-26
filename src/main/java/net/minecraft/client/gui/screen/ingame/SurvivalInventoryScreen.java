@@ -19,8 +19,8 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     private float mouseX;
     private float mouseY;
 
-    public SurvivalInventoryScreen(PlayerEntity var1) {
-        super(var1.playerScreenHandler);
+    public SurvivalInventoryScreen(PlayerEntity playerEntity) {
+        super(playerEntity.playerScreenHandler);
         this.passEvents = true;
     }
 
@@ -44,58 +44,58 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         this.textRenderer.draw(I18n.translate("container.crafting"), 86, 16, 4210752);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
-        this.mouseX = var1;
-        this.mouseY = var2;
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        super.render(mouseX, mouseY, tickDelta);
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(INVENTORY_TEXTURE);
-        int var4 = this.x;
-        int var5 = this.y;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        renderEntity(var4 + 51, var5 + 75, 30, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.client.player);
+        int i = this.x;
+        int j = this.y;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        renderEntity(i + 51, j + 75, 30, i + 51 - this.mouseX, j + 75 - 50 - this.mouseY, this.client.player);
     }
 
-    public static void renderEntity(int var0, int var1, int var2, float var3, float var4, LivingEntity var5) {
+    public static void renderEntity(int x, int y, int size, float mouseX, float mouseY, LivingEntity entity) {
         GlStateManager.enableColorMaterial();
         GlStateManager.pushMatrix();
-        GlStateManager.translate(var0, var1, 50.0F);
-        GlStateManager.scale(-var2, var2, var2);
+        GlStateManager.translate(x, y, 50.0F);
+        GlStateManager.scale(-size, size, size);
         GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
-        float var6 = var5.bodyYaw;
-        float var7 = var5.yaw;
-        float var8 = var5.pitch;
-        float var9 = var5.prevHeadYaw;
-        float var10 = var5.headYaw;
+        float f = entity.bodyYaw;
+        float g = entity.yaw;
+        float h = entity.pitch;
+        float i = entity.prevHeadYaw;
+        float j = entity.headYaw;
         GlStateManager.rotate(135.0F, 0.0F, 1.0F, 0.0F);
         DiffuseLighting.enableNormally();
         GlStateManager.rotate(-135.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-((float)Math.atan(var4 / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
-        var5.bodyYaw = (float)Math.atan(var3 / 40.0F) * 20.0F;
-        var5.yaw = (float)Math.atan(var3 / 40.0F) * 40.0F;
-        var5.pitch = -((float)Math.atan(var4 / 40.0F)) * 20.0F;
-        var5.headYaw = var5.yaw;
-        var5.prevHeadYaw = var5.yaw;
+        GlStateManager.rotate(-((float)Math.atan(mouseY / 40.0F)) * 20.0F, 1.0F, 0.0F, 0.0F);
+        entity.bodyYaw = (float)Math.atan(mouseX / 40.0F) * 20.0F;
+        entity.yaw = (float)Math.atan(mouseX / 40.0F) * 40.0F;
+        entity.pitch = -((float)Math.atan(mouseY / 40.0F)) * 20.0F;
+        entity.headYaw = entity.yaw;
+        entity.prevHeadYaw = entity.yaw;
         GlStateManager.translate(0.0F, 0.0F, 0.0F);
-        EntityRenderDispatcher var11 = MinecraftClient.getInstance().getEntityRenderManager();
-        var11.setYaw(180.0F);
-        var11.setRenderShadows(false);
-        var11.render(var5, 0.0, 0.0, 0.0, 0.0F, 1.0F);
-        var11.setRenderShadows(true);
-        var5.bodyYaw = var6;
-        var5.yaw = var7;
-        var5.pitch = var8;
-        var5.prevHeadYaw = var9;
-        var5.headYaw = var10;
+        EntityRenderDispatcher entityRenderDispatcher = MinecraftClient.getInstance().getEntityRenderManager();
+        entityRenderDispatcher.setYaw(180.0F);
+        entityRenderDispatcher.setRenderShadows(false);
+        entityRenderDispatcher.render(entity, 0.0, 0.0, 0.0, 0.0F, 1.0F);
+        entityRenderDispatcher.setRenderShadows(true);
+        entity.bodyYaw = f;
+        entity.yaw = g;
+        entity.pitch = h;
+        entity.prevHeadYaw = i;
+        entity.headYaw = j;
         GlStateManager.popMatrix();
         DiffuseLighting.disable();
         GlStateManager.disableRescaleNormal();
@@ -105,12 +105,12 @@ public class SurvivalInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0) {
             this.client.setScreen(new AchievementsScreen(this, this.client.player.getStatHandler()));
         }
 
-        if (var1.id == 1) {
+        if (button.id == 1) {
             this.client.setScreen(new StatsScreen(this, this.client.player.getStatHandler()));
         }
     }

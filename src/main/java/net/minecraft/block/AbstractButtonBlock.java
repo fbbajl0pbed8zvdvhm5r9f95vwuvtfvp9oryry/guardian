@@ -22,21 +22,21 @@ public abstract class AbstractButtonBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final boolean wooden;
 
-    protected AbstractButtonBlock(boolean var1) {
+    protected AbstractButtonBlock(boolean bl) {
         super(Material.DECORATION);
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false));
         this.setTickRandomly(true);
         this.setItemGroup(ItemGroup.REDSTONE);
-        this.wooden = var1;
+        this.wooden = bl;
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return this.wooden ? 30 : 20;
     }
 
@@ -51,14 +51,14 @@ public abstract class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        return canHoldButton(var1, var2, var3.getOpposite());
+    public boolean canBePlacedAdjacent(World world, BlockPos pos, Direction direction) {
+        return canHoldButton(world, pos, direction.getOpposite());
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        for (Direction var6 : Direction.values()) {
-            if (canHoldButton(var1, var2, var6)) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (canHoldButton(world, pos, direction)) {
                 return true;
             }
         }
@@ -69,23 +69,23 @@ public abstract class AbstractButtonBlock extends Block {
     /**
      * Check if the button is placed on a side on which it is allowed to be placed.
      */
-    protected static boolean canHoldButton(World var0, BlockPos var1, Direction var2) {
-        BlockPos var3 = var1.offset(var2);
-        return var2 == Direction.DOWN ? World.isOpaque(var0, var3) : var0.getBlockState(var3).getBlock().isFullCube();
+    protected static boolean canHoldButton(World world, BlockPos pos, Direction dir) {
+        BlockPos blockPos = pos.offset(dir);
+        return dir == Direction.DOWN ? World.isOpaque(world, blockPos) : world.getBlockState(blockPos).getBlock().isFullCube();
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return canHoldButton(var1, var2, var3.getOpposite())
-            ? this.getDefaultState().with(FACING, var3).with(POWERED, false)
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return canHoldButton(world, pos, dir.getOpposite())
+            ? this.getDefaultState().with(FACING, dir).with(POWERED, false)
             : this.getDefaultState().with(FACING, Direction.DOWN).with(POWERED, false);
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.isButtonPlacementValid(var1, var2, var3) && !canHoldButton(var1, var2, ((Direction)var3.get(FACING)).getOpposite())) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (this.isButtonPlacementValid(world, pos, state) && !canHoldButton(world, pos, state.get(FACING).getOpposite())) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
     }
 
@@ -94,84 +94,84 @@ public abstract class AbstractButtonBlock extends Block {
      * - Return true if it is.
      * - Drop itself and replace block in world with air and return false else.
      */
-    private boolean isButtonPlacementValid(World var1, BlockPos var2, BlockState var3) {
-        if (this.canBePlacedAtPos(var1, var2)) {
+    private boolean isButtonPlacementValid(World world, BlockPos pos, BlockState state) {
+        if (this.canBePlacedAtPos(world, pos)) {
             return true;
         }
 
-        this.dropAsItem(var1, var2, var3, 0);
-        var1.setAir(var2);
+        this.dropAsItem(world, pos, state, 0);
+        world.setAir(pos);
         return false;
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        this.setButtonBoundingBox(var1.getBlockState(var2));
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        this.setButtonBoundingBox(view.getBlockState(pos));
     }
 
-    private void setButtonBoundingBox(BlockState var1) {
-        Direction var2 = (Direction)var1.get(FACING);
-        boolean var3 = (Boolean)var1.get(POWERED);
-        float var4 = 0.25F;
-        float var5 = 0.375F;
-        float var6 = (var3 ? 1 : 2) / 16.0F;
-        float var7 = 0.125F;
-        float var8 = 0.1875F;
-        switch (var2) {
+    private void setButtonBoundingBox(BlockState state) {
+        Direction direction = state.get(FACING);
+        boolean bl = state.get(POWERED);
+        float f = 0.25F;
+        float g = 0.375F;
+        float h = (bl ? 1 : 2) / 16.0F;
+        float i = 0.125F;
+        float j = 0.1875F;
+        switch (direction) {
             case EAST:
-                this.setBoundingBox(0.0F, 0.375F, 0.3125F, var6, 0.625F, 0.6875F);
+                this.setBoundingBox(0.0F, 0.375F, 0.3125F, h, 0.625F, 0.6875F);
                 break;
             case WEST:
-                this.setBoundingBox(1.0F - var6, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
+                this.setBoundingBox(1.0F - h, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
                 break;
             case SOUTH:
-                this.setBoundingBox(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, var6);
+                this.setBoundingBox(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, h);
                 break;
             case NORTH:
-                this.setBoundingBox(0.3125F, 0.375F, 1.0F - var6, 0.6875F, 0.625F, 1.0F);
+                this.setBoundingBox(0.3125F, 0.375F, 1.0F - h, 0.6875F, 0.625F, 1.0F);
                 break;
             case UP:
-                this.setBoundingBox(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + var6, 0.625F);
+                this.setBoundingBox(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + h, 0.625F);
                 break;
             case DOWN:
-                this.setBoundingBox(0.3125F, 1.0F - var6, 0.375F, 0.6875F, 1.0F, 0.625F);
+                this.setBoundingBox(0.3125F, 1.0F - h, 0.375F, 0.6875F, 1.0F, 0.625F);
         }
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if ((Boolean)var3.get(POWERED)) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (state.get(POWERED)) {
             return true;
         }
 
-        var1.setBlockState(var2, var3.with(POWERED, true), 3);
-        var1.onRenderRegionUpdate(var2, var2);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
-        this.updateNeighborsAfterActivation(var1, var2, (Direction)var3.get(FACING));
-        var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+        world.setBlockState(pos, state.with(POWERED, true), 3);
+        world.onRenderRegionUpdate(pos, pos);
+        world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        this.updateNeighborsAfterActivation(world, pos, state.get(FACING));
+        world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
         return true;
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        if ((Boolean)var3.get(POWERED)) {
-            this.updateNeighborsAfterActivation(var1, var2, (Direction)var3.get(FACING));
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        if (state.get(POWERED)) {
+            this.updateNeighborsAfterActivation(world, pos, state.get(FACING));
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var3.get(POWERED) ? 15 : 0;
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return state.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        if (!(Boolean)var3.get(POWERED)) {
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        if (!state.get(POWERED)) {
             return 0;
         } else {
-            return var3.get(FACING) == var4 ? 15 : 0;
+            return state.get(FACING) == facing ? 15 : 0;
         }
     }
 
@@ -181,20 +181,20 @@ public abstract class AbstractButtonBlock extends Block {
     }
 
     @Override
-    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onRandomTick(World world, BlockPos pos, BlockState state, Random rand) {
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if ((Boolean)var3.get(POWERED)) {
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            if (state.get(POWERED)) {
                 if (this.wooden) {
-                    this.onPossibleArrowCollision(var1, var2, var3);
+                    this.onPossibleArrowCollision(world, pos, state);
                 } else {
-                    var1.setBlockState(var2, var3.with(POWERED, false));
-                    this.updateNeighborsAfterActivation(var1, var2, (Direction)var3.get(FACING));
-                    var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
-                    var1.onRenderRegionUpdate(var2, var2);
+                    world.setBlockState(pos, state.with(POWERED, false));
+                    this.updateNeighborsAfterActivation(world, pos, state.get(FACING));
+                    world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+                    world.onRenderRegionUpdate(pos, pos);
                 }
             }
         }
@@ -202,118 +202,118 @@ public abstract class AbstractButtonBlock extends Block {
 
     @Override
     public void setBlockItemBounds() {
-        float var1 = 0.1875F;
-        float var2 = 0.125F;
-        float var3 = 0.125F;
-        this.setBoundingBox(0.5F - var1, 0.5F - var2, 0.5F - var3, 0.5F + var1, 0.5F + var2, 0.5F + var3);
+        float f = 0.1875F;
+        float g = 0.125F;
+        float h = 0.125F;
+        this.setBoundingBox(0.5F - f, 0.5F - g, 0.5F - h, 0.5F + f, 0.5F + g, 0.5F + h);
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient) {
+    public void onEntityCollision(World world, BlockPos pos, BlockState state, Entity entity) {
+        if (!world.isClient) {
             if (this.wooden) {
-                if (!(Boolean)var3.get(POWERED)) {
-                    this.onPossibleArrowCollision(var1, var2, var3);
+                if (!state.get(POWERED)) {
+                    this.onPossibleArrowCollision(world, pos, state);
                 }
             }
         }
     }
 
-    private void onPossibleArrowCollision(World var1, BlockPos var2, BlockState var3) {
-        this.setButtonBoundingBox(var3);
-        List var4 = var1.getEntitiesInBox(
+    private void onPossibleArrowCollision(World world, BlockPos pos, BlockState state) {
+        this.setButtonBoundingBox(state);
+        List<? extends Entity> list = world.getEntitiesInBox(
             AbstractArrowEntity.class,
             new Box(
-                var2.getX() + this.boundingBoxMinX,
-                var2.getY() + this.boundingBoxMinY,
-                var2.getZ() + this.boundingBoxMinZ,
-                var2.getX() + this.boundingBoxMaxX,
-                var2.getY() + this.boundingBoxMaxY,
-                var2.getZ() + this.boundingBoxMaxZ
+                pos.getX() + this.boundingBoxMinX,
+                pos.getY() + this.boundingBoxMinY,
+                pos.getZ() + this.boundingBoxMinZ,
+                pos.getX() + this.boundingBoxMaxX,
+                pos.getY() + this.boundingBoxMaxY,
+                pos.getZ() + this.boundingBoxMaxZ
             )
         );
-        boolean var5 = !var4.isEmpty();
-        boolean var6 = (Boolean)var3.get(POWERED);
-        if (var5 && !var6) {
-            var1.setBlockState(var2, var3.with(POWERED, true));
-            this.updateNeighborsAfterActivation(var1, var2, (Direction)var3.get(FACING));
-            var1.onRenderRegionUpdate(var2, var2);
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        boolean bl = !list.isEmpty();
+        boolean bl2 = state.get(POWERED);
+        if (bl && !bl2) {
+            world.setBlockState(pos, state.with(POWERED, true));
+            this.updateNeighborsAfterActivation(world, pos, state.get(FACING));
+            world.onRenderRegionUpdate(pos, pos);
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
-        if (!var5 && var6) {
-            var1.setBlockState(var2, var3.with(POWERED, false));
-            this.updateNeighborsAfterActivation(var1, var2, (Direction)var3.get(FACING));
-            var1.onRenderRegionUpdate(var2, var2);
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+        if (!bl && bl2) {
+            world.setBlockState(pos, state.with(POWERED, false));
+            this.updateNeighborsAfterActivation(world, pos, state.get(FACING));
+            world.onRenderRegionUpdate(pos, pos);
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
         }
 
-        if (var5) {
-            var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+        if (bl) {
+            world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
         }
     }
 
-    private void updateNeighborsAfterActivation(World var1, BlockPos var2, Direction var3) {
-        var1.updateNeighborsAlways(var2, this);
-        var1.updateNeighborsAlways(var2.offset(var3.getOpposite()), this);
+    private void updateNeighborsAfterActivation(World world, BlockPos pos, Direction dir) {
+        world.updateNeighborsAlways(pos, this);
+        world.updateNeighborsAlways(pos.offset(dir.getOpposite()), this);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        Direction var2;
-        switch (var1 & 7) {
+    public BlockState stateFromData(int data) {
+        Direction direction;
+        switch (data & 7) {
             case 0:
-                var2 = Direction.DOWN;
+                direction = Direction.DOWN;
                 break;
             case 1:
-                var2 = Direction.EAST;
+                direction = Direction.EAST;
                 break;
             case 2:
-                var2 = Direction.WEST;
+                direction = Direction.WEST;
                 break;
             case 3:
-                var2 = Direction.SOUTH;
+                direction = Direction.SOUTH;
                 break;
             case 4:
-                var2 = Direction.NORTH;
+                direction = Direction.NORTH;
                 break;
             case 5:
             default:
-                var2 = Direction.UP;
+                direction = Direction.UP;
         }
 
-        return this.getDefaultState().with(FACING, var2).with(POWERED, (var1 & 8) > 0);
+        return this.getDefaultState().with(FACING, direction).with(POWERED, (data & 8) > 0);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        byte var2;
-        switch ((Direction)var1.get(FACING)) {
+    public int getData(BlockState state) {
+        int i;
+        switch ((Direction)state.get(FACING)) {
             case EAST:
-                var2 = 1;
+                i = 1;
                 break;
             case WEST:
-                var2 = 2;
+                i = 2;
                 break;
             case SOUTH:
-                var2 = 3;
+                i = 3;
                 break;
             case NORTH:
-                var2 = 4;
+                i = 4;
                 break;
             case UP:
             default:
-                var2 = 5;
+                i = 5;
                 break;
             case DOWN:
-                var2 = 0;
+                i = 0;
         }
 
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+        if (state.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

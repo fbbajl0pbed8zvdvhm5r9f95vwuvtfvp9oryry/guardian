@@ -8,16 +8,16 @@ public class JsonIntSerializable {
         return this.value;
     }
 
-    public void setValue(int var1) {
-        this.value = var1;
+    public void setValue(int value) {
+        this.value = value;
     }
 
-    public JsonElementProvider getJsonElementProvider() {
-        return this.jsonElementProvider;
+    public <T extends JsonElementProvider> T getJsonElementProvider() {
+        return (T)this.jsonElementProvider;
     }
 
-    public void setJsonElementProvider(JsonElementProvider var1) {
-        this.jsonElementProvider = var1;
+    public void setJsonElementProvider(JsonElementProvider jsonElementProvider) {
+        this.jsonElementProvider = jsonElementProvider;
     }
 }
 

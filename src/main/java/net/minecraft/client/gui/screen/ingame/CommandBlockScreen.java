@@ -25,8 +25,8 @@ public class CommandBlockScreen extends Screen {
     private ButtonWidget trackingOutputToggleButton;
     private boolean trackingOutput;
 
-    public CommandBlockScreen(CommandBlockExecutor var1) {
-        this.executor = var1;
+    public CommandBlockScreen(CommandBlockExecutor commandBlockExecutor) {
+        this.executor = commandBlockExecutor;
     }
 
     @Override
@@ -60,24 +60,24 @@ public class CommandBlockScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 1) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 1) {
                 this.executor.setTrackOutput(this.trackingOutput);
                 this.client.setScreen(null);
-            } else if (var1.id == 0) {
-                PacketByteBuf var2 = new PacketByteBuf(Unpooled.buffer());
-                var2.writeByte(this.executor.getType());
-                this.executor.writeEntityId(var2);
-                var2.writeString(this.input.getText());
-                var2.writeBoolean(this.executor.isTrackingOutput());
-                this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", var2));
+            } else if (button.id == 0) {
+                PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+                packetByteBuf.writeByte(this.executor.getType());
+                this.executor.writeEntityId(packetByteBuf);
+                packetByteBuf.writeString(this.input.getText());
+                packetByteBuf.writeBoolean(this.executor.isTrackingOutput());
+                this.client.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AdvCdm", packetByteBuf));
                 if (!this.executor.isTrackingOutput()) {
                     this.executor.setLastOutput(null);
                 }
 
                 this.client.setScreen(null);
-            } else if (var1.id == 4) {
+            } else if (button.id == 4) {
                 this.executor.setTrackOutput(!this.executor.isTrackingOutput());
                 this.updateButtonTexts();
             }
@@ -85,52 +85,44 @@ public class CommandBlockScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        this.input.keyPressed(var1, var2);
-        this.output.keyPressed(var1, var2);
+    protected void keyPressed(char id, int code) {
+        this.input.keyPressed(id, code);
+        this.output.keyPressed(id, code);
         this.doneButton.active = this.input.getText().trim().length() > 0;
-        if (var2 == 28 || var2 == 156) {
+        if (code == 28 || code == 156) {
             this.buttonClicked(this.doneButton);
-        } else if (var2 == 1) {
+        } else if (code == 1) {
             this.buttonClicked(this.cancelButton);
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.input.mouseClicked(var1, var2, var3);
-        this.output.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        this.input.mouseClicked(mouseX, mouseY, button);
+        this.output.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, I18n.translate("advMode.setCommand"), this.width / 2, 20, 16777215);
         this.drawWithShadow(this.textRenderer, I18n.translate("advMode.command"), this.width / 2 - 150, 37, 10526880);
         this.input.render();
-        int var4 = 75;
-        int var5 = 0;
-        this.drawWithShadow(
-            this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
-        );
-        this.drawWithShadow(
-            this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
-        );
-        this.drawWithShadow(
-            this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
-        );
-        this.drawWithShadow(
-            this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880
-        );
-        this.drawWithShadow(this.textRenderer, "", this.width / 2 - 150, var4 + var5++ * this.textRenderer.fontHeight, 10526880);
+        int i = 75;
+        int j = 0;
+        this.drawWithShadow(this.textRenderer, I18n.translate("advMode.nearestPlayer"), this.width / 2 - 150, i + j++ * this.textRenderer.fontHeight, 10526880);
+        this.drawWithShadow(this.textRenderer, I18n.translate("advMode.randomPlayer"), this.width / 2 - 150, i + j++ * this.textRenderer.fontHeight, 10526880);
+        this.drawWithShadow(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, i + j++ * this.textRenderer.fontHeight, 10526880);
+        this.drawWithShadow(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, i + j++ * this.textRenderer.fontHeight, 10526880);
+        this.drawWithShadow(this.textRenderer, "", this.width / 2 - 150, i + j++ * this.textRenderer.fontHeight, 10526880);
         if (this.output.getText().length() > 0) {
-            var4 += var5 * this.textRenderer.fontHeight + 16;
-            this.drawWithShadow(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, var4, 10526880);
+            i += j * this.textRenderer.fontHeight + 16;
+            this.drawWithShadow(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, i, 10526880);
             this.output.render();
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
     private void updateButtonTexts() {

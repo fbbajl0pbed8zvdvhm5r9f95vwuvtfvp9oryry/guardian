@@ -6,8 +6,8 @@ public class ScreenHandlerLock {
     public static final ScreenHandlerLock NONE = new ScreenHandlerLock("");
     private final String key;
 
-    public ScreenHandlerLock(String var1) {
-        this.key = var1;
+    public ScreenHandlerLock(String string) {
+        this.key = string;
     }
 
     public boolean hasLock() {
@@ -21,8 +21,8 @@ public class ScreenHandlerLock {
     /**
      * Inserts the key string of this lock into the {@code Lock} key of the compound tag.
      */
-    public void toNbt(NbtCompound var1) {
-        var1.putString("Lock", this.key);
+    public void toNbt(NbtCompound nbt) {
+        nbt.putString("Lock", this.key);
     }
 
     /**
@@ -30,10 +30,10 @@ public class ScreenHandlerLock {
      * <p>
      * If the {@code Lock} key is not present, returns an empty lock.
      */
-    public static ScreenHandlerLock fromNbt(NbtCompound var0) {
-        if (var0.contains("Lock", 8)) {
-            String var1 = var0.getString("Lock");
-            return new ScreenHandlerLock(var1);
+    public static ScreenHandlerLock fromNbt(NbtCompound nbt) {
+        if (nbt.contains("Lock", 8)) {
+            String string = nbt.getString("Lock");
+            return new ScreenHandlerLock(string);
         } else {
             return NONE;
         }

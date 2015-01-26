@@ -3,49 +3,74 @@ package net.minecraft.client.gui.widget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2299;
 import net.minecraft.client.MinecraftClient;
 
 @Environment(EnvType.CLIENT)
 public class LockButtonWidget extends ButtonWidget {
     private boolean locked = false;
 
-    public LockButtonWidget(int var1, int var2, int var3) {
-        super(var1, var2, var3, 20, 20, "");
+    public LockButtonWidget(int i, int j, int k) {
+        super(i, j, k, 20, 20, "");
     }
 
     public boolean isLocked() {
         return this.locked;
     }
 
-    public void setLocked(boolean var1) {
-        this.locked = var1;
+    public void setLocked(boolean locked) {
+        this.locked = locked;
     }
 
     @Override
-    public void render(MinecraftClient var1, int var2, int var3) {
+    public void render(MinecraftClient client, int mouseX, int mouseY) {
         if (this.visible) {
-            var1.getTextureManager().bindTexture(ButtonWidget.WIDGETS_LOCATION);
+            client.getTextureManager().bindTexture(ButtonWidget.WIDGETS_LOCATION);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            boolean var4 = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
-            class_2299 var5;
+            boolean bl = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+            LockButtonWidget.IconLocation iconLocation;
             if (this.locked) {
                 if (!this.active) {
-                    var5 = class_2299.LOCKED_DISABLED;
-                } else if (var4) {
-                    var5 = class_2299.LOCKED_HOVER;
+                    iconLocation = LockButtonWidget.IconLocation.LOCKED_DISABLED;
+                } else if (bl) {
+                    iconLocation = LockButtonWidget.IconLocation.LOCKED_HOVER;
                 } else {
-                    var5 = class_2299.LOCKED;
+                    iconLocation = LockButtonWidget.IconLocation.LOCKED;
                 }
             } else if (!this.active) {
-                var5 = class_2299.UNLOCKED_DISABLED;
-            } else if (var4) {
-                var5 = class_2299.UNLOCKED_HOVER;
+                iconLocation = LockButtonWidget.IconLocation.UNLOCKED_DISABLED;
+            } else if (bl) {
+                iconLocation = LockButtonWidget.IconLocation.UNLOCKED_HOVER;
             } else {
-                var5 = class_2299.UNLOCKED;
+                iconLocation = LockButtonWidget.IconLocation.UNLOCKED;
             }
 
-            this.drawTexture(this.x, this.y, var5.method_9471(), var5.method_9472(), this.width, this.height);
+            this.drawTexture(this.x, this.y, iconLocation.getU(), iconLocation.getV(), this.width, this.height);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum IconLocation {
+        LOCKED(0, 146),
+        LOCKED_HOVER(0, 166),
+        LOCKED_DISABLED(0, 186),
+        UNLOCKED(20, 146),
+        UNLOCKED_HOVER(20, 166),
+        UNLOCKED_DISABLED(20, 186);
+
+        private final int u;
+        private final int v;
+
+        IconLocation(int i, int j) {
+            this.u = i;
+            this.v = j;
+        }
+
+        public int getU() {
+            return this.u;
+        }
+
+        public int getV() {
+            return this.v;
         }
     }
 }

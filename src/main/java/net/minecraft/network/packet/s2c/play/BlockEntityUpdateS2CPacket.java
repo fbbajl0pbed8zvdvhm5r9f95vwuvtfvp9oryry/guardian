@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
@@ -8,7 +9,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockEntityUpdateS2CPacket implements Packet {
+public class BlockEntityUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private BlockPos pos;
     private int blockEntityId;
     private NbtCompound nbt;
@@ -16,28 +17,28 @@ public class BlockEntityUpdateS2CPacket implements Packet {
     public BlockEntityUpdateS2CPacket() {
     }
 
-    public BlockEntityUpdateS2CPacket(BlockPos var1, int var2, NbtCompound var3) {
-        this.pos = var1;
-        this.blockEntityId = var2;
-        this.nbt = var3;
+    public BlockEntityUpdateS2CPacket(BlockPos blockPos, int i, NbtCompound nbtCompound) {
+        this.pos = blockPos;
+        this.blockEntityId = i;
+        this.nbt = nbtCompound;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.blockEntityId = var1.readUnsignedByte();
-        this.nbt = var1.readNbtCompound();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.pos = buf.readBlockPos();
+        this.blockEntityId = buf.readUnsignedByte();
+        this.nbt = buf.readNbtCompound();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeByte((byte)this.blockEntityId);
-        var1.writeNbtCompound(this.nbt);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeBlockPos(this.pos);
+        buf.writeByte((byte)this.blockEntityId);
+        buf.writeNbtCompound(this.nbt);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onBlockEntityUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onBlockEntityUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

@@ -28,9 +28,9 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     private TextFieldWidget renameTextField;
     private PlayerInventory playerInventory;
 
-    public AnvilScreen(PlayerInventory var1, World var2) {
-        super(new AnvilScreenHandler(var1, var2, MinecraftClient.getInstance().player));
-        this.playerInventory = var1;
+    public AnvilScreen(PlayerInventory playerInventory, World world) {
+        super(new AnvilScreenHandler(playerInventory, world, MinecraftClient.getInstance().player));
+        this.playerInventory = playerInventory;
         this.anvilScreenHandler = (AnvilScreenHandler)this.screenHandler;
     }
 
@@ -38,9 +38,9 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     public void init() {
         super.init();
         Keyboard.enableRepeatEvents(true);
-        int var1 = (this.width - this.backgroundWidth) / 2;
-        int var2 = (this.height - this.backgroundHeight) / 2;
-        this.renameTextField = new TextFieldWidget(0, this.textRenderer, var1 + 62, var2 + 24, 103, 12);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.renameTextField = new TextFieldWidget(0, this.textRenderer, i + 62, j + 24, 103, 12);
         this.renameTextField.setEditableColor(-1);
         this.renameTextField.setUneditableColor(-1);
         this.renameTextField.setHasBorder(false);
@@ -57,37 +57,37 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
         this.textRenderer.draw(I18n.translate("container.repair"), 60, 6, 4210752);
         if (this.anvilScreenHandler.repairCost > 0) {
-            int var3 = 8453920;
-            boolean var4 = true;
-            String var5 = I18n.translate("container.repair.cost", this.anvilScreenHandler.repairCost);
+            int i = 8453920;
+            boolean bl = true;
+            String string = I18n.translate("container.repair.cost", this.anvilScreenHandler.repairCost);
             if (this.anvilScreenHandler.repairCost >= 40 && !this.client.player.abilities.creativeMode) {
-                var5 = I18n.translate("container.repair.expensive");
-                var3 = 16736352;
+                string = I18n.translate("container.repair.expensive");
+                i = 16736352;
             } else if (!this.anvilScreenHandler.getSlot(2).hasStack()) {
-                var4 = false;
+                bl = false;
             } else if (!this.anvilScreenHandler.getSlot(2).canTakeItems(this.playerInventory.player)) {
-                var3 = 16736352;
+                i = 16736352;
             }
 
-            if (var4) {
-                int var6 = 0xFF000000 | (var3 & 16579836) >> 2 | var3 & 0xFF000000;
-                int var7 = this.backgroundWidth - 8 - this.textRenderer.getStringWidth(var5);
-                byte var8 = 67;
+            if (bl) {
+                int j = 0xFF000000 | (i & 16579836) >> 2 | i & 0xFF000000;
+                int k = this.backgroundWidth - 8 - this.textRenderer.getStringWidth(string);
+                int l = 67;
                 if (this.textRenderer.isUnicode()) {
-                    fill(var7 - 3, var8 - 2, this.backgroundWidth - 7, var8 + 10, -16777216);
-                    fill(var7 - 2, var8 - 1, this.backgroundWidth - 8, var8 + 9, -12895429);
+                    fill(k - 3, l - 2, this.backgroundWidth - 7, l + 10, -16777216);
+                    fill(k - 2, l - 1, this.backgroundWidth - 8, l + 9, -12895429);
                 } else {
-                    this.textRenderer.draw(var5, var7, var8 + 1, var6);
-                    this.textRenderer.draw(var5, var7 + 1, var8, var6);
-                    this.textRenderer.draw(var5, var7 + 1, var8 + 1, var6);
+                    this.textRenderer.draw(string, k, l + 1, j);
+                    this.textRenderer.draw(string, k + 1, l, j);
+                    this.textRenderer.draw(string, k + 1, l + 1, j);
                 }
 
-                this.textRenderer.draw(var5, var7, var8, var3);
+                this.textRenderer.draw(string, k, l, i);
             }
         }
 
@@ -95,74 +95,74 @@ public class AnvilScreen extends HandledScreen implements ScreenHandlerListener 
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (this.renameTextField.keyPressed(var1, var2)) {
+    protected void keyPressed(char id, int code) {
+        if (this.renameTextField.keyPressed(id, code)) {
             this.sendRenameUpdates();
         } else {
-            super.keyPressed(var1, var2);
+            super.keyPressed(id, code);
         }
     }
 
     private void sendRenameUpdates() {
-        String var1 = this.renameTextField.getText();
-        Slot var2 = this.anvilScreenHandler.getSlot(0);
-        if (var2 != null && var2.hasStack() && !var2.getStack().hasCustomName() && var1.equals(var2.getStack().getCustomName())) {
-            var1 = "";
+        String string = this.renameTextField.getText();
+        Slot slot = this.anvilScreenHandler.getSlot(0);
+        if (slot != null && slot.hasStack() && !slot.getStack().hasCustomName() && string.equals(slot.getStack().getCustomName())) {
+            string = "";
         }
 
-        this.anvilScreenHandler.rename(var1);
-        this.client.player.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", new PacketByteBuf(Unpooled.buffer()).writeString(var1)));
+        this.anvilScreenHandler.rename(string);
+        this.client.player.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|ItemName", new PacketByteBuf(Unpooled.buffer()).writeString(string)));
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.renameTextField.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        this.renameTextField.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        super.render(mouseX, mouseY, tickDelta);
         GlStateManager.disableLighting();
         GlStateManager.disableBlend();
         this.renameTextField.render();
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        this.drawTexture(var4 + 59, var5 + 20, 0, this.backgroundHeight + (this.anvilScreenHandler.getSlot(0).hasStack() ? 0 : 16), 110, 16);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        this.drawTexture(i + 59, j + 20, 0, this.backgroundHeight + (this.anvilScreenHandler.getSlot(0).hasStack() ? 0 : 16), 110, 16);
         if ((this.anvilScreenHandler.getSlot(0).hasStack() || this.anvilScreenHandler.getSlot(1).hasStack()) && !this.anvilScreenHandler.getSlot(2).hasStack()) {
-            this.drawTexture(var4 + 99, var5 + 45, this.backgroundWidth, 0, 28, 21);
+            this.drawTexture(i + 99, j + 45, this.backgroundWidth, 0, 28, 21);
         }
     }
 
     @Override
-    public void updateScreenHandler(ScreenHandler var1, List var2) {
-        this.onScreenHandlerSlotUpdate(var1, 0, var1.getSlot(0).getStack());
+    public void updateScreenHandler(ScreenHandler handler, List<ItemStack> list) {
+        this.onScreenHandlerSlotUpdate(handler, 0, handler.getSlot(0).getStack());
     }
 
     @Override
-    public void onScreenHandlerSlotUpdate(ScreenHandler var1, int var2, ItemStack var3) {
-        if (var2 == 0) {
-            this.renameTextField.setText(var3 == null ? "" : var3.getCustomName());
-            this.renameTextField.setEditable(var3 != null);
-            if (var3 != null) {
+    public void onScreenHandlerSlotUpdate(ScreenHandler handler, int slotId, ItemStack stack) {
+        if (slotId == 0) {
+            this.renameTextField.setText(stack == null ? "" : stack.getCustomName());
+            this.renameTextField.setEditable(stack != null);
+            if (stack != null) {
                 this.sendRenameUpdates();
             }
         }
     }
 
     @Override
-    public void onScreenHandlerPropertyUpdate(ScreenHandler var1, int var2, int var3) {
+    public void onScreenHandlerPropertyUpdate(ScreenHandler handler, int propertyId, int value) {
     }
 
     @Override
-    public void onScreenHandlerInventoryUpdate(ScreenHandler var1, Inventory var2) {
+    public void onScreenHandlerInventoryUpdate(ScreenHandler handler, Inventory inventory) {
     }
 }
 

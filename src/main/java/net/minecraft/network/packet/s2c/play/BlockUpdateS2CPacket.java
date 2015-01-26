@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -10,32 +11,32 @@ import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-public class BlockUpdateS2CPacket implements Packet {
+public class BlockUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private BlockPos pos;
     private BlockState state;
 
     public BlockUpdateS2CPacket() {
     }
 
-    public BlockUpdateS2CPacket(World var1, BlockPos var2) {
-        this.pos = var2;
-        this.state = var1.getBlockState(var2);
+    public BlockUpdateS2CPacket(World world, BlockPos blockPos) {
+        this.pos = blockPos;
+        this.state = world.getBlockState(blockPos);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.state = (BlockState)Block.BLOCK_STATES.fromId(var1.readVarInt());
+    public void read(PacketByteBuf buf) throws IOException {
+        this.pos = buf.readBlockPos();
+        this.state = Block.BLOCK_STATES.fromId(buf.readVarInt());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeVarInt(Block.BLOCK_STATES.getId(this.state));
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeBlockPos(this.pos);
+        buf.writeVarInt(Block.BLOCK_STATES.getId(this.state));
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onBlockUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onBlockUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

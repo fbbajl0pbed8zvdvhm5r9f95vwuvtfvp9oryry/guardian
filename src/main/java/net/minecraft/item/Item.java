@@ -1,5 +1,6 @@
 package net.minecraft.item;
 
+import com.google.common.base.Function;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Multimap;
@@ -9,33 +10,29 @@ import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2638;
-import net.minecraft.class_4575;
-import net.minecraft.class_4576;
-import net.minecraft.class_4577;
-import net.minecraft.class_4578;
-import net.minecraft.class_4579;
-import net.minecraft.class_4580;
-import net.minecraft.class_4581;
-import net.minecraft.class_4582;
-import net.minecraft.class_4583;
-import net.minecraft.class_4584;
-import net.minecraft.class_4585;
-import net.minecraft.class_4587;
-import net.minecraft.class_4588;
-import net.minecraft.class_4589;
-import net.minecraft.class_4590;
-import net.minecraft.class_4591;
-import net.minecraft.class_4592;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DirtBlock;
+import net.minecraft.block.DoublePlantBlock;
+import net.minecraft.block.FlowerBlock;
+import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.PlanksBlock;
+import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.RedSandstoneBlock;
+import net.minecraft.block.SandBlock;
+import net.minecraft.block.SandstoneBlock;
+import net.minecraft.block.StoneBlock;
+import net.minecraft.block.StoneBrickBlock;
+import net.minecraft.block.WallBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.AttributeModifier;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.CommonI18n;
@@ -60,11 +57,11 @@ public class Item {
     /**
      * The Registry where all items get registered to.
      */
-    public static final SimpleRegistry REGISTRY = new SimpleRegistry();
+    public static final SimpleRegistry<Identifier, Item> REGISTRY = new SimpleRegistry<>();
     /**
      * A map containing all BlockItems, with their corresponding Block and Item variants
      */
-    private static final Map BLOCK_ITEMS = Maps.newHashMap();
+    private static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     /**
      * The Item's ItemGroup
@@ -106,43 +103,43 @@ public class Item {
      * Returns a numeric id for an Item
      * @return Numeric Id
      */
-    public static int getRawId(Item var0) {
-        return var0 == null ? 0 : REGISTRY.getRawId(var0);
+    public static int getRawId(Item item) {
+        return item == null ? 0 : REGISTRY.getRawId(item);
     }
 
     /**
      * Returns an Item for its numeric Id
      * @return Item
      */
-    public static Item byRawId(int var0) {
-        return (Item)REGISTRY.getByRawId(var0);
+    public static Item byRawId(int id) {
+        return REGISTRY.getByRawId(id);
     }
 
     /**
      * Returns a BlockItem from a block
      * @return Block
      */
-    public static Item fromBlock(Block var0) {
-        return (Item)BLOCK_ITEMS.get(var0);
+    public static Item fromBlock(Block block) {
+        return BLOCK_ITEMS.get(block);
     }
 
     /**
      * Returns an Item from its name or its numeric Id as a String
      * @return Item
      */
-    public static Item getFromId(String var0) {
-        Item var1 = (Item)REGISTRY.get(new Identifier(var0));
-        if (var1 == null) {
+    public static Item getFromId(String id) {
+        Item item = REGISTRY.get(new Identifier(id));
+        if (item == null) {
             try {
-                return byRawId(Integer.parseInt(var0));
+                return byRawId(Integer.parseInt(id));
             } catch (NumberFormatException var3) {
             }
         }
 
-        return var1;
+        return item;
     }
 
-    public boolean postProcessNbt(NbtCompound var1) {
+    public boolean postProcessNbt(NbtCompound nbt) {
         return false;
     }
 
@@ -152,25 +149,25 @@ public class Item {
      * 
      * @param count maximum stack size
      */
-    public Item setMaxCount(int var1) {
-        this.maxCount = var1;
+    public Item setMaxCount(int count) {
+        this.maxCount = count;
         return this;
     }
 
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
         return false;
     }
 
-    public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
+    public float getMiningSpeedMultiplier(ItemStack stack, Block block) {
         return 1.0F;
     }
 
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        return var1;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        return stack;
     }
 
-    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
-        return var1;
+    public ItemStack onFinishUse(ItemStack stack, World world, PlayerEntity player) {
+        return stack;
     }
 
     /**
@@ -181,7 +178,7 @@ public class Item {
         return this.maxCount;
     }
 
-    public int getMeta(int var1) {
+    public int getMeta(int i) {
         return 0;
     }
 
@@ -199,8 +196,8 @@ public class Item {
      * 
      * @param unbreakable unbreakable
      */
-    protected Item setUnbreakable(boolean var1) {
-        this.damageable = var1;
+    protected Item setUnbreakable(boolean unbreakable) {
+        this.damageable = unbreakable;
         return this;
     }
 
@@ -218,8 +215,8 @@ public class Item {
      * 
      * @param damage maximum durability
      */
-    protected Item setMaxDamage(int var1) {
-        this.maxDamage = var1;
+    protected Item setMaxDamage(int damage) {
+        this.maxDamage = damage;
         return this;
     }
 
@@ -233,19 +230,19 @@ public class Item {
         return this.maxDamage > 0 && !this.damageable;
     }
 
-    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
+    public boolean onEntityHit(ItemStack stack, LivingEntity entity1, LivingEntity entity2) {
         return false;
     }
 
-    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
+    public boolean onBlockBroken(ItemStack stack, World world, Block block, BlockPos pos, LivingEntity entity) {
         return false;
     }
 
-    public boolean isEffectiveOn(Block var1) {
+    public boolean isEffectiveOn(Block block) {
         return false;
     }
 
-    public boolean canUseOnEntity(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
+    public boolean canUseOnEntity(ItemStack stack, PlayerEntity player, LivingEntity entity) {
         return false;
     }
 
@@ -277,8 +274,8 @@ public class Item {
      * 
      * @param translationKey translation key
      */
-    public Item setTranslationKey(String var1) {
-        this.translationKey = var1;
+    public Item setTranslationKey(String translationKey) {
+        this.translationKey = translationKey;
         return this;
     }
 
@@ -289,9 +286,9 @@ public class Item {
      * 
      * @param stack the ItemStack
      */
-    public String getItemStackTranslatedName(ItemStack var1) {
-        String var2 = this.getTranslationKey(var1);
-        return var2 == null ? "" : CommonI18n.translate(var2);
+    public String getItemStackTranslatedName(ItemStack stack) {
+        String string = this.getTranslationKey(stack);
+        return string == null ? "" : CommonI18n.translate(string);
     }
 
     /**
@@ -302,7 +299,7 @@ public class Item {
         return "item." + this.translationKey;
     }
 
-    public String getTranslationKey(ItemStack var1) {
+    public String getTranslationKey(ItemStack stack) {
         return "item." + this.translationKey;
     }
 
@@ -310,8 +307,8 @@ public class Item {
      * Sets the item's recipe remainder
      * @return The current Item
      */
-    public Item setRecipeRemainder(Item var1) {
-        this.recipeRemainder = var1;
+    public Item setRecipeRemainder(Item recipeRemainder) {
+        this.recipeRemainder = recipeRemainder;
         return this;
     }
 
@@ -332,7 +329,7 @@ public class Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getDisplayColor(ItemStack var1, int var2) {
+    public int getDisplayColor(ItemStack stack, int color) {
         return 16777215;
     }
 
@@ -345,7 +342,7 @@ public class Item {
      * @param slot the slot in which the item is placed
      * @param selected whether the item is currently selected by the entity
      */
-    public void inventoryTick(ItemStack var1, World var2, Entity var3, int var4, boolean var5) {
+    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
     }
 
     /**
@@ -355,7 +352,7 @@ public class Item {
      * @param world the world where the crafting happened
      * @param player the player who crafted the item
      */
-    public void onCraft(ItemStack var1, World var2, PlayerEntity var3) {
+    public void onCraft(ItemStack stack, World world, PlayerEntity player) {
     }
 
     public boolean isNetworkSynced() {
@@ -370,15 +367,15 @@ public class Item {
      * 
      * @param stack the ItemStack that was used
      */
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack stack) {
         return UseAction.NONE;
     }
 
-    public int getMaxUseTime(ItemStack var1) {
+    public int getMaxUseTime(ItemStack stack) {
         return 0;
     }
 
-    public void onUseStopped(ItemStack var1, World var2, PlayerEntity var3, int var4) {
+    public void onUseStopped(ItemStack stack, World world, PlayerEntity player, int remainingTicks) {
     }
 
     /**
@@ -388,8 +385,8 @@ public class Item {
      * 
      * @param statusEffectString the status effect string
      */
-    protected Item setStatusEffectString(String var1) {
-        this.statusEffectString = var1;
+    protected Item setStatusEffectString(String statusEffectString) {
+        this.statusEffectString = statusEffectString;
         return this;
     }
 
@@ -397,7 +394,7 @@ public class Item {
      * Returns the status effect string for the current item.
      * @return The status effect string
      */
-    public String getStatusEffectString(ItemStack var1) {
+    public String getStatusEffectString(ItemStack stack) {
         return this.statusEffectString;
     }
 
@@ -405,16 +402,16 @@ public class Item {
      * Returns whether the current item has a status effect string
      * @return Whether the current item has a status effect string
      */
-    public boolean hasStatusEffectString(ItemStack var1) {
-        return this.getStatusEffectString(var1) != null;
+    public boolean hasStatusEffectString(ItemStack stack) {
+        return this.getStatusEffectString(stack) != null;
     }
 
-    public String getDisplayName(ItemStack var1) {
-        return ("" + CommonI18n.translate(this.getItemStackTranslatedName(var1) + ".name")).trim();
+    public String getDisplayName(ItemStack stack) {
+        return ("" + CommonI18n.translate(this.getItemStackTranslatedName(stack) + ".name")).trim();
     }
 
     @Environment(EnvType.CLIENT)
-    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
+    public void appendTooltip(ItemStack stack, PlayerEntity player, List<String> lines, boolean advanced) {
     }
 
     /**
@@ -423,8 +420,8 @@ public class Item {
      * @see net.minecraft.item.AppleItem
      */
     @Environment(EnvType.CLIENT)
-    public boolean hasEnchantmentGlint(ItemStack var1) {
-        return var1.hasEnchantments();
+    public boolean hasEnchantmentGlint(ItemStack stack) {
+        return stack.hasEnchantments();
     }
 
     /**
@@ -436,15 +433,15 @@ public class Item {
      * 
      * @param stack the item in an ItemStack form
      */
-    public Rarity getRarity(ItemStack var1) {
-        return var1.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
+    public Rarity getRarity(ItemStack stack) {
+        return stack.hasEnchantments() ? Rarity.RARE : Rarity.COMMON;
     }
 
     /**
      * Returns whether the current item can have enchantments.
      * It does this by verifying that the item's maximum stack size is 1 and the item can break.
      */
-    public boolean isEnchantable(ItemStack var1) {
+    public boolean isEnchantable(ItemStack stack) {
         return this.getMaxCount() == 1 && this.isDamageable();
     }
 
@@ -455,23 +452,23 @@ public class Item {
      * @param world the world that the item is in
      * @param player the player holding the item
      */
-    protected BlockHitResult onHit(World var1, PlayerEntity var2, boolean var3) {
-        float var4 = var2.prevPitch + (var2.pitch - var2.prevPitch);
-        float var5 = var2.prevYaw + (var2.yaw - var2.prevYaw);
-        double var6 = var2.prevX + (var2.x - var2.prevX);
-        double var8 = var2.prevY + (var2.y - var2.prevY) + var2.getEyeHeight();
-        double var10 = var2.prevZ + (var2.z - var2.prevZ);
-        Vec3d var12 = new Vec3d(var6, var8, var10);
-        float var13 = MathHelper.cos(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var14 = MathHelper.sin(-var5 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var15 = -MathHelper.cos(-var4 * (float) (Math.PI / 180.0));
-        float var16 = MathHelper.sin(-var4 * (float) (Math.PI / 180.0));
-        float var17 = var14 * var15;
-        float var18 = var16;
-        float var19 = var13 * var15;
-        double var20 = 5.0;
-        Vec3d var22 = var12.add(var17 * var20, var18 * var20, var19 * var20);
-        return var1.rayTrace(var12, var22, var3, !var3, false);
+    protected BlockHitResult onHit(World world, PlayerEntity player, boolean liquid) {
+        float f = player.pitch;
+        float g = player.yaw;
+        double d = player.x;
+        double e = player.y + player.getEyeHeight();
+        double h = player.z;
+        Vec3d vec3d = new Vec3d(d, e, h);
+        float i = MathHelper.cos(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float j = MathHelper.sin(-g * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float k = -MathHelper.cos(-f * (float) (Math.PI / 180.0));
+        float l = MathHelper.sin(-f * (float) (Math.PI / 180.0));
+        float m = j * k;
+        float n = l;
+        float o = i * k;
+        double p = 5.0;
+        Vec3d vec3d2 = vec3d.add(m * p, n * p, o * p);
+        return world.rayTrace(vec3d, vec3d2, liquid, !liquid, false);
     }
 
     /**
@@ -493,8 +490,8 @@ public class Item {
      * @param list the list of sub items
      */
     @Environment(EnvType.CLIENT)
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, 0));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> list) {
+        list.add(new ItemStack(item, 1, 0));
     }
 
     /**
@@ -511,8 +508,8 @@ public class Item {
      * 
      * @param group the ItemGroup
      */
-    public Item setItemGroup(ItemGroup var1) {
-        this.group = var1;
+    public Item setItemGroup(ItemGroup group) {
+        this.group = group;
         return this;
     }
 
@@ -523,14 +520,14 @@ public class Item {
     /**
      * Returns whether the item can be repaired via an anvil or crafting table.
      */
-    public boolean canRepair(ItemStack var1, ItemStack var2) {
+    public boolean canRepair(ItemStack stack, ItemStack ingredient) {
         return false;
     }
 
     /**
      * Returns a map containing entity attributes that are modified by the item
      */
-    public Multimap getAttributeModifierMap() {
+    public Multimap<String, AttributeModifier> getAttributeModifierMap() {
         return HashMultimap.create();
     }
 
@@ -540,28 +537,64 @@ public class Item {
      * @see net.minecraft.item.Items
      */
     public static void setup() {
-        registerBlockItem(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new class_4575()).setTranslationKey("stone"));
+        registerBlockItem(Blocks.STONE, new VariantBlockItem(Blocks.STONE, Blocks.STONE, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return StoneBlock.StoneType.getById(itemStack.getData()).getTranslationKey();
+            }
+        }).setTranslationKey("stone"));
         registerBlockItem(Blocks.GRASS, new GrassBlockItem(Blocks.GRASS, false));
-        registerBlockItem(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new class_4584()).setTranslationKey("dirt"));
+        registerBlockItem(Blocks.DIRT, new VariantBlockItem(Blocks.DIRT, Blocks.DIRT, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return DirtBlock.DirtType.getById(itemStack.getData()).getStateName();
+            }
+        }).setTranslationKey("dirt"));
         registerBlockItem(Blocks.COBBLESTONE);
-        registerBlockItem(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new class_4585()).setTranslationKey("wood"));
-        registerBlockItem(Blocks.SAPLING, new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new class_4587()).setTranslationKey("sapling"));
+        registerBlockItem(Blocks.PLANKS, new VariantBlockItem(Blocks.PLANKS, Blocks.PLANKS, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return PlanksBlock.WoodType.getById(itemStack.getData()).getOldName();
+            }
+        }).setTranslationKey("wood"));
+        registerBlockItem(Blocks.SAPLING, new VariantBlockItem(Blocks.SAPLING, Blocks.SAPLING, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return PlanksBlock.WoodType.getById(itemStack.getData()).getOldName();
+            }
+        }).setTranslationKey("sapling"));
         registerBlockItem(Blocks.BEDROCK);
-        registerBlockItem(Blocks.SAND, new VariantBlockItem(Blocks.SAND, Blocks.SAND, new class_4588()).setTranslationKey("sand"));
+        registerBlockItem(Blocks.SAND, new VariantBlockItem(Blocks.SAND, Blocks.SAND, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return SandBlock.SandType.getById(itemStack.getData()).getTranslationKey();
+            }
+        }).setTranslationKey("sand"));
         registerBlockItem(Blocks.GRAVEL);
         registerBlockItem(Blocks.GOLD_ORE);
         registerBlockItem(Blocks.IRON_ORE);
         registerBlockItem(Blocks.COAL_ORE);
-        registerBlockItem(Blocks.LOG, new VariantBlockItem(Blocks.LOG, Blocks.LOG, new class_4589()).setTranslationKey("log"));
-        registerBlockItem(Blocks.LOG2, new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, new class_4590()).setTranslationKey("log"));
+        registerBlockItem(Blocks.LOG, new VariantBlockItem(Blocks.LOG, Blocks.LOG, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return PlanksBlock.WoodType.getById(itemStack.getData()).getOldName();
+            }
+        }).setTranslationKey("log"));
+        registerBlockItem(Blocks.LOG2, new VariantBlockItem(Blocks.LOG2, Blocks.LOG2, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return PlanksBlock.WoodType.getById(itemStack.getData() + 4).getOldName();
+            }
+        }).setTranslationKey("log"));
         registerBlockItem(Blocks.LEAVES, new LeavesItem(Blocks.LEAVES).setTranslationKey("leaves"));
         registerBlockItem(Blocks.LEAVES2, new LeavesItem(Blocks.LEAVES2).setTranslationKey("leaves"));
-        registerBlockItem(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new class_4591()).setTranslationKey("sponge"));
+        registerBlockItem(Blocks.SPONGE, new VariantBlockItem(Blocks.SPONGE, Blocks.SPONGE, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return (itemStack.getData() & 1) == 1 ? "wet" : "dry";
+            }
+        }).setTranslationKey("sponge"));
         registerBlockItem(Blocks.GLASS);
         registerBlockItem(Blocks.LAPIS_LAZULI_ORE);
         registerBlockItem(Blocks.LAPIS_LAZULI_BLOCK);
         registerBlockItem(Blocks.DISPENSER);
-        registerBlockItem(Blocks.SANDSTONE, new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, new class_4592()).setTranslationKey("sandStone"));
+        registerBlockItem(Blocks.SANDSTONE, new VariantBlockItem(Blocks.SANDSTONE, Blocks.SANDSTONE, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return SandstoneBlock.SandstoneType.getById(itemStack.getData()).getBlockStateName();
+            }
+        }).setTranslationKey("sandStone"));
         registerBlockItem(Blocks.NOTEBLOCK);
         registerBlockItem(Blocks.POWERED_RAIL);
         registerBlockItem(Blocks.DETECTOR_RAIL);
@@ -571,8 +604,16 @@ public class Item {
         registerBlockItem(Blocks.DEADBUSH);
         registerBlockItem(Blocks.PISTON, new StickyPistonBlockItem(Blocks.PISTON));
         registerBlockItem(Blocks.WOOL, new WoolItem(Blocks.WOOL).setTranslationKey("cloth"));
-        registerBlockItem(Blocks.YELLOW_FLOWER, new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, new class_4576()).setTranslationKey("flower"));
-        registerBlockItem(Blocks.RED_FLOWER, new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, new class_4577()).setTranslationKey("rose"));
+        registerBlockItem(Blocks.YELLOW_FLOWER, new VariantBlockItem(Blocks.YELLOW_FLOWER, Blocks.YELLOW_FLOWER, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return FlowerBlock.FlowerType.getType(FlowerBlock.Color.YELLOW, itemStack.getData()).getName();
+            }
+        }).setTranslationKey("flower"));
+        registerBlockItem(Blocks.RED_FLOWER, new VariantBlockItem(Blocks.RED_FLOWER, Blocks.RED_FLOWER, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return FlowerBlock.FlowerType.getType(FlowerBlock.Color.RED, itemStack.getData()).getName();
+            }
+        }).setTranslationKey("rose"));
         registerBlockItem(Blocks.BROWN_MUSHROOM);
         registerBlockItem(Blocks.RED_MUSHROOM);
         registerBlockItem(Blocks.GOLD_BLOCK);
@@ -620,12 +661,16 @@ public class Item {
         registerBlockItem(Blocks.GLOWSTONE);
         registerBlockItem(Blocks.JACK_O_LANTERN);
         registerBlockItem(Blocks.TRAPDOOR);
-        registerBlockItem(
-            Blocks.MONSTER_EGG, new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, new class_4578()).setTranslationKey("monsterStoneEgg")
-        );
-        registerBlockItem(
-            Blocks.STONE_BRICKS, new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, new class_4579()).setTranslationKey("stonebricksmooth")
-        );
+        registerBlockItem(Blocks.MONSTER_EGG, new VariantBlockItem(Blocks.MONSTER_EGG, Blocks.MONSTER_EGG, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return InfestedBlock.Variants.getById(itemStack.getData()).getTranslationKey();
+            }
+        }).setTranslationKey("monsterStoneEgg"));
+        registerBlockItem(Blocks.STONE_BRICKS, new VariantBlockItem(Blocks.STONE_BRICKS, Blocks.STONE_BRICKS, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return StoneBrickBlock.Type.getById(itemStack.getData()).getValueName();
+            }
+        }).setTranslationKey("stonebricksmooth"));
         registerBlockItem(Blocks.BROWN_MUSHROOM_BLOCK);
         registerBlockItem(Blocks.RED_MUSHROOM_BLOCK);
         registerBlockItem(Blocks.IRON_BARS);
@@ -663,9 +708,11 @@ public class Item {
         registerBlockItem(Blocks.JUNGLE_STAIRS);
         registerBlockItem(Blocks.COMMAND_BLOCK);
         registerBlockItem(Blocks.BEACON);
-        registerBlockItem(
-            Blocks.COBBLESTONE_WALL, new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, new class_4580()).setTranslationKey("cobbleWall")
-        );
+        registerBlockItem(Blocks.COBBLESTONE_WALL, new VariantBlockItem(Blocks.COBBLESTONE_WALL, Blocks.COBBLESTONE_WALL, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return WallBlock.WallType.getById(itemStack.getData()).getBlockStateName();
+            }
+        }).setTranslationKey("cobbleWall"));
         registerBlockItem(Blocks.WOODEN_BUTTON);
         registerBlockItem(Blocks.ANVIL, new AnvilItem(Blocks.ANVIL).setTranslationKey("anvil"));
         registerBlockItem(Blocks.TRAPPED_CHEST);
@@ -693,21 +740,31 @@ public class Item {
         registerBlockItem(Blocks.ACACIA_STAIRS);
         registerBlockItem(Blocks.DARK_OAK_STAIRS);
         registerBlockItem(Blocks.SLIME_BLOCK);
-        registerBlockItem(Blocks.DOUBLE_PLANT, new BushItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new class_4581()).setTranslationKey("doublePlant"));
+        registerBlockItem(Blocks.DOUBLE_PLANT, new BushItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return DoublePlantBlock.DoublePlantType.getById(itemStack.getData()).getSingleName();
+            }
+        }).setTranslationKey("doublePlant"));
         registerBlockItem(Blocks.STAINED_GLASS, new WoolItem(Blocks.STAINED_GLASS).setTranslationKey("stainedGlass"));
         registerBlockItem(Blocks.STAINED_GLASS_PANE, new WoolItem(Blocks.STAINED_GLASS_PANE).setTranslationKey("stainedGlassPane"));
-        registerBlockItem(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new class_4582()).setTranslationKey("prismarine"));
+        registerBlockItem(Blocks.PRISMARINE, new VariantBlockItem(Blocks.PRISMARINE, Blocks.PRISMARINE, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return PrismarineBlock.PrismarineType.getById(itemStack.getData()).getStateName();
+            }
+        }).setTranslationKey("prismarine"));
         registerBlockItem(Blocks.SEA_LANTERN);
-        registerBlockItem(
-            Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new class_4583()).setTranslationKey("redSandStone")
-        );
+        registerBlockItem(Blocks.RED_SANDSTONE, new VariantBlockItem(Blocks.RED_SANDSTONE, Blocks.RED_SANDSTONE, new Function<ItemStack, String>() {
+            public String apply(ItemStack itemStack) {
+                return RedSandstoneBlock.RedSandstoneType.getById(itemStack.getData()).getBlockStateName();
+            }
+        }).setTranslationKey("redSandStone"));
         registerBlockItem(Blocks.RED_SANDSTONE_STAIRS);
         registerBlockItem(
             Blocks.STONE_SLAB2, new StoneSlabItem(Blocks.STONE_SLAB2, Blocks.STONE_SLAB2, Blocks.DOUBLE_STONE_SLAB2).setTranslationKey("stoneSlab2")
         );
-        register(256, "iron_shovel", new ShovelItem(ToolMaterial.IRON).setTranslationKey("shovelIron"));
-        register(257, "iron_pickaxe", new PickaxeItem(ToolMaterial.IRON).setTranslationKey("pickaxeIron"));
-        register(258, "iron_axe", new AxeItem(ToolMaterial.IRON).setTranslationKey("hatchetIron"));
+        register(256, "iron_shovel", new ShovelItem(Item.ToolMaterialType.IRON).setTranslationKey("shovelIron"));
+        register(257, "iron_pickaxe", new PickaxeItem(Item.ToolMaterialType.IRON).setTranslationKey("pickaxeIron"));
+        register(258, "iron_axe", new AxeItem(Item.ToolMaterialType.IRON).setTranslationKey("hatchetIron"));
         register(259, "flint_and_steel", new FlintAndSteelItem().setTranslationKey("flintAndSteel"));
         register(260, "apple", new FoodItem(4, 0.3F, false).setTranslationKey("apple"));
         register(261, "bow", new BowItem().setTranslationKey("bow"));
@@ -716,59 +773,59 @@ public class Item {
         register(264, "diamond", new Item().setTranslationKey("diamond").setItemGroup(ItemGroup.MATERIALS));
         register(265, "iron_ingot", new Item().setTranslationKey("ingotIron").setItemGroup(ItemGroup.MATERIALS));
         register(266, "gold_ingot", new Item().setTranslationKey("ingotGold").setItemGroup(ItemGroup.MATERIALS));
-        register(267, "iron_sword", new SwordItem(ToolMaterial.IRON).setTranslationKey("swordIron"));
-        register(268, "wooden_sword", new SwordItem(ToolMaterial.WOOD).setTranslationKey("swordWood"));
-        register(269, "wooden_shovel", new ShovelItem(ToolMaterial.WOOD).setTranslationKey("shovelWood"));
-        register(270, "wooden_pickaxe", new PickaxeItem(ToolMaterial.WOOD).setTranslationKey("pickaxeWood"));
-        register(271, "wooden_axe", new AxeItem(ToolMaterial.WOOD).setTranslationKey("hatchetWood"));
-        register(272, "stone_sword", new SwordItem(ToolMaterial.STONE).setTranslationKey("swordStone"));
-        register(273, "stone_shovel", new ShovelItem(ToolMaterial.STONE).setTranslationKey("shovelStone"));
-        register(274, "stone_pickaxe", new PickaxeItem(ToolMaterial.STONE).setTranslationKey("pickaxeStone"));
-        register(275, "stone_axe", new AxeItem(ToolMaterial.STONE).setTranslationKey("hatchetStone"));
-        register(276, "diamond_sword", new SwordItem(ToolMaterial.DIAMOND).setTranslationKey("swordDiamond"));
-        register(277, "diamond_shovel", new ShovelItem(ToolMaterial.DIAMOND).setTranslationKey("shovelDiamond"));
-        register(278, "diamond_pickaxe", new PickaxeItem(ToolMaterial.DIAMOND).setTranslationKey("pickaxeDiamond"));
-        register(279, "diamond_axe", new AxeItem(ToolMaterial.DIAMOND).setTranslationKey("hatchetDiamond"));
+        register(267, "iron_sword", new SwordItem(Item.ToolMaterialType.IRON).setTranslationKey("swordIron"));
+        register(268, "wooden_sword", new SwordItem(Item.ToolMaterialType.WOOD).setTranslationKey("swordWood"));
+        register(269, "wooden_shovel", new ShovelItem(Item.ToolMaterialType.WOOD).setTranslationKey("shovelWood"));
+        register(270, "wooden_pickaxe", new PickaxeItem(Item.ToolMaterialType.WOOD).setTranslationKey("pickaxeWood"));
+        register(271, "wooden_axe", new AxeItem(Item.ToolMaterialType.WOOD).setTranslationKey("hatchetWood"));
+        register(272, "stone_sword", new SwordItem(Item.ToolMaterialType.STONE).setTranslationKey("swordStone"));
+        register(273, "stone_shovel", new ShovelItem(Item.ToolMaterialType.STONE).setTranslationKey("shovelStone"));
+        register(274, "stone_pickaxe", new PickaxeItem(Item.ToolMaterialType.STONE).setTranslationKey("pickaxeStone"));
+        register(275, "stone_axe", new AxeItem(Item.ToolMaterialType.STONE).setTranslationKey("hatchetStone"));
+        register(276, "diamond_sword", new SwordItem(Item.ToolMaterialType.DIAMOND).setTranslationKey("swordDiamond"));
+        register(277, "diamond_shovel", new ShovelItem(Item.ToolMaterialType.DIAMOND).setTranslationKey("shovelDiamond"));
+        register(278, "diamond_pickaxe", new PickaxeItem(Item.ToolMaterialType.DIAMOND).setTranslationKey("pickaxeDiamond"));
+        register(279, "diamond_axe", new AxeItem(Item.ToolMaterialType.DIAMOND).setTranslationKey("hatchetDiamond"));
         register(280, "stick", new Item().setHandheld().setTranslationKey("stick").setItemGroup(ItemGroup.MATERIALS));
         register(281, "bowl", new Item().setTranslationKey("bowl").setItemGroup(ItemGroup.MATERIALS));
         register(282, "mushroom_stew", new StewItem(6).setTranslationKey("mushroomStew"));
-        register(283, "golden_sword", new SwordItem(ToolMaterial.GOLD).setTranslationKey("swordGold"));
-        register(284, "golden_shovel", new ShovelItem(ToolMaterial.GOLD).setTranslationKey("shovelGold"));
-        register(285, "golden_pickaxe", new PickaxeItem(ToolMaterial.GOLD).setTranslationKey("pickaxeGold"));
-        register(286, "golden_axe", new AxeItem(ToolMaterial.GOLD).setTranslationKey("hatchetGold"));
+        register(283, "golden_sword", new SwordItem(Item.ToolMaterialType.GOLD).setTranslationKey("swordGold"));
+        register(284, "golden_shovel", new ShovelItem(Item.ToolMaterialType.GOLD).setTranslationKey("shovelGold"));
+        register(285, "golden_pickaxe", new PickaxeItem(Item.ToolMaterialType.GOLD).setTranslationKey("pickaxeGold"));
+        register(286, "golden_axe", new AxeItem(Item.ToolMaterialType.GOLD).setTranslationKey("hatchetGold"));
         register(287, "string", new PlaceableItem(Blocks.TRIPWIRE).setTranslationKey("string").setItemGroup(ItemGroup.MATERIALS));
         register(288, "feather", new Item().setTranslationKey("feather").setItemGroup(ItemGroup.MATERIALS));
         register(
             289, "gunpowder", new Item().setTranslationKey("sulphur").setStatusEffectString(StatusEffectStrings.GUNPOWDER).setItemGroup(ItemGroup.MATERIALS)
         );
-        register(290, "wooden_hoe", new HoeItem(ToolMaterial.WOOD).setTranslationKey("hoeWood"));
-        register(291, "stone_hoe", new HoeItem(ToolMaterial.STONE).setTranslationKey("hoeStone"));
-        register(292, "iron_hoe", new HoeItem(ToolMaterial.IRON).setTranslationKey("hoeIron"));
-        register(293, "diamond_hoe", new HoeItem(ToolMaterial.DIAMOND).setTranslationKey("hoeDiamond"));
-        register(294, "golden_hoe", new HoeItem(ToolMaterial.GOLD).setTranslationKey("hoeGold"));
+        register(290, "wooden_hoe", new HoeItem(Item.ToolMaterialType.WOOD).setTranslationKey("hoeWood"));
+        register(291, "stone_hoe", new HoeItem(Item.ToolMaterialType.STONE).setTranslationKey("hoeStone"));
+        register(292, "iron_hoe", new HoeItem(Item.ToolMaterialType.IRON).setTranslationKey("hoeIron"));
+        register(293, "diamond_hoe", new HoeItem(Item.ToolMaterialType.DIAMOND).setTranslationKey("hoeDiamond"));
+        register(294, "golden_hoe", new HoeItem(Item.ToolMaterialType.GOLD).setTranslationKey("hoeGold"));
         register(295, "wheat_seeds", new SeedItem(Blocks.WHEAT, Blocks.FARMLAND).setTranslationKey("seeds"));
         register(296, "wheat", new Item().setTranslationKey("wheat").setItemGroup(ItemGroup.MATERIALS));
         register(297, "bread", new FoodItem(5, 0.6F, false).setTranslationKey("bread"));
-        register(298, "leather_helmet", new ArmorItem(ArmorMaterial.LEATHER, 0, 0).setTranslationKey("helmetCloth"));
-        register(299, "leather_chestplate", new ArmorItem(ArmorMaterial.LEATHER, 0, 1).setTranslationKey("chestplateCloth"));
-        register(300, "leather_leggings", new ArmorItem(ArmorMaterial.LEATHER, 0, 2).setTranslationKey("leggingsCloth"));
-        register(301, "leather_boots", new ArmorItem(ArmorMaterial.LEATHER, 0, 3).setTranslationKey("bootsCloth"));
-        register(302, "chainmail_helmet", new ArmorItem(ArmorMaterial.CHAIN, 1, 0).setTranslationKey("helmetChain"));
-        register(303, "chainmail_chestplate", new ArmorItem(ArmorMaterial.CHAIN, 1, 1).setTranslationKey("chestplateChain"));
-        register(304, "chainmail_leggings", new ArmorItem(ArmorMaterial.CHAIN, 1, 2).setTranslationKey("leggingsChain"));
-        register(305, "chainmail_boots", new ArmorItem(ArmorMaterial.CHAIN, 1, 3).setTranslationKey("bootsChain"));
-        register(306, "iron_helmet", new ArmorItem(ArmorMaterial.IRON, 2, 0).setTranslationKey("helmetIron"));
-        register(307, "iron_chestplate", new ArmorItem(ArmorMaterial.IRON, 2, 1).setTranslationKey("chestplateIron"));
-        register(308, "iron_leggings", new ArmorItem(ArmorMaterial.IRON, 2, 2).setTranslationKey("leggingsIron"));
-        register(309, "iron_boots", new ArmorItem(ArmorMaterial.IRON, 2, 3).setTranslationKey("bootsIron"));
-        register(310, "diamond_helmet", new ArmorItem(ArmorMaterial.DIAMOND, 3, 0).setTranslationKey("helmetDiamond"));
-        register(311, "diamond_chestplate", new ArmorItem(ArmorMaterial.DIAMOND, 3, 1).setTranslationKey("chestplateDiamond"));
-        register(312, "diamond_leggings", new ArmorItem(ArmorMaterial.DIAMOND, 3, 2).setTranslationKey("leggingsDiamond"));
-        register(313, "diamond_boots", new ArmorItem(ArmorMaterial.DIAMOND, 3, 3).setTranslationKey("bootsDiamond"));
-        register(314, "golden_helmet", new ArmorItem(ArmorMaterial.GOLD, 4, 0).setTranslationKey("helmetGold"));
-        register(315, "golden_chestplate", new ArmorItem(ArmorMaterial.GOLD, 4, 1).setTranslationKey("chestplateGold"));
-        register(316, "golden_leggings", new ArmorItem(ArmorMaterial.GOLD, 4, 2).setTranslationKey("leggingsGold"));
-        register(317, "golden_boots", new ArmorItem(ArmorMaterial.GOLD, 4, 3).setTranslationKey("bootsGold"));
+        register(298, "leather_helmet", new ArmorItem(ArmorItem.Material.LEATHER, 0, 0).setTranslationKey("helmetCloth"));
+        register(299, "leather_chestplate", new ArmorItem(ArmorItem.Material.LEATHER, 0, 1).setTranslationKey("chestplateCloth"));
+        register(300, "leather_leggings", new ArmorItem(ArmorItem.Material.LEATHER, 0, 2).setTranslationKey("leggingsCloth"));
+        register(301, "leather_boots", new ArmorItem(ArmorItem.Material.LEATHER, 0, 3).setTranslationKey("bootsCloth"));
+        register(302, "chainmail_helmet", new ArmorItem(ArmorItem.Material.CHAIN, 1, 0).setTranslationKey("helmetChain"));
+        register(303, "chainmail_chestplate", new ArmorItem(ArmorItem.Material.CHAIN, 1, 1).setTranslationKey("chestplateChain"));
+        register(304, "chainmail_leggings", new ArmorItem(ArmorItem.Material.CHAIN, 1, 2).setTranslationKey("leggingsChain"));
+        register(305, "chainmail_boots", new ArmorItem(ArmorItem.Material.CHAIN, 1, 3).setTranslationKey("bootsChain"));
+        register(306, "iron_helmet", new ArmorItem(ArmorItem.Material.IRON, 2, 0).setTranslationKey("helmetIron"));
+        register(307, "iron_chestplate", new ArmorItem(ArmorItem.Material.IRON, 2, 1).setTranslationKey("chestplateIron"));
+        register(308, "iron_leggings", new ArmorItem(ArmorItem.Material.IRON, 2, 2).setTranslationKey("leggingsIron"));
+        register(309, "iron_boots", new ArmorItem(ArmorItem.Material.IRON, 2, 3).setTranslationKey("bootsIron"));
+        register(310, "diamond_helmet", new ArmorItem(ArmorItem.Material.DIAMOND, 3, 0).setTranslationKey("helmetDiamond"));
+        register(311, "diamond_chestplate", new ArmorItem(ArmorItem.Material.DIAMOND, 3, 1).setTranslationKey("chestplateDiamond"));
+        register(312, "diamond_leggings", new ArmorItem(ArmorItem.Material.DIAMOND, 3, 2).setTranslationKey("leggingsDiamond"));
+        register(313, "diamond_boots", new ArmorItem(ArmorItem.Material.DIAMOND, 3, 3).setTranslationKey("bootsDiamond"));
+        register(314, "golden_helmet", new ArmorItem(ArmorItem.Material.GOLD, 4, 0).setTranslationKey("helmetGold"));
+        register(315, "golden_chestplate", new ArmorItem(ArmorItem.Material.GOLD, 4, 1).setTranslationKey("chestplateGold"));
+        register(316, "golden_leggings", new ArmorItem(ArmorItem.Material.GOLD, 4, 2).setTranslationKey("leggingsGold"));
+        register(317, "golden_boots", new ArmorItem(ArmorItem.Material.GOLD, 4, 3).setTranslationKey("bootsGold"));
         register(318, "flint", new Item().setTranslationKey("flint").setItemGroup(ItemGroup.MATERIALS));
         register(319, "porkchop", new FoodItem(3, 0.3F, true).setTranslationKey("porkchopRaw"));
         register(320, "cooked_porkchop", new FoodItem(8, 0.8F, true).setTranslationKey("porkchopCooked"));
@@ -780,26 +837,26 @@ public class Item {
         );
         register(323, "sign", new SignItem().setTranslationKey("sign"));
         register(324, "wooden_door", new WoodenDoorItem(Blocks.OAK_DOOR).setTranslationKey("doorOak"));
-        Item var0 = new BucketItem(Blocks.AIR).setTranslationKey("bucket").setMaxCount(16);
-        register(325, "bucket", var0);
-        register(326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setTranslationKey("bucketWater").setRecipeRemainder(var0));
-        register(327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setTranslationKey("bucketLava").setRecipeRemainder(var0));
-        register(328, "minecart", new MinecartItem(class_2638.RIDEABLE).setTranslationKey("minecart"));
+        Item item = new BucketItem(Blocks.AIR).setTranslationKey("bucket").setMaxCount(16);
+        register(325, "bucket", item);
+        register(326, "water_bucket", new BucketItem(Blocks.FLOWING_WATER).setTranslationKey("bucketWater").setRecipeRemainder(item));
+        register(327, "lava_bucket", new BucketItem(Blocks.FLOWING_LAVA).setTranslationKey("bucketLava").setRecipeRemainder(item));
+        register(328, "minecart", new MinecartItem(AbstractMinecartEntity.Type.RIDEABLE).setTranslationKey("minecart"));
         register(329, "saddle", new SaddleItem().setTranslationKey("saddle"));
         register(330, "iron_door", new WoodenDoorItem(Blocks.IRON_DOOR).setTranslationKey("doorIron"));
         register(331, "redstone", new RedstoneItem().setTranslationKey("redstone").setStatusEffectString(StatusEffectStrings.REDSTONE));
         register(332, "snowball", new SnowballItem().setTranslationKey("snowball"));
         register(333, "boat", new BoatItem().setTranslationKey("boat"));
         register(334, "leather", new Item().setTranslationKey("leather").setItemGroup(ItemGroup.MATERIALS));
-        register(335, "milk_bucket", new MilkBucketItem().setTranslationKey("milk").setRecipeRemainder(var0));
+        register(335, "milk_bucket", new MilkBucketItem().setTranslationKey("milk").setRecipeRemainder(item));
         register(336, "brick", new Item().setTranslationKey("brick").setItemGroup(ItemGroup.MATERIALS));
         register(337, "clay_ball", new Item().setTranslationKey("clay").setItemGroup(ItemGroup.MATERIALS));
         register(338, "reeds", new PlaceableItem(Blocks.SUGARCANE).setTranslationKey("reeds").setItemGroup(ItemGroup.MATERIALS));
         register(339, "paper", new Item().setTranslationKey("paper").setItemGroup(ItemGroup.MISC));
         register(340, "book", new BookItem().setTranslationKey("book").setItemGroup(ItemGroup.MISC));
         register(341, "slime_ball", new Item().setTranslationKey("slimeball").setItemGroup(ItemGroup.MISC));
-        register(342, "chest_minecart", new MinecartItem(class_2638.CHEST).setTranslationKey("minecartChest"));
-        register(343, "furnace_minecart", new MinecartItem(class_2638.FURNACE).setTranslationKey("minecartFurnace"));
+        register(342, "chest_minecart", new MinecartItem(AbstractMinecartEntity.Type.CHEST).setTranslationKey("minecartChest"));
+        register(343, "furnace_minecart", new MinecartItem(AbstractMinecartEntity.Type.FURNACE).setTranslationKey("minecartFurnace"));
         register(344, "egg", new EggItem().setTranslationKey("egg"));
         register(345, "compass", new Item().setTranslationKey("compass").setItemGroup(ItemGroup.TOOLS));
         register(346, "fishing_rod", new FishingRodItem().setTranslationKey("fishingRod"));
@@ -899,8 +956,8 @@ public class Item {
         register(404, "comparator", new PlaceableItem(Blocks.UNPOWERED_COMPARATOR).setTranslationKey("comparator").setItemGroup(ItemGroup.REDSTONE));
         register(405, "netherbrick", new Item().setTranslationKey("netherbrick").setItemGroup(ItemGroup.MATERIALS));
         register(406, "quartz", new Item().setTranslationKey("netherquartz").setItemGroup(ItemGroup.MATERIALS));
-        register(407, "tnt_minecart", new MinecartItem(class_2638.TNT).setTranslationKey("minecartTnt"));
-        register(408, "hopper_minecart", new MinecartItem(class_2638.HOPPER).setTranslationKey("minecartHopper"));
+        register(407, "tnt_minecart", new MinecartItem(AbstractMinecartEntity.Type.TNT).setTranslationKey("minecartTnt"));
+        register(408, "hopper_minecart", new MinecartItem(AbstractMinecartEntity.Type.HOPPER).setTranslationKey("minecartHopper"));
         register(409, "prismarine_shard", new Item().setTranslationKey("prismarineShard").setItemGroup(ItemGroup.MATERIALS));
         register(410, "prismarine_crystals", new Item().setTranslationKey("prismarineCrystals").setItemGroup(ItemGroup.MATERIALS));
         register(411, "rabbit", new FoodItem(3, 0.3F, true).setTranslationKey("rabbitRaw"));
@@ -918,7 +975,11 @@ public class Item {
         register(419, "diamond_horse_armor", new Item().setTranslationKey("horsearmordiamond").setMaxCount(1).setItemGroup(ItemGroup.MISC));
         register(420, "lead", new LeadItem().setTranslationKey("leash"));
         register(421, "name_tag", new NameTagItem().setTranslationKey("nameTag"));
-        register(422, "command_block_minecart", new MinecartItem(class_2638.COMMAND_BLOCK).setTranslationKey("minecartCommandBlock").setItemGroup(null));
+        register(
+            422,
+            "command_block_minecart",
+            new MinecartItem(AbstractMinecartEntity.Type.COMMAND_BLOCK).setTranslationKey("minecartCommandBlock").setItemGroup(null)
+        );
         register(423, "mutton", new FoodItem(2, 0.3F, true).setTranslationKey("muttonRaw"));
         register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setTranslationKey("muttonCooked"));
         register(425, "banner", new BannerItem().setTranslationKey("banner"));
@@ -946,8 +1007,8 @@ public class Item {
      * 
      * @param block the block
      */
-    private static void registerBlockItem(Block var0) {
-        registerBlockItem(var0, new BlockItem(var0));
+    private static void registerBlockItem(Block block) {
+        registerBlockItem(block, new BlockItem(block));
     }
 
     /**
@@ -956,9 +1017,9 @@ public class Item {
      * @param block the Block
      * @param blockItem the BlockItem
      */
-    protected static void registerBlockItem(Block var0, Item var1) {
-        register(Block.getIdByBlock(var0), (Identifier)Block.REGISTRY.getIdentifier(var0), var1);
-        BLOCK_ITEMS.put(var0, var1);
+    protected static void registerBlockItem(Block block, Item blockItem) {
+        register(Block.getIdByBlock(block), Block.REGISTRY.getIdentifier(block), blockItem);
+        BLOCK_ITEMS.put(block, blockItem);
     }
 
     /**
@@ -968,8 +1029,8 @@ public class Item {
      * @param name the Item's name
      * @param item the item to be registered
      */
-    private static void register(int var0, String var1, Item var2) {
-        register(var0, new Identifier(var1), var2);
+    private static void register(int id, String name, Item item) {
+        register(id, new Identifier(name), item);
     }
 
     /**
@@ -979,8 +1040,103 @@ public class Item {
      * @param name the Item's identifier
      * @param item the Item to be registered
      */
-    private static void register(int var0, Identifier var1, Item var2) {
-        REGISTRY.add(var0, var1, var2);
+    private static void register(int id, Identifier name, Item item) {
+        REGISTRY.add(id, name, item);
+    }
+
+    /**
+     * the ToolMaterialType enum is the basis for all tool materials. It stores useful information about the tool such as it's enchantability, maximum durability and mining level.
+     * All ToolItem constructors require one argument as a ToolMaterialType.
+     * @see net.minecraft.item.ToolItem
+     */
+    public enum ToolMaterialType {
+        WOOD(0, 59, 2.0F, 0.0F, 15),
+        STONE(1, 131, 4.0F, 1.0F, 5),
+        IRON(2, 250, 6.0F, 2.0F, 14),
+        DIAMOND(3, 1561, 8.0F, 3.0F, 10),
+        GOLD(0, 32, 12.0F, 0.0F, 22);
+
+        /**
+         * The mining level of the tool
+         */
+        private final int miningLevel;
+        /**
+         * The maximum durability of the tool
+         */
+        private final int maxDurability;
+        /**
+         * The mining speed multiplier of the tool
+         */
+        private final float speedMultiplier;
+        /**
+         * The attack multiplier for the tool
+         */
+        private final float attackMultiplier;
+        /**
+         * The tool's enchantability
+         */
+        private final int enchantability;
+
+        ToolMaterialType(int i, int j, float f, float g, int k) {
+            this.miningLevel = i;
+            this.maxDurability = j;
+            this.speedMultiplier = f;
+            this.attackMultiplier = g;
+            this.enchantability = k;
+        }
+
+        /**
+         * Getter for maxDurability
+         */
+        public int getMaxDurability() {
+            return this.maxDurability;
+        }
+
+        /**
+         * Getter for SpeedMultiplier
+         */
+        public float getMiningSpeedMultiplier() {
+            return this.speedMultiplier;
+        }
+
+        /**
+         * Getter for attackMultiplier
+         */
+        public float getAttackMultiplier() {
+            return this.attackMultiplier;
+        }
+
+        /**
+         * Getter for miningLevel
+         */
+        public int getMiningLevel() {
+            return this.miningLevel;
+        }
+
+        /**
+         * Getter for enchantability
+         */
+        public int getEnchantability() {
+            return this.enchantability;
+        }
+
+        /**
+         * Returns the repair ingredient of the tool material. Currently, this is hardcoded.
+         * @return Repair Ingredient
+         */
+        public Item getRepairIngredient() {
+            if (this == WOOD) {
+                return Item.fromBlock(Blocks.PLANKS);
+            } else if (this == STONE) {
+                return Item.fromBlock(Blocks.COBBLESTONE);
+            } else if (this == GOLD) {
+                return Items.GOLD_INGOT;
+            } else if (this == IRON) {
+                return Items.IRON_INGOT;
+            } else {
+                return this == DIAMOND ? Items.DIAMOND : null;
+            }
+        }
     }
 }
 

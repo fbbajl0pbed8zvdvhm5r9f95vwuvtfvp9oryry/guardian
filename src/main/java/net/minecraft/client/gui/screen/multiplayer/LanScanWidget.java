@@ -3,59 +3,59 @@ package net.minecraft.client.gui.screen.multiplayer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
-public class LanScanWidget implements class_1803 {
+public class LanScanWidget implements EntryListWidget.Entry {
     private final MinecraftClient client = MinecraftClient.getInstance();
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
-        int var9 = var3 + var5 / 2 - this.client.textRenderer.fontHeight / 2;
+    public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
+        int i = y + rowHeight / 2 - this.client.textRenderer.fontHeight / 2;
         this.client
             .textRenderer
             .draw(
                 I18n.translate("lanServer.scanning"),
                 this.client.currentScreen.width / 2 - this.client.textRenderer.getStringWidth(I18n.translate("lanServer.scanning")) / 2,
-                var9,
+                i,
                 16777215
             );
-        String var10;
+        String string;
         switch ((int)(MinecraftClient.getTime() / 300L % 4L)) {
             case 0:
             default:
-                var10 = "O o o";
+                string = "O o o";
                 break;
             case 1:
             case 3:
-                var10 = "o O o";
+                string = "o O o";
                 break;
             case 2:
-                var10 = "o o O";
+                string = "o o O";
         }
 
         this.client
             .textRenderer
             .draw(
-                var10,
-                this.client.currentScreen.width / 2 - this.client.textRenderer.getStringWidth(var10) / 2,
-                var9 + this.client.textRenderer.fontHeight,
+                string,
+                this.client.currentScreen.width / 2 - this.client.textRenderer.getStringWidth(string) / 2,
+                i + this.client.textRenderer.fontHeight,
                 8421504
             );
     }
 
     @Override
-    public void method_9473(int var1, int var2, int var3) {
+    public void updatePosition(int index, int x, int y) {
     }
 
     @Override
-    public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
         return false;
     }
 
     @Override
-    public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
     }
 }
 

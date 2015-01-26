@@ -17,7 +17,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class CarpetBlock extends Block {
-    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
 
     protected CarpetBlock() {
         super(Material.CARPET);
@@ -29,8 +29,8 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMaterialColor();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(COLOR).getMaterialColor();
     }
 
     @Override
@@ -49,67 +49,67 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
         this.setBoundingBoxWithData(0);
     }
 
-    protected void setBoundingBoxWithData(int var1) {
-        byte var2 = 0;
-        float var3 = 1 * (1 + var2) / 16.0F;
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, var3, 1.0F);
+    protected void setBoundingBoxWithData(int data) {
+        int i = 0;
+        float f = 1 * (1 + i) / 16.0F;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, f, 1.0F);
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return super.canBePlacedAtPos(var1, var2) && this.isOnSolidBlock(var1, var2);
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return super.canBePlacedAtPos(world, pos) && this.isOnSolidBlock(world, pos);
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.continueToExist(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        this.continueToExist(world, pos, state);
     }
 
-    private boolean continueToExist(World var1, BlockPos var2, BlockState var3) {
-        if (!this.isOnSolidBlock(var1, var2)) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    private boolean continueToExist(World world, BlockPos pos, BlockState state) {
+        if (!this.isOnSolidBlock(world, pos)) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
             return false;
         } else {
             return true;
         }
     }
 
-    private boolean isOnSolidBlock(World var1, BlockPos var2) {
-        return !var1.isAir(var2.down());
+    private boolean isOnSolidBlock(World world, BlockPos pos) {
+        return !world.isAir(pos.down());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.UP ? true : super.isSideInvisible(var1, var2, var3);
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        return facing == Direction.UP ? true : super.isSideInvisible(view, pos, facing);
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getMeta(BlockState state) {
+        return state.get(COLOR).getId();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(COLOR, DyeColor.byId(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(COLOR, DyeColor.byId(data));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (int var4 = 0; var4 < 16; var4++) {
-            var3.add(new ItemStack(var1, 1, var4));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        for (int i = 0; i < 16; i++) {
+            stacks.add(new ItemStack(item, 1, i));
         }
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getData(BlockState state) {
+        return state.get(COLOR).getId();
     }
 
     @Override

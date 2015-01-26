@@ -3,7 +3,7 @@ package net.minecraft.util;
 import net.minecraft.block.Block;
 import net.minecraft.util.math.BlockPos;
 
-public class ScheduledTick implements Comparable {
+public class ScheduledTick implements Comparable<ScheduledTick> {
     private static long entries;
     private final Block block;
     public final BlockPos pos;
@@ -11,20 +11,20 @@ public class ScheduledTick implements Comparable {
     public int priority;
     private long id;
 
-    public ScheduledTick(BlockPos var1, Block var2) {
+    public ScheduledTick(BlockPos blockPos, Block block) {
         this.id = entries++;
-        this.pos = var1;
-        this.block = var2;
+        this.pos = blockPos;
+        this.block = block;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof ScheduledTick)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof ScheduledTick)) {
             return false;
         }
 
-        ScheduledTick var2 = (ScheduledTick)var1;
-        return this.pos.equals(var2.pos) && Block.areBlocksEqual(this.block, var2.block);
+        ScheduledTick scheduledTick = (ScheduledTick)object;
+        return this.pos.equals(scheduledTick.pos) && Block.areBlocksEqual(this.block, scheduledTick.block);
     }
 
     @Override
@@ -32,26 +32,26 @@ public class ScheduledTick implements Comparable {
         return this.pos.hashCode();
     }
 
-    public ScheduledTick setTime(long var1) {
-        this.time = var1;
+    public ScheduledTick setTime(long time) {
+        this.time = time;
         return this;
     }
 
-    public void setPriority(int var1) {
-        this.priority = var1;
+    public void setPriority(int position) {
+        this.priority = position;
     }
 
-    public int compareTo(ScheduledTick var1) {
-        if (this.time < var1.time) {
+    public int compareTo(ScheduledTick scheduledTick) {
+        if (this.time < scheduledTick.time) {
             return -1;
-        } else if (this.time > var1.time) {
+        } else if (this.time > scheduledTick.time) {
             return 1;
-        } else if (this.priority != var1.priority) {
-            return this.priority - var1.priority;
-        } else if (this.id < var1.id) {
+        } else if (this.priority != scheduledTick.priority) {
+            return this.priority - scheduledTick.priority;
+        } else if (this.id < scheduledTick.id) {
             return -1;
         } else {
-            return this.id > var1.id ? 1 : 0;
+            return this.id > scheduledTick.id ? 1 : 0;
         }
     }
 

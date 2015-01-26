@@ -8,44 +8,44 @@ import net.fabricmc.api.Environment;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WeightedSoundSet implements SoundContainer {
-    private final List sounds = Lists.newArrayList();
+public class WeightedSoundSet implements SoundContainer<Sound> {
+    private final List<SoundContainer<Sound>> sounds = Lists.newArrayList();
     private final Random random = new Random();
     private final Identifier id;
     private final SoundCategory soundCategory;
     private double volumeAdjustment;
     private double pitchAdjustment;
 
-    public WeightedSoundSet(Identifier var1, double var2, double var4, SoundCategory var6) {
-        this.id = var1;
-        this.pitchAdjustment = var4;
-        this.volumeAdjustment = var2;
-        this.soundCategory = var6;
+    public WeightedSoundSet(Identifier identifier, double d, double e, SoundCategory soundCategory) {
+        this.id = identifier;
+        this.pitchAdjustment = e;
+        this.volumeAdjustment = d;
+        this.soundCategory = soundCategory;
     }
 
     @Override
     public int getWeight() {
-        int var1 = 0;
+        int i = 0;
 
-        for (SoundContainer var3 : this.sounds) {
-            var1 += var3.getWeight();
+        for (SoundContainer<Sound> soundContainer : this.sounds) {
+            i += soundContainer.getWeight();
         }
 
-        return var1;
+        return i;
     }
 
     public Sound getSound() {
-        int var1 = this.getWeight();
-        if (!this.sounds.isEmpty() && var1 != 0) {
-            int var2 = this.random.nextInt(var1);
+        int i = this.getWeight();
+        if (!this.sounds.isEmpty() && i != 0) {
+            int j = this.random.nextInt(i);
 
-            for (SoundContainer var4 : this.sounds) {
-                var2 -= var4.getWeight();
-                if (var2 < 0) {
-                    Sound var5 = (Sound)var4.getSound();
-                    var5.setVolume(var5.getVolume() * this.volumeAdjustment);
-                    var5.setPitch(var5.getPitch() * this.pitchAdjustment);
-                    return var5;
+            for (SoundContainer<Sound> soundContainer : this.sounds) {
+                j -= soundContainer.getWeight();
+                if (j < 0) {
+                    Sound sound = soundContainer.getSound();
+                    sound.setVolume(sound.getVolume() * this.volumeAdjustment);
+                    sound.setPitch(sound.getPitch() * this.pitchAdjustment);
+                    return sound;
                 }
             }
 
@@ -55,8 +55,8 @@ public class WeightedSoundSet implements SoundContainer {
         }
     }
 
-    public void add(SoundContainer var1) {
-        this.sounds.add(var1);
+    public void add(SoundContainer<Sound> container) {
+        this.sounds.add(container);
     }
 
     public Identifier getIdentifier() {

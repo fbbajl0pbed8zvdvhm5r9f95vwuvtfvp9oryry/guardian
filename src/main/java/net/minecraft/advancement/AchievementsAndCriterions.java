@@ -12,7 +12,7 @@ public class AchievementsAndCriterions {
     public static int minRow;
     public static int maxColumn;
     public static int maxRow;
-    public static List ACHIEVEMENTS = Lists.newArrayList();
+    public static List<Achievement> ACHIEVEMENTS = Lists.newArrayList();
     /**
      * Achieved when opening the inventory
      */

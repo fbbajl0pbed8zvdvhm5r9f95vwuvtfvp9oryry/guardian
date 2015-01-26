@@ -9,53 +9,72 @@ import net.minecraft.world.LayeredBiomeSource;
 public class BiomeCache {
     private final LayeredBiomeSource biomeSource;
     private long field_4666;
-    private LongObjectStorage field_4667 = new LongObjectStorage();
-    private List slots = Lists.newArrayList();
+    private LongObjectStorage<BiomeCache.Entry> field_4667 = new LongObjectStorage<>();
+    private List<BiomeCache.Entry> slots = Lists.newArrayList();
 
-    public BiomeCache(LayeredBiomeSource var1) {
-        this.biomeSource = var1;
+    public BiomeCache(LayeredBiomeSource layeredBiomeSource) {
+        this.biomeSource = layeredBiomeSource;
     }
 
-    public class_1173 method_3841(int var1, int var2) {
-        var1 >>= 4;
-        var2 >>= 4;
-        long var3 = var1 & 4294967295L | (var2 & 4294967295L) << 32;
-        class_1173 var5 = (class_1173)this.field_4667.get(var3);
-        if (var5 == null) {
-            var5 = new class_1173(this, var1, var2);
-            this.field_4667.set(var3, var5);
-            this.slots.add(var5);
+    public BiomeCache.Entry method_3841(int i, int j) {
+        i >>= 4;
+        j >>= 4;
+        long l = i & 4294967295L | (j & 4294967295L) << 32;
+        BiomeCache.Entry entry = this.field_4667.get(l);
+        if (entry == null) {
+            entry = new BiomeCache.Entry(i, j);
+            this.field_4667.set(l, entry);
+            this.slots.add(entry);
         }
 
-        var5.field_4674 = MinecraftServer.getTimeMillis();
-        return var5;
+        entry.field_4674 = MinecraftServer.getTimeMillis();
+        return entry;
     }
 
-    public Biome method_3843(int var1, int var2, Biome var3) {
-        Biome var4 = this.method_3841(var1, var2).method_3845(var1, var2);
-        return var4 == null ? var3 : var4;
+    public Biome method_3843(int i, int j, Biome biome) {
+        Biome biome2 = this.method_3841(i, j).getBiomeAt(i, j);
+        return biome2 == null ? biome : biome2;
     }
 
     public void method_3840() {
-        long var1 = MinecraftServer.getTimeMillis();
-        long var3 = var1 - this.field_4666;
-        if (var3 > 7500L || var3 < 0L) {
-            this.field_4666 = var1;
+        long l = MinecraftServer.getTimeMillis();
+        long m = l - this.field_4666;
+        if (m > 7500L || m < 0L) {
+            this.field_4666 = l;
 
-            for (int var5 = 0; var5 < this.slots.size(); var5++) {
-                class_1173 var6 = (class_1173)this.slots.get(var5);
-                long var7 = var1 - var6.field_4674;
-                if (var7 > 30000L || var7 < 0L) {
-                    this.slots.remove(var5--);
-                    long var9 = var6.field_4672 & 4294967295L | (var6.field_4673 & 4294967295L) << 32;
-                    this.field_4667.remove(var9);
+            for (int i = 0; i < this.slots.size(); i++) {
+                BiomeCache.Entry entry = this.slots.get(i);
+                long n = l - entry.field_4674;
+                if (n > 30000L || n < 0L) {
+                    this.slots.remove(i--);
+                    long o = entry.x & 4294967295L | (entry.z & 4294967295L) << 32;
+                    this.field_4667.remove(o);
                 }
             }
         }
     }
 
-    public Biome[] method_3844(int var1, int var2) {
-        return this.method_3841(var1, var2).field_4671;
+    public Biome[] method_3844(int i, int j) {
+        return this.method_3841(i, j).biomeArray;
+    }
+
+    public class Entry {
+        public float[] field_7227 = new float[256];
+        public Biome[] biomeArray = new Biome[256];
+        public int x;
+        public int z;
+        public long field_4674;
+
+        public Entry(int i, int j) {
+            this.x = i;
+            this.z = j;
+            BiomeCache.this.biomeSource.method_3856(this.field_7227, i << 4, j << 4, 16, 16);
+            BiomeCache.this.biomeSource.method_3858(this.biomeArray, i << 4, j << 4, 16, 16, false);
+        }
+
+        public Biome getBiomeAt(int x, int z) {
+            return this.biomeArray[x & 15 | (z & 15) << 4];
+        }
     }
 }
 

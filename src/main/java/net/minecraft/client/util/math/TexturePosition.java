@@ -19,24 +19,24 @@ public class TexturePosition {
      */
     public float v;
 
-    public TexturePosition(float var1, float var2, float var3, float var4, float var5) {
-        this(new Vec3d(var1, var2, var3), var4, var5);
+    public TexturePosition(float f, float g, float h, float i, float j) {
+        this(new Vec3d(f, g, h), i, j);
     }
 
-    public TexturePosition withUv(float var1, float var2) {
-        return new TexturePosition(this, var1, var2);
+    public TexturePosition withUv(float u, float v) {
+        return new TexturePosition(this, u, v);
     }
 
-    public TexturePosition(TexturePosition var1, float var2, float var3) {
-        this.position = var1.position;
-        this.u = var2;
-        this.v = var3;
+    public TexturePosition(TexturePosition texturePosition, float f, float g) {
+        this.position = texturePosition.position;
+        this.u = f;
+        this.v = g;
     }
 
-    public TexturePosition(Vec3d var1, float var2, float var3) {
-        this.position = var1;
-        this.u = var2;
-        this.v = var3;
+    public TexturePosition(Vec3d vec3d, float f, float g) {
+        this.position = vec3d;
+        this.u = f;
+        this.v = g;
     }
 }
 

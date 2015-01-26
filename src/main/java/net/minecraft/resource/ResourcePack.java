@@ -1,6 +1,7 @@
 package net.minecraft.resource;
 
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -11,15 +12,15 @@ import net.minecraft.util.MetadataSerializer;
 
 @Environment(EnvType.CLIENT)
 public interface ResourcePack {
-    InputStream open(Identifier id);
+    InputStream open(Identifier id) throws IOException;
 
     boolean contains(Identifier id);
 
-    Set getNamespaces();
+    Set<String> getNamespaces();
 
-    ResourceMetadataProvider parseMetadata(MetadataSerializer serializer, String key);
+    <T extends ResourceMetadataProvider> T parseMetadata(MetadataSerializer serializer, String key) throws IOException;
 
-    BufferedImage getIcon();
+    BufferedImage getIcon() throws IOException;
 
     String getName();
 }

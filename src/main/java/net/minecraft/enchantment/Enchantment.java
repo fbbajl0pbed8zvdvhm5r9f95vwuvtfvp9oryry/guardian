@@ -2,7 +2,7 @@ package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.entity.Entity;
@@ -16,7 +16,7 @@ import net.minecraft.util.Identifier;
 public abstract class Enchantment {
     private static final Enchantment[] ENCHANTMENTS = new Enchantment[256];
     public static final Enchantment[] ALL_ENCHANTMENTS;
-    private static final Map ENCHANTMENT_MAP = Maps.newHashMap();
+    private static final Map<Identifier, Enchantment> ENCHANTMENT_MAP = Maps.newHashMap();
     public static final Enchantment PROTECTION = new ProtectionEnchantment(0, new Identifier("protection"), 10, 0);
     public static final Enchantment FIRE_PROTECTION = new ProtectionEnchantment(1, new Identifier("fire_protection"), 5, 1);
     public static final Enchantment FEATHER_FALLING = new ProtectionEnchantment(2, new Identifier("feather_falling"), 5, 2);
@@ -47,27 +47,27 @@ public abstract class Enchantment {
     public EnchantmentTarget target;
     protected String translationKey;
 
-    public static Enchantment byRawId(int var0) {
-        return var0 >= 0 && var0 < ENCHANTMENTS.length ? ENCHANTMENTS[var0] : null;
+    public static Enchantment byRawId(int id) {
+        return id >= 0 && id < ENCHANTMENTS.length ? ENCHANTMENTS[id] : null;
     }
 
-    protected Enchantment(int var1, Identifier var2, int var3, EnchantmentTarget var4) {
-        this.id = var1;
-        this.enchantmentType = var3;
-        this.target = var4;
-        if (ENCHANTMENTS[var1] != null) {
+    protected Enchantment(int i, Identifier identifier, int j, EnchantmentTarget enchantmentTarget) {
+        this.id = i;
+        this.enchantmentType = j;
+        this.target = enchantmentTarget;
+        if (ENCHANTMENTS[i] != null) {
             throw new IllegalArgumentException("Duplicate enchantment id!");
         }
 
-        ENCHANTMENTS[var1] = this;
-        ENCHANTMENT_MAP.put(var2, this);
+        ENCHANTMENTS[i] = this;
+        ENCHANTMENT_MAP.put(identifier, this);
     }
 
-    public static Enchantment getByName(String var0) {
-        return (Enchantment)ENCHANTMENT_MAP.get(new Identifier(var0));
+    public static Enchantment getByName(String name) {
+        return ENCHANTMENT_MAP.get(new Identifier(name));
     }
 
-    public static Set getSet() {
+    public static Set<Identifier> getSet() {
         return ENCHANTMENT_MAP.keySet();
     }
 
@@ -83,28 +83,28 @@ public abstract class Enchantment {
         return 1;
     }
 
-    public int getMinimumPower(int var1) {
-        return 1 + var1 * 10;
+    public int getMinimumPower(int level) {
+        return 1 + level * 10;
     }
 
-    public int getMaximumPower(int var1) {
-        return this.getMinimumPower(var1) + 5;
+    public int getMaximumPower(int level) {
+        return this.getMinimumPower(level) + 5;
     }
 
-    public int getProtectionAmount(int var1, DamageSource var2) {
+    public int getProtectionAmount(int level, DamageSource source) {
         return 0;
     }
 
-    public float getDamageModifier(int var1, EntityGroup var2) {
+    public float getDamageModifier(int index, EntityGroup target) {
         return 0.0F;
     }
 
-    public boolean differs(Enchantment var1) {
-        return this != var1;
+    public boolean differs(Enchantment other) {
+        return this != other;
     }
 
-    public Enchantment setName(String var1) {
-        this.translationKey = var1;
+    public Enchantment setName(String translationKey) {
+        this.translationKey = translationKey;
         return this;
     }
 
@@ -112,31 +112,31 @@ public abstract class Enchantment {
         return "enchantment." + this.translationKey;
     }
 
-    public String getTranslatedName(int var1) {
-        String var2 = CommonI18n.translate(this.getTranslationKey());
-        return var2 + " " + CommonI18n.translate("enchantment.level." + var1);
+    public String getTranslatedName(int level) {
+        String string = CommonI18n.translate(this.getTranslationKey());
+        return string + " " + CommonI18n.translate("enchantment.level." + level);
     }
 
-    public boolean isAcceptableItem(ItemStack var1) {
-        return this.target.isCompatible(var1.getItem());
+    public boolean isAcceptableItem(ItemStack stack) {
+        return this.target.isCompatible(stack.getItem());
     }
 
-    public void onDamage(LivingEntity var1, Entity var2, int var3) {
+    public void onDamage(LivingEntity livingEntity, Entity entity, int power) {
     }
 
-    public void onDamaged(LivingEntity var1, Entity var2, int var3) {
+    public void onDamaged(LivingEntity livingEntity, Entity entity, int power) {
     }
 
     static {
-        ArrayList var0 = Lists.newArrayList();
+        List<Enchantment> list = Lists.newArrayList();
 
-        for (Enchantment var4 : ENCHANTMENTS) {
-            if (var4 != null) {
-                var0.add(var4);
+        for (Enchantment enchantment : ENCHANTMENTS) {
+            if (enchantment != null) {
+                list.add(enchantment);
             }
         }
 
-        ALL_ENCHANTMENTS = var0.toArray(new Enchantment[var0.size()]);
+        ALL_ENCHANTMENTS = list.toArray(new Enchantment[list.size()]);
     }
 }
 

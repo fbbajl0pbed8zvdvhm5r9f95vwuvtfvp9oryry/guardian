@@ -2,11 +2,11 @@ package net.minecraft.world.level;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.GameMode;
+import net.minecraft.entity.player.PlayerAbilities;
 
 public final class LevelInfo {
     private final long seed;
-    private final GameMode field_4566;
+    private final LevelInfo.GameMode gameMode;
     private final boolean structures;
     private final boolean hardcore;
     private final LevelGeneratorType generatorType;
@@ -14,16 +14,22 @@ public final class LevelInfo {
     private boolean bonusChest;
     private String generatorOptions = "";
 
-    public LevelInfo(long var1, GameMode var3, boolean var4, boolean var5, LevelGeneratorType var6) {
-        this.seed = var1;
-        this.field_4566 = var3;
-        this.structures = var4;
-        this.hardcore = var5;
-        this.generatorType = var6;
+    public LevelInfo(long l, LevelInfo.GameMode gameMode, boolean bl, boolean bl2, LevelGeneratorType levelGeneratorType) {
+        this.seed = l;
+        this.gameMode = gameMode;
+        this.structures = bl;
+        this.hardcore = bl2;
+        this.generatorType = levelGeneratorType;
     }
 
-    public LevelInfo(LevelProperties var1) {
-        this(var1.getSeed(), var1.getGamemode(), var1.hasStructures(), var1.isHardcore(), var1.getGeneratorType());
+    public LevelInfo(LevelProperties levelProperties) {
+        this(
+            levelProperties.getSeed(),
+            levelProperties.getGameMode(),
+            levelProperties.hasStructures(),
+            levelProperties.isHardcore(),
+            levelProperties.getGeneratorType()
+        );
     }
 
     public LevelInfo setBonusChest() {
@@ -37,8 +43,8 @@ public final class LevelInfo {
         return this;
     }
 
-    public LevelInfo setGeneratorOptions(String var1) {
-        this.generatorOptions = var1;
+    public LevelInfo setGeneratorOptions(String generatorOptions) {
+        this.generatorOptions = generatorOptions;
         return this;
     }
 
@@ -50,8 +56,8 @@ public final class LevelInfo {
         return this.seed;
     }
 
-    public GameMode method_3758() {
-        return this.field_4566;
+    public LevelInfo.GameMode getGameMode() {
+        return this.gameMode;
     }
 
     public boolean isHardcore() {
@@ -70,12 +76,89 @@ public final class LevelInfo {
         return this.commands;
     }
 
-    public static GameMode method_3754(int var0) {
-        return GameMode.setGameModeWithId(var0);
+    public static LevelInfo.GameMode getGameModeById(int id) {
+        return LevelInfo.GameMode.byId(id);
     }
 
     public String getGeneratorOptions() {
         return this.generatorOptions;
+    }
+
+    public enum GameMode {
+        NOT_SET(-1, ""),
+        SURVIVAL(0, "survival"),
+        CREATIVE(1, "creative"),
+        ADVENTURE(2, "adventure"),
+        SPECTATOR(3, "spectator");
+
+        int id;
+        String name;
+
+        GameMode(int i, String string) {
+            this.id = i;
+            this.name = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public void setAbilities(PlayerAbilities abilities) {
+            if (this == CREATIVE) {
+                abilities.allowFlying = true;
+                abilities.creativeMode = true;
+                abilities.invulnerable = true;
+            } else if (this == SPECTATOR) {
+                abilities.allowFlying = true;
+                abilities.creativeMode = false;
+                abilities.invulnerable = true;
+                abilities.flying = true;
+            } else {
+                abilities.allowFlying = false;
+                abilities.creativeMode = false;
+                abilities.invulnerable = false;
+                abilities.flying = false;
+            }
+
+            abilities.allowModifyWorld = !this.shouldLimitWorldModification();
+        }
+
+        public boolean shouldLimitWorldModification() {
+            return this == ADVENTURE || this == SPECTATOR;
+        }
+
+        public boolean isCreative() {
+            return this == CREATIVE;
+        }
+
+        public boolean isSurvivalLike() {
+            return this == SURVIVAL || this == ADVENTURE;
+        }
+
+        public static LevelInfo.GameMode byId(int id) {
+            for (LevelInfo.GameMode gameMode : values()) {
+                if (gameMode.id == id) {
+                    return gameMode;
+                }
+            }
+
+            return SURVIVAL;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static LevelInfo.GameMode byName(String name) {
+            for (LevelInfo.GameMode gameMode : values()) {
+                if (gameMode.name.equals(name)) {
+                    return gameMode;
+                }
+            }
+
+            return SURVIVAL;
+        }
     }
 }
 

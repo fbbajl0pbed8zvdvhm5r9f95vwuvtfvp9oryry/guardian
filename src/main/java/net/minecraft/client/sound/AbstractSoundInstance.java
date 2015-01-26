@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1901;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -15,10 +14,10 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     protected float z;
     protected boolean repeat = false;
     protected int repeatDelay = 0;
-    protected class_1901 field_8143 = class_1901.LINEAR;
+    protected SoundInstance.AttenuationType attenuationType = SoundInstance.AttenuationType.LINEAR;
 
-    protected AbstractSoundInstance(Identifier var1) {
-        this.identifier = var1;
+    protected AbstractSoundInstance(Identifier identifier) {
+        this.identifier = identifier;
     }
 
     @Override
@@ -62,8 +61,8 @@ public abstract class AbstractSoundInstance implements SoundInstance {
     }
 
     @Override
-    public class_1901 method_7081() {
-        return this.field_8143;
+    public SoundInstance.AttenuationType getAttenuationType() {
+        return this.attenuationType;
     }
 }
 

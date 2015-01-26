@@ -3,6 +3,7 @@ package net.minecraft.server.dedicated.command;
 import java.util.List;
 import java.util.regex.Matcher;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.SyntaxException;
@@ -21,22 +22,22 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
+    public boolean isAccessible(CommandSource source) {
+        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(source);
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.unbanip.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 1) {
-            Matcher var3 = BanIpCommand.field_2725.matcher(var2[0]);
-            if (var3.matches()) {
-                MinecraftServer.getServer().getPlayerManager().getIpBanList().remove(var2[0]);
-                run(var1, this, "commands.unbanip.success", var2[0]);
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].length() > 1) {
+            Matcher matcher = BanIpCommand.field_2725.matcher(args[0]);
+            if (matcher.matches()) {
+                MinecraftServer.getServer().getPlayerManager().getIpBanList().remove(args[0]);
+                run(source, this, "commands.unbanip.success", args[0]);
             } else {
                 throw new SyntaxException("commands.unbanip.invalid");
             }
@@ -46,8 +47,8 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames()) : null;
     }
 }
 

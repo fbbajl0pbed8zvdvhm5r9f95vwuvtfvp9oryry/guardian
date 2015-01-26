@@ -6,7 +6,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import java.lang.reflect.Type;
-import java.util.HashSet;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -15,31 +15,31 @@ import net.minecraft.client.resource.metadata.LanguageResourceMetadata;
 import net.minecraft.util.JsonHelper;
 
 @Environment(EnvType.CLIENT)
-public class LanguageMetadataSerializer extends ResourceMetadataSerializer {
-    public LanguageResourceMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
-        JsonObject var4 = var1.getAsJsonObject();
-        HashSet var5 = Sets.newHashSet();
+public class LanguageMetadataSerializer extends ResourceMetadataSerializer<LanguageResourceMetadata> {
+    public LanguageResourceMetadata deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        JsonObject jsonObject = jsonElement.getAsJsonObject();
+        Set<LanguageDefinition> set = Sets.newHashSet();
 
-        for (Entry var7 : var4.entrySet()) {
-            String var8 = (String)var7.getKey();
-            JsonObject var9 = JsonHelper.asObject((JsonElement)var7.getValue(), "language");
-            String var10 = JsonHelper.getString(var9, "region");
-            String var11 = JsonHelper.getString(var9, "name");
-            boolean var12 = JsonHelper.getBoolean(var9, "bidirectional", false);
-            if (var10.isEmpty()) {
-                throw new JsonParseException("Invalid language->'" + var8 + "'->region: empty value");
+        for (Entry<String, JsonElement> entry : jsonObject.entrySet()) {
+            String string = entry.getKey();
+            JsonObject jsonObject2 = JsonHelper.asObject(entry.getValue(), "language");
+            String string2 = JsonHelper.getString(jsonObject2, "region");
+            String string3 = JsonHelper.getString(jsonObject2, "name");
+            boolean bl = JsonHelper.getBoolean(jsonObject2, "bidirectional", false);
+            if (string2.isEmpty()) {
+                throw new JsonParseException("Invalid language->'" + string + "'->region: empty value");
             }
 
-            if (var11.isEmpty()) {
-                throw new JsonParseException("Invalid language->'" + var8 + "'->name: empty value");
+            if (string3.isEmpty()) {
+                throw new JsonParseException("Invalid language->'" + string + "'->name: empty value");
             }
 
-            if (!var5.add(new LanguageDefinition(var8, var10, var11, var12))) {
-                throw new JsonParseException("Duplicate language->'" + var8 + "' defined");
+            if (!set.add(new LanguageDefinition(string, string2, string3, bl))) {
+                throw new JsonParseException("Duplicate language->'" + string + "' defined");
             }
         }
 
-        return new LanguageResourceMetadata(var5);
+        return new LanguageResourceMetadata(set);
     }
 
     @Override

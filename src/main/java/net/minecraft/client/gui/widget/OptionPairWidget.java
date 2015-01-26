@@ -5,39 +5,36 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1805;
-import net.minecraft.client.option.GameOption;
+import net.minecraft.client.option.GameOptions;
 
 @Environment(EnvType.CLIENT)
 public class OptionPairWidget extends EntryListWidget {
-    private final List entries = Lists.newArrayList();
+    private final List<OptionPairWidget.Pair> entries = Lists.newArrayList();
 
-    public OptionPairWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6, GameOption... var7) {
-        super(var1, var2, var3, var4, var5, var6);
+    public OptionPairWidget(MinecraftClient minecraftClient, int i, int j, int k, int l, int m, GameOptions.Option... options) {
+        super(minecraftClient, i, j, k, l, m);
         this.centerListVertically = false;
 
-        for (byte var8 = 0; var8 < var7.length; var8 += 2) {
-            GameOption var9 = var7[var8];
-            GameOption var10 = var8 < var7.length - 1 ? var7[var8 + 1] : null;
-            ButtonWidget var11 = this.method_6702(var1, var2 / 2 - 155, 0, var9);
-            ButtonWidget var12 = this.method_6702(var1, var2 / 2 - 155 + 160, 0, var10);
-            this.entries.add(new class_1805(var11, var12));
+        for (int n = 0; n < options.length; n += 2) {
+            GameOptions.Option option = options[n];
+            GameOptions.Option option2 = n < options.length - 1 ? options[n + 1] : null;
+            ButtonWidget buttonWidget = this.createWidget(minecraftClient, i / 2 - 155, 0, option);
+            ButtonWidget buttonWidget2 = this.createWidget(minecraftClient, i / 2 - 155 + 160, 0, option2);
+            this.entries.add(new OptionPairWidget.Pair(buttonWidget, buttonWidget2));
         }
     }
 
-    private ButtonWidget method_6702(MinecraftClient var1, int var2, int var3, GameOption var4) {
-        if (var4 == null) {
+    private ButtonWidget createWidget(MinecraftClient client, int x, int y, GameOptions.Option option) {
+        if (option == null) {
             return null;
         }
 
-        int var5 = var4.method_882();
-        return var4.method_879()
-            ? new OptionSliderWidget(var5, var2, var3, var4)
-            : new OptionButtonWidget(var5, var2, var3, var4, var1.options.getStringOption(var4));
+        int i = option.getOrdinal();
+        return option.isNumeric() ? new OptionSliderWidget(i, x, y, option) : new OptionButtonWidget(i, x, y, option, client.options.getValueMessage(option));
     }
 
-    public class_1805 method_6703(int var1) {
-        return (class_1805)this.entries.get(var1);
+    public OptionPairWidget.Pair getEntry(int i) {
+        return this.entries.get(i);
     }
 
     @Override
@@ -53,6 +50,67 @@ public class OptionPairWidget extends EntryListWidget {
     @Override
     protected int getScrollbarPosition() {
         return super.getScrollbarPosition() + 32;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Pair implements EntryListWidget.Entry {
+        private final MinecraftClient client = MinecraftClient.getInstance();
+        private final ButtonWidget left;
+        private final ButtonWidget right;
+
+        public Pair(ButtonWidget buttonWidget, ButtonWidget buttonWidget2) {
+            this.left = buttonWidget;
+            this.right = buttonWidget2;
+        }
+
+        @Override
+        public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
+            if (this.left != null) {
+                this.left.y = y;
+                this.left.render(this.client, mouseX, mouseY);
+            }
+
+            if (this.right != null) {
+                this.right.y = y;
+                this.right.render(this.client, mouseX, mouseY);
+            }
+        }
+
+        @Override
+        public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
+            if (this.left.isMouseOver(this.client, mouseX, mouseY)) {
+                if (this.left instanceof OptionButtonWidget) {
+                    this.client.options.getBooleanValue(((OptionButtonWidget)this.left).getOption(), 1);
+                    this.left.message = this.client.options.getValueMessage(GameOptions.Option.byOrdinal(this.left.id));
+                }
+
+                return true;
+            } else if (this.right != null && this.right.isMouseOver(this.client, mouseX, mouseY)) {
+                if (this.right instanceof OptionButtonWidget) {
+                    this.client.options.getBooleanValue(((OptionButtonWidget)this.right).getOption(), 1);
+                    this.right.message = this.client.options.getValueMessage(GameOptions.Option.byOrdinal(this.right.id));
+                }
+
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+        @Override
+        public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
+            if (this.left != null) {
+                this.left.mouseReleased(mouseX, mouseY);
+            }
+
+            if (this.right != null) {
+                this.right.mouseReleased(mouseX, mouseY);
+            }
+        }
+
+        @Override
+        public void updatePosition(int index, int x, int y) {
+        }
     }
 }
 

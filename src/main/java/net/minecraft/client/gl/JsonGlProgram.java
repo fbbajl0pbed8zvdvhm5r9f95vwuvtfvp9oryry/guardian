@@ -9,12 +9,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1875;
 import net.minecraft.client.texture.Texture;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -30,108 +30,108 @@ public class JsonGlProgram {
     private static JsonGlProgram activeProgram = null;
     private static int activeProgramRef = -1;
     private static boolean active = true;
-    private final Map samplerBinds = Maps.newHashMap();
-    private final List samplerNames = Lists.newArrayList();
-    private final List samplerShaderLocs = Lists.newArrayList();
-    private final List uniformData = Lists.newArrayList();
-    private final List uniformLocs = Lists.newArrayList();
-    private final Map uniformByName = Maps.newHashMap();
+    private final Map<String, Object> samplerBinds = Maps.newHashMap();
+    private final List<String> samplerNames = Lists.newArrayList();
+    private final List<Integer> samplerShaderLocs = Lists.newArrayList();
+    private final List<GlUniform> uniformData = Lists.newArrayList();
+    private final List<Integer> uniformLocs = Lists.newArrayList();
+    private final Map<String, GlUniform> uniformByName = Maps.newHashMap();
     private final int programRef;
     private final String name;
     private final boolean useCullFace;
     private boolean uniformStateDirty;
     private final GlBlendState blendState;
-    private final List attribLocs;
-    private final List attribNames;
+    private final List<Integer> attribLocs;
+    private final List<String> attribNames;
     private final GlShader vertex;
     private final GlShader fragment;
 
-    public JsonGlProgram(ResourceManager var1, String var2) {
-        JsonParser var3 = new JsonParser();
-        Identifier var4 = new Identifier("shaders/program/" + var2 + ".json");
-        this.name = var2;
-        InputStream var5 = null;
+    public JsonGlProgram(ResourceManager resourceManager, String string) throws IOException {
+        JsonParser jsonParser = new JsonParser();
+        Identifier identifier = new Identifier("shaders/program/" + string + ".json");
+        this.name = string;
+        InputStream inputStream = null;
 
         try {
-            var5 = var1.getResource(var4).getInputStream();
-            JsonObject var6 = var3.parse(IOUtils.toString(var5, Charsets.UTF_8)).getAsJsonObject();
-            String var7 = JsonHelper.getString(var6, "vertex");
-            String var28 = JsonHelper.getString(var6, "fragment");
-            JsonArray var9 = JsonHelper.getArray(var6, "samplers", null);
-            if (var9 != null) {
-                int var10 = 0;
+            inputStream = resourceManager.getResource(identifier).getInputStream();
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(inputStream, Charsets.UTF_8)).getAsJsonObject();
+            String string2 = JsonHelper.getString(jsonObject, "vertex");
+            String string3 = JsonHelper.getString(jsonObject, "fragment");
+            JsonArray jsonArray = JsonHelper.getArray(jsonObject, "samplers", null);
+            if (jsonArray != null) {
+                int i = 0;
 
-                for (JsonElement var12 : var9) {
+                for (JsonElement jsonElement : jsonArray) {
                     try {
-                        this.addSampler(var12);
-                    } catch (Exception var25) {
-                        ShaderParseException var14 = ShaderParseException.wrap(var25);
-                        var14.addFaultyElement("samplers[" + var10 + "]");
-                        throw var14;
+                        this.addSampler(jsonElement);
+                    } catch (Exception exception) {
+                        ShaderParseException shaderParseException = ShaderParseException.wrap(exception);
+                        shaderParseException.addFaultyElement("samplers[" + i + "]");
+                        throw shaderParseException;
                     }
 
-                    var10++;
+                    i++;
                 }
             }
 
-            JsonArray var29 = JsonHelper.getArray(var6, "attributes", null);
-            if (var29 != null) {
-                int var30 = 0;
-                this.attribLocs = Lists.newArrayListWithCapacity(var29.size());
-                this.attribNames = Lists.newArrayListWithCapacity(var29.size());
+            JsonArray jsonArray2 = JsonHelper.getArray(jsonObject, "attributes", null);
+            if (jsonArray2 != null) {
+                int j = 0;
+                this.attribLocs = Lists.newArrayListWithCapacity(jsonArray2.size());
+                this.attribNames = Lists.newArrayListWithCapacity(jsonArray2.size());
 
-                for (JsonElement var13 : var29) {
+                for (JsonElement jsonElement2 : jsonArray2) {
                     try {
-                        this.attribNames.add(JsonHelper.asString(var13, "attribute"));
-                    } catch (Exception var24) {
-                        ShaderParseException var15 = ShaderParseException.wrap(var24);
-                        var15.addFaultyElement("attributes[" + var30 + "]");
-                        throw var15;
+                        this.attribNames.add(JsonHelper.asString(jsonElement2, "attribute"));
+                    } catch (Exception exception2) {
+                        ShaderParseException shaderParseException2 = ShaderParseException.wrap(exception2);
+                        shaderParseException2.addFaultyElement("attributes[" + j + "]");
+                        throw shaderParseException2;
                     }
 
-                    var30++;
+                    j++;
                 }
             } else {
                 this.attribLocs = null;
                 this.attribNames = null;
             }
 
-            JsonArray var31 = JsonHelper.getArray(var6, "uniforms", null);
-            if (var31 != null) {
-                int var33 = 0;
+            JsonArray jsonArray3 = JsonHelper.getArray(jsonObject, "uniforms", null);
+            if (jsonArray3 != null) {
+                int k = 0;
 
-                for (JsonElement var37 : var31) {
+                for (JsonElement jsonElement3 : jsonArray3) {
                     try {
-                        this.addUniform(var37);
-                    } catch (Exception var23) {
-                        ShaderParseException var16 = ShaderParseException.wrap(var23);
-                        var16.addFaultyElement("uniforms[" + var33 + "]");
-                        throw var16;
+                        this.addUniform(jsonElement3);
+                    } catch (Exception exception3) {
+                        ShaderParseException shaderParseException3 = ShaderParseException.wrap(exception3);
+                        shaderParseException3.addFaultyElement("uniforms[" + k + "]");
+                        throw shaderParseException3;
                     }
 
-                    var33++;
+                    k++;
                 }
             }
 
-            this.blendState = GlBlendState.deserializeBlendState(JsonHelper.getObject(var6, "blend", null));
-            this.useCullFace = JsonHelper.getBoolean(var6, "cull", true);
-            this.vertex = GlShader.method_6964(var1, class_1875.VERTEX, var7);
-            this.fragment = GlShader.method_6964(var1, class_1875.FRAGMENT, var28);
+            this.blendState = GlBlendState.deserializeBlendState(JsonHelper.getObject(jsonObject, "blend", null));
+            this.useCullFace = JsonHelper.getBoolean(jsonObject, "cull", true);
+            this.vertex = GlShader.createShader(resourceManager, GlShader.Type.VERTEX, string2);
+            this.fragment = GlShader.createShader(resourceManager, GlShader.Type.FRAGMENT, string3);
             this.programRef = GlProgramManager.getInstance().createProgram();
             GlProgramManager.getInstance().attachProgram(this);
             this.finalizeUniformsAndSamplers();
             if (this.attribNames != null) {
-                for (String var36 : this.attribNames) {
-                    int var38 = GLX.gl20GetAttribLocation(this.programRef, var36);
-                    this.attribLocs.add(var38);
+                for (String string4 : this.attribNames) {
+                    int l = GLX.gl20GetAttribLocation(this.programRef, string4);
+                    this.attribLocs.add(l);
                 }
             }
-        } catch (Exception var26) {
-            ShaderParseException var8 = ShaderParseException.wrap(var26);
-            var8.addFaultyFile(var4.getPath());
-            throw var8;
+        } catch (Exception exception4) {
+            ShaderParseException shaderParseException4 = ShaderParseException.wrap(exception4);
+            shaderParseException4.addFaultyFile(identifier.getPath());
+            throw shaderParseException4;
         } finally {
-            IOUtils.closeQuietly(var5);
+            IOUtils.closeQuietly(inputStream);
         }
 
         this.markUniformsDirty();
@@ -147,9 +147,9 @@ public class JsonGlProgram {
         activeProgram = null;
         active = true;
 
-        for (int var1 = 0; var1 < this.samplerShaderLocs.size(); var1++) {
-            if (this.samplerBinds.get(this.samplerNames.get(var1)) != null) {
-                GlStateManager.activeTexture(GLX.textureUnit + var1);
+        for (int i = 0; i < this.samplerShaderLocs.size(); i++) {
+            if (this.samplerBinds.get(this.samplerNames.get(i)) != null) {
+                GlStateManager.activeTexture(GLX.textureUnit + i);
                 GlStateManager.bindTexture(0);
             }
         }
@@ -170,29 +170,29 @@ public class JsonGlProgram {
             GlStateManager.disableCull();
         }
 
-        for (int var1 = 0; var1 < this.samplerShaderLocs.size(); var1++) {
-            if (this.samplerBinds.get(this.samplerNames.get(var1)) != null) {
-                GlStateManager.activeTexture(GLX.textureUnit + var1);
+        for (int i = 0; i < this.samplerShaderLocs.size(); i++) {
+            if (this.samplerBinds.get(this.samplerNames.get(i)) != null) {
+                GlStateManager.activeTexture(GLX.textureUnit + i);
                 GlStateManager.enableTexture();
-                Object var2 = this.samplerBinds.get(this.samplerNames.get(var1));
-                int var3 = -1;
-                if (var2 instanceof Framebuffer) {
-                    var3 = ((Framebuffer)var2).colorAttachment;
-                } else if (var2 instanceof Texture) {
-                    var3 = ((Texture)var2).getGlId();
-                } else if (var2 instanceof Integer) {
-                    var3 = (Integer)var2;
+                Object object = this.samplerBinds.get(this.samplerNames.get(i));
+                int j = -1;
+                if (object instanceof Framebuffer) {
+                    j = ((Framebuffer)object).colorAttachment;
+                } else if (object instanceof Texture) {
+                    j = ((Texture)object).getGlId();
+                } else if (object instanceof Integer) {
+                    j = (Integer)object;
                 }
 
-                if (var3 != -1) {
-                    GlStateManager.bindTexture(var3);
-                    GLX.gl20Uniform1(GLX.gl20GetUniformLocation(this.programRef, (CharSequence)this.samplerNames.get(var1)), var1);
+                if (j != -1) {
+                    GlStateManager.bindTexture(j);
+                    GLX.gl20Uniform1(GLX.gl20GetUniformLocation(this.programRef, this.samplerNames.get(i)), i);
                 }
             }
         }
 
-        for (GlUniform var5 : this.uniformData) {
-            var5.upload();
+        for (GlUniform glUniform : this.uniformData) {
+            glUniform.upload();
         }
     }
 
@@ -200,108 +200,108 @@ public class JsonGlProgram {
         this.uniformStateDirty = true;
     }
 
-    public GlUniform getUniformByName(String var1) {
-        return this.uniformByName.containsKey(var1) ? (GlUniform)this.uniformByName.get(var1) : null;
+    public GlUniform getUniformByName(String name) {
+        return this.uniformByName.containsKey(name) ? this.uniformByName.get(name) : null;
     }
 
-    public GlUniform getUniformByNameOrDummy(String var1) {
-        return this.uniformByName.containsKey(var1) ? (GlUniform)this.uniformByName.get(var1) : dummyUniform;
+    public GlUniform getUniformByNameOrDummy(String name) {
+        return this.uniformByName.containsKey(name) ? this.uniformByName.get(name) : dummyUniform;
     }
 
     private void finalizeUniformsAndSamplers() {
-        int var1 = 0;
+        int i = 0;
 
-        for (int var2 = 0; var1 < this.samplerNames.size(); var2++) {
-            String var3 = (String)this.samplerNames.get(var1);
-            int var4 = GLX.gl20GetUniformLocation(this.programRef, var3);
-            if (var4 == -1) {
-                LOGGER.warn("Shader " + this.name + "could not find sampler named " + var3 + " in the specified shader program.");
-                this.samplerBinds.remove(var3);
-                this.samplerNames.remove(var2);
-                var2--;
+        for (int j = 0; i < this.samplerNames.size(); j++) {
+            String string = this.samplerNames.get(i);
+            int k = GLX.gl20GetUniformLocation(this.programRef, string);
+            if (k == -1) {
+                LOGGER.warn("Shader " + this.name + "could not find sampler named " + string + " in the specified shader program.");
+                this.samplerBinds.remove(string);
+                this.samplerNames.remove(j);
+                j--;
             } else {
-                this.samplerShaderLocs.add(var4);
+                this.samplerShaderLocs.add(k);
             }
 
-            var1++;
+            i++;
         }
 
-        for (GlUniform var6 : this.uniformData) {
-            String var7 = var6.getName();
-            int var8 = GLX.gl20GetUniformLocation(this.programRef, var7);
-            if (var8 == -1) {
-                LOGGER.warn("Could not find uniform named " + var7 + " in the specified" + " shader program.");
+        for (GlUniform glUniform : this.uniformData) {
+            String string2 = glUniform.getName();
+            int l = GLX.gl20GetUniformLocation(this.programRef, string2);
+            if (l == -1) {
+                LOGGER.warn("Could not find uniform named " + string2 + " in the specified" + " shader program.");
             } else {
-                this.uniformLocs.add(var8);
-                var6.setLoc(var8);
-                this.uniformByName.put(var7, var6);
+                this.uniformLocs.add(l);
+                glUniform.setLoc(l);
+                this.uniformByName.put(string2, glUniform);
             }
         }
     }
 
-    private void addSampler(JsonElement var1) {
-        JsonObject var2 = JsonHelper.asObject(var1, "sampler");
-        String var3 = JsonHelper.getString(var2, "name");
-        if (!JsonHelper.hasString(var2, "file")) {
-            this.samplerBinds.put(var3, null);
-            this.samplerNames.add(var3);
+    private void addSampler(JsonElement jsonElement) throws ShaderParseException {
+        JsonObject jsonObject = JsonHelper.asObject(jsonElement, "sampler");
+        String string = JsonHelper.getString(jsonObject, "name");
+        if (!JsonHelper.hasString(jsonObject, "file")) {
+            this.samplerBinds.put(string, null);
+            this.samplerNames.add(string);
         } else {
-            this.samplerNames.add(var3);
+            this.samplerNames.add(string);
         }
     }
 
-    public void bindSampler(String var1, Object var2) {
-        if (this.samplerBinds.containsKey(var1)) {
-            this.samplerBinds.remove(var1);
+    public void bindSampler(String samplerName, Object object) {
+        if (this.samplerBinds.containsKey(samplerName)) {
+            this.samplerBinds.remove(samplerName);
         }
 
-        this.samplerBinds.put(var1, var2);
+        this.samplerBinds.put(samplerName, object);
         this.markUniformsDirty();
     }
 
-    private void addUniform(JsonElement var1) {
-        JsonObject var2 = JsonHelper.asObject(var1, "uniform");
-        String var3 = JsonHelper.getString(var2, "name");
-        int var4 = GlUniform.getTypeIndex(JsonHelper.getString(var2, "type"));
-        int var5 = JsonHelper.getInt(var2, "count");
-        float[] var6 = new float[Math.max(var5, 16)];
-        JsonArray var7 = JsonHelper.getArray(var2, "values");
-        if (var7.size() != var5 && var7.size() > 1) {
-            throw new ShaderParseException("Invalid amount of values specified (expected " + var5 + ", found " + var7.size() + ")");
+    private void addUniform(JsonElement jsonElement) throws ShaderParseException {
+        JsonObject jsonObject = JsonHelper.asObject(jsonElement, "uniform");
+        String string = JsonHelper.getString(jsonObject, "name");
+        int i = GlUniform.getTypeIndex(JsonHelper.getString(jsonObject, "type"));
+        int j = JsonHelper.getInt(jsonObject, "count");
+        float[] fs = new float[Math.max(j, 16)];
+        JsonArray jsonArray = JsonHelper.getArray(jsonObject, "values");
+        if (jsonArray.size() != j && jsonArray.size() > 1) {
+            throw new ShaderParseException("Invalid amount of values specified (expected " + j + ", found " + jsonArray.size() + ")");
         }
 
-        int var8 = 0;
+        int k = 0;
 
-        for (JsonElement var10 : var7) {
+        for (JsonElement jsonElement2 : jsonArray) {
             try {
-                var6[var8] = JsonHelper.asFloat(var10, "value");
-            } catch (Exception var13) {
-                ShaderParseException var12 = ShaderParseException.wrap(var13);
-                var12.addFaultyElement("values[" + var8 + "]");
-                throw var12;
+                fs[k] = JsonHelper.asFloat(jsonElement2, "value");
+            } catch (Exception exception) {
+                ShaderParseException shaderParseException = ShaderParseException.wrap(exception);
+                shaderParseException.addFaultyElement("values[" + k + "]");
+                throw shaderParseException;
             }
 
-            var8++;
+            k++;
         }
 
-        if (var5 > 1 && var7.size() == 1) {
-            while (var8 < var5) {
-                var6[var8] = var6[0];
-                var8++;
+        if (j > 1 && jsonArray.size() == 1) {
+            while (k < j) {
+                fs[k] = fs[0];
+                k++;
             }
         }
 
-        int var14 = var5 > 1 && var5 <= 4 && var4 < 8 ? var5 - 1 : 0;
-        GlUniform var15 = new GlUniform(var3, var4 + var14, var5, this);
-        if (var4 <= 3) {
-            var15.set((int)var6[0], (int)var6[1], (int)var6[2], (int)var6[3]);
-        } else if (var4 <= 7) {
-            var15.setForDataType(var6[0], var6[1], var6[2], var6[3]);
+        int l = j > 1 && j <= 4 && i < 8 ? j - 1 : 0;
+        GlUniform glUniform = new GlUniform(string, i + l, j, this);
+        if (i <= 3) {
+            glUniform.set((int)fs[0], (int)fs[1], (int)fs[2], (int)fs[3]);
+        } else if (i <= 7) {
+            glUniform.setForDataType(fs[0], fs[1], fs[2], fs[3]);
         } else {
-            var15.set(var6);
+            glUniform.set(fs);
         }
 
-        this.uniformData.add(var15);
+        this.uniformData.add(glUniform);
     }
 
     public GlShader getVsh() {

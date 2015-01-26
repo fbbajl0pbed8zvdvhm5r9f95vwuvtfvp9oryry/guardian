@@ -10,11 +10,11 @@ public final class BossBar {
     public static String name;
     public static boolean darkenSky;
 
-    public static void update(BossBarProvider var0, boolean var1) {
-        percent = var0.getHealth() / var0.getMaxHealth();
+    public static void update(BossBarProvider provider, boolean darkenSky) {
+        percent = provider.getHealth() / provider.getMaxHealth();
         framesToLive = 100;
-        name = var0.getName().asFormattedString();
-        darkenSky = var1;
+        name = provider.getName().asFormattedString();
+        BossBar.darkenSky = darkenSky;
     }
 }
 

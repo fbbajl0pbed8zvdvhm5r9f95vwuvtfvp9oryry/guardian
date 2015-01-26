@@ -1,32 +1,85 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.class_4671;
+import io.netty.buffer.ByteBuf;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.command.CommandStats;
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.CommandBlockExecutor;
+import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity {
-    private final CommandBlockExecutor executor = new class_4671(this);
+    private final CommandBlockExecutor executor = new CommandBlockExecutor() {
+        @Override
+        public BlockPos getBlockPos() {
+            return CommandBlockBlockEntity.this.pos;
+        }
+
+        @Override
+        public Vec3d getPos() {
+            return new Vec3d(
+                CommandBlockBlockEntity.this.pos.getX() + 0.5, CommandBlockBlockEntity.this.pos.getY() + 0.5, CommandBlockBlockEntity.this.pos.getZ() + 0.5
+            );
+        }
+
+        @Override
+        public World getWorld() {
+            return CommandBlockBlockEntity.this.getEntityWorld();
+        }
+
+        @Override
+        public void setCommand(String command) {
+            super.setCommand(command);
+            CommandBlockBlockEntity.this.markDirty();
+        }
+
+        @Override
+        public void markDirty() {
+            CommandBlockBlockEntity.this.getEntityWorld().onBlockUpdate(CommandBlockBlockEntity.this.pos);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int getType() {
+            return 0;
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public void writeEntityId(ByteBuf byteBuf) {
+            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getX());
+            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getY());
+            byteBuf.writeInt(CommandBlockBlockEntity.this.pos.getZ());
+        }
+
+        @Override
+        public Entity getEntity() {
+            return null;
+        }
+    };
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        this.executor.toNbt(var1);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        this.executor.toNbt(nbt);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.executor.fromNbt(var1);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.executor.fromNbt(nbt);
     }
 
     @Override
     public Packet getPacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.toNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.pos, 2, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.toNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 2, nbtCompound);
     }
 
     public CommandBlockExecutor getCommandExecutor() {

@@ -19,11 +19,11 @@ public abstract class PathAwareEntity extends MobEntity {
     private Goal goal = new GoToWalkTargetGoal(this, 1.0);
     private boolean field_6809;
 
-    public PathAwareEntity(World var1) {
-        super(var1);
+    public PathAwareEntity(World world) {
+        super(world);
     }
 
-    public float getPathfindingFavor(BlockPos var1) {
+    public float getPathfindingFavor(BlockPos pos) {
         return 0.0F;
     }
 
@@ -40,13 +40,13 @@ public abstract class PathAwareEntity extends MobEntity {
         return this.isInWalkTargetRange(new BlockPos(this));
     }
 
-    public boolean isInWalkTargetRange(BlockPos var1) {
-        return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(var1) < this.positionTargetRange * this.positionTargetRange;
+    public boolean isInWalkTargetRange(BlockPos pos) {
+        return this.positionTargetRange == -1.0F ? true : this.positionTarget.getSquaredDistance(pos) < this.positionTargetRange * this.positionTargetRange;
     }
 
-    public void setPositionTarget(BlockPos var1, int var2) {
-        this.positionTarget = var1;
-        this.positionTargetRange = var2;
+    public void setPositionTarget(BlockPos posTarget, int range) {
+        this.positionTarget = posTarget;
+        this.positionTargetRange = range;
     }
 
     public BlockPos getPositionTarget() {
@@ -69,11 +69,11 @@ public abstract class PathAwareEntity extends MobEntity {
     protected void updateLeash() {
         super.updateLeash();
         if (this.isLeashed() && this.getLeashOwner() != null && this.getLeashOwner().world == this.world) {
-            Entity var1 = this.getLeashOwner();
-            this.setPositionTarget(new BlockPos((int)var1.x, (int)var1.y, (int)var1.z), 5);
-            float var2 = this.distanceTo(var1);
+            Entity entity = this.getLeashOwner();
+            this.setPositionTarget(new BlockPos((int)entity.x, (int)entity.y, (int)entity.z), 5);
+            float f = this.distanceTo(entity);
             if (this instanceof TameableEntity && ((TameableEntity)this).isSitting()) {
-                if (var2 > 10.0F) {
+                if (f > 10.0F) {
                     this.detachLeash(true, true);
                 }
 
@@ -89,21 +89,21 @@ public abstract class PathAwareEntity extends MobEntity {
                 this.field_6809 = true;
             }
 
-            this.method_6175(var2);
-            if (var2 > 4.0F) {
-                this.getNavigation().startMovingTo(var1, 1.0);
+            this.method_6175(f);
+            if (f > 4.0F) {
+                this.getNavigation().startMovingTo(entity, 1.0);
             }
 
-            if (var2 > 6.0F) {
-                double var3 = (var1.x - this.x) / var2;
-                double var5 = (var1.y - this.y) / var2;
-                double var7 = (var1.z - this.z) / var2;
-                this.velocityX = this.velocityX + var3 * Math.abs(var3) * 0.4;
-                this.velocityY = this.velocityY + var5 * Math.abs(var5) * 0.4;
-                this.velocityZ = this.velocityZ + var7 * Math.abs(var7) * 0.4;
+            if (f > 6.0F) {
+                double d = (entity.x - this.x) / f;
+                double e = (entity.y - this.y) / f;
+                double g = (entity.z - this.z) / f;
+                this.velocityX = this.velocityX + d * Math.abs(d) * 0.4;
+                this.velocityY = this.velocityY + e * Math.abs(e) * 0.4;
+                this.velocityZ = this.velocityZ + g * Math.abs(g) * 0.4;
             }
 
-            if (var2 > 10.0F) {
+            if (f > 10.0F) {
                 this.detachLeash(true, true);
             }
         } else if (!this.isLeashed() && this.field_6809) {
@@ -117,7 +117,7 @@ public abstract class PathAwareEntity extends MobEntity {
         }
     }
 
-    protected void method_6175(float var1) {
+    protected void method_6175(float f) {
     }
 }
 

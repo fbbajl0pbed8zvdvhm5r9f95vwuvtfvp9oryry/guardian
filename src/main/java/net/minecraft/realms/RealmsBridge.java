@@ -13,17 +13,17 @@ public class RealmsBridge extends RealmsScreen {
     private static final Logger LOGGER = LogManager.getLogger();
     private Screen previousScreen;
 
-    public void switchToRealms(Screen var1) {
-        this.previousScreen = var1;
+    public void switchToRealms(Screen parent) {
+        this.previousScreen = parent;
 
         try {
-            Class var2 = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
-            Constructor var3 = var2.getDeclaredConstructor(RealmsScreen.class);
-            var3.setAccessible(true);
-            Object var4 = var3.newInstance(this);
-            MinecraftClient.getInstance().setScreen(((RealmsScreen)var4).getProxy());
-        } catch (Exception var5) {
-            LOGGER.error("Realms module missing", var5);
+            Class<?> class_ = Class.forName("com.mojang.realmsclient.RealmsMainScreen");
+            Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
+            constructor.setAccessible(true);
+            Object object = constructor.newInstance(this);
+            MinecraftClient.getInstance().setScreen(((RealmsScreen)object).getProxy());
+        } catch (Exception exception) {
+            LOGGER.error("Realms module missing", exception);
         }
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public abstract class BlockEntityRenderer {
+public abstract class BlockEntityRenderer<T extends BlockEntity> {
     protected static final Identifier[] DESTROY_STAGE_TEXTURE = new Identifier[]{
         new Identifier("textures/blocks/destroy_stage_0.png"),
         new Identifier("textures/blocks/destroy_stage_1.png"),
@@ -24,12 +24,12 @@ public abstract class BlockEntityRenderer {
     };
     protected BlockEntityRenderDispatcher dispatcher;
 
-    public abstract void render(BlockEntity blockEntity, double x, double y, double z, float tickDelta, int destroyProgress);
+    public abstract void render(T blockEntity, double x, double y, double z, float tickDelta, int destroyProgress);
 
-    protected void bindTexture(Identifier var1) {
-        TextureManager var2 = this.dispatcher.textureManager;
-        if (var2 != null) {
-            var2.bindTexture(var1);
+    protected void bindTexture(Identifier texture) {
+        TextureManager textureManager = this.dispatcher.textureManager;
+        if (textureManager != null) {
+            textureManager.bindTexture(texture);
         }
     }
 
@@ -37,8 +37,8 @@ public abstract class BlockEntityRenderer {
         return this.dispatcher.world;
     }
 
-    public void setDispatcher(BlockEntityRenderDispatcher var1) {
-        this.dispatcher = var1;
+    public void setDispatcher(BlockEntityRenderDispatcher dispatcher) {
+        this.dispatcher = dispatcher;
     }
 
     public TextRenderer getTextRenderer() {

@@ -14,24 +14,24 @@ public abstract class AbstractChunkRenderManager {
     private double viewX;
     private double viewY;
     private double viewZ;
-    protected List helpers = Lists.newArrayListWithCapacity(17424);
+    protected List<BuiltChunk> helpers = Lists.newArrayListWithCapacity(17424);
     protected boolean field_10667;
 
-    public void setViewPos(double var1, double var3, double var5) {
+    public void setViewPos(double viewX, double viewY, double viewZ) {
         this.field_10667 = true;
         this.helpers.clear();
-        this.viewX = var1;
-        this.viewY = var3;
-        this.viewZ = var5;
+        this.viewX = viewX;
+        this.viewY = viewY;
+        this.viewZ = viewZ;
     }
 
-    public void method_9770(BuiltChunk var1) {
-        BlockPos var2 = var1.getPos();
-        GlStateManager.translate((float)(var2.getX() - this.viewX), (float)(var2.getY() - this.viewY), (float)(var2.getZ() - this.viewZ));
+    public void method_9770(BuiltChunk helper) {
+        BlockPos blockPos = helper.getPos();
+        GlStateManager.translate((float)(blockPos.getX() - this.viewX), (float)(blockPos.getY() - this.viewY), (float)(blockPos.getZ() - this.viewZ));
     }
 
-    public void method_9771(BuiltChunk var1, RenderLayer var2) {
-        this.helpers.add(var1);
+    public void method_9771(BuiltChunk helper, RenderLayer layer) {
+        this.helpers.add(helper);
     }
 
     public abstract void render(RenderLayer layer);

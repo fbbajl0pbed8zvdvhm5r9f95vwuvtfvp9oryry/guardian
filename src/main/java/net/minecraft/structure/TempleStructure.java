@@ -6,30 +6,29 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
-import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.mob.WitchEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GeneratorConfig;
-import net.minecraft.world.gen.class_3;
 
 public class TempleStructure extends StructureFeature {
-    private static final List BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
-    private List monsterSpawns = Lists.newArrayList();
+    private static final List<Biome> BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
+    private List<Biome.SpawnEntry> monsterSpawns = Lists.newArrayList();
     private int distance = 32;
     private int field_4960 = 8;
 
     public TempleStructure() {
-        this.monsterSpawns.add(new SpawnEntry(WitchEntity.class, 1, 1, 1));
+        this.monsterSpawns.add(new Biome.SpawnEntry(WitchEntity.class, 1, 1, 1));
     }
 
-    public TempleStructure(Map var1) {
+    public TempleStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("distance")) {
-                this.distance = MathHelper.parseInt((String)var3.getValue(), this.distance, this.field_4960 + 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("distance")) {
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.field_4960 + 1);
             }
         }
     }
@@ -40,34 +39,34 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean shouldStartAt(int var1, int var2) {
-        int var3 = var1;
-        int var4 = var2;
-        if (var1 < 0) {
-            var1 -= this.distance - 1;
+    protected boolean shouldStartAt(int chunkX, int chunkZ) {
+        int i = chunkX;
+        int j = chunkZ;
+        if (chunkX < 0) {
+            chunkX -= this.distance - 1;
         }
 
-        if (var2 < 0) {
-            var2 -= this.distance - 1;
+        if (chunkZ < 0) {
+            chunkZ -= this.distance - 1;
         }
 
-        int var5 = var1 / this.distance;
-        int var6 = var2 / this.distance;
-        Random var7 = this.world.getStructureRandom(var5, var6, 14357617);
-        var5 *= this.distance;
-        var6 *= this.distance;
-        var5 += var7.nextInt(this.distance - this.field_4960);
-        var6 += var7.nextInt(this.distance - this.field_4960);
-        var1 = var3;
-        var2 = var4;
-        if (var1 == var5 && var2 == var6) {
-            Biome var8 = this.world.getBiomeSource().getBiomeAt(new BlockPos(var1 * 16 + 8, 0, var2 * 16 + 8));
-            if (var8 == null) {
+        int k = chunkX / this.distance;
+        int l = chunkZ / this.distance;
+        Random random = this.world.getStructureRandom(k, l, 14357617);
+        k *= this.distance;
+        l *= this.distance;
+        k += random.nextInt(this.distance - this.field_4960);
+        l += random.nextInt(this.distance - this.field_4960);
+        chunkX = i;
+        chunkZ = j;
+        if (chunkX == k && chunkZ == l) {
+            Biome biome = this.world.getBiomeSource().getBiomeAt(new BlockPos(chunkX * 16 + 8, 0, chunkZ * 16 + 8));
+            if (biome == null) {
                 return false;
             }
 
-            for (Biome var10 : BIOMES) {
-                if (var8 == var10) {
+            for (Biome biome2 : BIOMES) {
+                if (biome == biome2) {
                     return true;
                 }
             }
@@ -77,22 +76,44 @@ public class TempleStructure extends StructureFeature {
     }
 
     @Override
-    protected GeneratorConfig getGeneratorConfig(int var1, int var2) {
-        return new class_3(this.world, this.random, var1, var2);
+    protected GeneratorConfig getGeneratorConfig(int chunkX, int chunkZ) {
+        return new TempleStructure.TempleGeneratorConfig(this.world, this.random, chunkX, chunkZ);
     }
 
-    public boolean isSwampHut(BlockPos var1) {
-        GeneratorConfig var2 = this.getGeneratorConfigAtPos(var1);
-        if (var2 != null && var2 instanceof class_3 && !var2.children.isEmpty()) {
-            StructurePiece var3 = (StructurePiece)var2.children.getFirst();
-            return var3 instanceof class_1284;
+    public boolean isSwampHut(BlockPos pos) {
+        GeneratorConfig generatorConfig = this.getGeneratorConfigAtPos(pos);
+        if (generatorConfig != null && generatorConfig instanceof TempleStructure.TempleGeneratorConfig && !generatorConfig.children.isEmpty()) {
+            StructurePiece structurePiece = generatorConfig.children.getFirst();
+            return structurePiece instanceof TemplePieces.SwampHut;
         } else {
             return false;
         }
     }
 
-    public List getMonsterSpawns() {
+    public List<Biome.SpawnEntry> getMonsterSpawns() {
         return this.monsterSpawns;
+    }
+
+    public static class TempleGeneratorConfig extends GeneratorConfig {
+        public TempleGeneratorConfig() {
+        }
+
+        public TempleGeneratorConfig(World world, Random random, int i, int j) {
+            super(i, j);
+            Biome biome = world.getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8));
+            if (biome == Biome.JUNGLE || biome == Biome.JUNGLE_HILLS) {
+                TemplePieces.JunglePyramid junglePyramid = new TemplePieces.JunglePyramid(random, i * 16, j * 16);
+                this.children.add(junglePyramid);
+            } else if (biome == Biome.SWAMPLAND) {
+                TemplePieces.SwampHut swampHut = new TemplePieces.SwampHut(random, i * 16, j * 16);
+                this.children.add(swampHut);
+            } else if (biome == Biome.DESERT || biome == Biome.DESERT_HILLS) {
+                TemplePieces.DesertPyramid desertPyramid = new TemplePieces.DesertPyramid(random, i * 16, j * 16);
+                this.children.add(desertPyramid);
+            }
+
+            this.setBoundingBoxFromChildren();
+        }
     }
 }
 

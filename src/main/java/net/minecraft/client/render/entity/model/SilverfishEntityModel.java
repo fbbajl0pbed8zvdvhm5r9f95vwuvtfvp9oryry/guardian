@@ -16,16 +16,15 @@ public class SilverfishEntityModel extends EntityModel {
 
     public SilverfishEntityModel() {
         this.field_1521 = new ModelPart[7];
-        float var1 = -3.5F;
+        float f = -3.5F;
 
-        for (int var2 = 0; var2 < this.field_1521.length; var2++) {
-            this.field_1521[var2] = new ModelPart(this, field_1525[var2][0], field_1525[var2][1]);
-            this.field_1521[var2]
-                .addCuboid(field_1524[var2][0] * -0.5F, 0.0F, field_1524[var2][2] * -0.5F, field_1524[var2][0], field_1524[var2][1], field_1524[var2][2]);
-            this.field_1521[var2].setPivot(0.0F, 24 - field_1524[var2][1], var1);
-            this.field_1523[var2] = var1;
-            if (var2 < this.field_1521.length - 1) {
-                var1 += (field_1524[var2][2] + field_1524[var2 + 1][2]) * 0.5F;
+        for (int i = 0; i < this.field_1521.length; i++) {
+            this.field_1521[i] = new ModelPart(this, field_1525[i][0], field_1525[i][1]);
+            this.field_1521[i].addCuboid(field_1524[i][0] * -0.5F, 0.0F, field_1524[i][2] * -0.5F, field_1524[i][0], field_1524[i][1], field_1524[i][2]);
+            this.field_1521[i].setPivot(0.0F, 24 - field_1524[i][1], f);
+            this.field_1523[i] = f;
+            if (i < this.field_1521.length - 1) {
+                f += (field_1524[i][2] + field_1524[i + 1][2]) * 0.5F;
             }
         }
 
@@ -42,23 +41,23 @@ public class SilverfishEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
 
-        for (int var8 = 0; var8 < this.field_1521.length; var8++) {
-            this.field_1521[var8].render(var7);
+        for (int i = 0; i < this.field_1521.length; i++) {
+            this.field_1521[i].render(scale);
         }
 
-        for (int var9 = 0; var9 < this.field_1522.length; var9++) {
-            this.field_1522[var9].render(var7);
+        for (int j = 0; j < this.field_1522.length; j++) {
+            this.field_1522[j].render(scale);
         }
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        for (int var8 = 0; var8 < this.field_1521.length; var8++) {
-            this.field_1521[var8].posY = MathHelper.cos(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(var8 - 2));
-            this.field_1521[var8].pivotX = MathHelper.sin(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(var8 - 2);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        for (int i = 0; i < this.field_1521.length; i++) {
+            this.field_1521[i].posY = MathHelper.cos(tickDelta * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.05F * (1 + Math.abs(i - 2));
+            this.field_1521[i].pivotX = MathHelper.sin(tickDelta * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.2F * Math.abs(i - 2);
         }
 
         this.field_1522[0].posY = this.field_1521[2].posY;

@@ -1,9 +1,10 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.class_2599;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
@@ -23,148 +24,148 @@ public class WorldBorderCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.worldborder.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 1) {
             throw new IncorrectUsageException("commands.worldborder.usage");
         }
 
-        WorldBorder var3 = this.method_10479();
-        if (var2[0].equals("set")) {
-            if (var2.length != 2 && var2.length != 3) {
+        WorldBorder worldBorder = this.method_10479();
+        if (args[0].equals("set")) {
+            if (args.length != 2 && args.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.set.usage");
             }
 
-            double var4 = var3.getTargetSize();
-            double var6 = parseClampedDouble(var2[1], 1.0, 6.0E7);
-            long var8 = var2.length > 2 ? parseClampedLong(var2[2], 0L, 9223372036854775L) * 1000L : 0L;
-            if (var8 > 0L) {
-                var3.interpolateSize(var4, var6, var8);
-                if (var4 > var6) {
+            double d = worldBorder.getTargetSize();
+            double e = parseClampedDouble(args[1], 1.0, 6.0E7);
+            long l = args.length > 2 ? parseClampedLong(args[2], 0L, 9223372036854775L) * 1000L : 0L;
+            if (l > 0L) {
+                worldBorder.interpolateSize(d, e, l);
+                if (d > e) {
                     run(
-                        var1,
+                        source,
                         this,
                         "commands.worldborder.setSlowly.shrink.success",
-                        String.format("%.1f", var6),
-                        String.format("%.1f", var4),
-                        Long.toString(var8 / 1000L)
+                        String.format("%.1f", e),
+                        String.format("%.1f", d),
+                        Long.toString(l / 1000L)
                     );
                 } else {
                     run(
-                        var1,
+                        source,
                         this,
                         "commands.worldborder.setSlowly.grow.success",
-                        String.format("%.1f", var6),
-                        String.format("%.1f", var4),
-                        Long.toString(var8 / 1000L)
+                        String.format("%.1f", e),
+                        String.format("%.1f", d),
+                        Long.toString(l / 1000L)
                     );
                 }
             } else {
-                var3.setSize(var6);
-                run(var1, this, "commands.worldborder.set.success", String.format("%.1f", var6), String.format("%.1f", var4));
+                worldBorder.setSize(e);
+                run(source, this, "commands.worldborder.set.success", String.format("%.1f", e), String.format("%.1f", d));
             }
-        } else if (var2[0].equals("add")) {
-            if (var2.length != 2 && var2.length != 3) {
+        } else if (args[0].equals("add")) {
+            if (args.length != 2 && args.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.add.usage");
             }
 
-            double var10 = var3.getOldSize();
-            double var18 = var10 + parseClampedDouble(var2[1], -var10, 6.0E7 - var10);
-            long var21 = var3.getInterpolationDuration() + (var2.length > 2 ? parseClampedLong(var2[2], 0L, 9223372036854775L) * 1000L : 0L);
-            if (var21 > 0L) {
-                var3.interpolateSize(var10, var18, var21);
-                if (var10 > var18) {
+            double f = worldBorder.getOldSize();
+            double g = f + parseClampedDouble(args[1], -f, 6.0E7 - f);
+            long m = worldBorder.getInterpolationDuration() + (args.length > 2 ? parseClampedLong(args[2], 0L, 9223372036854775L) * 1000L : 0L);
+            if (m > 0L) {
+                worldBorder.interpolateSize(f, g, m);
+                if (f > g) {
                     run(
-                        var1,
+                        source,
                         this,
                         "commands.worldborder.setSlowly.shrink.success",
-                        String.format("%.1f", var18),
-                        String.format("%.1f", var10),
-                        Long.toString(var21 / 1000L)
+                        String.format("%.1f", g),
+                        String.format("%.1f", f),
+                        Long.toString(m / 1000L)
                     );
                 } else {
                     run(
-                        var1,
+                        source,
                         this,
                         "commands.worldborder.setSlowly.grow.success",
-                        String.format("%.1f", var18),
-                        String.format("%.1f", var10),
-                        Long.toString(var21 / 1000L)
+                        String.format("%.1f", g),
+                        String.format("%.1f", f),
+                        Long.toString(m / 1000L)
                     );
                 }
             } else {
-                var3.setSize(var18);
-                run(var1, this, "commands.worldborder.set.success", String.format("%.1f", var18), String.format("%.1f", var10));
+                worldBorder.setSize(g);
+                run(source, this, "commands.worldborder.set.success", String.format("%.1f", g), String.format("%.1f", f));
             }
-        } else if (var2[0].equals("center")) {
-            if (var2.length != 3) {
+        } else if (args[0].equals("center")) {
+            if (args.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.center.usage");
             }
 
-            BlockPos var11 = var1.getBlockPos();
-            double var5 = parseDouble(var11.getX() + 0.5, var2[1], true);
-            double var7 = parseDouble(var11.getZ() + 0.5, var2[2], true);
-            var3.setCenter(var5, var7);
-            run(var1, this, "commands.worldborder.center.success", var5, var7);
-        } else if (var2[0].equals("damage")) {
-            if (var2.length < 2) {
+            BlockPos blockPos = source.getBlockPos();
+            double h = parseDouble(blockPos.getX() + 0.5, args[1], true);
+            double i = parseDouble(blockPos.getZ() + 0.5, args[2], true);
+            worldBorder.setCenter(h, i);
+            run(source, this, "commands.worldborder.center.success", h, i);
+        } else if (args[0].equals("damage")) {
+            if (args.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.damage.usage");
             }
 
-            if (var2[1].equals("buffer")) {
-                if (var2.length != 3) {
+            if (args[1].equals("buffer")) {
+                if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.buffer.usage");
                 }
 
-                double var12 = parseClampedDouble(var2[2], 0.0);
-                double var19 = var3.getSafeZone();
-                var3.setSafeZone(var12);
-                run(var1, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", var12), String.format("%.1f", var19));
-            } else if (var2[1].equals("amount")) {
-                if (var2.length != 3) {
+                double j = parseClampedDouble(args[2], 0.0);
+                double k = worldBorder.getSafeZone();
+                worldBorder.setSafeZone(j);
+                run(source, this, "commands.worldborder.damage.buffer.success", String.format("%.1f", j), String.format("%.1f", k));
+            } else if (args[1].equals("amount")) {
+                if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.damage.amount.usage");
                 }
 
-                double var13 = parseClampedDouble(var2[2], 0.0);
-                double var20 = var3.getBorderDamagePerBlock();
-                var3.setDamagePerBlock(var13);
-                run(var1, this, "commands.worldborder.damage.amount.success", String.format("%.2f", var13), String.format("%.2f", var20));
+                double n = parseClampedDouble(args[2], 0.0);
+                double o = worldBorder.getBorderDamagePerBlock();
+                worldBorder.setDamagePerBlock(n);
+                run(source, this, "commands.worldborder.damage.amount.success", String.format("%.2f", n), String.format("%.2f", o));
             }
-        } else if (var2[0].equals("warning")) {
-            if (var2.length < 2) {
+        } else if (args[0].equals("warning")) {
+            if (args.length < 2) {
                 throw new IncorrectUsageException("commands.worldborder.warning.usage");
             }
 
-            int var14 = parseClampedInt(var2[2], 0);
-            if (var2[1].equals("time")) {
-                if (var2.length != 3) {
+            int p = parseClampedInt(args[2], 0);
+            if (args[1].equals("time")) {
+                if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
                 }
 
-                int var16 = var3.getWarningTime();
-                var3.setWarningTime(var14);
-                run(var1, this, "commands.worldborder.warning.time.success", var14, var16);
-            } else if (var2[1].equals("distance")) {
-                if (var2.length != 3) {
+                int q = worldBorder.getWarningTime();
+                worldBorder.setWarningTime(p);
+                run(source, this, "commands.worldborder.warning.time.success", p, q);
+            } else if (args[1].equals("distance")) {
+                if (args.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
                 }
 
-                int var17 = var3.getWarningBlocks();
-                var3.setWarningBlocks(var14);
-                run(var1, this, "commands.worldborder.warning.distance.success", var14, var17);
+                int r = worldBorder.getWarningBlocks();
+                worldBorder.setWarningBlocks(p);
+                run(source, this, "commands.worldborder.warning.distance.success", p, r);
             }
         } else {
-            if (!var2[0].equals("get")) {
+            if (!args[0].equals("get")) {
                 throw new IncorrectUsageException("commands.worldborder.usage");
             }
 
-            double var15 = var3.getOldSize();
-            var1.method_10786(class_2599.QUERY_RESULT, MathHelper.floor(var15 + 0.5));
-            var1.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", var15)));
+            double s = worldBorder.getOldSize();
+            source.setStat(CommandStats.Type.QUERY_RESULT, MathHelper.floor(s + 0.5));
+            source.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", s)));
         }
     }
 
@@ -173,15 +174,15 @@ public class WorldBorderCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, "set", "center", "damage", "warning", "add", "get");
-        } else if (var2.length == 2 && var2[0].equals("damage")) {
-            return method_2894(var2, "buffer", "amount");
-        } else if (var2.length >= 2 && var2.length <= 3 && var2[0].equals("center")) {
-            return method_10712(var2, 1, var3);
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, "set", "center", "damage", "warning", "add", "get");
+        } else if (args.length == 2 && args[0].equals("damage")) {
+            return method_2894(args, "buffer", "amount");
+        } else if (args.length >= 2 && args.length <= 3 && args[0].equals("center")) {
+            return method_10712(args, 1, pos);
         } else {
-            return var2.length == 2 && var2[0].equals("warning") ? method_2894(var2, "time", "distance") : null;
+            return args.length == 2 && args[0].equals("warning") ? method_2894(args, "time", "distance") : null;
         }
     }
 }

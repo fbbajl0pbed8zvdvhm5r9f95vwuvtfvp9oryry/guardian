@@ -3,7 +3,7 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.class_4532;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.attribute.EntityAttributeInstance;
@@ -18,58 +18,86 @@ import org.apache.logging.log4j.Logger;
 public class FindPlayerGoal extends Goal {
     private static final Logger LOGGER = LogManager.getLogger();
     private MobEntity mob;
-    private final Predicate targetPredicate;
-    private final class_929 field_11960;
+    private final Predicate<Entity> targetPredicate;
+    private final FollowTargetGoal.DistanceComparator field_11960;
     private LivingEntity target;
 
-    public FindPlayerGoal(MobEntity var1) {
-        this.mob = var1;
-        if (var1 instanceof PathAwareEntity) {
+    public FindPlayerGoal(MobEntity mobEntity) {
+        this.mob = mobEntity;
+        if (mobEntity instanceof PathAwareEntity) {
             LOGGER.warn("Use NearestAttackableTargetGoal.class for PathfinerMob mobs!");
         }
 
-        this.targetPredicate = new class_4532(this);
-        this.field_11960 = new class_929(var1);
+        this.targetPredicate = new Predicate<Entity>() {
+            public boolean apply(Entity entity) {
+                if (!(entity instanceof PlayerEntity)) {
+                    return false;
+                }
+
+                if (((PlayerEntity)entity).abilities.invulnerable) {
+                    return false;
+                }
+
+                double d = FindPlayerGoal.this.method_11022();
+                if (entity.isSneaking()) {
+                    d *= 0.8F;
+                }
+
+                if (entity.isInvisible()) {
+                    float f = ((PlayerEntity)entity).method_4575();
+                    if (f < 0.1F) {
+                        f = 0.1F;
+                    }
+
+                    d *= 0.7F * f;
+                }
+
+                return entity.distanceTo(FindPlayerGoal.this.mob) > d
+                    ? false
+                    : TrackTargetGoal.method_11025(FindPlayerGoal.this.mob, (LivingEntity)entity, false, true);
+            }
+        };
+        this.field_11960 = new FollowTargetGoal.DistanceComparator(mobEntity);
     }
 
     @Override
     public boolean canStart() {
-        double var1 = this.method_11022();
-        List var3 = this.mob.world.getEntitiesInBox(PlayerEntity.class, this.mob.getBoundingBox().expand(var1, 4.0, var1), this.targetPredicate);
-        Collections.sort(var3, this.field_11960);
-        if (var3.isEmpty()) {
+        double d = this.method_11022();
+        List<PlayerEntity> list = this.mob.world.getEntitiesInBox(PlayerEntity.class, this.mob.getBoundingBox().expand(d, 4.0, d), this.targetPredicate);
+        Collections.sort(list, this.field_11960);
+        if (list.isEmpty()) {
             return false;
         }
 
-        this.target = (LivingEntity)var3.get(0);
+        this.target = list.get(0);
         return true;
     }
 
     @Override
     public boolean shouldContinue() {
-        LivingEntity var1 = this.mob.getTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.mob.getTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        if (!var1.isAlive()) {
+        if (!livingEntity.isAlive()) {
             return false;
         }
 
-        if (var1 instanceof PlayerEntity && ((PlayerEntity)var1).abilities.invulnerable) {
+        if (livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable) {
             return false;
         }
 
-        AbstractTeam var2 = this.mob.getScoreboardTeam();
-        AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var2 != null && var3 == var2) {
+        AbstractTeam abstractTeam = this.mob.getScoreboardTeam();
+        AbstractTeam abstractTeam2 = livingEntity.getScoreboardTeam();
+        if (abstractTeam != null && abstractTeam2 == abstractTeam) {
             return false;
         }
 
-        double var4 = this.method_11022();
-        return this.mob.squaredDistanceTo(var1) > var4 * var4
+        double d = this.method_11022();
+        return this.mob.squaredDistanceTo(livingEntity) > d * d
             ? false
-            : !(var1 instanceof ServerPlayerEntity) || !((ServerPlayerEntity)var1).interactionManager.isCreative();
+            : !(livingEntity instanceof ServerPlayerEntity) || !((ServerPlayerEntity)livingEntity).interactionManager.isCreative();
     }
 
     @Override
@@ -85,8 +113,8 @@ public class FindPlayerGoal extends Goal {
     }
 
     protected double method_11022() {
-        EntityAttributeInstance var1 = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
-        return var1 == null ? 16.0 : var1.getValue();
+        EntityAttributeInstance entityAttributeInstance = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return entityAttributeInstance == null ? 16.0 : entityAttributeInstance.getValue();
     }
 }
 

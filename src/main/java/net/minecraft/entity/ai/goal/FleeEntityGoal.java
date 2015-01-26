@@ -3,7 +3,6 @@ package net.minecraft.entity.ai.goal;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import java.util.List;
-import net.minecraft.class_4985;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
@@ -12,58 +11,62 @@ import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.util.RandomVectorGenerator;
 import net.minecraft.util.math.Vec3d;
 
-public class FleeEntityGoal extends Goal {
-    private final Predicate inclusionSelector = new class_4985(this);
+public class FleeEntityGoal<T extends Entity> extends Goal {
+    private final Predicate<Entity> inclusionSelector = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity.isAlive() && FleeEntityGoal.this.mob.getVisibilityCache().canSee(entity);
+        }
+    };
     protected PathAwareEntity mob;
     private double slowSpeed;
     private double fastSpeed;
-    protected Entity targetEntity;
+    protected T targetEntity;
     private float fleeDistance;
     private Path fleePath;
     private EntityNavigation fleeingEntityNavigation;
-    private Class classToFleeFrom;
-    private Predicate extraInclusionSelector;
+    private Class<T> classToFleeFrom;
+    private Predicate<? super T> extraInclusionSelector;
 
-    public FleeEntityGoal(PathAwareEntity var1, Class var2, float var3, double var4, double var6) {
-        this(var1, var2, Predicates.alwaysTrue(), var3, var4, var6);
+    public FleeEntityGoal(PathAwareEntity pathAwareEntity, Class<T> class_, float f, double d, double e) {
+        this(pathAwareEntity, class_, Predicates.alwaysTrue(), f, d, e);
     }
 
-    public FleeEntityGoal(PathAwareEntity var1, Class var2, Predicate var3, float var4, double var5, double var7) {
-        this.mob = var1;
-        this.classToFleeFrom = var2;
-        this.extraInclusionSelector = var3;
-        this.fleeDistance = var4;
-        this.slowSpeed = var5;
-        this.fastSpeed = var7;
-        this.fleeingEntityNavigation = var1.getNavigation();
+    public FleeEntityGoal(PathAwareEntity pathAwareEntity, Class<T> class_, Predicate<? super T> predicate, float f, double d, double e) {
+        this.mob = pathAwareEntity;
+        this.classToFleeFrom = class_;
+        this.extraInclusionSelector = predicate;
+        this.fleeDistance = f;
+        this.slowSpeed = d;
+        this.fastSpeed = e;
+        this.fleeingEntityNavigation = pathAwareEntity.getNavigation();
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        List var1 = this.mob
+        List<T> list = this.mob
             .world
             .getEntitiesInBox(
                 this.classToFleeFrom,
                 this.mob.getBoundingBox().expand(this.fleeDistance, 3.0, this.fleeDistance),
                 Predicates.and(EntityPredicate.EXCEPT_SPECTATOR, this.inclusionSelector, this.extraInclusionSelector)
             );
-        if (var1.isEmpty()) {
+        if (list.isEmpty()) {
             return false;
         }
 
-        this.targetEntity = (Entity)var1.get(0);
-        Vec3d var2 = RandomVectorGenerator.method_2801(this.mob, 16, 7, new Vec3d(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z));
-        if (var2 == null) {
+        this.targetEntity = list.get(0);
+        Vec3d vec3d = RandomVectorGenerator.method_2801(this.mob, 16, 7, new Vec3d(this.targetEntity.x, this.targetEntity.y, this.targetEntity.z));
+        if (vec3d == null) {
             return false;
         }
 
-        if (this.targetEntity.squaredDistanceTo(var2.x, var2.y, var2.z) < this.targetEntity.squaredDistanceTo(this.mob)) {
+        if (this.targetEntity.squaredDistanceTo(vec3d.x, vec3d.y, vec3d.z) < this.targetEntity.squaredDistanceTo(this.mob)) {
             return false;
         }
 
-        this.fleePath = this.fleeingEntityNavigation.findPathTo(var2.x, var2.y, var2.z);
-        return this.fleePath == null ? false : this.fleePath.equalsEndPos(var2);
+        this.fleePath = this.fleeingEntityNavigation.findPathTo(vec3d.x, vec3d.y, vec3d.z);
+        return this.fleePath == null ? false : this.fleePath.equalsEndPos(vec3d);
     }
 
     @Override

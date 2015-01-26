@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
@@ -14,32 +15,32 @@ public class MusicTracker implements Tickable {
     private SoundInstance field_8173;
     private int timeUntilNextSong = 100;
 
-    public MusicTracker(MinecraftClient var1) {
-        this.field_8172 = var1;
+    public MusicTracker(MinecraftClient minecraftClient) {
+        this.field_8172 = minecraftClient;
     }
 
     @Override
     public void tick() {
-        class_1905 var1 = this.field_8172.method_6631();
+        MusicTracker.MusicType musicType = this.field_8172.getMusicType();
         if (this.field_8173 != null) {
-            if (!var1.method_7086().equals(this.field_8173.getIdentifier())) {
+            if (!musicType.getSoundIdentifier().equals(this.field_8173.getIdentifier())) {
                 this.field_8172.getSoundManager().stop(this.field_8173);
-                this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, var1.method_7087() / 2);
+                this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, musicType.getMinDelay() / 2);
             }
 
             if (!this.field_8172.getSoundManager().isPlaying(this.field_8173)) {
                 this.field_8173 = null;
-                this.timeUntilNextSong = Math.min(MathHelper.nextInt(this.random, var1.method_7087(), var1.method_7088()), this.timeUntilNextSong);
+                this.timeUntilNextSong = Math.min(MathHelper.nextInt(this.random, musicType.getMinDelay(), musicType.getMaxDelay()), this.timeUntilNextSong);
             }
         }
 
         if (this.field_8173 == null && this.timeUntilNextSong-- <= 0) {
-            this.method_10433(var1);
+            this.play(musicType);
         }
     }
 
-    public void method_10433(class_1905 var1) {
-        this.field_8173 = PositionedSoundInstance.method_7051(var1.method_7086());
+    public void play(MusicTracker.MusicType musicType) {
+        this.field_8173 = PositionedSoundInstance.method_7051(musicType.getSoundIdentifier());
         this.field_8172.getSoundManager().play(this.field_8173);
         this.timeUntilNextSong = Integer.MAX_VALUE;
     }
@@ -49,6 +50,39 @@ public class MusicTracker implements Tickable {
             this.field_8172.getSoundManager().stop(this.field_8173);
             this.field_8173 = null;
             this.timeUntilNextSong = 0;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum MusicType {
+        MENU(new Identifier("minecraft:music.menu"), 20, 600),
+        GAME(new Identifier("minecraft:music.game"), 12000, 24000),
+        CREATIVE(new Identifier("minecraft:music.game.creative"), 1200, 3600),
+        CREDITS(new Identifier("minecraft:music.game.end.credits"), Integer.MAX_VALUE, Integer.MAX_VALUE),
+        NETHER(new Identifier("minecraft:music.game.nether"), 1200, 3600),
+        END_BOSS(new Identifier("minecraft:music.game.end.dragon"), 0, 0),
+        END(new Identifier("minecraft:music.game.end"), 6000, 24000);
+
+        private final Identifier sound;
+        private final int minDelay;
+        private final int maxDelay;
+
+        MusicType(Identifier identifier, int i, int j) {
+            this.sound = identifier;
+            this.minDelay = i;
+            this.maxDelay = j;
+        }
+
+        public Identifier getSoundIdentifier() {
+            return this.sound;
+        }
+
+        public int getMinDelay() {
+            return this.minDelay;
+        }
+
+        public int getMaxDelay() {
+            return this.maxDelay;
         }
     }
 }

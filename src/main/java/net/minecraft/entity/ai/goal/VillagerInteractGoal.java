@@ -12,9 +12,9 @@ public class VillagerInteractGoal extends StopAndLookAtEntityGoal {
     private int field_11947;
     private VillagerEntity villager;
 
-    public VillagerInteractGoal(VillagerEntity var1) {
-        super(var1, VillagerEntity.class, 3.0F, 0.02F);
-        this.villager = var1;
+    public VillagerInteractGoal(VillagerEntity villagerEntity) {
+        super(villagerEntity, VillagerEntity.class, 3.0F, 0.02F);
+        this.villager = villagerEntity;
     }
 
     @Override
@@ -33,40 +33,40 @@ public class VillagerInteractGoal extends StopAndLookAtEntityGoal {
         if (this.field_11947 > 0) {
             this.field_11947--;
             if (this.field_11947 == 0) {
-                SimpleInventory var1 = this.villager.method_11220();
+                SimpleInventory simpleInventory = this.villager.method_11220();
 
-                for (int var2 = 0; var2 < var1.getInvSize(); var2++) {
-                    ItemStack var3 = var1.getInvStack(var2);
-                    ItemStack var4 = null;
-                    if (var3 != null) {
-                        Item var5 = var3.getItem();
-                        if ((var5 == Items.BREAD || var5 == Items.POTATO || var5 == Items.CARROT) && var3.count > 3) {
-                            int var12 = var3.count / 2;
-                            var3.count -= var12;
-                            var4 = new ItemStack(var5, var12, var3.getData());
-                        } else if (var5 == Items.WHEAT && var3.count > 5) {
-                            int var6 = var3.count / 2 / 3 * 3;
-                            int var7 = var6 / 3;
-                            var3.count -= var6;
-                            var4 = new ItemStack(Items.BREAD, var7, 0);
+                for (int i = 0; i < simpleInventory.getInvSize(); i++) {
+                    ItemStack itemStack = simpleInventory.getInvStack(i);
+                    ItemStack itemStack2 = null;
+                    if (itemStack != null) {
+                        Item item = itemStack.getItem();
+                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT) && itemStack.count > 3) {
+                            int j = itemStack.count / 2;
+                            itemStack.count -= j;
+                            itemStack2 = new ItemStack(item, j, itemStack.getData());
+                        } else if (item == Items.WHEAT && itemStack.count > 5) {
+                            int k = itemStack.count / 2 / 3 * 3;
+                            int l = k / 3;
+                            itemStack.count -= k;
+                            itemStack2 = new ItemStack(Items.BREAD, l, 0);
                         }
 
-                        if (var3.count <= 0) {
-                            var1.setInvStack(var2, null);
+                        if (itemStack.count <= 0) {
+                            simpleInventory.setInvStack(i, null);
                         }
                     }
 
-                    if (var4 != null) {
-                        double var11 = this.villager.y - 0.3F + this.villager.getEyeHeight();
-                        ItemEntity var13 = new ItemEntity(this.villager.world, this.villager.x, var11, this.villager.z, var4);
-                        float var8 = 0.3F;
-                        float var9 = this.villager.headYaw;
-                        float var10 = this.villager.pitch;
-                        var13.velocityX = -MathHelper.sin(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
-                        var13.velocityZ = MathHelper.cos(var9 / 180.0F * (float) Math.PI) * MathHelper.cos(var10 / 180.0F * (float) Math.PI) * var8;
-                        var13.velocityY = -MathHelper.sin(var10 / 180.0F * (float) Math.PI) * var8 + 0.1F;
-                        var13.setToDefaultPickupDelay();
-                        this.villager.world.spawnEntity(var13);
+                    if (itemStack2 != null) {
+                        double d = this.villager.y - 0.3F + this.villager.getEyeHeight();
+                        ItemEntity itemEntity = new ItemEntity(this.villager.world, this.villager.x, d, this.villager.z, itemStack2);
+                        float f = 0.3F;
+                        float g = this.villager.headYaw;
+                        float h = this.villager.pitch;
+                        itemEntity.velocityX = -MathHelper.sin(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
+                        itemEntity.velocityZ = MathHelper.cos(g / 180.0F * (float) Math.PI) * MathHelper.cos(h / 180.0F * (float) Math.PI) * f;
+                        itemEntity.velocityY = -MathHelper.sin(h / 180.0F * (float) Math.PI) * f + 0.1F;
+                        itemEntity.setToDefaultPickupDelay();
+                        this.villager.world.spawnEntity(itemEntity);
                         break;
                     }
                 }

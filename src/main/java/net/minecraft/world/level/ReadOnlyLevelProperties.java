@@ -5,14 +5,13 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRuleManager;
 
 public class ReadOnlyLevelProperties extends LevelProperties {
     private final LevelProperties levelProperties;
 
-    public ReadOnlyLevelProperties(LevelProperties var1) {
-        this.levelProperties = var1;
+    public ReadOnlyLevelProperties(LevelProperties levelProperties) {
+        this.levelProperties = levelProperties;
     }
 
     @Override
@@ -21,8 +20,8 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public NbtCompound toNbt(NbtCompound var1) {
-        return this.levelProperties.toNbt(var1);
+    public NbtCompound toNbt(NbtCompound nbt) {
+        return this.levelProperties.toNbt(nbt);
     }
 
     @Override
@@ -103,59 +102,59 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public GameMode getGamemode() {
-        return this.levelProperties.getGamemode();
+    public LevelInfo.GameMode getGameMode() {
+        return this.levelProperties.getGameMode();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnX(int var1) {
+    public void setSpawnX(int spawnX) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnY(int var1) {
+    public void setSpawnY(int spawnY) {
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setSpawnZ(int var1) {
+    public void setSpawnZ(int spawnZ) {
     }
 
     @Override
-    public void setTime(long var1) {
+    public void setTime(long time) {
     }
 
     @Override
-    public void setDayTime(long var1) {
+    public void setDayTime(long time) {
     }
 
     @Override
-    public void setSpawnPos(BlockPos var1) {
+    public void setSpawnPos(BlockPos pos) {
     }
 
     @Override
-    public void setLevelName(String var1) {
+    public void setLevelName(String name) {
     }
 
     @Override
-    public void setVersion(int var1) {
+    public void setVersion(int version) {
     }
 
     @Override
-    public void setThundering(boolean var1) {
+    public void setThundering(boolean thundering) {
     }
 
     @Override
-    public void setThunderTime(int var1) {
+    public void setThunderTime(int time) {
     }
 
     @Override
-    public void setRaining(boolean var1) {
+    public void setRaining(boolean raining) {
     }
 
     @Override
-    public void setRainTime(int var1) {
+    public void setRainTime(int rainTime) {
     }
 
     @Override
@@ -174,7 +173,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setLevelGeneratorType(LevelGeneratorType var1) {
+    public void setLevelGeneratorType(LevelGeneratorType type) {
     }
 
     @Override
@@ -183,7 +182,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setCheats(boolean var1) {
+    public void setCheats(boolean enabled) {
     }
 
     @Override
@@ -192,7 +191,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setInitialized(boolean var1) {
+    public void setInitialized(boolean initialized) {
     }
 
     @Override
@@ -206,7 +205,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setDifficulty(Difficulty var1) {
+    public void setDifficulty(Difficulty difficulty) {
     }
 
     @Override
@@ -215,7 +214,7 @@ public class ReadOnlyLevelProperties extends LevelProperties {
     }
 
     @Override
-    public void setDifficultyLocked(boolean var1) {
+    public void setDifficultyLocked(boolean difficultyLocked) {
     }
 }
 

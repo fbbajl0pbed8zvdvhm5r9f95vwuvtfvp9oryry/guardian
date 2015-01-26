@@ -1,54 +1,108 @@
 package net.minecraft.item;
 
-import net.minecraft.class_2638;
-import net.minecraft.class_4593;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenserBehavior;
-import net.minecraft.block.enums.RailShape;
+import net.minecraft.block.dispenser.ItemDispenserBehavior;
+import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
+import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MinecartItem extends Item {
-    private static final DispenserBehavior MINECART_BEHAVIOR = new class_4593();
-    private final class_2638 field_9147;
+    private static final DispenserBehavior MINECART_BEHAVIOR = new ItemDispenserBehavior() {
+        private final ItemDispenserBehavior behavior = new ItemDispenserBehavior();
 
-    public MinecartItem(class_2638 var1) {
+        @Override
+        public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+            Direction direction = DispenserBlock.getDirection(pointer.getBlockStateData());
+            World world = pointer.getWorld();
+            double d = pointer.getX() + direction.getOffsetX() * 1.125;
+            double e = Math.floor(pointer.getY()) + direction.getOffsetY();
+            double f = pointer.getZ() + direction.getOffsetZ() * 1.125;
+            BlockPos blockPos = pointer.getBlockPos().offset(direction);
+            BlockState blockState = world.getBlockState(blockPos);
+            AbstractRailBlock.RailShapeType railShapeType = blockState.getBlock() instanceof AbstractRailBlock
+                ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
+                : AbstractRailBlock.RailShapeType.NORTH_SOUTH;
+            double g;
+            if (AbstractRailBlock.isRail(blockState)) {
+                if (railShapeType.isAscending()) {
+                    g = 0.6;
+                } else {
+                    g = 0.1;
+                }
+            } else {
+                if (blockState.getBlock().getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
+                    return this.behavior.dispense(pointer, stack);
+                }
+
+                BlockState blockState2 = world.getBlockState(blockPos.down());
+                AbstractRailBlock.RailShapeType railShapeType2 = blockState2.getBlock() instanceof AbstractRailBlock
+                    ? blockState2.get(((AbstractRailBlock)blockState2.getBlock()).getShapeProperty())
+                    : AbstractRailBlock.RailShapeType.NORTH_SOUTH;
+                if (direction != Direction.DOWN && railShapeType2.isAscending()) {
+                    g = -0.4;
+                } else {
+                    g = -0.9;
+                }
+            }
+
+            AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.createMinecart(
+                world, d, e + g, f, ((MinecartItem)stack.getItem()).minecartType
+            );
+            if (stack.hasCustomName()) {
+                abstractMinecartEntity.setCustomName(stack.getCustomName());
+            }
+
+            world.spawnEntity(abstractMinecartEntity);
+            stack.split(1);
+            return stack;
+        }
+
+        @Override
+        protected void playSound(BlockPointer pointer) {
+            pointer.getWorld().syncGlobalEvent(1000, pointer.getBlockPos(), 0);
+        }
+    };
+    private final AbstractMinecartEntity.Type minecartType;
+
+    public MinecartItem(AbstractMinecartEntity.Type type) {
         this.maxCount = 1;
-        this.field_9147 = var1;
+        this.minecartType = type;
         this.setItemGroup(ItemGroup.TRANSPORTATION);
         DispenserBlock.SPECIAL_ITEMS.put(this, MINECART_BEHAVIOR);
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        BlockState var9 = var3.getBlockState(var4);
-        if (AbstractRailBlock.isRail(var9)) {
-            if (!var3.isClient) {
-                RailShape var10 = var9.getBlock() instanceof AbstractRailBlock
-                    ? (RailShape)var9.get(((AbstractRailBlock)var9.getBlock()).getShapeProperty())
-                    : RailShape.NORTH_SOUTH;
-                double var11 = 0.0;
-                if (var10.isAscending()) {
-                    var11 = 0.5;
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        BlockState blockState = world.getBlockState(pos);
+        if (AbstractRailBlock.isRail(blockState)) {
+            if (!world.isClient) {
+                AbstractRailBlock.RailShapeType railShapeType = blockState.getBlock() instanceof AbstractRailBlock
+                    ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
+                    : AbstractRailBlock.RailShapeType.NORTH_SOUTH;
+                double d = 0.0;
+                if (railShapeType.isAscending()) {
+                    d = 0.5;
                 }
 
-                AbstractMinecartEntity var13 = AbstractMinecartEntity.method_11164(
-                    var3, var4.getX() + 0.5, var4.getY() + 0.0625 + var11, var4.getZ() + 0.5, this.field_9147
+                AbstractMinecartEntity abstractMinecartEntity = AbstractMinecartEntity.createMinecart(
+                    world, pos.getX() + 0.5, pos.getY() + 0.0625 + d, pos.getZ() + 0.5, this.minecartType
                 );
-                if (var1.hasCustomName()) {
-                    var13.setCustomName(var1.getCustomName());
+                if (itemStack.hasCustomName()) {
+                    abstractMinecartEntity.setCustomName(itemStack.getCustomName());
                 }
 
-                var3.spawnEntity(var13);
+                world.spawnEntity(abstractMinecartEntity);
             }
 
-            var1.count--;
+            itemStack.count--;
             return true;
         } else {
             return false;

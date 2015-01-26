@@ -5,8 +5,8 @@ public class NotFoundException extends CommandException {
         this("commands.generic.notFound");
     }
 
-    public NotFoundException(String var1, Object... var2) {
-        super(var1, var2);
+    public NotFoundException(String string, Object... objects) {
+        super(string, objects);
     }
 }
 

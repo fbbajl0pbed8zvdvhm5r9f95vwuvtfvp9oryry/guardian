@@ -44,19 +44,19 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     private ProjectileAttackGoal projectileAttackGoal = new ProjectileAttackGoal(this, 1.0, 20, 60, 15.0F);
     private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 1.2, false);
 
-    public SkeletonEntity(World var1) {
-        super(var1);
+    public SkeletonEntity(World world) {
+        super(world);
         this.goals.add(1, new SwimGoal(this));
         this.goals.add(2, new AvoidSunlightGoal(this));
         this.goals.add(3, new EscapeSunlightGoal(this, 1.0));
-        this.goals.add(3, new FleeEntityGoal(this, WolfEntity.class, 6.0F, 1.0, 1.2));
+        this.goals.add(3, new FleeEntityGoal<>(this, WolfEntity.class, 6.0F, 1.0, 1.2));
         this.goals.add(4, new WanderAroundGoal(this, 1.0));
         this.goals.add(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(6, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, false));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, true));
-        this.attackGoals.add(3, new FollowTargetGoal(this, IronGolemEntity.class, true));
-        if (var1 != null && !var1.isClient) {
+        this.attackGoals.add(2, new FollowTargetGoal<>(this, PlayerEntity.class, true));
+        this.attackGoals.add(3, new FollowTargetGoal<>(this, IronGolemEntity.class, true));
+        if (world != null && !world.isClient) {
             this.updateAttackType();
         }
     }
@@ -89,15 +89,15 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.skeleton.step", 0.15F, 1.0F);
     }
 
     @Override
-    public boolean tryAttack(Entity var1) {
-        if (super.tryAttack(var1)) {
-            if (this.getType() == 1 && var1 instanceof LivingEntity) {
-                ((LivingEntity)var1).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 200));
+    public boolean tryAttack(Entity target) {
+        if (super.tryAttack(target)) {
+            if (this.getType() == 1 && target instanceof LivingEntity) {
+                ((LivingEntity)target).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 200));
             }
 
             return true;
@@ -114,24 +114,24 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     @Override
     public void tickMovement() {
         if (this.world.isDay() && !this.world.isClient) {
-            float var1 = this.getBrightnessAtEyes(1.0F);
-            BlockPos var2 = new BlockPos(this.x, Math.round(this.y), this.z);
-            if (var1 > 0.5F && this.random.nextFloat() * 30.0F < (var1 - 0.4F) * 2.0F && this.world.hasDirectSunlight(var2)) {
-                boolean var3 = true;
-                ItemStack var4 = this.getMainSlot(4);
-                if (var4 != null) {
-                    if (var4.isDamageable()) {
-                        var4.setDamage(var4.getDamage() + this.random.nextInt(2));
-                        if (var4.getDamage() >= var4.getMaxDamage()) {
-                            this.method_6111(var4);
+            float f = this.getBrightnessAtEyes(1.0F);
+            BlockPos blockPos = new BlockPos(this.x, Math.round(this.y), this.z);
+            if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasDirectSunlight(blockPos)) {
+                boolean bl = true;
+                ItemStack itemStack = this.getMainSlot(4);
+                if (itemStack != null) {
+                    if (itemStack.isDamageable()) {
+                        itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
+                        if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
+                            this.method_6111(itemStack);
                             this.setArmorSlot(4, null);
                         }
                     }
 
-                    var3 = false;
+                    bl = false;
                 }
 
-                if (var3) {
+                if (bl) {
                     this.setOnFireFor(8);
                 }
             }
@@ -148,25 +148,25 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     public void tickRiding() {
         super.tickRiding();
         if (this.vehicle instanceof PathAwareEntity) {
-            PathAwareEntity var1 = (PathAwareEntity)this.vehicle;
-            this.bodyYaw = var1.bodyYaw;
+            PathAwareEntity pathAwareEntity = (PathAwareEntity)this.vehicle;
+            this.bodyYaw = pathAwareEntity.bodyYaw;
         }
     }
 
     @Override
-    public void onKilled(DamageSource var1) {
-        super.onKilled(var1);
-        if (var1.getSource() instanceof AbstractArrowEntity && var1.getAttacker() instanceof PlayerEntity) {
-            PlayerEntity var2 = (PlayerEntity)var1.getAttacker();
-            double var3 = var2.x - this.x;
-            double var5 = var2.z - this.z;
-            if (var3 * var3 + var5 * var5 >= 2500.0) {
-                var2.incrementStat(AchievementsAndCriterions.SNIPE_SKELETON);
+    public void onKilled(DamageSource source) {
+        super.onKilled(source);
+        if (source.getSource() instanceof AbstractArrowEntity && source.getAttacker() instanceof PlayerEntity) {
+            PlayerEntity playerEntity = (PlayerEntity)source.getAttacker();
+            double d = playerEntity.x - this.x;
+            double e = playerEntity.z - this.z;
+            if (d * d + e * e >= 2500.0) {
+                playerEntity.incrementStat(AchievementsAndCriterions.SNIPE_SKELETON);
             }
-        } else if (var1.getAttacker() instanceof CreeperEntity
-            && ((CreeperEntity)var1.getAttacker()).method_3074()
-            && ((CreeperEntity)var1.getAttacker()).shouldDropHead()) {
-            ((CreeperEntity)var1.getAttacker()).onHeadDropped();
+        } else if (source.getAttacker() instanceof CreeperEntity
+            && ((CreeperEntity)source.getAttacker()).method_3074()
+            && ((CreeperEntity)source.getAttacker()).shouldDropHead()) {
+            ((CreeperEntity)source.getAttacker()).onHeadDropped();
             this.dropItem(new ItemStack(Items.SKULL, 1, this.getType() == 1 ? 1 : 0), 0.0F);
         }
     }
@@ -177,24 +177,24 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
         if (this.getType() == 1) {
-            int var3 = this.random.nextInt(3 + var2) - 1;
+            int i = this.random.nextInt(3 + lootingMultiplier) - 1;
 
-            for (int var4 = 0; var4 < var3; var4++) {
+            for (int j = 0; j < i; j++) {
                 this.dropItem(Items.COAL, 1);
             }
         } else {
-            int var5 = this.random.nextInt(3 + var2);
+            int k = this.random.nextInt(3 + lootingMultiplier);
 
-            for (int var7 = 0; var7 < var5; var7++) {
+            for (int l = 0; l < k; l++) {
                 this.dropItem(Items.ARROW, 1);
             }
         }
 
-        int var6 = this.random.nextInt(3 + var2);
+        int m = this.random.nextInt(3 + lootingMultiplier);
 
-        for (int var8 = 0; var8 < var6; var8++) {
+        for (int n = 0; n < m; n++) {
             this.dropItem(Items.BONE, 1);
         }
     }
@@ -207,14 +207,14 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    protected void initEquipment(LocalDifficulty var1) {
-        super.initEquipment(var1);
+    protected void initEquipment(LocalDifficulty difficulty) {
+        super.initEquipment(difficulty);
         this.setArmorSlot(0, new ItemStack(Items.BOW));
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        var2 = super.initialize(var1, var2);
+    public EntityData initialize(LocalDifficulty difficulty, EntityData data) {
+        data = super.initialize(difficulty, data);
         if (this.world.dimension instanceof TheNetherDimension && this.getRandom().nextInt(5) > 0) {
             this.goals.add(4, this.meleeAttackGoal);
             this.setType(1);
@@ -222,27 +222,27 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
             this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(4.0);
         } else {
             this.goals.add(4, this.projectileAttackGoal);
-            this.initEquipment(var1);
-            this.updateEnchantments(var1);
+            this.initEquipment(difficulty);
+            this.updateEnchantments(difficulty);
         }
 
-        this.setCanPickUpLoot(this.random.nextFloat() < 0.55F * var1.getClampedLocalDifficulty());
+        this.setCanPickUpLoot(this.random.nextFloat() < 0.55F * difficulty.getClampedLocalDifficulty());
         if (this.getMainSlot(4) == null) {
-            Calendar var3 = this.world.getCalenderInstance();
-            if (var3.get(2) + 1 == 10 && var3.get(5) == 31 && this.random.nextFloat() < 0.25F) {
+            Calendar calendar = this.world.getCalenderInstance();
+            if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
                 this.setArmorSlot(4, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.JACK_O_LANTERN : Blocks.PUMPKIN));
                 this.armorDropChances[4] = 0.0F;
             }
         }
 
-        return var2;
+        return data;
     }
 
     public void updateAttackType() {
         this.goals.method_4497(this.meleeAttackGoal);
         this.goals.method_4497(this.projectileAttackGoal);
-        ItemStack var1 = this.getStackInHand();
-        if (var1 != null && var1.getItem() == Items.BOW) {
+        ItemStack itemStack = this.getStackInHand();
+        if (itemStack != null && itemStack.getItem() == Items.BOW) {
             this.goals.add(4, this.projectileAttackGoal);
         } else {
             this.goals.add(4, this.meleeAttackGoal);
@@ -250,35 +250,35 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void rangedAttack(LivingEntity var1, float var2) {
-        AbstractArrowEntity var3 = new AbstractArrowEntity(this.world, this, var1, 1.6F, 14 - this.world.getGlobalDifficulty().getId() * 4);
-        int var4 = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getStackInHand());
-        int var5 = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getStackInHand());
-        var3.setDamage(var2 * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getGlobalDifficulty().getId() * 0.11F));
-        if (var4 > 0) {
-            var3.setDamage(var3.getDamage() + var4 * 0.5 + 0.5);
+    public void rangedAttack(LivingEntity target, float pullProgress) {
+        AbstractArrowEntity abstractArrowEntity = new AbstractArrowEntity(this.world, this, target, 1.6F, 14 - this.world.getGlobalDifficulty().getId() * 4);
+        int i = EnchantmentHelper.getLevel(Enchantment.POWER.id, this.getStackInHand());
+        int j = EnchantmentHelper.getLevel(Enchantment.PUNCH.id, this.getStackInHand());
+        abstractArrowEntity.setDamage(pullProgress * 2.0F + (this.random.nextGaussian() * 0.25 + this.world.getGlobalDifficulty().getId() * 0.11F));
+        if (i > 0) {
+            abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + i * 0.5 + 0.5);
         }
 
-        if (var5 > 0) {
-            var3.setPunch(var5);
+        if (j > 0) {
+            abstractArrowEntity.setPunch(j);
         }
 
         if (EnchantmentHelper.getLevel(Enchantment.FLAME.id, this.getStackInHand()) > 0 || this.getType() == 1) {
-            var3.setOnFireFor(100);
+            abstractArrowEntity.setOnFireFor(100);
         }
 
         this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
-        this.world.spawnEntity(var3);
+        this.world.spawnEntity(abstractArrowEntity);
     }
 
     public int getType() {
         return this.dataTracker.getByte(13);
     }
 
-    public void setType(int var1) {
-        this.dataTracker.setProperty(13, (byte)var1);
-        this.isFireImmune = var1 == 1;
-        if (var1 == 1) {
+    public void setType(int type) {
+        this.dataTracker.setProperty(13, (byte)type);
+        this.isFireImmune = type == 1;
+        if (type == 1) {
             this.setBounds(0.72F, 2.535F);
         } else {
             this.setBounds(0.6F, 1.95F);
@@ -286,26 +286,26 @@ public class SkeletonEntity extends HostileEntity implements RangedAttackMob {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        if (var1.contains("SkeletonType", 99)) {
-            byte var2 = var1.getByte("SkeletonType");
-            this.setType(var2);
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.contains("SkeletonType", 99)) {
+            int i = nbt.getByte("SkeletonType");
+            this.setType(i);
         }
 
         this.updateAttackType();
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putByte("SkeletonType", (byte)this.getType());
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putByte("SkeletonType", (byte)this.getType());
     }
 
     @Override
-    public void setArmorSlot(int var1, ItemStack var2) {
-        super.setArmorSlot(var1, var2);
-        if (!this.world.isClient && var1 == 0) {
+    public void setArmorSlot(int armorSlot, ItemStack item) {
+        super.setArmorSlot(armorSlot, item);
+        if (!this.world.isClient && armorSlot == 0) {
             this.updateAttackType();
         }
     }

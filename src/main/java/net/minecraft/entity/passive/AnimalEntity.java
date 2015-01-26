@@ -20,8 +20,8 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     private int loveTicks;
     private PlayerEntity lovingPlayer;
 
-    public AnimalEntity(World var1) {
-        super(var1);
+    public AnimalEntity(World world) {
+        super(world);
     }
 
     @Override
@@ -43,57 +43,57 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
         if (this.loveTicks > 0) {
             this.loveTicks--;
             if (this.loveTicks % 10 == 0) {
-                double var1 = this.random.nextGaussian() * 0.02;
-                double var3 = this.random.nextGaussian() * 0.02;
-                double var5 = this.random.nextGaussian() * 0.02;
+                double d = this.random.nextGaussian() * 0.02;
+                double e = this.random.nextGaussian() * 0.02;
+                double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
                         ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var1,
-                        var3,
-                        var5
+                        d,
+                        e,
+                        f
                     );
             }
         }
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
         this.loveTicks = 0;
-        return super.damage(var1, var2);
+        return super.damage(source, amount);
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlockState(var1.down()).getBlock() == Blocks.GRASS ? 10.0F : this.world.getBrightness(var1) - 0.5F;
+    public float getPathfindingFavor(BlockPos pos) {
+        return this.world.getBlockState(pos.down()).getBlock() == Blocks.GRASS ? 10.0F : this.world.getBrightness(pos) - 0.5F;
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putInt("InLove", this.loveTicks);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("InLove", this.loveTicks);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.loveTicks = var1.getInt("InLove");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.loveTicks = nbt.getInt("InLove");
     }
 
     @Override
     public boolean canSpawn() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.getBoundingBox().minY);
-        int var3 = MathHelper.floor(this.z);
-        BlockPos var4 = new BlockPos(var1, var2, var3);
-        return this.world.getBlockState(var4.down()).getBlock() == this.field_11973 && this.world.getLightLevel(var4) > 8 && super.canSpawn();
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.getBoundingBox().minY);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        return this.world.getBlockState(blockPos.down()).getBlock() == this.field_11973 && this.world.getLightLevel(blockPos) > 8 && super.canSpawn();
     }
 
     @Override
@@ -107,46 +107,46 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
     }
 
     @Override
-    protected int getXpToDrop(PlayerEntity var1) {
+    protected int getXpToDrop(PlayerEntity player) {
         return 1 + this.world.random.nextInt(3);
     }
 
-    public boolean isBreedingItem(ItemStack var1) {
-        return var1 == null ? false : var1.getItem() == Items.WHEAT;
+    public boolean isBreedingItem(ItemStack stack) {
+        return stack == null ? false : stack.getItem() == Items.WHEAT;
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null) {
-            if (this.isBreedingItem(var2) && this.age() == 0 && this.loveTicks <= 0) {
-                this.eat(var1, var2);
-                this.lovePlayer(var1);
+    public boolean method_2537(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getMainHandStack();
+        if (itemStack != null) {
+            if (this.isBreedingItem(itemStack) && this.age() == 0 && this.loveTicks <= 0) {
+                this.eat(playerEntity, itemStack);
+                this.lovePlayer(playerEntity);
                 return true;
             }
 
-            if (this.isBaby() && this.isBreedingItem(var2)) {
-                this.eat(var1, var2);
+            if (this.isBaby() && this.isBreedingItem(itemStack)) {
+                this.eat(playerEntity, itemStack);
                 this.method_10925((int)(-this.age() / 20 * 0.1F), true);
                 return true;
             }
         }
 
-        return super.method_2537(var1);
+        return super.method_2537(playerEntity);
     }
 
-    protected void eat(PlayerEntity var1, ItemStack var2) {
-        if (!var1.abilities.creativeMode) {
-            var2.count--;
-            if (var2.count <= 0) {
-                var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+    protected void eat(PlayerEntity player, ItemStack stack) {
+        if (!player.abilities.creativeMode) {
+            stack.count--;
+            if (stack.count <= 0) {
+                player.inventory.setInvStack(player.inventory.selectedSlot, null);
             }
         }
     }
 
-    public void lovePlayer(PlayerEntity var1) {
+    public void lovePlayer(PlayerEntity player) {
         this.loveTicks = 600;
-        this.lovingPlayer = var1;
+        this.lovingPlayer = player;
         this.world.sendEntityStatus(this, (byte)18);
     }
 
@@ -162,35 +162,35 @@ public abstract class AnimalEntity extends PassiveEntity implements EntityCatego
         this.loveTicks = 0;
     }
 
-    public boolean canBreedWith(AnimalEntity var1) {
-        if (var1 == this) {
+    public boolean canBreedWith(AnimalEntity other) {
+        if (other == this) {
             return false;
         } else {
-            return var1.getClass() != this.getClass() ? false : this.isInLove() && var1.isInLove();
+            return other.getClass() != this.getClass() ? false : this.isInLove() && other.isInLove();
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        if (var1 == 18) {
-            for (int var2 = 0; var2 < 7; var2++) {
-                double var3 = this.random.nextGaussian() * 0.02;
-                double var5 = this.random.nextGaussian() * 0.02;
-                double var7 = this.random.nextGaussian() * 0.02;
+    public void handleStatus(byte status) {
+        if (status == 18) {
+            for (int i = 0; i < 7; i++) {
+                double d = this.random.nextGaussian() * 0.02;
+                double e = this.random.nextGaussian() * 0.02;
+                double f = this.random.nextGaussian() * 0.02;
                 this.world
                     .addParticle(
                         ParticleType.HEART,
                         this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                         this.y + 0.5 + this.random.nextFloat() * this.height,
                         this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                        var3,
-                        var5,
-                        var7
+                        d,
+                        e,
+                        f
                     );
             }
         } else {
-            super.handleStatus(var1);
+            super.handleStatus(status);
         }
     }
 }

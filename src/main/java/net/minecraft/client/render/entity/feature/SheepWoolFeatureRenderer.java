@@ -10,38 +10,36 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SheepWoolFeatureRenderer implements FeatureRenderer {
+public class SheepWoolFeatureRenderer implements FeatureRenderer<SheepEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/sheep/sheep_fur.png");
     private final SheepEntityRenderer sheepRenderer;
     private final SheepWoolEntityModel model = new SheepWoolEntityModel();
 
-    public SheepWoolFeatureRenderer(SheepEntityRenderer var1) {
-        this.sheepRenderer = var1;
+    public SheepWoolFeatureRenderer(SheepEntityRenderer sheepEntityRenderer) {
+        this.sheepRenderer = sheepEntityRenderer;
     }
 
-    public void render(SheepEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (!var1.isSheared() && !var1.isInvisible()) {
+    public void render(SheepEntity sheepEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (!sheepEntity.isSheared() && !sheepEntity.isInvisible()) {
             this.sheepRenderer.bindTexture(TEXTURE);
-            if (var1.hasCustomName() && "jeb_".equals(var1.getCustomName())) {
-                byte var17 = 25;
-                int var10 = var1.ticksAlive / 25 + var1.getEntityId();
-                int var11 = DyeColor.values().length;
-                int var12 = var10 % var11;
-                int var13 = (var10 + 1) % var11;
-                float var14 = (var1.ticksAlive % 25 + var4) / 25.0F;
-                float[] var15 = SheepEntity.getDyedColor(DyeColor.byId(var12));
-                float[] var16 = SheepEntity.getDyedColor(DyeColor.byId(var13));
-                GlStateManager.color(
-                    var15[0] * (1.0F - var14) + var16[0] * var14, var15[1] * (1.0F - var14) + var16[1] * var14, var15[2] * (1.0F - var14) + var16[2] * var14
-                );
+            if (sheepEntity.hasCustomName() && "jeb_".equals(sheepEntity.getCustomName())) {
+                int m = 25;
+                int n = sheepEntity.ticksAlive / 25 + sheepEntity.getEntityId();
+                int o = DyeColor.values().length;
+                int p = n % o;
+                int q = (n + 1) % o;
+                float r = (sheepEntity.ticksAlive % 25 + h) / 25.0F;
+                float[] fs = SheepEntity.getDyedColor(DyeColor.byId(p));
+                float[] gs = SheepEntity.getDyedColor(DyeColor.byId(q));
+                GlStateManager.color(fs[0] * (1.0F - r) + gs[0] * r, fs[1] * (1.0F - r) + gs[1] * r, fs[2] * (1.0F - r) + gs[2] * r);
             } else {
-                float[] var9 = SheepEntity.getDyedColor(var1.getColor());
-                GlStateManager.color(var9[0], var9[1], var9[2]);
+                float[] hs = SheepEntity.getDyedColor(sheepEntity.getColor());
+                GlStateManager.color(hs[0], hs[1], hs[2]);
             }
 
             this.model.copy(this.sheepRenderer.getModel());
-            this.model.animateModel(var1, var2, var3, var4);
-            this.model.render(var1, var2, var3, var5, var6, var7, var8);
+            this.model.animateModel(sheepEntity, f, g, h);
+            this.model.render(sheepEntity, f, g, i, j, k, l);
         }
     }
 

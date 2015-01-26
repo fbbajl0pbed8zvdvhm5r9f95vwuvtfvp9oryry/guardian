@@ -1,6 +1,7 @@
 package net.minecraft.client.gl;
 
 import com.mojang.blaze3d.platform.GLX;
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.LogManager;
@@ -22,31 +23,35 @@ public class GlProgramManager {
     private GlProgramManager() {
     }
 
-    public void destroyProgram(JsonGlProgram var1) {
-        var1.getFsh().deleteShader(var1);
-        var1.getVsh().deleteShader(var1);
-        GLX.gl20DeleteProgram(var1.getProgramRef());
+    public void destroyProgram(JsonGlProgram program) {
+        program.getFsh().deleteShader(program);
+        program.getVsh().deleteShader(program);
+        GLX.gl20DeleteProgram(program.getProgramRef());
     }
 
-    public int createProgram() {
-        int var1 = GLX.gl20CreateProgram();
-        if (var1 <= 0) {
-            throw new ShaderParseException("Could not create shader program (returned program ID " + var1 + ")");
+    public int createProgram() throws ShaderParseException {
+        int i = GLX.gl20CreateProgram();
+        if (i <= 0) {
+            throw new ShaderParseException("Could not create shader program (returned program ID " + i + ")");
         } else {
-            return var1;
+            return i;
         }
     }
 
-    public void attachProgram(JsonGlProgram var1) {
-        var1.getFsh().attachShader(var1);
-        var1.getVsh().attachShader(var1);
-        GLX.gl20LinkProgram(var1.getProgramRef());
-        int var2 = GLX.gl20GetProgrami(var1.getProgramRef(), GLX.linkStatus);
-        if (var2 == 0) {
+    public void attachProgram(JsonGlProgram program) throws IOException {
+        program.getFsh().attachShader(program);
+        program.getVsh().attachShader(program);
+        GLX.gl20LinkProgram(program.getProgramRef());
+        int i = GLX.gl20GetProgrami(program.getProgramRef(), GLX.linkStatus);
+        if (i == 0) {
             LOGGER.warn(
-                "Error encountered when linking program containing VS " + var1.getVsh().getName() + " and FS " + var1.getFsh().getName() + ". Log output:"
+                "Error encountered when linking program containing VS "
+                    + program.getVsh().getName()
+                    + " and FS "
+                    + program.getFsh().getName()
+                    + ". Log output:"
             );
-            LOGGER.warn(GLX.gl20GetProgramInfoLog(var1.getProgramRef(), 32768));
+            LOGGER.warn(GLX.gl20GetProgramInfoLog(program.getProgramRef(), 32768));
         }
     }
 }

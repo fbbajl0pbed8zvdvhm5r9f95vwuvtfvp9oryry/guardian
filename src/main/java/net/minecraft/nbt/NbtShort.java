@@ -2,26 +2,27 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
-public class NbtShort extends AbstractNbtNumber {
+public class NbtShort extends NbtElement.AbstractNbtNumber {
     private short value;
 
     public NbtShort() {
     }
 
-    public NbtShort(short var1) {
-        this.value = var1;
+    public NbtShort(short s) {
+        this.value = s;
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeShort(this.value);
+    void write(DataOutput output) throws IOException {
+        output.writeShort(this.value);
     }
 
     @Override
-    void read(DataInput var1, int var2, PositionTracker var3) {
-        var3.add(16L);
-        this.value = var1.readShort();
+    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(16L);
+        this.value = input.readShort();
     }
 
     @Override
@@ -40,10 +41,10 @@ public class NbtShort extends AbstractNbtNumber {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (super.equals(var1)) {
-            NbtShort var2 = (NbtShort)var1;
-            return this.value == var2.value;
+    public boolean equals(Object other) {
+        if (super.equals(other)) {
+            NbtShort nbtShort = (NbtShort)other;
+            return this.value == nbtShort.value;
         } else {
             return false;
         }

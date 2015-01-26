@@ -11,18 +11,18 @@ import net.minecraft.world.World;
 public class EmotionParticle extends Particle {
     float prevScale;
 
-    protected EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this(var1, var2, var4, var6, var8, var10, var12, 2.0F);
+    protected EmotionParticle(World world, double d, double e, double f, double g, double h, double i) {
+        this(world, d, e, f, g, h, i, 2.0F);
     }
 
-    protected EmotionParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected EmotionParticle(World world, double d, double e, double f, double g, double h, double i, float j) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX *= 0.01F;
         this.velocityY *= 0.01F;
         this.velocityZ *= 0.01F;
         this.velocityY += 0.1;
         this.scale *= 0.75F;
-        this.scale *= var14;
+        this.scale *= j;
         this.prevScale = this.scale;
         this.maxAge = 16;
         this.noClip = false;
@@ -30,11 +30,11 @@ public class EmotionParticle extends Particle {
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.maxAge * 32.0F;
-        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
-        this.scale = this.prevScale * var9;
-        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = (this.age + tickDelta) / this.maxAge * 32.0F;
+        f = MathHelper.clamp(f, 0.0F, 1.0F);
+        this.scale = this.prevScale * f;
+        super.draw(builder, entity, tickDelta, g, h, i, j, k);
     }
 
     @Override
@@ -58,6 +58,25 @@ public class EmotionParticle extends Particle {
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new EmotionParticle(world, x, y + 0.5, z, velocityX, velocityY, velocityZ);
+            particle.setMiscTexture(81);
+            particle.setColor(1.0F, 1.0F, 1.0F);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class HealthFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new EmotionParticle(world, x, y, z, velocityX, velocityY, velocityZ);
         }
     }
 }

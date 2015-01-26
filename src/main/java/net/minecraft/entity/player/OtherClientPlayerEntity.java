@@ -25,8 +25,8 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     private double field_1774;
     private double field_1775;
 
-    public OtherClientPlayerEntity(World var1, GameProfile var2) {
-        super(var1, var2);
+    public OtherClientPlayerEntity(World world, GameProfile gameProfile) {
+        super(world, gameProfile);
         this.stepHeight = 0.0F;
         this.noClip = true;
         this.field_4009 = 0.25F;
@@ -34,18 +34,18 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
+    public boolean damage(DamageSource source, float amount) {
         return true;
     }
 
     @Override
-    public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
-        this.field_1771 = var1;
-        this.field_1772 = var3;
-        this.field_1773 = var5;
-        this.field_1774 = var7;
-        this.field_1775 = var8;
-        this.field_1770 = var9;
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+        this.field_1771 = x;
+        this.field_1772 = y;
+        this.field_1773 = z;
+        this.field_1774 = yaw;
+        this.field_1775 = pitch;
+        this.field_1770 = interpolationSteps;
     }
 
     @Override
@@ -53,18 +53,18 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
         this.field_4009 = 0.0F;
         super.tick();
         this.field_6748 = this.field_6749;
-        double var1 = this.x - this.prevX;
-        double var3 = this.z - this.prevZ;
-        float var5 = MathHelper.sqrt(var1 * var1 + var3 * var3) * 4.0F;
-        if (var5 > 1.0F) {
-            var5 = 1.0F;
+        double d = this.x - this.prevX;
+        double e = this.z - this.prevZ;
+        float f = MathHelper.sqrt(d * d + e * e) * 4.0F;
+        if (f > 1.0F) {
+            f = 1.0F;
         }
 
-        this.field_6749 = this.field_6749 + (var5 - this.field_6749) * 0.4F;
+        this.field_6749 = this.field_6749 + (f - this.field_6749) * 0.4F;
         this.field_6750 = this.field_6750 + this.field_6749;
         if (!this.field_1769 && this.isSwimming() && this.inventory.main[this.inventory.selectedSlot] != null) {
-            ItemStack var6 = this.inventory.main[this.inventory.selectedSlot];
-            this.setUseItem(this.inventory.main[this.inventory.selectedSlot], var6.getItem().getMaxUseTime(var6));
+            ItemStack itemStack = this.inventory.main[this.inventory.selectedSlot];
+            this.setUseItem(this.inventory.main[this.inventory.selectedSlot], itemStack.getItem().getMaxUseTime(itemStack));
             this.field_1769 = true;
         } else if (this.field_1769 && !this.isSwimming()) {
             this.resetUseItem();
@@ -75,62 +75,62 @@ public class OtherClientPlayerEntity extends AbstractClientPlayerEntity {
     @Override
     public void tickMovement() {
         if (this.field_1770 > 0) {
-            double var1 = this.x + (this.field_1771 - this.x) / this.field_1770;
-            double var3 = this.y + (this.field_1772 - this.y) / this.field_1770;
-            double var5 = this.z + (this.field_1773 - this.z) / this.field_1770;
-            double var7 = this.field_1774 - this.yaw;
+            double d = this.x + (this.field_1771 - this.x) / this.field_1770;
+            double e = this.y + (this.field_1772 - this.y) / this.field_1770;
+            double f = this.z + (this.field_1773 - this.z) / this.field_1770;
+            double g = this.field_1774 - this.yaw;
 
-            while (var7 < -180.0) {
-                var7 += 360.0;
+            while (g < -180.0) {
+                g += 360.0;
             }
 
-            while (var7 >= 180.0) {
-                var7 -= 360.0;
+            while (g >= 180.0) {
+                g -= 360.0;
             }
 
-            this.yaw = (float)(this.yaw + var7 / this.field_1770);
+            this.yaw = (float)(this.yaw + g / this.field_1770);
             this.pitch = (float)(this.pitch + (this.field_1775 - this.pitch) / this.field_1770);
             this.field_1770--;
-            this.updatePosition(var1, var3, var5);
+            this.updatePosition(d, e, f);
             this.setRotation(this.yaw, this.pitch);
         }
 
         this.prevStrideDistance = this.strideDistance;
         this.tickHandSwing();
-        float var9 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-        float var2 = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
-        if (var9 > 0.1F) {
-            var9 = 0.1F;
+        float h = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float i = (float)Math.atan(-this.velocityY * 0.2F) * 15.0F;
+        if (h > 0.1F) {
+            h = 0.1F;
         }
 
         if (!this.onGround || this.getHealth() <= 0.0F) {
-            var9 = 0.0F;
+            h = 0.0F;
         }
 
         if (this.onGround || this.getHealth() <= 0.0F) {
-            var2 = 0.0F;
+            i = 0.0F;
         }
 
-        this.strideDistance = this.strideDistance + (var9 - this.strideDistance) * 0.4F;
-        this.field_6753 = this.field_6753 + (var2 - this.field_6753) * 0.8F;
+        this.strideDistance = this.strideDistance + (h - this.strideDistance) * 0.4F;
+        this.field_6753 = this.field_6753 + (i - this.field_6753) * 0.8F;
     }
 
     @Override
-    public void setArmorSlot(int var1, ItemStack var2) {
-        if (var1 == 0) {
-            this.inventory.main[this.inventory.selectedSlot] = var2;
+    public void setArmorSlot(int armorSlot, ItemStack item) {
+        if (armorSlot == 0) {
+            this.inventory.main[this.inventory.selectedSlot] = item;
         } else {
-            this.inventory.armor[var1 - 1] = var2;
+            this.inventory.armor[armorSlot - 1] = item;
         }
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(var1);
+    public void sendMessage(Text text) {
+        MinecraftClient.getInstance().inGameHud.getChatHud().addMessage(text);
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
         return false;
     }
 

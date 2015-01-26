@@ -17,40 +17,40 @@ public class LeadItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        Block var9 = var3.getBlockState(var4).getBlock();
-        if (var9 instanceof FenceBlock) {
-            if (var3.isClient) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        Block block = world.getBlockState(pos).getBlock();
+        if (block instanceof FenceBlock) {
+            if (world.isClient) {
                 return true;
             }
 
-            useLead(var2, var3, var4);
+            useLead(player, world, pos);
             return true;
         } else {
             return false;
         }
     }
 
-    public static boolean useLead(PlayerEntity var0, World var1, BlockPos var2) {
-        LeashKnotEntity var3 = LeashKnotEntity.getOrCreate(var1, var2);
-        boolean var4 = false;
-        double var5 = 7.0;
-        int var7 = var2.getX();
-        int var8 = var2.getY();
-        int var9 = var2.getZ();
+    public static boolean useLead(PlayerEntity player, World world, BlockPos pos) {
+        LeashKnotEntity leashKnotEntity = LeashKnotEntity.getOrCreate(world, pos);
+        boolean bl = false;
+        double d = 7.0;
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
 
-        for (MobEntity var12 : var1.getEntitiesInBox(MobEntity.class, new Box(var7 - var5, var8 - var5, var9 - var5, var7 + var5, var8 + var5, var9 + var5))) {
-            if (var12.isLeashed() && var12.getLeashOwner() == var0) {
-                if (var3 == null) {
-                    var3 = LeashKnotEntity.create(var1, var2);
+        for (MobEntity mobEntity : world.getEntitiesInBox(MobEntity.class, new Box(i - d, j - d, k - d, i + d, j + d, k + d))) {
+            if (mobEntity.isLeashed() && mobEntity.getLeashOwner() == player) {
+                if (leashKnotEntity == null) {
+                    leashKnotEntity = LeashKnotEntity.create(world, pos);
                 }
 
-                var12.attachLeash(var3, true);
-                var4 = true;
+                mobEntity.attachLeash(leashKnotEntity, true);
+                bl = true;
             }
         }
 
-        return var4;
+        return bl;
     }
 }
 

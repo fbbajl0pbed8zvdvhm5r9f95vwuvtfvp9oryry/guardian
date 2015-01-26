@@ -5,6 +5,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Map;
 import java.util.Set;
@@ -17,61 +18,61 @@ import net.minecraft.util.MetadataSerializer;
 
 @Environment(EnvType.CLIENT)
 public class DefaultResourcePack implements ResourcePack {
-    public static final Set NAMESPACES = ImmutableSet.of("minecraft", "realms");
-    private final Map assetsIndex;
+    public static final Set<String> NAMESPACES = ImmutableSet.of("minecraft", "realms");
+    private final Map<String, File> assetsIndex;
 
-    public DefaultResourcePack(Map var1) {
-        this.assetsIndex = var1;
+    public DefaultResourcePack(Map<String, File> map) {
+        this.assetsIndex = map;
     }
 
     @Override
-    public InputStream open(Identifier var1) {
-        InputStream var2 = this.openClassLoader(var1);
-        if (var2 != null) {
-            return var2;
+    public InputStream open(Identifier id) throws IOException {
+        InputStream inputStream = this.openClassLoader(id);
+        if (inputStream != null) {
+            return inputStream;
         } else {
-            InputStream var3 = this.openFile(var1);
-            if (var3 != null) {
-                return var3;
+            InputStream inputStream2 = this.openFile(id);
+            if (inputStream2 != null) {
+                return inputStream2;
             } else {
-                throw new FileNotFoundException(var1.getPath());
+                throw new FileNotFoundException(id.getPath());
             }
         }
     }
 
-    public InputStream openFile(Identifier var1) {
-        File var2 = (File)this.assetsIndex.get(var1.toString());
-        return var2 != null && var2.isFile() ? new FileInputStream(var2) : null;
+    public InputStream openFile(Identifier id) throws FileNotFoundException {
+        File file = this.assetsIndex.get(id.toString());
+        return file != null && file.isFile() ? new FileInputStream(file) : null;
     }
 
-    private InputStream openClassLoader(Identifier var1) {
-        return DefaultResourcePack.class.getResourceAsStream("/assets/" + var1.getNamespace() + "/" + var1.getPath());
-    }
-
-    @Override
-    public boolean contains(Identifier var1) {
-        return this.openClassLoader(var1) != null || this.assetsIndex.containsKey(var1.toString());
+    private InputStream openClassLoader(Identifier id) {
+        return DefaultResourcePack.class.getResourceAsStream("/assets/" + id.getNamespace() + "/" + id.getPath());
     }
 
     @Override
-    public Set getNamespaces() {
+    public boolean contains(Identifier id) {
+        return this.openClassLoader(id) != null || this.assetsIndex.containsKey(id.toString());
+    }
+
+    @Override
+    public Set<String> getNamespaces() {
         return NAMESPACES;
     }
 
     @Override
-    public ResourceMetadataProvider parseMetadata(MetadataSerializer var1, String var2) {
+    public <T extends ResourceMetadataProvider> T parseMetadata(MetadataSerializer serializer, String key) throws IOException {
         try {
-            FileInputStream var3 = new FileInputStream((File)this.assetsIndex.get("pack.mcmeta"));
-            return AbstractFileResourcePack.parseMetadata(var1, var3, var2);
-        } catch (RuntimeException var4) {
+            InputStream inputStream = new FileInputStream(this.assetsIndex.get("pack.mcmeta"));
+            return AbstractFileResourcePack.parseMetadata(serializer, inputStream, key);
+        } catch (RuntimeException runtimeException) {
             return null;
-        } catch (FileNotFoundException var5) {
+        } catch (FileNotFoundException fileNotFoundException) {
             return null;
         }
     }
 
     @Override
-    public BufferedImage getIcon() {
+    public BufferedImage getIcon() throws IOException {
         return TextureUtil.create(DefaultResourcePack.class.getResourceAsStream("/" + new Identifier("pack.png").getPath()));
     }
 

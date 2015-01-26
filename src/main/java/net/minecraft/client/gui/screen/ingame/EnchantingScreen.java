@@ -2,7 +2,7 @@ package net.minecraft.client.gui.screen.ingame;
 
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GlStateManager;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -41,15 +41,15 @@ public class EnchantingScreen extends HandledScreen {
     ItemStack stack;
     private final Nameable nameable;
 
-    public EnchantingScreen(PlayerInventory var1, World var2, Nameable var3) {
-        super(new EnchantingScreenHandler(var1, var2));
-        this.playerInventory = var1;
+    public EnchantingScreen(PlayerInventory playerInventory, World world, Nameable nameable) {
+        super(new EnchantingScreenHandler(playerInventory, world));
+        this.playerInventory = playerInventory;
         this.enchantingScreenHandler = (EnchantingScreenHandler)this.screenHandler;
-        this.nameable = var3;
+        this.nameable = nameable;
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         this.textRenderer.draw(this.nameable.getName().asUnformattedString(), 12, 5, 4210752);
         this.textRenderer.draw(this.playerInventory.getName().asUnformattedString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
@@ -61,77 +61,77 @@ public class EnchantingScreen extends HandledScreen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            int var7 = var1 - (var4 + 60);
-            int var8 = var2 - (var5 + 14 + 19 * var6);
-            if (var7 >= 0 && var8 >= 0 && var7 < 108 && var8 < 19 && this.enchantingScreenHandler.onButtonClick(this.client.player, var6)) {
-                this.client.interactionManager.clickButton(this.enchantingScreenHandler.syncId, var6);
+        for (int k = 0; k < 3; k++) {
+            int l = mouseX - (i + 60);
+            int m = mouseY - (j + 14 + 19 * k);
+            if (l >= 0 && m >= 0 && l < 108 && m < 19 && this.enchantingScreenHandler.onButtonClick(this.client.player, k)) {
+                this.client.interactionManager.clickButton(this.enchantingScreenHandler.syncId, k);
             }
         }
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
         GlStateManager.pushMatrix();
         GlStateManager.matrixMode(5889);
         GlStateManager.pushMatrix();
         GlStateManager.loadIdentity();
-        Window var6 = new Window(this.client);
+        Window window = new Window(this.client);
         GlStateManager.viewport(
-            (var6.getWidth() - 320) / 2 * var6.getScaleFactor(),
-            (var6.getHeight() - 240) / 2 * var6.getScaleFactor(),
-            320 * var6.getScaleFactor(),
-            240 * var6.getScaleFactor()
+            (window.getWidth() - 320) / 2 * window.getScaleFactor(),
+            (window.getHeight() - 240) / 2 * window.getScaleFactor(),
+            320 * window.getScaleFactor(),
+            240 * window.getScaleFactor()
         );
         GlStateManager.translate(-0.34F, 0.23F, 0.0F);
         Project.gluPerspective(90.0F, 1.3333334F, 9.0F, 80.0F);
-        float var7 = 1.0F;
+        float f = 1.0F;
         GlStateManager.matrixMode(5888);
         GlStateManager.loadIdentity();
         DiffuseLighting.enableNormally();
         GlStateManager.translate(0.0F, 3.3F, -16.0F);
-        GlStateManager.scale(var7, var7, var7);
-        float var8 = 5.0F;
-        GlStateManager.scale(var8, var8, var8);
+        GlStateManager.scale(f, f, f);
+        float g = 5.0F;
+        GlStateManager.scale(g, g, g);
         GlStateManager.rotate(180.0F, 0.0F, 0.0F, 1.0F);
         this.client.getTextureManager().bindTexture(BOOK_TEXTURE);
         GlStateManager.rotate(20.0F, 1.0F, 0.0F, 0.0F);
-        float var9 = this.pageTurningSpeed + (this.nextPageTurningSpeed - this.pageTurningSpeed) * var1;
-        GlStateManager.translate((1.0F - var9) * 0.2F, (1.0F - var9) * 0.1F, (1.0F - var9) * 0.25F);
-        GlStateManager.rotate(-(1.0F - var9) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
+        float h = this.pageTurningSpeed + (this.nextPageTurningSpeed - this.pageTurningSpeed) * delta;
+        GlStateManager.translate((1.0F - h) * 0.2F, (1.0F - h) * 0.1F, (1.0F - h) * 0.25F);
+        GlStateManager.rotate(-(1.0F - h) * 90.0F - 90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(180.0F, 1.0F, 0.0F, 0.0F);
-        float var10 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.25F;
-        float var11 = this.pageAngle + (this.nextPageAngle - this.pageAngle) * var1 + 0.75F;
-        var10 = (var10 - MathHelper.fastFloor(var10)) * 1.6F - 0.3F;
-        var11 = (var11 - MathHelper.fastFloor(var11)) * 1.6F - 0.3F;
-        if (var10 < 0.0F) {
-            var10 = 0.0F;
+        float k = this.pageAngle + (this.nextPageAngle - this.pageAngle) * delta + 0.25F;
+        float l = this.pageAngle + (this.nextPageAngle - this.pageAngle) * delta + 0.75F;
+        k = (k - MathHelper.fastFloor(k)) * 1.6F - 0.3F;
+        l = (l - MathHelper.fastFloor(l)) * 1.6F - 0.3F;
+        if (k < 0.0F) {
+            k = 0.0F;
         }
 
-        if (var11 < 0.0F) {
-            var11 = 0.0F;
+        if (l < 0.0F) {
+            l = 0.0F;
         }
 
-        if (var10 > 1.0F) {
-            var10 = 1.0F;
+        if (k > 1.0F) {
+            k = 1.0F;
         }
 
-        if (var11 > 1.0F) {
-            var11 = 1.0F;
+        if (l > 1.0F) {
+            l = 1.0F;
         }
 
         GlStateManager.enableRescaleNormal();
-        BOOK_MODEL.render(null, 0.0F, var10, var11, var9, 0.0F, 0.0625F);
+        BOOK_MODEL.render(null, 0.0F, k, l, h, 0.0F, 0.0625F);
         GlStateManager.disableRescaleNormal();
         DiffuseLighting.disable();
         GlStateManager.matrixMode(5889);
@@ -142,107 +142,107 @@ public class EnchantingScreen extends HandledScreen {
         DiffuseLighting.disable();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         EnchantingPhrases.getInstance().setSeed(this.enchantingScreenHandler.enchantmentPower);
-        int var12 = this.enchantingScreenHandler.getLapisCount();
+        int m = this.enchantingScreenHandler.getLapisCount();
 
-        for (int var13 = 0; var13 < 3; var13++) {
-            int var14 = var4 + 60;
-            int var15 = var14 + 20;
-            byte var16 = 86;
-            String var17 = EnchantingPhrases.getInstance().getRandomString();
+        for (int n = 0; n < 3; n++) {
+            int o = i + 60;
+            int p = o + 20;
+            int q = 86;
+            String string = EnchantingPhrases.getInstance().getRandomString();
             this.zOffset = 0.0F;
             this.client.getTextureManager().bindTexture(TEXTURE);
-            int var18 = this.enchantingScreenHandler.enchantmentId[var13];
+            int r = this.enchantingScreenHandler.enchantmentId[n];
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            if (var18 == 0) {
-                this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 185, 108, 19);
+            if (r == 0) {
+                this.drawTexture(o, j + 14 + 19 * n, 0, 185, 108, 19);
             } else {
-                String var19 = "" + var18;
-                TextRenderer var20 = this.client.shadowTextRenderer;
-                int var21 = 6839882;
-                if ((var12 < var13 + 1 || this.client.player.experienceLevel < var18) && !this.client.player.abilities.creativeMode) {
-                    this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 185, 108, 19);
-                    this.drawTexture(var14 + 1, var5 + 15 + 19 * var13, 16 * var13, 239, 16, 16);
-                    var20.drawTrimmed(var17, var15, var5 + 16 + 19 * var13, var16, (var21 & 16711422) >> 1);
-                    var21 = 4226832;
+                String string2 = "" + r;
+                TextRenderer textRenderer = this.client.shadowTextRenderer;
+                int s = 6839882;
+                if ((m < n + 1 || this.client.player.experienceLevel < r) && !this.client.player.abilities.creativeMode) {
+                    this.drawTexture(o, j + 14 + 19 * n, 0, 185, 108, 19);
+                    this.drawTexture(o + 1, j + 15 + 19 * n, 16 * n, 239, 16, 16);
+                    textRenderer.drawTrimmed(string, p, j + 16 + 19 * n, q, (s & 16711422) >> 1);
+                    s = 4226832;
                 } else {
-                    int var22 = var2 - (var4 + 60);
-                    int var23 = var3 - (var5 + 14 + 19 * var13);
-                    if (var22 >= 0 && var23 >= 0 && var22 < 108 && var23 < 19) {
-                        this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 204, 108, 19);
-                        var21 = 16777088;
+                    int t = mouseX - (i + 60);
+                    int u = mouseY - (j + 14 + 19 * n);
+                    if (t >= 0 && u >= 0 && t < 108 && u < 19) {
+                        this.drawTexture(o, j + 14 + 19 * n, 0, 204, 108, 19);
+                        s = 16777088;
                     } else {
-                        this.drawTexture(var14, var5 + 14 + 19 * var13, 0, 166, 108, 19);
+                        this.drawTexture(o, j + 14 + 19 * n, 0, 166, 108, 19);
                     }
 
-                    this.drawTexture(var14 + 1, var5 + 15 + 19 * var13, 16 * var13, 223, 16, 16);
-                    var20.drawTrimmed(var17, var15, var5 + 16 + 19 * var13, var16, var21);
-                    var21 = 8453920;
+                    this.drawTexture(o + 1, j + 15 + 19 * n, 16 * n, 223, 16, 16);
+                    textRenderer.drawTrimmed(string, p, j + 16 + 19 * n, q, s);
+                    s = 8453920;
                 }
 
-                var20 = this.client.textRenderer;
-                var20.drawWithShadow(var19, var15 + 86 - var20.getStringWidth(var19), var5 + 16 + 19 * var13 + 7, var21);
+                textRenderer = this.client.textRenderer;
+                textRenderer.drawWithShadow(string2, p + 86 - textRenderer.getStringWidth(string2), j + 16 + 19 * n + 7, s);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
-        boolean var4 = this.client.player.abilities.creativeMode;
-        int var5 = this.enchantingScreenHandler.getLapisCount();
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        super.render(mouseX, mouseY, tickDelta);
+        boolean bl = this.client.player.abilities.creativeMode;
+        int i = this.enchantingScreenHandler.getLapisCount();
 
-        for (int var6 = 0; var6 < 3; var6++) {
-            int var7 = this.enchantingScreenHandler.enchantmentId[var6];
-            int var8 = this.enchantingScreenHandler.enchantmentLevel[var6];
-            int var9 = var6 + 1;
-            if (this.isPointWithinBounds(60, 14 + 19 * var6, 108, 17, var1, var2) && var7 > 0 && var8 >= 0) {
-                ArrayList var10 = Lists.newArrayList();
-                if (var8 >= 0 && Enchantment.byRawId(var8 & 0xFF) != null) {
-                    String var11 = Enchantment.byRawId(var8 & 0xFF).getTranslatedName((var8 & 0xFF00) >> 8);
-                    var10.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", var11));
+        for (int j = 0; j < 3; j++) {
+            int k = this.enchantingScreenHandler.enchantmentId[j];
+            int l = this.enchantingScreenHandler.enchantmentLevel[j];
+            int m = j + 1;
+            if (this.isPointWithinBounds(60, 14 + 19 * j, 108, 17, mouseX, mouseY) && k > 0 && l >= 0) {
+                List<String> list = Lists.newArrayList();
+                if (l >= 0 && Enchantment.byRawId(l & 0xFF) != null) {
+                    String string = Enchantment.byRawId(l & 0xFF).getTranslatedName((l & 0xFF00) >> 8);
+                    list.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", string));
                 }
 
-                if (!var4) {
-                    if (var8 >= 0) {
-                        var10.add("");
+                if (!bl) {
+                    if (l >= 0) {
+                        list.add("");
                     }
 
-                    if (this.client.player.experienceLevel < var7) {
-                        var10.add(Formatting.RED.toString() + "Level Requirement: " + this.enchantingScreenHandler.enchantmentId[var6]);
+                    if (this.client.player.experienceLevel < k) {
+                        list.add(Formatting.RED.toString() + "Level Requirement: " + this.enchantingScreenHandler.enchantmentId[j]);
                     } else {
-                        String var12 = "";
-                        if (var9 == 1) {
-                            var12 = I18n.translate("container.enchant.lapis.one");
+                        String string2 = "";
+                        if (m == 1) {
+                            string2 = I18n.translate("container.enchant.lapis.one");
                         } else {
-                            var12 = I18n.translate("container.enchant.lapis.many", var9);
+                            string2 = I18n.translate("container.enchant.lapis.many", m);
                         }
 
-                        if (var5 >= var9) {
-                            var10.add(Formatting.GRAY.toString() + "" + var12);
+                        if (i >= m) {
+                            list.add(Formatting.GRAY.toString() + "" + string2);
                         } else {
-                            var10.add(Formatting.RED.toString() + "" + var12);
+                            list.add(Formatting.RED.toString() + "" + string2);
                         }
 
-                        if (var9 == 1) {
-                            var12 = I18n.translate("container.enchant.level.one");
+                        if (m == 1) {
+                            string2 = I18n.translate("container.enchant.level.one");
                         } else {
-                            var12 = I18n.translate("container.enchant.level.many", var9);
+                            string2 = I18n.translate("container.enchant.level.many", m);
                         }
 
-                        var10.add(Formatting.GRAY.toString() + "" + var12);
+                        list.add(Formatting.GRAY.toString() + "" + string2);
                     }
                 }
 
-                this.renderTooltip(var10, var1, var2);
+                this.renderTooltip(list, mouseX, mouseY);
                 break;
             }
         }
     }
 
     public void doTick() {
-        ItemStack var1 = this.screenHandler.getSlot(0).getStack();
-        if (!ItemStack.equalsAll(var1, this.stack)) {
-            this.stack = var1;
+        ItemStack itemStack = this.screenHandler.getSlot(0).getStack();
+        if (!ItemStack.equalsAll(itemStack, this.stack)) {
+            this.stack = itemStack;
 
             do {
                 this.approximatePageAngle = this.approximatePageAngle + (this.random.nextInt(4) - this.random.nextInt(4));
@@ -252,25 +252,25 @@ public class EnchantingScreen extends HandledScreen {
         this.ticks++;
         this.pageAngle = this.nextPageAngle;
         this.pageTurningSpeed = this.nextPageTurningSpeed;
-        boolean var2 = false;
+        boolean bl = false;
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            if (this.enchantingScreenHandler.enchantmentId[var3] != 0) {
-                var2 = true;
+        for (int i = 0; i < 3; i++) {
+            if (this.enchantingScreenHandler.enchantmentId[i] != 0) {
+                bl = true;
             }
         }
 
-        if (var2) {
+        if (bl) {
             this.nextPageTurningSpeed += 0.2F;
         } else {
             this.nextPageTurningSpeed -= 0.2F;
         }
 
         this.nextPageTurningSpeed = MathHelper.clamp(this.nextPageTurningSpeed, 0.0F, 1.0F);
-        float var5 = (this.approximatePageAngle - this.nextPageAngle) * 0.4F;
-        float var4 = 0.2F;
-        var5 = MathHelper.clamp(var5, -var4, var4);
-        this.pageRotationSpeed = this.pageRotationSpeed + (var5 - this.pageRotationSpeed) * 0.9F;
+        float f = (this.approximatePageAngle - this.nextPageAngle) * 0.4F;
+        float g = 0.2F;
+        f = MathHelper.clamp(f, -g, g);
+        this.pageRotationSpeed = this.pageRotationSpeed + (f - this.pageRotationSpeed) * 0.9F;
         this.nextPageAngle = this.nextPageAngle + this.pageRotationSpeed;
     }
 }

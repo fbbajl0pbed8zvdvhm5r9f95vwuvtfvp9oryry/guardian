@@ -7,6 +7,7 @@ import com.google.gson.JsonParser;
 import java.awt.image.BufferedImage;
 import java.io.BufferedReader;
 import java.io.File;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import net.fabricmc.api.EnvType;
@@ -24,59 +25,59 @@ public abstract class AbstractFileResourcePack implements ResourcePack {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final File base;
 
-    public AbstractFileResourcePack(File var1) {
-        this.base = var1;
+    public AbstractFileResourcePack(File file) {
+        this.base = file;
     }
 
-    private static String getFilename(Identifier var0) {
-        return String.format("%s/%s/%s", "assets", var0.getNamespace(), var0.getPath());
+    private static String getFilename(Identifier id) {
+        return String.format("%s/%s/%s", "assets", id.getNamespace(), id.getPath());
     }
 
-    protected static String relativize(File var0, File var1) {
-        return var0.toURI().relativize(var1.toURI()).getPath();
-    }
-
-    @Override
-    public InputStream open(Identifier var1) {
-        return this.openFile(getFilename(var1));
+    protected static String relativize(File base, File target) {
+        return base.toURI().relativize(target.toURI()).getPath();
     }
 
     @Override
-    public boolean contains(Identifier var1) {
-        return this.containsFile(getFilename(var1));
+    public InputStream open(Identifier id) throws IOException {
+        return this.openFile(getFilename(id));
     }
 
-    protected abstract InputStream openFile(String name);
+    @Override
+    public boolean contains(Identifier id) {
+        return this.containsFile(getFilename(id));
+    }
+
+    protected abstract InputStream openFile(String name) throws IOException;
 
     protected abstract boolean containsFile(String name);
 
-    protected void warnNonLowercaseNamespace(String var1) {
-        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", var1, this.base);
+    protected void warnNonLowercaseNamespace(String namespace) {
+        LOGGER.warn("ResourcePack: ignored non-lowercase namespace: %s in %s", namespace, this.base);
     }
 
     @Override
-    public ResourceMetadataProvider parseMetadata(MetadataSerializer var1, String var2) {
-        return parseMetadata(var1, this.openFile("pack.mcmeta"), var2);
+    public <T extends ResourceMetadataProvider> T parseMetadata(MetadataSerializer serializer, String key) throws IOException {
+        return parseMetadata(serializer, this.openFile("pack.mcmeta"), key);
     }
 
-    static ResourceMetadataProvider parseMetadata(MetadataSerializer var0, InputStream var1, String var2) {
-        JsonObject var3 = null;
-        BufferedReader var4 = null;
+    static <T extends ResourceMetadataProvider> T parseMetadata(MetadataSerializer serializer, InputStream inputStream, String key) {
+        JsonObject jsonObject = null;
+        BufferedReader bufferedReader = null;
 
         try {
-            var4 = new BufferedReader(new InputStreamReader(var1, Charsets.UTF_8));
-            var3 = new JsonParser().parse(var4).getAsJsonObject();
-        } catch (RuntimeException var9) {
-            throw new JsonParseException(var9);
+            bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
+            jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+        } catch (RuntimeException runtimeException) {
+            throw new JsonParseException(runtimeException);
         } finally {
-            IOUtils.closeQuietly(var4);
+            IOUtils.closeQuietly(bufferedReader);
         }
 
-        return var0.fromJson(var2, var3);
+        return serializer.fromJson(key, jsonObject);
     }
 
     @Override
-    public BufferedImage getIcon() {
+    public BufferedImage getIcon() throws IOException {
         return TextureUtil.create(this.openFile("pack.png"));
     }
 

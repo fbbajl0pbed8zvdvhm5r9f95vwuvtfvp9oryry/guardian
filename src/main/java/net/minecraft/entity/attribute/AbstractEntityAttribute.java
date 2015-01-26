@@ -6,11 +6,11 @@ public abstract class AbstractEntityAttribute implements EntityAttribute {
     private final double defaultValue;
     private boolean tracked;
 
-    protected AbstractEntityAttribute(EntityAttribute var1, String var2, double var3) {
-        this.field_11926 = var1;
-        this.id = var2;
-        this.defaultValue = var3;
-        if (var2 == null) {
+    protected AbstractEntityAttribute(EntityAttribute entityAttribute, String string, double d) {
+        this.field_11926 = entityAttribute;
+        this.id = string;
+        this.defaultValue = d;
+        if (string == null) {
             throw new IllegalArgumentException("Name cannot be null!");
         }
     }
@@ -30,8 +30,8 @@ public abstract class AbstractEntityAttribute implements EntityAttribute {
         return this.tracked;
     }
 
-    public AbstractEntityAttribute setTracked(boolean var1) {
-        this.tracked = var1;
+    public AbstractEntityAttribute setTracked(boolean tracked) {
+        this.tracked = tracked;
         return this;
     }
 
@@ -46,8 +46,8 @@ public abstract class AbstractEntityAttribute implements EntityAttribute {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return var1 instanceof EntityAttribute && this.id.equals(((EntityAttribute)var1).getId());
+    public boolean equals(Object object) {
+        return object instanceof EntityAttribute && this.id.equals(((EntityAttribute)object).getId());
     }
 }
 

@@ -4,14 +4,14 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public class StewItem extends FoodItem {
-    public StewItem(int var1) {
-        super(var1, false);
+    public StewItem(int i) {
+        super(i, false);
         this.setMaxCount(1);
     }
 
     @Override
-    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
-        super.onFinishUse(var1, var2, var3);
+    public ItemStack onFinishUse(ItemStack stack, World world, PlayerEntity player) {
+        super.onFinishUse(stack, world, player);
         return new ItemStack(Items.BOWL);
     }
 }

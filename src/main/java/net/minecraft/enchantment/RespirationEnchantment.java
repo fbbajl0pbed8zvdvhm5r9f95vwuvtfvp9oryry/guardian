@@ -3,19 +3,19 @@ package net.minecraft.enchantment;
 import net.minecraft.util.Identifier;
 
 public class RespirationEnchantment extends Enchantment {
-    public RespirationEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentTarget.HEAD);
+    public RespirationEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentTarget.HEAD);
         this.setName("oxygen");
     }
 
     @Override
-    public int getMinimumPower(int var1) {
-        return 10 * var1;
+    public int getMinimumPower(int level) {
+        return 10 * level;
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return this.getMinimumPower(var1) + 30;
+    public int getMaximumPower(int level) {
+        return this.getMinimumPower(level) + 30;
     }
 
     @Override

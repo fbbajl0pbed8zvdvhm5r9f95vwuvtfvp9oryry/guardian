@@ -11,7 +11,7 @@ public class NetherBrickBlock extends Block {
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
+    public MaterialColor getMaterialColor(BlockState state) {
         return MaterialColor.NETHER;
     }
 }

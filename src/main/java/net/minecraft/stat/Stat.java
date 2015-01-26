@@ -5,17 +5,13 @@ import java.text.NumberFormat;
 import java.util.Locale;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4968;
-import net.minecraft.class_4969;
-import net.minecraft.class_4970;
-import net.minecraft.class_4971;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.scoreboard.StartupParameter;
 import net.minecraft.text.HoverEvent;
-import net.minecraft.text.HoverEventAction;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.JsonElementProvider;
 
 public class Stat {
     public final String name;
@@ -23,24 +19,67 @@ public class Stat {
     public boolean localOnly;
     private final StatTypeProvider statTypeProvider;
     private final ScoreboardCriterion criterion;
-    private Class jsonElementProvider;
+    private Class<? extends JsonElementProvider> jsonElementProvider;
     private static NumberFormat DEFAULT_NUMBER_FORMAT = NumberFormat.getIntegerInstance(Locale.US);
-    public static StatTypeProvider INTEGER_PROVIDER = new class_4968();
+    public static StatTypeProvider INTEGER_PROVIDER = new StatTypeProvider() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public String formatValue(int value) {
+            return Stat.DEFAULT_NUMBER_FORMAT.format(value);
+        }
+    };
     private static DecimalFormat DEFAULT_DECIMAL_FORMAT = new DecimalFormat("########0.00");
-    public static StatTypeProvider TIME_PROVIDER = new class_4969();
-    public static StatTypeProvider DISTANCE_PROVIDER = new class_4970();
-    public static StatTypeProvider DAMAGE_PROVIDER = new class_4971();
+    public static StatTypeProvider TIME_PROVIDER = new StatTypeProvider() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public String formatValue(int value) {
+            double d = value / 20.0;
+            double e = d / 60.0;
+            double f = e / 60.0;
+            double g = f / 24.0;
+            double h = g / 365.0;
+            if (h > 0.5) {
+                return Stat.DEFAULT_DECIMAL_FORMAT.format(h) + " y";
+            } else if (g > 0.5) {
+                return Stat.DEFAULT_DECIMAL_FORMAT.format(g) + " d";
+            } else if (f > 0.5) {
+                return Stat.DEFAULT_DECIMAL_FORMAT.format(f) + " h";
+            } else {
+                return e > 0.5 ? Stat.DEFAULT_DECIMAL_FORMAT.format(e) + " m" : d + " s";
+            }
+        }
+    };
+    public static StatTypeProvider DISTANCE_PROVIDER = new StatTypeProvider() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public String formatValue(int value) {
+            double d = value / 100.0;
+            double e = d / 1000.0;
+            if (e > 0.5) {
+                return Stat.DEFAULT_DECIMAL_FORMAT.format(e) + " km";
+            } else {
+                return d > 0.5 ? Stat.DEFAULT_DECIMAL_FORMAT.format(d) + " m" : value + " cm";
+            }
+        }
+    };
+    public static StatTypeProvider DAMAGE_PROVIDER = new StatTypeProvider() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public String formatValue(int value) {
+            return Stat.DEFAULT_DECIMAL_FORMAT.format(value * 0.1);
+        }
+    };
 
-    public Stat(String var1, Text var2, StatTypeProvider var3) {
-        this.name = var1;
-        this.nameId = var2;
-        this.statTypeProvider = var3;
+    public Stat(String string, Text text, StatTypeProvider statTypeProvider) {
+        this.name = string;
+        this.nameId = text;
+        this.statTypeProvider = statTypeProvider;
         this.criterion = new StartupParameter(this);
         ScoreboardCriterion.OBJECTIVES.put(this.criterion.getName(), this.criterion);
     }
 
-    public Stat(String var1, Text var2) {
-        this(var1, var2, INTEGER_PROVIDER);
+    public Stat(String string, Text text) {
+        this(string, text, INTEGER_PROVIDER);
     }
 
     public Stat localOnly() {
@@ -50,9 +89,7 @@ public class Stat {
 
     public Stat addStat() {
         if (Stats.ID_TO_STAT.containsKey(this.name)) {
-            throw new RuntimeException(
-                "Duplicate stat id: \"" + ((Stat)Stats.ID_TO_STAT.get(this.name)).nameId + "\" and \"" + this.nameId + "\" at id " + this.name
-            );
+            throw new RuntimeException("Duplicate stat id: \"" + Stats.ID_TO_STAT.get(this.name).nameId + "\" and \"" + this.nameId + "\" at id " + this.name);
         }
 
         Stats.ALL.add(this);
@@ -65,31 +102,31 @@ public class Stat {
     }
 
     @Environment(EnvType.CLIENT)
-    public String formatValue(int var1) {
-        return this.statTypeProvider.formatValue(var1);
+    public String formatValue(int value) {
+        return this.statTypeProvider.formatValue(value);
     }
 
     public Text getText() {
-        Text var1 = this.nameId.copy();
-        var1.getStyle().setFormatting(Formatting.GRAY);
-        var1.getStyle().setHoverEvent(new HoverEvent(HoverEventAction.SHOW_ACHIEVEMENT, new LiteralText(this.name)));
-        return var1;
+        Text text = this.nameId.copy();
+        text.getStyle().setFormatting(Formatting.GRAY);
+        text.getStyle().setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_ACHIEVEMENT, new LiteralText(this.name)));
+        return text;
     }
 
     public Text method_8281() {
-        Text var1 = this.getText();
-        Text var2 = new LiteralText("[").append(var1).append("]");
-        var2.setStyle(var1.getStyle());
-        return var2;
+        Text text = this.getText();
+        Text text2 = new LiteralText("[").append(text).append("]");
+        text2.setStyle(text.getStyle());
+        return text2;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (var1 != null && this.getClass() == var1.getClass()) {
-            Stat var2 = (Stat)var1;
-            return this.name.equals(var2.name);
+        } else if (object != null && this.getClass() == object.getClass()) {
+            Stat stat = (Stat)object;
+            return this.name.equals(stat.name);
         } else {
             return false;
         }
@@ -119,12 +156,12 @@ public class Stat {
         return this.criterion;
     }
 
-    public Class getJsonElementProvider() {
+    public Class<? extends JsonElementProvider> getJsonElementProvider() {
         return this.jsonElementProvider;
     }
 
-    public Stat setJsonElementProvider(Class var1) {
-        this.jsonElementProvider = var1;
+    public Stat setJsonElementProvider(Class<? extends JsonElementProvider> clazz) {
+        this.jsonElementProvider = clazz;
         return this;
     }
 }

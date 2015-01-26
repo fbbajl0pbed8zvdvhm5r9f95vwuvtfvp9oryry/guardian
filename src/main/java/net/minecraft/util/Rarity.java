@@ -9,9 +9,9 @@ public enum Rarity {
     public final Formatting formatting;
     public final String name;
 
-    Rarity(Formatting var3, String var4) {
-        this.formatting = var3;
-        this.name = var4;
+    Rarity(Formatting formatting, String string) {
+        this.formatting = formatting;
+        this.name = string;
     }
 }
 

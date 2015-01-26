@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.Identifier;
 
@@ -25,158 +26,158 @@ public class DrawableHelper {
     public static final Identifier GUI_ICONS_TEXTURE = new Identifier("textures/gui/icons.png");
     protected float zOffset;
 
-    protected void drawHorizontalLine(int var1, int var2, int var3, int var4) {
-        if (var2 < var1) {
-            int var5 = var1;
-            var1 = var2;
-            var2 = var5;
+    protected void drawHorizontalLine(int x1, int x2, int y, int color) {
+        if (x2 < x1) {
+            int i = x1;
+            x1 = x2;
+            x2 = i;
         }
 
-        fill(var1, var3, var2 + 1, var3 + 1, var4);
+        fill(x1, y, x2 + 1, y + 1, color);
     }
 
-    protected void drawVerticalLine(int var1, int var2, int var3, int var4) {
-        if (var3 < var2) {
-            int var5 = var2;
-            var2 = var3;
-            var3 = var5;
+    protected void drawVerticalLine(int x, int y1, int y2, int color) {
+        if (y2 < y1) {
+            int i = y1;
+            y1 = y2;
+            y2 = i;
         }
 
-        fill(var1, var2 + 1, var1 + 1, var3, var4);
+        fill(x, y1 + 1, x + 1, y2, color);
     }
 
-    public static void fill(int var0, int var1, int var2, int var3, int var4) {
-        if (var0 < var2) {
-            int var5 = var0;
-            var0 = var2;
-            var2 = var5;
+    public static void fill(int x1, int y1, int x2, int y2, int color) {
+        if (x1 < x2) {
+            int i = x1;
+            x1 = x2;
+            x2 = i;
         }
 
-        if (var1 < var3) {
-            int var11 = var1;
-            var1 = var3;
-            var3 = var11;
+        if (y1 < y2) {
+            int j = y1;
+            y1 = y2;
+            y2 = j;
         }
 
-        float var12 = (var4 >> 24 & 0xFF) / 255.0F;
-        float var6 = (var4 >> 16 & 0xFF) / 255.0F;
-        float var7 = (var4 >> 8 & 0xFF) / 255.0F;
-        float var8 = (var4 & 0xFF) / 255.0F;
-        Tessellator var9 = Tessellator.getInstance();
-        BufferBuilder var10 = var9.getBuffer();
+        float f = (color >> 24 & 0xFF) / 255.0F;
+        float g = (color >> 16 & 0xFF) / 255.0F;
+        float h = (color >> 8 & 0xFF) / 255.0F;
+        float k = (color & 0xFF) / 255.0F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.enableBlend();
         GlStateManager.disableTexture();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.color(var6, var7, var8, var12);
-        var10.method_21806();
-        var10.method_9742(var0, var3, 0.0);
-        var10.method_9742(var2, var3, 0.0);
-        var10.method_9742(var2, var1, 0.0);
-        var10.method_9742(var0, var1, 0.0);
-        var9.draw();
+        GlStateManager.color(g, h, k, f);
+        bufferBuilder.begin(7, VertexFormats.POSITION);
+        bufferBuilder.vertex(x1, y2, 0.0).next();
+        bufferBuilder.vertex(x2, y2, 0.0).next();
+        bufferBuilder.vertex(x2, y1, 0.0).next();
+        bufferBuilder.vertex(x1, y1, 0.0).next();
+        tessellator.draw();
         GlStateManager.enableTexture();
         GlStateManager.disableBlend();
     }
 
-    protected void fillGradient(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = (var5 >> 24 & 0xFF) / 255.0F;
-        float var8 = (var5 >> 16 & 0xFF) / 255.0F;
-        float var9 = (var5 >> 8 & 0xFF) / 255.0F;
-        float var10 = (var5 & 0xFF) / 255.0F;
-        float var11 = (var6 >> 24 & 0xFF) / 255.0F;
-        float var12 = (var6 >> 16 & 0xFF) / 255.0F;
-        float var13 = (var6 >> 8 & 0xFF) / 255.0F;
-        float var14 = (var6 & 0xFF) / 255.0F;
+    protected void fillGradient(int x1, int y1, int x2, int y2, int color1, int color2) {
+        float f = (color1 >> 24 & 0xFF) / 255.0F;
+        float g = (color1 >> 16 & 0xFF) / 255.0F;
+        float h = (color1 >> 8 & 0xFF) / 255.0F;
+        float i = (color1 & 0xFF) / 255.0F;
+        float j = (color2 >> 24 & 0xFF) / 255.0F;
+        float k = (color2 >> 16 & 0xFF) / 255.0F;
+        float l = (color2 >> 8 & 0xFF) / 255.0F;
+        float m = (color2 & 0xFF) / 255.0F;
         GlStateManager.disableTexture();
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.shadeModel(7425);
-        Tessellator var15 = Tessellator.getInstance();
-        BufferBuilder var16 = var15.getBuffer();
-        var16.method_21806();
-        var16.method_9731(var8, var9, var10, var7);
-        var16.method_9742(var3, var2, this.zOffset);
-        var16.method_9742(var1, var2, this.zOffset);
-        var16.method_9731(var12, var13, var14, var11);
-        var16.method_9742(var1, var4, this.zOffset);
-        var16.method_9742(var3, var4, this.zOffset);
-        var15.draw();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+        bufferBuilder.vertex(x2, y1, this.zOffset).color(g, h, i, f).next();
+        bufferBuilder.vertex(x1, y1, this.zOffset).color(g, h, i, f).next();
+        bufferBuilder.vertex(x1, y2, this.zOffset).color(k, l, m, j).next();
+        bufferBuilder.vertex(x2, y2, this.zOffset).color(k, l, m, j).next();
+        tessellator.draw();
         GlStateManager.shadeModel(7424);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
         GlStateManager.enableTexture();
     }
 
-    public void drawCenteredString(TextRenderer var1, String var2, int var3, int var4, int var5) {
-        var1.drawWithShadow(var2, var3 - var1.getStringWidth(var2) / 2, var4, var5);
+    public void drawCenteredString(TextRenderer textRenderer, String text, int centerX, int y, int color) {
+        textRenderer.drawWithShadow(text, centerX - textRenderer.getStringWidth(text) / 2, y, color);
     }
 
-    public void drawWithShadow(TextRenderer var1, String var2, int var3, int var4, int var5) {
-        var1.drawWithShadow(var2, var3, var4, var5);
+    public void drawWithShadow(TextRenderer textRenderer, String text, int x, int y, int color) {
+        textRenderer.drawWithShadow(text, x, y, color);
     }
 
-    public void drawTexture(int var1, int var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        Tessellator var9 = Tessellator.getInstance();
-        BufferBuilder var10 = var9.getBuffer();
-        var10.method_21806();
-        var10.method_9728(var1 + 0, var2 + var6, this.zOffset, (var3 + 0) * var7, (var4 + var6) * var8);
-        var10.method_9728(var1 + var5, var2 + var6, this.zOffset, (var3 + var5) * var7, (var4 + var6) * var8);
-        var10.method_9728(var1 + var5, var2 + 0, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
-        var10.method_9728(var1 + 0, var2 + 0, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.draw();
+    public void drawTexture(int x, int y, int u, int v, int width, int height) {
+        float f = 0.00390625F;
+        float g = 0.00390625F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x + 0, y + height, this.zOffset).texture((u + 0) * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y + 0, this.zOffset).texture((u + width) * f, (v + 0) * g).next();
+        bufferBuilder.vertex(x + 0, y + 0, this.zOffset).texture((u + 0) * f, (v + 0) * g).next();
+        tessellator.draw();
     }
 
-    public void drawTexture(float var1, float var2, int var3, int var4, int var5, int var6) {
-        float var7 = 0.00390625F;
-        float var8 = 0.00390625F;
-        Tessellator var9 = Tessellator.getInstance();
-        BufferBuilder var10 = var9.getBuffer();
-        var10.method_21806();
-        var10.method_9728(var1 + 0.0F, var2 + var6, this.zOffset, (var3 + 0) * var7, (var4 + var6) * var8);
-        var10.method_9728(var1 + var5, var2 + var6, this.zOffset, (var3 + var5) * var7, (var4 + var6) * var8);
-        var10.method_9728(var1 + var5, var2 + 0.0F, this.zOffset, (var3 + var5) * var7, (var4 + 0) * var8);
-        var10.method_9728(var1 + 0.0F, var2 + 0.0F, this.zOffset, (var3 + 0) * var7, (var4 + 0) * var8);
-        var9.draw();
+    public void drawTexture(float x, float y, int u, int v, int width, int height) {
+        float f = 0.00390625F;
+        float g = 0.00390625F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x + 0.0F, y + height, this.zOffset).texture((u + 0) * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture((u + width) * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y + 0.0F, this.zOffset).texture((u + width) * f, (v + 0) * g).next();
+        bufferBuilder.vertex(x + 0.0F, y + 0.0F, this.zOffset).texture((u + 0) * f, (v + 0) * g).next();
+        tessellator.draw();
     }
 
-    public void drawSprite(int var1, int var2, Sprite var3, int var4, int var5) {
-        Tessellator var6 = Tessellator.getInstance();
-        BufferBuilder var7 = var6.getBuffer();
-        var7.method_21806();
-        var7.method_9728(var1 + 0, var2 + var5, this.zOffset, var3.getMinU(), var3.getMaxV());
-        var7.method_9728(var1 + var4, var2 + var5, this.zOffset, var3.getMaxU(), var3.getMaxV());
-        var7.method_9728(var1 + var4, var2 + 0, this.zOffset, var3.getMaxU(), var3.getMinV());
-        var7.method_9728(var1 + 0, var2 + 0, this.zOffset, var3.getMinU(), var3.getMinV());
-        var6.draw();
+    public void drawSprite(int x, int y, Sprite sprite, int width, int height) {
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x + 0, y + height, this.zOffset).texture(sprite.getMinU(), sprite.getMaxV()).next();
+        bufferBuilder.vertex(x + width, y + height, this.zOffset).texture(sprite.getMaxU(), sprite.getMaxV()).next();
+        bufferBuilder.vertex(x + width, y + 0, this.zOffset).texture(sprite.getMaxU(), sprite.getMinV()).next();
+        bufferBuilder.vertex(x + 0, y + 0, this.zOffset).texture(sprite.getMinU(), sprite.getMinV()).next();
+        tessellator.draw();
     }
 
-    public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, float var6, float var7) {
-        float var8 = 1.0F / var6;
-        float var9 = 1.0F / var7;
-        Tessellator var10 = Tessellator.getInstance();
-        BufferBuilder var11 = var10.getBuffer();
-        var11.method_21806();
-        var11.method_9728(var0, var1 + var5, 0.0, var2 * var8, (var3 + var5) * var9);
-        var11.method_9728(var0 + var4, var1 + var5, 0.0, (var2 + var4) * var8, (var3 + var5) * var9);
-        var11.method_9728(var0 + var4, var1, 0.0, (var2 + var4) * var8, var3 * var9);
-        var11.method_9728(var0, var1, 0.0, var2 * var8, var3 * var9);
-        var10.draw();
+    public static void drawTexture(int x, int y, float u, float v, int width, int height, float textureWidth, float textureHeight) {
+        float f = 1.0F / textureWidth;
+        float g = 1.0F / textureHeight;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x, y + height, 0.0).texture(u * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y + height, 0.0).texture((u + width) * f, (v + height) * g).next();
+        bufferBuilder.vertex(x + width, y, 0.0).texture((u + width) * f, v * g).next();
+        bufferBuilder.vertex(x, y, 0.0).texture(u * f, v * g).next();
+        tessellator.draw();
     }
 
-    public static void drawTexture(int var0, int var1, float var2, float var3, int var4, int var5, int var6, int var7, float var8, float var9) {
-        float var10 = 1.0F / var8;
-        float var11 = 1.0F / var9;
-        Tessellator var12 = Tessellator.getInstance();
-        BufferBuilder var13 = var12.getBuffer();
-        var13.method_21806();
-        var13.method_9728(var0, var1 + var7, 0.0, var2 * var10, (var3 + var5) * var11);
-        var13.method_9728(var0 + var6, var1 + var7, 0.0, (var2 + var4) * var10, (var3 + var5) * var11);
-        var13.method_9728(var0 + var6, var1, 0.0, (var2 + var4) * var10, var3 * var11);
-        var13.method_9728(var0, var1, 0.0, var2 * var10, var3 * var11);
-        var12.draw();
+    public static void drawTexture(
+        int x, int y, float u, float v, int regionWidth, int regionHeight, int width, int height, float textureWidth, float textureHeight
+    ) {
+        float f = 1.0F / textureWidth;
+        float g = 1.0F / textureHeight;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x, y + height, 0.0).texture(u * f, (v + regionHeight) * g).next();
+        bufferBuilder.vertex(x + width, y + height, 0.0).texture((u + regionWidth) * f, (v + regionHeight) * g).next();
+        bufferBuilder.vertex(x + width, y, 0.0).texture((u + regionWidth) * f, v * g).next();
+        bufferBuilder.vertex(x, y, 0.0).texture(u * f, v * g).next();
+        tessellator.draw();
     }
 }
 

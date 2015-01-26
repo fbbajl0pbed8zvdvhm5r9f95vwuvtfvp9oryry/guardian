@@ -2,71 +2,70 @@ package net.minecraft.entity.attribute;
 
 import com.google.common.collect.Sets;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.util.collection.LowercaseMap;
 
 public class EntityAttributeContainer extends AbstractEntityAttributeContainer {
-    private final Set trackedAttributes = Sets.newHashSet();
-    protected final Map instancesByName = new LowercaseMap();
+    private final Set<EntityAttributeInstance> trackedAttributes = Sets.newHashSet();
+    protected final Map<String, EntityAttributeInstance> instancesByName = new LowercaseMap<>();
 
-    public EntityAttributeInstanceImpl get(EntityAttribute var1) {
-        return (EntityAttributeInstanceImpl)super.get(var1);
+    public EntityAttributeInstanceImpl get(EntityAttribute entityAttribute) {
+        return (EntityAttributeInstanceImpl)super.get(entityAttribute);
     }
 
-    public EntityAttributeInstanceImpl get(String var1) {
-        EntityAttributeInstance var2 = super.get(var1);
-        if (var2 == null) {
-            var2 = (EntityAttributeInstance)this.instancesByName.get(var1);
+    public EntityAttributeInstanceImpl get(String string) {
+        EntityAttributeInstance entityAttributeInstance = super.get(string);
+        if (entityAttributeInstance == null) {
+            entityAttributeInstance = this.instancesByName.get(string);
         }
 
-        return (EntityAttributeInstanceImpl)var2;
+        return (EntityAttributeInstanceImpl)entityAttributeInstance;
     }
 
     @Override
-    public EntityAttributeInstance register(EntityAttribute var1) {
-        EntityAttributeInstance var2 = super.register(var1);
-        if (var1 instanceof ClampedEntityAttribute && ((ClampedEntityAttribute)var1).getName() != null) {
-            this.instancesByName.put(((ClampedEntityAttribute)var1).getName(), var2);
+    public EntityAttributeInstance register(EntityAttribute attribute) {
+        EntityAttributeInstance entityAttributeInstance = super.register(attribute);
+        if (attribute instanceof ClampedEntityAttribute && ((ClampedEntityAttribute)attribute).getName() != null) {
+            this.instancesByName.put(((ClampedEntityAttribute)attribute).getName(), entityAttributeInstance);
         }
 
-        return var2;
+        return entityAttributeInstance;
     }
 
     @Override
-    protected EntityAttributeInstance createInstance(EntityAttribute var1) {
-        return new EntityAttributeInstanceImpl(this, var1);
+    protected EntityAttributeInstance createInstance(EntityAttribute attribute) {
+        return new EntityAttributeInstanceImpl(this, attribute);
     }
 
     @Override
-    public void add(EntityAttributeInstance var1) {
-        if (var1.getAttribute().isTracked()) {
-            this.trackedAttributes.add(var1);
+    public void add(EntityAttributeInstance instance) {
+        if (instance.getAttribute().isTracked()) {
+            this.trackedAttributes.add(instance);
         }
 
-        for (EntityAttribute var3 : this.attributeHierarchy.get(var1.getAttribute())) {
-            EntityAttributeInstanceImpl var4 = this.get(var3);
-            if (var4 != null) {
-                var4.invalidateCache();
+        for (EntityAttribute entityAttribute : this.attributeHierarchy.get(instance.getAttribute())) {
+            EntityAttributeInstanceImpl entityAttributeInstanceImpl = this.get(entityAttribute);
+            if (entityAttributeInstanceImpl != null) {
+                entityAttributeInstanceImpl.invalidateCache();
             }
         }
     }
 
-    public Set getTrackedAttributes() {
+    public Set<EntityAttributeInstance> getTrackedAttributes() {
         return this.trackedAttributes;
     }
 
-    public Collection buildTrackedAttributesCollection() {
-        HashSet var1 = Sets.newHashSet();
+    public Collection<EntityAttributeInstance> buildTrackedAttributesCollection() {
+        Set<EntityAttributeInstance> set = Sets.newHashSet();
 
-        for (EntityAttributeInstance var3 : this.values()) {
-            if (var3.getAttribute().isTracked()) {
-                var1.add(var3);
+        for (EntityAttributeInstance entityAttributeInstance : this.values()) {
+            if (entityAttributeInstance.getAttribute().isTracked()) {
+                set.add(entityAttributeInstance);
             }
         }
 
-        return var1;
+        return set;
     }
 }
 

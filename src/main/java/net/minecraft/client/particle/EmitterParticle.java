@@ -13,29 +13,29 @@ public class EmitterParticle extends Particle {
     private int maxEmitterAge;
     private ParticleType types;
 
-    public EmitterParticle(World var1, Entity var2, ParticleType var3) {
-        super(var1, var2.x, var2.getBoundingBox().minY + var2.height / 2.0F, var2.z, var2.velocityX, var2.velocityY, var2.velocityZ);
-        this.entity = var2;
+    public EmitterParticle(World world, Entity entity, ParticleType particleType) {
+        super(world, entity.x, entity.getBoundingBox().minY + entity.height / 2.0F, entity.z, entity.velocityX, entity.velocityY, entity.velocityZ);
+        this.entity = entity;
         this.maxEmitterAge = 3;
-        this.types = var3;
+        this.types = particleType;
         this.tick();
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
     }
 
     @Override
     public void tick() {
-        for (int var1 = 0; var1 < 16; var1++) {
-            double var2 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var4 = this.random.nextFloat() * 2.0F - 1.0F;
-            double var6 = this.random.nextFloat() * 2.0F - 1.0F;
-            if (!(var2 * var2 + var4 * var4 + var6 * var6 > 1.0)) {
-                double var8 = this.entity.x + var2 * this.entity.width / 4.0;
-                double var10 = this.entity.getBoundingBox().minY + this.entity.height / 2.0F + var4 * this.entity.height / 4.0;
-                double var12 = this.entity.z + var6 * this.entity.width / 4.0;
-                this.world.addParticle(this.types, false, var8, var10, var12, var2, var4 + 0.2, var6);
+        for (int i = 0; i < 16; i++) {
+            double d = this.random.nextFloat() * 2.0F - 1.0F;
+            double e = this.random.nextFloat() * 2.0F - 1.0F;
+            double f = this.random.nextFloat() * 2.0F - 1.0F;
+            if (!(d * d + e * e + f * f > 1.0)) {
+                double g = this.entity.x + d * this.entity.width / 4.0;
+                double h = this.entity.getBoundingBox().minY + this.entity.height / 2.0F + e * this.entity.height / 4.0;
+                double j = this.entity.z + f * this.entity.width / 4.0;
+                this.world.addParticle(this.types, false, g, h, j, d, e + 0.2, f);
             }
         }
 

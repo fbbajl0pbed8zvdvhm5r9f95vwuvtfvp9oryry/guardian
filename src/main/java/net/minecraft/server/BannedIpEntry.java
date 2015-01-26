@@ -3,28 +3,28 @@ package net.minecraft.server;
 import com.google.gson.JsonObject;
 import java.util.Date;
 
-public class BannedIpEntry extends BanEntry {
-    public BannedIpEntry(String var1) {
-        this(var1, null, null, null, null);
+public class BannedIpEntry extends BanEntry<String> {
+    public BannedIpEntry(String string) {
+        this(string, null, null, null, null);
     }
 
-    public BannedIpEntry(String var1, Date var2, String var3, Date var4, String var5) {
-        super(var1, var2, var3, var4, var5);
+    public BannedIpEntry(String string, Date date, String string2, Date date2, String string3) {
+        super(string, date, string2, date2, string3);
     }
 
-    public BannedIpEntry(JsonObject var1) {
-        super(getIpFromJson(var1), var1);
+    public BannedIpEntry(JsonObject jsonObject) {
+        super(getIpFromJson(jsonObject), jsonObject);
     }
 
-    private static String getIpFromJson(JsonObject var0) {
-        return var0.has("ip") ? var0.get("ip").getAsString() : null;
+    private static String getIpFromJson(JsonObject json) {
+        return json.has("ip") ? json.get("ip").getAsString() : null;
     }
 
     @Override
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
         if (this.getKey() != null) {
-            var1.addProperty("ip", (String)this.getKey());
-            super.serialize(var1);
+            jsonObject.addProperty("ip", this.getKey());
+            super.serialize(jsonObject);
         }
     }
 }

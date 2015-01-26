@@ -16,19 +16,19 @@ public class DamageEnchantment extends Enchantment {
     private static final int[] field_4451 = new int[]{20, 20, 20};
     public final int typeIndex;
 
-    public DamageEnchantment(int var1, Identifier var2, int var3, int var4) {
-        super(var1, var2, var3, EnchantmentTarget.WEAPON);
-        this.typeIndex = var4;
+    public DamageEnchantment(int i, Identifier identifier, int j, int k) {
+        super(i, identifier, j, EnchantmentTarget.WEAPON);
+        this.typeIndex = k;
     }
 
     @Override
-    public int getMinimumPower(int var1) {
-        return field_4449[this.typeIndex] + (var1 - 1) * field_4450[this.typeIndex];
+    public int getMinimumPower(int level) {
+        return field_4449[this.typeIndex] + (level - 1) * field_4450[this.typeIndex];
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return this.getMinimumPower(var1) + field_4451[this.typeIndex];
+    public int getMaximumPower(int level) {
+        return this.getMinimumPower(level) + field_4451[this.typeIndex];
     }
 
     @Override
@@ -37,13 +37,13 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public float getDamageModifier(int var1, EntityGroup var2) {
+    public float getDamageModifier(int index, EntityGroup target) {
         if (this.typeIndex == 0) {
-            return var1 * 1.25F;
-        } else if (this.typeIndex == 1 && var2 == EntityGroup.UNDEAD) {
-            return var1 * 2.5F;
+            return index * 1.25F;
+        } else if (this.typeIndex == 1 && target == EntityGroup.UNDEAD) {
+            return index * 2.5F;
         } else {
-            return this.typeIndex == 2 && var2 == EntityGroup.ARTHROPOD ? var1 * 2.5F : 0.0F;
+            return this.typeIndex == 2 && target == EntityGroup.ARTHROPOD ? index * 2.5F : 0.0F;
         }
     }
 
@@ -53,22 +53,22 @@ public class DamageEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean differs(Enchantment var1) {
-        return !(var1 instanceof DamageEnchantment);
+    public boolean differs(Enchantment other) {
+        return !(other instanceof DamageEnchantment);
     }
 
     @Override
-    public boolean isAcceptableItem(ItemStack var1) {
-        return var1.getItem() instanceof AxeItem ? true : super.isAcceptableItem(var1);
+    public boolean isAcceptableItem(ItemStack stack) {
+        return stack.getItem() instanceof AxeItem ? true : super.isAcceptableItem(stack);
     }
 
     @Override
-    public void onDamage(LivingEntity var1, Entity var2, int var3) {
-        if (var2 instanceof LivingEntity) {
-            LivingEntity var4 = (LivingEntity)var2;
-            if (this.typeIndex == 2 && var4.getGroup() == EntityGroup.ARTHROPOD) {
-                int var5 = 20 + var1.getRandom().nextInt(10 * var3);
-                var4.addStatusEffect(new StatusEffectInstance(StatusEffect.SLOWNESS.id, var5, 3));
+    public void onDamage(LivingEntity livingEntity, Entity entity, int power) {
+        if (entity instanceof LivingEntity) {
+            LivingEntity livingEntity2 = (LivingEntity)entity;
+            if (this.typeIndex == 2 && livingEntity2.getGroup() == EntityGroup.ARTHROPOD) {
+                int i = 20 + livingEntity.getRandom().nextInt(10 * power);
+                livingEntity2.addStatusEffect(new StatusEffectInstance(StatusEffect.SLOWNESS.id, i, 3));
             }
         }
     }

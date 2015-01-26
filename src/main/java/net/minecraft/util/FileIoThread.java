@@ -6,15 +6,15 @@ import java.util.List;
 
 public class FileIoThread implements Runnable {
     private static final FileIoThread INSTANCE = new FileIoThread();
-    private List callbacks = Collections.synchronizedList(Lists.newArrayList());
+    private List<FileIoCallback> callbacks = Collections.synchronizedList(Lists.newArrayList());
     private volatile long callbackCount;
     private volatile long callbacksCompleted;
     private volatile boolean waiting;
 
     private FileIoThread() {
-        Thread var1 = new Thread(this, "File IO Thread");
-        var1.setPriority(1);
-        var1.start();
+        Thread thread = new Thread(this, "File IO Thread");
+        thread.setPriority(1);
+        thread.start();
     }
 
     public static FileIoThread getInstance() {
@@ -29,38 +29,38 @@ public class FileIoThread implements Runnable {
     }
 
     private void runCallbacks() {
-        for (int var1 = 0; var1 < this.callbacks.size(); var1++) {
-            FileIoCallback var2 = (FileIoCallback)this.callbacks.get(var1);
-            boolean var3 = var2.saveNextChunk();
-            if (!var3) {
-                this.callbacks.remove(var1--);
+        for (int i = 0; i < this.callbacks.size(); i++) {
+            FileIoCallback fileIoCallback = this.callbacks.get(i);
+            boolean bl = fileIoCallback.saveNextChunk();
+            if (!bl) {
+                this.callbacks.remove(i--);
                 this.callbacksCompleted++;
             }
 
             try {
                 Thread.sleep(this.waiting ? 0L : 10L);
-            } catch (InterruptedException var6) {
-                var6.printStackTrace();
+            } catch (InterruptedException interruptedException) {
+                interruptedException.printStackTrace();
             }
         }
 
         if (this.callbacks.isEmpty()) {
             try {
                 Thread.sleep(25L);
-            } catch (InterruptedException var5) {
-                var5.printStackTrace();
+            } catch (InterruptedException interruptedException2) {
+                interruptedException2.printStackTrace();
             }
         }
     }
 
-    public void registerCallback(FileIoCallback var1) {
-        if (!this.callbacks.contains(var1)) {
+    public void registerCallback(FileIoCallback callback) {
+        if (!this.callbacks.contains(callback)) {
             this.callbackCount++;
-            this.callbacks.add(var1);
+            this.callbacks.add(callback);
         }
     }
 
-    public void waitUntilComplete() {
+    public void waitUntilComplete() throws InterruptedException {
         this.waiting = true;
 
         while (this.callbackCount != this.callbacksCompleted) {

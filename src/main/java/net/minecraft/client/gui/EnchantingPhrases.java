@@ -19,22 +19,22 @@ public class EnchantingPhrases {
     }
 
     public String getRandomString() {
-        int var1 = this.random.nextInt(2) + 3;
-        String var2 = "";
+        int i = this.random.nextInt(2) + 3;
+        String string = "";
 
-        for (int var3 = 0; var3 < var1; var3++) {
-            if (var3 > 0) {
-                var2 = var2 + " ";
+        for (int j = 0; j < i; j++) {
+            if (j > 0) {
+                string = string + " ";
             }
 
-            var2 = var2 + this.phrases[this.random.nextInt(this.phrases.length)];
+            string = string + this.phrases[this.random.nextInt(this.phrases.length)];
         }
 
-        return var2;
+        return string;
     }
 
-    public void setSeed(long var1) {
-        this.random.setSeed(var1);
+    public void setSeed(long seed) {
+        this.random.setSeed(seed);
     }
 }
 

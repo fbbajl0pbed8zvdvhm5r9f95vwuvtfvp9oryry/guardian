@@ -11,31 +11,31 @@ import net.minecraft.entity.mob.EndermanEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndermanEntityRenderer extends MobEntityRenderer {
+public class EndermanEntityRenderer extends MobEntityRenderer<EndermanEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/enderman/enderman.png");
     private EndermanEntityModel endermanModel;
     private Random random = new Random();
 
-    public EndermanEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new EndermanEntityModel(0.0F), 0.5F);
+    public EndermanEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new EndermanEntityModel(0.0F), 0.5F);
         this.endermanModel = (EndermanEntityModel)super.model;
         this.addFeature(new EndermanEyesFeatureRenderer(this));
         this.addFeature(new EndermanHeldBlockFeatureRenderer(this));
     }
 
-    public void render(EndermanEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        this.endermanModel.carryingBlock = var1.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
-        this.endermanModel.angry = var1.isAngry();
-        if (var1.isAngry()) {
-            double var10 = 0.02;
-            var2 += this.random.nextGaussian() * var10;
-            var6 += this.random.nextGaussian() * var10;
+    public void render(EndermanEntity endermanEntity, double d, double e, double f, float g, float h) {
+        this.endermanModel.carryingBlock = endermanEntity.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
+        this.endermanModel.angry = endermanEntity.isAngry();
+        if (endermanEntity.isAngry()) {
+            double i = 0.02;
+            d += this.random.nextGaussian() * i;
+            f += this.random.nextGaussian() * i;
         }
 
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(endermanEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTexture(EndermanEntity var1) {
+    protected Identifier getTexture(EndermanEntity endermanEntity) {
         return TEXTURE;
     }
 }

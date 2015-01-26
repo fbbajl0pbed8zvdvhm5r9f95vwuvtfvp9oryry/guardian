@@ -1,15 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2586;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 
-public class TitleS2CPacket implements Packet {
-    private class_2586 field_11678;
+public class TitleS2CPacket implements Packet<ClientPlayPacketListener> {
+    private TitleS2CPacket.Action action;
     private Text title;
     private int fadeInTicks;
     private int stayTicks;
@@ -18,57 +18,57 @@ public class TitleS2CPacket implements Packet {
     public TitleS2CPacket() {
     }
 
-    public TitleS2CPacket(class_2586 var1, Text var2) {
-        this(var1, var2, -1, -1, -1);
+    public TitleS2CPacket(TitleS2CPacket.Action action, Text text) {
+        this(action, text, -1, -1, -1);
     }
 
-    public TitleS2CPacket(int var1, int var2, int var3) {
-        this(class_2586.TIMES, null, var1, var2, var3);
+    public TitleS2CPacket(int i, int j, int k) {
+        this(TitleS2CPacket.Action.TIMES, null, i, j, k);
     }
 
-    public TitleS2CPacket(class_2586 var1, Text var2, int var3, int var4, int var5) {
-        this.field_11678 = var1;
-        this.title = var2;
-        this.fadeInTicks = var3;
-        this.stayTicks = var4;
-        this.fadeOutTicks = var5;
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.field_11678 = (class_2586)var1.readEnumConstant(class_2586.class);
-        if (this.field_11678 == class_2586.TITLE || this.field_11678 == class_2586.SUBTITLE) {
-            this.title = var1.readText();
-        }
-
-        if (this.field_11678 == class_2586.TIMES) {
-            this.fadeInTicks = var1.readInt();
-            this.stayTicks = var1.readInt();
-            this.fadeOutTicks = var1.readInt();
-        }
+    public TitleS2CPacket(TitleS2CPacket.Action action, Text text, int i, int j, int k) {
+        this.action = action;
+        this.title = text;
+        this.fadeInTicks = i;
+        this.stayTicks = j;
+        this.fadeOutTicks = k;
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.field_11678);
-        if (this.field_11678 == class_2586.TITLE || this.field_11678 == class_2586.SUBTITLE) {
-            var1.writeText(this.title);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.action = buf.readEnumConstant(TitleS2CPacket.Action.class);
+        if (this.action == TitleS2CPacket.Action.TITLE || this.action == TitleS2CPacket.Action.SUBTITLE) {
+            this.title = buf.readText();
         }
 
-        if (this.field_11678 == class_2586.TIMES) {
-            var1.writeInt(this.fadeInTicks);
-            var1.writeInt(this.stayTicks);
-            var1.writeInt(this.fadeOutTicks);
+        if (this.action == TitleS2CPacket.Action.TIMES) {
+            this.fadeInTicks = buf.readInt();
+            this.stayTicks = buf.readInt();
+            this.fadeOutTicks = buf.readInt();
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onTitle(this);
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeEnum(this.action);
+        if (this.action == TitleS2CPacket.Action.TITLE || this.action == TitleS2CPacket.Action.SUBTITLE) {
+            buf.writeText(this.title);
+        }
+
+        if (this.action == TitleS2CPacket.Action.TIMES) {
+            buf.writeInt(this.fadeInTicks);
+            buf.writeInt(this.stayTicks);
+            buf.writeInt(this.fadeOutTicks);
+        }
+    }
+
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onTitle(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public class_2586 method_10685() {
-        return this.field_11678;
+    public TitleS2CPacket.Action getAction() {
+        return this.action;
     }
 
     @Environment(EnvType.CLIENT)
@@ -89,6 +89,35 @@ public class TitleS2CPacket implements Packet {
     @Environment(EnvType.CLIENT)
     public int getFadeOutTicks() {
         return this.fadeOutTicks;
+    }
+
+    public enum Action {
+        TITLE,
+        SUBTITLE,
+        TIMES,
+        CLEAR,
+        RESET;
+
+        public static TitleS2CPacket.Action fromName(String name) {
+            for (TitleS2CPacket.Action action : values()) {
+                if (action.name().equalsIgnoreCase(name)) {
+                    return action;
+                }
+            }
+
+            return TITLE;
+        }
+
+        public static String[] getNames() {
+            String[] strings = new String[values().length];
+            int i = 0;
+
+            for (TitleS2CPacket.Action action : values()) {
+                strings[i++] = action.name().toLowerCase();
+            }
+
+            return strings;
+        }
     }
 }
 

@@ -1,112 +1,131 @@
 package net.minecraft.world.level.storage;
 
-import net.minecraft.class_2553;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.LayeredBiomeSource;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.ChunkNibbleArray;
-import net.minecraft.world.level.class_1201;
 
 public class AlphaChunkIo {
-    public static class_1201 method_3955(NbtCompound var0) {
-        int var1 = var0.getInt("xPos");
-        int var2 = var0.getInt("zPos");
-        class_1201 var3 = new class_1201(var1, var2);
-        var3.field_4761 = var0.getByteArray("Blocks");
-        var3.field_4760 = new AlphaChunkDataArray(var0.getByteArray("Data"), 7);
-        var3.field_4759 = new AlphaChunkDataArray(var0.getByteArray("SkyLight"), 7);
-        var3.field_4758 = new AlphaChunkDataArray(var0.getByteArray("BlockLight"), 7);
-        var3.field_4757 = var0.getByteArray("HeightMap");
-        var3.field_4756 = var0.getBoolean("TerrainPopulated");
-        var3.field_4762 = var0.getList("Entities", 10);
-        var3.field_4763 = var0.getList("TileEntities", 10);
-        var3.field_4764 = var0.getList("TileTicks", 10);
+    public static AlphaChunkIo.AlphaChunk readAlphaChunk(NbtCompound nbt) {
+        int i = nbt.getInt("xPos");
+        int j = nbt.getInt("zPos");
+        AlphaChunkIo.AlphaChunk alphaChunk = new AlphaChunkIo.AlphaChunk(i, j);
+        alphaChunk.blocks = nbt.getByteArray("Blocks");
+        alphaChunk.data = new AlphaChunkDataArray(nbt.getByteArray("Data"), 7);
+        alphaChunk.skyLight = new AlphaChunkDataArray(nbt.getByteArray("SkyLight"), 7);
+        alphaChunk.blockLight = new AlphaChunkDataArray(nbt.getByteArray("BlockLight"), 7);
+        alphaChunk.heightMap = nbt.getByteArray("HeightMap");
+        alphaChunk.terrainPopulated = nbt.getBoolean("TerrainPopulated");
+        alphaChunk.entities = nbt.getList("Entities", 10);
+        alphaChunk.blockEntities = nbt.getList("TileEntities", 10);
+        alphaChunk.blockTicks = nbt.getList("TileTicks", 10);
 
         try {
-            var3.field_4755 = var0.getLong("LastUpdate");
-        } catch (ClassCastException var5) {
-            var3.field_4755 = var0.getInt("LastUpdate");
+            alphaChunk.lastUpdate = nbt.getLong("LastUpdate");
+        } catch (ClassCastException classCastException) {
+            alphaChunk.lastUpdate = nbt.getInt("LastUpdate");
         }
 
-        return var3;
+        return alphaChunk;
     }
 
-    public static void method_3956(class_1201 var0, NbtCompound var1, LayeredBiomeSource var2) {
-        var1.putInt("xPos", var0.field_4765);
-        var1.putInt("zPos", var0.field_4766);
-        var1.putLong("LastUpdate", var0.field_4755);
-        int[] var3 = new int[var0.field_4757.length];
+    public static void convertAlphaChunk(AlphaChunkIo.AlphaChunk alphaChunk, NbtCompound nbt, LayeredBiomeSource biomeSource) {
+        nbt.putInt("xPos", alphaChunk.x);
+        nbt.putInt("zPos", alphaChunk.z);
+        nbt.putLong("LastUpdate", alphaChunk.lastUpdate);
+        int[] is = new int[alphaChunk.heightMap.length];
 
-        for (int var4 = 0; var4 < var0.field_4757.length; var4++) {
-            var3[var4] = var0.field_4757[var4];
+        for (int i = 0; i < alphaChunk.heightMap.length; i++) {
+            is[i] = alphaChunk.heightMap[i];
         }
 
-        var1.putIntArray("HeightMap", var3);
-        var1.putBoolean("TerrainPopulated", var0.field_4756);
-        NbtList var16 = new NbtList();
+        nbt.putIntArray("HeightMap", is);
+        nbt.putBoolean("TerrainPopulated", alphaChunk.terrainPopulated);
+        NbtList nbtList = new NbtList();
 
-        for (int var5 = 0; var5 < 8; var5++) {
-            boolean var6 = true;
+        for (int j = 0; j < 8; j++) {
+            boolean bl = true;
 
-            for (int var7 = 0; var7 < 16 && var6; var7++) {
-                for (int var8 = 0; var8 < 16 && var6; var8++) {
-                    for (int var9 = 0; var9 < 16; var9++) {
-                        int var10 = var7 << 11 | var9 << 7 | var8 + (var5 << 4);
-                        byte var11 = var0.field_4761[var10];
-                        if (var11 != 0) {
-                            var6 = false;
+            for (int k = 0; k < 16 && bl; k++) {
+                for (int l = 0; l < 16 && bl; l++) {
+                    for (int m = 0; m < 16; m++) {
+                        int n = k << 11 | m << 7 | l + (j << 4);
+                        int o = alphaChunk.blocks[n];
+                        if (o != 0) {
+                            bl = false;
                             break;
                         }
                     }
                 }
             }
 
-            if (!var6) {
-                byte[] var19 = new byte[4096];
-                ChunkNibbleArray var21 = new ChunkNibbleArray();
-                ChunkNibbleArray var23 = new ChunkNibbleArray();
-                ChunkNibbleArray var24 = new ChunkNibbleArray();
+            if (!bl) {
+                byte[] bs = new byte[4096];
+                ChunkNibbleArray chunkNibbleArray = new ChunkNibbleArray();
+                ChunkNibbleArray chunkNibbleArray2 = new ChunkNibbleArray();
+                ChunkNibbleArray chunkNibbleArray3 = new ChunkNibbleArray();
 
-                for (int var25 = 0; var25 < 16; var25++) {
-                    for (int var12 = 0; var12 < 16; var12++) {
-                        for (int var13 = 0; var13 < 16; var13++) {
-                            int var14 = var25 << 11 | var13 << 7 | var12 + (var5 << 4);
-                            byte var15 = var0.field_4761[var14];
-                            var19[var12 << 8 | var13 << 4 | var25] = (byte)(var15 & 0xFF);
-                            var21.set(var25, var12, var13, var0.field_4760.get(var25, var12 + (var5 << 4), var13));
-                            var23.set(var25, var12, var13, var0.field_4759.get(var25, var12 + (var5 << 4), var13));
-                            var24.set(var25, var12, var13, var0.field_4758.get(var25, var12 + (var5 << 4), var13));
+                for (int p = 0; p < 16; p++) {
+                    for (int q = 0; q < 16; q++) {
+                        for (int r = 0; r < 16; r++) {
+                            int s = p << 11 | r << 7 | q + (j << 4);
+                            int t = alphaChunk.blocks[s];
+                            bs[q << 8 | r << 4 | p] = (byte)(t & 0xFF);
+                            chunkNibbleArray.set(p, q, r, alphaChunk.data.get(p, q + (j << 4), r));
+                            chunkNibbleArray2.set(p, q, r, alphaChunk.skyLight.get(p, q + (j << 4), r));
+                            chunkNibbleArray3.set(p, q, r, alphaChunk.blockLight.get(p, q + (j << 4), r));
                         }
                     }
                 }
 
-                NbtCompound var26 = new NbtCompound();
-                var26.putByte("Y", (byte)(var5 & 0xFF));
-                var26.putByteArray("Blocks", var19);
-                var26.putByteArray("Data", var21.getValue());
-                var26.putByteArray("SkyLight", var23.getValue());
-                var26.putByteArray("BlockLight", var24.getValue());
-                var16.add(var26);
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Y", (byte)(j & 0xFF));
+                nbtCompound.putByteArray("Blocks", bs);
+                nbtCompound.putByteArray("Data", chunkNibbleArray.getValue());
+                nbtCompound.putByteArray("SkyLight", chunkNibbleArray2.getValue());
+                nbtCompound.putByteArray("BlockLight", chunkNibbleArray3.getValue());
+                nbtList.add(nbtCompound);
             }
         }
 
-        var1.put("Sections", var16);
-        byte[] var17 = new byte[256];
-        class_2553 var18 = new class_2553();
+        nbt.put("Sections", nbtList);
+        byte[] cs = new byte[256];
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var20 = 0; var20 < 16; var20++) {
-            for (int var22 = 0; var22 < 16; var22++) {
-                var18.method_10512(var0.field_4765 << 4 | var20, 0, var0.field_4766 << 4 | var22);
-                var17[var22 << 4 | var20] = (byte)(var2.getBiomeAt(var18, Biome.DEFAULT).id & 0xFF);
+        for (int u = 0; u < 16; u++) {
+            for (int v = 0; v < 16; v++) {
+                mutable.setPosition(alphaChunk.x << 4 | u, 0, alphaChunk.z << 4 | v);
+                cs[v << 4 | u] = (byte)(biomeSource.getBiomeAt(mutable, Biome.DEFAULT).id & 0xFF);
             }
         }
 
-        var1.putByteArray("Biomes", var17);
-        var1.put("Entities", var0.field_4762);
-        var1.put("TileEntities", var0.field_4763);
-        if (var0.field_4764 != null) {
-            var1.put("TileTicks", var0.field_4764);
+        nbt.putByteArray("Biomes", cs);
+        nbt.put("Entities", alphaChunk.entities);
+        nbt.put("TileEntities", alphaChunk.blockEntities);
+        if (alphaChunk.blockTicks != null) {
+            nbt.put("TileTicks", alphaChunk.blockTicks);
+        }
+    }
+
+    public static class AlphaChunk {
+        public long lastUpdate;
+        public boolean terrainPopulated;
+        public byte[] heightMap;
+        public AlphaChunkDataArray blockLight;
+        public AlphaChunkDataArray skyLight;
+        public AlphaChunkDataArray data;
+        public byte[] blocks;
+        public NbtList entities;
+        public NbtList blockEntities;
+        public NbtList blockTicks;
+        public final int x;
+        public final int z;
+
+        public AlphaChunk(int i, int j) {
+            this.x = i;
+            this.z = j;
         }
     }
 }

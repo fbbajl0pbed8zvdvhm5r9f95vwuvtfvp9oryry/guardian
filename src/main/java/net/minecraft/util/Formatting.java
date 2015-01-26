@@ -2,8 +2,8 @@ package net.minecraft.util;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
@@ -33,7 +33,7 @@ public enum Formatting {
     ITALIC("ITALIC", 'o', true),
     RESET("RESET", 'r', -1);
 
-    private static final Map BY_NAME = Maps.newHashMap();
+    private static final Map<String, Formatting> BY_NAME = Maps.newHashMap();
     private static final Pattern FORMATTING_CODE_PATTERN = Pattern.compile("(?i)" + String.valueOf('§') + "[0-9A-FK-OR]");
     private final String name;
     private final char code;
@@ -41,24 +41,24 @@ public enum Formatting {
     private final String stringValue;
     private final int colorIndex;
 
-    private static String sanitize(String var0) {
-        return var0.toLowerCase().replaceAll("[^a-z]", "");
+    private static String sanitize(String name) {
+        return name.toLowerCase().replaceAll("[^a-z]", "");
     }
 
-    Formatting(String var3, char var4, int var5) {
-        this(var3, var4, false, var5);
+    Formatting(String string, char c, int i) {
+        this(string, c, false, i);
     }
 
-    Formatting(String var3, char var4, boolean var5) {
-        this(var3, var4, var5, -1);
+    Formatting(String string, char c, boolean bl) {
+        this(string, c, bl, -1);
     }
 
-    Formatting(String var3, char var4, boolean var5, int var6) {
-        this.name = var3;
-        this.code = var4;
-        this.modifier = var5;
-        this.colorIndex = var6;
-        this.stringValue = "§" + var4;
+    Formatting(String string, char c, boolean bl, int i) {
+        this.name = string;
+        this.code = c;
+        this.modifier = bl;
+        this.colorIndex = i;
+        this.stringValue = "§" + c;
     }
 
     public int getColorIndex() {
@@ -83,43 +83,43 @@ public enum Formatting {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String strip(String var0) {
-        return var0 == null ? null : FORMATTING_CODE_PATTERN.matcher(var0).replaceAll("");
+    public static String strip(String string) {
+        return string == null ? null : FORMATTING_CODE_PATTERN.matcher(string).replaceAll("");
     }
 
-    public static Formatting byName(String var0) {
-        return var0 == null ? null : (Formatting)BY_NAME.get(sanitize(var0));
+    public static Formatting byName(String name) {
+        return name == null ? null : BY_NAME.get(sanitize(name));
     }
 
-    public static Formatting byColorIndex(int var0) {
-        if (var0 < 0) {
+    public static Formatting byColorIndex(int colorIndex) {
+        if (colorIndex < 0) {
             return RESET;
         }
 
-        for (Formatting var4 : values()) {
-            if (var4.getColorIndex() == var0) {
-                return var4;
+        for (Formatting formatting : values()) {
+            if (formatting.getColorIndex() == colorIndex) {
+                return formatting;
             }
         }
 
         return null;
     }
 
-    public static Collection getNames(boolean var0, boolean var1) {
-        ArrayList var2 = Lists.newArrayList();
+    public static Collection<String> getNames(boolean colors, boolean modifiers) {
+        List<String> list = Lists.newArrayList();
 
-        for (Formatting var6 : values()) {
-            if ((!var6.isColor() || var0) && (!var6.isModifier() || var1)) {
-                var2.add(var6.getName());
+        for (Formatting formatting : values()) {
+            if ((!formatting.isColor() || colors) && (!formatting.isModifier() || modifiers)) {
+                list.add(formatting.getName());
             }
         }
 
-        return var2;
+        return list;
     }
 
     static {
-        for (Formatting var3 : values()) {
-            BY_NAME.put(sanitize(var3.name), var3);
+        for (Formatting formatting : values()) {
+            BY_NAME.put(sanitize(formatting.name), formatting);
         }
     }
 }

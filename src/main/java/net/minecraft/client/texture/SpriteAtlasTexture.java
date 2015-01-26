@@ -4,15 +4,12 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4830;
-import net.minecraft.class_4831;
-import net.minecraft.class_4832;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.TextureStitchException;
 import net.minecraft.client.render.TextureStitcher;
@@ -33,209 +30,221 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Identifier MISSING = new Identifier("missingno");
     public static final Identifier BLOCK_ATLAS_TEX = new Identifier("textures/atlas/blocks.png");
-    private final List animatedSprites = Lists.newArrayList();
-    private final Map spritesToLoad = Maps.newHashMap();
-    private final Map sprites = Maps.newHashMap();
+    private final List<Sprite> animatedSprites = Lists.newArrayList();
+    private final Map<String, Sprite> spritesToLoad = Maps.newHashMap();
+    private final Map<String, Sprite> sprites = Maps.newHashMap();
     private final String name;
     private final TextureCreator textureCreator;
     private int maxTextureSize;
     private final Sprite texture = new Sprite("missingno");
 
-    public SpriteAtlasTexture(String var1) {
-        this(var1, null);
+    public SpriteAtlasTexture(String string) {
+        this(string, null);
     }
 
-    public SpriteAtlasTexture(String var1, TextureCreator var2) {
-        this.name = var1;
-        this.textureCreator = var2;
+    public SpriteAtlasTexture(String string, TextureCreator textureCreator) {
+        this.name = string;
+        this.textureCreator = textureCreator;
     }
 
     private void method_5829() {
-        int[] var1 = TextureUtil.field_6583;
+        int[] is = TextureUtil.field_6583;
         this.texture.setWidth(16);
         this.texture.setHeight(16);
-        int[][] var2 = new int[this.maxTextureSize + 1][];
-        var2[0] = var1;
-        this.texture.setFrames(Lists.newArrayList(var2));
+        int[][] js = new int[this.maxTextureSize + 1][];
+        js[0] = is;
+        this.texture.setFrames(Lists.newArrayList(js));
     }
 
     @Override
-    public void load(ResourceManager var1) {
+    public void load(ResourceManager manager) throws IOException {
         if (this.textureCreator != null) {
-            this.method_10315(var1, this.textureCreator);
+            this.method_10315(manager, this.textureCreator);
         }
     }
 
-    public void method_10315(ResourceManager var1, TextureCreator var2) {
+    public void method_10315(ResourceManager manager, TextureCreator creator) {
         this.spritesToLoad.clear();
-        var2.create(this);
+        creator.create(this);
         this.method_5829();
         this.clearGlId();
-        this.method_7005(var1);
+        this.method_7005(manager);
     }
 
-    public void method_7005(ResourceManager var1) {
-        int var2 = MinecraftClient.getMaxTextureSize();
-        TextureStitcher var3 = new TextureStitcher(var2, var2, true, 0, this.maxTextureSize);
+    public void method_7005(ResourceManager manager) {
+        int i = MinecraftClient.getMaxTextureSize();
+        TextureStitcher textureStitcher = new TextureStitcher(i, i, true, 0, this.maxTextureSize);
         this.sprites.clear();
         this.animatedSprites.clear();
-        int var4 = Integer.MAX_VALUE;
-        int var5 = 1 << this.maxTextureSize;
+        int j = Integer.MAX_VALUE;
+        int k = 1 << this.maxTextureSize;
 
-        for (Entry var7 : this.spritesToLoad.entrySet()) {
-            Sprite var8 = (Sprite)var7.getValue();
-            Identifier var9 = new Identifier(var8.getName());
-            Identifier var10 = this.method_7003(var9, 0);
+        for (Entry<String, Sprite> entry : this.spritesToLoad.entrySet()) {
+            Sprite sprite = entry.getValue();
+            Identifier identifier = new Identifier(sprite.getName());
+            Identifier identifier2 = this.method_7003(identifier, 0);
 
             try {
-                Resource var11 = var1.getResource(var10);
-                BufferedImage[] var12 = new BufferedImage[1 + this.maxTextureSize];
-                var12[0] = TextureUtil.create(var11.getInputStream());
-                TextureResourceMetadata var13 = (TextureResourceMetadata)var11.getMetadata("texture");
-                if (var13 != null) {
-                    List var14 = var13.method_7049();
-                    if (!var14.isEmpty()) {
-                        int var15 = var12[0].getWidth();
-                        int var16 = var12[0].getHeight();
-                        if (MathHelper.smallestEncompassingPowerOfTwo(var15) != var15 || MathHelper.smallestEncompassingPowerOfTwo(var16) != var16) {
+                Resource resource = manager.getResource(identifier2);
+                BufferedImage[] bufferedImages = new BufferedImage[1 + this.maxTextureSize];
+                bufferedImages[0] = TextureUtil.create(resource.getInputStream());
+                TextureResourceMetadata textureResourceMetadata = resource.getMetadata("texture");
+                if (textureResourceMetadata != null) {
+                    List<Integer> list = textureResourceMetadata.method_7049();
+                    if (!list.isEmpty()) {
+                        int l = bufferedImages[0].getWidth();
+                        int m = bufferedImages[0].getHeight();
+                        if (MathHelper.smallestEncompassingPowerOfTwo(l) != l || MathHelper.smallestEncompassingPowerOfTwo(m) != m) {
                             throw new RuntimeException("Unable to load extra miplevels, source-texture is not power of two");
                         }
                     }
 
-                    for (int var42 : var14) {
-                        if (var42 > 0 && var42 < var12.length - 1 && var12[var42] == null) {
-                            Identifier var17 = this.method_7003(var9, var42);
+                    for (int n : list) {
+                        if (n > 0 && n < bufferedImages.length - 1 && bufferedImages[n] == null) {
+                            Identifier identifier3 = this.method_7003(identifier, n);
 
                             try {
-                                var12[var42] = TextureUtil.create(var1.getResource(var17).getInputStream());
-                            } catch (IOException var22) {
-                                LOGGER.error("Unable to load miplevel {} from: {}", var42, var17, var22);
+                                bufferedImages[n] = TextureUtil.create(manager.getResource(identifier3).getInputStream());
+                            } catch (IOException iOException) {
+                                LOGGER.error("Unable to load miplevel {} from: {}", n, identifier3, iOException);
                             }
                         }
                     }
                 }
 
-                AnimationMetadata var39 = (AnimationMetadata)var11.getMetadata("animation");
-                var8.method_7009(var12, var39);
-            } catch (RuntimeException var23) {
-                LOGGER.error("Unable to parse metadata from " + var10, var23);
+                AnimationMetadata animationMetadata = resource.getMetadata("animation");
+                sprite.method_7009(bufferedImages, animationMetadata);
+            } catch (RuntimeException runtimeException) {
+                LOGGER.error("Unable to parse metadata from " + identifier2, runtimeException);
                 continue;
-            } catch (IOException var24) {
-                LOGGER.error("Using missing texture, unable to load " + var10, var24);
+            } catch (IOException iOException2) {
+                LOGGER.error("Using missing texture, unable to load " + identifier2, iOException2);
                 continue;
             }
 
-            var4 = Math.min(var4, Math.min(var8.getWidth(), var8.getHeight()));
-            int var34 = Math.min(Integer.lowestOneBit(var8.getWidth()), Integer.lowestOneBit(var8.getHeight()));
-            if (var34 < var5) {
+            j = Math.min(j, Math.min(sprite.getWidth(), sprite.getHeight()));
+            int o = Math.min(Integer.lowestOneBit(sprite.getWidth()), Integer.lowestOneBit(sprite.getHeight()));
+            if (o < k) {
                 LOGGER.warn(
                     "Texture {} with size {}x{} limits mip level from {} to {}",
-                    var10,
-                    var8.getWidth(),
-                    var8.getHeight(),
-                    MathHelper.log2(var5),
-                    MathHelper.log2(var34)
+                    identifier2,
+                    sprite.getWidth(),
+                    sprite.getHeight(),
+                    MathHelper.log2(k),
+                    MathHelper.log2(o)
                 );
-                var5 = var34;
+                k = o;
             }
 
-            var3.add(var8);
+            textureStitcher.add(sprite);
         }
 
-        int var25 = Math.min(var4, var5);
-        int var26 = MathHelper.log2(var25);
-        if (var26 < this.maxTextureSize) {
-            LOGGER.debug("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.name, this.maxTextureSize, var26, var25);
-            this.maxTextureSize = var26;
+        int p = Math.min(j, k);
+        int q = MathHelper.log2(p);
+        if (q < this.maxTextureSize) {
+            LOGGER.debug("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.name, this.maxTextureSize, q, p);
+            this.maxTextureSize = q;
         }
 
-        for (Sprite var29 : this.spritesToLoad.values()) {
+        for (final Sprite sprite2 : this.spritesToLoad.values()) {
             try {
-                var29.method_7013(this.maxTextureSize);
-            } catch (Throwable var21) {
-                CrashReport var35 = CrashReport.create(var21, "Applying mipmap");
-                CrashReportSection var37 = var35.addElement("Sprite being mipmapped");
-                var37.add("Sprite name", new class_4830(this, var29));
-                var37.add("Sprite size", new class_4831(this, var29));
-                var37.add("Sprite frames", new class_4832(this, var29));
-                var37.add("Mipmap levels", this.maxTextureSize);
-                throw new CrashException(var35);
+                sprite2.method_7013(this.maxTextureSize);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Applying mipmap");
+                CrashReportSection crashReportSection = crashReport.addElement("Sprite being mipmapped");
+                crashReportSection.add("Sprite name", new Callable<String>() {
+                    public String call() throws Exception {
+                        return sprite2.getName();
+                    }
+                });
+                crashReportSection.add("Sprite size", new Callable<String>() {
+                    public String call() throws Exception {
+                        return sprite2.getWidth() + " x " + sprite2.getHeight();
+                    }
+                });
+                crashReportSection.add("Sprite frames", new Callable<String>() {
+                    public String call() throws Exception {
+                        return sprite2.getSize() + " frames";
+                    }
+                });
+                crashReportSection.add("Mipmap levels", this.maxTextureSize);
+                throw new CrashException(crashReport);
             }
         }
 
         this.texture.method_7013(this.maxTextureSize);
-        var3.add(this.texture);
+        textureStitcher.add(this.texture);
 
         try {
-            var3.stitch();
-        } catch (TextureStitchException var20) {
-            throw var20;
+            textureStitcher.stitch();
+        } catch (TextureStitchException textureStitchException) {
+            throw textureStitchException;
         }
 
-        LOGGER.info("Created: {}x{} {}-atlas", var3.getWidth(), var3.getHeight(), this.name);
-        TextureUtil.prepareImage(this.getGlId(), this.maxTextureSize, var3.getWidth(), var3.getHeight());
-        HashMap var28 = Maps.newHashMap(this.spritesToLoad);
+        LOGGER.info("Created: {}x{} {}-atlas", textureStitcher.getWidth(), textureStitcher.getHeight(), this.name);
+        TextureUtil.prepareImage(this.getGlId(), this.maxTextureSize, textureStitcher.getWidth(), textureStitcher.getHeight());
+        Map<String, Sprite> map = Maps.newHashMap(this.spritesToLoad);
 
-        for (Sprite var32 : var3.getStitchedSprites()) {
-            String var36 = var32.getName();
-            var28.remove(var36);
-            this.sprites.put(var36, var32);
+        for (Sprite sprite3 : textureStitcher.getStitchedSprites()) {
+            String string = sprite3.getName();
+            map.remove(string);
+            this.sprites.put(string, sprite3);
 
             try {
-                TextureUtil.method_7027(var32.method_5831(0), var32.getWidth(), var32.getHeight(), var32.getX(), var32.getY(), false, false);
-            } catch (Throwable var19) {
-                CrashReport var38 = CrashReport.create(var19, "Stitching texture atlas");
-                CrashReportSection var40 = var38.addElement("Texture being stitched together");
-                var40.add("Atlas path", this.name);
-                var40.add("Sprite", var32);
-                throw new CrashException(var38);
+                TextureUtil.method_7027(sprite3.method_5831(0), sprite3.getWidth(), sprite3.getHeight(), sprite3.getX(), sprite3.getY(), false, false);
+            } catch (Throwable throwable2) {
+                CrashReport crashReport2 = CrashReport.create(throwable2, "Stitching texture atlas");
+                CrashReportSection crashReportSection2 = crashReport2.addElement("Texture being stitched together");
+                crashReportSection2.add("Atlas path", this.name);
+                crashReportSection2.add("Sprite", sprite3);
+                throw new CrashException(crashReport2);
             }
 
-            if (var32.hasMeta()) {
-                this.animatedSprites.add(var32);
+            if (sprite3.hasMeta()) {
+                this.animatedSprites.add(sprite3);
             }
         }
 
-        for (Sprite var33 : var28.values()) {
-            var33.copyData(this.texture);
+        for (Sprite sprite4 : map.values()) {
+            sprite4.copyData(this.texture);
         }
     }
 
-    private Identifier method_7003(Identifier var1, int var2) {
-        return var2 == 0
-            ? new Identifier(var1.getNamespace(), String.format("%s/%s%s", this.name, var1.getPath(), ".png"))
-            : new Identifier(var1.getNamespace(), String.format("%s/mipmaps/%s.%d%s", this.name, var1.getPath(), var2, ".png"));
+    private Identifier method_7003(Identifier identifier, int i) {
+        return i == 0
+            ? new Identifier(identifier.getNamespace(), String.format("%s/%s%s", this.name, identifier.getPath(), ".png"))
+            : new Identifier(identifier.getNamespace(), String.format("%s/mipmaps/%s.%d%s", this.name, identifier.getPath(), i, ".png"));
     }
 
-    public Sprite getSprite(String var1) {
-        Sprite var2 = (Sprite)this.sprites.get(var1);
-        if (var2 == null) {
-            var2 = this.texture;
+    public Sprite getSprite(String identifier) {
+        Sprite sprite = this.sprites.get(identifier);
+        if (sprite == null) {
+            sprite = this.texture;
         }
 
-        return var2;
+        return sprite;
     }
 
     public void update() {
         TextureUtil.bindTexture(this.getGlId());
 
-        for (Sprite var2 : this.animatedSprites) {
-            var2.update();
+        for (Sprite sprite : this.animatedSprites) {
+            sprite.update();
         }
     }
 
-    public Sprite getSprite(Identifier var1) {
-        if (var1 == null) {
+    public Sprite getSprite(Identifier identifier) {
+        if (identifier == null) {
             throw new IllegalArgumentException("Location cannot be null!");
         }
 
-        Sprite var2 = (Sprite)this.spritesToLoad.get(var1);
-        if (var2 == null) {
-            var2 = Sprite.get(var1);
-            this.spritesToLoad.put(var1.toString(), var2);
+        Sprite sprite = this.spritesToLoad.get(identifier);
+        if (sprite == null) {
+            sprite = Sprite.get(identifier);
+            this.spritesToLoad.put(identifier.toString(), sprite);
         }
 
-        return var2;
+        return sprite;
     }
 
     @Override
@@ -243,8 +252,8 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
         this.update();
     }
 
-    public void setMaxTextureSize(int var1) {
-        this.maxTextureSize = var1;
+    public void setMaxTextureSize(int size) {
+        this.maxTextureSize = size;
     }
 
     public Sprite getTexture() {

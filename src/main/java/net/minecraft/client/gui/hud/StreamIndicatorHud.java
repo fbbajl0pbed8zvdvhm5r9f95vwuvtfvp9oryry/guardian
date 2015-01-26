@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -15,57 +16,57 @@ public class StreamIndicatorHud {
     private float streamIndicatorAlpha = 1.0F;
     private int streamIndicatorAlphaFade = 1;
 
-    public StreamIndicatorHud(MinecraftClient var1) {
-        this.client = var1;
+    public StreamIndicatorHud(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
     }
 
-    public void render(int var1, int var2) {
+    public void render(int x, int y) {
         if (this.client.getTwitchStreamProvider().isLive()) {
             GlStateManager.enableBlend();
-            int var3 = this.client.getTwitchStreamProvider().getViewerCount();
-            if (var3 > 0) {
-                String var4 = "" + var3;
-                int var5 = this.client.textRenderer.getStringWidth(var4);
-                byte var6 = 20;
-                int var7 = var1 - var5 - 1;
-                int var8 = var2 + 20 - 1;
-                int var9 = var1;
-                int var10 = var2 + 20 + this.client.textRenderer.fontHeight - 1;
+            int i = this.client.getTwitchStreamProvider().getViewerCount();
+            if (i > 0) {
+                String string = "" + i;
+                int j = this.client.textRenderer.getStringWidth(string);
+                int k = 20;
+                int l = x - j - 1;
+                int m = y + 20 - 1;
+                int n = x;
+                int o = y + 20 + this.client.textRenderer.fontHeight - 1;
                 GlStateManager.disableTexture();
-                Tessellator var11 = Tessellator.getInstance();
-                BufferBuilder var12 = var11.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 GlStateManager.color(0.0F, 0.0F, 0.0F, (0.65F + 0.35000002F * this.streamIndicatorAlpha) / 2.0F);
-                var12.method_21806();
-                var12.method_9742(var7, var10, 0.0);
-                var12.method_9742(var9, var10, 0.0);
-                var12.method_9742(var9, var8, 0.0);
-                var12.method_9742(var7, var8, 0.0);
-                var11.draw();
+                bufferBuilder.begin(7, VertexFormats.POSITION);
+                bufferBuilder.vertex(l, o, 0.0).next();
+                bufferBuilder.vertex(n, o, 0.0).next();
+                bufferBuilder.vertex(n, m, 0.0).next();
+                bufferBuilder.vertex(l, m, 0.0).next();
+                tessellator.draw();
                 GlStateManager.enableTexture();
-                this.client.textRenderer.draw(var4, var1 - var5, var2 + 20, 16777215);
+                this.client.textRenderer.draw(string, x - j, y + 20, 16777215);
             }
 
-            this.render(var1, var2, this.getPauseTextureStart(), 0);
-            this.render(var1, var2, this.getMuteTextureStart(), 17);
+            this.render(x, y, this.getPauseTextureStart(), 0);
+            this.render(x, y, this.getMuteTextureStart(), 17);
         }
     }
 
-    private void render(int var1, int var2, int var3, int var4) {
+    private void render(int x, int y, int u, int v) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 0.65F + 0.35000002F * this.streamIndicatorAlpha);
         this.client.getTextureManager().bindTexture(STREAM_INDICATOR);
-        float var5 = 150.0F;
-        float var6 = 0.0F;
-        float var7 = var3 * 0.015625F;
-        float var8 = 1.0F;
-        float var9 = (var3 + 16) * 0.015625F;
-        Tessellator var10 = Tessellator.getInstance();
-        BufferBuilder var11 = var10.getBuffer();
-        var11.method_21806();
-        var11.method_9728(var1 - 16 - var4, var2 + 16, var5, var6, var9);
-        var11.method_9728(var1 - var4, var2 + 16, var5, var8, var9);
-        var11.method_9728(var1 - var4, var2 + 0, var5, var8, var7);
-        var11.method_9728(var1 - 16 - var4, var2 + 0, var5, var6, var7);
-        var10.draw();
+        float f = 150.0F;
+        float g = 0.0F;
+        float h = u * 0.015625F;
+        float i = 1.0F;
+        float j = (u + 16) * 0.015625F;
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+        bufferBuilder.vertex(x - 16 - v, y + 16, f).texture(g, j).next();
+        bufferBuilder.vertex(x - v, y + 16, f).texture(i, j).next();
+        bufferBuilder.vertex(x - v, y + 0, f).texture(i, h).next();
+        bufferBuilder.vertex(x - 16 - v, y + 0, f).texture(g, h).next();
+        tessellator.draw();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
     }
 

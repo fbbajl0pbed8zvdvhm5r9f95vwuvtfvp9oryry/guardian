@@ -15,16 +15,16 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class LeashKnotEntity extends AbstractDecorationEntity {
-    public LeashKnotEntity(World var1) {
-        super(var1);
+    public LeashKnotEntity(World world) {
+        super(world);
     }
 
-    public LeashKnotEntity(World var1, BlockPos var2) {
-        super(var1, var2);
-        this.updatePosition(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5);
-        float var3 = 0.125F;
-        float var4 = 0.1875F;
-        float var5 = 0.25F;
+    public LeashKnotEntity(World world, BlockPos blockPos) {
+        super(world, blockPos);
+        this.updatePosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+        float f = 0.125F;
+        float g = 0.1875F;
+        float h = 0.25F;
         this.setBoundingBox(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
     }
 
@@ -34,7 +34,7 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void setDirection(Direction var1) {
+    public void setDirection(Direction direction) {
     }
 
     @Override
@@ -54,52 +54,52 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        return var1 < 1024.0;
+    public boolean shouldRender(double distance) {
+        return distance < 1024.0;
     }
 
     @Override
-    public void onBreak(Entity var1) {
+    public void onBreak(Entity entity) {
     }
 
     @Override
-    public boolean saveToNbt(NbtCompound var1) {
+    public boolean saveToNbt(NbtCompound nbt) {
         return false;
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
     @Override
-    public boolean openInventory(PlayerEntity var1) {
-        ItemStack var2 = var1.getStackInHand();
-        boolean var3 = false;
-        if (var2 != null && var2.getItem() == Items.LEAD && !this.world.isClient) {
-            double var4 = 7.0;
+    public boolean openInventory(PlayerEntity player) {
+        ItemStack itemStack = player.getStackInHand();
+        boolean bl = false;
+        if (itemStack != null && itemStack.getItem() == Items.LEAD && !this.world.isClient) {
+            double d = 7.0;
 
-            for (MobEntity var8 : this.world
-                .getEntitiesInBox(MobEntity.class, new Box(this.x - var4, this.y - var4, this.z - var4, this.x + var4, this.y + var4, this.z + var4))) {
-                if (var8.isLeashed() && var8.getLeashOwner() == var1) {
-                    var8.attachLeash(this, true);
-                    var3 = true;
+            for (MobEntity mobEntity : this.world
+                .getEntitiesInBox(MobEntity.class, new Box(this.x - d, this.y - d, this.z - d, this.x + d, this.y + d, this.z + d))) {
+                if (mobEntity.isLeashed() && mobEntity.getLeashOwner() == player) {
+                    mobEntity.attachLeash(this, true);
+                    bl = true;
                 }
             }
         }
 
-        if (!this.world.isClient && !var3) {
+        if (!this.world.isClient && !bl) {
             this.remove();
-            if (var1.abilities.creativeMode) {
-                double var9 = 7.0;
+            if (player.abilities.creativeMode) {
+                double e = 7.0;
 
-                for (MobEntity var12 : this.world
-                    .getEntitiesInBox(MobEntity.class, new Box(this.x - var9, this.y - var9, this.z - var9, this.x + var9, this.y + var9, this.z + var9))) {
-                    if (var12.isLeashed() && var12.getLeashOwner() == this) {
-                        var12.detachLeash(true, false);
+                for (MobEntity mobEntity2 : this.world
+                    .getEntitiesInBox(MobEntity.class, new Box(this.x - e, this.y - e, this.z - e, this.x + e, this.y + e, this.z + e))) {
+                    if (mobEntity2.isLeashed() && mobEntity2.getLeashOwner() == this) {
+                        mobEntity2.detachLeash(true, false);
                     }
                 }
             }
@@ -113,23 +113,21 @@ public class LeashKnotEntity extends AbstractDecorationEntity {
         return this.world.getBlockState(this.pos).getBlock() instanceof FenceBlock;
     }
 
-    public static LeashKnotEntity create(World var0, BlockPos var1) {
-        LeashKnotEntity var2 = new LeashKnotEntity(var0, var1);
-        var2.teleporting = true;
-        var0.spawnEntity(var2);
-        return var2;
+    public static LeashKnotEntity create(World world, BlockPos pos) {
+        LeashKnotEntity leashKnotEntity = new LeashKnotEntity(world, pos);
+        leashKnotEntity.teleporting = true;
+        world.spawnEntity(leashKnotEntity);
+        return leashKnotEntity;
     }
 
-    public static LeashKnotEntity getOrCreate(World var0, BlockPos var1) {
-        int var2 = var1.getX();
-        int var3 = var1.getY();
-        int var4 = var1.getZ();
+    public static LeashKnotEntity getOrCreate(World world, BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
 
-        for (LeashKnotEntity var7 : var0.getEntitiesInBox(
-            LeashKnotEntity.class, new Box(var2 - 1.0, var3 - 1.0, var4 - 1.0, var2 + 1.0, var3 + 1.0, var4 + 1.0)
-        )) {
-            if (var7.getTilePos().equals(var1)) {
-                return var7;
+        for (LeashKnotEntity leashKnotEntity : world.getEntitiesInBox(LeashKnotEntity.class, new Box(i - 1.0, j - 1.0, k - 1.0, i + 1.0, j + 1.0, k + 1.0))) {
+            if (leashKnotEntity.getTilePos().equals(pos)) {
+                return leashKnotEntity;
             }
         }
 

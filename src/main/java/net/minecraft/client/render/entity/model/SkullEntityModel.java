@@ -13,25 +13,25 @@ public class SkullEntityModel extends EntityModel {
         this(0, 35, 64, 64);
     }
 
-    public SkullEntityModel(int var1, int var2, int var3, int var4) {
-        this.textureWidth = var3;
-        this.textureHeight = var4;
-        this.field_5131 = new ModelPart(this, var1, var2);
+    public SkullEntityModel(int i, int j, int k, int l) {
+        this.textureWidth = k;
+        this.textureHeight = l;
+        this.field_5131 = new ModelPart(this, i, j);
         this.field_5131.addCuboid(-4.0F, -8.0F, -4.0F, 8, 8, 8, 0.0F);
         this.field_5131.setPivot(0.0F, 0.0F, 0.0F);
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        this.field_5131.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.field_5131.render(scale);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
-        this.field_5131.posY = var4 / (180.0F / (float)Math.PI);
-        this.field_5131.posX = var5 / (180.0F / (float)Math.PI);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        super.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.field_5131.posY = age / (180.0F / (float)Math.PI);
+        this.field_5131.posX = headPitch / (180.0F / (float)Math.PI);
     }
 }
 

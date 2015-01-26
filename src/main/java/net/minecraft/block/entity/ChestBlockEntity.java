@@ -37,8 +37,8 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Environment(EnvType.CLIENT)
-    public ChestBlockEntity(int var1) {
-        this.type = var1;
+    public ChestBlockEntity(int i) {
+        this.type = i;
     }
 
     @Override
@@ -47,48 +47,48 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return this.inventoryStacks[var1];
+    public ItemStack getInvStack(int slot) {
+        return this.inventoryStacks[slot];
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (this.inventoryStacks[var1] != null) {
-            if (this.inventoryStacks[var1].count <= var2) {
-                ItemStack var4 = this.inventoryStacks[var1];
-                this.inventoryStacks[var1] = null;
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (this.inventoryStacks[slot] != null) {
+            if (this.inventoryStacks[slot].count <= amount) {
+                ItemStack itemStack = this.inventoryStacks[slot];
+                this.inventoryStacks[slot] = null;
                 this.markDirty();
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.inventoryStacks[var1].split(var2);
-            if (this.inventoryStacks[var1].count == 0) {
-                this.inventoryStacks[var1] = null;
+            ItemStack itemStack2 = this.inventoryStacks[slot].split(amount);
+            if (this.inventoryStacks[slot].count == 0) {
+                this.inventoryStacks[slot] = null;
             }
 
             this.markDirty();
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (this.inventoryStacks[var1] != null) {
-            ItemStack var2 = this.inventoryStacks[var1];
-            this.inventoryStacks[var1] = null;
-            return var2;
+    public ItemStack removeInvStack(int slot) {
+        if (this.inventoryStacks[slot] != null) {
+            ItemStack itemStack = this.inventoryStacks[slot];
+            this.inventoryStacks[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        this.inventoryStacks[var1] = var2;
-        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
-            var2.count = this.getInvMaxStackAmount();
+    public void setInvStack(int slot, ItemStack stack) {
+        this.inventoryStacks[slot] = stack;
+        if (stack != null && stack.count > this.getInvMaxStackAmount()) {
+            stack.count = this.getInvMaxStackAmount();
         }
 
         this.markDirty();
@@ -104,45 +104,45 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
         return this.translationKey != null && this.translationKey.length() > 0;
     }
 
-    public void setTranslationKeyName(String var1) {
-        this.translationKey = var1;
+    public void setTranslationKeyName(String name) {
+        this.translationKey = name;
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        NbtList nbtList = nbt.getList("Items", 10);
         this.inventoryStacks = new ItemStack[this.getInvSize()];
-        if (var1.contains("CustomName", 8)) {
-            this.translationKey = var1.getString("CustomName");
+        if (nbt.contains("CustomName", 8)) {
+            this.translationKey = nbt.getString("CustomName");
         }
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            int var5 = var4.getByte("Slot") & 255;
-            if (var5 >= 0 && var5 < this.inventoryStacks.length) {
-                this.inventoryStacks[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot") & 255;
+            if (j >= 0 && j < this.inventoryStacks.length) {
+                this.inventoryStacks[j] = ItemStack.fromNbt(nbtCompound);
             }
         }
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        NbtList var2 = new NbtList();
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.inventoryStacks.length; var3++) {
-            if (this.inventoryStacks[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.inventoryStacks[var3].toNbt(var4);
-                var2.add(var4);
+        for (int i = 0; i < this.inventoryStacks.length; i++) {
+            if (this.inventoryStacks[i] != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.inventoryStacks[i].toNbt(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
-        var1.put("Items", var2);
+        nbt.put("Items", nbtList);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.translationKey);
+            nbt.putString("CustomName", this.translationKey);
         }
     }
 
@@ -152,10 +152,10 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
@@ -164,28 +164,28 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
         this.neighborChestsChecked = false;
     }
 
-    private void neighborChestSanityCheck(ChestBlockEntity var1, Direction var2) {
-        if (var1.isRemoved()) {
+    private void neighborChestSanityCheck(ChestBlockEntity chest, Direction dir) {
+        if (chest.isRemoved()) {
             this.neighborChestsChecked = false;
         } else if (this.neighborChestsChecked) {
-            switch (var2) {
+            switch (dir) {
                 case NORTH:
-                    if (this.neighborChestNorth != var1) {
+                    if (this.neighborChestNorth != chest) {
                         this.neighborChestsChecked = false;
                     }
                     break;
                 case SOUTH:
-                    if (this.neighborChestSouth != var1) {
+                    if (this.neighborChestSouth != chest) {
                         this.neighborChestsChecked = false;
                     }
                     break;
                 case EAST:
-                    if (this.neighborChestEast != var1) {
+                    if (this.neighborChestEast != chest) {
                         this.neighborChestsChecked = false;
                     }
                     break;
                 case WEST:
-                    if (this.neighborChestWest != var1) {
+                    if (this.neighborChestWest != chest) {
                         this.neighborChestsChecked = false;
                     }
             }
@@ -202,45 +202,44 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
         }
     }
 
-    protected ChestBlockEntity getNeighborChest(Direction var1) {
-        BlockPos var2 = this.pos.offset(var1);
-        if (this.isChest(var2)) {
-            BlockEntity var3 = this.world.getBlockEntity(var2);
-            if (var3 instanceof ChestBlockEntity) {
-                ChestBlockEntity var4 = (ChestBlockEntity)var3;
-                var4.neighborChestSanityCheck(this, var1.getOpposite());
-                return var4;
+    protected ChestBlockEntity getNeighborChest(Direction dir) {
+        BlockPos blockPos = this.pos.offset(dir);
+        if (this.isChest(blockPos)) {
+            BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+            if (blockEntity instanceof ChestBlockEntity) {
+                ChestBlockEntity chestBlockEntity = (ChestBlockEntity)blockEntity;
+                chestBlockEntity.neighborChestSanityCheck(this, dir.getOpposite());
+                return chestBlockEntity;
             }
         }
 
         return null;
     }
 
-    private boolean isChest(BlockPos var1) {
+    private boolean isChest(BlockPos pos) {
         if (this.world == null) {
             return false;
         }
 
-        Block var2 = this.world.getBlockState(var1).getBlock();
-        return var2 instanceof ChestBlock && ((ChestBlock)var2).type == this.getChestType();
+        Block block = this.world.getBlockState(pos).getBlock();
+        return block instanceof ChestBlock && ((ChestBlock)block).type == this.getChestType();
     }
 
     @Override
     public void tick() {
         this.checkNeighborChests();
-        int var1 = this.pos.getX();
-        int var2 = this.pos.getY();
-        int var3 = this.pos.getZ();
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
         this.ticksOpen++;
-        if (!this.world.isClient && this.viewerCount != 0 && (this.ticksOpen + var1 + var2 + var3) % 200 == 0) {
+        if (!this.world.isClient && this.viewerCount != 0 && (this.ticksOpen + i + j + k) % 200 == 0) {
             this.viewerCount = 0;
-            float var4 = 5.0F;
+            float f = 5.0F;
 
-            for (PlayerEntity var7 : this.world
-                .getEntitiesInBox(PlayerEntity.class, new Box(var1 - var4, var2 - var4, var3 - var4, var1 + 1 + var4, var2 + 1 + var4, var3 + 1 + var4))) {
-                if (var7.openScreenHandler instanceof ChestScreenHandler) {
-                    Inventory var8 = ((ChestScreenHandler)var7.openScreenHandler).getInventory();
-                    if (var8 == this || var8 instanceof DoubleInventory && ((DoubleInventory)var8).isPart(this)) {
+            for (PlayerEntity playerEntity : this.world.getEntitiesInBox(PlayerEntity.class, new Box(i - f, j - f, k - f, i + 1 + f, j + 1 + f, k + 1 + f))) {
+                if (playerEntity.openScreenHandler instanceof ChestScreenHandler) {
+                    Inventory inventory = ((ChestScreenHandler)playerEntity.openScreenHandler).getInventory();
+                    if (inventory == this || inventory instanceof DoubleInventory && ((DoubleInventory)inventory).isPart(this)) {
                         this.viewerCount++;
                     }
                 }
@@ -248,46 +247,46 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
         }
 
         this.animationAnglePrev = this.animationAngle;
-        float var11 = 0.1F;
+        float g = 0.1F;
         if (this.viewerCount > 0 && this.animationAngle == 0.0F && this.neighborChestNorth == null && this.neighborChestWest == null) {
-            double var12 = var1 + 0.5;
-            double var15 = var3 + 0.5;
+            double d = i + 0.5;
+            double e = k + 0.5;
             if (this.neighborChestSouth != null) {
-                var15 += 0.5;
+                e += 0.5;
             }
 
             if (this.neighborChestEast != null) {
-                var12 += 0.5;
+                d += 0.5;
             }
 
-            this.world.playSound(var12, var2 + 0.5, var15, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(d, j + 0.5, e, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationAngle > 0.0F || this.viewerCount > 0 && this.animationAngle < 1.0F) {
-            float var13 = this.animationAngle;
+            float h = this.animationAngle;
             if (this.viewerCount > 0) {
-                this.animationAngle += var11;
+                this.animationAngle += g;
             } else {
-                this.animationAngle -= var11;
+                this.animationAngle -= g;
             }
 
             if (this.animationAngle > 1.0F) {
                 this.animationAngle = 1.0F;
             }
 
-            float var14 = 0.5F;
-            if (this.animationAngle < var14 && var13 >= var14 && this.neighborChestNorth == null && this.neighborChestWest == null) {
-                double var16 = var1 + 0.5;
-                double var9 = var3 + 0.5;
+            float l = 0.5F;
+            if (this.animationAngle < l && h >= l && this.neighborChestNorth == null && this.neighborChestWest == null) {
+                double m = i + 0.5;
+                double n = k + 0.5;
                 if (this.neighborChestSouth != null) {
-                    var9 += 0.5;
+                    n += 0.5;
                 }
 
                 if (this.neighborChestEast != null) {
-                    var16 += 0.5;
+                    m += 0.5;
                 }
 
-                this.world.playSound(var16, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(m, j + 0.5, n, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationAngle < 0.0F) {
@@ -297,18 +296,18 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public boolean onBlockAction(int var1, int var2) {
-        if (var1 == 1) {
-            this.viewerCount = var2;
+    public boolean onBlockAction(int code, int data) {
+        if (code == 1) {
+            this.viewerCount = data;
             return true;
         } else {
-            return super.onBlockAction(var1, var2);
+            return super.onBlockAction(code, data);
         }
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
-        if (!var1.isSpectator()) {
+    public void onInvOpen(PlayerEntity player) {
+        if (!player.isSpectator()) {
             if (this.viewerCount < 0) {
                 this.viewerCount = 0;
             }
@@ -321,8 +320,8 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
-        if (!var1.isSpectator() && this.getBlock() instanceof ChestBlock) {
+    public void onInvClose(PlayerEntity player) {
+        if (!player.isSpectator() && this.getBlock() instanceof ChestBlock) {
             this.viewerCount--;
             this.world.addBlockAction(this.pos, this.getBlock(), 1, this.viewerCount);
             this.world.updateNeighborsAlways(this.pos, this.getBlock());
@@ -331,7 +330,7 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
         return true;
     }
 
@@ -360,17 +359,17 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestScreenHandler(var1, this, var2);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new ChestScreenHandler(inventory, this, player);
     }
 
     @Override
-    public int getProperty(int var1) {
+    public int getProperty(int key) {
         return 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
+    public void setProperty(int id, int value) {
     }
 
     @Override
@@ -380,8 +379,8 @@ public class ChestBlockEntity extends LockableContainerBlockEntity implements Ti
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.inventoryStacks.length; var1++) {
-            this.inventoryStacks[var1] = null;
+        for (int i = 0; i < this.inventoryStacks.length; i++) {
+            this.inventoryStacks[i] = null;
         }
     }
 }

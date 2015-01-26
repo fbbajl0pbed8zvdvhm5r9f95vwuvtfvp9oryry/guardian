@@ -21,85 +21,85 @@ public class EntityAttributes {
         .setTracked(true);
     public static final EntityAttribute GENERIC_ATTACK_DAMAGE = new ClampedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
 
-    public static NbtList toNbt(AbstractEntityAttributeContainer var0) {
-        NbtList var1 = new NbtList();
+    public static NbtList toNbt(AbstractEntityAttributeContainer container) {
+        NbtList nbtList = new NbtList();
 
-        for (EntityAttributeInstance var3 : var0.values()) {
-            var1.add(toNbt(var3));
+        for (EntityAttributeInstance entityAttributeInstance : container.values()) {
+            nbtList.add(toNbt(entityAttributeInstance));
         }
 
-        return var1;
+        return nbtList;
     }
 
-    private static NbtCompound toNbt(EntityAttributeInstance var0) {
-        NbtCompound var1 = new NbtCompound();
-        EntityAttribute var2 = var0.getAttribute();
-        var1.putString("Name", var2.getId());
-        var1.putDouble("Base", var0.getBaseValue());
-        Collection var3 = var0.getModifiers();
-        if (var3 != null && !var3.isEmpty()) {
-            NbtList var4 = new NbtList();
+    private static NbtCompound toNbt(EntityAttributeInstance instance) {
+        NbtCompound nbtCompound = new NbtCompound();
+        EntityAttribute entityAttribute = instance.getAttribute();
+        nbtCompound.putString("Name", entityAttribute.getId());
+        nbtCompound.putDouble("Base", instance.getBaseValue());
+        Collection<AttributeModifier> collection = instance.getModifiers();
+        if (collection != null && !collection.isEmpty()) {
+            NbtList nbtList = new NbtList();
 
-            for (AttributeModifier var6 : var3) {
-                if (var6.isSerialized()) {
-                    var4.add(toNbt(var6));
+            for (AttributeModifier attributeModifier : collection) {
+                if (attributeModifier.isSerialized()) {
+                    nbtList.add(toNbt(attributeModifier));
                 }
             }
 
-            var1.put("Modifiers", var4);
+            nbtCompound.put("Modifiers", nbtList);
         }
 
-        return var1;
+        return nbtCompound;
     }
 
-    private static NbtCompound toNbt(AttributeModifier var0) {
-        NbtCompound var1 = new NbtCompound();
-        var1.putString("Name", var0.getName());
-        var1.putDouble("Amount", var0.getAmount());
-        var1.putInt("Operation", var0.getOperation());
-        var1.putLong("UUIDMost", var0.getId().getMostSignificantBits());
-        var1.putLong("UUIDLeast", var0.getId().getLeastSignificantBits());
-        return var1;
+    private static NbtCompound toNbt(AttributeModifier modifier) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("Name", modifier.getName());
+        nbtCompound.putDouble("Amount", modifier.getAmount());
+        nbtCompound.putInt("Operation", modifier.getOperation());
+        nbtCompound.putLong("UUIDMost", modifier.getId().getMostSignificantBits());
+        nbtCompound.putLong("UUIDLeast", modifier.getId().getLeastSignificantBits());
+        return nbtCompound;
     }
 
-    public static void fromNbt(AbstractEntityAttributeContainer var0, NbtList var1) {
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            NbtCompound var3 = var1.getCompound(var2);
-            EntityAttributeInstance var4 = var0.get(var3.getString("Name"));
-            if (var4 != null) {
-                fromNbt(var4, var3);
+    public static void fromNbt(AbstractEntityAttributeContainer container, NbtList nbt) {
+        for (int i = 0; i < nbt.size(); i++) {
+            NbtCompound nbtCompound = nbt.getCompound(i);
+            EntityAttributeInstance entityAttributeInstance = container.get(nbtCompound.getString("Name"));
+            if (entityAttributeInstance != null) {
+                fromNbt(entityAttributeInstance, nbtCompound);
             } else {
-                LOGGER.warn("Ignoring unknown attribute '" + var3.getString("Name") + "'");
+                LOGGER.warn("Ignoring unknown attribute '" + nbtCompound.getString("Name") + "'");
             }
         }
     }
 
-    private static void fromNbt(EntityAttributeInstance var0, NbtCompound var1) {
-        var0.setBaseValue(var1.getDouble("Base"));
-        if (var1.contains("Modifiers", 9)) {
-            NbtList var2 = var1.getList("Modifiers", 10);
+    private static void fromNbt(EntityAttributeInstance instance, NbtCompound nbt) {
+        instance.setBaseValue(nbt.getDouble("Base"));
+        if (nbt.contains("Modifiers", 9)) {
+            NbtList nbtList = nbt.getList("Modifiers", 10);
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                AttributeModifier var4 = fromNbt(var2.getCompound(var3));
-                if (var4 != null) {
-                    AttributeModifier var5 = var0.getByUuid(var4.getId());
-                    if (var5 != null) {
-                        var0.method_6193(var5);
+            for (int i = 0; i < nbtList.size(); i++) {
+                AttributeModifier attributeModifier = fromNbt(nbtList.getCompound(i));
+                if (attributeModifier != null) {
+                    AttributeModifier attributeModifier2 = instance.getByUuid(attributeModifier.getId());
+                    if (attributeModifier2 != null) {
+                        instance.method_6193(attributeModifier2);
                     }
 
-                    var0.addModifier(var4);
+                    instance.addModifier(attributeModifier);
                 }
             }
         }
     }
 
-    public static AttributeModifier fromNbt(NbtCompound var0) {
-        UUID var1 = new UUID(var0.getLong("UUIDMost"), var0.getLong("UUIDLeast"));
+    public static AttributeModifier fromNbt(NbtCompound nbt) {
+        UUID uUID = new UUID(nbt.getLong("UUIDMost"), nbt.getLong("UUIDLeast"));
 
         try {
-            return new AttributeModifier(var1, var0.getString("Name"), var0.getDouble("Amount"), var0.getInt("Operation"));
-        } catch (Exception var3) {
-            LOGGER.warn("Unable to create attribute: " + var3.getMessage());
+            return new AttributeModifier(uUID, nbt.getString("Name"), nbt.getDouble("Amount"), nbt.getInt("Operation"));
+        } catch (Exception exception) {
+            LOGGER.warn("Unable to create attribute: " + exception.getMessage());
             return null;
         }
     }

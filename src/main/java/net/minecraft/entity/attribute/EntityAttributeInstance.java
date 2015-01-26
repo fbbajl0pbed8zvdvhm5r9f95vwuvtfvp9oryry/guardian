@@ -12,9 +12,9 @@ public interface EntityAttributeInstance {
 
     void setBaseValue(double baseValue);
 
-    Collection getModifiers(int operation);
+    Collection<AttributeModifier> getModifiers(int operation);
 
-    Collection getModifiers();
+    Collection<AttributeModifier> getModifiers();
 
     boolean hasModifier(AttributeModifier modifier);
 

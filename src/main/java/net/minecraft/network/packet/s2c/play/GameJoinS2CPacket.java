@@ -1,18 +1,19 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelGeneratorType;
+import net.minecraft.world.level.LevelInfo;
 
-public class GameJoinS2CPacket implements Packet {
+public class GameJoinS2CPacket implements Packet<ClientPlayPacketListener> {
     private int playerEntityId;
     private boolean hardcore;
-    private GameMode gameMode;
+    private LevelInfo.GameMode gameMode;
     private int viewDistance;
     private Difficulty difficulty;
     private int maxPlayers;
@@ -22,53 +23,55 @@ public class GameJoinS2CPacket implements Packet {
     public GameJoinS2CPacket() {
     }
 
-    public GameJoinS2CPacket(int var1, GameMode var2, boolean var3, int var4, Difficulty var5, int var6, LevelGeneratorType var7, boolean var8) {
-        this.playerEntityId = var1;
-        this.viewDistance = var4;
-        this.difficulty = var5;
-        this.gameMode = var2;
-        this.maxPlayers = var6;
-        this.hardcore = var3;
-        this.levelGeneratorType = var7;
-        this.reducedDebugInfo = var8;
+    public GameJoinS2CPacket(
+        int i, LevelInfo.GameMode gameMode, boolean bl, int j, Difficulty difficulty, int k, LevelGeneratorType levelGeneratorType, boolean bl2
+    ) {
+        this.playerEntityId = i;
+        this.viewDistance = j;
+        this.difficulty = difficulty;
+        this.gameMode = gameMode;
+        this.maxPlayers = k;
+        this.hardcore = bl;
+        this.levelGeneratorType = levelGeneratorType;
+        this.reducedDebugInfo = bl2;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.playerEntityId = var1.readInt();
-        int var2 = var1.readUnsignedByte();
-        this.hardcore = (var2 & 8) == 8;
-        var2 &= -9;
-        this.gameMode = GameMode.setGameModeWithId(var2);
-        this.viewDistance = var1.readByte();
-        this.difficulty = Difficulty.byOrdinal(var1.readUnsignedByte());
-        this.maxPlayers = var1.readUnsignedByte();
-        this.levelGeneratorType = LevelGeneratorType.getTypeFromName(var1.readString(16));
+    public void read(PacketByteBuf buf) throws IOException {
+        this.playerEntityId = buf.readInt();
+        int i = buf.readUnsignedByte();
+        this.hardcore = (i & 8) == 8;
+        i &= -9;
+        this.gameMode = LevelInfo.GameMode.byId(i);
+        this.viewDistance = buf.readByte();
+        this.difficulty = Difficulty.byOrdinal(buf.readUnsignedByte());
+        this.maxPlayers = buf.readUnsignedByte();
+        this.levelGeneratorType = LevelGeneratorType.getTypeFromName(buf.readString(16));
         if (this.levelGeneratorType == null) {
             this.levelGeneratorType = LevelGeneratorType.DEFAULT;
         }
 
-        this.reducedDebugInfo = var1.readBoolean();
+        this.reducedDebugInfo = buf.readBoolean();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.playerEntityId);
-        int var2 = this.gameMode.getGameModeId();
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeInt(this.playerEntityId);
+        int i = this.gameMode.getId();
         if (this.hardcore) {
-            var2 |= 8;
+            i |= 8;
         }
 
-        var1.writeByte(var2);
-        var1.writeByte(this.viewDistance);
-        var1.writeByte(this.difficulty.getId());
-        var1.writeByte(this.maxPlayers);
-        var1.writeString(this.levelGeneratorType.getName());
-        var1.writeBoolean(this.reducedDebugInfo);
+        buf.writeByte(i);
+        buf.writeByte(this.viewDistance);
+        buf.writeByte(this.difficulty.getId());
+        buf.writeByte(this.maxPlayers);
+        buf.writeString(this.levelGeneratorType.getName());
+        buf.writeBoolean(this.reducedDebugInfo);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onGameJoin(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onGameJoin(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -82,7 +85,7 @@ public class GameJoinS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public GameMode getGameMode() {
+    public LevelInfo.GameMode getGameMode() {
         return this.gameMode;
     }
 

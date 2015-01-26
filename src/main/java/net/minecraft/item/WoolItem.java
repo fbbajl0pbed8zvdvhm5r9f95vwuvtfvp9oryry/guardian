@@ -4,20 +4,20 @@ import net.minecraft.block.Block;
 import net.minecraft.util.DyeColor;
 
 public class WoolItem extends BlockItem {
-    public WoolItem(Block var1) {
-        super(var1);
+    public WoolItem(Block block) {
+        super(block);
         this.setMaxDamage(0);
         this.setUnbreakable(true);
     }
 
     @Override
-    public int getMeta(int var1) {
-        return var1;
+    public int getMeta(int i) {
+        return i;
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        return super.getTranslationKey() + "." + DyeColor.byId(var1.getData()).getTranslationKey();
+    public String getTranslationKey(ItemStack stack) {
+        return super.getTranslationKey() + "." + DyeColor.byId(stack.getData()).getTranslationKey();
     }
 }
 

@@ -12,13 +12,13 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean canUseOnEntity(ItemStack var1, PlayerEntity var2, LivingEntity var3) {
-        if (var3 instanceof PigEntity) {
-            PigEntity var4 = (PigEntity)var3;
-            if (!var4.isSaddled() && !var4.isBaby()) {
-                var4.setSaddled(true);
-                var4.world.playSound(var4, "mob.horse.leather", 0.5F, 1.0F);
-                var1.count--;
+    public boolean canUseOnEntity(ItemStack stack, PlayerEntity player, LivingEntity entity) {
+        if (entity instanceof PigEntity) {
+            PigEntity pigEntity = (PigEntity)entity;
+            if (!pigEntity.isSaddled() && !pigEntity.isBaby()) {
+                pigEntity.setSaddled(true);
+                pigEntity.world.playSound(pigEntity, "mob.horse.leather", 0.5F, 1.0F);
+                stack.count--;
             }
 
             return true;
@@ -28,8 +28,8 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
-        this.canUseOnEntity(var1, null, var2);
+    public boolean onEntityHit(ItemStack stack, LivingEntity entity1, LivingEntity entity2) {
+        this.canUseOnEntity(stack, null, entity1);
         return true;
     }
 }

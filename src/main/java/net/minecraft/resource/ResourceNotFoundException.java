@@ -7,8 +7,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ResourceNotFoundException extends FileNotFoundException {
-    public ResourceNotFoundException(File var1, String var2) {
-        super(String.format("'%s' in ResourcePack '%s'", var2, var1));
+    public ResourceNotFoundException(File file, String string) {
+        super(String.format("'%s' in ResourcePack '%s'", string, file));
     }
 }
 

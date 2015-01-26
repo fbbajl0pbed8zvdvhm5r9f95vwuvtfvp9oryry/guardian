@@ -3,8 +3,6 @@ package net.minecraft.client.gui.widget;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2296;
-import net.minecraft.class_2302;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.language.I18n;
 
@@ -15,17 +13,19 @@ public class SliderWidget extends ButtonWidget {
     private String label;
     private final float min;
     private final float max;
-    private final class_2302 field_10363;
-    private class_2296 field_10364;
+    private final PagedEntryListWidget.Listener listener;
+    private SliderWidget.LabelSupplier labelSupplier;
 
-    public SliderWidget(class_2302 var1, int var2, int var3, int var4, String var5, float var6, float var7, float var8, class_2296 var9) {
-        super(var2, var3, var4, 150, 20, "");
-        this.label = var5;
-        this.min = var6;
-        this.max = var7;
-        this.progress = (var8 - var6) / (var7 - var6);
-        this.field_10364 = var9;
-        this.field_10363 = var1;
+    public SliderWidget(
+        PagedEntryListWidget.Listener listener, int i, int j, int k, String string, float f, float g, float h, SliderWidget.LabelSupplier labelSupplier
+    ) {
+        super(i, j, k, 150, 20, "");
+        this.label = string;
+        this.min = f;
+        this.max = g;
+        this.progress = (h - f) / (g - f);
+        this.labelSupplier = labelSupplier;
+        this.listener = listener;
         this.message = this.getMessage();
     }
 
@@ -33,11 +33,11 @@ public class SliderWidget extends ButtonWidget {
         return this.min + (this.max - this.min) * this.progress;
     }
 
-    public void setSliderValue(float var1, boolean var2) {
-        this.progress = (var1 - this.min) / (this.max - this.min);
+    public void setSliderValue(float value, boolean updateListener) {
+        this.progress = (value - this.min) / (this.max - this.min);
         this.message = this.getMessage();
-        if (var2) {
-            this.field_10363.method_9494(this.id, this.getSliderValue());
+        if (updateListener) {
+            this.listener.setFloatValue(this.id, this.getSliderValue());
         }
     }
 
@@ -49,21 +49,21 @@ public class SliderWidget extends ButtonWidget {
     }
 
     private String getMessage() {
-        return this.field_10364 == null
+        return this.labelSupplier == null
             ? I18n.translate(this.label) + ": " + this.getSliderValue()
-            : this.field_10364.method_9464(this.id, I18n.translate(this.label), this.getSliderValue());
+            : this.labelSupplier.getLabel(this.id, I18n.translate(this.label), this.getSliderValue());
     }
 
     @Override
-    protected int getYImage(boolean var1) {
+    protected int getYImage(boolean isHovered) {
         return 0;
     }
 
     @Override
-    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient client, int mouseX, int mouseY) {
         if (this.visible) {
             if (this.focused) {
-                this.progress = (float)(var2 - (this.x + 4)) / (this.width - 8);
+                this.progress = (float)(mouseX - (this.x + 4)) / (this.width - 8);
                 if (this.progress < 0.0F) {
                     this.progress = 0.0F;
                 }
@@ -73,7 +73,7 @@ public class SliderWidget extends ButtonWidget {
                 }
 
                 this.message = this.getMessage();
-                this.field_10363.method_9494(this.id, this.getSliderValue());
+                this.listener.setFloatValue(this.id, this.getSliderValue());
             }
 
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -82,16 +82,16 @@ public class SliderWidget extends ButtonWidget {
         }
     }
 
-    public void setSliderProgress(float var1) {
-        this.progress = var1;
+    public void setSliderProgress(float progress) {
+        this.progress = progress;
         this.message = this.getMessage();
-        this.field_10363.method_9494(this.id, this.getSliderValue());
+        this.listener.setFloatValue(this.id, this.getSliderValue());
     }
 
     @Override
-    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
-        if (super.isMouseOver(var1, var2, var3)) {
-            this.progress = (float)(var2 - (this.x + 4)) / (this.width - 8);
+    public boolean isMouseOver(MinecraftClient client, int mouseX, int mouseY) {
+        if (super.isMouseOver(client, mouseX, mouseY)) {
+            this.progress = (float)(mouseX - (this.x + 4)) / (this.width - 8);
             if (this.progress < 0.0F) {
                 this.progress = 0.0F;
             }
@@ -101,7 +101,7 @@ public class SliderWidget extends ButtonWidget {
             }
 
             this.message = this.getMessage();
-            this.field_10363.method_9494(this.id, this.getSliderValue());
+            this.listener.setFloatValue(this.id, this.getSliderValue());
             this.focused = true;
             return true;
         } else {
@@ -110,8 +110,13 @@ public class SliderWidget extends ButtonWidget {
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int mouseX, int mouseY) {
         this.focused = false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface LabelSupplier {
+        String getLabel(int id, String label, float sliderValue);
     }
 }
 

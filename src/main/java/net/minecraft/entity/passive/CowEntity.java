@@ -19,8 +19,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class CowEntity extends AnimalEntity {
-    public CowEntity(World var1) {
-        super(var1);
+    public CowEntity(World world) {
+        super(world);
         this.setBounds(0.9F, 1.3F);
         ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
@@ -56,7 +56,7 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.cow.step", 0.15F, 1.0F);
     }
 
@@ -71,16 +71,16 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        int i = this.random.nextInt(3) + this.random.nextInt(1 + lootingMultiplier);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int j = 0; j < i; j++) {
             this.dropItem(Items.LEATHER, 1);
         }
 
-        var3 = this.random.nextInt(3) + 1 + this.random.nextInt(1 + var2);
+        i = this.random.nextInt(3) + 1 + this.random.nextInt(1 + lootingMultiplier);
 
-        for (int var6 = 0; var6 < var3; var6++) {
+        for (int k = 0; k < i; k++) {
             if (this.isOnFire()) {
                 this.dropItem(Items.COOKED_BEEF, 1);
             } else {
@@ -90,22 +90,22 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.getItem() == Items.BUCKET && !var1.abilities.creativeMode) {
-            if (var2.count-- == 1) {
-                var1.inventory.setInvStack(var1.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
-            } else if (!var1.inventory.insertStack(new ItemStack(Items.MILK_BUCKET))) {
-                var1.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0), false);
+    public boolean method_2537(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getMainHandStack();
+        if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode) {
+            if (itemStack.count-- == 1) {
+                playerEntity.inventory.setInvStack(playerEntity.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
+            } else if (!playerEntity.inventory.insertStack(new ItemStack(Items.MILK_BUCKET))) {
+                playerEntity.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0), false);
             }
 
             return true;
         } else {
-            return super.method_2537(var1);
+            return super.method_2537(playerEntity);
         }
     }
 
-    public CowEntity breed(PassiveEntity var1) {
+    public CowEntity breed(PassiveEntity passiveEntity) {
         return new CowEntity(this.world);
     }
 

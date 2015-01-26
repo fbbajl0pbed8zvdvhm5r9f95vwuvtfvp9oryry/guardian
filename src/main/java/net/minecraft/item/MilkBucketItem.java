@@ -13,33 +13,33 @@ public class MilkBucketItem extends Item {
     }
 
     @Override
-    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var3.abilities.creativeMode) {
-            var1.count--;
+    public ItemStack onFinishUse(ItemStack stack, World world, PlayerEntity player) {
+        if (!player.abilities.creativeMode) {
+            stack.count--;
         }
 
-        if (!var2.isClient) {
-            var3.clearStatusEffects();
+        if (!world.isClient) {
+            player.clearStatusEffects();
         }
 
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1.count <= 0 ? new ItemStack(Items.BUCKET) : var1;
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack.count <= 0 ? new ItemStack(Items.BUCKET) : stack;
     }
 
     @Override
-    public int getMaxUseTime(ItemStack var1) {
+    public int getMaxUseTime(ItemStack stack) {
         return 32;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack stack) {
         return UseAction.DRINK;
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        var3.setUseItem(var1, this.getMaxUseTime(var1));
-        return var1;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        player.setUseItem(stack, this.getMaxUseTime(stack));
+        return stack;
     }
 }
 

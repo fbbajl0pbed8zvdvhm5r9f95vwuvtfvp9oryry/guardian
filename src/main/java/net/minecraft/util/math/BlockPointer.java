@@ -19,6 +19,6 @@ public interface BlockPointer extends WorldPositionPointer {
 
     int getBlockStateData();
 
-    BlockEntity getBlockEntity();
+    <T extends BlockEntity> T getBlockEntity();
 }
 

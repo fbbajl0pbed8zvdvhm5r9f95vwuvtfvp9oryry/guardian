@@ -9,29 +9,29 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class BatEntityRenderer extends MobEntityRenderer {
+public class BatEntityRenderer extends MobEntityRenderer<BatEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/bat.png");
 
-    public BatEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new BatEntityModel(), 0.25F);
+    public BatEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new BatEntityModel(), 0.25F);
     }
 
-    protected Identifier getTexture(BatEntity var1) {
+    protected Identifier getTexture(BatEntity batEntity) {
         return TEXTURE;
     }
 
-    protected void scale(BatEntity var1, float var2) {
+    protected void scale(BatEntity batEntity, float f) {
         GlStateManager.scale(0.35F, 0.35F, 0.35F);
     }
 
-    protected void method_5777(BatEntity var1, float var2, float var3, float var4) {
-        if (!var1.isRoosting()) {
-            GlStateManager.translate(0.0F, MathHelper.cos(var2 * 0.3F) * 0.1F, 0.0F);
+    protected void method_5777(BatEntity batEntity, float f, float g, float h) {
+        if (!batEntity.isRoosting()) {
+            GlStateManager.translate(0.0F, MathHelper.cos(f * 0.3F) * 0.1F, 0.0F);
         } else {
             GlStateManager.translate(0.0F, -0.1F, 0.0F);
         }
 
-        super.method_5777(var1, var2, var3, var4);
+        super.method_5777(batEntity, f, g, h);
     }
 }
 

@@ -11,39 +11,39 @@ import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class GlAllocationUtils {
-    public static synchronized int genLists(int var0) {
-        int var1 = GL11.glGenLists(var0);
-        if (var1 == 0) {
-            int var2 = GL11.glGetError();
-            String var3 = "No error code reported";
-            if (var2 != 0) {
-                var3 = GLU.gluErrorString(var2);
+    public static synchronized int genLists(int i) {
+        int j = GL11.glGenLists(i);
+        if (j == 0) {
+            int k = GL11.glGetError();
+            String string = "No error code reported";
+            if (k != 0) {
+                string = GLU.gluErrorString(k);
             }
 
-            throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + var0 + ", GL error (" + var2 + "): " + var3);
+            throw new IllegalStateException("glGenLists returned an ID of 0 for a count of " + i + ", GL error (" + k + "): " + string);
         } else {
-            return var1;
+            return j;
         }
     }
 
-    public static synchronized void deleteLists(int var0, int var1) {
-        GL11.glDeleteLists(var0, var1);
+    public static synchronized void deleteLists(int i, int j) {
+        GL11.glDeleteLists(i, j);
     }
 
-    public static synchronized void deleteSingletonList(int var0) {
-        GL11.glDeleteLists(var0, 1);
+    public static synchronized void deleteSingletonList(int i) {
+        GL11.glDeleteLists(i, 1);
     }
 
-    public static synchronized ByteBuffer allocateByteBuffer(int var0) {
-        return ByteBuffer.allocateDirect(var0).order(ByteOrder.nativeOrder());
+    public static synchronized ByteBuffer allocateByteBuffer(int size) {
+        return ByteBuffer.allocateDirect(size).order(ByteOrder.nativeOrder());
     }
 
-    public static IntBuffer allocateIntBuffer(int var0) {
-        return allocateByteBuffer(var0 << 2).asIntBuffer();
+    public static IntBuffer allocateIntBuffer(int size) {
+        return allocateByteBuffer(size << 2).asIntBuffer();
     }
 
-    public static FloatBuffer allocateFloatBuffer(int var0) {
-        return allocateByteBuffer(var0 << 2).asFloatBuffer();
+    public static FloatBuffer allocateFloatBuffer(int size) {
+        return allocateByteBuffer(size << 2).asFloatBuffer();
     }
 }
 

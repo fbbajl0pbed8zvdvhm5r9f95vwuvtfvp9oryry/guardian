@@ -18,38 +18,38 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map records = Maps.newHashMap();
+    private static final Map<String, MusicDiscItem> records = Maps.newHashMap();
     public final String recordType;
 
-    protected MusicDiscItem(String var1) {
-        this.recordType = var1;
+    protected MusicDiscItem(String string) {
+        this.recordType = string;
         this.maxCount = 1;
         this.setItemGroup(ItemGroup.MISC);
-        records.put("records." + var1, this);
+        records.put("records." + string, this);
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        BlockState var9 = var3.getBlockState(var4);
-        if (var9.getBlock() != Blocks.JUKEBOX || (Boolean)var9.get(JukeboxBlock.HAS_RECORD)) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        BlockState blockState = world.getBlockState(pos);
+        if (blockState.getBlock() != Blocks.JUKEBOX || blockState.get(JukeboxBlock.HAS_RECORD)) {
             return false;
         }
 
-        if (var3.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(var3, var4, var9, var1);
-        var3.syncWorldEvent(null, 1005, var4, Item.getRawId(this));
-        var1.count--;
-        var2.incrementStat(Stats.RECORD_PLAYED);
+        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, pos, blockState, itemStack);
+        world.syncWorldEvent(null, 1005, pos, Item.getRawId(this));
+        itemStack.count--;
+        player.incrementStat(Stats.RECORD_PLAYED);
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        var3.add(this.getDescription());
+    public void appendTooltip(ItemStack stack, PlayerEntity player, List<String> lines, boolean advanced) {
+        lines.add(this.getDescription());
     }
 
     @Environment(EnvType.CLIENT)
@@ -58,13 +58,13 @@ public class MusicDiscItem extends Item {
     }
 
     @Override
-    public Rarity getRarity(ItemStack var1) {
+    public Rarity getRarity(ItemStack stack) {
         return Rarity.RARE;
     }
 
     @Environment(EnvType.CLIENT)
-    public static MusicDiscItem getByName(String var0) {
-        return (MusicDiscItem)records.get(var0);
+    public static MusicDiscItem getByName(String name) {
+        return records.get(name);
     }
 }
 

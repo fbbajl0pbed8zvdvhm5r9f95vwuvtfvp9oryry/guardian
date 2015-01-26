@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScreenHandlerPropertyUpdateS2CPacket implements Packet {
+public class ScreenHandlerPropertyUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private int syncId;
     private int propertyId;
     private int value;
@@ -14,28 +15,28 @@ public class ScreenHandlerPropertyUpdateS2CPacket implements Packet {
     public ScreenHandlerPropertyUpdateS2CPacket() {
     }
 
-    public ScreenHandlerPropertyUpdateS2CPacket(int var1, int var2, int var3) {
-        this.syncId = var1;
-        this.propertyId = var2;
-        this.value = var3;
+    public ScreenHandlerPropertyUpdateS2CPacket(int i, int j, int k) {
+        this.syncId = i;
+        this.propertyId = j;
+        this.value = k;
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onScreenHandlerPropertyUpdate(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.syncId = var1.readUnsignedByte();
-        this.propertyId = var1.readShort();
-        this.value = var1.readShort();
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onScreenHandlerPropertyUpdate(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.syncId);
-        var1.writeShort(this.propertyId);
-        var1.writeShort(this.value);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.syncId = buf.readUnsignedByte();
+        this.propertyId = buf.readShort();
+        this.value = buf.readShort();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.syncId);
+        buf.writeShort(this.propertyId);
+        buf.writeShort(this.value);
     }
 
     @Environment(EnvType.CLIENT)

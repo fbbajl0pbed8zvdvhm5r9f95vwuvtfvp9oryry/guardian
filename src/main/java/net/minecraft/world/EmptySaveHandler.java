@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.chunk.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.level.LevelProperties;
+import net.minecraft.world.level.storage.WorldSaveException;
 
 @Environment(EnvType.CLIENT)
 public class EmptySaveHandler implements SaveHandler {
@@ -16,20 +17,20 @@ public class EmptySaveHandler implements SaveHandler {
     }
 
     @Override
-    public void readSessionLock() {
+    public void readSessionLock() throws WorldSaveException {
     }
 
     @Override
-    public ChunkStorage getChunkWriter(Dimension var1) {
+    public ChunkStorage getChunkWriter(Dimension dim) {
         return null;
     }
 
     @Override
-    public void saveWorld(LevelProperties var1, NbtCompound var2) {
+    public void saveWorld(LevelProperties properties, NbtCompound nbt) {
     }
 
     @Override
-    public void saveWorld(LevelProperties var1) {
+    public void saveWorld(LevelProperties properties) {
     }
 
     @Override
@@ -42,7 +43,7 @@ public class EmptySaveHandler implements SaveHandler {
     }
 
     @Override
-    public File getDataFile(String var1) {
+    public File getDataFile(String fileName) {
         return null;
     }
 

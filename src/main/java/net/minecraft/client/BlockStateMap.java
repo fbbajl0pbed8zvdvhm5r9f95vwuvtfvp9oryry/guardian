@@ -1,8 +1,10 @@
 package net.minecraft.client;
 
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -10,39 +12,64 @@ import net.minecraft.block.BlockState;
 import net.minecraft.client.render.BlockStateIdentifierMap;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.state.property.Property;
-import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class BlockStateMap extends BlockStateIdentifierMap {
-    private final Property defaultProperty;
+    private final Property<?> defaultProperty;
     private final String suffix;
-    private final List ignoredProperties;
+    private final List<Property<?>> ignoredProperties;
 
-    private BlockStateMap(Property var1, String var2, List var3) {
-        this.defaultProperty = var1;
-        this.suffix = var2;
-        this.ignoredProperties = var3;
+    private BlockStateMap(Property<?> property, String string, List<Property<?>> list) {
+        this.defaultProperty = property;
+        this.suffix = string;
+        this.ignoredProperties = list;
     }
 
     @Override
-    protected ModelIdentifier getBlockStateIdentifier(BlockState var1) {
-        LinkedHashMap var2 = Maps.newLinkedHashMap(var1.getPropertyMap());
-        String var3;
+    protected ModelIdentifier getBlockStateIdentifier(BlockState state) {
+        Map<Property, Comparable> map = Maps.newLinkedHashMap(state.getPropertyMap());
+        String string;
         if (this.defaultProperty == null) {
-            var3 = ((Identifier)Block.REGISTRY.getIdentifier(var1.getBlock())).toString();
+            string = Block.REGISTRY.getIdentifier(state.getBlock()).toString();
         } else {
-            var3 = this.defaultProperty.name((Comparable)var2.remove(this.defaultProperty));
+            string = ((Property<Comparable>)this.defaultProperty).name(map.remove(this.defaultProperty));
         }
 
         if (this.suffix != null) {
-            var3 = var3 + this.suffix;
+            string = string + this.suffix;
         }
 
-        for (Property var5 : this.ignoredProperties) {
-            var2.remove(var5);
+        for (Property<?> property : this.ignoredProperties) {
+            map.remove(property);
         }
 
-        return new ModelIdentifier(var3, this.getPropertyStateString(var2));
+        return new ModelIdentifier(string, this.getPropertyStateString(map));
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private Property<?> defaultProperty;
+        private String suffix;
+        private final List<Property<?>> ignoredProperties = Lists.newArrayList();
+
+        public BlockStateMap.Builder defaultProperty(Property<?> property) {
+            this.defaultProperty = property;
+            return this;
+        }
+
+        public BlockStateMap.Builder suffix(String suffix) {
+            this.suffix = suffix;
+            return this;
+        }
+
+        public BlockStateMap.Builder ignoreProperties(Property<?>... properties) {
+            Collections.addAll(this.ignoredProperties, properties);
+            return this;
+        }
+
+        public BlockStateMap build() {
+            return new BlockStateMap(this.defaultProperty, this.suffix, this.ignoredProperties);
+        }
     }
 }
 

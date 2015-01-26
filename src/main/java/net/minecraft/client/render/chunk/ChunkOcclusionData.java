@@ -11,54 +11,54 @@ public class ChunkOcclusionData {
     private static final int DIRECTION_COUNT = Direction.values().length;
     private final BitSet visibility = new BitSet(DIRECTION_COUNT * DIRECTION_COUNT);
 
-    public void addOpenEdgeFaces(Set var1) {
-        for (Direction var3 : var1) {
-            for (Direction var5 : var1) {
-                this.setVisibleThrough(var3, var5, true);
+    public void addOpenEdgeFaces(Set<Direction> faces) {
+        for (Direction direction : faces) {
+            for (Direction direction2 : faces) {
+                this.setVisibleThrough(direction, direction2, true);
             }
         }
     }
 
-    public void setVisibleThrough(Direction var1, Direction var2, boolean var3) {
-        this.visibility.set(var1.ordinal() + var2.ordinal() * DIRECTION_COUNT, var3);
-        this.visibility.set(var2.ordinal() + var1.ordinal() * DIRECTION_COUNT, var3);
+    public void setVisibleThrough(Direction from, Direction to, boolean visible) {
+        this.visibility.set(from.ordinal() + to.ordinal() * DIRECTION_COUNT, visible);
+        this.visibility.set(to.ordinal() + from.ordinal() * DIRECTION_COUNT, visible);
     }
 
-    public void fill(boolean var1) {
-        this.visibility.set(0, this.visibility.size(), var1);
+    public void fill(boolean visible) {
+        this.visibility.set(0, this.visibility.size(), visible);
     }
 
-    public boolean isVisibleThrough(Direction var1, Direction var2) {
-        return this.visibility.get(var1.ordinal() + var2.ordinal() * DIRECTION_COUNT);
+    public boolean isVisibleThrough(Direction from, Direction to) {
+        return this.visibility.get(from.ordinal() + to.ordinal() * DIRECTION_COUNT);
     }
 
     @Override
     public String toString() {
-        StringBuilder var1 = new StringBuilder();
-        var1.append(' ');
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append(' ');
 
-        for (Direction var5 : Direction.values()) {
-            var1.append(' ').append(var5.toString().toUpperCase().charAt(0));
+        for (Direction direction : Direction.values()) {
+            stringBuilder.append(' ').append(direction.toString().toUpperCase().charAt(0));
         }
 
-        var1.append('\n');
+        stringBuilder.append('\n');
 
-        for (Direction var14 : Direction.values()) {
-            var1.append(var14.toString().toUpperCase().charAt(0));
+        for (Direction direction2 : Direction.values()) {
+            stringBuilder.append(direction2.toString().toUpperCase().charAt(0));
 
-            for (Direction var9 : Direction.values()) {
-                if (var14 == var9) {
-                    var1.append("  ");
+            for (Direction direction3 : Direction.values()) {
+                if (direction2 == direction3) {
+                    stringBuilder.append("  ");
                 } else {
-                    boolean var10 = this.isVisibleThrough(var14, var9);
-                    var1.append(' ').append((char)(var10 ? 'Y' : 'n'));
+                    boolean bl = this.isVisibleThrough(direction2, direction3);
+                    stringBuilder.append(' ').append((char)(bl ? 'Y' : 'n'));
                 }
             }
 
-            var1.append('\n');
+            stringBuilder.append('\n');
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 }
 

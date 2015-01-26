@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ConfirmGuiActionC2SPacket implements Packet {
+public class ConfirmGuiActionC2SPacket implements Packet<ServerPlayPacketListener> {
     private int windowId;
     private short actionId;
     private boolean accepted;
@@ -15,28 +16,28 @@ public class ConfirmGuiActionC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public ConfirmGuiActionC2SPacket(int var1, short var2, boolean var3) {
-        this.windowId = var1;
-        this.actionId = var2;
-        this.accepted = var3;
+    public ConfirmGuiActionC2SPacket(int i, short s, boolean bl) {
+        this.windowId = i;
+        this.actionId = s;
+        this.accepted = bl;
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onConfirmTransaction(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.windowId = var1.readByte();
-        this.actionId = var1.readShort();
-        this.accepted = var1.readByte() != 0;
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onConfirmTransaction(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.windowId);
-        var1.writeShort(this.actionId);
-        var1.writeByte(this.accepted ? 1 : 0);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.windowId = buf.readByte();
+        this.actionId = buf.readShort();
+        this.accepted = buf.readByte() != 0;
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.windowId);
+        buf.writeShort(this.actionId);
+        buf.writeByte(this.accepted ? 1 : 0);
     }
 
     public int getWindowId() {

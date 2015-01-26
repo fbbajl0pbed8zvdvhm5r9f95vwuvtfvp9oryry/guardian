@@ -8,14 +8,13 @@ import io.netty.buffer.ByteBufInputStream;
 import io.netty.buffer.Unpooled;
 import io.netty.handler.codec.base64.Base64;
 import java.awt.image.BufferedImage;
+import java.net.UnknownHostException;
 import java.util.List;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ThreadPoolExecutor;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4747;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
@@ -29,7 +28,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
-public class ServerEntry implements class_1803 {
+public class ServerEntry implements EntryListWidget.Entry {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadPoolExecutor SERVER_PINGER_THREAD_POOL = new ScheduledThreadPoolExecutor(
         5, new ThreadFactoryBuilder().setNameFormat("Server Pinger #%d").setDaemon(true).build()
@@ -44,79 +43,92 @@ public class ServerEntry implements class_1803 {
     private NativeImageBackedTexture icon;
     private long time;
 
-    protected ServerEntry(MultiplayerScreen var1, ServerInfo var2) {
-        this.parent = var1;
-        this.serverInfo = var2;
+    protected ServerEntry(MultiplayerScreen multiplayerScreen, ServerInfo serverInfo) {
+        this.parent = multiplayerScreen;
+        this.serverInfo = serverInfo;
         this.client = MinecraftClient.getInstance();
-        this.iconTextureId = new Identifier("servers/" + var2.address + "/icon");
+        this.iconTextureId = new Identifier("servers/" + serverInfo.address + "/icon");
         this.icon = (NativeImageBackedTexture)this.client.getTextureManager().getTexture(this.iconTextureId);
     }
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
+    public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
         if (!this.serverInfo.online) {
             this.serverInfo.online = true;
             this.serverInfo.ping = -2L;
             this.serverInfo.label = "";
             this.serverInfo.playerCountLabel = "";
-            SERVER_PINGER_THREAD_POOL.submit(new class_4747(this));
+            SERVER_PINGER_THREAD_POOL.submit(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        ServerEntry.this.parent.getServerListPinger().add(ServerEntry.this.serverInfo);
+                    } catch (UnknownHostException unknownHostException) {
+                        ServerEntry.this.serverInfo.ping = -1L;
+                        ServerEntry.this.serverInfo.label = Formatting.DARK_RED + "Can't resolve hostname";
+                    } catch (Exception exception) {
+                        ServerEntry.this.serverInfo.ping = -1L;
+                        ServerEntry.this.serverInfo.label = Formatting.DARK_RED + "Can't connect to server.";
+                    }
+                }
+            });
         }
 
-        boolean var9 = this.serverInfo.protocolVersion > 47;
-        boolean var10 = this.serverInfo.protocolVersion < 47;
-        boolean var11 = var9 || var10;
-        this.client.textRenderer.draw(this.serverInfo.name, var2 + 32 + 3, var3 + 1, 16777215);
-        List var12 = this.client.textRenderer.wrapLines(this.serverInfo.label, var4 - 32 - 2);
+        boolean bl = this.serverInfo.protocolVersion > 47;
+        boolean bl2 = this.serverInfo.protocolVersion < 47;
+        boolean bl3 = bl || bl2;
+        this.client.textRenderer.draw(this.serverInfo.name, x + 32 + 3, y + 1, 16777215);
+        List<String> list = this.client.textRenderer.wrapLines(this.serverInfo.label, rowWidth - 32 - 2);
 
-        for (int var13 = 0; var13 < Math.min(var12.size(), 2); var13++) {
-            this.client.textRenderer.draw((String)var12.get(var13), var2 + 32 + 3, var3 + 12 + this.client.textRenderer.fontHeight * var13, 8421504);
+        for (int i = 0; i < Math.min(list.size(), 2); i++) {
+            this.client.textRenderer.draw(list.get(i), x + 32 + 3, y + 12 + this.client.textRenderer.fontHeight * i, 8421504);
         }
 
-        String var23 = var11 ? Formatting.DARK_RED + this.serverInfo.version : this.serverInfo.playerCountLabel;
-        int var14 = this.client.textRenderer.getStringWidth(var23);
-        this.client.textRenderer.draw(var23, var2 + var4 - var14 - 15 - 2, var3 + 1, 8421504);
-        byte var15 = 0;
-        String var17 = null;
-        int var16;
-        String var18;
-        if (var11) {
-            var16 = 5;
-            var18 = var9 ? "Client out of date!" : "Server out of date!";
-            var17 = this.serverInfo.playerListSummary;
+        String string = bl3 ? Formatting.DARK_RED + this.serverInfo.version : this.serverInfo.playerCountLabel;
+        int j = this.client.textRenderer.getStringWidth(string);
+        this.client.textRenderer.draw(string, x + rowWidth - j - 15 - 2, y + 1, 8421504);
+        int k = 0;
+        String string2 = null;
+        int l;
+        String string3;
+        if (bl3) {
+            l = 5;
+            string3 = bl ? "Client out of date!" : "Server out of date!";
+            string2 = this.serverInfo.playerListSummary;
         } else if (this.serverInfo.online && this.serverInfo.ping != -2L) {
             if (this.serverInfo.ping < 0L) {
-                var16 = 5;
+                l = 5;
             } else if (this.serverInfo.ping < 150L) {
-                var16 = 0;
+                l = 0;
             } else if (this.serverInfo.ping < 300L) {
-                var16 = 1;
+                l = 1;
             } else if (this.serverInfo.ping < 600L) {
-                var16 = 2;
+                l = 2;
             } else if (this.serverInfo.ping < 1000L) {
-                var16 = 3;
+                l = 3;
             } else {
-                var16 = 4;
+                l = 4;
             }
 
             if (this.serverInfo.ping < 0L) {
-                var18 = "(no connection)";
+                string3 = "(no connection)";
             } else {
-                var18 = this.serverInfo.ping + "ms";
-                var17 = this.serverInfo.playerListSummary;
+                string3 = this.serverInfo.ping + "ms";
+                string2 = this.serverInfo.playerListSummary;
             }
         } else {
-            var15 = 1;
-            var16 = (int)(MinecraftClient.getTime() / 100L + var1 * 2 & 7L);
-            if (var16 > 4) {
-                var16 = 8 - var16;
+            k = 1;
+            l = (int)(MinecraftClient.getTime() / 100L + index * 2 & 7L);
+            if (l > 4) {
+                l = 8 - l;
             }
 
-            var18 = "Pinging...";
+            string3 = "Pinging...";
         }
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(DrawableHelper.GUI_ICONS_TEXTURE);
-        DrawableHelper.drawTexture(var2 + var4 - 15, var3, var15 * 10, 176 + var16 * 8, 10, 8, 256.0F, 256.0F);
+        DrawableHelper.drawTexture(x + rowWidth - 15, y, k * 10, 176 + l * 8, 10, 8, 256.0F, 256.0F);
         if (this.serverInfo.getIcon() != null && !this.serverInfo.getIcon().equals(this.iconUri)) {
             this.iconUri = this.serverInfo.getIcon();
             this.checkServerIcon();
@@ -124,55 +136,55 @@ public class ServerEntry implements class_1803 {
         }
 
         if (this.icon != null) {
-            this.renderIcon(var2, var3, this.iconTextureId);
+            this.renderIcon(x, y, this.iconTextureId);
         } else {
-            this.renderIcon(var2, var3, UNKNOWN_TEXTURE);
+            this.renderIcon(x, y, UNKNOWN_TEXTURE);
         }
 
-        int var19 = var6 - var2;
-        int var20 = var7 - var3;
-        if (var19 >= var4 - 15 && var19 <= var4 - 5 && var20 >= 0 && var20 <= 8) {
-            this.parent.setTooltip(var18);
-        } else if (var19 >= var4 - var14 - 15 - 2 && var19 <= var4 - 15 - 2 && var20 >= 0 && var20 <= 8) {
-            this.parent.setTooltip(var17);
+        int t = mouseX - x;
+        int u = mouseY - y;
+        if (t >= rowWidth - 15 && t <= rowWidth - 5 && u >= 0 && u <= 8) {
+            this.parent.setTooltip(string3);
+        } else if (t >= rowWidth - j - 15 - 2 && t <= rowWidth - 15 - 2 && u >= 0 && u <= 8) {
+            this.parent.setTooltip(string2);
         }
 
-        if (this.client.options.touchscreen || var8) {
+        if (this.client.options.touchscreen || hovered) {
             this.client.getTextureManager().bindTexture(SORT_BUTTONS_TEXTURE);
-            DrawableHelper.fill(var2, var3, var2 + 32, var3 + 32, -1601138544);
+            DrawableHelper.fill(x, y, x + 32, y + 32, -1601138544);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            int var21 = var6 - var2;
-            int var22 = var7 - var3;
+            int v = mouseX - x;
+            int w = mouseY - y;
             if (this.isVisible()) {
-                if (var21 < 32 && var21 > 16) {
-                    DrawableHelper.drawTexture(var2, var3, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+                if (v < 32 && v > 16) {
+                    DrawableHelper.drawTexture(x, y, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(var2, var3, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(x, y, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
-            if (this.parent.canSortUp(this, var1)) {
-                if (var21 < 16 && var22 < 16) {
-                    DrawableHelper.drawTexture(var2, var3, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+            if (this.parent.canSortUp(this, index)) {
+                if (v < 16 && w < 16) {
+                    DrawableHelper.drawTexture(x, y, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(var2, var3, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(x, y, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
 
-            if (this.parent.canSortDown(this, var1)) {
-                if (var21 < 16 && var22 > 16) {
-                    DrawableHelper.drawTexture(var2, var3, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
+            if (this.parent.canSortDown(this, index)) {
+                if (v < 16 && w > 16) {
+                    DrawableHelper.drawTexture(x, y, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
-                    DrawableHelper.drawTexture(var2, var3, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
+                    DrawableHelper.drawTexture(x, y, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             }
         }
     }
 
-    protected void renderIcon(int var1, int var2, Identifier var3) {
-        this.client.getTextureManager().bindTexture(var3);
+    protected void renderIcon(int x, int y, Identifier textureId) {
+        this.client.getTextureManager().bindTexture(textureId);
         GlStateManager.enableBlend();
-        DrawableHelper.drawTexture(var1, var2, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        DrawableHelper.drawTexture(x, y, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         GlStateManager.disableBlend();
     }
 
@@ -185,58 +197,58 @@ public class ServerEntry implements class_1803 {
             this.client.getTextureManager().close(this.iconTextureId);
             this.icon = null;
         } else {
-            ByteBuf var2 = Unpooled.copiedBuffer(this.serverInfo.getIcon(), Charsets.UTF_8);
-            ByteBuf var3 = Base64.decode(var2);
+            ByteBuf byteBuf = Unpooled.copiedBuffer(this.serverInfo.getIcon(), Charsets.UTF_8);
+            ByteBuf byteBuf2 = Base64.decode(byteBuf);
 
-            BufferedImage var1;
+            BufferedImage bufferedImage;
             label62: {
                 try {
-                    var1 = TextureUtil.create(new ByteBufInputStream(var3));
-                    Validate.validState(var1.getWidth() == 64, "Must be 64 pixels wide");
-                    Validate.validState(var1.getHeight() == 64, "Must be 64 pixels high");
+                    bufferedImage = TextureUtil.create(new ByteBufInputStream(byteBuf2));
+                    Validate.validState(bufferedImage.getWidth() == 64, "Must be 64 pixels wide");
+                    Validate.validState(bufferedImage.getHeight() == 64, "Must be 64 pixels high");
                     break label62;
-                } catch (Throwable var8) {
-                    LOGGER.error("Invalid icon for server " + this.serverInfo.name + " (" + this.serverInfo.address + ")", var8);
+                } catch (Throwable throwable) {
+                    LOGGER.error("Invalid icon for server " + this.serverInfo.name + " (" + this.serverInfo.address + ")", throwable);
                     this.serverInfo.setIcon(null);
                 } finally {
-                    var2.release();
-                    var3.release();
+                    byteBuf.release();
+                    byteBuf2.release();
                 }
 
                 return;
             }
 
             if (this.icon == null) {
-                this.icon = new NativeImageBackedTexture(var1.getWidth(), var1.getHeight());
+                this.icon = new NativeImageBackedTexture(bufferedImage.getWidth(), bufferedImage.getHeight());
                 this.client.getTextureManager().loadTexture(this.iconTextureId, this.icon);
             }
 
-            var1.getRGB(0, 0, var1.getWidth(), var1.getHeight(), this.icon.getPixels(), 0, var1.getWidth());
+            bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), this.icon.getPixels(), 0, bufferedImage.getWidth());
             this.icon.upload();
         }
     }
 
     @Override
-    public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
-        if (var5 <= 32) {
-            if (var5 < 32 && var5 > 16 && this.isVisible()) {
-                this.parent.selectEntry(var1);
+    public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
+        if (x <= 32) {
+            if (x < 32 && x > 16 && this.isVisible()) {
+                this.parent.selectEntry(index);
                 this.parent.connect();
                 return true;
             }
 
-            if (var5 < 16 && var6 < 16 && this.parent.canSortUp(this, var1)) {
-                this.parent.sortUp(this, var1, Screen.hasShiftDown());
+            if (x < 16 && y < 16 && this.parent.canSortUp(this, index)) {
+                this.parent.sortUp(this, index, Screen.hasShiftDown());
                 return true;
             }
 
-            if (var5 < 16 && var6 > 16 && this.parent.canSortDown(this, var1)) {
-                this.parent.sortDown(this, var1, Screen.hasShiftDown());
+            if (x < 16 && y > 16 && this.parent.canSortDown(this, index)) {
+                this.parent.sortDown(this, index, Screen.hasShiftDown());
                 return true;
             }
         }
 
-        this.parent.selectEntry(var1);
+        this.parent.selectEntry(index);
         if (MinecraftClient.getTime() - this.time < 250L) {
             this.parent.connect();
         }
@@ -246,11 +258,11 @@ public class ServerEntry implements class_1803 {
     }
 
     @Override
-    public void method_9473(int var1, int var2, int var3) {
+    public void updatePosition(int index, int x, int y) {
     }
 
     @Override
-    public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
     }
 
     public ServerInfo getServer() {

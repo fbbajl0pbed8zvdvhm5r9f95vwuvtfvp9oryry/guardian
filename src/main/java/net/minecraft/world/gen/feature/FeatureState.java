@@ -6,26 +6,26 @@ import net.minecraft.world.PersistentState;
 public class FeatureState extends PersistentState {
     private NbtCompound features = new NbtCompound();
 
-    public FeatureState(String var1) {
-        super(var1);
+    public FeatureState(String string) {
+        super(string);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        this.features = var1.getCompound("Features");
+    public void fromNbt(NbtCompound nbt) {
+        this.features = nbt.getCompound("Features");
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        var1.put("Features", this.features);
+    public void toNbt(NbtCompound nbt) {
+        nbt.put("Features", this.features);
     }
 
-    public void putFeature(NbtCompound var1, int var2, int var3) {
-        this.features.put(format(var2, var3), var1);
+    public void putFeature(NbtCompound nbt, int x, int z) {
+        this.features.put(format(x, z), nbt);
     }
 
-    public static String format(int var0, int var1) {
-        return "[" + var0 + "," + var1 + "]";
+    public static String format(int x, int z) {
+        return "[" + x + "," + z + "]";
     }
 
     public NbtCompound getFeatures() {

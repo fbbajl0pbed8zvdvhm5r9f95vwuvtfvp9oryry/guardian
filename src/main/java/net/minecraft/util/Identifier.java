@@ -12,32 +12,32 @@ public class Identifier {
     protected final String namespace;
     protected final String path;
 
-    protected Identifier(int var1, String... var2) {
-        this.namespace = StringUtils.isEmpty(var2[0]) ? "minecraft" : var2[0].toLowerCase();
-        this.path = var2[1];
+    protected Identifier(int i, String... strings) {
+        this.namespace = StringUtils.isEmpty(strings[0]) ? "minecraft" : strings[0].toLowerCase();
+        this.path = strings[1];
         Validate.notNull(this.path);
     }
 
-    public Identifier(String var1) {
-        this(0, method_10737(var1));
+    public Identifier(String string) {
+        this(0, method_10737(string));
     }
 
     @Environment(EnvType.CLIENT)
-    public Identifier(String var1, String var2) {
-        this(0, var1, var2);
+    public Identifier(String string, String string2) {
+        this(0, string, string2);
     }
 
-    protected static String[] method_10737(String var0) {
-        String[] var1 = new String[]{null, var0};
-        int var2 = var0.indexOf(58);
-        if (var2 >= 0) {
-            var1[1] = var0.substring(var2 + 1, var0.length());
-            if (var2 > 1) {
-                var1[0] = var0.substring(0, var2);
+    protected static String[] method_10737(String path) {
+        String[] strings = new String[]{null, path};
+        int i = path.indexOf(58);
+        if (i >= 0) {
+            strings[1] = path.substring(i + 1, path.length());
+            if (i > 1) {
+                strings[0] = path.substring(0, i);
             }
         }
 
-        return var1;
+        return strings;
     }
 
     public String getPath() {
@@ -55,17 +55,17 @@ public class Identifier {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(var1 instanceof Identifier)) {
+        if (!(object instanceof Identifier)) {
             return false;
         }
 
-        Identifier var2 = (Identifier)var1;
-        return this.namespace.equals(var2.namespace) && this.path.equals(var2.path);
+        Identifier identifier = (Identifier)object;
+        return this.namespace.equals(identifier.namespace) && this.path.equals(identifier.path);
     }
 
     @Override

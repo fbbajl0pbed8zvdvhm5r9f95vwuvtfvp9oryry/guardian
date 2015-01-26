@@ -2,7 +2,7 @@ package net.minecraft.client.particle;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 public enum ParticleType {
@@ -53,18 +53,18 @@ public enum ParticleType {
     private final int id;
     private final boolean alwaysShow;
     private final int arguments;
-    private static final Map TYPES = Maps.newHashMap();
+    private static final Map<Integer, ParticleType> TYPES = Maps.newHashMap();
     private static final String[] NAMES;
 
-    ParticleType(String var3, int var4, boolean var5, int var6) {
-        this.name = var3;
-        this.id = var4;
-        this.alwaysShow = var5;
-        this.arguments = var6;
+    ParticleType(String string, int i, boolean bl, int j) {
+        this.name = string;
+        this.id = i;
+        this.alwaysShow = bl;
+        this.arguments = j;
     }
 
-    ParticleType(String var3, int var4, boolean var5) {
-        this(var3, var4, var5, 0);
+    ParticleType(String string, int i, boolean bl) {
+        this(string, i, bl, 0);
     }
 
     public static String[] getNames() {
@@ -91,21 +91,21 @@ public enum ParticleType {
         return this.arguments > 0;
     }
 
-    public static ParticleType getById(int var0) {
-        return (ParticleType)TYPES.get(var0);
+    public static ParticleType getById(int id) {
+        return TYPES.get(id);
     }
 
     static {
-        ArrayList var0 = Lists.newArrayList();
+        List<String> list = Lists.newArrayList();
 
-        for (ParticleType var4 : values()) {
-            TYPES.put(var4.getId(), var4);
-            if (!var4.getName().endsWith("_")) {
-                var0.add(var4.getName());
+        for (ParticleType particleType : values()) {
+            TYPES.put(particleType.getId(), particleType);
+            if (!particleType.getName().endsWith("_")) {
+                list.add(particleType.getName());
             }
         }
 
-        NAMES = var0.toArray(new String[var0.size()]);
+        NAMES = list.toArray(new String[list.size()]);
     }
 }
 

@@ -5,8 +5,8 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class GiantEntity extends HostileEntity {
-    public GiantEntity(World var1) {
-        super(var1);
+    public GiantEntity(World world) {
+        super(world);
         this.setBounds(this.width * 6.0F, this.height * 6.0F);
     }
 
@@ -24,8 +24,8 @@ public class GiantEntity extends HostileEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBrightness(var1) - 0.5F;
+    public float getPathfindingFavor(BlockPos pos) {
+        return this.world.getBrightness(pos) - 0.5F;
     }
 }
 

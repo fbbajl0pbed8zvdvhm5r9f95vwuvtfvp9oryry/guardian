@@ -6,16 +6,6 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2254;
-import net.minecraft.class_2296;
-import net.minecraft.class_2301;
-import net.minecraft.class_2302;
-import net.minecraft.class_2303;
-import net.minecraft.class_2304;
-import net.minecraft.class_2305;
-import net.minecraft.class_2306;
-import net.minecraft.class_2307;
-import net.minecraft.class_4740;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.world.CreateWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -25,12 +15,14 @@ import net.minecraft.client.gui.widget.SwitchWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.biome.Biome;
+import net.minecraft.world.gen.CustomizedWorldProperties;
 
 @Environment(EnvType.CLIENT)
-public class CustomizeWorldScreen extends Screen implements class_2296, class_2302 {
+public class CustomizeWorldScreen extends Screen implements SliderWidget.LabelSupplier, PagedEntryListWidget.Listener {
     private CreateWorldScreen parent;
     protected String title = "Customize World Settings";
     protected String page = "Page 1 of 3";
@@ -48,23 +40,28 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
     private boolean modified = false;
     private int buttonLastPushed = 0;
     private boolean cancelled = false;
-    private Predicate floatVerifier = new class_4740(this);
-    private class_2254 field_10436 = new class_2254();
-    private class_2254 field_10437;
+    private Predicate<String> floatVerifier = new Predicate<String>() {
+        public boolean apply(String string) {
+            Float float_ = Floats.tryParse(string);
+            return string.length() == 0 || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
+        }
+    };
+    private CustomizedWorldProperties.Builder defaultProps = new CustomizedWorldProperties.Builder();
+    private CustomizedWorldProperties.Builder props;
     private Random random = new Random();
 
-    public CustomizeWorldScreen(Screen var1, String var2) {
-        this.parent = (CreateWorldScreen)var1;
-        this.loadProps(var2);
+    public CustomizeWorldScreen(Screen screen, String string) {
+        this.parent = (CreateWorldScreen)screen;
+        this.loadProps(string);
     }
 
     @Override
     public void init() {
-        int var1 = 0;
-        int var2 = 0;
+        int i = 0;
+        int j = 0;
         if (this.settingsWidget != null) {
-            var1 = this.settingsWidget.getCurrentPageId();
-            var2 = this.settingsWidget.getScrollAmount();
+            i = this.settingsWidget.getCurrentPageId();
+            j = this.settingsWidget.getScrollAmount();
         }
 
         this.title = I18n.translate("options.customizeTitle");
@@ -101,9 +98,9 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
         }
 
         this.initPages();
-        if (var1 != 0) {
-            this.settingsWidget.setCurrentPage(var1);
-            this.settingsWidget.scroll(var2);
+        if (i != 0) {
+            this.settingsWidget.setCurrentPage(i);
+            this.settingsWidget.scroll(j);
             this.initButtons();
         }
     }
@@ -115,249 +112,377 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
     }
 
     private void initPages() {
-        class_2306[] var1 = new class_2306[]{
-            new class_2307(160, I18n.translate("createWorld.customize.custom.seaLevel"), true, this, 1.0F, 255.0F, this.field_10437.field_10110),
-            new class_2301(148, I18n.translate("createWorld.customize.custom.useCaves"), true, this.field_10437.field_10111),
-            new class_2301(150, I18n.translate("createWorld.customize.custom.useStrongholds"), true, this.field_10437.field_10114),
-            new class_2301(151, I18n.translate("createWorld.customize.custom.useVillages"), true, this.field_10437.field_10115),
-            new class_2301(152, I18n.translate("createWorld.customize.custom.useMineShafts"), true, this.field_10437.field_10116),
-            new class_2301(153, I18n.translate("createWorld.customize.custom.useTemples"), true, this.field_10437.field_10117),
-            new class_2301(210, I18n.translate("createWorld.customize.custom.useMonuments"), true, this.field_10437.field_10118),
-            new class_2301(154, I18n.translate("createWorld.customize.custom.useRavines"), true, this.field_10437.field_10040),
-            new class_2301(149, I18n.translate("createWorld.customize.custom.useDungeons"), true, this.field_10437.field_10112),
-            new class_2307(157, I18n.translate("createWorld.customize.custom.dungeonChance"), true, this, 1.0F, 100.0F, this.field_10437.field_10113),
-            new class_2301(155, I18n.translate("createWorld.customize.custom.useWaterLakes"), true, this.field_10437.field_10041),
-            new class_2307(158, I18n.translate("createWorld.customize.custom.waterLakeChance"), true, this, 1.0F, 100.0F, this.field_10437.field_10042),
-            new class_2301(156, I18n.translate("createWorld.customize.custom.useLavaLakes"), true, this.field_10437.field_10043),
-            new class_2307(159, I18n.translate("createWorld.customize.custom.lavaLakeChance"), true, this, 10.0F, 100.0F, this.field_10437.field_10044),
-            new class_2301(161, I18n.translate("createWorld.customize.custom.useLavaOceans"), true, this.field_10437.field_10045),
-            new class_2307(162, I18n.translate("createWorld.customize.custom.fixedBiome"), true, this, -1.0F, 37.0F, this.field_10437.field_10046),
-            new class_2307(163, I18n.translate("createWorld.customize.custom.biomeSize"), true, this, 1.0F, 8.0F, this.field_10437.field_10047),
-            new class_2307(164, I18n.translate("createWorld.customize.custom.riverSize"), true, this, 1.0F, 5.0F, this.field_10437.field_10048)
+        PagedEntryListWidget.ListEntry[] listEntrys = new PagedEntryListWidget.ListEntry[]{
+            new PagedEntryListWidget.LabelSupplierEntry(
+                160, I18n.translate("createWorld.customize.custom.seaLevel"), true, this, 1.0F, 255.0F, this.props.seaLevel
+            ),
+            new PagedEntryListWidget.ButtonEntry(148, I18n.translate("createWorld.customize.custom.useCaves"), true, this.props.useCaves),
+            new PagedEntryListWidget.ButtonEntry(150, I18n.translate("createWorld.customize.custom.useStrongholds"), true, this.props.useStrongholds),
+            new PagedEntryListWidget.ButtonEntry(151, I18n.translate("createWorld.customize.custom.useVillages"), true, this.props.useVillages),
+            new PagedEntryListWidget.ButtonEntry(152, I18n.translate("createWorld.customize.custom.useMineShafts"), true, this.props.useMineshafts),
+            new PagedEntryListWidget.ButtonEntry(153, I18n.translate("createWorld.customize.custom.useTemples"), true, this.props.useTemples),
+            new PagedEntryListWidget.ButtonEntry(210, I18n.translate("createWorld.customize.custom.useMonuments"), true, this.props.useMonuments),
+            new PagedEntryListWidget.ButtonEntry(154, I18n.translate("createWorld.customize.custom.useRavines"), true, this.props.useRavines),
+            new PagedEntryListWidget.ButtonEntry(149, I18n.translate("createWorld.customize.custom.useDungeons"), true, this.props.useDungeons),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                157, I18n.translate("createWorld.customize.custom.dungeonChance"), true, this, 1.0F, 100.0F, this.props.dungeonChance
+            ),
+            new PagedEntryListWidget.ButtonEntry(155, I18n.translate("createWorld.customize.custom.useWaterLakes"), true, this.props.useWaterLakes),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                158, I18n.translate("createWorld.customize.custom.waterLakeChance"), true, this, 1.0F, 100.0F, this.props.waterLakeChance
+            ),
+            new PagedEntryListWidget.ButtonEntry(156, I18n.translate("createWorld.customize.custom.useLavaLakes"), true, this.props.useLavaLakes),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                159, I18n.translate("createWorld.customize.custom.lavaLakeChance"), true, this, 10.0F, 100.0F, this.props.lavaLakeChance
+            ),
+            new PagedEntryListWidget.ButtonEntry(161, I18n.translate("createWorld.customize.custom.useLavaOceans"), true, this.props.useLavaOceans),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                162, I18n.translate("createWorld.customize.custom.fixedBiome"), true, this, -1.0F, 37.0F, this.props.fixedBiome
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                163, I18n.translate("createWorld.customize.custom.biomeSize"), true, this, 1.0F, 8.0F, this.props.biomeSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                164, I18n.translate("createWorld.customize.custom.riverSize"), true, this, 1.0F, 5.0F, this.props.riverSize
+            )
         };
-        class_2306[] var2 = new class_2306[]{
-            new class_2305(416, I18n.translate("tile.dirt.name"), false),
+        PagedEntryListWidget.ListEntry[] listEntrys2 = new PagedEntryListWidget.ListEntry[]{
+            new PagedEntryListWidget.TextFieldLabelEntry(416, I18n.translate("tile.dirt.name"), false),
             null,
-            new class_2307(165, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10049),
-            new class_2307(166, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10050),
-            new class_2307(167, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10051),
-            new class_2307(168, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10052),
-            new class_2305(417, I18n.translate("tile.gravel.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(165, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.dirtSize),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                166, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.dirtCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                167, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.dirtMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                168, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.dirtMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(417, I18n.translate("tile.gravel.name"), false),
             null,
-            new class_2307(169, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10053),
-            new class_2307(170, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10054),
-            new class_2307(171, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10055),
-            new class_2307(172, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10056),
-            new class_2305(418, I18n.translate("tile.stone.granite.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                169, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.gravelSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                170, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.gravelCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                171, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.gravelMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                172, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.gravelMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(418, I18n.translate("tile.stone.granite.name"), false),
             null,
-            new class_2307(173, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10057),
-            new class_2307(174, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10058),
-            new class_2307(175, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10059),
-            new class_2307(176, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10060),
-            new class_2305(419, I18n.translate("tile.stone.diorite.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                173, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.graniteSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                174, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.graniteCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                175, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.graniteMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                176, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.graniteMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(419, I18n.translate("tile.stone.diorite.name"), false),
             null,
-            new class_2307(177, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10061),
-            new class_2307(178, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10062),
-            new class_2307(179, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10063),
-            new class_2307(180, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10064),
-            new class_2305(420, I18n.translate("tile.stone.andesite.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                177, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.dioriteSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                178, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.dioriteCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                179, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.dioriteMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                180, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.dioriteMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(420, I18n.translate("tile.stone.andesite.name"), false),
             null,
-            new class_2307(181, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10065),
-            new class_2307(182, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10068),
-            new class_2307(183, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10069),
-            new class_2307(184, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10070),
-            new class_2305(421, I18n.translate("tile.oreCoal.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                181, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.andesiteSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                182, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.andesiteCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                183, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.andesiteMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                184, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.andesiteMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(421, I18n.translate("tile.oreCoal.name"), false),
             null,
-            new class_2307(185, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10071),
-            new class_2307(186, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10072),
-            new class_2307(187, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10073),
-            new class_2307(189, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10074),
-            new class_2305(422, I18n.translate("tile.oreIron.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(185, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.coalSize),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                186, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.coalCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                187, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.coalMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                189, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.coalMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(422, I18n.translate("tile.oreIron.name"), false),
             null,
-            new class_2307(190, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10075),
-            new class_2307(191, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10076),
-            new class_2307(192, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10077),
-            new class_2307(193, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10078),
-            new class_2305(423, I18n.translate("tile.oreGold.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(190, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.ironSize),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                191, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.ironCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                192, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.ironMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                193, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.ironMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(423, I18n.translate("tile.oreGold.name"), false),
             null,
-            new class_2307(194, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10079),
-            new class_2307(195, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10080),
-            new class_2307(196, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10081),
-            new class_2307(197, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10082),
-            new class_2305(424, I18n.translate("tile.oreRedstone.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(194, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.goldSize),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                195, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.goldCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                196, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.goldMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                197, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.goldMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(424, I18n.translate("tile.oreRedstone.name"), false),
             null,
-            new class_2307(198, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10083),
-            new class_2307(199, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10084),
-            new class_2307(200, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10085),
-            new class_2307(201, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10086),
-            new class_2305(425, I18n.translate("tile.oreDiamond.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                198, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.redstoneSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                199, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.redstoneCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                200, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.redstoneMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                201, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.redstoneMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(425, I18n.translate("tile.oreDiamond.name"), false),
             null,
-            new class_2307(202, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10087),
-            new class_2307(203, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10088),
-            new class_2307(204, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10089),
-            new class_2307(205, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.field_10437.field_10090),
-            new class_2305(426, I18n.translate("tile.oreLapis.name"), false),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                202, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.diamondSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                203, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.diamondCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                204, I18n.translate("createWorld.customize.custom.minHeight"), false, this, 0.0F, 255.0F, this.props.diamondMinHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                205, I18n.translate("createWorld.customize.custom.maxHeight"), false, this, 0.0F, 255.0F, this.props.diamondMaxHeight
+            ),
+            new PagedEntryListWidget.TextFieldLabelEntry(426, I18n.translate("tile.oreLapis.name"), false),
             null,
-            new class_2307(206, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.field_10437.field_10091),
-            new class_2307(207, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.field_10437.field_10092),
-            new class_2307(208, I18n.translate("createWorld.customize.custom.center"), false, this, 0.0F, 255.0F, this.field_10437.field_10093),
-            new class_2307(209, I18n.translate("createWorld.customize.custom.spread"), false, this, 0.0F, 255.0F, this.field_10437.field_10066)
+            new PagedEntryListWidget.LabelSupplierEntry(
+                206, I18n.translate("createWorld.customize.custom.size"), false, this, 1.0F, 50.0F, this.props.lapisSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                207, I18n.translate("createWorld.customize.custom.count"), false, this, 0.0F, 40.0F, this.props.lapisCount
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                208, I18n.translate("createWorld.customize.custom.center"), false, this, 0.0F, 255.0F, this.props.lapisCenterHeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                209, I18n.translate("createWorld.customize.custom.spread"), false, this, 0.0F, 255.0F, this.props.lapisSpread
+            )
         };
-        class_2306[] var3 = new class_2306[]{
-            new class_2307(100, I18n.translate("createWorld.customize.custom.mainNoiseScaleX"), false, this, 1.0F, 5000.0F, this.field_10437.field_10101),
-            new class_2307(101, I18n.translate("createWorld.customize.custom.mainNoiseScaleY"), false, this, 1.0F, 5000.0F, this.field_10437.field_10102),
-            new class_2307(102, I18n.translate("createWorld.customize.custom.mainNoiseScaleZ"), false, this, 1.0F, 5000.0F, this.field_10437.field_10103),
-            new class_2307(103, I18n.translate("createWorld.customize.custom.depthNoiseScaleX"), false, this, 1.0F, 2000.0F, this.field_10437.field_10098),
-            new class_2307(104, I18n.translate("createWorld.customize.custom.depthNoiseScaleZ"), false, this, 1.0F, 2000.0F, this.field_10437.field_10099),
-            new class_2307(105, I18n.translate("createWorld.customize.custom.depthNoiseScaleExponent"), false, this, 0.01F, 20.0F, this.field_10437.field_10100),
-            new class_2307(106, I18n.translate("createWorld.customize.custom.baseSize"), false, this, 1.0F, 25.0F, this.field_10437.field_10104),
-            new class_2307(107, I18n.translate("createWorld.customize.custom.coordinateScale"), false, this, 1.0F, 6000.0F, this.field_10437.field_10094),
-            new class_2307(108, I18n.translate("createWorld.customize.custom.heightScale"), false, this, 1.0F, 6000.0F, this.field_10437.field_10095),
-            new class_2307(109, I18n.translate("createWorld.customize.custom.stretchY"), false, this, 0.01F, 50.0F, this.field_10437.field_10105),
-            new class_2307(110, I18n.translate("createWorld.customize.custom.upperLimitScale"), false, this, 1.0F, 5000.0F, this.field_10437.field_10096),
-            new class_2307(111, I18n.translate("createWorld.customize.custom.lowerLimitScale"), false, this, 1.0F, 5000.0F, this.field_10437.field_10097),
-            new class_2307(112, I18n.translate("createWorld.customize.custom.biomeDepthWeight"), false, this, 1.0F, 20.0F, this.field_10437.field_10106),
-            new class_2307(113, I18n.translate("createWorld.customize.custom.biomeDepthOffset"), false, this, 0.0F, 20.0F, this.field_10437.field_10107),
-            new class_2307(114, I18n.translate("createWorld.customize.custom.biomeScaleWeight"), false, this, 1.0F, 20.0F, this.field_10437.field_10108),
-            new class_2307(115, I18n.translate("createWorld.customize.custom.biomeScaleOffset"), false, this, 0.0F, 20.0F, this.field_10437.field_10109)
+        PagedEntryListWidget.ListEntry[] listEntrys3 = new PagedEntryListWidget.ListEntry[]{
+            new PagedEntryListWidget.LabelSupplierEntry(
+                100, I18n.translate("createWorld.customize.custom.mainNoiseScaleX"), false, this, 1.0F, 5000.0F, this.props.mainNoiseScaleX
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                101, I18n.translate("createWorld.customize.custom.mainNoiseScaleY"), false, this, 1.0F, 5000.0F, this.props.mainNoiseScaleY
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                102, I18n.translate("createWorld.customize.custom.mainNoiseScaleZ"), false, this, 1.0F, 5000.0F, this.props.mainNoiseScaleZ
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                103, I18n.translate("createWorld.customize.custom.depthNoiseScaleX"), false, this, 1.0F, 2000.0F, this.props.depthNoiseScaleX
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                104, I18n.translate("createWorld.customize.custom.depthNoiseScaleZ"), false, this, 1.0F, 2000.0F, this.props.depthNoiseScaleZ
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                105, I18n.translate("createWorld.customize.custom.depthNoiseScaleExponent"), false, this, 0.01F, 20.0F, this.props.depthNoiseScaleExponent
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                106, I18n.translate("createWorld.customize.custom.baseSize"), false, this, 1.0F, 25.0F, this.props.baseSize
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                107, I18n.translate("createWorld.customize.custom.coordinateScale"), false, this, 1.0F, 6000.0F, this.props.coordinateScale
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                108, I18n.translate("createWorld.customize.custom.heightScale"), false, this, 1.0F, 6000.0F, this.props.heightScale
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                109, I18n.translate("createWorld.customize.custom.stretchY"), false, this, 0.01F, 50.0F, this.props.stretchY
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                110, I18n.translate("createWorld.customize.custom.upperLimitScale"), false, this, 1.0F, 5000.0F, this.props.upperLimitScale
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                111, I18n.translate("createWorld.customize.custom.lowerLimitScale"), false, this, 1.0F, 5000.0F, this.props.lowerLimitScale
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                112, I18n.translate("createWorld.customize.custom.biomeDepthWeight"), false, this, 1.0F, 20.0F, this.props.biomeDepthWeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                113, I18n.translate("createWorld.customize.custom.biomeDepthOffset"), false, this, 0.0F, 20.0F, this.props.biomeDepthOffset
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                114, I18n.translate("createWorld.customize.custom.biomeScaleWeight"), false, this, 1.0F, 20.0F, this.props.biomeScaleWeight
+            ),
+            new PagedEntryListWidget.LabelSupplierEntry(
+                115, I18n.translate("createWorld.customize.custom.biomeScaleOffset"), false, this, 0.0F, 20.0F, this.props.biomeScaleOffset
+            )
         };
-        class_2306[] var4 = new class_2306[]{
-            new class_2305(400, I18n.translate("createWorld.customize.custom.mainNoiseScaleX") + ":", false),
-            new class_2303(132, String.format("%5.3f", this.field_10437.field_10101), false, this.floatVerifier),
-            new class_2305(401, I18n.translate("createWorld.customize.custom.mainNoiseScaleY") + ":", false),
-            new class_2303(133, String.format("%5.3f", this.field_10437.field_10102), false, this.floatVerifier),
-            new class_2305(402, I18n.translate("createWorld.customize.custom.mainNoiseScaleZ") + ":", false),
-            new class_2303(134, String.format("%5.3f", this.field_10437.field_10103), false, this.floatVerifier),
-            new class_2305(403, I18n.translate("createWorld.customize.custom.depthNoiseScaleX") + ":", false),
-            new class_2303(135, String.format("%5.3f", this.field_10437.field_10098), false, this.floatVerifier),
-            new class_2305(404, I18n.translate("createWorld.customize.custom.depthNoiseScaleZ") + ":", false),
-            new class_2303(136, String.format("%5.3f", this.field_10437.field_10099), false, this.floatVerifier),
-            new class_2305(405, I18n.translate("createWorld.customize.custom.depthNoiseScaleExponent") + ":", false),
-            new class_2303(137, String.format("%2.3f", this.field_10437.field_10100), false, this.floatVerifier),
-            new class_2305(406, I18n.translate("createWorld.customize.custom.baseSize") + ":", false),
-            new class_2303(138, String.format("%2.3f", this.field_10437.field_10104), false, this.floatVerifier),
-            new class_2305(407, I18n.translate("createWorld.customize.custom.coordinateScale") + ":", false),
-            new class_2303(139, String.format("%5.3f", this.field_10437.field_10094), false, this.floatVerifier),
-            new class_2305(408, I18n.translate("createWorld.customize.custom.heightScale") + ":", false),
-            new class_2303(140, String.format("%5.3f", this.field_10437.field_10095), false, this.floatVerifier),
-            new class_2305(409, I18n.translate("createWorld.customize.custom.stretchY") + ":", false),
-            new class_2303(141, String.format("%2.3f", this.field_10437.field_10105), false, this.floatVerifier),
-            new class_2305(410, I18n.translate("createWorld.customize.custom.upperLimitScale") + ":", false),
-            new class_2303(142, String.format("%5.3f", this.field_10437.field_10096), false, this.floatVerifier),
-            new class_2305(411, I18n.translate("createWorld.customize.custom.lowerLimitScale") + ":", false),
-            new class_2303(143, String.format("%5.3f", this.field_10437.field_10097), false, this.floatVerifier),
-            new class_2305(412, I18n.translate("createWorld.customize.custom.biomeDepthWeight") + ":", false),
-            new class_2303(144, String.format("%2.3f", this.field_10437.field_10106), false, this.floatVerifier),
-            new class_2305(413, I18n.translate("createWorld.customize.custom.biomeDepthOffset") + ":", false),
-            new class_2303(145, String.format("%2.3f", this.field_10437.field_10107), false, this.floatVerifier),
-            new class_2305(414, I18n.translate("createWorld.customize.custom.biomeScaleWeight") + ":", false),
-            new class_2303(146, String.format("%2.3f", this.field_10437.field_10108), false, this.floatVerifier),
-            new class_2305(415, I18n.translate("createWorld.customize.custom.biomeScaleOffset") + ":", false),
-            new class_2303(147, String.format("%2.3f", this.field_10437.field_10109), false, this.floatVerifier)
+        PagedEntryListWidget.ListEntry[] listEntrys4 = new PagedEntryListWidget.ListEntry[]{
+            new PagedEntryListWidget.TextFieldLabelEntry(400, I18n.translate("createWorld.customize.custom.mainNoiseScaleX") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(132, String.format("%5.3f", this.props.mainNoiseScaleX), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(401, I18n.translate("createWorld.customize.custom.mainNoiseScaleY") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(133, String.format("%5.3f", this.props.mainNoiseScaleY), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(402, I18n.translate("createWorld.customize.custom.mainNoiseScaleZ") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(134, String.format("%5.3f", this.props.mainNoiseScaleZ), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(403, I18n.translate("createWorld.customize.custom.depthNoiseScaleX") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(135, String.format("%5.3f", this.props.depthNoiseScaleX), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(404, I18n.translate("createWorld.customize.custom.depthNoiseScaleZ") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(136, String.format("%5.3f", this.props.depthNoiseScaleZ), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(405, I18n.translate("createWorld.customize.custom.depthNoiseScaleExponent") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(137, String.format("%2.3f", this.props.depthNoiseScaleExponent), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(406, I18n.translate("createWorld.customize.custom.baseSize") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(138, String.format("%2.3f", this.props.baseSize), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(407, I18n.translate("createWorld.customize.custom.coordinateScale") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(139, String.format("%5.3f", this.props.coordinateScale), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(408, I18n.translate("createWorld.customize.custom.heightScale") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(140, String.format("%5.3f", this.props.heightScale), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(409, I18n.translate("createWorld.customize.custom.stretchY") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(141, String.format("%2.3f", this.props.stretchY), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(410, I18n.translate("createWorld.customize.custom.upperLimitScale") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(142, String.format("%5.3f", this.props.upperLimitScale), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(411, I18n.translate("createWorld.customize.custom.lowerLimitScale") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(143, String.format("%5.3f", this.props.lowerLimitScale), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(412, I18n.translate("createWorld.customize.custom.biomeDepthWeight") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(144, String.format("%2.3f", this.props.biomeDepthWeight), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(413, I18n.translate("createWorld.customize.custom.biomeDepthOffset") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(145, String.format("%2.3f", this.props.biomeDepthOffset), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(414, I18n.translate("createWorld.customize.custom.biomeScaleWeight") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(146, String.format("%2.3f", this.props.biomeScaleWeight), false, this.floatVerifier),
+            new PagedEntryListWidget.TextFieldLabelEntry(415, I18n.translate("createWorld.customize.custom.biomeScaleOffset") + ":", false),
+            new PagedEntryListWidget.TextFieldEntry(147, String.format("%2.3f", this.props.biomeScaleOffset), false, this.floatVerifier)
         };
-        this.settingsWidget = new PagedEntryListWidget(this.client, this.width, this.height, 32, this.height - 32, 25, this, var1, var2, var3, var4);
+        this.settingsWidget = new PagedEntryListWidget(
+            this.client, this.width, this.height, 32, this.height - 32, 25, this, listEntrys, listEntrys2, listEntrys3, listEntrys4
+        );
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            this.pageNames[var5] = I18n.translate("createWorld.customize.custom.page" + var5);
+        for (int i = 0; i < 4; i++) {
+            this.pageNames[i] = I18n.translate("createWorld.customize.custom.page" + i);
         }
 
         this.initButtons();
     }
 
     public String getPropsAsString() {
-        return this.field_10437.toString().replace("\n", "");
+        return this.props.toString().replace("\n", "");
     }
 
-    public void loadProps(String var1) {
-        if (var1 != null && var1.length() != 0) {
-            this.field_10437 = class_2254.method_9186(var1);
+    public void loadProps(String generatorOptions) {
+        if (generatorOptions != null && generatorOptions.length() != 0) {
+            this.props = CustomizedWorldProperties.Builder.fromJson(generatorOptions);
         } else {
-            this.field_10437 = new class_2254();
+            this.props = new CustomizedWorldProperties.Builder();
         }
     }
 
     @Override
-    public void method_9495(int var1, String var2) {
-        float var3 = 0.0F;
+    public void setStringValue(int id, String text) {
+        float f = 0.0F;
 
         try {
-            var3 = Float.parseFloat(var2);
+            f = Float.parseFloat(text);
         } catch (NumberFormatException var5) {
         }
 
-        float var4 = 0.0F;
-        switch (var1) {
+        float g = 0.0F;
+        switch (id) {
             case 132:
-                var4 = this.field_10437.field_10101 = MathHelper.clamp(var3, 1.0F, 5000.0F);
+                g = this.props.mainNoiseScaleX = MathHelper.clamp(f, 1.0F, 5000.0F);
                 break;
             case 133:
-                var4 = this.field_10437.field_10102 = MathHelper.clamp(var3, 1.0F, 5000.0F);
+                g = this.props.mainNoiseScaleY = MathHelper.clamp(f, 1.0F, 5000.0F);
                 break;
             case 134:
-                var4 = this.field_10437.field_10103 = MathHelper.clamp(var3, 1.0F, 5000.0F);
+                g = this.props.mainNoiseScaleZ = MathHelper.clamp(f, 1.0F, 5000.0F);
                 break;
             case 135:
-                var4 = this.field_10437.field_10098 = MathHelper.clamp(var3, 1.0F, 2000.0F);
+                g = this.props.depthNoiseScaleX = MathHelper.clamp(f, 1.0F, 2000.0F);
                 break;
             case 136:
-                var4 = this.field_10437.field_10099 = MathHelper.clamp(var3, 1.0F, 2000.0F);
+                g = this.props.depthNoiseScaleZ = MathHelper.clamp(f, 1.0F, 2000.0F);
                 break;
             case 137:
-                var4 = this.field_10437.field_10100 = MathHelper.clamp(var3, 0.01F, 20.0F);
+                g = this.props.depthNoiseScaleExponent = MathHelper.clamp(f, 0.01F, 20.0F);
                 break;
             case 138:
-                var4 = this.field_10437.field_10104 = MathHelper.clamp(var3, 1.0F, 25.0F);
+                g = this.props.baseSize = MathHelper.clamp(f, 1.0F, 25.0F);
                 break;
             case 139:
-                var4 = this.field_10437.field_10094 = MathHelper.clamp(var3, 1.0F, 6000.0F);
+                g = this.props.coordinateScale = MathHelper.clamp(f, 1.0F, 6000.0F);
                 break;
             case 140:
-                var4 = this.field_10437.field_10095 = MathHelper.clamp(var3, 1.0F, 6000.0F);
+                g = this.props.heightScale = MathHelper.clamp(f, 1.0F, 6000.0F);
                 break;
             case 141:
-                var4 = this.field_10437.field_10105 = MathHelper.clamp(var3, 0.01F, 50.0F);
+                g = this.props.stretchY = MathHelper.clamp(f, 0.01F, 50.0F);
                 break;
             case 142:
-                var4 = this.field_10437.field_10096 = MathHelper.clamp(var3, 1.0F, 5000.0F);
+                g = this.props.upperLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
                 break;
             case 143:
-                var4 = this.field_10437.field_10097 = MathHelper.clamp(var3, 1.0F, 5000.0F);
+                g = this.props.lowerLimitScale = MathHelper.clamp(f, 1.0F, 5000.0F);
                 break;
             case 144:
-                var4 = this.field_10437.field_10106 = MathHelper.clamp(var3, 1.0F, 20.0F);
+                g = this.props.biomeDepthWeight = MathHelper.clamp(f, 1.0F, 20.0F);
                 break;
             case 145:
-                var4 = this.field_10437.field_10107 = MathHelper.clamp(var3, 0.0F, 20.0F);
+                g = this.props.biomeDepthOffset = MathHelper.clamp(f, 0.0F, 20.0F);
                 break;
             case 146:
-                var4 = this.field_10437.field_10108 = MathHelper.clamp(var3, 1.0F, 20.0F);
+                g = this.props.biomeScaleWeight = MathHelper.clamp(f, 1.0F, 20.0F);
                 break;
             case 147:
-                var4 = this.field_10437.field_10109 = MathHelper.clamp(var3, 0.0F, 20.0F);
+                g = this.props.biomeScaleOffset = MathHelper.clamp(f, 0.0F, 20.0F);
         }
 
-        if (var4 != var3 && var3 != 0.0F) {
-            ((TextFieldWidget)this.settingsWidget.getWidget(var1)).setText(this.getFormattedValue(var1, var4));
+        if (g != f && f != 0.0F) {
+            ((TextFieldWidget)this.settingsWidget.getWidget(id)).setText(this.getFormattedValue(id, g));
         }
 
-        ((SliderWidget)this.settingsWidget.getWidget(var1 - 132 + 100)).setSliderValue(var4, false);
-        if (!this.field_10437.equals(this.field_10436)) {
+        ((SliderWidget)this.settingsWidget.getWidget(id - 132 + 100)).setSliderValue(g, false);
+        if (!this.props.equals(this.defaultProps)) {
             this.setModified(true);
         }
     }
 
-    private void setModified(boolean var1) {
-        this.modified = var1;
-        this.resetToDefaultsButton.active = var1;
+    private void setModified(boolean modified) {
+        this.modified = modified;
+        this.resetToDefaultsButton.active = modified;
     }
 
     @Override
-    public String method_9464(int var1, String var2, float var3) {
-        return var2 + ": " + this.getFormattedValue(var1, var3);
+    public String getLabel(int id, String label, float sliderValue) {
+        return label + ": " + this.getFormattedValue(id, sliderValue);
     }
 
-    private String getFormattedValue(int var1, float var2) {
-        switch (var1) {
+    private String getFormattedValue(int id, float sliderValue) {
+        switch (id) {
             case 100:
             case 101:
             case 102:
@@ -376,7 +501,7 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
             case 140:
             case 142:
             case 143:
-                return String.format("%5.3f", var2);
+                return String.format("%5.3f", sliderValue);
             case 105:
             case 106:
             case 109:
@@ -391,7 +516,7 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
             case 145:
             case 146:
             case 147:
-                return String.format("%2.3f", var2);
+                return String.format("%2.3f", sliderValue);
             case 116:
             case 117:
             case 118:
@@ -423,112 +548,112 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
             case 160:
             case 161:
             default:
-                return String.format("%d", (int)var2);
+                return String.format("%d", (int)sliderValue);
             case 162:
-                if (var2 < 0.0F) {
+                if (sliderValue < 0.0F) {
                     return I18n.translate("gui.all");
-                } else if ((int)var2 >= Biome.HELL.id) {
-                    Biome var4 = Biome.getBiomes()[(int)var2 + 2];
-                    return var4 != null ? var4.name : "?";
+                } else if ((int)sliderValue >= Biome.HELL.id) {
+                    Biome biome = Biome.getBiomes()[(int)sliderValue + 2];
+                    return biome != null ? biome.name : "?";
                 } else {
-                    Biome var3 = Biome.getBiomes()[(int)var2];
-                    return var3 != null ? var3.name : "?";
+                    Biome biome2 = Biome.getBiomes()[(int)sliderValue];
+                    return biome2 != null ? biome2.name : "?";
                 }
         }
     }
 
     @Override
-    public void method_9496(int var1, boolean var2) {
-        switch (var1) {
+    public void setBooleanValue(int id, boolean value) {
+        switch (id) {
             case 148:
-                this.field_10437.field_10111 = var2;
+                this.props.useCaves = value;
                 break;
             case 149:
-                this.field_10437.field_10112 = var2;
+                this.props.useDungeons = value;
                 break;
             case 150:
-                this.field_10437.field_10114 = var2;
+                this.props.useStrongholds = value;
                 break;
             case 151:
-                this.field_10437.field_10115 = var2;
+                this.props.useVillages = value;
                 break;
             case 152:
-                this.field_10437.field_10116 = var2;
+                this.props.useMineshafts = value;
                 break;
             case 153:
-                this.field_10437.field_10117 = var2;
+                this.props.useTemples = value;
                 break;
             case 154:
-                this.field_10437.field_10040 = var2;
+                this.props.useRavines = value;
                 break;
             case 155:
-                this.field_10437.field_10041 = var2;
+                this.props.useWaterLakes = value;
                 break;
             case 156:
-                this.field_10437.field_10043 = var2;
+                this.props.useLavaLakes = value;
                 break;
             case 161:
-                this.field_10437.field_10045 = var2;
+                this.props.useLavaOceans = value;
                 break;
             case 210:
-                this.field_10437.field_10118 = var2;
+                this.props.useMonuments = value;
         }
 
-        if (!this.field_10437.equals(this.field_10436)) {
+        if (!this.props.equals(this.defaultProps)) {
             this.setModified(true);
         }
     }
 
     @Override
-    public void method_9494(int var1, float var2) {
-        switch (var1) {
+    public void setFloatValue(int id, float value) {
+        switch (id) {
             case 100:
-                this.field_10437.field_10101 = var2;
+                this.props.mainNoiseScaleX = value;
                 break;
             case 101:
-                this.field_10437.field_10102 = var2;
+                this.props.mainNoiseScaleY = value;
                 break;
             case 102:
-                this.field_10437.field_10103 = var2;
+                this.props.mainNoiseScaleZ = value;
                 break;
             case 103:
-                this.field_10437.field_10098 = var2;
+                this.props.depthNoiseScaleX = value;
                 break;
             case 104:
-                this.field_10437.field_10099 = var2;
+                this.props.depthNoiseScaleZ = value;
                 break;
             case 105:
-                this.field_10437.field_10100 = var2;
+                this.props.depthNoiseScaleExponent = value;
                 break;
             case 106:
-                this.field_10437.field_10104 = var2;
+                this.props.baseSize = value;
                 break;
             case 107:
-                this.field_10437.field_10094 = var2;
+                this.props.coordinateScale = value;
                 break;
             case 108:
-                this.field_10437.field_10095 = var2;
+                this.props.heightScale = value;
                 break;
             case 109:
-                this.field_10437.field_10105 = var2;
+                this.props.stretchY = value;
                 break;
             case 110:
-                this.field_10437.field_10096 = var2;
+                this.props.upperLimitScale = value;
                 break;
             case 111:
-                this.field_10437.field_10097 = var2;
+                this.props.lowerLimitScale = value;
                 break;
             case 112:
-                this.field_10437.field_10106 = var2;
+                this.props.biomeDepthWeight = value;
                 break;
             case 113:
-                this.field_10437.field_10107 = var2;
+                this.props.biomeDepthOffset = value;
                 break;
             case 114:
-                this.field_10437.field_10108 = var2;
+                this.props.biomeScaleWeight = value;
                 break;
             case 115:
-                this.field_10437.field_10109 = var2;
+                this.props.biomeScaleOffset = value;
             case 116:
             case 117:
             case 118:
@@ -575,203 +700,203 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
             default:
                 break;
             case 157:
-                this.field_10437.field_10113 = (int)var2;
+                this.props.dungeonChance = (int)value;
                 break;
             case 158:
-                this.field_10437.field_10042 = (int)var2;
+                this.props.waterLakeChance = (int)value;
                 break;
             case 159:
-                this.field_10437.field_10044 = (int)var2;
+                this.props.lavaLakeChance = (int)value;
                 break;
             case 160:
-                this.field_10437.field_10110 = (int)var2;
+                this.props.seaLevel = (int)value;
                 break;
             case 162:
-                this.field_10437.field_10046 = (int)var2;
+                this.props.fixedBiome = (int)value;
                 break;
             case 163:
-                this.field_10437.field_10047 = (int)var2;
+                this.props.biomeSize = (int)value;
                 break;
             case 164:
-                this.field_10437.field_10048 = (int)var2;
+                this.props.riverSize = (int)value;
                 break;
             case 165:
-                this.field_10437.field_10049 = (int)var2;
+                this.props.dirtSize = (int)value;
                 break;
             case 166:
-                this.field_10437.field_10050 = (int)var2;
+                this.props.dirtCount = (int)value;
                 break;
             case 167:
-                this.field_10437.field_10051 = (int)var2;
+                this.props.dirtMinHeight = (int)value;
                 break;
             case 168:
-                this.field_10437.field_10052 = (int)var2;
+                this.props.dirtMaxHeight = (int)value;
                 break;
             case 169:
-                this.field_10437.field_10053 = (int)var2;
+                this.props.gravelSize = (int)value;
                 break;
             case 170:
-                this.field_10437.field_10054 = (int)var2;
+                this.props.gravelCount = (int)value;
                 break;
             case 171:
-                this.field_10437.field_10055 = (int)var2;
+                this.props.gravelMinHeight = (int)value;
                 break;
             case 172:
-                this.field_10437.field_10056 = (int)var2;
+                this.props.gravelMaxHeight = (int)value;
                 break;
             case 173:
-                this.field_10437.field_10057 = (int)var2;
+                this.props.graniteSize = (int)value;
                 break;
             case 174:
-                this.field_10437.field_10058 = (int)var2;
+                this.props.graniteCount = (int)value;
                 break;
             case 175:
-                this.field_10437.field_10059 = (int)var2;
+                this.props.graniteMinHeight = (int)value;
                 break;
             case 176:
-                this.field_10437.field_10060 = (int)var2;
+                this.props.graniteMaxHeight = (int)value;
                 break;
             case 177:
-                this.field_10437.field_10061 = (int)var2;
+                this.props.dioriteSize = (int)value;
                 break;
             case 178:
-                this.field_10437.field_10062 = (int)var2;
+                this.props.dioriteCount = (int)value;
                 break;
             case 179:
-                this.field_10437.field_10063 = (int)var2;
+                this.props.dioriteMinHeight = (int)value;
                 break;
             case 180:
-                this.field_10437.field_10064 = (int)var2;
+                this.props.dioriteMaxHeight = (int)value;
                 break;
             case 181:
-                this.field_10437.field_10065 = (int)var2;
+                this.props.andesiteSize = (int)value;
                 break;
             case 182:
-                this.field_10437.field_10068 = (int)var2;
+                this.props.andesiteCount = (int)value;
                 break;
             case 183:
-                this.field_10437.field_10069 = (int)var2;
+                this.props.andesiteMinHeight = (int)value;
                 break;
             case 184:
-                this.field_10437.field_10070 = (int)var2;
+                this.props.andesiteMaxHeight = (int)value;
                 break;
             case 185:
-                this.field_10437.field_10071 = (int)var2;
+                this.props.coalSize = (int)value;
                 break;
             case 186:
-                this.field_10437.field_10072 = (int)var2;
+                this.props.coalCount = (int)value;
                 break;
             case 187:
-                this.field_10437.field_10073 = (int)var2;
+                this.props.coalMinHeight = (int)value;
                 break;
             case 189:
-                this.field_10437.field_10074 = (int)var2;
+                this.props.coalMaxHeight = (int)value;
                 break;
             case 190:
-                this.field_10437.field_10075 = (int)var2;
+                this.props.ironSize = (int)value;
                 break;
             case 191:
-                this.field_10437.field_10076 = (int)var2;
+                this.props.ironCount = (int)value;
                 break;
             case 192:
-                this.field_10437.field_10077 = (int)var2;
+                this.props.ironMinHeight = (int)value;
                 break;
             case 193:
-                this.field_10437.field_10078 = (int)var2;
+                this.props.ironMaxHeight = (int)value;
                 break;
             case 194:
-                this.field_10437.field_10079 = (int)var2;
+                this.props.goldSize = (int)value;
                 break;
             case 195:
-                this.field_10437.field_10080 = (int)var2;
+                this.props.goldCount = (int)value;
                 break;
             case 196:
-                this.field_10437.field_10081 = (int)var2;
+                this.props.goldMinHeight = (int)value;
                 break;
             case 197:
-                this.field_10437.field_10082 = (int)var2;
+                this.props.goldMaxHeight = (int)value;
                 break;
             case 198:
-                this.field_10437.field_10083 = (int)var2;
+                this.props.redstoneSize = (int)value;
                 break;
             case 199:
-                this.field_10437.field_10084 = (int)var2;
+                this.props.redstoneCount = (int)value;
                 break;
             case 200:
-                this.field_10437.field_10085 = (int)var2;
+                this.props.redstoneMinHeight = (int)value;
                 break;
             case 201:
-                this.field_10437.field_10086 = (int)var2;
+                this.props.redstoneMaxHeight = (int)value;
                 break;
             case 202:
-                this.field_10437.field_10087 = (int)var2;
+                this.props.diamondSize = (int)value;
                 break;
             case 203:
-                this.field_10437.field_10088 = (int)var2;
+                this.props.diamondCount = (int)value;
                 break;
             case 204:
-                this.field_10437.field_10089 = (int)var2;
+                this.props.diamondMinHeight = (int)value;
                 break;
             case 205:
-                this.field_10437.field_10090 = (int)var2;
+                this.props.diamondMaxHeight = (int)value;
                 break;
             case 206:
-                this.field_10437.field_10091 = (int)var2;
+                this.props.lapisSize = (int)value;
                 break;
             case 207:
-                this.field_10437.field_10092 = (int)var2;
+                this.props.lapisCount = (int)value;
                 break;
             case 208:
-                this.field_10437.field_10093 = (int)var2;
+                this.props.lapisCenterHeight = (int)value;
                 break;
             case 209:
-                this.field_10437.field_10066 = (int)var2;
+                this.props.lapisSpread = (int)value;
         }
 
-        if (var1 >= 100 && var1 < 116) {
-            DrawableHelper var3 = this.settingsWidget.getWidget(var1 - 100 + 132);
-            if (var3 != null) {
-                ((TextFieldWidget)var3).setText(this.getFormattedValue(var1, var2));
+        if (id >= 100 && id < 116) {
+            DrawableHelper drawableHelper = this.settingsWidget.getWidget(id - 100 + 132);
+            if (drawableHelper != null) {
+                ((TextFieldWidget)drawableHelper).setText(this.getFormattedValue(id, value));
             }
         }
 
-        if (!this.field_10437.equals(this.field_10436)) {
+        if (!this.props.equals(this.defaultProps)) {
             this.setModified(true);
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            switch (var1.id) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            switch (button.id) {
                 case 300:
-                    this.parent.generatorOptions = this.field_10437.toString();
+                    this.parent.generatorOptions = this.props.toString();
                     this.client.setScreen(this.parent);
                     break;
                 case 301:
-                    for (int var2 = 0; var2 < this.settingsWidget.getEntryCount(); var2++) {
-                        class_2304 var3 = this.settingsWidget.method_9485(var2);
-                        DrawableHelper var4 = var3.method_9498();
-                        if (var4 instanceof ButtonWidget) {
-                            ButtonWidget var5 = (ButtonWidget)var4;
-                            if (var5 instanceof SliderWidget) {
-                                float var6 = ((SliderWidget)var5).getProgress() * (0.75F + this.random.nextFloat() * 0.5F)
+                    for (int i = 0; i < this.settingsWidget.getEntryCount(); i++) {
+                        PagedEntryListWidget.DualDrawableEntry dualDrawableEntry = this.settingsWidget.getEntry(i);
+                        DrawableHelper drawableHelper = dualDrawableEntry.getFirst();
+                        if (drawableHelper instanceof ButtonWidget) {
+                            ButtonWidget buttonWidget = (ButtonWidget)drawableHelper;
+                            if (buttonWidget instanceof SliderWidget) {
+                                float f = ((SliderWidget)buttonWidget).getProgress() * (0.75F + this.random.nextFloat() * 0.5F)
                                     + (this.random.nextFloat() * 0.1F - 0.05F);
-                                ((SliderWidget)var5).setSliderProgress(MathHelper.clamp(var6, 0.0F, 1.0F));
-                            } else if (var5 instanceof SwitchWidget) {
-                                ((SwitchWidget)var5).setValue(this.random.nextBoolean());
+                                ((SliderWidget)buttonWidget).setSliderProgress(MathHelper.clamp(f, 0.0F, 1.0F));
+                            } else if (buttonWidget instanceof SwitchWidget) {
+                                ((SwitchWidget)buttonWidget).setValue(this.random.nextBoolean());
                             }
                         }
 
-                        DrawableHelper var8 = var3.method_9507();
-                        if (var8 instanceof ButtonWidget) {
-                            ButtonWidget var9 = (ButtonWidget)var8;
-                            if (var9 instanceof SliderWidget) {
-                                float var7 = ((SliderWidget)var9).getProgress() * (0.75F + this.random.nextFloat() * 0.5F)
+                        DrawableHelper drawableHelper2 = dualDrawableEntry.getSecond();
+                        if (drawableHelper2 instanceof ButtonWidget) {
+                            ButtonWidget buttonWidget2 = (ButtonWidget)drawableHelper2;
+                            if (buttonWidget2 instanceof SliderWidget) {
+                                float g = ((SliderWidget)buttonWidget2).getProgress() * (0.75F + this.random.nextFloat() * 0.5F)
                                     + (this.random.nextFloat() * 0.1F - 0.05F);
-                                ((SliderWidget)var9).setSliderProgress(MathHelper.clamp(var7, 0.0F, 1.0F));
-                            } else if (var9 instanceof SwitchWidget) {
-                                ((SwitchWidget)var9).setValue(this.random.nextBoolean());
+                                ((SliderWidget)buttonWidget2).setSliderProgress(MathHelper.clamp(g, 0.0F, 1.0F));
+                            } else if (buttonWidget2 instanceof SwitchWidget) {
+                                ((SwitchWidget)buttonWidget2).setValue(this.random.nextBoolean());
                             }
                         }
                     }
@@ -803,13 +928,13 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
     }
 
     private void resetToDefaults() {
-        this.field_10437.method_9185();
+        this.props.resetToDefault();
         this.initPages();
         this.setModified(false);
     }
 
-    private void resetToDefaults(int var1) {
-        this.buttonLastPushed = var1;
+    private void resetToDefaults(int buttonId) {
+        this.buttonLastPushed = buttonId;
         this.setConfirmationButtons(true);
     }
 
@@ -827,16 +952,16 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
         this.setConfirmationButtons(false);
     }
 
-    private void setConfirmationButtons(boolean var1) {
-        this.yesButton.visible = var1;
-        this.noButton.visible = var1;
-        this.randomizeButton.active = !var1;
-        this.doneButton.active = !var1;
-        this.previousButton.active = !var1;
-        this.nextButton.active = !var1;
-        this.resetToDefaultsButton.active = this.modified && !var1;
-        this.presetsButton.active = !var1;
-        this.settingsWidget.setActive(!var1);
+    private void setConfirmationButtons(boolean visible) {
+        this.yesButton.visible = visible;
+        this.noButton.visible = visible;
+        this.randomizeButton.active = !visible;
+        this.doneButton.active = !visible;
+        this.previousButton.active = !visible;
+        this.nextButton.active = !visible;
+        this.resetToDefaultsButton.active = this.modified && !visible;
+        this.presetsButton.active = !visible;
+        this.settingsWidget.setActive(!visible);
     }
 
     private void initButtons() {
@@ -848,10 +973,10 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        super.keyPressed(var1, var2);
+    protected void keyPressed(char id, int code) {
+        super.keyPressed(id, code);
         if (this.buttonLastPushed == 0) {
-            switch (var2) {
+            switch (code) {
                 case 200:
                     this.updateValue(1.0F);
                     break;
@@ -859,92 +984,91 @@ public class CustomizeWorldScreen extends Screen implements class_2296, class_23
                     this.updateValue(-1.0F);
                     break;
                 default:
-                    this.settingsWidget.updateText(var1, var2);
+                    this.settingsWidget.updateText(id, code);
             }
         }
     }
 
-    private void updateValue(float var1) {
-        DrawableHelper var2 = this.settingsWidget.getCurrentWidget();
-        if (var2 instanceof TextFieldWidget) {
-            float var3 = var1;
+    private void updateValue(float baseAmount) {
+        DrawableHelper drawableHelper = this.settingsWidget.getCurrentWidget();
+        if (drawableHelper instanceof TextFieldWidget) {
+            float f = baseAmount;
             if (Screen.hasShiftDown()) {
-                var3 *= 0.1F;
+                f *= 0.1F;
                 if (Screen.hasControlDown()) {
-                    var3 *= 0.1F;
+                    f *= 0.1F;
                 }
             } else if (Screen.hasControlDown()) {
-                var3 *= 10.0F;
+                f *= 10.0F;
                 if (Screen.hasAltDown()) {
-                    var3 *= 10.0F;
+                    f *= 10.0F;
                 }
             }
 
-            TextFieldWidget var4 = (TextFieldWidget)var2;
-            Float var5 = Floats.tryParse(var4.getText());
-            if (var5 != null) {
-                var5 = var5 + var3;
-                int var6 = var4.getId();
-                String var7 = this.getFormattedValue(var4.getId(), var5);
-                var4.setText(var7);
-                this.method_9495(var6, var7);
+            TextFieldWidget textFieldWidget = (TextFieldWidget)drawableHelper;
+            Float float_ = Floats.tryParse(textFieldWidget.getText());
+            if (float_ != null) {
+                float_ = float_ + f;
+                int i = textFieldWidget.getId();
+                String string = this.getFormattedValue(textFieldWidget.getId(), float_);
+                textFieldWidget.setText(string);
+                this.setStringValue(i, string);
             }
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
         if (this.buttonLastPushed == 0 && !this.cancelled) {
-            this.settingsWidget.mouseClicked(var1, var2, var3);
+            this.settingsWidget.mouseClicked(mouseX, mouseY, button);
         }
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        super.mouseReleased(var1, var2, var3);
+    protected void mouseReleased(int mouseX, int mouseY, int button) {
+        super.mouseReleased(mouseX, mouseY, button);
         if (this.cancelled) {
             this.cancelled = false;
         } else if (this.buttonLastPushed == 0) {
-            this.settingsWidget.mouseReleased(var1, var2, var3);
+            this.settingsWidget.mouseReleased(mouseX, mouseY, button);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
-        this.settingsWidget.render(var1, var2, var3);
+        this.settingsWidget.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 2, 16777215);
         this.drawCenteredString(this.textRenderer, this.page, this.width / 2, 12, 16777215);
         this.drawCenteredString(this.textRenderer, this.subtitle, this.width / 2, 22, 16777215);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
         if (this.buttonLastPushed != 0) {
             fill(0, 0, this.width, this.height, Integer.MIN_VALUE);
             this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 90, 99, -2039584);
             this.drawHorizontalLine(this.width / 2 - 91, this.width / 2 + 90, 185, -6250336);
             this.drawVerticalLine(this.width / 2 - 91, 99, 185, -2039584);
             this.drawVerticalLine(this.width / 2 + 90, 99, 185, -6250336);
-            float var4 = 85.0F;
-            float var5 = 180.0F;
+            float f = 85.0F;
+            float g = 180.0F;
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tessellator var6 = Tessellator.getInstance();
-            BufferBuilder var7 = var6.getBuffer();
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
             this.client.getTextureManager().bindTexture(OPTIONS_BACKGROUND_TEXTURE);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            float var8 = 32.0F;
-            var7.method_21806();
-            var7.method_21807(4210752);
-            var7.method_9728(this.width / 2 - 90, 185.0, 0.0, 0.0, 2.65625);
-            var7.method_9728(this.width / 2 + 90, 185.0, 0.0, 5.625, 2.65625);
-            var7.method_9728(this.width / 2 + 90, 100.0, 0.0, 5.625, 0.0);
-            var7.method_9728(this.width / 2 - 90, 100.0, 0.0, 0.0, 0.0);
-            var6.draw();
+            float h = 32.0F;
+            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+            bufferBuilder.vertex(this.width / 2 - 90, 185.0, 0.0).texture(0.0, 2.65625).color(64, 64, 64, 64).next();
+            bufferBuilder.vertex(this.width / 2 + 90, 185.0, 0.0).texture(5.625, 2.65625).color(64, 64, 64, 64).next();
+            bufferBuilder.vertex(this.width / 2 + 90, 100.0, 0.0).texture(5.625, 0.0).color(64, 64, 64, 64).next();
+            bufferBuilder.vertex(this.width / 2 - 90, 100.0, 0.0).texture(0.0, 0.0).color(64, 64, 64, 64).next();
+            tessellator.draw();
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirmTitle"), this.width / 2, 105, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm1"), this.width / 2, 125, 16777215);
             this.drawCenteredString(this.textRenderer, I18n.translate("createWorld.customize.custom.confirm2"), this.width / 2, 135, 16777215);
-            this.yesButton.render(this.client, var1, var2);
-            this.noButton.render(this.client, var1, var2);
+            this.yesButton.render(this.client, mouseX, mouseY);
+            this.noButton.render(this.client, mouseX, mouseY);
         }
     }
 }

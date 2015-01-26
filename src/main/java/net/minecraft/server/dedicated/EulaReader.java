@@ -16,28 +16,28 @@ public class EulaReader {
     private final File eulaFile;
     private final boolean eulaAgreedTo;
 
-    public EulaReader(File var1) {
-        this.eulaFile = var1;
-        this.eulaAgreedTo = this.checkEulaAgreement(var1);
+    public EulaReader(File file) {
+        this.eulaFile = file;
+        this.eulaAgreedTo = this.checkEulaAgreement(file);
     }
 
-    private boolean checkEulaAgreement(File var1) {
-        FileInputStream var2 = null;
-        boolean var3 = false;
+    private boolean checkEulaAgreement(File eulaFile) {
+        FileInputStream fileInputStream = null;
+        boolean bl = false;
 
         try {
-            Properties var4 = new Properties();
-            var2 = new FileInputStream(var1);
-            var4.load(var2);
-            var3 = Boolean.parseBoolean(var4.getProperty("eula", "false"));
-        } catch (Exception var8) {
-            LOGGER.warn("Failed to load " + var1);
+            Properties properties = new Properties();
+            fileInputStream = new FileInputStream(eulaFile);
+            properties.load(fileInputStream);
+            bl = Boolean.parseBoolean(properties.getProperty("eula", "false"));
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to load " + eulaFile);
             this.createEulaFile();
         } finally {
-            IOUtils.closeQuietly(var2);
+            IOUtils.closeQuietly(fileInputStream);
         }
 
-        return var3;
+        return bl;
     }
 
     public boolean isEulaAgreedTo() {
@@ -45,20 +45,20 @@ public class EulaReader {
     }
 
     public void createEulaFile() {
-        FileOutputStream var1 = null;
+        FileOutputStream fileOutputStream = null;
 
         try {
-            Properties var2 = new Properties();
-            var1 = new FileOutputStream(this.eulaFile);
-            var2.setProperty("eula", "false");
-            var2.store(
-                var1,
+            Properties properties = new Properties();
+            fileOutputStream = new FileOutputStream(this.eulaFile);
+            properties.setProperty("eula", "false");
+            properties.store(
+                fileOutputStream,
                 "By changing the setting below to TRUE you are indicating your agreement to our EULA (https://account.mojang.com/documents/minecraft_eula)."
             );
-        } catch (Exception var6) {
-            LOGGER.warn("Failed to save " + this.eulaFile, var6);
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save " + this.eulaFile, exception);
         } finally {
-            IOUtils.closeQuietly(var1);
+            IOUtils.closeQuietly(fileOutputStream);
         }
     }
 }

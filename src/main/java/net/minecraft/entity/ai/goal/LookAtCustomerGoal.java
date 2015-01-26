@@ -6,9 +6,9 @@ import net.minecraft.entity.player.PlayerEntity;
 public class LookAtCustomerGoal extends LookAtEntityGoal {
     private final VillagerEntity villager;
 
-    public LookAtCustomerGoal(VillagerEntity var1) {
-        super(var1, PlayerEntity.class, 8.0F);
-        this.villager = var1;
+    public LookAtCustomerGoal(VillagerEntity villagerEntity) {
+        super(villagerEntity, PlayerEntity.class, 8.0F);
+        this.villager = villagerEntity;
     }
 
     @Override

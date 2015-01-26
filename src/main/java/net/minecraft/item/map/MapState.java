@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.Packet;
+import net.minecraft.network.packet.s2c.play.MapUpdateS2CPacket;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.PersistentState;
@@ -21,46 +22,46 @@ public class MapState extends PersistentState {
     public byte dimensionId;
     public byte scale;
     public byte[] colors = new byte[16384];
-    public List updateTrackers = Lists.newArrayList();
-    private Map updateTrackersByPlayer = Maps.newHashMap();
-    public Map icons = Maps.newLinkedHashMap();
+    public List<MapState.PlayerUpdateTracker> updateTrackers = Lists.newArrayList();
+    private Map<PlayerEntity, MapState.PlayerUpdateTracker> updateTrackersByPlayer = Maps.newHashMap();
+    public Map<String, MapIcon> icons = Maps.newLinkedHashMap();
 
-    public MapState(String var1) {
-        super(var1);
+    public MapState(String string) {
+        super(string);
     }
 
-    public void method_9308(double var1, double var3, int var5) {
-        int var6 = 128 * (1 << var5);
-        int var7 = MathHelper.floor((var1 + 64.0) / var6);
-        int var8 = MathHelper.floor((var3 + 64.0) / var6);
-        this.xCenter = var7 * var6 + var6 / 2 - 64;
-        this.zCenter = var8 * var6 + var6 / 2 - 64;
+    public void method_9308(double x, double z, int scale) {
+        int i = 128 * (1 << scale);
+        int j = MathHelper.floor((x + 64.0) / i);
+        int k = MathHelper.floor((z + 64.0) / i);
+        this.xCenter = j * i + i / 2 - 64;
+        this.zCenter = k * i + i / 2 - 64;
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        this.dimensionId = var1.getByte("dimension");
-        this.xCenter = var1.getInt("xCenter");
-        this.zCenter = var1.getInt("zCenter");
-        this.scale = var1.getByte("scale");
+    public void fromNbt(NbtCompound nbt) {
+        this.dimensionId = nbt.getByte("dimension");
+        this.xCenter = nbt.getInt("xCenter");
+        this.zCenter = nbt.getInt("zCenter");
+        this.scale = nbt.getByte("scale");
         this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
-        short var2 = var1.getShort("width");
-        short var3 = var1.getShort("height");
-        if (var2 == 128 && var3 == 128) {
-            this.colors = var1.getByteArray("colors");
+        int i = nbt.getShort("width");
+        int j = nbt.getShort("height");
+        if (i == 128 && j == 128) {
+            this.colors = nbt.getByteArray("colors");
         } else {
-            byte[] var4 = var1.getByteArray("colors");
+            byte[] bs = nbt.getByteArray("colors");
             this.colors = new byte[16384];
-            int var5 = (128 - var2) / 2;
-            int var6 = (128 - var3) / 2;
+            int k = (128 - i) / 2;
+            int l = (128 - j) / 2;
 
-            for (int var7 = 0; var7 < var3; var7++) {
-                int var8 = var7 + var6;
-                if (var8 >= 0 || var8 < 128) {
-                    for (int var9 = 0; var9 < var2; var9++) {
-                        int var10 = var9 + var5;
-                        if (var10 >= 0 || var10 < 128) {
-                            this.colors[var10 + var8 * 128] = var4[var9 + var7 * var2];
+            for (int m = 0; m < j; m++) {
+                int n = m + l;
+                if (n >= 0 || n < 128) {
+                    for (int o = 0; o < i; o++) {
+                        int p = o + k;
+                        if (p >= 0 || p < 128) {
+                            this.colors[p + n * 128] = bs[o + m * i];
                         }
                     }
                 }
@@ -69,124 +70,188 @@ public class MapState extends PersistentState {
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        var1.putByte("dimension", this.dimensionId);
-        var1.putInt("xCenter", this.xCenter);
-        var1.putInt("zCenter", this.zCenter);
-        var1.putByte("scale", this.scale);
-        var1.putShort("width", (short)128);
-        var1.putShort("height", (short)128);
-        var1.putByteArray("colors", this.colors);
+    public void toNbt(NbtCompound nbt) {
+        nbt.putByte("dimension", this.dimensionId);
+        nbt.putInt("xCenter", this.xCenter);
+        nbt.putInt("zCenter", this.zCenter);
+        nbt.putByte("scale", this.scale);
+        nbt.putShort("width", (short)128);
+        nbt.putShort("height", (short)128);
+        nbt.putByteArray("colors", this.colors);
     }
 
-    public void update(PlayerEntity var1, ItemStack var2) {
-        if (!this.updateTrackersByPlayer.containsKey(var1)) {
-            class_90 var3 = new class_90(this, var1);
-            this.updateTrackersByPlayer.put(var1, var3);
-            this.updateTrackers.add(var3);
+    public void update(PlayerEntity player, ItemStack stack) {
+        if (!this.updateTrackersByPlayer.containsKey(player)) {
+            MapState.PlayerUpdateTracker playerUpdateTracker = new MapState.PlayerUpdateTracker(player);
+            this.updateTrackersByPlayer.put(player, playerUpdateTracker);
+            this.updateTrackers.add(playerUpdateTracker);
         }
 
-        if (!var1.inventory.contains(var2)) {
-            this.icons.remove(var1.getTranslationKey());
+        if (!player.inventory.contains(stack)) {
+            this.icons.remove(player.getTranslationKey());
         }
 
-        for (int var6 = 0; var6 < this.updateTrackers.size(); var6++) {
-            class_90 var4 = (class_90)this.updateTrackers.get(var6);
-            if (!var4.playerEntity.removed && (var4.playerEntity.inventory.contains(var2) || var2.isInItemFrame())) {
-                if (!var2.isInItemFrame() && var4.playerEntity.dimension == this.dimensionId) {
+        for (int i = 0; i < this.updateTrackers.size(); i++) {
+            MapState.PlayerUpdateTracker playerUpdateTracker2 = this.updateTrackers.get(i);
+            if (!playerUpdateTracker2.player.removed && (playerUpdateTracker2.player.inventory.contains(stack) || stack.isInItemFrame())) {
+                if (!stack.isInItemFrame() && playerUpdateTracker2.player.dimension == this.dimensionId) {
                     this.method_4126(
-                        0, var4.playerEntity.world, var4.playerEntity.getTranslationKey(), var4.playerEntity.x, var4.playerEntity.z, var4.playerEntity.yaw
+                        0,
+                        playerUpdateTracker2.player.world,
+                        playerUpdateTracker2.player.getTranslationKey(),
+                        playerUpdateTracker2.player.x,
+                        playerUpdateTracker2.player.z,
+                        playerUpdateTracker2.player.yaw
                     );
                 }
             } else {
-                this.updateTrackersByPlayer.remove(var4.playerEntity);
-                this.updateTrackers.remove(var4);
+                this.updateTrackersByPlayer.remove(playerUpdateTracker2.player);
+                this.updateTrackers.remove(playerUpdateTracker2);
             }
         }
 
-        if (var2.isInItemFrame()) {
-            ItemFrameEntity var7 = var2.getItemFrame();
-            BlockPos var9 = var7.getTilePos();
-            this.method_4126(1, var1.world, "frame-" + var7.getEntityId(), var9.getX(), var9.getZ(), var7.direction.getHorizontal() * 90);
+        if (stack.isInItemFrame()) {
+            ItemFrameEntity itemFrameEntity = stack.getItemFrame();
+            BlockPos blockPos = itemFrameEntity.getTilePos();
+            this.method_4126(
+                1, player.world, "frame-" + itemFrameEntity.getEntityId(), blockPos.getX(), blockPos.getZ(), itemFrameEntity.direction.getHorizontal() * 90
+            );
         }
 
-        if (var2.hasNbt() && var2.getNbt().contains("Decorations", 9)) {
-            NbtList var8 = var2.getNbt().getList("Decorations", 10);
+        if (stack.hasNbt() && stack.getNbt().contains("Decorations", 9)) {
+            NbtList nbtList = stack.getNbt().getList("Decorations", 10);
 
-            for (int var10 = 0; var10 < var8.size(); var10++) {
-                NbtCompound var5 = var8.getCompound(var10);
-                if (!this.icons.containsKey(var5.getString("id"))) {
-                    this.method_4126(var5.getByte("type"), var1.world, var5.getString("id"), var5.getDouble("x"), var5.getDouble("z"), var5.getDouble("rot"));
+            for (int j = 0; j < nbtList.size(); j++) {
+                NbtCompound nbtCompound = nbtList.getCompound(j);
+                if (!this.icons.containsKey(nbtCompound.getString("id"))) {
+                    this.method_4126(
+                        nbtCompound.getByte("type"),
+                        player.world,
+                        nbtCompound.getString("id"),
+                        nbtCompound.getDouble("x"),
+                        nbtCompound.getDouble("z"),
+                        nbtCompound.getDouble("rot")
+                    );
                 }
             }
         }
     }
 
-    private void method_4126(int var1, World var2, String var3, double var4, double var6, double var8) {
-        int var10 = 1 << this.scale;
-        float var11 = (float)(var4 - this.xCenter) / var10;
-        float var12 = (float)(var6 - this.zCenter) / var10;
-        byte var13 = (byte)(var11 * 2.0F + 0.5);
-        byte var14 = (byte)(var12 * 2.0F + 0.5);
-        byte var16 = 63;
-        byte var15;
-        if (var11 >= -var16 && var12 >= -var16 && var11 <= var16 && var12 <= var16) {
-            var8 += var8 < 0.0 ? -8.0 : 8.0;
-            var15 = (byte)(var8 * 16.0 / 360.0);
+    private void method_4126(int i, World world, String string, double d, double e, double f) {
+        int j = 1 << this.scale;
+        float g = (float)(d - this.xCenter) / j;
+        float h = (float)(e - this.zCenter) / j;
+        byte b = (byte)(g * 2.0F + 0.5);
+        byte c = (byte)(h * 2.0F + 0.5);
+        int k = 63;
+        byte l;
+        if (g >= -k && h >= -k && g <= k && h <= k) {
+            f += f < 0.0 ? -8.0 : 8.0;
+            l = (byte)(f * 16.0 / 360.0);
             if (this.dimensionId < 0) {
-                int var17 = (int)(var2.getLevelProperties().getTimeOfDay() / 10L);
-                var15 = (byte)(var17 * var17 * 34187121 + var17 * 121 >> 15 & 15);
+                int m = (int)(world.getLevelProperties().getTimeOfDay() / 10L);
+                l = (byte)(m * m * 34187121 + m * 121 >> 15 & 15);
             }
         } else {
-            if (!(Math.abs(var11) < 320.0F) || !(Math.abs(var12) < 320.0F)) {
-                this.icons.remove(var3);
+            if (!(Math.abs(g) < 320.0F) || !(Math.abs(h) < 320.0F)) {
+                this.icons.remove(string);
                 return;
             }
 
-            var1 = 6;
-            var15 = 0;
-            if (var11 <= -var16) {
-                var13 = (byte)(var16 * 2 + 2.5);
+            i = 6;
+            l = 0;
+            if (g <= -k) {
+                b = (byte)(k * 2 + 2.5);
             }
 
-            if (var12 <= -var16) {
-                var14 = (byte)(var16 * 2 + 2.5);
+            if (h <= -k) {
+                c = (byte)(k * 2 + 2.5);
             }
 
-            if (var11 >= var16) {
-                var13 = (byte)(var16 * 2 + 1);
+            if (g >= k) {
+                b = (byte)(k * 2 + 1);
             }
 
-            if (var12 >= var16) {
-                var14 = (byte)(var16 * 2 + 1);
+            if (h >= k) {
+                c = (byte)(k * 2 + 1);
             }
         }
 
-        this.icons.put(var3, new MapIcon((byte)var1, var13, var14, var15));
+        this.icons.put(string, new MapIcon((byte)i, b, c, l));
     }
 
-    public Packet createMapSyncPacket(ItemStack var1, World var2, PlayerEntity var3) {
-        class_90 var4 = (class_90)this.updateTrackersByPlayer.get(var3);
-        return var4 == null ? null : var4.method_9311(var1);
+    public Packet createMapSyncPacket(ItemStack itemStack, World world, PlayerEntity player) {
+        MapState.PlayerUpdateTracker playerUpdateTracker = this.updateTrackersByPlayer.get(player);
+        return playerUpdateTracker == null ? null : playerUpdateTracker.getPacket(itemStack);
     }
 
-    public void markDirty(int var1, int var2) {
+    public void markDirty(int x, int z) {
         super.markDirty();
 
-        for (class_90 var4 : this.updateTrackers) {
-            var4.method_9310(var1, var2);
+        for (MapState.PlayerUpdateTracker playerUpdateTracker : this.updateTrackers) {
+            playerUpdateTracker.markDirty(x, z);
         }
     }
 
-    public class_90 method_4127(PlayerEntity var1) {
-        class_90 var2 = (class_90)this.updateTrackersByPlayer.get(var1);
-        if (var2 == null) {
-            var2 = new class_90(this, var1);
-            this.updateTrackersByPlayer.put(var1, var2);
-            this.updateTrackers.add(var2);
+    public MapState.PlayerUpdateTracker getPlayerSyncData(PlayerEntity player) {
+        MapState.PlayerUpdateTracker playerUpdateTracker = this.updateTrackersByPlayer.get(player);
+        if (playerUpdateTracker == null) {
+            playerUpdateTracker = new MapState.PlayerUpdateTracker(player);
+            this.updateTrackersByPlayer.put(player, playerUpdateTracker);
+            this.updateTrackers.add(playerUpdateTracker);
         }
 
-        return var2;
+        return playerUpdateTracker;
+    }
+
+    public class PlayerUpdateTracker {
+        public final PlayerEntity player;
+        private boolean dirty = true;
+        private int startX = 0;
+        private int startZ = 0;
+        private int endX = 127;
+        private int endZ = 127;
+        private int emptyPacketsRequested;
+        public int field_4983;
+
+        public PlayerUpdateTracker(PlayerEntity playerEntity) {
+            this.player = playerEntity;
+        }
+
+        public Packet getPacket(ItemStack stack) {
+            if (this.dirty) {
+                this.dirty = false;
+                return new MapUpdateS2CPacket(
+                    stack.getData(),
+                    MapState.this.scale,
+                    MapState.this.icons.values(),
+                    MapState.this.colors,
+                    this.startX,
+                    this.startZ,
+                    this.endX + 1 - this.startX,
+                    this.endZ + 1 - this.startZ
+                );
+            } else {
+                return this.emptyPacketsRequested++ % 5 == 0
+                    ? new MapUpdateS2CPacket(stack.getData(), MapState.this.scale, MapState.this.icons.values(), MapState.this.colors, 0, 0, 0, 0)
+                    : null;
+            }
+        }
+
+        public void markDirty(int x, int z) {
+            if (this.dirty) {
+                this.startX = Math.min(this.startX, x);
+                this.startZ = Math.min(this.startZ, z);
+                this.endX = Math.max(this.endX, x);
+                this.endZ = Math.max(this.endZ, z);
+            } else {
+                this.dirty = true;
+                this.startX = x;
+                this.startZ = z;
+                this.endX = x;
+                this.endZ = z;
+            }
+        }
     }
 }
 

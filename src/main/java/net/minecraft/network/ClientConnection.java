@@ -1,33 +1,38 @@
 package net.minecraft.network;
 
 import com.google.common.collect.Queues;
+import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import io.netty.bootstrap.Bootstrap;
 import io.netty.channel.Channel;
+import io.netty.channel.ChannelException;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
 import io.netty.channel.ChannelHandlerContext;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
 import io.netty.channel.EventLoopGroup;
 import io.netty.channel.SimpleChannelInboundHandler;
 import io.netty.channel.epoll.Epoll;
+import io.netty.channel.epoll.EpollEventLoopGroup;
 import io.netty.channel.epoll.EpollSocketChannel;
 import io.netty.channel.local.LocalChannel;
+import io.netty.channel.local.LocalEventLoopGroup;
 import io.netty.channel.local.LocalServerChannel;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
 import io.netty.channel.socket.nio.NioSocketChannel;
+import io.netty.handler.timeout.ReadTimeoutHandler;
 import io.netty.handler.timeout.TimeoutException;
 import io.netty.util.AttributeKey;
+import io.netty.util.concurrent.Future;
 import io.netty.util.concurrent.GenericFutureListener;
 import java.net.InetAddress;
 import java.net.SocketAddress;
 import java.util.Queue;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4883;
-import net.minecraft.class_4884;
-import net.minecraft.class_4885;
-import net.minecraft.class_4886;
-import net.minecraft.class_4887;
-import net.minecraft.class_4888;
 import net.minecraft.network.encryption.PacketDecryptor;
 import net.minecraft.network.encryption.PacketEncryptor;
 import net.minecraft.network.listener.PacketListener;
@@ -43,16 +48,29 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
-public class ClientConnection extends SimpleChannelInboundHandler {
+public class ClientConnection extends SimpleChannelInboundHandler<Packet> {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
-    public static final AttributeKey ATTR_KEY_PROTOCOL = AttributeKey.valueOf("protocol");
-    public static final Lazy field_11553 = new class_4883();
-    public static final Lazy field_11554 = new class_4884();
-    public static final Lazy field_11555 = new class_4885();
+    public static final AttributeKey<NetworkState> ATTR_KEY_PROTOCOL = AttributeKey.valueOf("protocol");
+    public static final Lazy<NioEventLoopGroup> field_11553 = new Lazy<NioEventLoopGroup>() {
+        protected NioEventLoopGroup create() {
+            return new NioEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Client IO #%d").setDaemon(true).build());
+        }
+    };
+    public static final Lazy<EpollEventLoopGroup> field_11554 = new Lazy<EpollEventLoopGroup>() {
+        protected EpollEventLoopGroup create() {
+            return new EpollEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Epoll Client IO #%d").setDaemon(true).build());
+        }
+    };
+    public static final Lazy<LocalEventLoopGroup> field_11555 = new Lazy<LocalEventLoopGroup>() {
+        protected LocalEventLoopGroup create() {
+            return new LocalEventLoopGroup(0, new ThreadFactoryBuilder().setNameFormat("Netty Local Client IO #%d").setDaemon(true).build());
+        }
+    };
     private final NetworkSide side;
-    private final Queue packetQueue = Queues.newConcurrentLinkedQueue();
+    private final Queue<ClientConnection.PacketWrapper> packetQueue = Queues.newConcurrentLinkedQueue();
+    private final ReentrantReadWriteLock field_11557 = new ReentrantReadWriteLock();
     private Channel channel;
     private SocketAddress address;
     private PacketListener packetListener;
@@ -60,108 +78,144 @@ public class ClientConnection extends SimpleChannelInboundHandler {
     private boolean encrypted;
     private boolean disconnected;
 
-    public ClientConnection(NetworkSide var1) {
-        this.side = var1;
+    public ClientConnection(NetworkSide networkSide) {
+        this.side = networkSide;
     }
 
     @Override
-    public void channelActive(ChannelHandlerContext var1) {
-        super.channelActive(var1);
-        this.channel = var1.channel();
+    public void channelActive(ChannelHandlerContext channelHandlerContext) throws Exception {
+        super.channelActive(channelHandlerContext);
+        this.channel = channelHandlerContext.channel();
         this.address = this.channel.remoteAddress();
 
         try {
             this.setState(NetworkState.HANDSHAKING);
-        } catch (Throwable var3) {
-            LOGGER.fatal(var3);
+        } catch (Throwable throwable) {
+            LOGGER.fatal(throwable);
         }
     }
 
-    public void setState(NetworkState var1) {
-        this.channel.<NetworkState>attr(ATTR_KEY_PROTOCOL).set(var1);
+    public void setState(NetworkState state) {
+        this.channel.attr(ATTR_KEY_PROTOCOL).set(state);
         this.channel.config().setAutoRead(true);
         LOGGER.debug("Enabled auto read");
     }
 
     @Override
-    public void channelInactive(ChannelHandlerContext var1) {
+    public void channelInactive(ChannelHandlerContext channelHandlerContext) throws Exception {
         this.disconnect(new TranslatableText("disconnect.endOfStream"));
     }
 
     @Override
-    public void exceptionCaught(ChannelHandlerContext var1, Throwable var2) {
-        TranslatableText var3;
-        if (var2 instanceof TimeoutException) {
-            var3 = new TranslatableText("disconnect.timeout");
+    public void exceptionCaught(ChannelHandlerContext channelHandlerContext, Throwable throwable) throws Exception {
+        TranslatableText translatableText;
+        if (throwable instanceof TimeoutException) {
+            translatableText = new TranslatableText("disconnect.timeout");
         } else {
-            var3 = new TranslatableText("disconnect.genericReason", "Internal Exception: " + var2);
+            translatableText = new TranslatableText("disconnect.genericReason", "Internal Exception: " + throwable);
         }
 
-        this.disconnect(var3);
+        this.disconnect(translatableText);
     }
 
-    protected void channelRead0(ChannelHandlerContext var1, Packet var2) {
+    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet packet) throws Exception {
         if (this.channel.isOpen()) {
             try {
-                var2.apply(this.packetListener);
+                packet.apply(this.packetListener);
             } catch (OffThreadException var4) {
             }
         }
     }
 
-    public void setPacketListener(PacketListener var1) {
-        Validate.notNull(var1, "packetListener");
-        LOGGER.debug("Set listener of {} to {}", this, var1);
-        this.packetListener = var1;
+    public void setPacketListener(PacketListener listener) {
+        Validate.notNull(listener, "packetListener");
+        LOGGER.debug("Set listener of {} to {}", this, listener);
+        this.packetListener = listener;
     }
 
-    public void send(Packet var1) {
+    public void send(Packet packet) {
         if (this.isOpen()) {
             this.sendQueuedPackets();
-            this.sendImmediately(var1, null);
+            this.sendImmediately(packet, null);
         } else {
-            this.packetQueue.add(new QueuedPacket(var1, null));
+            this.field_11557.writeLock().lock();
+
+            try {
+                this.packetQueue.add(new ClientConnection.PacketWrapper(packet, null));
+            } finally {
+                this.field_11557.writeLock().unlock();
+            }
         }
     }
 
-    public void send(Packet var1, GenericFutureListener var2, GenericFutureListener... var3) {
+    public void send(
+        Packet packet,
+        GenericFutureListener<? extends Future<? super Void>> genericFutureListener,
+        GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners
+    ) {
         if (this.isOpen()) {
             this.sendQueuedPackets();
-            this.sendImmediately(var1, ArrayUtils.add(var3, 0, var2));
+            this.sendImmediately(packet, ArrayUtils.add(genericFutureListeners, 0, genericFutureListener));
         } else {
-            this.packetQueue.add(new QueuedPacket(var1, ArrayUtils.add(var3, 0, var2)));
+            this.field_11557.writeLock().lock();
+
+            try {
+                this.packetQueue.add(new ClientConnection.PacketWrapper(packet, ArrayUtils.add(genericFutureListeners, 0, genericFutureListener)));
+            } finally {
+                this.field_11557.writeLock().unlock();
+            }
         }
     }
 
-    private void sendImmediately(Packet var1, GenericFutureListener[] var2) {
-        NetworkState var3 = NetworkState.getPacketHandlerState(var1);
-        NetworkState var4 = this.channel.<NetworkState>attr(ATTR_KEY_PROTOCOL).get();
-        if (var4 != var3) {
+    private void sendImmediately(final Packet packet, final GenericFutureListener<? extends Future<? super Void>>[] listeners) {
+        final NetworkState networkState = NetworkState.getPacketHandlerState(packet);
+        final NetworkState networkState2 = this.channel.attr(ATTR_KEY_PROTOCOL).get();
+        if (networkState2 != networkState) {
             LOGGER.debug("Disabled auto read");
             this.channel.config().setAutoRead(false);
         }
 
         if (this.channel.eventLoop().inEventLoop()) {
-            if (var3 != var4) {
-                this.setState(var3);
+            if (networkState != networkState2) {
+                this.setState(networkState);
             }
 
-            ChannelFuture var5 = this.channel.writeAndFlush(var1);
-            if (var2 != null) {
-                var5.addListeners(var2);
+            ChannelFuture channelFuture = this.channel.writeAndFlush(packet);
+            if (listeners != null) {
+                channelFuture.addListeners(listeners);
             }
 
-            var5.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+            channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
         } else {
-            this.channel.eventLoop().execute(new class_4886(this, var3, var4, var1, var2));
+            this.channel.eventLoop().execute(new Runnable() {
+                @Override
+                public void run() {
+                    if (networkState != networkState2) {
+                        ClientConnection.this.setState(networkState);
+                    }
+
+                    ChannelFuture channelFuture = ClientConnection.this.channel.writeAndFlush(packet);
+                    if (listeners != null) {
+                        channelFuture.addListeners(listeners);
+                    }
+
+                    channelFuture.addListener(ChannelFutureListener.FIRE_EXCEPTION_ON_FAILURE);
+                }
+            });
         }
     }
 
     private void sendQueuedPackets() {
         if (this.channel != null && this.channel.isOpen()) {
-            while (!this.packetQueue.isEmpty()) {
-                QueuedPacket var1 = (QueuedPacket)this.packetQueue.poll();
-                this.sendImmediately(QueuedPacket.method_7408(var1), QueuedPacket.method_7409(var1));
+            this.field_11557.readLock().lock();
+
+            try {
+                while (!this.packetQueue.isEmpty()) {
+                    ClientConnection.PacketWrapper packetWrapper = this.packetQueue.poll();
+                    this.sendImmediately(packetWrapper.packet, packetWrapper.field_8444);
+                }
+            } finally {
+                this.field_11557.readLock().unlock();
             }
         }
     }
@@ -179,10 +233,10 @@ public class ClientConnection extends SimpleChannelInboundHandler {
         return this.address;
     }
 
-    public void disconnect(Text var1) {
+    public void disconnect(Text disconnectReason) {
         if (this.channel.isOpen()) {
             this.channel.close().awaitUninterruptibly();
-            this.disconnectReason = var1;
+            this.disconnectReason = disconnectReason;
         }
     }
 
@@ -191,33 +245,61 @@ public class ClientConnection extends SimpleChannelInboundHandler {
     }
 
     @Environment(EnvType.CLIENT)
-    public static ClientConnection connect(InetAddress var0, int var1, boolean var2) {
-        ClientConnection var3 = new ClientConnection(NetworkSide.CLIENTBOUND);
-        Class<EpollSocketChannel> var4;
-        Lazy var5;
-        if (Epoll.isAvailable() && var2) {
-            var4 = EpollSocketChannel.class;
-            var5 = field_11554;
+    public static ClientConnection connect(InetAddress address, int port, boolean shouldUseNativeTransport) {
+        final ClientConnection clientConnection = new ClientConnection(NetworkSide.CLIENTBOUND);
+        Class<? extends SocketChannel> class_;
+        Lazy<? extends EventLoopGroup> lazy;
+        if (Epoll.isAvailable() && shouldUseNativeTransport) {
+            class_ = EpollSocketChannel.class;
+            lazy = field_11554;
         } else {
-            var4 = NioSocketChannel.class;
-            var5 = field_11553;
+            class_ = NioSocketChannel.class;
+            lazy = field_11553;
         }
 
-        new Bootstrap().group((EventLoopGroup)var5.get()).handler(new class_4887(var3)).channel(var4).connect(var0, var1).syncUninterruptibly();
-        return var3;
+        new Bootstrap()
+            .group(lazy.get())
+            .handler(
+                new ChannelInitializer<Channel>() {
+                    @Override
+                    protected void initChannel(Channel channel) throws Exception {
+                        try {
+                            channel.config().setOption(ChannelOption.TCP_NODELAY, true);
+                        } catch (ChannelException var3) {
+                        }
+
+                        channel.pipeline()
+                            .addLast("timeout", new ReadTimeoutHandler(30))
+                            .addLast("splitter", new SplitterHandler())
+                            .addLast("decoder", new DecoderHandler(NetworkSide.CLIENTBOUND))
+                            .addLast("prepender", new SizePrepender())
+                            .addLast("encoder", new PacketEncoder(NetworkSide.SERVERBOUND))
+                            .addLast("packet_handler", clientConnection);
+                    }
+                }
+            )
+            .channel(class_)
+            .connect(address, port)
+            .syncUninterruptibly();
+        return clientConnection;
     }
 
     @Environment(EnvType.CLIENT)
-    public static ClientConnection connectLocal(SocketAddress var0) {
-        ClientConnection var1 = new ClientConnection(NetworkSide.CLIENTBOUND);
-        new Bootstrap().group((EventLoopGroup)field_11555.get()).handler(new class_4888(var1)).channel(LocalChannel.class).connect(var0).syncUninterruptibly();
-        return var1;
+    public static ClientConnection connectLocal(SocketAddress address) {
+        final ClientConnection clientConnection = new ClientConnection(NetworkSide.CLIENTBOUND);
+        new Bootstrap().group(field_11555.get()).handler(new ChannelInitializer<Channel>() {
+            @Override
+            protected void initChannel(Channel channel) throws Exception {
+                channel.pipeline().addLast("packet_handler", clientConnection);
+            }
+        }).channel(LocalChannel.class).connect(address).syncUninterruptibly();
+        return clientConnection;
     }
 
-    public void setupEncryption(SecretKey var1) {
+    public void setupEncryption(SecretKey secretKey) {
         this.encrypted = true;
-        this.channel.pipeline().addBefore("splitter", "decrypt", new PacketDecryptor(NetworkEncryptionUtils.cipherFromKey(2, var1)));
-        this.channel.pipeline().addBefore("prepender", "encrypt", new PacketEncryptor(NetworkEncryptionUtils.cipherFromKey(1, var1)));
+        this.channel.pipeline().addBefore("splitter", "decrypt", new PacketDecryptor(NetworkEncryptionUtils.cipherFromKey(2, secretKey)));
+        this.channel.pipeline().addBefore("prepender", "encrypt", new PacketEncryptor(NetworkEncryptionUtils.cipherFromKey(1, secretKey)));
     }
 
     public boolean isOpen() {
@@ -245,18 +327,18 @@ public class ClientConnection extends SimpleChannelInboundHandler {
         this.channel.config().setAutoRead(false);
     }
 
-    public void setCompressionThreshold(int var1) {
-        if (var1 >= 0) {
+    public void setCompressionThreshold(int compressionThreshold) {
+        if (compressionThreshold >= 0) {
             if (this.channel.pipeline().get("decompress") instanceof PacketInflater) {
-                ((PacketInflater)this.channel.pipeline().get("decompress")).setCompressionThreshold(var1);
+                ((PacketInflater)this.channel.pipeline().get("decompress")).setCompressionThreshold(compressionThreshold);
             } else {
-                this.channel.pipeline().addBefore("decoder", "decompress", new PacketInflater(var1));
+                this.channel.pipeline().addBefore("decoder", "decompress", new PacketInflater(compressionThreshold));
             }
 
             if (this.channel.pipeline().get("compress") instanceof PacketDeflater) {
-                ((PacketDeflater)this.channel.pipeline().get("decompress")).setCompressionThreshold(var1);
+                ((PacketDeflater)this.channel.pipeline().get("decompress")).setCompressionThreshold(compressionThreshold);
             } else {
-                this.channel.pipeline().addBefore("encoder", "compress", new PacketDeflater(var1));
+                this.channel.pipeline().addBefore("encoder", "compress", new PacketDeflater(compressionThreshold));
             }
         } else {
             if (this.channel.pipeline().get("decompress") instanceof PacketInflater) {
@@ -281,6 +363,16 @@ public class ClientConnection extends SimpleChannelInboundHandler {
             } else {
                 LOGGER.warn("handleDisconnection() called twice");
             }
+        }
+    }
+
+    static class PacketWrapper {
+        private final Packet packet;
+        private final GenericFutureListener<? extends Future<? super Void>>[] field_8444;
+
+        public PacketWrapper(Packet packet, GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners) {
+            this.packet = packet;
+            this.field_8444 = genericFutureListeners;
         }
     }
 }

@@ -17,9 +17,9 @@ public class HarvestCropsGoal extends MoveToTargetPosGoal {
     private boolean field_11935;
     private int field_11936;
 
-    public HarvestCropsGoal(VillagerEntity var1, double var2) {
-        super(var1, var2, 16);
-        this.entity = var1;
+    public HarvestCropsGoal(VillagerEntity villagerEntity, double d) {
+        super(villagerEntity, d, 16);
+        this.entity = villagerEntity;
     }
 
     @Override
@@ -59,35 +59,35 @@ public class HarvestCropsGoal extends MoveToTargetPosGoal {
             .getLookControl()
             .lookAt(this.targetPos.getX() + 0.5, this.targetPos.getY() + 1, this.targetPos.getZ() + 0.5, 10.0F, this.entity.getLookPitchSpeed());
         if (this.hasReached()) {
-            World var1 = this.entity.world;
-            BlockPos var2 = this.targetPos.up();
-            BlockState var3 = var1.getBlockState(var2);
-            Block var4 = var3.getBlock();
-            if (this.field_11936 == 0 && var4 instanceof CropBlock && (Integer)var3.get(CropBlock.AGE) == 7) {
-                var1.removeBlock(var2, true);
-            } else if (this.field_11936 == 1 && var4 == Blocks.AIR) {
-                SimpleInventory var5 = this.entity.method_11220();
+            World world = this.entity.world;
+            BlockPos blockPos = this.targetPos.up();
+            BlockState blockState = world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (this.field_11936 == 0 && block instanceof CropBlock && blockState.get(CropBlock.AGE) == 7) {
+                world.removeBlock(blockPos, true);
+            } else if (this.field_11936 == 1 && block == Blocks.AIR) {
+                SimpleInventory simpleInventory = this.entity.method_11220();
 
-                for (int var6 = 0; var6 < var5.getInvSize(); var6++) {
-                    ItemStack var7 = var5.getInvStack(var6);
-                    boolean var8 = false;
-                    if (var7 != null) {
-                        if (var7.getItem() == Items.WHEAT_SEEDS) {
-                            var1.setBlockState(var2, Blocks.WHEAT.getDefaultState(), 3);
-                            var8 = true;
-                        } else if (var7.getItem() == Items.POTATO) {
-                            var1.setBlockState(var2, Blocks.POTATOES.getDefaultState(), 3);
-                            var8 = true;
-                        } else if (var7.getItem() == Items.CARROT) {
-                            var1.setBlockState(var2, Blocks.CARROTS.getDefaultState(), 3);
-                            var8 = true;
+                for (int i = 0; i < simpleInventory.getInvSize(); i++) {
+                    ItemStack itemStack = simpleInventory.getInvStack(i);
+                    boolean bl = false;
+                    if (itemStack != null) {
+                        if (itemStack.getItem() == Items.WHEAT_SEEDS) {
+                            world.setBlockState(blockPos, Blocks.WHEAT.getDefaultState(), 3);
+                            bl = true;
+                        } else if (itemStack.getItem() == Items.POTATO) {
+                            world.setBlockState(blockPos, Blocks.POTATOES.getDefaultState(), 3);
+                            bl = true;
+                        } else if (itemStack.getItem() == Items.CARROT) {
+                            world.setBlockState(blockPos, Blocks.CARROTS.getDefaultState(), 3);
+                            bl = true;
                         }
                     }
 
-                    if (var8) {
-                        var7.count--;
-                        if (var7.count <= 0) {
-                            var5.setInvStack(var6, null);
+                    if (bl) {
+                        itemStack.count--;
+                        if (itemStack.count <= 0) {
+                            simpleInventory.setInvStack(i, null);
                         }
                         break;
                     }
@@ -100,18 +100,18 @@ public class HarvestCropsGoal extends MoveToTargetPosGoal {
     }
 
     @Override
-    protected boolean isTargetPos(World var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2).getBlock();
-        if (var3 == Blocks.FARMLAND) {
-            var2 = var2.up();
-            BlockState var4 = var1.getBlockState(var2);
-            var3 = var4.getBlock();
-            if (var3 instanceof CropBlock && (Integer)var4.get(CropBlock.AGE) == 7 && this.field_11935 && (this.field_11936 == 0 || this.field_11936 < 0)) {
+    protected boolean isTargetPos(World world, BlockPos pos) {
+        Block block = world.getBlockState(pos).getBlock();
+        if (block == Blocks.FARMLAND) {
+            pos = pos.up();
+            BlockState blockState = world.getBlockState(pos);
+            block = blockState.getBlock();
+            if (block instanceof CropBlock && blockState.get(CropBlock.AGE) == 7 && this.field_11935 && (this.field_11936 == 0 || this.field_11936 < 0)) {
                 this.field_11936 = 0;
                 return true;
             }
 
-            if (var3 == Blocks.AIR && this.hasSeed && (this.field_11936 == 1 || this.field_11936 < 0)) {
+            if (block == Blocks.AIR && this.hasSeed && (this.field_11936 == 1 || this.field_11936 < 0)) {
                 this.field_11936 = 1;
                 return true;
             }

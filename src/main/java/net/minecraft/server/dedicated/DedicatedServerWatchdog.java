@@ -7,9 +7,9 @@ import java.lang.management.ThreadMXBean;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Timer;
+import java.util.TimerTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4933;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
@@ -22,50 +22,46 @@ public class DedicatedServerWatchdog implements Runnable {
     private final MinecraftDedicatedServer server;
     private final long maxTickTime;
 
-    public DedicatedServerWatchdog(MinecraftDedicatedServer var1) {
-        this.server = var1;
-        this.maxTickTime = var1.getMaxTickTime();
+    public DedicatedServerWatchdog(MinecraftDedicatedServer minecraftDedicatedServer) {
+        this.server = minecraftDedicatedServer;
+        this.maxTickTime = minecraftDedicatedServer.getMaxTickTime();
     }
 
     @Override
     public void run() {
         while (this.server.isRunning()) {
-            long var1 = this.server.getServerStartTime();
-            long var3 = MinecraftServer.getTimeMillis();
-            long var5 = var3 - var1;
-            if (var5 > this.maxTickTime) {
+            long l = this.server.getServerStartTime();
+            long m = MinecraftServer.getTimeMillis();
+            long n = m - l;
+            if (n > this.maxTickTime) {
                 LOGGER.fatal(
-                    "A single server tick took "
-                        + String.format("%.2f", (float)var5 / 1000.0F)
-                        + " seconds (should be max "
-                        + String.format("%.2f", 0.05F)
-                        + ")"
+                    "A single server tick took " + String.format("%.2f", (float)n / 1000.0F) + " seconds (should be max " + String.format("%.2f", 0.05F) + ")"
                 );
                 LOGGER.fatal("Considering it to be crashed, server will forcibly shutdown.");
-                ThreadMXBean var7 = ManagementFactory.getThreadMXBean();
-                ThreadInfo[] var8 = var7.dumpAllThreads(true, true);
-                StringBuilder var9 = new StringBuilder();
-                Error var10 = new Error();
+                ThreadMXBean threadMXBean = ManagementFactory.getThreadMXBean();
+                ThreadInfo[] threadInfos = threadMXBean.dumpAllThreads(true, true);
+                StringBuilder stringBuilder = new StringBuilder();
+                Error error = new Error();
 
-                for (ThreadInfo var14 : var8) {
-                    if (var14.getThreadId() == this.server.getThread().getId()) {
-                        var10.setStackTrace(var14.getStackTrace());
+                for (ThreadInfo threadInfo : threadInfos) {
+                    if (threadInfo.getThreadId() == this.server.getThread().getId()) {
+                        error.setStackTrace(threadInfo.getStackTrace());
                     }
 
-                    var9.append(var14);
-                    var9.append("\n");
+                    stringBuilder.append(threadInfo);
+                    stringBuilder.append("\n");
                 }
 
-                CrashReport var16 = new CrashReport("Watching Server", var10);
-                this.server.populateCrashReport(var16);
-                CrashReportSection var17 = var16.addElement("Thread Dump");
-                var17.add("Threads", var9);
-                File var18 = new File(
+                CrashReport crashReport = new CrashReport("Watching Server", error);
+                this.server.populateCrashReport(crashReport);
+                CrashReportSection crashReportSection = crashReport.addElement("Thread Dump");
+                crashReportSection.add("Threads", stringBuilder);
+                File file = new File(
                     new File(this.server.getRunDirectory(), "crash-reports"),
                     "crash-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + "-server.txt"
                 );
-                if (var16.writeToFile(var18)) {
-                    LOGGER.error("This crash report has been saved to: " + var18.getAbsolutePath());
+                if (crashReport.writeToFile(file)) {
+                    LOGGER.error("This crash report has been saved to: " + file.getAbsolutePath());
                 } else {
                     LOGGER.error("We were unable to save this crash report to disk.");
                 }
@@ -74,7 +70,7 @@ public class DedicatedServerWatchdog implements Runnable {
             }
 
             try {
-                Thread.sleep(var1 + this.maxTickTime - var3);
+                Thread.sleep(l + this.maxTickTime - m);
             } catch (InterruptedException var15) {
             }
         }
@@ -82,10 +78,15 @@ public class DedicatedServerWatchdog implements Runnable {
 
     private void shutdown() {
         try {
-            Timer var1 = new Timer();
-            var1.schedule(new class_4933(this), 10000L);
+            Timer timer = new Timer();
+            timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    Runtime.getRuntime().halt(1);
+                }
+            }, 10000L);
             System.exit(1);
-        } catch (Throwable var2) {
+        } catch (Throwable throwable) {
             Runtime.getRuntime().halt(1);
         }
     }

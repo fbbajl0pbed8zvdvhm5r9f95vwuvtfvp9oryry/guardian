@@ -12,38 +12,38 @@ import net.minecraft.world.dimension.TheNetherDimension;
 import net.minecraft.world.level.LevelProperties;
 
 public class AnvilWorldSaveHandler extends WorldSaveHandler {
-    public AnvilWorldSaveHandler(File var1, String var2, boolean var3) {
-        super(var1, var2, var3);
+    public AnvilWorldSaveHandler(File file, String string, boolean bl) {
+        super(file, string, bl);
     }
 
     @Override
-    public ChunkStorage getChunkWriter(Dimension var1) {
-        File var2 = this.getWorldFolder();
-        if (var1 instanceof TheNetherDimension) {
-            File var4 = new File(var2, "DIM-1");
-            var4.mkdirs();
-            return new ThreadedAnvilChunkStorage(var4);
-        } else if (var1 instanceof TheEndDimension) {
-            File var3 = new File(var2, "DIM1");
-            var3.mkdirs();
-            return new ThreadedAnvilChunkStorage(var3);
+    public ChunkStorage getChunkWriter(Dimension dim) {
+        File file = this.getWorldFolder();
+        if (dim instanceof TheNetherDimension) {
+            File file2 = new File(file, "DIM-1");
+            file2.mkdirs();
+            return new ThreadedAnvilChunkStorage(file2);
+        } else if (dim instanceof TheEndDimension) {
+            File file3 = new File(file, "DIM1");
+            file3.mkdirs();
+            return new ThreadedAnvilChunkStorage(file3);
         } else {
-            return new ThreadedAnvilChunkStorage(var2);
+            return new ThreadedAnvilChunkStorage(file);
         }
     }
 
     @Override
-    public void saveWorld(LevelProperties var1, NbtCompound var2) {
-        var1.setVersion(19133);
-        super.saveWorld(var1, var2);
+    public void saveWorld(LevelProperties properties, NbtCompound nbt) {
+        properties.setVersion(19133);
+        super.saveWorld(properties, nbt);
     }
 
     @Override
     public void clear() {
         try {
             FileIoThread.getInstance().waitUntilComplete();
-        } catch (InterruptedException var2) {
-            var2.printStackTrace();
+        } catch (InterruptedException interruptedException) {
+            interruptedException.printStackTrace();
         }
 
         RegionIo.clearRegionFormats();

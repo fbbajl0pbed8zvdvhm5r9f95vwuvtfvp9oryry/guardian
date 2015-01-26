@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BrewingStandBlock;
+import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -38,8 +39,8 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String name) {
+        this.customName = name;
     }
 
     @Override
@@ -67,51 +68,51 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
         }
 
         if (!this.world.isClient) {
-            boolean[] var1 = this.getSlotsEmpty();
-            if (!Arrays.equals(var1, this.slotsEmptyLastTick)) {
-                this.slotsEmptyLastTick = var1;
-                BlockState var2 = this.world.getBlockState(this.getPos());
-                if (!(var2.getBlock() instanceof BrewingStandBlock)) {
+            boolean[] bls = this.getSlotsEmpty();
+            if (!Arrays.equals(bls, this.slotsEmptyLastTick)) {
+                this.slotsEmptyLastTick = bls;
+                BlockState blockState = this.world.getBlockState(this.getPos());
+                if (!(blockState.getBlock() instanceof BrewingStandBlock)) {
                     return;
                 }
 
-                for (int var3 = 0; var3 < BrewingStandBlock.HAS_BOTTLES.length; var3++) {
-                    var2 = var2.with(BrewingStandBlock.HAS_BOTTLES[var3], var1[var3]);
+                for (int i = 0; i < BrewingStandBlock.HAS_BOTTLES.length; i++) {
+                    blockState = blockState.with(BrewingStandBlock.HAS_BOTTLES[i], bls[i]);
                 }
 
-                this.world.setBlockState(this.pos, var2, 2);
+                this.world.setBlockState(this.pos, blockState, 2);
             }
         }
     }
 
     private boolean canBrew() {
         if (this.stacks[3] != null && this.stacks[3].count > 0) {
-            ItemStack var1 = this.stacks[3];
-            if (!var1.getItem().hasStatusEffectString(var1)) {
+            ItemStack itemStack = this.stacks[3];
+            if (!itemStack.getItem().hasStatusEffectString(itemStack)) {
                 return false;
             }
 
-            boolean var2 = false;
+            boolean bl = false;
 
-            for (int var3 = 0; var3 < 3; var3++) {
-                if (this.stacks[var3] != null && this.stacks[var3].getItem() == Items.POTION) {
-                    int var4 = this.stacks[var3].getData();
-                    int var5 = this.getBrewEffectData(var4, var1);
-                    if (!PotionItem.isThrowable(var4) && PotionItem.isThrowable(var5)) {
-                        var2 = true;
+            for (int i = 0; i < 3; i++) {
+                if (this.stacks[i] != null && this.stacks[i].getItem() == Items.POTION) {
+                    int j = this.stacks[i].getData();
+                    int k = this.getBrewEffectData(j, itemStack);
+                    if (!PotionItem.isThrowable(j) && PotionItem.isThrowable(k)) {
+                        bl = true;
                         break;
                     }
 
-                    List var6 = Items.POTION.getPotionEffects(var4);
-                    List var7 = Items.POTION.getPotionEffects(var5);
-                    if ((var4 <= 0 || var6 != var7) && (var6 == null || !var6.equals(var7) && var7 != null) && var4 != var5) {
-                        var2 = true;
+                    List<StatusEffectInstance> list = Items.POTION.getPotionEffects(j);
+                    List<StatusEffectInstance> list2 = Items.POTION.getPotionEffects(k);
+                    if ((j <= 0 || list != list2) && (list == null || !list.equals(list2) && list2 != null) && j != k) {
+                        bl = true;
                         break;
                     }
                 }
             }
 
-            return var2;
+            return bl;
         } else {
             return false;
         }
@@ -119,26 +120,26 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
 
     private void brew() {
         if (this.canBrew()) {
-            ItemStack var1 = this.stacks[3];
+            ItemStack itemStack = this.stacks[3];
 
-            for (int var2 = 0; var2 < 3; var2++) {
-                if (this.stacks[var2] != null && this.stacks[var2].getItem() == Items.POTION) {
-                    int var3 = this.stacks[var2].getData();
-                    int var4 = this.getBrewEffectData(var3, var1);
-                    List var5 = Items.POTION.getPotionEffects(var3);
-                    List var6 = Items.POTION.getPotionEffects(var4);
-                    if (var3 > 0 && var5 == var6 || var5 != null && (var5.equals(var6) || var6 == null)) {
-                        if (!PotionItem.isThrowable(var3) && PotionItem.isThrowable(var4)) {
-                            this.stacks[var2].setDamage(var4);
+            for (int i = 0; i < 3; i++) {
+                if (this.stacks[i] != null && this.stacks[i].getItem() == Items.POTION) {
+                    int j = this.stacks[i].getData();
+                    int k = this.getBrewEffectData(j, itemStack);
+                    List<StatusEffectInstance> list = Items.POTION.getPotionEffects(j);
+                    List<StatusEffectInstance> list2 = Items.POTION.getPotionEffects(k);
+                    if (j > 0 && list == list2 || list != null && (list.equals(list2) || list2 == null)) {
+                        if (!PotionItem.isThrowable(j) && PotionItem.isThrowable(k)) {
+                            this.stacks[i].setDamage(k);
                         }
-                    } else if (var3 != var4) {
-                        this.stacks[var2].setDamage(var4);
+                    } else if (j != k) {
+                        this.stacks[i].setDamage(k);
                     }
                 }
             }
 
-            if (var1.getItem().isFood()) {
-                this.stacks[3] = new ItemStack(var1.getItem().getRecipeRemainder());
+            if (itemStack.getItem().isFood()) {
+                this.stacks[3] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             } else {
                 this.stacks[3].count--;
                 if (this.stacks[3].count <= 0) {
@@ -148,88 +149,88 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
         }
     }
 
-    private int getBrewEffectData(int var1, ItemStack var2) {
-        if (var2 == null) {
-            return var1;
+    private int getBrewEffectData(int data, ItemStack stack) {
+        if (stack == null) {
+            return data;
         } else {
-            return var2.getItem().hasStatusEffectString(var2)
-                ? StatusEffectStrings.getStatusEffectData(var1, var2.getItem().getStatusEffectString(var2))
-                : var1;
+            return stack.getItem().hasStatusEffectString(stack)
+                ? StatusEffectStrings.getStatusEffectData(data, stack.getItem().getStatusEffectString(stack))
+                : data;
         }
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        NbtList nbtList = nbt.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            byte var5 = var4.getByte("Slot");
-            if (var5 >= 0 && var5 < this.stacks.length) {
-                this.stacks[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot");
+            if (j >= 0 && j < this.stacks.length) {
+                this.stacks[j] = ItemStack.fromNbt(nbtCompound);
             }
         }
 
-        this.brewTime = var1.getShort("BrewTime");
-        if (var1.contains("CustomName", 8)) {
-            this.customName = var1.getString("CustomName");
+        this.brewTime = nbt.getShort("BrewTime");
+        if (nbt.contains("CustomName", 8)) {
+            this.customName = nbt.getString("CustomName");
         }
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putShort("BrewTime", (short)this.brewTime);
-        NbtList var2 = new NbtList();
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putShort("BrewTime", (short)this.brewTime);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.stacks.length; var3++) {
-            if (this.stacks[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.stacks[var3].toNbt(var4);
-                var2.add(var4);
+        for (int i = 0; i < this.stacks.length; i++) {
+            if (this.stacks[i] != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.stacks[i].toNbt(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
-        var1.put("Items", var2);
+        nbt.put("Items", nbtList);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.customName);
+            nbt.putString("CustomName", this.customName);
         }
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return var1 >= 0 && var1 < this.stacks.length ? this.stacks[var1] : null;
+    public ItemStack getInvStack(int slot) {
+        return slot >= 0 && slot < this.stacks.length ? this.stacks[slot] : null;
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (var1 >= 0 && var1 < this.stacks.length) {
-            ItemStack var3 = this.stacks[var1];
-            this.stacks[var1] = null;
-            return var3;
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (slot >= 0 && slot < this.stacks.length) {
+            ItemStack itemStack = this.stacks[slot];
+            this.stacks[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (var1 >= 0 && var1 < this.stacks.length) {
-            ItemStack var2 = this.stacks[var1];
-            this.stacks[var1] = null;
-            return var2;
+    public ItemStack removeInvStack(int slot) {
+        if (slot >= 0 && slot < this.stacks.length) {
+            ItemStack itemStack = this.stacks[slot];
+            this.stacks[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        if (var1 >= 0 && var1 < this.stacks.length) {
-            this.stacks[var1] = var2;
+    public void setInvStack(int slot, ItemStack stack) {
+        if (slot >= 0 && slot < this.stacks.length) {
+            this.stacks[slot] = stack;
         }
     }
 
@@ -239,49 +240,49 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
-        return var1 == 3 ? var2.getItem().hasStatusEffectString(var2) : var2.getItem() == Items.POTION || var2.getItem() == Items.GLASS_BOTTLE;
+    public boolean isValidInvStack(int slot, ItemStack stack) {
+        return slot == 3 ? stack.getItem().hasStatusEffectString(stack) : stack.getItem() == Items.POTION || stack.getItem() == Items.GLASS_BOTTLE;
     }
 
     public boolean[] getSlotsEmpty() {
-        boolean[] var1 = new boolean[3];
+        boolean[] bls = new boolean[3];
 
-        for (int var2 = 0; var2 < 3; var2++) {
-            if (this.stacks[var2] != null) {
-                var1[var2] = true;
+        for (int i = 0; i < 3; i++) {
+            if (this.stacks[i] != null) {
+                bls[i] = true;
             }
         }
 
-        return var1;
+        return bls;
     }
 
     @Override
-    public int[] getAvailableSlots(Direction var1) {
-        return var1 == Direction.UP ? inputs : outputs;
+    public int[] getAvailableSlots(Direction side) {
+        return side == Direction.UP ? inputs : outputs;
     }
 
     @Override
-    public boolean canInsertInvStack(int var1, ItemStack var2, Direction var3) {
-        return this.isValidInvStack(var1, var2);
+    public boolean canInsertInvStack(int slot, ItemStack stack, Direction dir) {
+        return this.isValidInvStack(slot, stack);
     }
 
     @Override
-    public boolean canExtractInvStack(int var1, ItemStack var2, Direction var3) {
+    public boolean canExtractInvStack(int slot, ItemStack stack, Direction dir) {
         return true;
     }
 
@@ -291,13 +292,13 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new BrewingScreenHandler(var1, this);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new BrewingScreenHandler(inventory, this);
     }
 
     @Override
-    public int getProperty(int var1) {
-        switch (var1) {
+    public int getProperty(int key) {
+        switch (key) {
             case 0:
                 return this.brewTime;
             default:
@@ -306,10 +307,10 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
-        switch (var1) {
+    public void setProperty(int id, int value) {
+        switch (id) {
             case 0:
-                this.brewTime = var2;
+                this.brewTime = value;
         }
     }
 
@@ -320,8 +321,8 @@ public class BrewingStandBlockEntity extends LockableContainerBlockEntity implem
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.stacks.length; var1++) {
-            this.stacks[var1] = null;
+        for (int i = 0; i < this.stacks.length; i++) {
+            this.stacks[i] = null;
         }
     }
 }

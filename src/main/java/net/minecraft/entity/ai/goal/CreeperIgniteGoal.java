@@ -7,15 +7,15 @@ public class CreeperIgniteGoal extends Goal {
     CreeperEntity creeper;
     LivingEntity target;
 
-    public CreeperIgniteGoal(CreeperEntity var1) {
-        this.creeper = var1;
+    public CreeperIgniteGoal(CreeperEntity creeperEntity) {
+        this.creeper = creeperEntity;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        LivingEntity var1 = this.creeper.getTarget();
-        return this.creeper.getFuseSpeed() > 0 || var1 != null && this.creeper.squaredDistanceTo(var1) < 9.0;
+        LivingEntity livingEntity = this.creeper.getTarget();
+        return this.creeper.getFuseSpeed() > 0 || livingEntity != null && this.creeper.squaredDistanceTo(livingEntity) < 9.0;
     }
 
     @Override

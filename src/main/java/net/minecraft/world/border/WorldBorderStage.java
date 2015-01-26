@@ -10,8 +10,8 @@ public enum WorldBorderStage {
 
     private final int color;
 
-    WorldBorderStage(int var3) {
-        this.color = var3;
+    WorldBorderStage(int i) {
+        this.color = i;
     }
 
     @Environment(EnvType.CLIENT)

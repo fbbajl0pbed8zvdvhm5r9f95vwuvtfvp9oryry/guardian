@@ -14,12 +14,12 @@ public class BlockBufferBuilderStorage {
         this.renderLayers[RenderLayer.TRANSLUCENT.ordinal()] = new BufferBuilder(262144);
     }
 
-    public BufferBuilder get(RenderLayer var1) {
-        return this.renderLayers[var1.ordinal()];
+    public BufferBuilder get(RenderLayer renderLayer) {
+        return this.renderLayers[renderLayer.ordinal()];
     }
 
-    public BufferBuilder get(int var1) {
-        return this.renderLayers[var1];
+    public BufferBuilder get(int index) {
+        return this.renderLayers[index];
     }
 }
 

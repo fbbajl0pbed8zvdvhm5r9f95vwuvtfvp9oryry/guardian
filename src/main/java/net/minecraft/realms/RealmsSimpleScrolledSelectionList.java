@@ -8,12 +8,12 @@ import net.minecraft.client.gui.widget.DelegatingRealmsSimpleScrolledSelectionLi
 public class RealmsSimpleScrolledSelectionList {
     private final DelegatingRealmsSimpleScrolledSelectionListWidget proxy;
 
-    public RealmsSimpleScrolledSelectionList(int var1, int var2, int var3, int var4, int var5) {
-        this.proxy = new DelegatingRealmsSimpleScrolledSelectionListWidget(this, var1, var2, var3, var4, var5);
+    public RealmsSimpleScrolledSelectionList(int i, int j, int k, int l, int m) {
+        this.proxy = new DelegatingRealmsSimpleScrolledSelectionListWidget(this, i, j, k, l, m);
     }
 
-    public void render(int var1, int var2, float var3) {
-        this.proxy.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float delta) {
+        this.proxy.render(mouseX, mouseY, delta);
     }
 
     public int width() {
@@ -28,21 +28,21 @@ public class RealmsSimpleScrolledSelectionList {
         return this.proxy.getLastMouseX();
     }
 
-    protected void renderItem(int var1, int var2, int var3, int var4, Tezzelator var5, int var6, int var7) {
+    protected void renderItem(int i, int j, int k, int l, Tezzelator tezzelator, int m, int n) {
     }
 
-    public void renderItem(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.renderItem(var1, var2, var3, var4, Tezzelator.instance, var5, var6);
+    public void renderItem(int i, int j, int k, int l, int m, int n) {
+        this.renderItem(i, j, k, l, Tezzelator.instance, m, n);
     }
 
     public int getItemCount() {
         return 0;
     }
 
-    public void selectItem(int var1, boolean var2, int var3, int var4) {
+    public void selectItem(int i, boolean bl, int j, int k) {
     }
 
-    public boolean isSelectedItem(int var1) {
+    public boolean isSelectedItem(int i) {
         return false;
     }
 
@@ -61,15 +61,15 @@ public class RealmsSimpleScrolledSelectionList {
         this.proxy.handleMouse();
     }
 
-    public void scroll(int var1) {
-        this.proxy.scroll(var1);
+    public void scroll(int amount) {
+        this.proxy.scroll(amount);
     }
 
     public int getScroll() {
         return this.proxy.getScrollAmount();
     }
 
-    protected void renderList(int var1, int var2, int var3, int var4) {
+    protected void renderList(int i, int j, int k, int l) {
     }
 }
 

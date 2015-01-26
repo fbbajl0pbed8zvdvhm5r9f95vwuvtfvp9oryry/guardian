@@ -8,13 +8,13 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.itemgroup.ItemGroup;
 
 public class GlassBlock extends TransparentBlock {
-    public GlassBlock(Material var1, boolean var2) {
-        super(var1, var2);
+    public GlassBlock(Material material, boolean bl) {
+        super(material, bl);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getDropCount(Random var1) {
+    public int getDropCount(Random rand) {
         return 0;
     }
 

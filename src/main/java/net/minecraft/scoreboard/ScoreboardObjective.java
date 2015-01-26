@@ -2,21 +2,20 @@ package net.minecraft.scoreboard;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2292;
 
 public class ScoreboardObjective {
     private final Scoreboard scoreboard;
     private final String name;
     private final ScoreboardCriterion criteria;
-    private class_2292 field_10270;
+    private ScoreboardCriterion.RenderType renderType;
     private String displayName;
 
-    public ScoreboardObjective(Scoreboard var1, String var2, ScoreboardCriterion var3) {
-        this.scoreboard = var1;
-        this.name = var2;
-        this.criteria = var3;
-        this.displayName = var2;
-        this.field_10270 = var3.method_9367();
+    public ScoreboardObjective(Scoreboard scoreboard, String string, ScoreboardCriterion scoreboardCriterion) {
+        this.scoreboard = scoreboard;
+        this.name = string;
+        this.criteria = scoreboardCriterion;
+        this.displayName = string;
+        this.renderType = scoreboardCriterion.getRenderType();
     }
 
     @Environment(EnvType.CLIENT)
@@ -36,17 +35,17 @@ public class ScoreboardObjective {
         return this.displayName;
     }
 
-    public void setDisplayName(String var1) {
-        this.displayName = var1;
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
         this.scoreboard.updateExistingObjective(this);
     }
 
-    public class_2292 method_9351() {
-        return this.field_10270;
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return this.renderType;
     }
 
-    public void method_9350(class_2292 var1) {
-        this.field_10270 = var1;
+    public void setRenderType(ScoreboardCriterion.RenderType renderType) {
+        this.renderType = renderType;
         this.scoreboard.updateExistingObjective(this);
     }
 }

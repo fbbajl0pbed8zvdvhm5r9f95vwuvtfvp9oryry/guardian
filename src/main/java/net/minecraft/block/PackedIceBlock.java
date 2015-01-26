@@ -12,7 +12,7 @@ public class PackedIceBlock extends Block {
     }
 
     @Override
-    public int getDropCount(Random var1) {
+    public int getDropCount(Random rand) {
         return 0;
     }
 }

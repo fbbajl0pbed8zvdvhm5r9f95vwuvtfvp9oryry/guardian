@@ -15,37 +15,37 @@ import net.minecraft.world.World;
 public class DeadBushBlock extends PlantBlock {
     protected DeadBushBlock() {
         super(Material.REPLACEABLE_PLANT);
-        float var1 = 0.4F;
-        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.8F, 0.5F + var1);
+        float f = 0.4F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f);
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
+    public MaterialColor getMaterialColor(BlockState state) {
         return MaterialColor.WOOD;
     }
 
     @Override
-    protected boolean canPlantOnTop(Block var1) {
-        return var1 == Blocks.SAND || var1 == Blocks.TERRACOTTA || var1 == Blocks.STAINED_TERRACOTTA || var1 == Blocks.DIRT;
+    protected boolean canPlantOnTop(Block block) {
+        return block == Blocks.SAND || block == Blocks.TERRACOTTA || block == Blocks.STAINED_TERRACOTTA || block == Blocks.DIRT;
     }
 
     @Override
-    public boolean isReplaceable(World var1, BlockPos var2) {
+    public boolean isReplaceable(World world, BlockPos pos) {
         return true;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return null;
     }
 
     @Override
-    public void harvest(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
-            onBlockBreak(var1, var3, new ItemStack(Blocks.DEADBUSH, 1, 0));
+    public void harvest(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity be) {
+        if (!world.isClient && player.getMainHandStack() != null && player.getMainHandStack().getItem() == Items.SHEARS) {
+            player.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
+            onBlockBreak(world, pos, new ItemStack(Blocks.DEADBUSH, 1, 0));
         } else {
-            super.harvest(var1, var2, var3, var4, var5);
+            super.harvest(world, player, pos, state, be);
         }
     }
 }

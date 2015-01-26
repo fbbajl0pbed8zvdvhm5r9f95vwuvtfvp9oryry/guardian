@@ -11,18 +11,18 @@ import net.minecraft.text.Text;
 public class DisconnectedScreen extends Screen {
     private String name;
     private Text reason;
-    private List reasonFormatted;
+    private List<String> reasonFormatted;
     private final Screen parent;
     private int reasonHeight;
 
-    public DisconnectedScreen(Screen var1, String var2, Text var3) {
-        this.parent = var1;
-        this.name = I18n.translate(var2);
-        this.reason = var3;
+    public DisconnectedScreen(Screen screen, String string, Text text) {
+        this.parent = screen;
+        this.name = I18n.translate(string);
+        this.reason = text;
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char id, int code) {
     }
 
     @Override
@@ -37,27 +37,27 @@ public class DisconnectedScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0) {
             this.client.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(
             this.textRenderer, this.name, this.width / 2, this.height / 2 - this.reasonHeight / 2 - this.textRenderer.fontHeight * 2, 11184810
         );
-        int var4 = this.height / 2 - this.reasonHeight / 2;
+        int i = this.height / 2 - this.reasonHeight / 2;
         if (this.reasonFormatted != null) {
-            for (String var6 : this.reasonFormatted) {
-                this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 16777215);
-                var4 += this.textRenderer.fontHeight;
+            for (String string : this.reasonFormatted) {
+                this.drawCenteredString(this.textRenderer, string, this.width / 2, i, 16777215);
+                i += this.textRenderer.fontHeight;
             }
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

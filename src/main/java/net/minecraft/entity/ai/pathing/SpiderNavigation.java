@@ -9,31 +9,31 @@ import net.minecraft.world.World;
 public class SpiderNavigation extends MobNavigation {
     private BlockPos targetPos;
 
-    public SpiderNavigation(MobEntity var1, World var2) {
-        super(var1, var2);
+    public SpiderNavigation(MobEntity mobEntity, World world) {
+        super(mobEntity, world);
     }
 
     @Override
-    public Path findPathTo(BlockPos var1) {
-        this.targetPos = var1;
-        return super.findPathTo(var1);
+    public Path findPathTo(BlockPos pos) {
+        this.targetPos = pos;
+        return super.findPathTo(pos);
     }
 
     @Override
-    public Path findPathTo(Entity var1) {
-        this.targetPos = new BlockPos(var1);
-        return super.findPathTo(var1);
+    public Path findPathTo(Entity entity) {
+        this.targetPos = new BlockPos(entity);
+        return super.findPathTo(entity);
     }
 
     @Override
-    public boolean startMovingTo(Entity var1, double var2) {
-        Path var4 = this.findPathTo(var1);
-        if (var4 != null) {
-            return this.startMovingAlong(var4, var2);
+    public boolean startMovingTo(Entity entity, double speed) {
+        Path path = this.findPathTo(entity);
+        if (path != null) {
+            return this.startMovingAlong(path, speed);
         }
 
-        this.targetPos = new BlockPos(var1);
-        this.speed = var2;
+        this.targetPos = new BlockPos(entity);
+        this.speed = speed;
         return true;
     }
 
@@ -43,14 +43,11 @@ public class SpiderNavigation extends MobNavigation {
             super.tick();
         } else {
             if (this.targetPos != null) {
-                double var1 = this.mob.width * this.mob.width;
-                if (!(this.mob.squaredDistanceToCenter(this.targetPos) < var1)
+                double d = this.mob.width * this.mob.width;
+                if (!(this.mob.squaredDistanceToCenter(this.targetPos) < d)
                     && (
                         !(this.mob.y > this.targetPos.getY())
-                            || !(
-                                this.mob.squaredDistanceToCenter(new BlockPos(this.targetPos.getX(), MathHelper.floor(this.mob.y), this.targetPos.getZ()))
-                                    < var1
-                            )
+                            || !(this.mob.squaredDistanceToCenter(new BlockPos(this.targetPos.getX(), MathHelper.floor(this.mob.y), this.targetPos.getZ())) < d)
                     )) {
                     this.mob.getMotionHelper().moveTo(this.targetPos.getX(), this.targetPos.getY(), this.targetPos.getZ(), this.speed);
                 } else {

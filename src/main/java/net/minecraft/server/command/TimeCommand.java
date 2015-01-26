@@ -1,9 +1,10 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.class_2599;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -21,47 +22,47 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.time.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length > 1) {
-            if (var2[0].equals("set")) {
-                int var6;
-                if (var2[1].equals("day")) {
-                    var6 = 1000;
-                } else if (var2[1].equals("night")) {
-                    var6 = 13000;
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length > 1) {
+            if (args[0].equals("set")) {
+                int i;
+                if (args[1].equals("day")) {
+                    i = 1000;
+                } else if (args[1].equals("night")) {
+                    i = 13000;
                 } else {
-                    var6 = parseClampedInt(var2[1], 0);
+                    i = parseClampedInt(args[1], 0);
                 }
 
-                this.method_14(var1, var6);
-                run(var1, this, "commands.time.set", var6);
+                this.method_14(source, i);
+                run(source, this, "commands.time.set", i);
                 return;
             }
 
-            if (var2[0].equals("add")) {
-                int var5 = parseClampedInt(var2[1], 0);
-                this.method_15(var1, var5);
-                run(var1, this, "commands.time.added", var5);
+            if (args[0].equals("add")) {
+                int l = parseClampedInt(args[1], 0);
+                this.method_15(source, l);
+                run(source, this, "commands.time.added", l);
                 return;
             }
 
-            if (var2[0].equals("query")) {
-                if (var2[1].equals("daytime")) {
-                    int var4 = (int)(var1.getWorld().getTimeOfDay() % 2147483647L);
-                    var1.method_10786(class_2599.QUERY_RESULT, var4);
-                    run(var1, this, "commands.time.query", var4);
+            if (args[0].equals("query")) {
+                if (args[1].equals("daytime")) {
+                    int m = (int)(source.getWorld().getTimeOfDay() % 2147483647L);
+                    source.setStat(CommandStats.Type.QUERY_RESULT, m);
+                    run(source, this, "commands.time.query", m);
                     return;
                 }
 
-                if (var2[1].equals("gametime")) {
-                    int var3 = (int)(var1.getWorld().getLastUpdateTime() % 2147483647L);
-                    var1.method_10786(class_2599.QUERY_RESULT, var3);
-                    run(var1, this, "commands.time.query", var3);
+                if (args[1].equals("gametime")) {
+                    int n = (int)(source.getWorld().getLastUpdateTime() % 2147483647L);
+                    source.setStat(CommandStats.Type.QUERY_RESULT, n);
+                    run(source, this, "commands.time.query", n);
                     return;
                 }
             }
@@ -71,26 +72,26 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, "set", "add", "query");
-        } else if (var2.length == 2 && var2[0].equals("set")) {
-            return method_2894(var2, "day", "night");
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, "set", "add", "query");
+        } else if (args.length == 2 && args[0].equals("set")) {
+            return method_2894(args, "day", "night");
         } else {
-            return var2.length == 2 && var2[0].equals("query") ? method_2894(var2, "daytime", "gametime") : null;
+            return args.length == 2 && args[0].equals("query") ? method_2894(args, "daytime", "gametime") : null;
         }
     }
 
-    protected void method_14(CommandSource var1, int var2) {
-        for (int var3 = 0; var3 < MinecraftServer.getServer().worlds.length; var3++) {
-            MinecraftServer.getServer().worlds[var3].setTimeOfDay(var2);
+    protected void method_14(CommandSource commandSource, int i) {
+        for (int j = 0; j < MinecraftServer.getServer().worlds.length; j++) {
+            MinecraftServer.getServer().worlds[j].setTimeOfDay(i);
         }
     }
 
-    protected void method_15(CommandSource var1, int var2) {
-        for (int var3 = 0; var3 < MinecraftServer.getServer().worlds.length; var3++) {
-            ServerWorld var4 = MinecraftServer.getServer().worlds[var3];
-            var4.setTimeOfDay(var4.getTimeOfDay() + var2);
+    protected void method_15(CommandSource commandSource, int i) {
+        for (int j = 0; j < MinecraftServer.getServer().worlds.length; j++) {
+            ServerWorld serverWorld = MinecraftServer.getServer().worlds[j];
+            serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + i);
         }
     }
 }

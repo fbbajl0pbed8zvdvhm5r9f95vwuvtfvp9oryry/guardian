@@ -9,34 +9,34 @@ import net.minecraft.world.World;
 
 public class GlowstoneFeature extends Feature {
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        if (!var1.isAir(var3)) {
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        if (!world.isAir(blockPos)) {
             return false;
         }
 
-        if (var1.getBlockState(var3.up()).getBlock() != Blocks.NETHERRACK) {
+        if (world.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        var1.setBlockState(var3, Blocks.GLOWSTONE.getDefaultState(), 2);
+        world.setBlockState(blockPos, Blocks.GLOWSTONE.getDefaultState(), 2);
 
-        for (int var4 = 0; var4 < 1500; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), -var2.nextInt(12), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.getBlockState(var5).getBlock().getMaterial() == Material.AIR) {
-                int var6 = 0;
+        for (int i = 0; i < 1500; i++) {
+            BlockPos blockPos2 = blockPos.add(random.nextInt(8) - random.nextInt(8), -random.nextInt(12), random.nextInt(8) - random.nextInt(8));
+            if (world.getBlockState(blockPos2).getBlock().getMaterial() == Material.AIR) {
+                int j = 0;
 
-                for (Direction var10 : Direction.values()) {
-                    if (var1.getBlockState(var5.offset(var10)).getBlock() == Blocks.GLOWSTONE) {
-                        var6++;
+                for (Direction direction : Direction.values()) {
+                    if (world.getBlockState(blockPos2.offset(direction)).getBlock() == Blocks.GLOWSTONE) {
+                        j++;
                     }
 
-                    if (var6 > 1) {
+                    if (j > 1) {
                         break;
                     }
                 }
 
-                if (var6 == 1) {
-                    var1.setBlockState(var5, Blocks.GLOWSTONE.getDefaultState(), 2);
+                if (j == 1) {
+                    world.setBlockState(blockPos2, Blocks.GLOWSTONE.getDefaultState(), 2);
                 }
             }
         }

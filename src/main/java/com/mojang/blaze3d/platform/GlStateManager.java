@@ -3,23 +3,6 @@ package com.mojang.blaze3d.platform;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2404;
-import net.minecraft.class_2405;
-import net.minecraft.class_2406;
-import net.minecraft.class_2407;
-import net.minecraft.class_2408;
-import net.minecraft.class_2409;
-import net.minecraft.class_2410;
-import net.minecraft.class_2411;
-import net.minecraft.class_2412;
-import net.minecraft.class_2413;
-import net.minecraft.class_2414;
-import net.minecraft.class_2415;
-import net.minecraft.class_2417;
-import net.minecraft.class_2418;
-import net.minecraft.class_2419;
-import net.minecraft.class_2420;
-import net.minecraft.class_2421;
 import org.lwjgl.opengl.GL11;
 
 /**
@@ -27,32 +10,86 @@ import org.lwjgl.opengl.GL11;
  */
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
-    private static class_2404 field_10708 = new class_2404(null);
-    private static class_2406 field_10709 = new class_2406(2896);
-    private static class_2406[] field_10710 = new class_2406[8];
-    private static class_2411 field_10711 = new class_2411(null);
-    private static class_2405 field_10712 = new class_2405(null);
-    private static class_2413 field_10713 = new class_2413(null);
-    private static class_2414 field_10714 = new class_2414(null);
-    private static class_2412 field_10715 = new class_2412(null);
-    private static class_2415 field_10716 = new class_2415(null);
-    private static class_2409 field_10717 = new class_2409(null);
-    private static class_2420 field_10718 = new class_2420(null);
-    private static class_2407 field_10719 = new class_2407(null);
-    private static class_2417 field_10720 = new class_2417(null);
-    private static class_2406 field_10721 = new class_2406(2977);
+    /**
+     * Stores the alpha test state
+     */
+    private static GlStateManager.AlphaTestState ALPHA_TEST = new GlStateManager.AlphaTestState();
+    /**
+     * Stores the lighting state
+     */
+    private static GlStateManager.BooleanState LIGHTING = new GlStateManager.BooleanState(2896);
+    /**
+     * Stores all lighting states in an array
+     */
+    private static GlStateManager.BooleanState[] LIGHTING_STATES = new GlStateManager.BooleanState[8];
+    /**
+     * Stores the color material state
+     */
+    private static GlStateManager.ColorMaterialState COLOR_MATERIAL = new GlStateManager.ColorMaterialState();
+    /**
+     * Stores the blend state
+     */
+    private static GlStateManager.BlendFuncState BLEND = new GlStateManager.BlendFuncState();
+    /**
+     * Stores the depth testing state
+     */
+    private static GlStateManager.DepthTestState DEPTH = new GlStateManager.DepthTestState();
+    /**
+     * Stores the fog state
+     */
+    private static GlStateManager.FogState FOG = new GlStateManager.FogState();
+    /**
+     * Stores the cull state
+     */
+    private static GlStateManager.CullFaceState CULL = new GlStateManager.CullFaceState();
+    /**
+     * Stores the polygon offset state
+     */
+    private static GlStateManager.PolygonOffsetState POLY_OFFSET = new GlStateManager.PolygonOffsetState();
+    /**
+     * Stores the color logic state
+     */
+    private static GlStateManager.LogicOpState COLOR_LOGIC = new GlStateManager.LogicOpState();
+    /**
+     * Stores the texture coordinate generation state
+     */
+    private static GlStateManager.TexGenState TEX_GEN = new GlStateManager.TexGenState();
+    /**
+     * Stores the color clear state
+     */
+    private static GlStateManager.ClearState CLEAR = new GlStateManager.ClearState();
+    /**
+     * Stores the stencil state
+     */
+    private static GlStateManager.StencilState STENCIL = new GlStateManager.StencilState();
+    /**
+     * Stores the normalization state
+     */
+    private static GlStateManager.BooleanState NORMALIZE = new GlStateManager.BooleanState(2977);
     /**
      * Stores the currently active texture
      */
     private static int activeTexture = 0;
-    private static class_2421[] field_10723 = new class_2421[8];
+    /**
+     * Stores all texture states in an array
+     */
+    private static GlStateManager.Texture2DState[] TEXTURES = new GlStateManager.Texture2DState[8];
     /**
      * Stores the shading mode
      */
     private static int modelShadeMode = 7425;
-    private static class_2406 field_10725 = new class_2406(32826);
-    private static class_2410 field_10726 = new class_2410(null);
-    private static class_2408 field_10727 = new class_2408();
+    /**
+     * Stores the normal rescale state
+     */
+    private static GlStateManager.BooleanState RESCALE_NORMAL = new GlStateManager.BooleanState(32826);
+    /**
+     * Stores the color mask state
+     */
+    private static GlStateManager.ColorMask COLOR_MASK = new GlStateManager.ColorMask();
+    /**
+     * Stores the color state in rgba
+     */
+    private static GlStateManager.Color4 COLOR = new GlStateManager.Color4();
 
     /**
      * Pushes the attribute stack
@@ -72,24 +109,24 @@ public class GlStateManager {
      * Disables alpha testing
      */
     public static void disableAlphaTest() {
-        field_10708.field_10729.method_9859();
+        ALPHA_TEST.capState.disable();
     }
 
     /**
      * Enables alpha testing
      */
     public static void enableAlphaTest() {
-        field_10708.field_10729.method_9861();
+        ALPHA_TEST.capState.enable();
     }
 
     /**
      * Sets the alpha test function
      */
-    public static void alphaFunc(int var0, float var1) {
-        if (var0 != field_10708.field_10730 || var1 != field_10708.field_10731) {
-            field_10708.field_10730 = var0;
-            field_10708.field_10731 = var1;
-            GL11.glAlphaFunc(var0, var1);
+    public static void alphaFunc(int func, float ref) {
+        if (func != ALPHA_TEST.func || ref != ALPHA_TEST.ref) {
+            ALPHA_TEST.func = func;
+            ALPHA_TEST.ref = ref;
+            GL11.glAlphaFunc(func, ref);
         }
     }
 
@@ -97,52 +134,52 @@ public class GlStateManager {
      * Enables lighting
      */
     public static void enableLighting() {
-        field_10709.method_9861();
+        LIGHTING.enable();
     }
 
     /**
      * Disables lighting
      */
     public static void disableLighting() {
-        field_10709.method_9859();
+        LIGHTING.disable();
     }
 
     /**
      * Enables lighting for a certain element
      */
-    public static void enableLight(int var0) {
-        field_10710[var0].method_9861();
+    public static void enableLight(int index) {
+        LIGHTING_STATES[index].enable();
     }
 
     /**
      * Disables lighting for a certain element
      */
-    public static void disableLight(int var0) {
-        field_10710[var0].method_9859();
+    public static void disableLight(int index) {
+        LIGHTING_STATES[index].disable();
     }
 
     /**
      * Enables tracking of the current color by the material color
      */
     public static void enableColorMaterial() {
-        field_10711.field_10752.method_9861();
+        COLOR_MATERIAL.capState.enable();
     }
 
     /**
      * Disables tracking of the current color by the material color
      */
     public static void disableColorMaterial() {
-        field_10711.field_10752.method_9859();
+        COLOR_MATERIAL.capState.disable();
     }
 
     /**
      * Causes a material color to track the current color
      */
-    public static void colorMaterial(int var0, int var1) {
-        if (var0 != field_10711.field_10753 || var1 != field_10711.field_10754) {
-            field_10711.field_10753 = var0;
-            field_10711.field_10754 = var1;
-            GL11.glColorMaterial(var0, var1);
+    public static void colorMaterial(int face, int mode) {
+        if (face != COLOR_MATERIAL.face || mode != COLOR_MATERIAL.mode) {
+            COLOR_MATERIAL.face = face;
+            COLOR_MATERIAL.mode = mode;
+            GL11.glColorMaterial(face, mode);
         }
     }
 
@@ -150,33 +187,33 @@ public class GlStateManager {
      * Disables depth testing
      */
     public static void disableDepthTest() {
-        field_10713.field_10757.method_9859();
+        DEPTH.capState.disable();
     }
 
     /**
      * Enables depth testing
      */
     public static void enableDepthTest() {
-        field_10713.field_10757.method_9861();
+        DEPTH.capState.enable();
     }
 
     /**
      * Sets the value used for depth buffer comparisons
      */
-    public static void depthFunc(int var0) {
-        if (var0 != field_10713.field_10759) {
-            field_10713.field_10759 = var0;
-            GL11.glDepthFunc(var0);
+    public static void depthFunc(int func) {
+        if (func != DEPTH.func) {
+            DEPTH.func = func;
+            GL11.glDepthFunc(func);
         }
     }
 
     /**
      * Enables or disables writing into the depth buffer
      */
-    public static void depthMask(boolean var0) {
-        if (var0 != field_10713.field_10758) {
-            field_10713.field_10758 = var0;
-            GL11.glDepthMask(var0);
+    public static void depthMask(boolean mask) {
+        if (mask != DEPTH.mask) {
+            DEPTH.mask = mask;
+            GL11.glDepthMask(mask);
         }
     }
 
@@ -184,37 +221,40 @@ public class GlStateManager {
      * Enables implementing transparency within objects
      */
     public static void disableBlend() {
-        field_10712.field_10732.method_9859();
+        BLEND.capState.disable();
     }
 
     /**
      * Disables implementing transparency within objects
      */
     public static void enableBlend() {
-        field_10712.field_10732.method_9861();
+        BLEND.capState.enable();
     }
 
     /**
      * Sets pixel arithmetic
      */
-    public static void blendFunc(int var0, int var1) {
-        if (var0 != field_10712.field_10733 || var1 != field_10712.field_10734) {
-            field_10712.field_10733 = var0;
-            field_10712.field_10734 = var1;
-            GL11.glBlendFunc(var0, var1);
+    public static void blendFunc(int srcFactor, int dstFactor) {
+        if (srcFactor != BLEND.srcFactorRGB || dstFactor != BLEND.dstFactorRGB) {
+            BLEND.srcFactorRGB = srcFactor;
+            BLEND.dstFactorRGB = dstFactor;
+            GL11.glBlendFunc(srcFactor, dstFactor);
         }
     }
 
     /**
      * Sets pixel arithmetic for RGB and alpha components separately
      */
-    public static void blendFuncSeparate(int var0, int var1, int var2, int var3) {
-        if (var0 != field_10712.field_10733 || var1 != field_10712.field_10734 || var2 != field_10712.field_10735 || var3 != field_10712.field_10736) {
-            field_10712.field_10733 = var0;
-            field_10712.field_10734 = var1;
-            field_10712.field_10735 = var2;
-            field_10712.field_10736 = var3;
-            GLX.glBlendFuncSeparate(var0, var1, var2, var3);
+    public static void blendFuncSeparate(int srcFactorRGB, int dstFactorRGB, int srcFactorAlpha, int dstFactorAlpha) {
+        if (srcFactorRGB != BLEND.srcFactorRGB
+            || dstFactorRGB != BLEND.dstFactorRGB
+            || srcFactorAlpha != BLEND.srcFactorAlpha
+            || dstFactorAlpha != BLEND.dstFactorAlpha) {
+            BLEND.srcFactorRGB = srcFactorRGB;
+            BLEND.dstFactorRGB = dstFactorRGB;
+            BLEND.srcFactorAlpha = srcFactorAlpha;
+            BLEND.dstFactorAlpha = dstFactorAlpha;
+            GLX.glBlendFuncSeparate(srcFactorRGB, dstFactorRGB, srcFactorAlpha, dstFactorAlpha);
         }
     }
 
@@ -222,53 +262,53 @@ public class GlStateManager {
      * Enabled fog
      */
     public static void enableFog() {
-        field_10714.field_10760.method_9861();
+        FOG.capState.enable();
     }
 
     /**
      * Disables fog
      */
     public static void disableFog() {
-        field_10714.field_10760.method_9859();
+        FOG.capState.disable();
     }
 
     /**
      * Sets fog parameters
      */
-    public static void fogMode(int var0) {
-        if (var0 != field_10714.field_10761) {
-            field_10714.field_10761 = var0;
-            GL11.glFogi(2917, var0);
+    public static void fogMode(int mode) {
+        if (mode != FOG.mode) {
+            FOG.mode = mode;
+            GL11.glFogi(2917, mode);
         }
     }
 
     /**
      * Sets fog parameters
      */
-    public static void fogDensity(float var0) {
-        if (var0 != field_10714.field_10762) {
-            field_10714.field_10762 = var0;
-            GL11.glFogf(2914, var0);
+    public static void fogDensity(float density) {
+        if (density != FOG.density) {
+            FOG.density = density;
+            GL11.glFogf(2914, density);
         }
     }
 
     /**
      * Sets fog parameters
      */
-    public static void fogStart(float var0) {
-        if (var0 != field_10714.field_10763) {
-            field_10714.field_10763 = var0;
-            GL11.glFogf(2915, var0);
+    public static void fogStart(float start) {
+        if (start != FOG.start) {
+            FOG.start = start;
+            GL11.glFogf(2915, start);
         }
     }
 
     /**
      * Sets fog parameters
      */
-    public static void fogEnd(float var0) {
-        if (var0 != field_10714.field_10764) {
-            field_10714.field_10764 = var0;
-            GL11.glFogf(2916, var0);
+    public static void fogEnd(float end) {
+        if (end != FOG.end) {
+            FOG.end = end;
+            GL11.glFogf(2916, end);
         }
     }
 
@@ -276,23 +316,23 @@ public class GlStateManager {
      * Enables culling
      */
     public static void enableCull() {
-        field_10715.field_10755.method_9861();
+        CULL.capState.enable();
     }
 
     /**
      * Disables Culling
      */
     public static void disableCull() {
-        field_10715.field_10755.method_9859();
+        CULL.capState.disable();
     }
 
     /**
      * Sets whether front- or back-facing facets can be culled
      */
-    public static void cullFace(int var0) {
-        if (var0 != field_10715.field_10756) {
-            field_10715.field_10756 = var0;
-            GL11.glCullFace(var0);
+    public static void cullFace(int mode) {
+        if (mode != CULL.mode) {
+            CULL.mode = mode;
+            GL11.glCullFace(mode);
         }
     }
 
@@ -300,24 +340,24 @@ public class GlStateManager {
      * Enables Polygon Offset
      */
     public static void enablePolyOffset() {
-        field_10716.field_10765.method_9861();
+        POLY_OFFSET.capFill.enable();
     }
 
     /**
      * Disables Polygon offset
      */
     public static void disablePolyOffset() {
-        field_10716.field_10765.method_9859();
+        POLY_OFFSET.capFill.disable();
     }
 
     /**
      * Sets the scale and units used to calculate depth values
      */
-    public static void polygonOffset(float var0, float var1) {
-        if (var0 != field_10716.field_10767 || var1 != field_10716.field_10768) {
-            field_10716.field_10767 = var0;
-            field_10716.field_10768 = var1;
-            GL11.glPolygonOffset(var0, var1);
+    public static void polygonOffset(float factor, float units) {
+        if (factor != POLY_OFFSET.factor || units != POLY_OFFSET.units) {
+            POLY_OFFSET.factor = factor;
+            POLY_OFFSET.units = units;
+            GL11.glPolygonOffset(factor, units);
         }
     }
 
@@ -325,68 +365,83 @@ public class GlStateManager {
      * Enables color index rendering
      */
     public static void enableColorLogic() {
-        field_10717.field_10746.method_9861();
+        COLOR_LOGIC.capState.enable();
     }
 
     /**
      * Disables color index rendering
      */
     public static void disableColorLogic() {
-        field_10717.field_10746.method_9859();
+        COLOR_LOGIC.capState.disable();
     }
 
     /**
      * Sets a logical pixel operation for color index rendering
      */
-    public static void logicOp(int var0) {
-        if (var0 != field_10717.field_10747) {
-            field_10717.field_10747 = var0;
-            GL11.glLogicOp(var0);
+    public static void logicOp(int op) {
+        if (op != COLOR_LOGIC.op) {
+            COLOR_LOGIC.op = op;
+            GL11.glLogicOp(op);
         }
     }
 
-    public static void method_9807(class_2418 var0) {
-        method_9827(var0).field_10782.method_9861();
+    /**
+     * Enables the generation of texture coordinates
+     */
+    public static void enableTexCoord(GlStateManager.TexCoord coord) {
+        getGenCoordState(coord).capState.enable();
     }
 
-    public static void method_9821(class_2418 var0) {
-        method_9827(var0).field_10782.method_9859();
+    /**
+     * Disables the generation of texture coordinates
+     */
+    public static void disableTexCoord(GlStateManager.TexCoord coord) {
+        getGenCoordState(coord).capState.disable();
     }
 
-    public static void method_9808(class_2418 var0, int var1) {
-        class_2419 var2 = method_9827(var0);
-        if (var1 != var2.field_10784) {
-            var2.field_10784 = var1;
-            GL11.glTexGeni(var2.field_10783, 9472, var1);
+    /**
+     * Allows controlling the generation of texture coordinates
+     */
+    public static void genTex(GlStateManager.TexCoord coord, int mode) {
+        GlStateManager.TexGenCoordState texGenCoordState = getGenCoordState(coord);
+        if (mode != texGenCoordState.mode) {
+            texGenCoordState.mode = mode;
+            GL11.glTexGeni(texGenCoordState.coord, 9472, mode);
         }
     }
 
-    public static void method_9809(class_2418 var0, int var1, FloatBuffer var2) {
-        GL11.glTexGen(method_9827(var0).field_10783, var1, var2);
+    /**
+     * Allows controlling the generation of texture coordinates with a float buffer
+     */
+    public static void genTex(GlStateManager.TexCoord coord, int mode, FloatBuffer buffer) {
+        GL11.glTexGen(getGenCoordState(coord).coord, mode, buffer);
     }
 
-    private static class_2419 method_9827(class_2418 var0) {
-        switch (var0) {
+    /**
+     * Retrieves texture coordinate generation state
+     */
+    private static GlStateManager.TexGenCoordState getGenCoordState(GlStateManager.TexCoord coord) {
+        switch (coord) {
             case S:
-                return field_10718.field_10785;
+                return TEX_GEN.s;
             case T:
-                return field_10718.field_10786;
+                return TEX_GEN.t;
             case R:
-                return field_10718.field_10787;
+                return TEX_GEN.r;
             case Q:
-                return field_10718.field_10788;
+                return TEX_GEN.q;
             default:
-                return field_10718.field_10785;
+                return TEX_GEN.s;
         }
     }
 
     /**
      * Sets the active texture unit
      */
-    public static void activeTexture(int var0) {
-        if (activeTexture != var0 - GLX.textureUnit) {
-            activeTexture = var0 - GLX.textureUnit;
-            GLX.gl13ActiveTexture(var0);
+    public static void activeTexture(int texture) {
+        if (activeTexture != texture - GLX.textureUnit) {
+            activeTexture = texture - GLX.textureUnit;
+            GLX.gl13ActiveTexture(texture);
         }
     }
 
@@ -394,14 +449,14 @@ public class GlStateManager {
      * Enables active texture units
      */
     public static void enableTexture() {
-        field_10723[activeTexture].field_10789.method_9861();
+        TEXTURES[activeTexture].capState.enable();
     }
 
     /**
      * Disables active texture units
      */
     public static void disableTexture() {
-        field_10723[activeTexture].field_10789.method_9859();
+        TEXTURES[activeTexture].capState.disable();
     }
 
     /**
@@ -414,12 +469,12 @@ public class GlStateManager {
     /**
      * Deletes a certain specified texture
      */
-    public static void deleteTexture(int var0) {
-        GL11.glDeleteTextures(var0);
+    public static void deleteTexture(int texture) {
+        GL11.glDeleteTextures(texture);
 
-        for (class_2421 var4 : field_10723) {
-            if (var4.field_10790 == var0) {
-                var4.field_10790 = -1;
+        for (GlStateManager.Texture2DState texture2DState : TEXTURES) {
+            if (texture2DState.boundTexture == texture) {
+                texture2DState.boundTexture = -1;
             }
         }
     }
@@ -427,10 +482,10 @@ public class GlStateManager {
     /**
      * Binds a certain specified texture to a texturing target
      */
-    public static void bindTexture(int var0) {
-        if (var0 != field_10723[activeTexture].field_10790) {
-            field_10723[activeTexture].field_10790 = var0;
-            GL11.glBindTexture(3553, var0);
+    public static void bindTexture(int texture) {
+        if (texture != TEXTURES[activeTexture].boundTexture) {
+            TEXTURES[activeTexture].boundTexture = texture;
+            GL11.glBindTexture(3553, texture);
         }
     }
 
@@ -438,23 +493,23 @@ public class GlStateManager {
      * Enables normalize
      */
     public static void enableNormalize() {
-        field_10721.method_9861();
+        NORMALIZE.enable();
     }
 
     /**
      * Disables Normalize
      */
     public static void disableNormalize() {
-        field_10721.method_9859();
+        NORMALIZE.disable();
     }
 
     /**
      * Sets shading mode as flat or smooth
      */
-    public static void shadeModel(int var0) {
-        if (var0 != modelShadeMode) {
-            modelShadeMode = var0;
-            GL11.glShadeModel(var0);
+    public static void shadeModel(int mode) {
+        if (mode != modelShadeMode) {
+            modelShadeMode = mode;
+            GL11.glShadeModel(mode);
         }
     }
 
@@ -462,74 +517,71 @@ public class GlStateManager {
      * Enables rescale
      */
     public static void enableRescaleNormal() {
-        field_10725.method_9861();
+        RESCALE_NORMAL.enable();
     }
 
     /**
      * Disables rescale
      */
     public static void disableRescaleNormal() {
-        field_10725.method_9859();
+        RESCALE_NORMAL.disable();
     }
 
     /**
      * Sets the viewport
      */
-    public static void viewport(int var0, int var1, int var2, int var3) {
-        GL11.glViewport(var0, var1, var2, var3);
+    public static void viewport(int x, int y, int width, int height) {
+        GL11.glViewport(x, y, width, height);
     }
 
     /**
      * Enables or Disables writing of frame buffer color components
      */
-    public static void colorMask(boolean var0, boolean var1, boolean var2, boolean var3) {
-        if (var0 != field_10726.field_10748 || var1 != field_10726.field_10749 || var2 != field_10726.field_10750 || var3 != field_10726.field_10751) {
-            field_10726.field_10748 = var0;
-            field_10726.field_10749 = var1;
-            field_10726.field_10750 = var2;
-            field_10726.field_10751 = var3;
-            GL11.glColorMask(var0, var1, var2, var3);
+    public static void colorMask(boolean red, boolean green, boolean blue, boolean alpha) {
+        if (red != COLOR_MASK.red || green != COLOR_MASK.green || blue != COLOR_MASK.blue || alpha != COLOR_MASK.alpha) {
+            COLOR_MASK.red = red;
+            COLOR_MASK.green = green;
+            COLOR_MASK.blue = blue;
+            COLOR_MASK.alpha = alpha;
+            GL11.glColorMask(red, green, blue, alpha);
         }
     }
 
     /**
      * Sets the clear value for the depth buffer
      */
-    public static void clearDepth(double var0) {
-        if (var0 != field_10719.field_10739) {
-            field_10719.field_10739 = var0;
-            GL11.glClearDepth(var0);
+    public static void clearDepth(double depth) {
+        if (depth != CLEAR.clearDepth) {
+            CLEAR.clearDepth = depth;
+            GL11.glClearDepth(depth);
         }
     }
 
     /**
      * Sets clear values for the color buffers
      */
-    public static void clearColor(float var0, float var1, float var2, float var3) {
-        if (var0 != field_10719.field_10740.field_10742
-            || var1 != field_10719.field_10740.field_10743
-            || var2 != field_10719.field_10740.field_10744
-            || var3 != field_10719.field_10740.field_10745) {
-            field_10719.field_10740.field_10742 = var0;
-            field_10719.field_10740.field_10743 = var1;
-            field_10719.field_10740.field_10744 = var2;
-            field_10719.field_10740.field_10745 = var3;
-            GL11.glClearColor(var0, var1, var2, var3);
+    public static void clearColor(float red, float green, float blue, float alpha) {
+        if (red != CLEAR.color.red || green != CLEAR.color.green || blue != CLEAR.color.blue || alpha != CLEAR.color.alpha) {
+            CLEAR.color.red = red;
+            CLEAR.color.green = green;
+            CLEAR.color.blue = blue;
+            CLEAR.color.alpha = alpha;
+            GL11.glClearColor(red, green, blue, alpha);
         }
     }
 
     /**
      * Clears buffers to preset values
      */
-    public static void clear(int var0) {
-        GL11.glClear(var0);
+    public static void clear(int mode) {
+        GL11.glClear(mode);
     }
 
     /**
      * Allows specifying which matrix is the current matrix
      */
-    public static void matrixMode(int var0) {
-        GL11.glMatrixMode(var0);
+    public static void matrixMode(int mode) {
+        GL11.glMatrixMode(mode);
     }
 
     /**
@@ -556,100 +608,313 @@ public class GlStateManager {
     /**
      * Gets a float for a float buffer
      */
-    public static void getFloat(int var0, FloatBuffer var1) {
-        GL11.glGetFloat(var0, var1);
+    public static void getFloat(int mode, FloatBuffer buffer) {
+        GL11.glGetFloat(mode, buffer);
     }
 
     /**
      * Multiplies the current matrix with an orthographic matrix
      */
-    public static void ortho(double var0, double var2, double var4, double var6, double var8, double var10) {
-        GL11.glOrtho(var0, var2, var4, var6, var8, var10);
+    public static void ortho(double l, double r, double b, double t, double n, double f) {
+        GL11.glOrtho(l, r, b, t, n, f);
     }
 
     /**
      * Multiplies the current matrix by a rotation matrix
      */
-    public static void rotate(float var0, float var1, float var2, float var3) {
-        GL11.glRotatef(var0, var1, var2, var3);
+    public static void rotate(float angle, float x, float y, float z) {
+        GL11.glRotatef(angle, x, y, z);
     }
 
     /**
      * Multiplies the current matrix by a general scaling matrix
      */
-    public static void scale(float var0, float var1, float var2) {
-        GL11.glScalef(var0, var1, var2);
+    public static void scale(float x, float y, float z) {
+        GL11.glScalef(x, y, z);
     }
 
     /**
      * Multiplies the current matrix by a general scaling matrix
      */
-    public static void scale(double var0, double var2, double var4) {
-        GL11.glScaled(var0, var2, var4);
+    public static void scale(double x, double y, double z) {
+        GL11.glScaled(x, y, z);
     }
 
     /**
      * Multiplies the current matrix by a translation matrix
      */
-    public static void translate(float var0, float var1, float var2) {
-        GL11.glTranslatef(var0, var1, var2);
+    public static void translate(float x, float y, float z) {
+        GL11.glTranslatef(x, y, z);
     }
 
     /**
      * Multiplies the current matrix by a translation matrix
      */
-    public static void translate(double var0, double var2, double var4) {
-        GL11.glTranslated(var0, var2, var4);
+    public static void translate(double x, double y, double z) {
+        GL11.glTranslated(x, y, z);
     }
 
     /**
      * Multiplies the current matrix with the specified matrix
      */
-    public static void multiMatrix(FloatBuffer var0) {
-        GL11.glMultMatrix(var0);
+    public static void multiMatrix(FloatBuffer buffer) {
+        GL11.glMultMatrix(buffer);
     }
 
     /**
      * Sets the current color
      */
-    public static void color(float var0, float var1, float var2, float var3) {
-        if (var0 != field_10727.field_10742 || var1 != field_10727.field_10743 || var2 != field_10727.field_10744 || var3 != field_10727.field_10745) {
-            field_10727.field_10742 = var0;
-            field_10727.field_10743 = var1;
-            field_10727.field_10744 = var2;
-            field_10727.field_10745 = var3;
-            GL11.glColor4f(var0, var1, var2, var3);
+    public static void color(float red, float green, float blue, float alpha) {
+        if (red != COLOR.red || green != COLOR.green || blue != COLOR.blue || alpha != COLOR.alpha) {
+            COLOR.red = red;
+            COLOR.green = green;
+            COLOR.blue = blue;
+            COLOR.alpha = alpha;
+            GL11.glColor4f(red, green, blue, alpha);
         }
     }
 
     /**
      * Sets the current color without alpha
      */
-    public static void color(float var0, float var1, float var2) {
-        color(var0, var1, var2, 1.0F);
+    public static void color(float red, float green, float blue) {
+        color(red, green, blue, 1.0F);
     }
 
     /**
      * Clears the current color
      */
     public static void clearColor() {
-        field_10727.field_10742 = field_10727.field_10743 = field_10727.field_10744 = field_10727.field_10745 = -1.0F;
+        COLOR.red = COLOR.green = COLOR.blue = COLOR.alpha = -1.0F;
     }
 
     /**
      * Executes a display list
      */
-    public static void callList(int var0) {
-        GL11.glCallList(var0);
+    public static void callList(int listId) {
+        GL11.glCallList(listId);
     }
 
     static {
-        for (int var0 = 0; var0 < 8; var0++) {
-            field_10710[var0] = new class_2406(16384 + var0);
+        for (int i = 0; i < 8; i++) {
+            LIGHTING_STATES[i] = new GlStateManager.BooleanState(16384 + i);
         }
 
-        for (int var1 = 0; var1 < 8; var1++) {
-            field_10723[var1] = new class_2421(null);
+        for (int j = 0; j < 8; j++) {
+            TEXTURES[j] = new GlStateManager.Texture2DState();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class AlphaTestState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(3008);
+        public int func = 519;
+        public float ref = -1.0F;
+
+        private AlphaTestState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class BlendFuncState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(3042);
+        public int srcFactorRGB = 1;
+        public int dstFactorRGB = 0;
+        public int srcFactorAlpha = 1;
+        public int dstFactorAlpha = 0;
+
+        private BlendFuncState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class BooleanState {
+        private final int id;
+        private boolean cachedState = false;
+
+        public BooleanState(int i) {
+            this.id = i;
+        }
+
+        public void disable() {
+            this.setState(false);
+        }
+
+        public void enable() {
+            this.setState(true);
+        }
+
+        public void setState(boolean state) {
+            if (state != this.cachedState) {
+                this.cachedState = state;
+                if (state) {
+                    GL11.glEnable(this.id);
+                } else {
+                    GL11.glDisable(this.id);
+                }
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ClearState {
+        public double clearDepth = 1.0;
+        public GlStateManager.Color4 color = new GlStateManager.Color4(0.0F, 0.0F, 0.0F, 0.0F);
+        public int clearStencil = 0;
+
+        private ClearState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Color4 {
+        public float red = 1.0F;
+        public float green = 1.0F;
+        public float blue = 1.0F;
+        public float alpha = 1.0F;
+
+        public Color4() {
+        }
+
+        public Color4(float f, float g, float h, float i) {
+            this.red = f;
+            this.green = g;
+            this.blue = h;
+            this.alpha = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ColorMask {
+        public boolean red = true;
+        public boolean green = true;
+        public boolean blue = true;
+        public boolean alpha = true;
+
+        private ColorMask() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class ColorMaterialState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(2903);
+        public int face = 1032;
+        public int mode = 5634;
+
+        private ColorMaterialState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class CullFaceState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(2884);
+        public int mode = 1029;
+
+        private CullFaceState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class DepthTestState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(2929);
+        public boolean mask = true;
+        public int func = 513;
+
+        private DepthTestState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class FogState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(2912);
+        public int mode = 2048;
+        public float density = 1.0F;
+        public float start = 0.0F;
+        public float end = 1.0F;
+
+        private FogState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class LogicOpState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(3058);
+        public int op = 5379;
+
+        private LogicOpState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PolygonOffsetState {
+        public GlStateManager.BooleanState capFill = new GlStateManager.BooleanState(32823);
+        public GlStateManager.BooleanState capLine = new GlStateManager.BooleanState(10754);
+        public float factor = 0.0F;
+        public float units = 0.0F;
+
+        private PolygonOffsetState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class StencilState {
+        public GlStateManager.StencilSubState capState = new GlStateManager.StencilSubState();
+        public int mask = -1;
+        public int sfail = 7680;
+        public int dpfail = 7680;
+        public int dppass = 7680;
+
+        private StencilState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class StencilSubState {
+        public int func = 519;
+        public int ref = 0;
+        public int mask = -1;
+
+        private StencilSubState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum TexCoord {
+        S,
+        T,
+        R,
+        Q;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class TexGenCoordState {
+        public GlStateManager.BooleanState capState;
+        public int coord;
+        public int mode = -1;
+
+        public TexGenCoordState(int i, int j) {
+            this.coord = i;
+            this.capState = new GlStateManager.BooleanState(j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class TexGenState {
+        public GlStateManager.TexGenCoordState s = new GlStateManager.TexGenCoordState(8192, 3168);
+        public GlStateManager.TexGenCoordState t = new GlStateManager.TexGenCoordState(8193, 3169);
+        public GlStateManager.TexGenCoordState r = new GlStateManager.TexGenCoordState(8194, 3170);
+        public GlStateManager.TexGenCoordState q = new GlStateManager.TexGenCoordState(8195, 3171);
+
+        private TexGenState() {
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Texture2DState {
+        public GlStateManager.BooleanState capState = new GlStateManager.BooleanState(3553);
+        public int boundTexture = 0;
+
+        private Texture2DState() {
         }
     }
 }

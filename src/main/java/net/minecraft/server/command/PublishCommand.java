@@ -1,9 +1,10 @@
 package net.minecraft.server.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.GameMode;
+import net.minecraft.world.level.LevelInfo;
 
 public class PublishCommand extends AbstractCommand {
     @Override
@@ -12,17 +13,17 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.publish.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        String var3 = MinecraftServer.getServer().openToLAN(GameMode.SURVIVAL, false);
-        if (var3 != null) {
-            run(var1, this, "commands.publish.started", var3);
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        String string = MinecraftServer.getServer().getPort(LevelInfo.GameMode.SURVIVAL, false);
+        if (string != null) {
+            run(source, this, "commands.publish.started", string);
         } else {
-            run(var1, this, "commands.publish.failed");
+            run(source, this, "commands.publish.failed");
         }
     }
 }

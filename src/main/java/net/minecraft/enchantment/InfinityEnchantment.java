@@ -3,18 +3,18 @@ package net.minecraft.enchantment;
 import net.minecraft.util.Identifier;
 
 public class InfinityEnchantment extends Enchantment {
-    public InfinityEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentTarget.BOW);
+    public InfinityEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentTarget.BOW);
         this.setName("arrowInfinite");
     }
 
     @Override
-    public int getMinimumPower(int var1) {
+    public int getMinimumPower(int level) {
         return 20;
     }
 
     @Override
-    public int getMaximumPower(int var1) {
+    public int getMaximumPower(int level) {
         return 50;
     }
 

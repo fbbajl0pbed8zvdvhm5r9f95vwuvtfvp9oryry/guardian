@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ExperienceBarUpdateS2CPacket implements Packet {
+public class ExperienceBarUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private float health;
     private int food;
     private int xpLevel;
@@ -14,28 +15,28 @@ public class ExperienceBarUpdateS2CPacket implements Packet {
     public ExperienceBarUpdateS2CPacket() {
     }
 
-    public ExperienceBarUpdateS2CPacket(float var1, int var2, int var3) {
-        this.health = var1;
-        this.food = var2;
-        this.xpLevel = var3;
+    public ExperienceBarUpdateS2CPacket(float f, int i, int j) {
+        this.health = f;
+        this.food = i;
+        this.xpLevel = j;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.health = var1.readFloat();
-        this.xpLevel = var1.readVarInt();
-        this.food = var1.readVarInt();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.health = buf.readFloat();
+        this.xpLevel = buf.readVarInt();
+        this.food = buf.readVarInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeFloat(this.health);
-        var1.writeVarInt(this.xpLevel);
-        var1.writeVarInt(this.food);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeFloat(this.health);
+        buf.writeVarInt(this.xpLevel);
+        buf.writeVarInt(this.food);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onExperienceBarUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onExperienceBarUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

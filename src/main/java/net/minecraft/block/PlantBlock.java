@@ -16,51 +16,51 @@ public class PlantBlock extends Block {
         this(Material.PLANT);
     }
 
-    protected PlantBlock(Material var1) {
-        this(var1, var1.getColor());
+    protected PlantBlock(Material material) {
+        this(material, material.getColor());
     }
 
-    protected PlantBlock(Material var1, MaterialColor var2) {
-        super(var1, var2);
+    protected PlantBlock(Material material, MaterialColor materialColor) {
+        super(material, materialColor);
         this.setTickRandomly(true);
-        float var3 = 0.2F;
-        this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, var3 * 3.0F, 0.5F + var3);
+        float f = 0.2F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return super.canBePlacedAtPos(var1, var2) && this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return super.canBePlacedAtPos(world, pos) && this.canPlantOnTop(world.getBlockState(pos.down()).getBlock());
     }
 
-    protected boolean canPlantOnTop(Block var1) {
-        return var1 == Blocks.GRASS || var1 == Blocks.DIRT || var1 == Blocks.FARMLAND;
-    }
-
-    @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        super.neighborUpdate(var1, var2, var3, var4);
-        this.plantAt(var1, var2, var3);
+    protected boolean canPlantOnTop(Block block) {
+        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND;
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        this.plantAt(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        super.neighborUpdate(world, pos, state, block);
+        this.plantAt(world, pos, state);
     }
 
-    protected void plantAt(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canPlantAt(var1, var2, var3)) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setBlockState(var2, Blocks.AIR.getDefaultState(), 3);
+    @Override
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        this.plantAt(world, pos, state);
+    }
+
+    protected void plantAt(World world, BlockPos pos, BlockState state) {
+        if (!this.canPlantAt(world, pos, state)) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setBlockState(pos, Blocks.AIR.getDefaultState(), 3);
         }
     }
 
-    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
-        return this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
+    public boolean canPlantAt(World world, BlockPos pos, BlockState state) {
+        return this.canPlantOnTop(world.getBlockState(pos.down()).getBlock());
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 

@@ -12,26 +12,26 @@ import net.minecraft.server.PlayerManager;
 public class IntegratedPlayerManager extends PlayerManager {
     private NbtCompound userData;
 
-    public IntegratedPlayerManager(IntegratedServer var1) {
-        super(var1);
+    public IntegratedPlayerManager(IntegratedServer integratedServer) {
+        super(integratedServer);
         this.setViewDistance(10);
     }
 
     @Override
-    protected void savePlayerData(ServerPlayerEntity var1) {
-        if (var1.getTranslationKey().equals(this.getServer().getUserName())) {
+    protected void savePlayerData(ServerPlayerEntity player) {
+        if (player.getTranslationKey().equals(this.getServer().getUserName())) {
             this.userData = new NbtCompound();
-            var1.writePlayerData(this.userData);
+            player.writePlayerData(this.userData);
         }
 
-        super.savePlayerData(var1);
+        super.savePlayerData(player);
     }
 
     @Override
-    public String checkCanJoin(SocketAddress var1, GameProfile var2) {
-        return var2.getName().equalsIgnoreCase(this.getServer().getUserName()) && this.getPlayer(var2.getName()) != null
+    public String checkCanJoin(SocketAddress address, GameProfile profile) {
+        return profile.getName().equalsIgnoreCase(this.getServer().getUserName()) && this.getPlayer(profile.getName()) != null
             ? "That name is already taken."
-            : super.checkCanJoin(var1, var2);
+            : super.checkCanJoin(address, profile);
     }
 
     public IntegratedServer getServer() {

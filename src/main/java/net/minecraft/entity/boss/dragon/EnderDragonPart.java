@@ -9,11 +9,11 @@ public class EnderDragonPart extends Entity {
     public final MultipartEntityProvider owner;
     public final String name;
 
-    public EnderDragonPart(MultipartEntityProvider var1, String var2, float var3, float var4) {
-        super(var1.getServerWorld());
-        this.setBounds(var3, var4);
-        this.owner = var1;
-        this.name = var2;
+    public EnderDragonPart(MultipartEntityProvider multipartEntityProvider, String string, float f, float g) {
+        super(multipartEntityProvider.getServerWorld());
+        this.setBounds(f, g);
+        this.owner = multipartEntityProvider;
+        this.name = string;
     }
 
     @Override
@@ -21,11 +21,11 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
     }
 
     @Override
@@ -34,13 +34,13 @@ public class EnderDragonPart extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        return this.isInvulnerableTo(var1) ? false : this.owner.setAngry(this, var1, var2);
+    public boolean damage(DamageSource source, float amount) {
+        return this.isInvulnerableTo(source) ? false : this.owner.setAngry(this, source, amount);
     }
 
     @Override
-    public boolean isPartOf(Entity var1) {
-        return this == var1 || this.owner == var1;
+    public boolean isPartOf(Entity entity) {
+        return this == entity || this.owner == entity;
     }
 }
 

@@ -18,43 +18,43 @@ public class HorseScreen extends HandledScreen {
     private float mouseX;
     private float mouseY;
 
-    public HorseScreen(Inventory var1, Inventory var2, HorseBaseEntity var3) {
-        super(new HorseScreenHandler(var1, var2, var3, MinecraftClient.getInstance().player));
-        this.armorInventory = var1;
-        this.chestInventory = var2;
-        this.entity = var3;
+    public HorseScreen(Inventory inventory, Inventory inventory2, HorseBaseEntity horseBaseEntity) {
+        super(new HorseScreenHandler(inventory, inventory2, horseBaseEntity, MinecraftClient.getInstance().player));
+        this.armorInventory = inventory;
+        this.chestInventory = inventory2;
+        this.entity = horseBaseEntity;
         this.passEvents = false;
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         this.textRenderer.draw(this.chestInventory.getName().asUnformattedString(), 8, 6, 4210752);
         this.textRenderer.draw(this.armorInventory.getName().asUnformattedString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
         if (this.entity.hasChest()) {
-            this.drawTexture(var4 + 79, var5 + 17, 0, this.backgroundHeight, 90, 54);
+            this.drawTexture(i + 79, j + 17, 0, this.backgroundHeight, 90, 54);
         }
 
         if (this.entity.drawHoverEffect()) {
-            this.drawTexture(var4 + 7, var5 + 35, 0, this.backgroundHeight + 54, 18, 18);
+            this.drawTexture(i + 7, j + 35, 0, this.backgroundHeight + 54, 18, 18);
         }
 
-        SurvivalInventoryScreen.renderEntity(var4 + 51, var5 + 60, 17, var4 + 51 - this.mouseX, var5 + 75 - 50 - this.mouseY, this.entity);
+        SurvivalInventoryScreen.renderEntity(i + 51, j + 60, 17, i + 51 - this.mouseX, j + 75 - 50 - this.mouseY, this.entity);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.mouseX = var1;
-        this.mouseY = var2;
-        super.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        this.mouseX = mouseX;
+        this.mouseY = mouseY;
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

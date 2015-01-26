@@ -27,10 +27,10 @@ public class GuardianEntityModel extends EntityModel {
         this.body.setTextureOffset(16, 40).addCuboid(-6.0F, 8.0F, -6.0F, 12, 2, 12);
         this.body.setTextureOffset(16, 40).addCuboid(-6.0F, 22.0F, -6.0F, 12, 2, 12);
 
-        for (int var1 = 0; var1 < this.spikes.length; var1++) {
-            this.spikes[var1] = new ModelPart(this, 0, 0);
-            this.spikes[var1].addCuboid(-1.0F, -4.5F, -1.0F, 2, 9, 2);
-            this.body.add(this.spikes[var1]);
+        for (int i = 0; i < this.spikes.length; i++) {
+            this.spikes[i] = new ModelPart(this, 0, 0);
+            this.spikes[i].addCuboid(-1.0F, -4.5F, -1.0F, 2, 9, 2);
+            this.body.add(this.spikes[i]);
         }
 
         this.eye = new ModelPart(this, 8, 0);
@@ -54,65 +54,65 @@ public class GuardianEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        this.body.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.body.render(scale);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        GuardianEntity var8 = (GuardianEntity)var7;
-        float var9 = var3 - var8.ticksAlive;
-        this.body.posY = var4 / (180.0F / (float)Math.PI);
-        this.body.posX = var5 / (180.0F / (float)Math.PI);
-        float[] var10 = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
-        float[] var11 = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
-        float[] var12 = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};
-        float[] var13 = new float[]{0.0F, 0.0F, 8.0F, -8.0F, -8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F, 8.0F, -8.0F};
-        float[] var14 = new float[]{-8.0F, -8.0F, -8.0F, -8.0F, 0.0F, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F, 8.0F};
-        float[] var15 = new float[]{8.0F, -8.0F, 0.0F, 0.0F, -8.0F, -8.0F, 8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F};
-        float var16 = (1.0F - var8.getTailAngle(var9)) * 0.55F;
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        GuardianEntity guardianEntity = (GuardianEntity)entity;
+        float f = tickDelta - guardianEntity.ticksAlive;
+        this.body.posY = age / (180.0F / (float)Math.PI);
+        this.body.posX = headPitch / (180.0F / (float)Math.PI);
+        float[] fs = new float[]{1.75F, 0.25F, 0.0F, 0.0F, 0.5F, 0.5F, 0.5F, 0.5F, 1.25F, 0.75F, 0.0F, 0.0F};
+        float[] gs = new float[]{0.0F, 0.0F, 0.0F, 0.0F, 0.25F, 1.75F, 1.25F, 0.75F, 0.0F, 0.0F, 0.0F, 0.0F};
+        float[] hs = new float[]{0.0F, 0.0F, 0.25F, 1.75F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.75F, 1.25F};
+        float[] is = new float[]{0.0F, 0.0F, 8.0F, -8.0F, -8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F, 8.0F, -8.0F};
+        float[] js = new float[]{-8.0F, -8.0F, -8.0F, -8.0F, 0.0F, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F, 8.0F};
+        float[] ks = new float[]{8.0F, -8.0F, 0.0F, 0.0F, -8.0F, -8.0F, 8.0F, 8.0F, 8.0F, -8.0F, 0.0F, 0.0F};
+        float g = (1.0F - guardianEntity.getTailAngle(f)) * 0.55F;
 
-        for (int var17 = 0; var17 < 12; var17++) {
-            this.spikes[var17].posX = (float) Math.PI * var10[var17];
-            this.spikes[var17].posY = (float) Math.PI * var11[var17];
-            this.spikes[var17].posZ = (float) Math.PI * var12[var17];
-            this.spikes[var17].pivotX = var13[var17] * (1.0F + MathHelper.cos(var3 * 1.5F + var17) * 0.01F - var16);
-            this.spikes[var17].pivotY = 16.0F + var14[var17] * (1.0F + MathHelper.cos(var3 * 1.5F + var17) * 0.01F - var16);
-            this.spikes[var17].pivotZ = var15[var17] * (1.0F + MathHelper.cos(var3 * 1.5F + var17) * 0.01F - var16);
+        for (int i = 0; i < 12; i++) {
+            this.spikes[i].posX = (float) Math.PI * fs[i];
+            this.spikes[i].posY = (float) Math.PI * gs[i];
+            this.spikes[i].posZ = (float) Math.PI * hs[i];
+            this.spikes[i].pivotX = is[i] * (1.0F + MathHelper.cos(tickDelta * 1.5F + i) * 0.01F - g);
+            this.spikes[i].pivotY = 16.0F + js[i] * (1.0F + MathHelper.cos(tickDelta * 1.5F + i) * 0.01F - g);
+            this.spikes[i].pivotZ = ks[i] * (1.0F + MathHelper.cos(tickDelta * 1.5F + i) * 0.01F - g);
         }
 
         this.eye.pivotZ = -8.25F;
-        Entity var26 = MinecraftClient.getInstance().getCameraEntity();
-        if (var8.hasBeamTarget()) {
-            var26 = var8.getBeamTarget();
+        Entity entity2 = MinecraftClient.getInstance().getCameraEntity();
+        if (guardianEntity.hasBeamTarget()) {
+            entity2 = guardianEntity.getBeamTarget();
         }
 
-        if (var26 != null) {
-            Vec3d var18 = var26.getCameraPosVec(0.0F);
-            Vec3d var19 = var7.getCameraPosVec(0.0F);
-            double var20 = var18.y - var19.y;
-            if (var20 > 0.0) {
+        if (entity2 != null) {
+            Vec3d vec3d = entity2.getCameraPosVec(0.0F);
+            Vec3d vec3d2 = entity.getCameraPosVec(0.0F);
+            double d = vec3d.y - vec3d2.y;
+            if (d > 0.0) {
                 this.eye.pivotY = 0.0F;
             } else {
                 this.eye.pivotY = 1.0F;
             }
 
-            Vec3d var22 = var7.getRotationVector(0.0F);
-            var22 = new Vec3d(var22.x, 0.0, var22.z);
-            Vec3d var23 = new Vec3d(var19.x - var18.x, 0.0, var19.z - var18.z).normalize().rotateY((float) (Math.PI / 2));
-            double var24 = var22.dotProduct(var23);
-            this.eye.pivotX = MathHelper.sqrt((float)Math.abs(var24)) * 2.0F * (float)Math.signum(var24);
+            Vec3d vec3d3 = entity.getRotationVector(0.0F);
+            vec3d3 = new Vec3d(vec3d3.x, 0.0, vec3d3.z);
+            Vec3d vec3d4 = new Vec3d(vec3d2.x - vec3d.x, 0.0, vec3d2.z - vec3d.z).normalize().rotateY((float) (Math.PI / 2));
+            double e = vec3d3.dotProduct(vec3d4);
+            this.eye.pivotX = MathHelper.sqrt((float)Math.abs(e)) * 2.0F * (float)Math.signum(e);
         }
 
         this.eye.visible = true;
-        float var27 = var8.getSpikesExtension(var9);
-        this.tail[0].posY = MathHelper.sin(var27) * (float) Math.PI * 0.05F;
-        this.tail[1].posY = MathHelper.sin(var27) * (float) Math.PI * 0.1F;
+        float h = guardianEntity.getSpikesExtension(f);
+        this.tail[0].posY = MathHelper.sin(h) * (float) Math.PI * 0.05F;
+        this.tail[1].posY = MathHelper.sin(h) * (float) Math.PI * 0.1F;
         this.tail[1].pivotX = -1.5F;
         this.tail[1].pivotY = 0.5F;
         this.tail[1].pivotZ = 14.0F;
-        this.tail[2].posY = MathHelper.sin(var27) * (float) Math.PI * 0.15F;
+        this.tail[2].posY = MathHelper.sin(h) * (float) Math.PI * 0.15F;
         this.tail[2].pivotX = 0.5F;
         this.tail[2].pivotY = 0.5F;
         this.tail[2].pivotZ = 6.0F;

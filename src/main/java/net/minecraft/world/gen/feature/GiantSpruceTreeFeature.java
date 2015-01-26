@@ -1,59 +1,58 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.class_2180;
-import net.minecraft.class_2202;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.Leaves1Block;
 import net.minecraft.block.Log1Block;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
-    private static final BlockState SPRUCE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, class_2202.SPRUCE);
-    private static final BlockState SPRUCE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, class_2202.SPRUCE);
-    private static final BlockState PODZOL = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.PODZOL);
+    private static final BlockState SPRUCE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.SPRUCE);
+    private static final BlockState SPRUCE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.SPRUCE);
+    private static final BlockState PODZOL = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.PODZOL);
     private boolean useBaseHeight;
 
-    public GiantSpruceTreeFeature(boolean var1, boolean var2) {
-        super(var1, 13, 15, SPRUCE_LOGS, SPRUCE_LEAVES);
-        this.useBaseHeight = var2;
+    public GiantSpruceTreeFeature(boolean bl, boolean bl2) {
+        super(bl, 13, 15, SPRUCE_LOGS, SPRUCE_LEAVES);
+        this.useBaseHeight = bl2;
     }
 
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        int var4 = this.calculateMaxHeight(var2);
-        if (!this.canGenerate(var1, var2, var3, var4)) {
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        int i = this.calculateMaxHeight(random);
+        if (!this.canGenerate(world, random, blockPos, i)) {
             return false;
         }
 
-        this.generateTopLeaves(var1, var3.getX(), var3.getZ(), var3.getY() + var4, 0, var2);
+        this.generateTopLeaves(world, blockPos.getX(), blockPos.getZ(), blockPos.getY() + i, 0, random);
 
-        for (int var5 = 0; var5 < var4; var5++) {
-            Block var6 = var1.getBlockState(var3.up(var5)).getBlock();
-            if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                this.setBlockStateWithoutUpdatingNeighbors(var1, var3.up(var5), this.treeLogState);
+        for (int j = 0; j < i; j++) {
+            Block block = world.getBlockState(blockPos.up(j)).getBlock();
+            if (block.getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE) {
+                this.setBlockStateWithoutUpdatingNeighbors(world, blockPos.up(j), this.treeLogState);
             }
 
-            if (var5 < var4 - 1) {
-                var6 = var1.getBlockState(var3.add(1, var5, 0)).getBlock();
-                if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(1, var5, 0), this.treeLogState);
+            if (j < i - 1) {
+                block = world.getBlockState(blockPos.add(1, j, 0)).getBlock();
+                if (block.getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE) {
+                    this.setBlockStateWithoutUpdatingNeighbors(world, blockPos.add(1, j, 0), this.treeLogState);
                 }
 
-                var6 = var1.getBlockState(var3.add(1, var5, 1)).getBlock();
-                if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(1, var5, 1), this.treeLogState);
+                block = world.getBlockState(blockPos.add(1, j, 1)).getBlock();
+                if (block.getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE) {
+                    this.setBlockStateWithoutUpdatingNeighbors(world, blockPos.add(1, j, 1), this.treeLogState);
                 }
 
-                var6 = var1.getBlockState(var3.add(0, var5, 1)).getBlock();
-                if (var6.getMaterial() == Material.AIR || var6.getMaterial() == Material.FOLIAGE) {
-                    this.setBlockStateWithoutUpdatingNeighbors(var1, var3.add(0, var5, 1), this.treeLogState);
+                block = world.getBlockState(blockPos.add(0, j, 1)).getBlock();
+                if (block.getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE) {
+                    this.setBlockStateWithoutUpdatingNeighbors(world, blockPos.add(0, j, 1), this.treeLogState);
                 }
             }
         }
@@ -61,55 +60,55 @@ public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
         return true;
     }
 
-    private void generateTopLeaves(World var1, int var2, int var3, int var4, int var5, Random var6) {
-        int var7 = var6.nextInt(5) + (this.useBaseHeight ? this.baseHeight : 3);
-        int var8 = 0;
+    private void generateTopLeaves(World world, int posX, int posZ, int maxHeight, int nothing, Random random) {
+        int i = random.nextInt(5) + (this.useBaseHeight ? this.baseHeight : 3);
+        int j = 0;
 
-        for (int var9 = var4 - var7; var9 <= var4; var9++) {
-            int var10 = var4 - var9;
-            int var11 = var5 + MathHelper.floor((float)var10 / var7 * 3.5F);
-            this.generateLeavesLimited(var1, new BlockPos(var2, var9, var3), var11 + (var10 > 0 && var11 == var8 && (var9 & 1) == 0 ? 1 : 0));
-            var8 = var11;
+        for (int k = maxHeight - i; k <= maxHeight; k++) {
+            int l = maxHeight - k;
+            int m = nothing + MathHelper.floor((float)l / i * 3.5F);
+            this.generateLeavesLimited(world, new BlockPos(posX, k, posZ), m + (l > 0 && m == j && (k & 1) == 0 ? 1 : 0));
+            j = m;
         }
     }
 
     @Override
-    public void generateSurroundingFeatures(World var1, Random var2, BlockPos var3) {
-        this.setPodzol(var1, var3.west().north());
-        this.setPodzol(var1, var3.east(2).north());
-        this.setPodzol(var1, var3.west().south(2));
-        this.setPodzol(var1, var3.east(2).south(2));
+    public void generateSurroundingFeatures(World world, Random random, BlockPos pos) {
+        this.setPodzol(world, pos.west().north());
+        this.setPodzol(world, pos.east(2).north());
+        this.setPodzol(world, pos.west().south(2));
+        this.setPodzol(world, pos.east(2).south(2));
 
-        for (int var4 = 0; var4 < 5; var4++) {
-            int var5 = var2.nextInt(64);
-            int var6 = var5 % 8;
-            int var7 = var5 / 8;
-            if (var6 == 0 || var6 == 7 || var7 == 0 || var7 == 7) {
-                this.setPodzol(var1, var3.add(-3 + var6, 0, -3 + var7));
+        for (int i = 0; i < 5; i++) {
+            int j = random.nextInt(64);
+            int k = j % 8;
+            int l = j / 8;
+            if (k == 0 || k == 7 || l == 0 || l == 7) {
+                this.setPodzol(world, pos.add(-3 + k, 0, -3 + l));
             }
         }
     }
 
-    private void setPodzol(World var1, BlockPos var2) {
-        for (int var3 = -2; var3 <= 2; var3++) {
-            for (int var4 = -2; var4 <= 2; var4++) {
-                if (Math.abs(var3) != 2 || Math.abs(var4) != 2) {
-                    this.changeDirtToPodzol(var1, var2.add(var3, 0, var4));
+    private void setPodzol(World world, BlockPos blockPos) {
+        for (int i = -2; i <= 2; i++) {
+            for (int j = -2; j <= 2; j++) {
+                if (Math.abs(i) != 2 || Math.abs(j) != 2) {
+                    this.changeDirtToPodzol(world, blockPos.add(i, 0, j));
                 }
             }
         }
     }
 
-    private void changeDirtToPodzol(World var1, BlockPos var2) {
-        for (int var3 = 2; var3 >= -3; var3--) {
-            BlockPos var4 = var2.up(var3);
-            Block var5 = var1.getBlockState(var4).getBlock();
-            if (var5 == Blocks.GRASS || var5 == Blocks.DIRT) {
-                this.setBlockStateWithoutUpdatingNeighbors(var1, var4, PODZOL);
+    private void changeDirtToPodzol(World world, BlockPos blockPos) {
+        for (int i = 2; i >= -3; i--) {
+            BlockPos blockPos2 = blockPos.up(i);
+            Block block = world.getBlockState(blockPos2).getBlock();
+            if (block == Blocks.GRASS || block == Blocks.DIRT) {
+                this.setBlockStateWithoutUpdatingNeighbors(world, blockPos2, PODZOL);
                 break;
             }
 
-            if (var5.getMaterial() != Material.AIR && var3 < 0) {
+            if (block.getMaterial() != Material.AIR && i < 0) {
                 break;
             }
         }

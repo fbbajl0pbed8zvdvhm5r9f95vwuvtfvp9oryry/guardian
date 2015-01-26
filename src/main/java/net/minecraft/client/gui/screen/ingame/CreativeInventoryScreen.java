@@ -7,8 +7,6 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.CreativeSlot;
-import net.minecraft.client.class_416;
 import net.minecraft.client.gui.CreativeInventoryListener;
 import net.minecraft.client.gui.screen.AchievementsScreen;
 import net.minecraft.client.gui.screen.StatsScreen;
@@ -21,6 +19,7 @@ import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.Item;
@@ -43,14 +42,14 @@ public class CreativeInventoryScreen extends InventoryScreen {
     private boolean hasScrollbar;
     private boolean clicking;
     private TextFieldWidget searchField;
-    private List slots;
+    private List<Slot> slots;
     private Slot deleteItemSlot;
     private boolean scrolling;
     private CreativeInventoryListener listener;
 
-    public CreativeInventoryScreen(PlayerEntity var1) {
-        super(new class_416(var1));
-        var1.openScreenHandler = this.screenHandler;
+    public CreativeInventoryScreen(PlayerEntity playerEntity) {
+        super(new CreativeInventoryScreen.CreativeScreenHandler(playerEntity));
+        playerEntity.openScreenHandler = this.screenHandler;
         this.passEvents = true;
         this.backgroundHeight = 136;
         this.backgroundWidth = 195;
@@ -66,40 +65,40 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void onMouseClick(Slot var1, int var2, int var3, int var4) {
+    protected void onMouseClick(Slot slot, int invSlot, int button, int slotAction) {
         this.scrolling = true;
-        boolean var5 = var4 == 1;
-        var4 = var2 == -999 && var4 == 0 ? 4 : var4;
-        if (var1 == null && selectedTab != ItemGroup.INVENTORY.getIndex() && var4 != 5) {
-            PlayerInventory var15 = this.client.player.inventory;
-            if (var15.getCursorStack() != null) {
-                if (var3 == 0) {
-                    this.client.player.dropItem(var15.getCursorStack(), true);
-                    this.client.interactionManager.dropCreativeStack(var15.getCursorStack());
-                    var15.setCursorStack(null);
+        boolean bl = slotAction == 1;
+        slotAction = invSlot == -999 && slotAction == 0 ? 4 : slotAction;
+        if (slot == null && selectedTab != ItemGroup.INVENTORY.getIndex() && slotAction != 5) {
+            PlayerInventory playerInventory2 = this.client.player.inventory;
+            if (playerInventory2.getCursorStack() != null) {
+                if (button == 0) {
+                    this.client.player.dropItem(playerInventory2.getCursorStack(), true);
+                    this.client.interactionManager.dropCreativeStack(playerInventory2.getCursorStack());
+                    playerInventory2.setCursorStack(null);
                 }
 
-                if (var3 == 1) {
-                    ItemStack var17 = var15.getCursorStack().split(1);
-                    this.client.player.dropItem(var17, true);
-                    this.client.interactionManager.dropCreativeStack(var17);
-                    if (var15.getCursorStack().count == 0) {
-                        var15.setCursorStack(null);
+                if (button == 1) {
+                    ItemStack itemStack8 = playerInventory2.getCursorStack().split(1);
+                    this.client.player.dropItem(itemStack8, true);
+                    this.client.interactionManager.dropCreativeStack(itemStack8);
+                    if (playerInventory2.getCursorStack().count == 0) {
+                        playerInventory2.setCursorStack(null);
                     }
                 }
             }
-        } else if (var1 == this.deleteItemSlot && var5) {
-            for (int var14 = 0; var14 < this.client.player.playerScreenHandler.getStacks().size(); var14++) {
-                this.client.interactionManager.clickCreativeStack(null, var14);
+        } else if (slot == this.deleteItemSlot && bl) {
+            for (int i = 0; i < this.client.player.playerScreenHandler.getStacks().size(); i++) {
+                this.client.interactionManager.clickCreativeStack(null, i);
             }
         } else if (selectedTab == ItemGroup.INVENTORY.getIndex()) {
-            if (var1 == this.deleteItemSlot) {
+            if (slot == this.deleteItemSlot) {
                 this.client.player.inventory.setCursorStack(null);
-            } else if (var4 == 4 && var1 != null && var1.hasStack()) {
-                ItemStack var6 = var1.takeStack(var3 == 0 ? 1 : var1.getStack().getMaxCount());
-                this.client.player.dropItem(var6, true);
-                this.client.interactionManager.dropCreativeStack(var6);
-            } else if (var4 == 4 && this.client.player.inventory.getCursorStack() != null) {
+            } else if (slotAction == 4 && slot != null && slot.hasStack()) {
+                ItemStack itemStack = slot.takeStack(button == 0 ? 1 : slot.getStack().getMaxCount());
+                this.client.player.dropItem(itemStack, true);
+                this.client.interactionManager.dropCreativeStack(itemStack);
+            } else if (slotAction == 4 && this.client.player.inventory.getCursorStack() != null) {
                 this.client.player.dropItem(this.client.player.inventory.getCursorStack(), true);
                 this.client.interactionManager.dropCreativeStack(this.client.player.inventory.getCursorStack());
                 this.client.player.inventory.setCursorStack(null);
@@ -107,84 +106,84 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 this.client
                     .player
                     .playerScreenHandler
-                    .onSlotClick(var1 == null ? var2 : CreativeSlot.method_1154((CreativeSlot)var1).id, var3, var4, this.client.player);
+                    .onSlotClick(slot == null ? invSlot : ((CreativeInventoryScreen.CreativeInventorySlot)slot).slot.id, button, slotAction, this.client.player);
                 this.client.player.playerScreenHandler.sendContentUpdates();
             }
-        } else if (var4 != 5 && var1.inventory == inventory) {
-            PlayerInventory var13 = this.client.player.inventory;
-            ItemStack var7 = var13.getCursorStack();
-            ItemStack var8 = var1.getStack();
-            if (var4 == 2) {
-                if (var8 != null && var3 >= 0 && var3 < 9) {
-                    ItemStack var19 = var8.copy();
-                    var19.count = var19.getMaxCount();
-                    this.client.player.inventory.setInvStack(var3, var19);
+        } else if (slotAction != 5 && slot.inventory == inventory) {
+            PlayerInventory playerInventory = this.client.player.inventory;
+            ItemStack itemStack2 = playerInventory.getCursorStack();
+            ItemStack itemStack3 = slot.getStack();
+            if (slotAction == 2) {
+                if (itemStack3 != null && button >= 0 && button < 9) {
+                    ItemStack itemStack4 = itemStack3.copy();
+                    itemStack4.count = itemStack4.getMaxCount();
+                    this.client.player.inventory.setInvStack(button, itemStack4);
                     this.client.player.playerScreenHandler.sendContentUpdates();
                 }
 
                 return;
             }
 
-            if (var4 == 3) {
-                if (var13.getCursorStack() == null && var1.hasStack()) {
-                    ItemStack var18 = var1.getStack().copy();
-                    var18.count = var18.getMaxCount();
-                    var13.setCursorStack(var18);
+            if (slotAction == 3) {
+                if (playerInventory.getCursorStack() == null && slot.hasStack()) {
+                    ItemStack itemStack5 = slot.getStack().copy();
+                    itemStack5.count = itemStack5.getMaxCount();
+                    playerInventory.setCursorStack(itemStack5);
                 }
 
                 return;
             }
 
-            if (var4 == 4) {
-                if (var8 != null) {
-                    ItemStack var9 = var8.copy();
-                    var9.count = var3 == 0 ? 1 : var9.getMaxCount();
-                    this.client.player.dropItem(var9, true);
-                    this.client.interactionManager.dropCreativeStack(var9);
+            if (slotAction == 4) {
+                if (itemStack3 != null) {
+                    ItemStack itemStack6 = itemStack3.copy();
+                    itemStack6.count = button == 0 ? 1 : itemStack6.getMaxCount();
+                    this.client.player.dropItem(itemStack6, true);
+                    this.client.interactionManager.dropCreativeStack(itemStack6);
                 }
 
                 return;
             }
 
-            if (var7 != null && var8 != null && var7.equalsIgnoreNbt(var8)) {
-                if (var3 == 0) {
-                    if (var5) {
-                        var7.count = var7.getMaxCount();
-                    } else if (var7.count < var7.getMaxCount()) {
-                        var7.count++;
+            if (itemStack2 != null && itemStack3 != null && itemStack2.equalsIgnoreNbt(itemStack3)) {
+                if (button == 0) {
+                    if (bl) {
+                        itemStack2.count = itemStack2.getMaxCount();
+                    } else if (itemStack2.count < itemStack2.getMaxCount()) {
+                        itemStack2.count++;
                     }
-                } else if (var7.count <= 1) {
-                    var13.setCursorStack(null);
+                } else if (itemStack2.count <= 1) {
+                    playerInventory.setCursorStack(null);
                 } else {
-                    var7.count--;
+                    itemStack2.count--;
                 }
-            } else if (var8 != null && var7 == null) {
-                var13.setCursorStack(ItemStack.copyOf(var8));
-                var7 = var13.getCursorStack();
-                if (var5) {
-                    var7.count = var7.getMaxCount();
+            } else if (itemStack3 != null && itemStack2 == null) {
+                playerInventory.setCursorStack(ItemStack.copyOf(itemStack3));
+                itemStack2 = playerInventory.getCursorStack();
+                if (bl) {
+                    itemStack2.count = itemStack2.getMaxCount();
                 }
             } else {
-                var13.setCursorStack(null);
+                playerInventory.setCursorStack(null);
             }
         } else {
-            this.screenHandler.onSlotClick(var1 == null ? var2 : var1.id, var3, var4, this.client.player);
-            if (ScreenHandler.unpackButtonId(var3) == 2) {
-                for (int var11 = 0; var11 < 9; var11++) {
-                    this.client.interactionManager.clickCreativeStack(this.screenHandler.getSlot(45 + var11).getStack(), 36 + var11);
+            this.screenHandler.onSlotClick(slot == null ? invSlot : slot.id, button, slotAction, this.client.player);
+            if (ScreenHandler.unpackButtonId(button) == 2) {
+                for (int j = 0; j < 9; j++) {
+                    this.client.interactionManager.clickCreativeStack(this.screenHandler.getSlot(45 + j).getStack(), 36 + j);
                 }
-            } else if (var1 != null) {
-                ItemStack var12 = this.screenHandler.getSlot(var1.id).getStack();
-                this.client.interactionManager.clickCreativeStack(var12, var1.id - this.screenHandler.slots.size() + 9 + 36);
+            } else if (slot != null) {
+                ItemStack itemStack7 = this.screenHandler.getSlot(slot.id).getStack();
+                this.client.interactionManager.clickCreativeStack(itemStack7, slot.id - this.screenHandler.slots.size() + 9 + 36);
             }
         }
     }
 
     @Override
     protected void applyStatusEffectOffset() {
-        int var1 = this.x;
+        int i = this.x;
         super.applyStatusEffectOffset();
-        if (this.searchField != null && this.x != var1) {
+        if (this.searchField != null && this.x != i) {
             this.searchField.x = this.x + 82;
         }
     }
@@ -200,9 +199,9 @@ public class CreativeInventoryScreen extends InventoryScreen {
             this.searchField.setHasBorder(false);
             this.searchField.setVisible(false);
             this.searchField.setEditableColor(16777215);
-            int var1 = selectedTab;
+            int i = selectedTab;
             selectedTab = -1;
-            this.setSelectedTab(ItemGroup.itemGroups[var1]);
+            this.setSelectedTab(ItemGroup.itemGroups[i]);
             this.listener = new CreativeInventoryListener(this.client);
             this.client.player.playerScreenHandler.addListener(this.listener);
         } else {
@@ -221,12 +220,12 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char id, int code) {
         if (selectedTab != ItemGroup.SEARCH.getIndex()) {
             if (GameOptions.isPressed(this.client.options.chatKey)) {
                 this.setSelectedTab(ItemGroup.SEARCH);
             } else {
-                super.keyPressed(var1, var2);
+                super.keyPressed(id, code);
             }
         } else {
             if (this.scrolling) {
@@ -234,152 +233,152 @@ public class CreativeInventoryScreen extends InventoryScreen {
                 this.searchField.setText("");
             }
 
-            if (!this.handleHotbarKeyPressed(var2)) {
-                if (this.searchField.keyPressed(var1, var2)) {
+            if (!this.handleHotbarKeyPressed(code)) {
+                if (this.searchField.keyPressed(id, code)) {
                     this.search();
                 } else {
-                    super.keyPressed(var1, var2);
+                    super.keyPressed(id, code);
                 }
             }
         }
     }
 
     private void search() {
-        class_416 var1 = (class_416)this.screenHandler;
-        var1.field_1384.clear();
+        CreativeInventoryScreen.CreativeScreenHandler creativeScreenHandler = (CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler;
+        creativeScreenHandler.itemList.clear();
 
-        for (Item var3 : Item.REGISTRY) {
-            if (var3 != null && var3.getItemGroup() != null) {
-                var3.appendItemStacks(var3, null, var1.field_1384);
+        for (Item item : Item.REGISTRY) {
+            if (item != null && item.getItemGroup() != null) {
+                item.appendItemStacks(item, null, creativeScreenHandler.itemList);
             }
         }
 
-        for (Enchantment var5 : Enchantment.ALL_ENCHANTMENTS) {
-            if (var5 != null && var5.target != null) {
-                Items.ENCHANTED_BOOK.getEnchantments(var5, var1.field_1384);
+        for (Enchantment enchantment : Enchantment.ALL_ENCHANTMENTS) {
+            if (enchantment != null && enchantment.target != null) {
+                Items.ENCHANTED_BOOK.getEnchantments(enchantment, creativeScreenHandler.itemList);
             }
         }
 
-        Iterator var9 = var1.field_1384.iterator();
-        String var11 = this.searchField.getText().toLowerCase();
+        Iterator<ItemStack> iterator2 = creativeScreenHandler.itemList.iterator();
+        String string = this.searchField.getText().toLowerCase();
 
-        while (var9.hasNext()) {
-            ItemStack var12 = (ItemStack)var9.next();
-            boolean var13 = false;
+        while (iterator2.hasNext()) {
+            ItemStack itemStack = iterator2.next();
+            boolean bl = false;
 
-            for (String var7 : var12.getTooltip(this.client.player, this.client.options.advancedItemTooltips)) {
-                if (Formatting.strip(var7).toLowerCase().contains(var11)) {
-                    var13 = true;
+            for (String string2 : itemStack.getTooltip(this.client.player, this.client.options.advancedItemTooltips)) {
+                if (Formatting.strip(string2).toLowerCase().contains(string)) {
+                    bl = true;
                     break;
                 }
             }
 
-            if (!var13) {
-                var9.remove();
+            if (!bl) {
+                iterator2.remove();
             }
         }
 
         this.scrollPosition = 0.0F;
-        var1.method_1152(0.0F);
+        creativeScreenHandler.scrollItems(0.0F);
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
-        ItemGroup var3 = ItemGroup.itemGroups[selectedTab];
-        if (var3.hasTooltip()) {
+    protected void drawForeground(int mouseX, int mouseY) {
+        ItemGroup itemGroup = ItemGroup.itemGroups[selectedTab];
+        if (itemGroup.hasTooltip()) {
             GlStateManager.disableBlend();
-            this.textRenderer.draw(I18n.translate(var3.getTranslationKey()), 8, 6, 4210752);
+            this.textRenderer.draw(I18n.translate(itemGroup.getTranslationKey()), 8, 6, 4210752);
         }
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        if (var3 == 0) {
-            int var4 = var1 - this.x;
-            int var5 = var2 - this.y;
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        if (button == 0) {
+            int i = mouseX - this.x;
+            int j = mouseY - this.y;
 
-            for (ItemGroup var9 : ItemGroup.itemGroups) {
-                if (this.isClickInTab(var9, var4, var5)) {
+            for (ItemGroup itemGroup : ItemGroup.itemGroups) {
+                if (this.isClickInTab(itemGroup, i, j)) {
                     return;
                 }
             }
         }
 
-        super.mouseClicked(var1, var2, var3);
+        super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        if (var3 == 0) {
-            int var4 = var1 - this.x;
-            int var5 = var2 - this.y;
+    protected void mouseReleased(int mouseX, int mouseY, int button) {
+        if (button == 0) {
+            int i = mouseX - this.x;
+            int j = mouseY - this.y;
 
-            for (ItemGroup var9 : ItemGroup.itemGroups) {
-                if (this.isClickInTab(var9, var4, var5)) {
-                    this.setSelectedTab(var9);
+            for (ItemGroup itemGroup : ItemGroup.itemGroups) {
+                if (this.isClickInTab(itemGroup, i, j)) {
+                    this.setSelectedTab(itemGroup);
                     return;
                 }
             }
         }
 
-        super.mouseReleased(var1, var2, var3);
+        super.mouseReleased(mouseX, mouseY, button);
     }
 
     private boolean hasScrollbar() {
         return selectedTab != ItemGroup.INVENTORY.getIndex()
             && ItemGroup.itemGroups[selectedTab].hasScrollbar()
-            && ((class_416)this.screenHandler).method_1153();
+            && ((CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler).isFull();
     }
 
-    private void setSelectedTab(ItemGroup var1) {
-        int var2 = selectedTab;
-        selectedTab = var1.getIndex();
-        class_416 var3 = (class_416)this.screenHandler;
+    private void setSelectedTab(ItemGroup group) {
+        int i = selectedTab;
+        selectedTab = group.getIndex();
+        CreativeInventoryScreen.CreativeScreenHandler creativeScreenHandler = (CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler;
         this.cursorDragSlots.clear();
-        var3.field_1384.clear();
-        var1.showItems(var3.field_1384);
-        if (var1 == ItemGroup.INVENTORY) {
-            ScreenHandler var4 = this.client.player.playerScreenHandler;
+        creativeScreenHandler.itemList.clear();
+        group.showItems(creativeScreenHandler.itemList);
+        if (group == ItemGroup.INVENTORY) {
+            ScreenHandler screenHandler = this.client.player.playerScreenHandler;
             if (this.slots == null) {
-                this.slots = var3.slots;
+                this.slots = creativeScreenHandler.slots;
             }
 
-            var3.slots = Lists.newArrayList();
+            creativeScreenHandler.slots = Lists.newArrayList();
 
-            for (int var5 = 0; var5 < var4.slots.size(); var5++) {
-                CreativeSlot var6 = new CreativeSlot(this, (Slot)var4.slots.get(var5), var5);
-                var3.slots.add(var6);
-                if (var5 >= 5 && var5 < 9) {
-                    int var10 = var5 - 5;
-                    int var11 = var10 / 2;
-                    int var12 = var10 % 2;
-                    var6.x = 9 + var11 * 54;
-                    var6.y = 6 + var12 * 27;
-                } else if (var5 >= 0 && var5 < 5) {
-                    var6.y = -2000;
-                    var6.x = -2000;
-                } else if (var5 < var4.slots.size()) {
-                    int var7 = var5 - 9;
-                    int var8 = var7 % 9;
-                    int var9 = var7 / 9;
-                    var6.x = 9 + var8 * 18;
-                    if (var5 >= 36) {
-                        var6.y = 112;
+            for (int j = 0; j < screenHandler.slots.size(); j++) {
+                Slot slot = new CreativeInventoryScreen.CreativeInventorySlot(screenHandler.slots.get(j), j);
+                creativeScreenHandler.slots.add(slot);
+                if (j >= 5 && j < 9) {
+                    int k = j - 5;
+                    int l = k / 2;
+                    int m = k % 2;
+                    slot.x = 9 + l * 54;
+                    slot.y = 6 + m * 27;
+                } else if (j >= 0 && j < 5) {
+                    slot.y = -2000;
+                    slot.x = -2000;
+                } else if (j < screenHandler.slots.size()) {
+                    int n = j - 9;
+                    int o = n % 9;
+                    int p = n / 9;
+                    slot.x = 9 + o * 18;
+                    if (j >= 36) {
+                        slot.y = 112;
                     } else {
-                        var6.y = 54 + var9 * 18;
+                        slot.y = 54 + p * 18;
                     }
                 }
             }
 
             this.deleteItemSlot = new Slot(inventory, 0, 173, 112);
-            var3.slots.add(this.deleteItemSlot);
-        } else if (var2 == ItemGroup.INVENTORY.getIndex()) {
-            var3.slots = this.slots;
+            creativeScreenHandler.slots.add(this.deleteItemSlot);
+        } else if (i == ItemGroup.INVENTORY.getIndex()) {
+            creativeScreenHandler.slots = this.slots;
             this.slots = null;
         }
 
         if (this.searchField != null) {
-            if (var1 == ItemGroup.SEARCH) {
+            if (group == ItemGroup.SEARCH) {
                 this.searchField.setVisible(true);
                 this.searchField.setFocusUnlocked(false);
                 this.searchField.setFocused(true);
@@ -393,65 +392,65 @@ public class CreativeInventoryScreen extends InventoryScreen {
         }
 
         this.scrollPosition = 0.0F;
-        var3.method_1152(0.0F);
+        creativeScreenHandler.scrollItems(0.0F);
     }
 
     @Override
     public void handleMouse() {
         super.handleMouse();
-        int var1 = Mouse.getEventDWheel();
-        if (var1 != 0 && this.hasScrollbar()) {
-            int var2 = ((class_416)this.screenHandler).field_1384.size() / 9 - 5;
-            if (var1 > 0) {
-                var1 = 1;
+        int i = Mouse.getEventDWheel();
+        if (i != 0 && this.hasScrollbar()) {
+            int j = ((CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler).itemList.size() / 9 - 5;
+            if (i > 0) {
+                i = 1;
             }
 
-            if (var1 < 0) {
-                var1 = -1;
+            if (i < 0) {
+                i = -1;
             }
 
-            this.scrollPosition = (float)(this.scrollPosition - (double)var1 / var2);
+            this.scrollPosition = (float)(this.scrollPosition - (double)i / j);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            ((class_416)this.screenHandler).method_1152(this.scrollPosition);
+            ((CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler).scrollItems(this.scrollPosition);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        boolean var4 = Mouse.isButtonDown(0);
-        int var5 = this.x;
-        int var6 = this.y;
-        int var7 = var5 + 175;
-        int var8 = var6 + 18;
-        int var9 = var7 + 14;
-        int var10 = var8 + 112;
-        if (!this.clicking && var4 && var1 >= var7 && var2 >= var8 && var1 < var9 && var2 < var10) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        boolean bl = Mouse.isButtonDown(0);
+        int i = this.x;
+        int j = this.y;
+        int k = i + 175;
+        int l = j + 18;
+        int m = k + 14;
+        int n = l + 112;
+        if (!this.clicking && bl && mouseX >= k && mouseY >= l && mouseX < m && mouseY < n) {
             this.hasScrollbar = this.hasScrollbar();
         }
 
-        if (!var4) {
+        if (!bl) {
             this.hasScrollbar = false;
         }
 
-        this.clicking = var4;
+        this.clicking = bl;
         if (this.hasScrollbar) {
-            this.scrollPosition = (var2 - var8 - 7.5F) / (var10 - var8 - 15.0F);
+            this.scrollPosition = (mouseY - l - 7.5F) / (n - l - 15.0F);
             this.scrollPosition = MathHelper.clamp(this.scrollPosition, 0.0F, 1.0F);
-            ((class_416)this.screenHandler).method_1152(this.scrollPosition);
+            ((CreativeInventoryScreen.CreativeScreenHandler)this.screenHandler).scrollItems(this.scrollPosition);
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
 
-        for (ItemGroup var14 : ItemGroup.itemGroups) {
-            if (this.renderTabTooltipIfHovered(var14, var1, var2)) {
+        for (ItemGroup itemGroup : ItemGroup.itemGroups) {
+            if (this.renderTabTooltipIfHovered(itemGroup, mouseX, mouseY)) {
                 break;
             }
         }
 
         if (this.deleteItemSlot != null
             && selectedTab == ItemGroup.INVENTORY.getIndex()
-            && this.isPointWithinBounds(this.deleteItemSlot.x, this.deleteItemSlot.y, 16, 16, var1, var2)) {
-            this.renderTooltip(I18n.translate("inventory.binSlot"), var1, var2);
+            && this.isPointWithinBounds(this.deleteItemSlot.x, this.deleteItemSlot.y, 16, 16, mouseX, mouseY)) {
+            this.renderTooltip(I18n.translate("inventory.binSlot"), mouseX, mouseY);
         }
 
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
@@ -459,171 +458,311 @@ public class CreativeInventoryScreen extends InventoryScreen {
     }
 
     @Override
-    protected void renderTooltip(ItemStack var1, int var2, int var3) {
+    protected void renderTooltip(ItemStack stack, int x, int y) {
         if (selectedTab == ItemGroup.SEARCH.getIndex()) {
-            List var4 = var1.getTooltip(this.client.player, this.client.options.advancedItemTooltips);
-            ItemGroup var5 = var1.getItem().getItemGroup();
-            if (var5 == null && var1.getItem() == Items.ENCHANTED_BOOK) {
-                Map var6 = EnchantmentHelper.get(var1);
-                if (var6.size() == 1) {
-                    Enchantment var7 = Enchantment.byRawId((Integer)var6.keySet().iterator().next());
+            List<String> list = stack.getTooltip(this.client.player, this.client.options.advancedItemTooltips);
+            ItemGroup itemGroup = stack.getItem().getItemGroup();
+            if (itemGroup == null && stack.getItem() == Items.ENCHANTED_BOOK) {
+                Map<Integer, Integer> map = EnchantmentHelper.get(stack);
+                if (map.size() == 1) {
+                    Enchantment enchantment = Enchantment.byRawId(map.keySet().iterator().next());
 
-                    for (ItemGroup var11 : ItemGroup.itemGroups) {
-                        if (var11.containsEnchantments(var7.target)) {
-                            var5 = var11;
+                    for (ItemGroup itemGroup2 : ItemGroup.itemGroups) {
+                        if (itemGroup2.containsEnchantments(enchantment.target)) {
+                            itemGroup = itemGroup2;
                             break;
                         }
                     }
                 }
             }
 
-            if (var5 != null) {
-                var4.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(var5.getTranslationKey()));
+            if (itemGroup != null) {
+                list.add(1, "" + Formatting.BOLD + Formatting.BLUE + I18n.translate(itemGroup.getTranslationKey()));
             }
 
-            for (int var12 = 0; var12 < var4.size(); var12++) {
-                if (var12 == 0) {
-                    var4.set(var12, var1.getRarity().formatting + (String)var4.get(var12));
+            for (int k = 0; k < list.size(); k++) {
+                if (k == 0) {
+                    list.set(k, stack.getRarity().formatting + list.get(k));
                 } else {
-                    var4.set(var12, Formatting.GRAY + (String)var4.get(var12));
+                    list.set(k, Formatting.GRAY + list.get(k));
                 }
             }
 
-            this.renderTooltip(var4, var2, var3);
+            this.renderTooltip(list, x, y);
         } else {
-            super.renderTooltip(var1, var2, var3);
+            super.renderTooltip(stack, x, y);
         }
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         DiffuseLighting.enable();
-        ItemGroup var4 = ItemGroup.itemGroups[selectedTab];
+        ItemGroup itemGroup = ItemGroup.itemGroups[selectedTab];
 
-        for (ItemGroup var8 : ItemGroup.itemGroups) {
+        for (ItemGroup itemGroup2 : ItemGroup.itemGroups) {
             this.client.getTextureManager().bindTexture(ITEM_GROUPS);
-            if (var8.getIndex() != selectedTab) {
-                this.renderTabIcon(var8);
+            if (itemGroup2.getIndex() != selectedTab) {
+                this.renderTabIcon(itemGroup2);
             }
         }
 
-        this.client.getTextureManager().bindTexture(new Identifier("textures/gui/container/creative_inventory/tab_" + var4.getTexture()));
+        this.client.getTextureManager().bindTexture(new Identifier("textures/gui/container/creative_inventory/tab_" + itemGroup.getTexture()));
         this.drawTexture(this.x, this.y, 0, 0, this.backgroundWidth, this.backgroundHeight);
         this.searchField.render();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        int var9 = this.x + 175;
-        int var10 = this.y + 18;
-        int var11 = var10 + 112;
+        int k = this.x + 175;
+        int l = this.y + 18;
+        int m = l + 112;
         this.client.getTextureManager().bindTexture(ITEM_GROUPS);
-        if (var4.hasScrollbar()) {
-            this.drawTexture(var9, var10 + (int)((var11 - var10 - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
+        if (itemGroup.hasScrollbar()) {
+            this.drawTexture(k, l + (int)((m - l - 17) * this.scrollPosition), 232 + (this.hasScrollbar() ? 0 : 12), 0, 12, 15);
         }
 
-        this.renderTabIcon(var4);
-        if (var4 == ItemGroup.INVENTORY) {
-            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - var2, this.y + 45 - 30 - var3, this.client.player);
+        this.renderTabIcon(itemGroup);
+        if (itemGroup == ItemGroup.INVENTORY) {
+            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - mouseX, this.y + 45 - 30 - mouseY, this.client.player);
         }
     }
 
-    protected boolean isClickInTab(ItemGroup var1, int var2, int var3) {
-        int var4 = var1.getColumn();
-        int var5 = 28 * var4;
-        int var6 = 0;
-        if (var4 == 5) {
-            var5 = this.backgroundWidth - 28 + 2;
-        } else if (var4 > 0) {
-            var5 += var4;
+    protected boolean isClickInTab(ItemGroup group, int mouseX, int mouseY) {
+        int i = group.getColumn();
+        int j = 28 * i;
+        int k = 0;
+        if (i == 5) {
+            j = this.backgroundWidth - 28 + 2;
+        } else if (i > 0) {
+            j += i;
         }
 
-        if (var1.isTopRow()) {
-            var6 -= 32;
+        if (group.isTopRow()) {
+            k -= 32;
         } else {
-            var6 += this.backgroundHeight;
+            k += this.backgroundHeight;
         }
 
-        return var2 >= var5 && var2 <= var5 + 28 && var3 >= var6 && var3 <= var6 + 32;
+        return mouseX >= j && mouseX <= j + 28 && mouseY >= k && mouseY <= k + 32;
     }
 
-    protected boolean renderTabTooltipIfHovered(ItemGroup var1, int var2, int var3) {
-        int var4 = var1.getColumn();
-        int var5 = 28 * var4;
-        int var6 = 0;
-        if (var4 == 5) {
-            var5 = this.backgroundWidth - 28 + 2;
-        } else if (var4 > 0) {
-            var5 += var4;
+    protected boolean renderTabTooltipIfHovered(ItemGroup group, int mouseX, int mouseY) {
+        int i = group.getColumn();
+        int j = 28 * i;
+        int k = 0;
+        if (i == 5) {
+            j = this.backgroundWidth - 28 + 2;
+        } else if (i > 0) {
+            j += i;
         }
 
-        if (var1.isTopRow()) {
-            var6 -= 32;
+        if (group.isTopRow()) {
+            k -= 32;
         } else {
-            var6 += this.backgroundHeight;
+            k += this.backgroundHeight;
         }
 
-        if (this.isPointWithinBounds(var5 + 3, var6 + 3, 23, 27, var2, var3)) {
-            this.renderTooltip(I18n.translate(var1.getTranslationKey()), var2, var3);
+        if (this.isPointWithinBounds(j + 3, k + 3, 23, 27, mouseX, mouseY)) {
+            this.renderTooltip(I18n.translate(group.getTranslationKey()), mouseX, mouseY);
             return true;
         } else {
             return false;
         }
     }
 
-    protected void renderTabIcon(ItemGroup var1) {
-        boolean var2 = var1.getIndex() == selectedTab;
-        boolean var3 = var1.isTopRow();
-        int var4 = var1.getColumn();
-        int var5 = var4 * 28;
-        byte var6 = 0;
-        int var7 = this.x + 28 * var4;
-        int var8 = this.y;
-        byte var9 = 32;
-        if (var2) {
-            var6 += 32;
+    protected void renderTabIcon(ItemGroup group) {
+        boolean bl = group.getIndex() == selectedTab;
+        boolean bl2 = group.isTopRow();
+        int i = group.getColumn();
+        int j = i * 28;
+        int k = 0;
+        int l = this.x + 28 * i;
+        int m = this.y;
+        int n = 32;
+        if (bl) {
+            k += 32;
         }
 
-        if (var4 == 5) {
-            var7 = this.x + this.backgroundWidth - 28;
-        } else if (var4 > 0) {
-            var7 += var4;
+        if (i == 5) {
+            l = this.x + this.backgroundWidth - 28;
+        } else if (i > 0) {
+            l += i;
         }
 
-        if (var3) {
-            var8 -= 28;
+        if (bl2) {
+            m -= 28;
         } else {
-            var6 += 64;
-            var8 += this.backgroundHeight - 4;
+            k += 64;
+            m += this.backgroundHeight - 4;
         }
 
         GlStateManager.disableLighting();
-        this.drawTexture(var7, var8, var5, var6, 28, var9);
+        this.drawTexture(l, m, j, k, 28, n);
         this.zOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
-        var7 += 6;
-        var8 += 8 + (var3 ? 1 : -1);
+        l += 6;
+        m += 8 + (bl2 ? 1 : -1);
         GlStateManager.enableLighting();
         GlStateManager.enableRescaleNormal();
-        ItemStack var10 = var1.getIcon();
-        this.itemRenderer.renderInGuiWithOverrides(var10, var7, var8);
-        this.itemRenderer.renderGuiItemOverlay(this.textRenderer, var10, var7, var8);
+        ItemStack itemStack = group.getIcon();
+        this.itemRenderer.renderInGuiWithOverrides(itemStack, l, m);
+        this.itemRenderer.renderGuiItemOverlay(this.textRenderer, itemStack, l, m);
         GlStateManager.disableLighting();
         this.itemRenderer.zOffset = 0.0F;
         this.zOffset = 0.0F;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0) {
             this.client.setScreen(new AchievementsScreen(this, this.client.player.getStatHandler()));
         }
 
-        if (var1.id == 1) {
+        if (button.id == 1) {
             this.client.setScreen(new StatsScreen(this, this.client.player.getStatHandler()));
         }
     }
 
     public int getSelectedTab() {
         return selectedTab;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class CreativeInventorySlot extends Slot {
+        private final Slot slot;
+
+        public CreativeInventorySlot(Slot slot, int i) {
+            super(slot.inventory, i, 0, 0);
+            this.slot = slot;
+        }
+
+        @Override
+        public void onTakeItem(PlayerEntity player, ItemStack stack) {
+            this.slot.onTakeItem(player, stack);
+        }
+
+        @Override
+        public boolean canInsert(ItemStack stack) {
+            return this.slot.canInsert(stack);
+        }
+
+        @Override
+        public ItemStack getStack() {
+            return this.slot.getStack();
+        }
+
+        @Override
+        public boolean hasStack() {
+            return this.slot.hasStack();
+        }
+
+        @Override
+        public void setStack(ItemStack stack) {
+            this.slot.setStack(stack);
+        }
+
+        @Override
+        public void markDirty() {
+            this.slot.markDirty();
+        }
+
+        @Override
+        public int getMaxStackAmount() {
+            return this.slot.getMaxStackAmount();
+        }
+
+        @Override
+        public int getMaxStackAmount(ItemStack stack) {
+            return this.slot.getMaxStackAmount(stack);
+        }
+
+        @Override
+        public String getBackgroundSprite() {
+            return this.slot.getBackgroundSprite();
+        }
+
+        @Override
+        public ItemStack takeStack(int amount) {
+            return this.slot.takeStack(amount);
+        }
+
+        @Override
+        public boolean equals(Inventory inventory, int slot) {
+            return this.slot.equals(inventory, slot);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class CreativeScreenHandler extends ScreenHandler {
+        public List<ItemStack> itemList = Lists.newArrayList();
+
+        public CreativeScreenHandler(PlayerEntity playerEntity) {
+            PlayerInventory playerInventory = playerEntity.inventory;
+
+            for (int i = 0; i < 5; i++) {
+                for (int j = 0; j < 9; j++) {
+                    this.addSlot(new Slot(CreativeInventoryScreen.inventory, i * 9 + j, 9 + j * 18, 18 + i * 18));
+                }
+            }
+
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(playerInventory, k, 9 + k * 18, 112));
+            }
+
+            this.scrollItems(0.0F);
+        }
+
+        @Override
+        public boolean canUse(PlayerEntity player) {
+            return true;
+        }
+
+        public void scrollItems(float position) {
+            int i = (this.itemList.size() + 9 - 1) / 9 - 5;
+            int j = (int)(position * i + 0.5);
+            if (j < 0) {
+                j = 0;
+            }
+
+            for (int k = 0; k < 5; k++) {
+                for (int l = 0; l < 9; l++) {
+                    int m = l + (k + j) * 9;
+                    if (m >= 0 && m < this.itemList.size()) {
+                        CreativeInventoryScreen.inventory.setInvStack(l + k * 9, this.itemList.get(m));
+                    } else {
+                        CreativeInventoryScreen.inventory.setInvStack(l + k * 9, null);
+                    }
+                }
+            }
+        }
+
+        public boolean isFull() {
+            return this.itemList.size() > 45;
+        }
+
+        @Override
+        protected void onSlotClick(int slotId, int clickData, boolean bl, PlayerEntity player) {
+        }
+
+        @Override
+        public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+            if (invSlot >= this.slots.size() - 9 && invSlot < this.slots.size()) {
+                Slot slot = this.slots.get(invSlot);
+                if (slot != null && slot.hasStack()) {
+                    slot.setStack(null);
+                }
+            }
+
+            return null;
+        }
+
+        @Override
+        public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
+            return slot.y > 90;
+        }
+
+        @Override
+        public boolean canInsertIntoSlot(Slot slot) {
+            return slot.inventory instanceof PlayerInventory || slot.y > 90 && slot.x <= 162;
+        }
     }
 }
 

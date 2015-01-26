@@ -21,7 +21,7 @@ import net.minecraft.util.Identifier;
 
 public class StatusEffect {
     public static final StatusEffect[] STATUS_EFFECTS = new StatusEffect[32];
-    private static final Map STATUS_EFFECTS_BY_ID = Maps.newHashMap();
+    private static final Map<Identifier, StatusEffect> STATUS_EFFECTS_BY_ID = Maps.newHashMap();
     public static final StatusEffect UNKNOWN = null;
     public static final StatusEffect SPEED = new StatusEffect(1, new Identifier("speed"), false, 8171462)
         .setTranslationKey("potion.moveSpeed")
@@ -109,7 +109,7 @@ public class StatusEffect {
     public static final StatusEffect field_3155 = null;
     public static final StatusEffect field_3156 = null;
     public final int id;
-    private final Map attributeModifiers = Maps.newHashMap();
+    private final Map<EntityAttribute, AttributeModifier> attributeModifiers = Maps.newHashMap();
     private final boolean negative;
     private final int color;
     private String translationKey = "";
@@ -117,30 +117,30 @@ public class StatusEffect {
     private double field_3161;
     private boolean field_3162;
 
-    protected StatusEffect(int var1, Identifier var2, boolean var3, int var4) {
-        this.id = var1;
-        STATUS_EFFECTS[var1] = this;
-        STATUS_EFFECTS_BY_ID.put(var2, this);
-        this.negative = var3;
-        if (var3) {
+    protected StatusEffect(int i, Identifier identifier, boolean bl, int j) {
+        this.id = i;
+        STATUS_EFFECTS[i] = this;
+        STATUS_EFFECTS_BY_ID.put(identifier, this);
+        this.negative = bl;
+        if (bl) {
             this.field_3161 = 0.5;
         } else {
             this.field_3161 = 1.0;
         }
 
-        this.color = var4;
+        this.color = j;
     }
 
-    public static StatusEffect get(String var0) {
-        return (StatusEffect)STATUS_EFFECTS_BY_ID.get(new Identifier(var0));
+    public static StatusEffect get(String id) {
+        return STATUS_EFFECTS_BY_ID.get(new Identifier(id));
     }
 
-    public static Set method_10923() {
+    public static Set<Identifier> method_10923() {
         return STATUS_EFFECTS_BY_ID.keySet();
     }
 
-    protected StatusEffect method_2440(int var1, int var2) {
-        this.iconLevel = var1 + var2 * 8;
+    protected StatusEffect method_2440(int i, int j) {
+        this.iconLevel = i + j * 8;
         return this;
     }
 
@@ -148,45 +148,45 @@ public class StatusEffect {
         return this.id;
     }
 
-    public void method_6087(LivingEntity var1, int var2) {
+    public void method_6087(LivingEntity livingEntity, int i) {
         if (this.id == REGENERATION.id) {
-            if (var1.getHealth() < var1.getMaxHealth()) {
-                var1.heal(1.0F);
+            if (livingEntity.getHealth() < livingEntity.getMaxHealth()) {
+                livingEntity.heal(1.0F);
             }
         } else if (this.id == POISON.id) {
-            if (var1.getHealth() > 1.0F) {
-                var1.damage(DamageSource.MAGIC, 1.0F);
+            if (livingEntity.getHealth() > 1.0F) {
+                livingEntity.damage(DamageSource.MAGIC, 1.0F);
             }
         } else if (this.id == WITHER.id) {
-            var1.damage(DamageSource.WITHER, 1.0F);
-        } else if (this.id == HUNGER.id && var1 instanceof PlayerEntity) {
-            ((PlayerEntity)var1).addExhaustion(0.025F * (var2 + 1));
-        } else if (this.id == SATURATION.id && var1 instanceof PlayerEntity) {
-            if (!var1.world.isClient) {
-                ((PlayerEntity)var1).getHungerManager().add(var2 + 1, 1.0F);
+            livingEntity.damage(DamageSource.WITHER, 1.0F);
+        } else if (this.id == HUNGER.id && livingEntity instanceof PlayerEntity) {
+            ((PlayerEntity)livingEntity).addExhaustion(0.025F * (i + 1));
+        } else if (this.id == SATURATION.id && livingEntity instanceof PlayerEntity) {
+            if (!livingEntity.world.isClient) {
+                ((PlayerEntity)livingEntity).getHungerManager().add(i + 1, 1.0F);
             }
-        } else if ((this.id != INSTANT_HEALTH.id || var1.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var1.isAffectedBySmite())) {
-            if (this.id == INSTANT_DAMAGE.id && !var1.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var1.isAffectedBySmite()) {
-                var1.damage(DamageSource.MAGIC, 6 << var2);
+        } else if ((this.id != INSTANT_HEALTH.id || livingEntity.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !livingEntity.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !livingEntity.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && livingEntity.isAffectedBySmite()) {
+                livingEntity.damage(DamageSource.MAGIC, 6 << i);
             }
         } else {
-            var1.heal(Math.max(4 << var2, 0));
+            livingEntity.heal(Math.max(4 << i, 0));
         }
     }
 
-    public void method_6088(Entity var1, Entity var2, LivingEntity var3, int var4, double var5) {
-        if ((this.id != INSTANT_HEALTH.id || var3.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !var3.isAffectedBySmite())) {
-            if (this.id == INSTANT_DAMAGE.id && !var3.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && var3.isAffectedBySmite()) {
-                int var8 = (int)(var5 * (6 << var4) + 0.5);
-                if (var1 == null) {
-                    var3.damage(DamageSource.MAGIC, var8);
+    public void method_6088(Entity entity, Entity entity2, LivingEntity livingEntity, int i, double d) {
+        if ((this.id != INSTANT_HEALTH.id || livingEntity.isAffectedBySmite()) && (this.id != INSTANT_DAMAGE.id || !livingEntity.isAffectedBySmite())) {
+            if (this.id == INSTANT_DAMAGE.id && !livingEntity.isAffectedBySmite() || this.id == INSTANT_HEALTH.id && livingEntity.isAffectedBySmite()) {
+                int k = (int)(d * (6 << i) + 0.5);
+                if (entity == null) {
+                    livingEntity.damage(DamageSource.MAGIC, k);
                 } else {
-                    var3.damage(DamageSource.magic(var1, var2), var8);
+                    livingEntity.damage(DamageSource.magic(entity, entity2), k);
                 }
             }
         } else {
-            int var7 = (int)(var5 * (4 << var4) + 0.5);
-            var3.heal(var7);
+            int j = (int)(d * (4 << i) + 0.5);
+            livingEntity.heal(j);
         }
     }
 
@@ -194,23 +194,23 @@ public class StatusEffect {
         return false;
     }
 
-    public boolean canApplyUpdateEffect(int var1, int var2) {
+    public boolean canApplyUpdateEffect(int duration, int amplifier) {
         if (this.id == REGENERATION.id) {
-            int var5 = 50 >> var2;
-            return var5 > 0 ? var1 % var5 == 0 : true;
+            int i = 50 >> amplifier;
+            return i > 0 ? duration % i == 0 : true;
         } else if (this.id == POISON.id) {
-            int var4 = 25 >> var2;
-            return var4 > 0 ? var1 % var4 == 0 : true;
+            int j = 25 >> amplifier;
+            return j > 0 ? duration % j == 0 : true;
         } else if (this.id == WITHER.id) {
-            int var3 = 40 >> var2;
-            return var3 > 0 ? var1 % var3 == 0 : true;
+            int k = 40 >> amplifier;
+            return k > 0 ? duration % k == 0 : true;
         } else {
             return this.id == HUNGER.id;
         }
     }
 
-    public StatusEffect setTranslationKey(String var1) {
-        this.translationKey = var1;
+    public StatusEffect setTranslationKey(String key) {
+        this.translationKey = key;
         return this;
     }
 
@@ -234,17 +234,17 @@ public class StatusEffect {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String getFormattedDuration(StatusEffectInstance var0) {
-        if (var0.isPermanent()) {
+    public static String getFormattedDuration(StatusEffectInstance effect) {
+        if (effect.isPermanent()) {
             return "**:**";
         }
 
-        int var1 = var0.getDuration();
-        return ChatUtil.ticksToString(var1);
+        int i = effect.getDuration();
+        return ChatUtil.ticksToString(i);
     }
 
-    protected StatusEffect method_2434(double var1) {
-        this.field_3161 = var1;
+    protected StatusEffect method_2434(double d) {
+        this.field_3161 = d;
         return this;
     }
 
@@ -260,41 +260,46 @@ public class StatusEffect {
         return this.color;
     }
 
-    public StatusEffect addAttribute(EntityAttribute var1, String var2, double var3, int var5) {
-        AttributeModifier var6 = new AttributeModifier(UUID.fromString(var2), this.getTranslationKey(), var3, var5);
-        this.attributeModifiers.put(var1, var6);
+    public StatusEffect addAttribute(EntityAttribute entityAttribute, String string, double d, int i) {
+        AttributeModifier attributeModifier = new AttributeModifier(UUID.fromString(string), this.getTranslationKey(), d, i);
+        this.attributeModifiers.put(entityAttribute, attributeModifier);
         return this;
     }
 
-    public void onRemoved(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        for (Entry var5 : this.attributeModifiers.entrySet()) {
-            EntityAttributeInstance var6 = var2.get((EntityAttribute)var5.getKey());
-            if (var6 != null) {
-                var6.method_6193((AttributeModifier)var5.getValue());
+    public void onRemoved(LivingEntity entity, AbstractEntityAttributeContainer attributes, int amplifier) {
+        for (Entry<EntityAttribute, AttributeModifier> entry : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance entityAttributeInstance = attributes.get(entry.getKey());
+            if (entityAttributeInstance != null) {
+                entityAttributeInstance.method_6193(entry.getValue());
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Map getAttributeModifiers() {
+    public Map<EntityAttribute, AttributeModifier> getAttributeModifiers() {
         return this.attributeModifiers;
     }
 
-    public void method_6091(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        for (Entry var5 : this.attributeModifiers.entrySet()) {
-            EntityAttributeInstance var6 = var2.get((EntityAttribute)var5.getKey());
-            if (var6 != null) {
-                AttributeModifier var7 = (AttributeModifier)var5.getValue();
-                var6.method_6193(var7);
-                var6.addModifier(
-                    new AttributeModifier(var7.getId(), this.getTranslationKey() + " " + var3, this.adjustModifierAmount(var3, var7), var7.getOperation())
+    public void method_6091(LivingEntity entity, AbstractEntityAttributeContainer attributes, int i) {
+        for (Entry<EntityAttribute, AttributeModifier> entry : this.attributeModifiers.entrySet()) {
+            EntityAttributeInstance entityAttributeInstance = attributes.get(entry.getKey());
+            if (entityAttributeInstance != null) {
+                AttributeModifier attributeModifier = entry.getValue();
+                entityAttributeInstance.method_6193(attributeModifier);
+                entityAttributeInstance.addModifier(
+                    new AttributeModifier(
+                        attributeModifier.getId(),
+                        this.getTranslationKey() + " " + i,
+                        this.adjustModifierAmount(i, attributeModifier),
+                        attributeModifier.getOperation()
+                    )
                 );
             }
         }
     }
 
-    public double adjustModifierAmount(int var1, AttributeModifier var2) {
-        return var2.getAmount() * (var1 + 1);
+    public double adjustModifierAmount(int amplifier, AttributeModifier modifier) {
+        return modifier.getAmount() * (amplifier + 1);
     }
 }
 

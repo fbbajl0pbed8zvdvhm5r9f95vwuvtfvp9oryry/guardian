@@ -14,92 +14,92 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class MinecartEntityRenderer extends EntityRenderer {
+public class MinecartEntityRenderer<T extends AbstractMinecartEntity> extends EntityRenderer<T> {
     private static final Identifier field_6505 = new Identifier("textures/entity/minecart.png");
     protected EntityModel field_2129 = new MinecartEntityModel();
 
-    public MinecartEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public MinecartEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
         this.shadowSize = 0.5F;
     }
 
-    public void render(AbstractMinecartEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(T abstractMinecartEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        this.bindTexture(var1);
-        long var10 = var1.getEntityId() * 493286711L;
-        var10 = var10 * var10 * 4392167121L + var10 * 98761L;
-        float var12 = (((float)(var10 >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        float var13 = (((float)(var10 >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        float var14 = (((float)(var10 >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
-        GlStateManager.translate(var12, var13, var14);
-        double var15 = var1.prevTickX + (var1.x - var1.prevTickX) * var9;
-        double var17 = var1.prevTickY + (var1.y - var1.prevTickY) * var9;
-        double var19 = var1.prevTickZ + (var1.z - var1.prevTickZ) * var9;
-        double var21 = 0.3F;
-        Vec3d var23 = var1.snapPositionToRail(var15, var17, var19);
-        float var24 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var9;
-        if (var23 != null) {
-            Vec3d var25 = var1.snapPositionToRailWithOffset(var15, var17, var19, var21);
-            Vec3d var26 = var1.snapPositionToRailWithOffset(var15, var17, var19, -var21);
-            if (var25 == null) {
-                var25 = var23;
+        this.bindTexture(abstractMinecartEntity);
+        long l = abstractMinecartEntity.getEntityId() * 493286711L;
+        l = l * l * 4392167121L + l * 98761L;
+        float i = (((float)(l >> 16 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float j = (((float)(l >> 20 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        float k = (((float)(l >> 24 & 7L) + 0.5F) / 8.0F - 0.5F) * 0.004F;
+        GlStateManager.translate(i, j, k);
+        double m = abstractMinecartEntity.prevTickX + (abstractMinecartEntity.x - abstractMinecartEntity.prevTickX) * h;
+        double n = abstractMinecartEntity.prevTickY + (abstractMinecartEntity.y - abstractMinecartEntity.prevTickY) * h;
+        double o = abstractMinecartEntity.prevTickZ + (abstractMinecartEntity.z - abstractMinecartEntity.prevTickZ) * h;
+        double p = 0.3F;
+        Vec3d vec3d = abstractMinecartEntity.snapPositionToRail(m, n, o);
+        float q = abstractMinecartEntity.prevPitch + (abstractMinecartEntity.pitch - abstractMinecartEntity.prevPitch) * h;
+        if (vec3d != null) {
+            Vec3d vec3d2 = abstractMinecartEntity.snapPositionToRailWithOffset(m, n, o, p);
+            Vec3d vec3d3 = abstractMinecartEntity.snapPositionToRailWithOffset(m, n, o, -p);
+            if (vec3d2 == null) {
+                vec3d2 = vec3d;
             }
 
-            if (var26 == null) {
-                var26 = var23;
+            if (vec3d3 == null) {
+                vec3d3 = vec3d;
             }
 
-            var2 += var23.x - var15;
-            var4 += (var25.y + var26.y) / 2.0 - var17;
-            var6 += var23.z - var19;
-            Vec3d var27 = var26.add(-var25.x, -var25.y, -var25.z);
-            if (var27.length() != 0.0) {
-                var27 = var27.normalize();
-                var8 = (float)(Math.atan2(var27.z, var27.x) * 180.0 / Math.PI);
-                var24 = (float)(Math.atan(var27.y) * 73.0);
+            d += vec3d.x - m;
+            e += (vec3d2.y + vec3d3.y) / 2.0 - n;
+            f += vec3d.z - o;
+            Vec3d vec3d4 = vec3d3.add(-vec3d2.x, -vec3d2.y, -vec3d2.z);
+            if (vec3d4.length() != 0.0) {
+                vec3d4 = vec3d4.normalize();
+                g = (float)(Math.atan2(vec3d4.z, vec3d4.x) * 180.0 / Math.PI);
+                q = (float)(Math.atan(vec3d4.y) * 73.0);
             }
         }
 
-        GlStateManager.translate((float)var2, (float)var4 + 0.375F, (float)var6);
-        GlStateManager.rotate(180.0F - var8, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-var24, 0.0F, 0.0F, 1.0F);
-        float var31 = var1.getDamageWobbleTicks() - var9;
-        float var32 = var1.getDamageWobbleStrength() - var9;
-        if (var32 < 0.0F) {
-            var32 = 0.0F;
+        GlStateManager.translate((float)d, (float)e + 0.375F, (float)f);
+        GlStateManager.rotate(180.0F - g, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(-q, 0.0F, 0.0F, 1.0F);
+        float r = abstractMinecartEntity.getDamageWobbleTicks() - h;
+        float s = abstractMinecartEntity.getDamageWobbleStrength() - h;
+        if (s < 0.0F) {
+            s = 0.0F;
         }
 
-        if (var31 > 0.0F) {
-            GlStateManager.rotate(MathHelper.sin(var31) * var31 * var32 / 10.0F * var1.getDamageWobbleSide(), 1.0F, 0.0F, 0.0F);
+        if (r > 0.0F) {
+            GlStateManager.rotate(MathHelper.sin(r) * r * s / 10.0F * abstractMinecartEntity.getDamageWobbleSide(), 1.0F, 0.0F, 0.0F);
         }
 
-        int var34 = var1.getBlockOffset();
-        BlockState var28 = var1.getContainedBlock();
-        if (var28.getBlock().getBlockType() != -1) {
+        int t = abstractMinecartEntity.getBlockOffset();
+        BlockState blockState = abstractMinecartEntity.getContainedBlock();
+        if (blockState.getBlock().getBlockType() != -1) {
             GlStateManager.pushMatrix();
             this.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            float var29 = 0.75F;
-            GlStateManager.scale(var29, var29, var29);
-            GlStateManager.translate(-0.5F, (var34 - 8) / 16.0F, 0.5F);
-            this.method_5180(var1, var9, var28);
+            float u = 0.75F;
+            GlStateManager.scale(u, u, u);
+            GlStateManager.translate(-0.5F, (t - 8) / 16.0F, 0.5F);
+            this.method_5180(abstractMinecartEntity, h, blockState);
             GlStateManager.popMatrix();
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.bindTexture(var1);
+            this.bindTexture(abstractMinecartEntity);
         }
 
         GlStateManager.scale(-1.0F, -1.0F, 1.0F);
-        this.field_2129.render(var1, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
+        this.field_2129.render(abstractMinecartEntity, 0.0F, 0.0F, -0.1F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(abstractMinecartEntity, d, e, f, g, h);
     }
 
-    protected Identifier getTexture(AbstractMinecartEntity var1) {
+    protected Identifier getTexture(T abstractMinecartEntity) {
         return field_6505;
     }
 
-    protected void method_5180(AbstractMinecartEntity var1, float var2, BlockState var3) {
+    protected void method_5180(T abstractMinecartEntity, float f, BlockState blockState) {
         GlStateManager.pushMatrix();
-        MinecraftClient.getInstance().getBlockRenderManager().renderBlockEntity(var3, var1.getBrightnessAtEyes(var2));
+        MinecraftClient.getInstance().getBlockRenderManager().renderBlockEntity(blockState, abstractMinecartEntity.getBrightnessAtEyes(f));
         GlStateManager.popMatrix();
     }
 }

@@ -1,7 +1,6 @@
 package net.minecraft.block.pattern;
 
 import com.google.common.base.Predicate;
-import net.minecraft.class_4681;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.util.math.BlockPos;
@@ -15,10 +14,10 @@ public class CachedBlockPosition {
     private BlockEntity blockEntity;
     private boolean cachedEntity;
 
-    public CachedBlockPosition(World var1, BlockPos var2, boolean var3) {
-        this.world = var1;
-        this.pos = var2;
-        this.forceLoad = var3;
+    public CachedBlockPosition(World world, BlockPos blockPos, boolean bl) {
+        this.world = world;
+        this.pos = blockPos;
+        this.forceLoad = bl;
     }
 
     public BlockState getBlockState() {
@@ -42,8 +41,12 @@ public class CachedBlockPosition {
         return this.pos;
     }
 
-    public static Predicate matchesBlockState(Predicate var0) {
-        return new class_4681(var0);
+    public static Predicate<CachedBlockPosition> matchesBlockState(final Predicate<BlockState> state) {
+        return new Predicate<CachedBlockPosition>() {
+            public boolean apply(CachedBlockPosition cachedBlockPosition) {
+                return cachedBlockPosition != null && state.apply(cachedBlockPosition.getBlockState());
+            }
+        };
     }
 }
 

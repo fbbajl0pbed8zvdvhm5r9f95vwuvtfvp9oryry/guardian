@@ -2,45 +2,61 @@ package net.minecraft.client.color.world;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2168;
-import net.minecraft.class_2553;
-import net.minecraft.class_4610;
-import net.minecraft.class_4611;
-import net.minecraft.class_4612;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.biome.Biome;
 
 @Environment(EnvType.CLIENT)
 public class BiomeColors {
-    private static final class_2168 field_9229 = new class_4610();
-    private static final class_2168 field_9230 = new class_4611();
-    private static final class_2168 field_9231 = new class_4612();
+    private static final BiomeColors.ColorProvider GRASS_COLOR = new BiomeColors.ColorProvider() {
+        @Override
+        public int getColorAtPos(Biome biome, BlockPos pos) {
+            return biome.getGrassColor(pos);
+        }
+    };
+    private static final BiomeColors.ColorProvider FOLIAGE_COLOR = new BiomeColors.ColorProvider() {
+        @Override
+        public int getColorAtPos(Biome biome, BlockPos pos) {
+            return biome.getFoliageColor(pos);
+        }
+    };
+    private static final BiomeColors.ColorProvider WATER_COLOR = new BiomeColors.ColorProvider() {
+        @Override
+        public int getColorAtPos(Biome biome, BlockPos pos) {
+            return biome.waterColor;
+        }
+    };
 
-    private static int method_8595(BlockView var0, BlockPos var1, class_2168 var2) {
-        int var3 = 0;
-        int var4 = 0;
-        int var5 = 0;
+    private static int getColor(BlockView view, BlockPos pos, BiomeColors.ColorProvider provider) {
+        int i = 0;
+        int j = 0;
+        int k = 0;
 
-        for (class_2553 var7 : BlockPos.mutableIterate(var1.add(-1, 0, -1), var1.add(1, 0, 1))) {
-            int var8 = var2.method_8598(var0.getBiome(var7), var7);
-            var3 += (var8 & 0xFF0000) >> 16;
-            var4 += (var8 & 0xFF00) >> 8;
-            var5 += var8 & 0xFF;
+        for (BlockPos.Mutable mutable : BlockPos.mutableIterate(pos.add(-1, 0, -1), pos.add(1, 0, 1))) {
+            int l = provider.getColorAtPos(view.getBiome(mutable), mutable);
+            i += (l & 0xFF0000) >> 16;
+            j += (l & 0xFF00) >> 8;
+            k += l & 0xFF;
         }
 
-        return (var3 / 9 & 0xFF) << 16 | (var4 / 9 & 0xFF) << 8 | var5 / 9 & 0xFF;
+        return (i / 9 & 0xFF) << 16 | (j / 9 & 0xFF) << 8 | k / 9 & 0xFF;
     }
 
-    public static int getGrassColor(BlockView var0, BlockPos var1) {
-        return method_8595(var0, var1, field_9229);
+    public static int getGrassColor(BlockView view, BlockPos pos) {
+        return getColor(view, pos, GRASS_COLOR);
     }
 
-    public static int getFoliageColor(BlockView var0, BlockPos var1) {
-        return method_8595(var0, var1, field_9230);
+    public static int getFoliageColor(BlockView view, BlockPos pos) {
+        return getColor(view, pos, FOLIAGE_COLOR);
     }
 
-    public static int getWaterColor(BlockView var0, BlockPos var1) {
-        return method_8595(var0, var1, field_9231);
+    public static int getWaterColor(BlockView view, BlockPos pos) {
+        return getColor(view, pos, WATER_COLOR);
+    }
+
+    @Environment(EnvType.CLIENT)
+    interface ColorProvider {
+        int getColorAtPos(Biome biome, BlockPos pos);
     }
 }
 

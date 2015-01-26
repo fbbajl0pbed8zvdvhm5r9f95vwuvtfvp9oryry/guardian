@@ -11,6 +11,7 @@ import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.util.Texts;
 import net.minecraft.client.util.Window;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
@@ -21,58 +22,58 @@ import org.apache.logging.log4j.Logger;
 public class ChatHud extends DrawableHelper {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftClient client;
-    private final List messageHistory = Lists.newArrayList();
-    private final List messages = Lists.newArrayList();
-    private final List visibleMessages = Lists.newArrayList();
+    private final List<String> messageHistory = Lists.newArrayList();
+    private final List<ChatHudLine> messages = Lists.newArrayList();
+    private final List<ChatHudLine> visibleMessages = Lists.newArrayList();
     private int scrolledLines;
     private boolean hasUnreadNewMessages;
 
-    public ChatHud(MinecraftClient var1) {
-        this.client = var1;
+    public ChatHud(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
     }
 
-    public void render(int var1) {
-        if (this.client.options.field_7671 != ChatVisibility.HIDDEN) {
-            int var2 = this.getVisibleLineCount();
-            boolean var3 = false;
-            int var4 = 0;
-            int var5 = this.visibleMessages.size();
-            float var6 = this.client.options.chatOpacity * 0.9F + 0.1F;
-            if (var5 > 0) {
+    public void render(int ticks) {
+        if (this.client.options.chatVisibilityType != PlayerEntity.ChatVisibilityType.HIDDEN) {
+            int i = this.getVisibleLineCount();
+            boolean bl = false;
+            int j = 0;
+            int k = this.visibleMessages.size();
+            float f = this.client.options.chatOpacity * 0.9F + 0.1F;
+            if (k > 0) {
                 if (this.isChatFocused()) {
-                    var3 = true;
+                    bl = true;
                 }
 
-                float var7 = this.getChatScale();
-                int var8 = MathHelper.ceil(this.getWidth() / var7);
+                float g = this.getChatScale();
+                int l = MathHelper.ceil(this.getWidth() / g);
                 GlStateManager.pushMatrix();
                 GlStateManager.translate(2.0F, 20.0F, 0.0F);
-                GlStateManager.scale(var7, var7, 1.0F);
+                GlStateManager.scale(g, g, 1.0F);
 
-                for (int var9 = 0; var9 + this.scrolledLines < this.visibleMessages.size() && var9 < var2; var9++) {
-                    ChatHudLine var10 = (ChatHudLine)this.visibleMessages.get(var9 + this.scrolledLines);
-                    if (var10 != null) {
-                        int var11 = var1 - var10.getCreationTick();
-                        if (var11 < 200 || var3) {
-                            double var12 = var11 / 200.0;
-                            var12 = 1.0 - var12;
-                            var12 *= 10.0;
-                            var12 = MathHelper.clamp(var12, 0.0, 1.0);
-                            var12 *= var12;
-                            int var14 = (int)(255.0 * var12);
-                            if (var3) {
-                                var14 = 255;
+                for (int m = 0; m + this.scrolledLines < this.visibleMessages.size() && m < i; m++) {
+                    ChatHudLine chatHudLine = this.visibleMessages.get(m + this.scrolledLines);
+                    if (chatHudLine != null) {
+                        int n = ticks - chatHudLine.getCreationTick();
+                        if (n < 200 || bl) {
+                            double d = n / 200.0;
+                            d = 1.0 - d;
+                            d *= 10.0;
+                            d = MathHelper.clamp(d, 0.0, 1.0);
+                            d *= d;
+                            int o = (int)(255.0 * d);
+                            if (bl) {
+                                o = 255;
                             }
 
-                            var14 = (int)(var14 * var6);
-                            var4++;
-                            if (var14 > 3) {
-                                byte var15 = 0;
-                                int var16 = -var9 * 9;
-                                fill(var15, var16 - 9, var15 + var8 + 4, var16, var14 / 2 << 24);
-                                String var17 = var10.getText().asFormattedString();
+                            o = (int)(o * f);
+                            j++;
+                            if (o > 3) {
+                                int p = 0;
+                                int q = -m * 9;
+                                fill(p, q - 9, p + l + 4, q, o / 2 << 24);
+                                String string = chatHudLine.getText().asFormattedString();
                                 GlStateManager.enableBlend();
-                                this.client.textRenderer.drawWithShadow(var17, var15, var16 - 8, 16777215 + (var14 << 24));
+                                this.client.textRenderer.drawWithShadow(string, p, q - 8, 16777215 + (o << 24));
                                 GlStateManager.disableAlphaTest();
                                 GlStateManager.disableBlend();
                             }
@@ -80,18 +81,18 @@ public class ChatHud extends DrawableHelper {
                     }
                 }
 
-                if (var3) {
-                    int var18 = this.client.textRenderer.fontHeight;
+                if (bl) {
+                    int r = this.client.textRenderer.fontHeight;
                     GlStateManager.translate(-3.0F, 0.0F, 0.0F);
-                    int var19 = var5 * var18 + var5;
-                    int var20 = var4 * var18 + var4;
-                    int var25 = this.scrolledLines * var20 / var5;
-                    int var13 = var20 * var20 / var19;
-                    if (var19 != var20) {
-                        int var27 = var25 > 0 ? 170 : 96;
-                        int var28 = this.hasUnreadNewMessages ? 13382451 : 3355562;
-                        fill(0, -var25, 2, -var25 - var13, var28 + (var27 << 24));
-                        fill(2, -var25, 1, -var25 - var13, 13421772 + (var27 << 24));
+                    int s = k * r + k;
+                    int t = j * r + j;
+                    int u = this.scrolledLines * t / k;
+                    int v = t * t / s;
+                    if (s != t) {
+                        int w = u > 0 ? 170 : 96;
+                        int x = this.hasUnreadNewMessages ? 13382451 : 3355562;
+                        fill(0, -u, 2, -u - v, x + (w << 24));
+                        fill(2, -u, 1, -u - v, 13421772 + (w << 24));
                     }
                 }
 
@@ -106,39 +107,39 @@ public class ChatHud extends DrawableHelper {
         this.messageHistory.clear();
     }
 
-    public void addMessage(Text var1) {
-        this.addMessage(var1, 0);
+    public void addMessage(Text message) {
+        this.addMessage(message, 0);
     }
 
-    public void addMessage(Text var1, int var2) {
-        this.addMessage(var1, var2, this.client.inGameHud.getTicks(), false);
-        LOGGER.info("[CHAT] " + var1.asUnformattedString());
+    public void addMessage(Text message, int messageId) {
+        this.addMessage(message, messageId, this.client.inGameHud.getTicks(), false);
+        LOGGER.info("[CHAT] " + message.asUnformattedString());
     }
 
-    private void addMessage(Text var1, int var2, int var3, boolean var4) {
-        if (var2 != 0) {
-            this.removeMessage(var2);
+    private void addMessage(Text message, int messageId, int timestamp, boolean ignoreLimit) {
+        if (messageId != 0) {
+            this.removeMessage(messageId);
         }
 
-        int var5 = MathHelper.floor(this.getWidth() / this.getChatScale());
-        List var6 = Texts.wrapLines(var1, var5, this.client.textRenderer, false, false);
-        boolean var7 = this.isChatFocused();
+        int i = MathHelper.floor(this.getWidth() / this.getChatScale());
+        List<Text> list = Texts.wrapLines(message, i, this.client.textRenderer, false, false);
+        boolean bl = this.isChatFocused();
 
-        for (Text var9 : var6) {
-            if (var7 && this.scrolledLines > 0) {
+        for (Text text : list) {
+            if (bl && this.scrolledLines > 0) {
                 this.hasUnreadNewMessages = true;
                 this.scroll(1);
             }
 
-            this.visibleMessages.add(0, new ChatHudLine(var3, var9, var2));
+            this.visibleMessages.add(0, new ChatHudLine(timestamp, text, messageId));
         }
 
         while (this.visibleMessages.size() > 100) {
             this.visibleMessages.remove(this.visibleMessages.size() - 1);
         }
 
-        if (!var4) {
-            this.messages.add(0, new ChatHudLine(var3, var1, var2));
+        if (!ignoreLimit) {
+            this.messages.add(0, new ChatHudLine(timestamp, message, messageId));
 
             while (this.messages.size() > 100) {
                 this.messages.remove(this.messages.size() - 1);
@@ -150,19 +151,19 @@ public class ChatHud extends DrawableHelper {
         this.visibleMessages.clear();
         this.resetScroll();
 
-        for (int var1 = this.messages.size() - 1; var1 >= 0; var1--) {
-            ChatHudLine var2 = (ChatHudLine)this.messages.get(var1);
-            this.addMessage(var2.getText(), var2.getId(), var2.getCreationTick(), true);
+        for (int i = this.messages.size() - 1; i >= 0; i--) {
+            ChatHudLine chatHudLine = this.messages.get(i);
+            this.addMessage(chatHudLine.getText(), chatHudLine.getId(), chatHudLine.getCreationTick(), true);
         }
     }
 
-    public List getMessageHistory() {
+    public List<String> getMessageHistory() {
         return this.messageHistory;
     }
 
-    public void addToMessageHistory(String var1) {
-        if (this.messageHistory.isEmpty() || !((String)this.messageHistory.get(this.messageHistory.size() - 1)).equals(var1)) {
-            this.messageHistory.add(var1);
+    public void addToMessageHistory(String message) {
+        if (this.messageHistory.isEmpty() || !this.messageHistory.get(this.messageHistory.size() - 1).equals(message)) {
+            this.messageHistory.add(message);
         }
     }
 
@@ -171,11 +172,11 @@ public class ChatHud extends DrawableHelper {
         this.hasUnreadNewMessages = false;
     }
 
-    public void scroll(int var1) {
-        this.scrolledLines += var1;
-        int var2 = this.visibleMessages.size();
-        if (this.scrolledLines > var2 - this.getVisibleLineCount()) {
-            this.scrolledLines = var2 - this.getVisibleLineCount();
+    public void scroll(int lines) {
+        this.scrolledLines += lines;
+        int i = this.visibleMessages.size();
+        if (this.scrolledLines > i - this.getVisibleLineCount()) {
+            this.scrolledLines = i - this.getVisibleLineCount();
         }
 
         if (this.scrolledLines <= 0) {
@@ -184,31 +185,31 @@ public class ChatHud extends DrawableHelper {
         }
     }
 
-    public Text getTextAt(int var1, int var2) {
+    public Text getTextAt(int x, int y) {
         if (!this.isChatFocused()) {
             return null;
         }
 
-        Window var3 = new Window(this.client);
-        int var4 = var3.getScaleFactor();
-        float var5 = this.getChatScale();
-        int var6 = var1 / var4 - 3;
-        int var7 = var2 / var4 - 27;
-        var6 = MathHelper.floor(var6 / var5);
-        var7 = MathHelper.floor(var7 / var5);
-        if (var6 >= 0 && var7 >= 0) {
-            int var8 = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
-            if (var6 <= MathHelper.floor(this.getWidth() / this.getChatScale()) && var7 < this.client.textRenderer.fontHeight * var8 + var8) {
-                int var9 = var7 / this.client.textRenderer.fontHeight + this.scrolledLines;
-                if (var9 >= 0 && var9 < this.visibleMessages.size()) {
-                    ChatHudLine var10 = (ChatHudLine)this.visibleMessages.get(var9);
-                    int var11 = 0;
+        Window window = new Window(this.client);
+        int i = window.getScaleFactor();
+        float f = this.getChatScale();
+        int j = x / i - 3;
+        int k = y / i - 27;
+        j = MathHelper.floor(j / f);
+        k = MathHelper.floor(k / f);
+        if (j >= 0 && k >= 0) {
+            int l = Math.min(this.getVisibleLineCount(), this.visibleMessages.size());
+            if (j <= MathHelper.floor(this.getWidth() / this.getChatScale()) && k < this.client.textRenderer.fontHeight * l + l) {
+                int m = k / this.client.textRenderer.fontHeight + this.scrolledLines;
+                if (m >= 0 && m < this.visibleMessages.size()) {
+                    ChatHudLine chatHudLine = this.visibleMessages.get(m);
+                    int n = 0;
 
-                    for (Text var13 : var10.getText()) {
-                        if (var13 instanceof LiteralText) {
-                            var11 += this.client.textRenderer.getStringWidth(Texts.getRenderChatMessage(((LiteralText)var13).getRawString(), false));
-                            if (var11 > var6) {
-                                return var13;
+                    for (Text text : chatHudLine.getText()) {
+                        if (text instanceof LiteralText) {
+                            n += this.client.textRenderer.getStringWidth(Texts.getRenderChatMessage(((LiteralText)text).getRawString(), false));
+                            if (n > j) {
+                                return text;
                             }
                         }
                     }
@@ -227,22 +228,22 @@ public class ChatHud extends DrawableHelper {
         return this.client.currentScreen instanceof ChatScreen;
     }
 
-    public void removeMessage(int var1) {
-        Iterator var2 = this.visibleMessages.iterator();
+    public void removeMessage(int messageId) {
+        Iterator<ChatHudLine> iterator = this.visibleMessages.iterator();
 
-        while (var2.hasNext()) {
-            ChatHudLine var3 = (ChatHudLine)var2.next();
-            if (var3.getId() == var1) {
-                var2.remove();
+        while (iterator.hasNext()) {
+            ChatHudLine chatHudLine = iterator.next();
+            if (chatHudLine.getId() == messageId) {
+                iterator.remove();
             }
         }
 
-        var2 = this.messages.iterator();
+        iterator = this.messages.iterator();
 
-        while (var2.hasNext()) {
-            ChatHudLine var5 = (ChatHudLine)var2.next();
-            if (var5.getId() == var1) {
-                var2.remove();
+        while (iterator.hasNext()) {
+            ChatHudLine chatHudLine2 = iterator.next();
+            if (chatHudLine2.getId() == messageId) {
+                iterator.remove();
                 break;
             }
         }
@@ -260,16 +261,16 @@ public class ChatHud extends DrawableHelper {
         return this.client.options.chatScale;
     }
 
-    public static int getWidth(float var0) {
-        short var1 = 320;
-        byte var2 = 40;
-        return MathHelper.floor(var0 * (var1 - var2) + var2);
+    public static int getWidth(float chatWidth) {
+        int i = 320;
+        int j = 40;
+        return MathHelper.floor(chatWidth * (i - j) + j);
     }
 
-    public static int getHeight(float var0) {
-        short var1 = 180;
-        byte var2 = 20;
-        return MathHelper.floor(var0 * (var1 - var2) + var2);
+    public static int getHeight(float chatHeight) {
+        int i = 180;
+        int j = 20;
+        return MathHelper.floor(chatHeight * (i - j) + j);
     }
 
     public int getVisibleLineCount() {

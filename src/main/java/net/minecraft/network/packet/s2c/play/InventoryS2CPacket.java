@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,46 +9,46 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class InventoryS2CPacket implements Packet {
+public class InventoryS2CPacket implements Packet<ClientPlayPacketListener> {
     private int screenId;
     private ItemStack[] stacks;
 
     public InventoryS2CPacket() {
     }
 
-    public InventoryS2CPacket(int var1, List var2) {
-        this.screenId = var1;
-        this.stacks = new ItemStack[var2.size()];
+    public InventoryS2CPacket(int i, List<ItemStack> list) {
+        this.screenId = i;
+        this.stacks = new ItemStack[list.size()];
 
-        for (int var3 = 0; var3 < this.stacks.length; var3++) {
-            ItemStack var4 = (ItemStack)var2.get(var3);
-            this.stacks[var3] = var4 == null ? null : var4.copy();
+        for (int j = 0; j < this.stacks.length; j++) {
+            ItemStack itemStack = list.get(j);
+            this.stacks[j] = itemStack == null ? null : itemStack.copy();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.screenId = var1.readUnsignedByte();
-        short var2 = var1.readShort();
-        this.stacks = new ItemStack[var2];
+    public void read(PacketByteBuf buf) throws IOException {
+        this.screenId = buf.readUnsignedByte();
+        int i = buf.readShort();
+        this.stacks = new ItemStack[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.stacks[var3] = var1.readItemStack();
+        for (int j = 0; j < i; j++) {
+            this.stacks[j] = buf.readItemStack();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.screenId);
-        var1.writeShort(this.stacks.length);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.screenId);
+        buf.writeShort(this.stacks.length);
 
-        for (ItemStack var5 : this.stacks) {
-            var1.writeItemStack(var5);
+        for (ItemStack itemStack : this.stacks) {
+            buf.writeItemStack(itemStack);
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onInventory(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onInventory(this);
     }
 
     @Environment(EnvType.CLIENT)

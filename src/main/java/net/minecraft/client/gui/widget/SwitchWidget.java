@@ -2,7 +2,6 @@ package net.minecraft.client.gui.widget;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2302;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.resource.language.I18n;
 
@@ -10,32 +9,32 @@ import net.minecraft.client.resource.language.I18n;
 public class SwitchWidget extends ButtonWidget {
     private boolean value;
     private String label;
-    private final class_2302 field_10369;
+    private final PagedEntryListWidget.Listener listener;
 
-    public SwitchWidget(class_2302 var1, int var2, int var3, int var4, String var5, boolean var6) {
-        super(var2, var3, var4, 150, 20, "");
-        this.label = var5;
-        this.value = var6;
+    public SwitchWidget(PagedEntryListWidget.Listener listener, int i, int j, int k, String string, boolean bl) {
+        super(i, j, k, 150, 20, "");
+        this.label = string;
+        this.value = bl;
         this.message = this.getMessage();
-        this.field_10369 = var1;
+        this.listener = listener;
     }
 
     private String getMessage() {
         return I18n.translate(this.label) + ": " + (this.value ? I18n.translate("gui.yes") : I18n.translate("gui.no"));
     }
 
-    public void setValue(boolean var1) {
-        this.value = var1;
+    public void setValue(boolean value) {
+        this.value = value;
         this.message = this.getMessage();
-        this.field_10369.method_9496(this.id, var1);
+        this.listener.setBooleanValue(this.id, value);
     }
 
     @Override
-    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
-        if (super.isMouseOver(var1, var2, var3)) {
+    public boolean isMouseOver(MinecraftClient client, int mouseX, int mouseY) {
+        if (super.isMouseOver(client, mouseX, mouseY)) {
             this.value = !this.value;
             this.message = this.getMessage();
-            this.field_10369.method_9496(this.id, this.value);
+            this.listener.setBooleanValue(this.id, this.value);
             return true;
         } else {
             return false;

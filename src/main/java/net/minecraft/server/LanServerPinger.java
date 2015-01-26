@@ -19,26 +19,26 @@ public class LanServerPinger extends Thread {
     private boolean isRunning = true;
     private final String addressPort;
 
-    public LanServerPinger(String var1, String var2) {
+    public LanServerPinger(String string, String string2) throws IOException {
         super("LanServerPinger #" + THREAD_ID.incrementAndGet());
-        this.motd = var1;
-        this.addressPort = var2;
+        this.motd = string;
+        this.addressPort = string2;
         this.setDaemon(true);
         this.socket = new DatagramSocket();
     }
 
     @Override
     public void run() {
-        String var1 = createAnnouncement(this.motd, this.addressPort);
-        byte[] var2 = var1.getBytes();
+        String string = createAnnouncement(this.motd, this.addressPort);
+        byte[] bs = string.getBytes();
 
         while (!this.isInterrupted() && this.isRunning) {
             try {
-                InetAddress var3 = InetAddress.getByName("224.0.2.60");
-                DatagramPacket var4 = new DatagramPacket(var2, var2.length, var3, 4445);
-                this.socket.send(var4);
-            } catch (IOException var6) {
-                LOGGER.warn("LanServerPinger: " + var6.getMessage());
+                InetAddress inetAddress = InetAddress.getByName("224.0.2.60");
+                DatagramPacket datagramPacket = new DatagramPacket(bs, bs.length, inetAddress, 4445);
+                this.socket.send(datagramPacket);
+            } catch (IOException iOException) {
+                LOGGER.warn("LanServerPinger: " + iOException.getMessage());
                 break;
             }
 
@@ -55,38 +55,38 @@ public class LanServerPinger extends Thread {
         this.isRunning = false;
     }
 
-    public static String createAnnouncement(String var0, String var1) {
-        return "[MOTD]" + var0 + "[/MOTD][AD]" + var1 + "[/AD]";
+    public static String createAnnouncement(String motd, String addressPort) {
+        return "[MOTD]" + motd + "[/MOTD][AD]" + addressPort + "[/AD]";
     }
 
-    public static String parseAnnouncementMotd(String var0) {
-        int var1 = var0.indexOf("[MOTD]");
-        if (var1 < 0) {
+    public static String parseAnnouncementMotd(String announcement) {
+        int i = announcement.indexOf("[MOTD]");
+        if (i < 0) {
             return "missing no";
         }
 
-        int var2 = var0.indexOf("[/MOTD]", var1 + "[MOTD]".length());
-        return var2 < var1 ? "missing no" : var0.substring(var1 + "[MOTD]".length(), var2);
+        int j = announcement.indexOf("[/MOTD]", i + "[MOTD]".length());
+        return j < i ? "missing no" : announcement.substring(i + "[MOTD]".length(), j);
     }
 
-    public static String parseAnnouncementAddressPort(String var0) {
-        int var1 = var0.indexOf("[/MOTD]");
-        if (var1 < 0) {
+    public static String parseAnnouncementAddressPort(String announcement) {
+        int i = announcement.indexOf("[/MOTD]");
+        if (i < 0) {
             return null;
         }
 
-        int var2 = var0.indexOf("[/MOTD]", var1 + "[/MOTD]".length());
-        if (var2 >= 0) {
+        int j = announcement.indexOf("[/MOTD]", i + "[/MOTD]".length());
+        if (j >= 0) {
             return null;
         }
 
-        int var3 = var0.indexOf("[AD]", var1 + "[/MOTD]".length());
-        if (var3 < 0) {
+        int k = announcement.indexOf("[AD]", i + "[/MOTD]".length());
+        if (k < 0) {
             return null;
         }
 
-        int var4 = var0.indexOf("[/AD]", var3 + "[AD]".length());
-        return var4 < var3 ? null : var0.substring(var3 + "[AD]".length(), var4);
+        int l = announcement.indexOf("[/AD]", k + "[AD]".length());
+        return l < k ? null : announcement.substring(k + "[AD]".length(), l);
     }
 }
 

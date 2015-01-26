@@ -9,84 +9,84 @@ public class PathNodeNavigator {
     private PathNode[] nodes = new PathNode[32];
     private PathNodeMaker nodeMaker;
 
-    public PathNodeNavigator(PathNodeMaker var1) {
-        this.nodeMaker = var1;
+    public PathNodeNavigator(PathNodeMaker pathNodeMaker) {
+        this.nodeMaker = pathNodeMaker;
     }
 
-    public Path findPathToAny(BlockView var1, Entity var2, Entity var3, float var4) {
-        return this.findPathToAny(var1, var2, var3.x, var3.getBoundingBox().minY, var3.z, var4);
+    public Path findPathToAny(BlockView world, Entity entity, Entity target, float maxDistance) {
+        return this.findPathToAny(world, entity, target.x, target.getBoundingBox().minY, target.z, maxDistance);
     }
 
-    public Path findPathToAny(BlockView var1, Entity var2, BlockPos var3, float var4) {
-        return this.findPathToAny(var1, var2, var3.getX() + 0.5F, var3.getY() + 0.5F, var3.getZ() + 0.5F, var4);
+    public Path findPathToAny(BlockView world, Entity entity, BlockPos pos, float maxDistance) {
+        return this.findPathToAny(world, entity, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, maxDistance);
     }
 
-    private Path findPathToAny(BlockView var1, Entity var2, double var3, double var5, double var7, float var9) {
+    private Path findPathToAny(BlockView world, Entity entity, double x, double y, double z, float maxDistance) {
         this.minHeap.clear();
-        this.nodeMaker.init(var1, var2);
-        PathNode var10 = this.nodeMaker.getStart(var2);
-        PathNode var11 = this.nodeMaker.getNode(var2, var3, var5, var7);
-        Path var12 = this.findPathToAny(var2, var10, var11, var9);
+        this.nodeMaker.init(world, entity);
+        PathNode pathNode = this.nodeMaker.getStart(entity);
+        PathNode pathNode2 = this.nodeMaker.getNode(entity, x, y, z);
+        Path path = this.findPathToAny(entity, pathNode, pathNode2, maxDistance);
         this.nodeMaker.clear();
-        return var12;
+        return path;
     }
 
-    private Path findPathToAny(Entity var1, PathNode var2, PathNode var3, float var4) {
-        var2.penalizedPathLength = 0.0F;
-        var2.distanceToNearestTarget = var2.getSquaredDistance(var3);
-        var2.heapWeight = var2.distanceToNearestTarget;
+    private Path findPathToAny(Entity entity, PathNode startNode, PathNode endNode, float maxDistance) {
+        startNode.penalizedPathLength = 0.0F;
+        startNode.distanceToNearestTarget = startNode.getSquaredDistance(endNode);
+        startNode.heapWeight = startNode.distanceToNearestTarget;
         this.minHeap.clear();
-        this.minHeap.push(var2);
-        PathNode var5 = var2;
+        this.minHeap.push(startNode);
+        PathNode pathNode = startNode;
 
         while (!this.minHeap.isEmpty()) {
-            PathNode var6 = this.minHeap.pop();
-            if (var6.equals(var3)) {
-                return this.createPath(var2, var3);
+            PathNode pathNode2 = this.minHeap.pop();
+            if (pathNode2.equals(endNode)) {
+                return this.createPath(startNode, endNode);
             }
 
-            if (var6.getSquaredDistance(var3) < var5.getSquaredDistance(var3)) {
-                var5 = var6;
+            if (pathNode2.getSquaredDistance(endNode) < pathNode.getSquaredDistance(endNode)) {
+                pathNode = pathNode2;
             }
 
-            var6.visited = true;
-            int var7 = this.nodeMaker.getSuccessors(this.nodes, var1, var6, var3, var4);
+            pathNode2.visited = true;
+            int i = this.nodeMaker.getSuccessors(this.nodes, entity, pathNode2, endNode, maxDistance);
 
-            for (int var8 = 0; var8 < var7; var8++) {
-                PathNode var9 = this.nodes[var8];
-                float var10 = var6.penalizedPathLength + var6.getSquaredDistance(var9);
-                if (var10 < var4 * 2.0F && (!var9.isInHeap() || var10 < var9.penalizedPathLength)) {
-                    var9.previous = var6;
-                    var9.penalizedPathLength = var10;
-                    var9.distanceToNearestTarget = var9.getSquaredDistance(var3);
-                    if (var9.isInHeap()) {
-                        this.minHeap.setNodeWeight(var9, var9.penalizedPathLength + var9.distanceToNearestTarget);
+            for (int j = 0; j < i; j++) {
+                PathNode pathNode3 = this.nodes[j];
+                float f = pathNode2.penalizedPathLength + pathNode2.getSquaredDistance(pathNode3);
+                if (f < maxDistance * 2.0F && (!pathNode3.isInHeap() || f < pathNode3.penalizedPathLength)) {
+                    pathNode3.previous = pathNode2;
+                    pathNode3.penalizedPathLength = f;
+                    pathNode3.distanceToNearestTarget = pathNode3.getSquaredDistance(endNode);
+                    if (pathNode3.isInHeap()) {
+                        this.minHeap.setNodeWeight(pathNode3, pathNode3.penalizedPathLength + pathNode3.distanceToNearestTarget);
                     } else {
-                        var9.heapWeight = var9.penalizedPathLength + var9.distanceToNearestTarget;
-                        this.minHeap.push(var9);
+                        pathNode3.heapWeight = pathNode3.penalizedPathLength + pathNode3.distanceToNearestTarget;
+                        this.minHeap.push(pathNode3);
                     }
                 }
             }
         }
 
-        return var5 == var2 ? null : this.createPath(var2, var5);
+        return pathNode == startNode ? null : this.createPath(startNode, pathNode);
     }
 
-    private Path createPath(PathNode var1, PathNode var2) {
-        int var3 = 1;
+    private Path createPath(PathNode startNode, PathNode endNode) {
+        int i = 1;
 
-        for (PathNode var4 = var2; var4.previous != null; var4 = var4.previous) {
-            var3++;
+        for (PathNode pathNode = endNode; pathNode.previous != null; pathNode = pathNode.previous) {
+            i++;
         }
 
-        PathNode[] var5 = new PathNode[var3];
-        PathNode var7 = var2;
+        PathNode[] pathNodes = new PathNode[i];
+        PathNode var7 = endNode;
 
-        for (var5[--var3] = var7; var7.previous != null; var5[--var3] = var7) {
+        for (pathNodes[--i] = var7; var7.previous != null; pathNodes[--i] = var7) {
             var7 = var7.previous;
         }
 
-        return new Path(var5);
+        return new Path(pathNodes);
     }
 }
 

@@ -10,45 +10,45 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class WallHangableItem extends Item {
-    private final Class decorationClass;
+    private final Class<? extends AbstractDecorationEntity> decorationClass;
 
-    public WallHangableItem(Class var1) {
-        this.decorationClass = var1;
+    public WallHangableItem(Class<? extends AbstractDecorationEntity> class_) {
+        this.decorationClass = class_;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        if (var5 == Direction.UP) {
+        if (direction == Direction.UP) {
             return false;
         }
 
-        BlockPos var9 = var4.offset(var5);
-        if (!var2.canModify(var9, var5, var1)) {
+        BlockPos blockPos = pos.offset(direction);
+        if (!player.canModify(blockPos, direction, itemStack)) {
             return false;
         }
 
-        AbstractDecorationEntity var10 = this.createEntity(var3, var9, var5);
-        if (var10 != null && var10.isPosValid()) {
-            if (!var3.isClient) {
-                var3.spawnEntity(var10);
+        AbstractDecorationEntity abstractDecorationEntity = this.createEntity(world, blockPos, direction);
+        if (abstractDecorationEntity != null && abstractDecorationEntity.isPosValid()) {
+            if (!world.isClient) {
+                world.spawnEntity(abstractDecorationEntity);
             }
 
-            var1.count--;
+            itemStack.count--;
         }
 
         return true;
     }
 
-    private AbstractDecorationEntity createEntity(World var1, BlockPos var2, Direction var3) {
+    private AbstractDecorationEntity createEntity(World world, BlockPos pos, Direction dir) {
         if (this.decorationClass == PaintingEntity.class) {
-            return new PaintingEntity(var1, var2, var3);
+            return new PaintingEntity(world, pos, dir);
         } else {
-            return this.decorationClass == ItemFrameEntity.class ? new ItemFrameEntity(var1, var2, var3) : null;
+            return this.decorationClass == ItemFrameEntity.class ? new ItemFrameEntity(world, pos, dir) : null;
         }
     }
 }

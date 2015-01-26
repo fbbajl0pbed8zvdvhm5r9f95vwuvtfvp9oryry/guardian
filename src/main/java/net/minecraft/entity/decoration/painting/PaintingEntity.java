@@ -1,7 +1,7 @@
 package net.minecraft.entity.decoration.painting;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -15,84 +15,84 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class PaintingEntity extends AbstractDecorationEntity {
-    public Painting field_3380;
+    public PaintingEntity.PaintingMotive type;
 
-    public PaintingEntity(World var1) {
-        super(var1);
+    public PaintingEntity(World world) {
+        super(world);
     }
 
-    public PaintingEntity(World var1, BlockPos var2, Direction var3) {
-        super(var1, var2);
-        ArrayList var4 = Lists.newArrayList();
+    public PaintingEntity(World world, BlockPos blockPos, Direction direction) {
+        super(world, blockPos);
+        List<PaintingEntity.PaintingMotive> list = Lists.newArrayList();
 
-        for (Painting var8 : Painting.values()) {
-            this.field_3380 = var8;
-            this.setDirection(var3);
+        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
+            this.type = paintingMotive;
+            this.setDirection(direction);
             if (this.isPosValid()) {
-                var4.add(var8);
+                list.add(paintingMotive);
             }
         }
 
-        if (!var4.isEmpty()) {
-            this.field_3380 = (Painting)var4.get(this.random.nextInt(var4.size()));
+        if (!list.isEmpty()) {
+            this.type = list.get(this.random.nextInt(list.size()));
         }
 
-        this.setDirection(var3);
+        this.setDirection(direction);
     }
 
     @Environment(EnvType.CLIENT)
-    public PaintingEntity(World var1, BlockPos var2, Direction var3, String var4) {
-        this(var1, var2, var3);
+    public PaintingEntity(World world, BlockPos blockPos, Direction direction, String string) {
+        this(world, blockPos, direction);
 
-        for (Painting var8 : Painting.values()) {
-            if (var8.motive.equals(var4)) {
-                this.field_3380 = var8;
+        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
+            if (paintingMotive.name.equals(string)) {
+                this.type = paintingMotive;
                 break;
             }
         }
 
-        this.setDirection(var3);
+        this.setDirection(direction);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        var1.putString("Motive", this.field_3380.motive);
-        super.writeCustomDataToNbt(var1);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        nbt.putString("Motive", this.type.name);
+        super.writeCustomDataToNbt(nbt);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        String var2 = var1.getString("Motive");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        String string = nbt.getString("Motive");
 
-        for (Painting var6 : Painting.values()) {
-            if (var6.motive.equals(var2)) {
-                this.field_3380 = var6;
+        for (PaintingEntity.PaintingMotive paintingMotive : PaintingEntity.PaintingMotive.values()) {
+            if (paintingMotive.name.equals(string)) {
+                this.type = paintingMotive;
             }
         }
 
-        if (this.field_3380 == null) {
-            this.field_3380 = Painting.KEBAB;
+        if (this.type == null) {
+            this.type = PaintingEntity.PaintingMotive.KEBAB;
         }
 
-        super.readCustomDataFromNbt(var1);
+        super.readCustomDataFromNbt(nbt);
     }
 
     @Override
     public int getWidth() {
-        return this.field_3380.offsetX;
+        return this.type.width;
     }
 
     @Override
     public int getHeight() {
-        return this.field_3380.offsetY;
+        return this.type.height;
     }
 
     @Override
-    public void onBreak(Entity var1) {
+    public void onBreak(Entity entity) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            if (var1 instanceof PlayerEntity) {
-                PlayerEntity var2 = (PlayerEntity)var1;
-                if (var2.abilities.creativeMode) {
+            if (entity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                if (playerEntity.abilities.creativeMode) {
                     return;
                 }
             }
@@ -102,16 +102,60 @@ public class PaintingEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public void refreshPositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
-        BlockPos var9 = this.pos.add(var1 - this.x, var3 - this.y, var5 - this.z);
-        this.updatePosition(var9.getX(), var9.getY(), var9.getZ());
+    public void refreshPositionAndAngles(double x, double y, double z, float yaw, float pitch) {
+        BlockPos blockPos = this.pos.add(x - this.x, y - this.y, z - this.z);
+        this.updatePosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
-        BlockPos var11 = this.pos.add(var1 - this.x, var3 - this.y, var5 - this.z);
-        this.updatePosition(var11.getX(), var11.getY(), var11.getZ());
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+        BlockPos blockPos = this.pos.add(x - this.x, y - this.y, z - this.z);
+        this.updatePosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    }
+
+    public enum PaintingMotive {
+        KEBAB("Kebab", 16, 16, 0, 0),
+        AZTEC("Aztec", 16, 16, 16, 0),
+        ALBAN("Alban", 16, 16, 32, 0),
+        AZTEC2("Aztec2", 16, 16, 48, 0),
+        BOMB("Bomb", 16, 16, 64, 0),
+        PLANT("Plant", 16, 16, 80, 0),
+        WASTELAND("Wasteland", 16, 16, 96, 0),
+        POOL("Pool", 32, 16, 0, 32),
+        COURBET("Courbet", 32, 16, 32, 32),
+        SEA("Sea", 32, 16, 64, 32),
+        SUNSET("Sunset", 32, 16, 96, 32),
+        CREEBET("Creebet", 32, 16, 128, 32),
+        WANDERER("Wanderer", 16, 32, 0, 64),
+        GRAHAM("Graham", 16, 32, 16, 64),
+        MATCH("Match", 32, 32, 0, 128),
+        BUST("Bust", 32, 32, 32, 128),
+        STAGE("Stage", 32, 32, 64, 128),
+        VOID("Void", 32, 32, 96, 128),
+        SKULL_AND_ROSES("SkullAndRoses", 32, 32, 128, 128),
+        WITHER("Wither", 32, 32, 160, 128),
+        FIGHTERS("Fighters", 64, 32, 0, 96),
+        POINTER("Pointer", 64, 64, 0, 192),
+        PIGSCENE("Pigscene", 64, 64, 64, 192),
+        BURNING_SKULL("BurningSkull", 64, 64, 128, 192),
+        SKELETON("Skeleton", 64, 48, 192, 64),
+        DONKEY_KONG("DonkeyKong", 64, 48, 192, 112);
+
+        public static final int LENGTH = "SkullAndRoses".length();
+        public final String name;
+        public final int width;
+        public final int height;
+        public final int textureX;
+        public final int textureY;
+
+        PaintingMotive(String string, int i, int j, int k, int l) {
+            this.name = string;
+            this.width = i;
+            this.height = j;
+            this.textureX = k;
+            this.textureY = l;
+        }
     }
 }
 

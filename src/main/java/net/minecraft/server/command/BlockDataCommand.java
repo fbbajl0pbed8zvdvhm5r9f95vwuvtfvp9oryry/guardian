@@ -1,11 +1,11 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.class_2599;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
@@ -25,57 +25,57 @@ public class BlockDataCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.blockdata.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 4) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 4) {
             throw new IncorrectUsageException("commands.blockdata.usage");
         }
 
-        var1.method_10786(class_2599.AFFECTED_BLOCKS, 0);
-        BlockPos var3 = getBlockPos(var1, var2, 0, false);
-        World var4 = var1.getWorld();
-        if (!var4.blockExists(var3)) {
+        source.setStat(CommandStats.Type.AFFECTED_BLOCKS, 0);
+        BlockPos blockPos = getBlockPos(source, args, 0, false);
+        World world = source.getWorld();
+        if (!world.blockExists(blockPos)) {
             throw new CommandException("commands.blockdata.outOfWorld");
         }
 
-        BlockEntity var5 = var4.getBlockEntity(var3);
-        if (var5 == null) {
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity == null) {
             throw new CommandException("commands.blockdata.notValid");
         }
 
-        NbtCompound var6 = new NbtCompound();
-        var5.toNbt(var6);
-        NbtCompound var7 = (NbtCompound)var6.copy();
+        NbtCompound nbtCompound = new NbtCompound();
+        blockEntity.toNbt(nbtCompound);
+        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
-        NbtCompound var8;
+        NbtCompound nbtCompound3;
         try {
-            var8 = StringNbtReader.parse(method_4635(var1, var2, 3).asUnformattedString());
-        } catch (NbtException var10) {
-            throw new CommandException("commands.blockdata.tagError", var10.getMessage());
+            nbtCompound3 = StringNbtReader.parse(method_4635(source, args, 3).asUnformattedString());
+        } catch (NbtException nbtException) {
+            throw new CommandException("commands.blockdata.tagError", nbtException.getMessage());
         }
 
-        var6.copyFrom(var8);
-        var6.putInt("x", var3.getX());
-        var6.putInt("y", var3.getY());
-        var6.putInt("z", var3.getZ());
-        if (var6.equals(var7)) {
-            throw new CommandException("commands.blockdata.failed", var6.toString());
+        nbtCompound.copyFrom(nbtCompound3);
+        nbtCompound.putInt("x", blockPos.getX());
+        nbtCompound.putInt("y", blockPos.getY());
+        nbtCompound.putInt("z", blockPos.getZ());
+        if (nbtCompound.equals(nbtCompound2)) {
+            throw new CommandException("commands.blockdata.failed", nbtCompound.toString());
         }
 
-        var5.fromNbt(var6);
-        var5.markDirty();
-        var4.onBlockUpdate(var3);
-        var1.method_10786(class_2599.AFFECTED_BLOCKS, 1);
-        run(var1, this, "commands.blockdata.success", var6.toString());
+        blockEntity.fromNbt(nbtCompound);
+        blockEntity.markDirty();
+        world.onBlockUpdate(blockPos);
+        source.setStat(CommandStats.Type.AFFECTED_BLOCKS, 1);
+        run(source, this, "commands.blockdata.success", nbtCompound.toString());
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length > 0 && var2.length <= 3 ? method_10707(var2, 0, var3) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length > 0 && args.length <= 3 ? method_10707(args, 0, pos) : null;
     }
 }
 

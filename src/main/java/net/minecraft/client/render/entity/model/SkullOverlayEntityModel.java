@@ -16,14 +16,14 @@ public class SkullOverlayEntityModel extends SkullEntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        super.render(var1, var2, var3, var4, var5, var6, var7);
-        this.field_10555.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        super.render(entity, handSwing, handSwingAmount, tickDelta, age, headPitch, scale);
+        this.field_10555.render(scale);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        super.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         this.field_10555.posY = this.field_5131.posY;
         this.field_10555.posX = this.field_5131.posX;
     }

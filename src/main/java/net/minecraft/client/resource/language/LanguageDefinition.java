@@ -4,17 +4,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class LanguageDefinition implements Comparable {
+public class LanguageDefinition implements Comparable<LanguageDefinition> {
     private final String code;
     private final String name;
     private final String region;
     private final boolean rightToLeft;
 
-    public LanguageDefinition(String var1, String var2, String var3, boolean var4) {
-        this.code = var1;
-        this.name = var2;
-        this.region = var3;
-        this.rightToLeft = var4;
+    public LanguageDefinition(String string, String string2, String string3, boolean bl) {
+        this.code = string;
+        this.name = string2;
+        this.region = string3;
+        this.rightToLeft = bl;
     }
 
     public String getCode() {
@@ -31,11 +31,11 @@ public class LanguageDefinition implements Comparable {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         } else {
-            return !(var1 instanceof LanguageDefinition) ? false : this.code.equals(((LanguageDefinition)var1).code);
+            return !(object instanceof LanguageDefinition) ? false : this.code.equals(((LanguageDefinition)object).code);
         }
     }
 
@@ -44,8 +44,8 @@ public class LanguageDefinition implements Comparable {
         return this.code.hashCode();
     }
 
-    public int compareTo(LanguageDefinition var1) {
-        return this.code.compareTo(var1.code);
+    public int compareTo(LanguageDefinition languageDefinition) {
+        return this.code.compareTo(languageDefinition.code);
     }
 }
 

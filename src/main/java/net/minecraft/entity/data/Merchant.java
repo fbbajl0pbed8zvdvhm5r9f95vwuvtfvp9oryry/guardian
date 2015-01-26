@@ -17,10 +17,10 @@ public class Merchant implements Trader {
     private TraderOfferList list;
     private Text name;
 
-    public Merchant(PlayerEntity var1, Text var2) {
-        this.player = var1;
-        this.name = var2;
-        this.inventory = new TraderInventory(var1, this);
+    public Merchant(PlayerEntity playerEntity, Text text) {
+        this.player = playerEntity;
+        this.name = text;
+        this.inventory = new TraderInventory(playerEntity, this);
     }
 
     @Override
@@ -29,26 +29,26 @@ public class Merchant implements Trader {
     }
 
     @Override
-    public void setCurrentCustomer(PlayerEntity var1) {
+    public void setCurrentCustomer(PlayerEntity player) {
     }
 
     @Override
-    public TraderOfferList getOffers(PlayerEntity var1) {
+    public TraderOfferList getOffers(PlayerEntity player) {
         return this.list;
     }
 
     @Override
-    public void setTraderOfferList(TraderOfferList var1) {
-        this.list = var1;
+    public void setTraderOfferList(TraderOfferList list) {
+        this.list = list;
     }
 
     @Override
-    public void trade(TradeOffer var1) {
-        var1.use();
+    public void trade(TradeOffer offer) {
+        offer.use();
     }
 
     @Override
-    public void method_5501(ItemStack var1) {
+    public void method_5501(ItemStack stack) {
     }
 
     @Override

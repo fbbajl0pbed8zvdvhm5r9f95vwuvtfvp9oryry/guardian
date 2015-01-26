@@ -14,78 +14,78 @@ public class SimpleInventory implements Inventory {
     private String name;
     private int size;
     private ItemStack[] inventory;
-    private List listeners;
+    private List<SimpleInventoryListener> listeners;
     private boolean hasCustomName;
 
-    public SimpleInventory(String var1, boolean var2, int var3) {
-        this.name = var1;
-        this.hasCustomName = var2;
-        this.size = var3;
-        this.inventory = new ItemStack[var3];
+    public SimpleInventory(String string, boolean bl, int i) {
+        this.name = string;
+        this.hasCustomName = bl;
+        this.size = i;
+        this.inventory = new ItemStack[i];
     }
 
     @Environment(EnvType.CLIENT)
-    public SimpleInventory(Text var1, int var2) {
-        this(var1.asUnformattedString(), true, var2);
+    public SimpleInventory(Text text, int i) {
+        this(text.asUnformattedString(), true, i);
     }
 
-    public void addListener(SimpleInventoryListener var1) {
+    public void addListener(SimpleInventoryListener listener) {
         if (this.listeners == null) {
             this.listeners = Lists.newArrayList();
         }
 
-        this.listeners.add(var1);
+        this.listeners.add(listener);
     }
 
-    public void removeListener(SimpleInventoryListener var1) {
-        this.listeners.remove(var1);
-    }
-
-    @Override
-    public ItemStack getInvStack(int var1) {
-        return var1 >= 0 && var1 < this.inventory.length ? this.inventory[var1] : null;
+    public void removeListener(SimpleInventoryListener listener) {
+        this.listeners.remove(listener);
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (this.inventory[var1] != null) {
-            if (this.inventory[var1].count <= var2) {
-                ItemStack var4 = this.inventory[var1];
-                this.inventory[var1] = null;
+    public ItemStack getInvStack(int slot) {
+        return slot >= 0 && slot < this.inventory.length ? this.inventory[slot] : null;
+    }
+
+    @Override
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (this.inventory[slot] != null) {
+            if (this.inventory[slot].count <= amount) {
+                ItemStack itemStack = this.inventory[slot];
+                this.inventory[slot] = null;
                 this.markDirty();
-                return var4;
+                return itemStack;
             }
 
-            ItemStack var3 = this.inventory[var1].split(var2);
-            if (this.inventory[var1].count == 0) {
-                this.inventory[var1] = null;
+            ItemStack itemStack2 = this.inventory[slot].split(amount);
+            if (this.inventory[slot].count == 0) {
+                this.inventory[slot] = null;
             }
 
             this.markDirty();
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
-    public ItemStack fillInventoryWith(ItemStack var1) {
-        ItemStack var2 = var1.copy();
+    public ItemStack fillInventoryWith(ItemStack stack) {
+        ItemStack itemStack = stack.copy();
 
-        for (int var3 = 0; var3 < this.size; var3++) {
-            ItemStack var4 = this.getInvStack(var3);
-            if (var4 == null) {
-                this.setInvStack(var3, var2);
+        for (int i = 0; i < this.size; i++) {
+            ItemStack itemStack2 = this.getInvStack(i);
+            if (itemStack2 == null) {
+                this.setInvStack(i, itemStack);
                 this.markDirty();
                 return null;
             }
 
-            if (ItemStack.equalsIgnoreNbt(var4, var2)) {
-                int var5 = Math.min(this.getInvMaxStackAmount(), var4.getMaxCount());
-                int var6 = Math.min(var2.count, var5 - var4.count);
-                if (var6 > 0) {
-                    var4.count += var6;
-                    var2.count -= var6;
-                    if (var2.count <= 0) {
+            if (ItemStack.equalsIgnoreNbt(itemStack2, itemStack)) {
+                int j = Math.min(this.getInvMaxStackAmount(), itemStack2.getMaxCount());
+                int k = Math.min(itemStack.count, j - itemStack2.count);
+                if (k > 0) {
+                    itemStack2.count += k;
+                    itemStack.count -= k;
+                    if (itemStack.count <= 0) {
                         this.markDirty();
                         return null;
                     }
@@ -93,29 +93,29 @@ public class SimpleInventory implements Inventory {
             }
         }
 
-        if (var2.count != var1.count) {
+        if (itemStack.count != stack.count) {
             this.markDirty();
         }
 
-        return var2;
+        return itemStack;
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (this.inventory[var1] != null) {
-            ItemStack var2 = this.inventory[var1];
-            this.inventory[var1] = null;
-            return var2;
+    public ItemStack removeInvStack(int slot) {
+        if (this.inventory[slot] != null) {
+            ItemStack itemStack = this.inventory[slot];
+            this.inventory[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        this.inventory[var1] = var2;
-        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
-            var2.count = this.getInvMaxStackAmount();
+    public void setInvStack(int slot, ItemStack stack) {
+        this.inventory[slot] = stack;
+        if (stack != null && stack.count > this.getInvMaxStackAmount()) {
+            stack.count = this.getInvMaxStackAmount();
         }
 
         this.markDirty();
@@ -136,9 +136,9 @@ public class SimpleInventory implements Inventory {
         return this.hasCustomName;
     }
 
-    public void setName(String var1) {
+    public void setName(String name) {
         this.hasCustomName = true;
-        this.name = var1;
+        this.name = name;
     }
 
     @Override
@@ -154,37 +154,37 @@ public class SimpleInventory implements Inventory {
     @Override
     public void markDirty() {
         if (this.listeners != null) {
-            for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-                ((SimpleInventoryListener)this.listeners.get(var1)).onChanged(this);
+            for (int i = 0; i < this.listeners.size(); i++) {
+                this.listeners.get(i).onChanged(this);
             }
         }
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return true;
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
         return true;
     }
 
     @Override
-    public int getProperty(int var1) {
+    public int getProperty(int key) {
         return 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
+    public void setProperty(int id, int value) {
     }
 
     @Override
@@ -194,8 +194,8 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.inventory.length; var1++) {
-            this.inventory[var1] = null;
+        for (int i = 0; i < this.inventory.length; i++) {
+            this.inventory[i] = null;
         }
     }
 }

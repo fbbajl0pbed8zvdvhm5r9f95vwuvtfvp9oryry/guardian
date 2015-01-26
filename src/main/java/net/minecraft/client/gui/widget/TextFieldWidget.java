@@ -5,12 +5,12 @@ import com.google.common.base.Predicates;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2302;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.util.SharedConstants;
 import net.minecraft.util.math.MathHelper;
 
@@ -35,32 +35,32 @@ public class TextFieldWidget extends DrawableHelper {
     private int editableColor = 14737632;
     private int uneditableColor = 7368816;
     private boolean visible = true;
-    private class_2302 field_10356;
-    private Predicate textPredicate = Predicates.alwaysTrue();
+    private PagedEntryListWidget.Listener updateListener;
+    private Predicate<String> textPredicate = Predicates.alwaysTrue();
 
-    public TextFieldWidget(int var1, TextRenderer var2, int var3, int var4, int var5, int var6) {
-        this.id = var1;
-        this.textRenderer = var2;
-        this.x = var3;
-        this.y = var4;
-        this.width = var5;
-        this.height = var6;
+    public TextFieldWidget(int i, TextRenderer textRenderer, int j, int k, int l, int m) {
+        this.id = i;
+        this.textRenderer = textRenderer;
+        this.x = j;
+        this.y = k;
+        this.width = l;
+        this.height = m;
     }
 
-    public void method_9456(class_2302 var1) {
-        this.field_10356 = var1;
+    public void setListener(PagedEntryListWidget.Listener listener) {
+        this.updateListener = listener;
     }
 
     public void tick() {
         this.focusedTicks++;
     }
 
-    public void setText(String var1) {
-        if (this.textPredicate.apply(var1)) {
-            if (var1.length() > this.maxLength) {
-                this.text = var1.substring(0, this.maxLength);
+    public void setText(String text) {
+        if (this.textPredicate.apply(text)) {
+            if (text.length() > this.maxLength) {
+                this.text = text.substring(0, this.maxLength);
             } else {
-                this.text = var1;
+                this.text = text;
             }
 
             this.setCursorToEnd();
@@ -72,82 +72,82 @@ public class TextFieldWidget extends DrawableHelper {
     }
 
     public String getSelectedText() {
-        int var1 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
-        int var2 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        return this.text.substring(var1, var2);
+        int i = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
+        int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
+        return this.text.substring(i, j);
     }
 
-    public void setTextPredicate(Predicate var1) {
-        this.textPredicate = var1;
+    public void setTextPredicate(Predicate<String> textPredicate) {
+        this.textPredicate = textPredicate;
     }
 
-    public void write(String var1) {
-        String var2 = "";
-        String var3 = SharedConstants.stripInvalidChars(var1);
-        int var4 = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
-        int var5 = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
-        int var6 = this.maxLength - this.text.length() - (var4 - var5);
-        int var7 = 0;
+    public void write(String text) {
+        String string = "";
+        String string2 = SharedConstants.stripInvalidChars(text);
+        int i = this.selectionStart < this.selectionEnd ? this.selectionStart : this.selectionEnd;
+        int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
+        int k = this.maxLength - this.text.length() - (i - j);
+        int l = 0;
         if (this.text.length() > 0) {
-            var2 = var2 + this.text.substring(0, var4);
+            string = string + this.text.substring(0, i);
         }
 
-        if (var6 < var3.length()) {
-            var2 = var2 + var3.substring(0, var6);
-            var7 = var6;
+        if (k < string2.length()) {
+            string = string + string2.substring(0, k);
+            l = k;
         } else {
-            var2 = var2 + var3;
-            var7 = var3.length();
+            string = string + string2;
+            l = string2.length();
         }
 
-        if (this.text.length() > 0 && var5 < this.text.length()) {
-            var2 = var2 + this.text.substring(var5);
+        if (this.text.length() > 0 && j < this.text.length()) {
+            string = string + this.text.substring(j);
         }
 
-        if (this.textPredicate.apply(var2)) {
-            this.text = var2;
-            this.moveCursor(var4 - this.selectionEnd + var7);
-            if (this.field_10356 != null) {
-                this.field_10356.method_9495(this.id, this.text);
+        if (this.textPredicate.apply(string)) {
+            this.text = string;
+            this.moveCursor(i - this.selectionEnd + l);
+            if (this.updateListener != null) {
+                this.updateListener.setStringValue(this.id, this.text);
             }
         }
     }
 
-    public void eraseWords(int var1) {
+    public void eraseWords(int wordOffset) {
         if (this.text.length() != 0) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
-                this.eraseCharacters(this.getWordSkipPosition(var1) - this.selectionStart);
+                this.eraseCharacters(this.getWordSkipPosition(wordOffset) - this.selectionStart);
             }
         }
     }
 
-    public void eraseCharacters(int var1) {
+    public void eraseCharacters(int characterOffset) {
         if (this.text.length() != 0) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
-                boolean var2 = var1 < 0;
-                int var3 = var2 ? this.selectionStart + var1 : this.selectionStart;
-                int var4 = var2 ? this.selectionStart : this.selectionStart + var1;
-                String var5 = "";
-                if (var3 >= 0) {
-                    var5 = this.text.substring(0, var3);
+                boolean bl = characterOffset < 0;
+                int i = bl ? this.selectionStart + characterOffset : this.selectionStart;
+                int j = bl ? this.selectionStart : this.selectionStart + characterOffset;
+                String string = "";
+                if (i >= 0) {
+                    string = this.text.substring(0, i);
                 }
 
-                if (var4 < this.text.length()) {
-                    var5 = var5 + this.text.substring(var4);
+                if (j < this.text.length()) {
+                    string = string + this.text.substring(j);
                 }
 
-                if (this.textPredicate.apply(var5)) {
-                    this.text = var5;
-                    if (var2) {
-                        this.moveCursor(var1);
+                if (this.textPredicate.apply(string)) {
+                    this.text = string;
+                    if (bl) {
+                        this.moveCursor(characterOffset);
                     }
 
-                    if (this.field_10356 != null) {
-                        this.field_10356.method_9495(this.id, this.text);
+                    if (this.updateListener != null) {
+                        this.updateListener.setStringValue(this.id, this.text);
                     }
                 }
             }
@@ -158,52 +158,52 @@ public class TextFieldWidget extends DrawableHelper {
         return this.id;
     }
 
-    public int getWordSkipPosition(int var1) {
-        return this.getWordSkipPosition(var1, this.getCursor());
+    public int getWordSkipPosition(int wordOffset) {
+        return this.getWordSkipPosition(wordOffset, this.getCursor());
     }
 
-    public int getWordSkipPosition(int var1, int var2) {
-        return this.getWordSkipPosition(var1, var2, true);
+    public int getWordSkipPosition(int wordOffset, int cursorPosition) {
+        return this.getWordSkipPosition(wordOffset, cursorPosition, true);
     }
 
-    public int getWordSkipPosition(int var1, int var2, boolean var3) {
-        int var4 = var2;
-        boolean var5 = var1 < 0;
-        int var6 = Math.abs(var1);
+    public int getWordSkipPosition(int wordOffset, int cursorPosition, boolean skipOverSpaces) {
+        int i = cursorPosition;
+        boolean bl = wordOffset < 0;
+        int j = Math.abs(wordOffset);
 
-        for (int var7 = 0; var7 < var6; var7++) {
-            if (!var5) {
-                int var8 = this.text.length();
-                var4 = this.text.indexOf(32, var4);
-                if (var4 == -1) {
-                    var4 = var8;
+        for (int k = 0; k < j; k++) {
+            if (!bl) {
+                int l = this.text.length();
+                i = this.text.indexOf(32, i);
+                if (i == -1) {
+                    i = l;
                 } else {
-                    while (var3 && var4 < var8 && this.text.charAt(var4) == ' ') {
-                        var4++;
+                    while (skipOverSpaces && i < l && this.text.charAt(i) == ' ') {
+                        i++;
                     }
                 }
             } else {
-                while (var3 && var4 > 0 && this.text.charAt(var4 - 1) == ' ') {
-                    var4--;
+                while (skipOverSpaces && i > 0 && this.text.charAt(i - 1) == ' ') {
+                    i--;
                 }
 
-                while (var4 > 0 && this.text.charAt(var4 - 1) != ' ') {
-                    var4--;
+                while (i > 0 && this.text.charAt(i - 1) != ' ') {
+                    i--;
                 }
             }
         }
 
-        return var4;
+        return i;
     }
 
-    public void moveCursor(int var1) {
-        this.setCursor(this.selectionEnd + var1);
+    public void moveCursor(int offset) {
+        this.setCursor(this.selectionEnd + offset);
     }
 
-    public void setCursor(int var1) {
-        this.selectionStart = var1;
-        int var2 = this.text.length();
-        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, var2);
+    public void setCursor(int cursor) {
+        this.selectionStart = cursor;
+        int i = this.text.length();
+        this.selectionStart = MathHelper.clamp(this.selectionStart, 0, i);
         this.setSelectionEnd(this.selectionStart);
     }
 
@@ -215,29 +215,29 @@ public class TextFieldWidget extends DrawableHelper {
         this.setCursor(this.text.length());
     }
 
-    public boolean keyPressed(char var1, int var2) {
+    public boolean keyPressed(char character, int code) {
         if (!this.focused) {
             return false;
         }
 
-        if (Screen.isSelectAll(var2)) {
+        if (Screen.isSelectAll(code)) {
             this.setCursorToEnd();
             this.setSelectionEnd(0);
             return true;
         }
 
-        if (Screen.isCopy(var2)) {
+        if (Screen.isCopy(code)) {
             Screen.setClipboard(this.getSelectedText());
             return true;
         }
 
-        if (Screen.isPaste(var2)) {
+        if (Screen.isPaste(code)) {
             if (this.editable) {
                 this.write(Screen.getClipboard());
             }
 
             return true;
-        } else if (Screen.isCut(var2)) {
+        } else if (Screen.isCut(code)) {
             Screen.setClipboard(this.getSelectedText());
             if (this.editable) {
                 this.write("");
@@ -245,7 +245,7 @@ public class TextFieldWidget extends DrawableHelper {
 
             return true;
         } else {
-            switch (var2) {
+            switch (code) {
                 case 14:
                     if (Screen.hasControlDown()) {
                         if (this.editable) {
@@ -311,9 +311,9 @@ public class TextFieldWidget extends DrawableHelper {
 
                     return true;
                 default:
-                    if (SharedConstants.isValidChar(var1)) {
+                    if (SharedConstants.isValidChar(character)) {
                         if (this.editable) {
-                            this.write(Character.toString(var1));
+                            this.write(Character.toString(character));
                         }
 
                         return true;
@@ -324,20 +324,20 @@ public class TextFieldWidget extends DrawableHelper {
         }
     }
 
-    public void mouseClicked(int var1, int var2, int var3) {
-        boolean var4 = var1 >= this.x && var1 < this.x + this.width && var2 >= this.y && var2 < this.y + this.height;
+    public void mouseClicked(int mouseX, int mouseY, int button) {
+        boolean bl = mouseX >= this.x && mouseX < this.x + this.width && mouseY >= this.y && mouseY < this.y + this.height;
         if (this.focusUnlocked) {
-            this.setFocused(var4);
+            this.setFocused(bl);
         }
 
-        if (this.focused && var4 && var3 == 0) {
-            int var5 = var1 - this.x;
+        if (this.focused && bl && button == 0) {
+            int i = mouseX - this.x;
             if (this.hasBorder) {
-                var5 -= 4;
+                i -= 4;
             }
 
-            String var6 = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            this.setCursor(this.textRenderer.trimToWidth(var6, var5).length() + this.firstCharacterIndex);
+            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            this.setCursor(this.textRenderer.trimToWidth(string, i).length() + this.firstCharacterIndex);
         }
     }
 
@@ -348,93 +348,93 @@ public class TextFieldWidget extends DrawableHelper {
                 fill(this.x, this.y, this.x + this.width, this.y + this.height, -16777216);
             }
 
-            int var1 = this.editable ? this.editableColor : this.uneditableColor;
-            int var2 = this.selectionStart - this.firstCharacterIndex;
-            int var3 = this.selectionEnd - this.firstCharacterIndex;
-            String var4 = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
-            boolean var5 = var2 >= 0 && var2 <= var4.length();
-            boolean var6 = this.focused && this.focusedTicks / 6 % 2 == 0 && var5;
-            int var7 = this.hasBorder ? this.x + 4 : this.x;
-            int var8 = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
-            int var9 = var7;
-            if (var3 > var4.length()) {
-                var3 = var4.length();
+            int i = this.editable ? this.editableColor : this.uneditableColor;
+            int j = this.selectionStart - this.firstCharacterIndex;
+            int k = this.selectionEnd - this.firstCharacterIndex;
+            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), this.getInnerWidth());
+            boolean bl = j >= 0 && j <= string.length();
+            boolean bl2 = this.focused && this.focusedTicks / 6 % 2 == 0 && bl;
+            int l = this.hasBorder ? this.x + 4 : this.x;
+            int m = this.hasBorder ? this.y + (this.height - 8) / 2 : this.y;
+            int n = l;
+            if (k > string.length()) {
+                k = string.length();
             }
 
-            if (var4.length() > 0) {
-                String var10 = var5 ? var4.substring(0, var2) : var4;
-                var9 = this.textRenderer.drawWithShadow(var10, var9, var8, var1);
+            if (string.length() > 0) {
+                String string2 = bl ? string.substring(0, j) : string;
+                n = this.textRenderer.drawWithShadow(string2, n, m, i);
             }
 
-            boolean var14 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
-            int var11 = var9;
-            if (!var5) {
-                var11 = var2 > 0 ? var7 + this.width : var7;
-            } else if (var14) {
-                var11--;
-                var9--;
+            boolean bl3 = this.selectionStart < this.text.length() || this.text.length() >= this.getMaxLength();
+            int o = n;
+            if (!bl) {
+                o = j > 0 ? l + this.width : l;
+            } else if (bl3) {
+                o--;
+                n--;
             }
 
-            if (var4.length() > 0 && var5 && var2 < var4.length()) {
-                var9 = this.textRenderer.drawWithShadow(var4.substring(var2), var9, var8, var1);
+            if (string.length() > 0 && bl && j < string.length()) {
+                n = this.textRenderer.drawWithShadow(string.substring(j), n, m, i);
             }
 
-            if (var6) {
-                if (var14) {
-                    DrawableHelper.fill(var11, var8 - 1, var11 + 1, var8 + 1 + this.textRenderer.fontHeight, -3092272);
+            if (bl2) {
+                if (bl3) {
+                    DrawableHelper.fill(o, m - 1, o + 1, m + 1 + this.textRenderer.fontHeight, -3092272);
                 } else {
-                    this.textRenderer.drawWithShadow("_", var11, var8, var1);
+                    this.textRenderer.drawWithShadow("_", o, m, i);
                 }
             }
 
-            if (var3 != var2) {
-                int var12 = var7 + this.textRenderer.getStringWidth(var4.substring(0, var3));
-                this.renderSelection(var11, var8 - 1, var12 - 1, var8 + 1 + this.textRenderer.fontHeight);
+            if (k != j) {
+                int p = l + this.textRenderer.getStringWidth(string.substring(0, k));
+                this.renderSelection(o, m - 1, p - 1, m + 1 + this.textRenderer.fontHeight);
             }
         }
     }
 
-    private void renderSelection(int var1, int var2, int var3, int var4) {
-        if (var1 < var3) {
-            int var5 = var1;
-            var1 = var3;
-            var3 = var5;
+    private void renderSelection(int x1, int y1, int x2, int y2) {
+        if (x1 < x2) {
+            int i = x1;
+            x1 = x2;
+            x2 = i;
         }
 
-        if (var2 < var4) {
-            int var7 = var2;
-            var2 = var4;
-            var4 = var7;
+        if (y1 < y2) {
+            int j = y1;
+            y1 = y2;
+            y2 = j;
         }
 
-        if (var3 > this.x + this.width) {
-            var3 = this.x + this.width;
+        if (x2 > this.x + this.width) {
+            x2 = this.x + this.width;
         }
 
-        if (var1 > this.x + this.width) {
-            var1 = this.x + this.width;
+        if (x1 > this.x + this.width) {
+            x1 = this.x + this.width;
         }
 
-        Tessellator var8 = Tessellator.getInstance();
-        BufferBuilder var6 = var8.getBuffer();
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         GlStateManager.color(0.0F, 0.0F, 255.0F, 255.0F);
         GlStateManager.disableTexture();
         GlStateManager.enableColorLogic();
         GlStateManager.logicOp(5387);
-        var6.method_21806();
-        var6.method_9742(var1, var4, 0.0);
-        var6.method_9742(var3, var4, 0.0);
-        var6.method_9742(var3, var2, 0.0);
-        var6.method_9742(var1, var2, 0.0);
-        var8.draw();
+        bufferBuilder.begin(7, VertexFormats.POSITION);
+        bufferBuilder.vertex(x1, y2, 0.0).next();
+        bufferBuilder.vertex(x2, y2, 0.0).next();
+        bufferBuilder.vertex(x2, y1, 0.0).next();
+        bufferBuilder.vertex(x1, y1, 0.0).next();
+        tessellator.draw();
         GlStateManager.disableColorLogic();
         GlStateManager.enableTexture();
     }
 
-    public void setMaxLength(int var1) {
-        this.maxLength = var1;
-        if (this.text.length() > var1) {
-            this.text = this.text.substring(0, var1);
+    public void setMaxLength(int maximumLength) {
+        this.maxLength = maximumLength;
+        if (this.text.length() > maximumLength) {
+            this.text = this.text.substring(0, maximumLength);
         }
     }
 
@@ -450,32 +450,32 @@ public class TextFieldWidget extends DrawableHelper {
         return this.hasBorder;
     }
 
-    public void setHasBorder(boolean var1) {
-        this.hasBorder = var1;
+    public void setHasBorder(boolean hasBorder) {
+        this.hasBorder = hasBorder;
     }
 
-    public void setEditableColor(int var1) {
-        this.editableColor = var1;
+    public void setEditableColor(int color) {
+        this.editableColor = color;
     }
 
-    public void setUneditableColor(int var1) {
-        this.uneditableColor = var1;
+    public void setUneditableColor(int color) {
+        this.uneditableColor = color;
     }
 
-    public void setFocused(boolean var1) {
-        if (var1 && !this.focused) {
+    public void setFocused(boolean focused) {
+        if (focused && !this.focused) {
             this.focusedTicks = 0;
         }
 
-        this.focused = var1;
+        this.focused = focused;
     }
 
     public boolean isFocused() {
         return this.focused;
     }
 
-    public void setEditable(boolean var1) {
-        this.editable = var1;
+    public void setEditable(boolean editable) {
+        this.editable = editable;
     }
 
     public int getSelectionEnd() {
@@ -486,49 +486,49 @@ public class TextFieldWidget extends DrawableHelper {
         return this.hasBorder() ? this.width - 8 : this.width;
     }
 
-    public void setSelectionEnd(int var1) {
-        int var2 = this.text.length();
-        if (var1 > var2) {
-            var1 = var2;
+    public void setSelectionEnd(int index) {
+        int i = this.text.length();
+        if (index > i) {
+            index = i;
         }
 
-        if (var1 < 0) {
-            var1 = 0;
+        if (index < 0) {
+            index = 0;
         }
 
-        this.selectionEnd = var1;
+        this.selectionEnd = index;
         if (this.textRenderer != null) {
-            if (this.firstCharacterIndex > var2) {
-                this.firstCharacterIndex = var2;
+            if (this.firstCharacterIndex > i) {
+                this.firstCharacterIndex = i;
             }
 
-            int var3 = this.getInnerWidth();
-            String var4 = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), var3);
-            int var5 = var4.length() + this.firstCharacterIndex;
-            if (var1 == this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trimToWidth(this.text, var3, true).length();
+            int j = this.getInnerWidth();
+            String string = this.textRenderer.trimToWidth(this.text.substring(this.firstCharacterIndex), j);
+            int k = string.length() + this.firstCharacterIndex;
+            if (index == this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - this.textRenderer.trimToWidth(this.text, j, true).length();
             }
 
-            if (var1 > var5) {
-                this.firstCharacterIndex += var1 - var5;
-            } else if (var1 <= this.firstCharacterIndex) {
-                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - var1);
+            if (index > k) {
+                this.firstCharacterIndex += index - k;
+            } else if (index <= this.firstCharacterIndex) {
+                this.firstCharacterIndex = this.firstCharacterIndex - (this.firstCharacterIndex - index);
             }
 
-            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, var2);
+            this.firstCharacterIndex = MathHelper.clamp(this.firstCharacterIndex, 0, i);
         }
     }
 
-    public void setFocusUnlocked(boolean var1) {
-        this.focusUnlocked = var1;
+    public void setFocusUnlocked(boolean focusUnlocked) {
+        this.focusUnlocked = focusUnlocked;
     }
 
     public boolean isVisible() {
         return this.visible;
     }
 
-    public void setVisible(boolean var1) {
-        this.visible = var1;
+    public void setVisible(boolean visible) {
+        this.visible = visible;
     }
 }
 

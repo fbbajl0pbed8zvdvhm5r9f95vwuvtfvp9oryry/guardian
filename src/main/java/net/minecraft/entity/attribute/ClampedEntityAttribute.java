@@ -7,25 +7,25 @@ public class ClampedEntityAttribute extends AbstractEntityAttribute {
     private final double maxValue;
     private String name;
 
-    public ClampedEntityAttribute(EntityAttribute var1, String var2, double var3, double var5, double var7) {
-        super(var1, var2, var3);
-        this.minValue = var5;
-        this.maxValue = var7;
-        if (var5 > var7) {
+    public ClampedEntityAttribute(EntityAttribute entityAttribute, String string, double d, double e, double f) {
+        super(entityAttribute, string, d);
+        this.minValue = e;
+        this.maxValue = f;
+        if (e > f) {
             throw new IllegalArgumentException("Minimum value cannot be bigger than maximum value!");
         }
 
-        if (var3 < var5) {
+        if (d < e) {
             throw new IllegalArgumentException("Default value cannot be lower than minimum value!");
         }
 
-        if (var3 > var7) {
+        if (d > f) {
             throw new IllegalArgumentException("Default value cannot be bigger than maximum value!");
         }
     }
 
-    public ClampedEntityAttribute setName(String var1) {
-        this.name = var1;
+    public ClampedEntityAttribute setName(String name) {
+        this.name = name;
         return this;
     }
 
@@ -34,8 +34,8 @@ public class ClampedEntityAttribute extends AbstractEntityAttribute {
     }
 
     @Override
-    public double clamp(double var1) {
-        return MathHelper.clamp(var1, this.minValue, this.maxValue);
+    public double clamp(double value) {
+        return MathHelper.clamp(value, this.minValue, this.maxValue);
     }
 }
 

@@ -14,18 +14,18 @@ public class MelonBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.MELON;
     }
 
     @Override
-    public int getDropCount(Random var1) {
-        return 3 + var1.nextInt(5);
+    public int getDropCount(Random rand) {
+        return 3 + rand.nextInt(5);
     }
 
     @Override
-    public int getBonusDrops(int var1, Random var2) {
-        return Math.min(9, this.getDropCount(var2) + var2.nextInt(1 + var1));
+    public int getBonusDrops(int id, Random rand) {
+        return Math.min(9, this.getDropCount(rand) + rand.nextInt(1 + id));
     }
 }
 

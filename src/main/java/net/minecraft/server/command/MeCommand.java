@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.PlayerEntity;
@@ -22,23 +23,23 @@ public class MeCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.me.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length <= 0) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length <= 0) {
             throw new IncorrectUsageException("commands.me.usage");
         }
 
-        Text var3 = method_8406(var1, var2, 0, !(var1 instanceof PlayerEntity));
-        MinecraftServer.getServer().getPlayerManager().sendToAll(new TranslatableText("chat.type.emote", var1.getName(), var3));
+        Text text = method_8406(source, args, 0, !(source instanceof PlayerEntity));
+        MinecraftServer.getServer().getPlayerManager().sendToAll(new TranslatableText("chat.type.emote", source.getName(), text));
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return method_2894(var2, MinecraftServer.getServer().getPlayerNames());
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return method_2894(args, MinecraftServer.getServer().getPlayerNames());
     }
 }
 

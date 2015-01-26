@@ -4,40 +4,40 @@ import net.minecraft.util.collection.IntArrayCache;
 import net.minecraft.world.biome.Biome;
 
 public class AddRiverLayer extends Layer {
-    public AddRiverLayer(long var1, Layer var3) {
-        super(var1);
-        super.field_172 = var3;
+    public AddRiverLayer(long l, Layer layer) {
+        super(l);
+        super.field_172 = layer;
     }
 
     @Override
-    public int[] method_143(int var1, int var2, int var3, int var4) {
-        int var5 = var1 - 1;
-        int var6 = var2 - 1;
-        int var7 = var3 + 2;
-        int var8 = var4 + 2;
-        int[] var9 = this.field_172.method_143(var5, var6, var7, var8);
-        int[] var10 = IntArrayCache.get(var3 * var4);
+    public int[] method_143(int i, int j, int k, int l) {
+        int m = i - 1;
+        int n = j - 1;
+        int o = k + 2;
+        int p = l + 2;
+        int[] is = this.field_172.method_143(m, n, o, p);
+        int[] js = IntArrayCache.get(k * l);
 
-        for (int var11 = 0; var11 < var4; var11++) {
-            for (int var12 = 0; var12 < var3; var12++) {
-                int var13 = this.method_6601(var9[var12 + 0 + (var11 + 1) * var7]);
-                int var14 = this.method_6601(var9[var12 + 2 + (var11 + 1) * var7]);
-                int var15 = this.method_6601(var9[var12 + 1 + (var11 + 0) * var7]);
-                int var16 = this.method_6601(var9[var12 + 1 + (var11 + 2) * var7]);
-                int var17 = this.method_6601(var9[var12 + 1 + (var11 + 1) * var7]);
-                if (var17 == var13 && var17 == var15 && var17 == var14 && var17 == var16) {
-                    var10[var12 + var11 * var3] = -1;
+        for (int q = 0; q < l; q++) {
+            for (int r = 0; r < k; r++) {
+                int s = this.method_6601(is[r + 0 + (q + 1) * o]);
+                int t = this.method_6601(is[r + 2 + (q + 1) * o]);
+                int u = this.method_6601(is[r + 1 + (q + 0) * o]);
+                int v = this.method_6601(is[r + 1 + (q + 2) * o]);
+                int w = this.method_6601(is[r + 1 + (q + 1) * o]);
+                if (w == s && w == u && w == t && w == v) {
+                    js[r + q * k] = -1;
                 } else {
-                    var10[var12 + var11 * var3] = Biome.RIVER.id;
+                    js[r + q * k] = Biome.RIVER.id;
                 }
             }
         }
 
-        return var10;
+        return js;
     }
 
-    private int method_6601(int var1) {
-        return var1 >= 2 ? 2 + (var1 & 1) : var1;
+    private int method_6601(int i) {
+        return i >= 2 ? 2 + (i & 1) : i;
     }
 }
 

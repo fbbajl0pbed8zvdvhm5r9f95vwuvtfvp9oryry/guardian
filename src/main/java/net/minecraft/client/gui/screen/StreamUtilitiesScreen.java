@@ -1,7 +1,6 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -24,137 +23,137 @@ public class StreamUtilitiesScreen extends Screen {
     private static final Formatting DARK_PURPLE = Formatting.DARK_PURPLE;
     private final ChatUserInfo chatUserInfo;
     private final Text chatUserName;
-    private final List displayTexts = Lists.newArrayList();
+    private final List<Text> displayTexts = Lists.newArrayList();
     private final TwitchStreamProvider twitchStreamProvider;
     private int textX;
 
-    public StreamUtilitiesScreen(TwitchStreamProvider var1, ChatUserInfo var2) {
-        this.twitchStreamProvider = var1;
-        this.chatUserInfo = var2;
-        this.chatUserName = new LiteralText(var2.displayName);
-        this.displayTexts.addAll(getDisplayTexts(var2.modes, var2.subscriptions, var1));
+    public StreamUtilitiesScreen(TwitchStreamProvider twitchStreamProvider, ChatUserInfo chatUserInfo) {
+        this.twitchStreamProvider = twitchStreamProvider;
+        this.chatUserInfo = chatUserInfo;
+        this.chatUserName = new LiteralText(chatUserInfo.displayName);
+        this.displayTexts.addAll(getDisplayTexts(chatUserInfo.modes, chatUserInfo.subscriptions, twitchStreamProvider));
     }
 
-    public static List getDisplayTexts(Set var0, Set var1, TwitchStreamProvider var2) {
-        String var3 = var2 == null ? null : var2.getCurrentChannelName();
-        boolean var4 = var2 != null && var2.isChannelNameSet();
-        ArrayList var5 = Lists.newArrayList();
+    public static List<Text> getDisplayTexts(Set<ChatUserMode> modes, Set<ChatUserSubscription> subscriptions, TwitchStreamProvider provider) {
+        String string = provider == null ? null : provider.getCurrentChannelName();
+        boolean bl = provider != null && provider.isChannelNameSet();
+        List<Text> list = Lists.newArrayList();
 
-        for (ChatUserMode var7 : var0) {
-            Text var8 = getUserModeText(var7, var3, var4);
-            if (var8 != null) {
-                LiteralText var9 = new LiteralText("- ");
-                var9.append(var8);
-                var5.add(var9);
+        for (ChatUserMode chatUserMode : modes) {
+            Text text = getUserModeText(chatUserMode, string, bl);
+            if (text != null) {
+                Text text2 = new LiteralText("- ");
+                text2.append(text);
+                list.add(text2);
             }
         }
 
-        for (ChatUserSubscription var11 : var1) {
-            Text var12 = getSubscriberText(var11, var3, var4);
-            if (var12 != null) {
-                LiteralText var13 = new LiteralText("- ");
-                var13.append(var12);
-                var5.add(var13);
+        for (ChatUserSubscription chatUserSubscription : subscriptions) {
+            Text text3 = getSubscriberText(chatUserSubscription, string, bl);
+            if (text3 != null) {
+                Text text4 = new LiteralText("- ");
+                text4.append(text3);
+                list.add(text4);
             }
         }
 
-        return var5;
+        return list;
     }
 
-    public static Text getSubscriberText(ChatUserSubscription var0, String var1, boolean var2) {
-        TranslatableText var3 = null;
-        if (var0 == ChatUserSubscription.TTV_CHAT_USERSUB_SUBSCRIBER) {
-            if (var1 == null) {
-                var3 = new TranslatableText("stream.user.subscription.subscriber");
-            } else if (var2) {
-                var3 = new TranslatableText("stream.user.subscription.subscriber.self");
+    public static Text getSubscriberText(ChatUserSubscription subscription, String channel, boolean nameSet) {
+        Text text = null;
+        if (subscription == ChatUserSubscription.TTV_CHAT_USERSUB_SUBSCRIBER) {
+            if (channel == null) {
+                text = new TranslatableText("stream.user.subscription.subscriber");
+            } else if (nameSet) {
+                text = new TranslatableText("stream.user.subscription.subscriber.self");
             } else {
-                var3 = new TranslatableText("stream.user.subscription.subscriber.other", var1);
+                text = new TranslatableText("stream.user.subscription.subscriber.other", channel);
             }
 
-            var3.getStyle().setFormatting(DARK_GREEN);
-        } else if (var0 == ChatUserSubscription.TTV_CHAT_USERSUB_TURBO) {
-            var3 = new TranslatableText("stream.user.subscription.turbo");
-            var3.getStyle().setFormatting(DARK_PURPLE);
+            text.getStyle().setFormatting(DARK_GREEN);
+        } else if (subscription == ChatUserSubscription.TTV_CHAT_USERSUB_TURBO) {
+            text = new TranslatableText("stream.user.subscription.turbo");
+            text.getStyle().setFormatting(DARK_PURPLE);
         }
 
-        return var3;
+        return text;
     }
 
-    public static Text getUserModeText(ChatUserMode var0, String var1, boolean var2) {
-        TranslatableText var3 = null;
-        if (var0 == ChatUserMode.TTV_CHAT_USERMODE_ADMINSTRATOR) {
-            var3 = new TranslatableText("stream.user.mode.administrator");
-            var3.getStyle().setFormatting(DARK_PURPLE);
-        } else if (var0 == ChatUserMode.TTV_CHAT_USERMODE_BANNED) {
-            if (var1 == null) {
-                var3 = new TranslatableText("stream.user.mode.banned");
-            } else if (var2) {
-                var3 = new TranslatableText("stream.user.mode.banned.self");
+    public static Text getUserModeText(ChatUserMode mode, String channel, boolean nameSet) {
+        Text text = null;
+        if (mode == ChatUserMode.TTV_CHAT_USERMODE_ADMINSTRATOR) {
+            text = new TranslatableText("stream.user.mode.administrator");
+            text.getStyle().setFormatting(DARK_PURPLE);
+        } else if (mode == ChatUserMode.TTV_CHAT_USERMODE_BANNED) {
+            if (channel == null) {
+                text = new TranslatableText("stream.user.mode.banned");
+            } else if (nameSet) {
+                text = new TranslatableText("stream.user.mode.banned.self");
             } else {
-                var3 = new TranslatableText("stream.user.mode.banned.other", var1);
+                text = new TranslatableText("stream.user.mode.banned.other", channel);
             }
 
-            var3.getStyle().setFormatting(RED);
-        } else if (var0 == ChatUserMode.TTV_CHAT_USERMODE_BROADCASTER) {
-            if (var1 == null) {
-                var3 = new TranslatableText("stream.user.mode.broadcaster");
-            } else if (var2) {
-                var3 = new TranslatableText("stream.user.mode.broadcaster.self");
+            text.getStyle().setFormatting(RED);
+        } else if (mode == ChatUserMode.TTV_CHAT_USERMODE_BROADCASTER) {
+            if (channel == null) {
+                text = new TranslatableText("stream.user.mode.broadcaster");
+            } else if (nameSet) {
+                text = new TranslatableText("stream.user.mode.broadcaster.self");
             } else {
-                var3 = new TranslatableText("stream.user.mode.broadcaster.other");
+                text = new TranslatableText("stream.user.mode.broadcaster.other");
             }
 
-            var3.getStyle().setFormatting(DARK_GREEN);
-        } else if (var0 == ChatUserMode.TTV_CHAT_USERMODE_MODERATOR) {
-            if (var1 == null) {
-                var3 = new TranslatableText("stream.user.mode.moderator");
-            } else if (var2) {
-                var3 = new TranslatableText("stream.user.mode.moderator.self");
+            text.getStyle().setFormatting(DARK_GREEN);
+        } else if (mode == ChatUserMode.TTV_CHAT_USERMODE_MODERATOR) {
+            if (channel == null) {
+                text = new TranslatableText("stream.user.mode.moderator");
+            } else if (nameSet) {
+                text = new TranslatableText("stream.user.mode.moderator.self");
             } else {
-                var3 = new TranslatableText("stream.user.mode.moderator.other", var1);
+                text = new TranslatableText("stream.user.mode.moderator.other", channel);
             }
 
-            var3.getStyle().setFormatting(DARK_GREEN);
-        } else if (var0 == ChatUserMode.TTV_CHAT_USERMODE_STAFF) {
-            var3 = new TranslatableText("stream.user.mode.staff");
-            var3.getStyle().setFormatting(DARK_PURPLE);
+            text.getStyle().setFormatting(DARK_GREEN);
+        } else if (mode == ChatUserMode.TTV_CHAT_USERMODE_STAFF) {
+            text = new TranslatableText("stream.user.mode.staff");
+            text.getStyle().setFormatting(DARK_PURPLE);
         }
 
-        return var3;
+        return text;
     }
 
     @Override
     public void init() {
-        int var1 = this.width / 3;
-        int var2 = var1 - 130;
-        this.buttons.add(new ButtonWidget(1, var1 * 0 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.timeout")));
-        this.buttons.add(new ButtonWidget(0, var1 * 1 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.ban")));
-        this.buttons.add(new ButtonWidget(2, var1 * 2 + var2 / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.mod")));
-        this.buttons.add(new ButtonWidget(5, var1 * 0 + var2 / 2, this.height - 45, 130, 20, I18n.translate("gui.cancel")));
-        this.buttons.add(new ButtonWidget(3, var1 * 1 + var2 / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unban")));
-        this.buttons.add(new ButtonWidget(4, var1 * 2 + var2 / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unmod")));
-        int var3 = 0;
+        int i = this.width / 3;
+        int j = i - 130;
+        this.buttons.add(new ButtonWidget(1, i * 0 + j / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.timeout")));
+        this.buttons.add(new ButtonWidget(0, i * 1 + j / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.ban")));
+        this.buttons.add(new ButtonWidget(2, i * 2 + j / 2, this.height - 70, 130, 20, I18n.translate("stream.userinfo.mod")));
+        this.buttons.add(new ButtonWidget(5, i * 0 + j / 2, this.height - 45, 130, 20, I18n.translate("gui.cancel")));
+        this.buttons.add(new ButtonWidget(3, i * 1 + j / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unban")));
+        this.buttons.add(new ButtonWidget(4, i * 2 + j / 2, this.height - 45, 130, 20, I18n.translate("stream.userinfo.unmod")));
+        int k = 0;
 
-        for (Text var5 : this.displayTexts) {
-            var3 = Math.max(var3, this.textRenderer.getStringWidth(var5.asFormattedString()));
+        for (Text text : this.displayTexts) {
+            k = Math.max(k, this.textRenderer.getStringWidth(text.asFormattedString()));
         }
 
-        this.textX = this.width / 2 - var3 / 2;
+        this.textX = this.width / 2 - k / 2;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 0) {
                 this.twitchStreamProvider.sendChatMessage("/ban " + this.chatUserInfo.displayName);
-            } else if (var1.id == 3) {
+            } else if (button.id == 3) {
                 this.twitchStreamProvider.sendChatMessage("/unban " + this.chatUserInfo.displayName);
-            } else if (var1.id == 2) {
+            } else if (button.id == 2) {
                 this.twitchStreamProvider.sendChatMessage("/mod " + this.chatUserInfo.displayName);
-            } else if (var1.id == 4) {
+            } else if (button.id == 4) {
                 this.twitchStreamProvider.sendChatMessage("/unmod " + this.chatUserInfo.displayName);
-            } else if (var1.id == 1) {
+            } else if (button.id == 1) {
                 this.twitchStreamProvider.sendChatMessage("/timeout " + this.chatUserInfo.displayName);
             }
 
@@ -163,17 +162,17 @@ public class StreamUtilitiesScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.chatUserName.asUnformattedString(), this.width / 2, 70, 16777215);
-        int var4 = 80;
+        int i = 80;
 
-        for (Text var6 : this.displayTexts) {
-            this.drawWithShadow(this.textRenderer, var6.asFormattedString(), this.textX, var4, 16777215);
-            var4 += this.textRenderer.fontHeight;
+        for (Text text : this.displayTexts) {
+            this.drawWithShadow(this.textRenderer, text.asFormattedString(), this.textX, i, 16777215);
+            i += this.textRenderer.fontHeight;
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

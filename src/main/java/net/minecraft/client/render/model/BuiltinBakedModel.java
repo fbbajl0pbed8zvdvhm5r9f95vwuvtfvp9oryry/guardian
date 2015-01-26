@@ -3,25 +3,25 @@ package net.minecraft.client.render.model;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4801;
+import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public class BuiltinBakedModel implements BakedModel {
-    private class_4801 field_11295;
+    private ModelTransformation transformation;
 
-    public BuiltinBakedModel(class_4801 var1) {
-        this.field_11295 = var1;
+    public BuiltinBakedModel(ModelTransformation modelTransformation) {
+        this.transformation = modelTransformation;
     }
 
     @Override
-    public List getByDirection(Direction var1) {
+    public List<BakedQuad> getByDirection(Direction direction) {
         return null;
     }
 
     @Override
-    public List getQuads() {
+    public List<BakedQuad> getQuads() {
         return null;
     }
 
@@ -46,8 +46,8 @@ public class BuiltinBakedModel implements BakedModel {
     }
 
     @Override
-    public class_4801 method_10377() {
-        return this.field_11295;
+    public ModelTransformation getTransformation() {
+        return this.transformation;
     }
 }
 

@@ -3,8 +3,7 @@ package net.minecraft.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.io.Serializable;
-import java.util.ArrayList;
+import com.google.common.collect.Multimap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -28,8 +27,8 @@ import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class PotionItem extends Item {
-    private Map STATUS_EFFECTS_1 = Maps.newHashMap();
-    private static final Map STATUS_EFFECTS_2 = Maps.newLinkedHashMap();
+    private Map<Integer, List<StatusEffectInstance>> STATUS_EFFECTS_1 = Maps.newHashMap();
+    private static final Map<List<StatusEffectInstance>, Integer> STATUS_EFFECTS_2 = Maps.newLinkedHashMap();
 
     public PotionItem() {
         this.setMaxCount(1);
@@ -38,119 +37,119 @@ public class PotionItem extends Item {
         this.setItemGroup(ItemGroup.BREWING);
     }
 
-    public List getCustomPotionEffects(ItemStack var1) {
-        if (var1.hasNbt() && var1.getNbt().contains("CustomPotionEffects", 9)) {
-            ArrayList var7 = Lists.newArrayList();
-            NbtList var3 = var1.getNbt().getList("CustomPotionEffects", 10);
+    public List<StatusEffectInstance> getCustomPotionEffects(ItemStack stack) {
+        if (stack.hasNbt() && stack.getNbt().contains("CustomPotionEffects", 9)) {
+            List<StatusEffectInstance> list2 = Lists.newArrayList();
+            NbtList nbtList = stack.getNbt().getList("CustomPotionEffects", 10);
 
-            for (int var4 = 0; var4 < var3.size(); var4++) {
-                NbtCompound var5 = var3.getCompound(var4);
-                StatusEffectInstance var6 = StatusEffectInstance.fromNbt(var5);
-                if (var6 != null) {
-                    var7.add(var6);
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound = nbtList.getCompound(i);
+                StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtCompound);
+                if (statusEffectInstance != null) {
+                    list2.add(statusEffectInstance);
                 }
             }
 
-            return var7;
+            return list2;
         } else {
-            List var2 = (List)this.STATUS_EFFECTS_1.get(var1.getData());
-            if (var2 == null) {
-                var2 = StatusEffectStrings.getPotionEffects(var1.getData(), false);
-                this.STATUS_EFFECTS_1.put(var1.getData(), var2);
+            List<StatusEffectInstance> list = this.STATUS_EFFECTS_1.get(stack.getData());
+            if (list == null) {
+                list = StatusEffectStrings.getPotionEffects(stack.getData(), false);
+                this.STATUS_EFFECTS_1.put(stack.getData(), list);
             }
 
-            return var2;
+            return list;
         }
     }
 
-    public List getPotionEffects(int var1) {
-        List var2 = (List)this.STATUS_EFFECTS_1.get(var1);
-        if (var2 == null) {
-            var2 = StatusEffectStrings.getPotionEffects(var1, false);
-            this.STATUS_EFFECTS_1.put(var1, var2);
+    public List<StatusEffectInstance> getPotionEffects(int id) {
+        List<StatusEffectInstance> list = this.STATUS_EFFECTS_1.get(id);
+        if (list == null) {
+            list = StatusEffectStrings.getPotionEffects(id, false);
+            this.STATUS_EFFECTS_1.put(id, list);
         }
 
-        return var2;
+        return list;
     }
 
     @Override
-    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var3.abilities.creativeMode) {
-            var1.count--;
+    public ItemStack onFinishUse(ItemStack stack, World world, PlayerEntity player) {
+        if (!player.abilities.creativeMode) {
+            stack.count--;
         }
 
-        if (!var2.isClient) {
-            List var4 = this.getCustomPotionEffects(var1);
-            if (var4 != null) {
-                for (StatusEffectInstance var6 : var4) {
-                    var3.addStatusEffect(new StatusEffectInstance(var6));
+        if (!world.isClient) {
+            List<StatusEffectInstance> list = this.getCustomPotionEffects(stack);
+            if (list != null) {
+                for (StatusEffectInstance statusEffectInstance : list) {
+                    player.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
                 }
             }
         }
 
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        if (!var3.abilities.creativeMode) {
-            if (var1.count <= 0) {
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        if (!player.abilities.creativeMode) {
+            if (stack.count <= 0) {
                 return new ItemStack(Items.GLASS_BOTTLE);
             }
 
-            var3.inventory.insertStack(new ItemStack(Items.GLASS_BOTTLE));
+            player.inventory.insertStack(new ItemStack(Items.GLASS_BOTTLE));
         }
 
-        return var1;
+        return stack;
     }
 
     @Override
-    public int getMaxUseTime(ItemStack var1) {
+    public int getMaxUseTime(ItemStack stack) {
         return 32;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack stack) {
         return UseAction.DRINK;
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (isThrowable(var1.getData())) {
-            if (!var3.abilities.creativeMode) {
-                var1.count--;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        if (isThrowable(stack.getData())) {
+            if (!player.abilities.creativeMode) {
+                stack.count--;
             }
 
-            var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
-            if (!var2.isClient) {
-                var2.spawnEntity(new PotionEntity(var2, var3, var1));
+            world.playSound((Entity)player, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
+            if (!world.isClient) {
+                world.spawnEntity(new PotionEntity(world, player, stack));
             }
 
-            var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-            return var1;
+            player.incrementStat(Stats.USED[Item.getRawId(this)]);
+            return stack;
         } else {
-            var3.setUseItem(var1, this.getMaxUseTime(var1));
-            return var1;
+            player.setUseItem(stack, this.getMaxUseTime(stack));
+            return stack;
         }
     }
 
-    public static boolean isThrowable(int var0) {
-        return (var0 & 16384) != 0;
+    public static boolean isThrowable(int i) {
+        return (i & 16384) != 0;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getColor(int var1) {
-        return StatusEffectStrings.getColor(var1, false);
+    public int getColor(int i) {
+        return StatusEffectStrings.getColor(i, false);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        return var2 > 0 ? 16777215 : this.getColor(var1.getData());
+    public int getDisplayColor(ItemStack stack, int color) {
+        return color > 0 ? 16777215 : this.getColor(stack.getData());
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isInstant(int var1) {
-        List var2 = this.getPotionEffects(var1);
-        if (var2 != null && !var2.isEmpty()) {
-            for (StatusEffectInstance var4 : var2) {
-                if (StatusEffect.STATUS_EFFECTS[var4.getEffectId()].isInstant()) {
+    public boolean isInstant(int id) {
+        List<StatusEffectInstance> list = this.getPotionEffects(id);
+        if (list != null && !list.isEmpty()) {
+            for (StatusEffectInstance statusEffectInstance : list) {
+                if (StatusEffect.STATUS_EFFECTS[statusEffectInstance.getEffectId()].isInstant()) {
                     return true;
                 }
             }
@@ -162,98 +161,100 @@ public class PotionItem extends Item {
     }
 
     @Override
-    public String getDisplayName(ItemStack var1) {
-        if (var1.getData() == 0) {
+    public String getDisplayName(ItemStack stack) {
+        if (stack.getData() == 0) {
             return CommonI18n.translate("item.emptyPotion.name").trim();
         }
 
-        String var2 = "";
-        if (isThrowable(var1.getData())) {
-            var2 = CommonI18n.translate("potion.prefix.grenade").trim() + " ";
+        String string = "";
+        if (isThrowable(stack.getData())) {
+            string = CommonI18n.translate("potion.prefix.grenade").trim() + " ";
         }
 
-        List var3 = Items.POTION.getCustomPotionEffects(var1);
-        if (var3 != null && !var3.isEmpty()) {
-            String var5 = ((StatusEffectInstance)var3.get(0)).getTranslationKey();
-            var5 = var5 + ".postfix";
-            return var2 + CommonI18n.translate(var5).trim();
+        List<StatusEffectInstance> list = Items.POTION.getCustomPotionEffects(stack);
+        if (list != null && !list.isEmpty()) {
+            String string2 = list.get(0).getTranslationKey();
+            string2 = string2 + ".postfix";
+            return string + CommonI18n.translate(string2).trim();
         } else {
-            String var4 = StatusEffectStrings.method_3478(var1.getData());
-            return CommonI18n.translate(var4).trim() + " " + super.getDisplayName(var1);
+            String string3 = StatusEffectStrings.method_3478(stack.getData());
+            return CommonI18n.translate(string3).trim() + " " + super.getDisplayName(stack);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        if (var1.getData() != 0) {
-            List var5 = Items.POTION.getCustomPotionEffects(var1);
-            HashMultimap var6 = HashMultimap.create();
-            if (var5 != null && !var5.isEmpty()) {
-                for (StatusEffectInstance var8 : var5) {
-                    Serializable var9 = CommonI18n.translate(var8.getTranslationKey()).trim();
-                    StatusEffect var10 = StatusEffect.STATUS_EFFECTS[var8.getEffectId()];
-                    Map var11 = var10.getAttributeModifiers();
-                    if (var11 != null && var11.size() > 0) {
-                        for (Entry var13 : var11.entrySet()) {
-                            AttributeModifier var14 = (AttributeModifier)var13.getValue();
-                            AttributeModifier var15 = new AttributeModifier(
-                                var14.getName(), var10.adjustModifierAmount(var8.getAmplifier(), var14), var14.getOperation()
+    public void appendTooltip(ItemStack stack, PlayerEntity player, List<String> lines, boolean advanced) {
+        if (stack.getData() != 0) {
+            List<StatusEffectInstance> list = Items.POTION.getCustomPotionEffects(stack);
+            Multimap<String, AttributeModifier> multimap = HashMultimap.create();
+            if (list != null && !list.isEmpty()) {
+                for (StatusEffectInstance statusEffectInstance : list) {
+                    String string = CommonI18n.translate(statusEffectInstance.getTranslationKey()).trim();
+                    StatusEffect statusEffect = StatusEffect.STATUS_EFFECTS[statusEffectInstance.getEffectId()];
+                    Map<EntityAttribute, AttributeModifier> map = statusEffect.getAttributeModifiers();
+                    if (map != null && map.size() > 0) {
+                        for (Entry<EntityAttribute, AttributeModifier> entry : map.entrySet()) {
+                            AttributeModifier attributeModifier = entry.getValue();
+                            AttributeModifier attributeModifier2 = new AttributeModifier(
+                                attributeModifier.getName(),
+                                statusEffect.adjustModifierAmount(statusEffectInstance.getAmplifier(), attributeModifier),
+                                attributeModifier.getOperation()
                             );
-                            var6.put(((EntityAttribute)var13.getKey()).getId(), var15);
+                            multimap.put(entry.getKey().getId(), attributeModifier2);
                         }
                     }
 
-                    if (var8.getAmplifier() > 0) {
-                        var9 = var9 + " " + CommonI18n.translate("potion.potency." + var8.getAmplifier()).trim();
+                    if (statusEffectInstance.getAmplifier() > 0) {
+                        string = string + " " + CommonI18n.translate("potion.potency." + statusEffectInstance.getAmplifier()).trim();
                     }
 
-                    if (var8.getDuration() > 20) {
-                        var9 = var9 + " (" + StatusEffect.getFormattedDuration(var8) + ")";
+                    if (statusEffectInstance.getDuration() > 20) {
+                        string = string + " (" + StatusEffect.getFormattedDuration(statusEffectInstance) + ")";
                     }
 
-                    if (var10.isNegative()) {
-                        var3.add(Formatting.RED + var9);
+                    if (statusEffect.isNegative()) {
+                        lines.add(Formatting.RED + string);
                     } else {
-                        var3.add(Formatting.GRAY + var9);
+                        lines.add(Formatting.GRAY + string);
                     }
                 }
             } else {
-                Serializable var7 = CommonI18n.translate("potion.empty").trim();
-                var3.add(Formatting.GRAY + var7);
+                String string2 = CommonI18n.translate("potion.empty").trim();
+                lines.add(Formatting.GRAY + string2);
             }
 
-            if (!var6.isEmpty()) {
-                var3.add("");
-                var3.add(Formatting.DARK_PURPLE + CommonI18n.translate("potion.effects.whenDrank"));
+            if (!multimap.isEmpty()) {
+                lines.add("");
+                lines.add(Formatting.DARK_PURPLE + CommonI18n.translate("potion.effects.whenDrank"));
 
-                for (Entry var18 : var6.entries()) {
-                    AttributeModifier var19 = (AttributeModifier)var18.getValue();
-                    double var20 = var19.getAmount();
-                    double var21;
-                    if (var19.getOperation() != 1 && var19.getOperation() != 2) {
-                        var21 = var19.getAmount();
+                for (Entry<String, AttributeModifier> entry2 : multimap.entries()) {
+                    AttributeModifier attributeModifier3 = entry2.getValue();
+                    double d = attributeModifier3.getAmount();
+                    double f;
+                    if (attributeModifier3.getOperation() != 1 && attributeModifier3.getOperation() != 2) {
+                        f = attributeModifier3.getAmount();
                     } else {
-                        var21 = var19.getAmount() * 100.0;
+                        f = attributeModifier3.getAmount() * 100.0;
                     }
 
-                    if (var20 > 0.0) {
-                        var3.add(
+                    if (d > 0.0) {
+                        lines.add(
                             Formatting.BLUE
                                 + CommonI18n.translate(
-                                    "attribute.modifier.plus." + var19.getOperation(),
-                                    ItemStack.MODIFIER_FORMAT.format(var21),
-                                    CommonI18n.translate("attribute.name." + (String)var18.getKey())
+                                    "attribute.modifier.plus." + attributeModifier3.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(f),
+                                    CommonI18n.translate("attribute.name." + entry2.getKey())
                                 )
                         );
-                    } else if (var20 < 0.0) {
-                        var21 *= -1.0;
-                        var3.add(
+                    } else if (d < 0.0) {
+                        f *= -1.0;
+                        lines.add(
                             Formatting.RED
                                 + CommonI18n.translate(
-                                    "attribute.modifier.take." + var19.getOperation(),
-                                    ItemStack.MODIFIER_FORMAT.format(var21),
-                                    CommonI18n.translate("attribute.name." + (String)var18.getKey())
+                                    "attribute.modifier.take." + attributeModifier3.getOperation(),
+                                    ItemStack.MODIFIER_FORMAT.format(f),
+                                    CommonI18n.translate("attribute.name." + entry2.getKey())
                                 )
                         );
                     }
@@ -264,46 +265,46 @@ public class PotionItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean hasEnchantmentGlint(ItemStack var1) {
-        List var2 = this.getCustomPotionEffects(var1);
-        return var2 != null && !var2.isEmpty();
+    public boolean hasEnchantmentGlint(ItemStack stack) {
+        List<StatusEffectInstance> list = this.getCustomPotionEffects(stack);
+        return list != null && !list.isEmpty();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        super.appendItemStacks(var1, var2, var3);
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> list) {
+        super.appendItemStacks(item, group, list);
         if (STATUS_EFFECTS_2.isEmpty()) {
-            for (int var4 = 0; var4 <= 15; var4++) {
-                for (int var5 = 0; var5 <= 1; var5++) {
-                    int var6 = var4;
-                    if (var5 == 0) {
-                        var6 |= 8192;
+            for (int i = 0; i <= 15; i++) {
+                for (int j = 0; j <= 1; j++) {
+                    int k = i;
+                    if (j == 0) {
+                        k |= 8192;
                     } else {
-                        var6 |= 16384;
+                        k |= 16384;
                     }
 
-                    for (int var7 = 0; var7 <= 2; var7++) {
-                        int var8 = var6;
-                        if (var7 != 0) {
-                            if (var7 == 1) {
-                                var8 |= 32;
-                            } else if (var7 == 2) {
-                                var8 |= 64;
+                    for (int l = 0; l <= 2; l++) {
+                        int m = k;
+                        if (l != 0) {
+                            if (l == 1) {
+                                m |= 32;
+                            } else if (l == 2) {
+                                m |= 64;
                             }
                         }
 
-                        List var9 = StatusEffectStrings.getPotionEffects(var8, false);
-                        if (var9 != null && !var9.isEmpty()) {
-                            STATUS_EFFECTS_2.put(var9, var8);
+                        List<StatusEffectInstance> list2 = StatusEffectStrings.getPotionEffects(m, false);
+                        if (list2 != null && !list2.isEmpty()) {
+                            STATUS_EFFECTS_2.put(list2, m);
                         }
                     }
                 }
             }
         }
 
-        for (int var11 : STATUS_EFFECTS_2.values()) {
-            var3.add(new ItemStack(var1, 1, var11));
+        for (int n : STATUS_EFFECTS_2.values()) {
+            list.add(new ItemStack(item, 1, n));
         }
     }
 }

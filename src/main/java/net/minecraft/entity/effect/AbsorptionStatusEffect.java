@@ -5,20 +5,20 @@ import net.minecraft.entity.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.util.Identifier;
 
 public class AbsorptionStatusEffect extends StatusEffect {
-    protected AbsorptionStatusEffect(int var1, Identifier var2, boolean var3, int var4) {
-        super(var1, var2, var3, var4);
+    protected AbsorptionStatusEffect(int i, Identifier identifier, boolean bl, int j) {
+        super(i, identifier, bl, j);
     }
 
     @Override
-    public void onRemoved(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        var1.setAbsorption(var1.getAbsorption() - 4 * (var3 + 1));
-        super.onRemoved(var1, var2, var3);
+    public void onRemoved(LivingEntity entity, AbstractEntityAttributeContainer attributes, int amplifier) {
+        entity.setAbsorption(entity.getAbsorption() - 4 * (amplifier + 1));
+        super.onRemoved(entity, attributes, amplifier);
     }
 
     @Override
-    public void method_6091(LivingEntity var1, AbstractEntityAttributeContainer var2, int var3) {
-        var1.setAbsorption(var1.getAbsorption() + 4 * (var3 + 1));
-        super.method_6091(var1, var2, var3);
+    public void method_6091(LivingEntity entity, AbstractEntityAttributeContainer attributes, int i) {
+        entity.setAbsorption(entity.getAbsorption() + 4 * (i + 1));
+        super.method_6091(entity, attributes, i);
     }
 }
 

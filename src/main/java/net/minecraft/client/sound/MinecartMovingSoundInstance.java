@@ -11,9 +11,9 @@ public class MinecartMovingSoundInstance extends MovingSoundInstance {
     private final AbstractMinecartEntity minecart;
     private float field_8146 = 0.0F;
 
-    public MinecartMovingSoundInstance(AbstractMinecartEntity var1) {
+    public MinecartMovingSoundInstance(AbstractMinecartEntity abstractMinecartEntity) {
         super(new Identifier("minecraft:minecart.base"));
-        this.minecart = var1;
+        this.minecart = abstractMinecartEntity;
         this.repeat = true;
         this.repeatDelay = 0;
     }
@@ -26,10 +26,10 @@ public class MinecartMovingSoundInstance extends MovingSoundInstance {
             this.x = (float)this.minecart.x;
             this.y = (float)this.minecart.y;
             this.z = (float)this.minecart.z;
-            float var1 = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
-            if (var1 >= 0.01) {
+            float f = MathHelper.sqrt(this.minecart.velocityX * this.minecart.velocityX + this.minecart.velocityZ * this.minecart.velocityZ);
+            if (f >= 0.01) {
                 this.field_8146 = MathHelper.clamp(this.field_8146 + 0.0025F, 0.0F, 1.0F);
-                this.volume = 0.0F + MathHelper.clamp(var1, 0.0F, 0.5F) * 0.7F;
+                this.volume = 0.0F + MathHelper.clamp(f, 0.0F, 0.5F) * 0.7F;
             } else {
                 this.field_8146 = 0.0F;
                 this.volume = 0.0F;

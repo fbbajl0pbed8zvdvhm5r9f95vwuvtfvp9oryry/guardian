@@ -1,8 +1,8 @@
 package net.minecraft.entity.passive;
 
+import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4537;
 import net.minecraft.block.Block;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
@@ -47,8 +47,8 @@ public class WolfEntity extends TameableEntity {
     private float field_3731;
     private float field_3732;
 
-    public WolfEntity(World var1) {
-        super(var1);
+    public WolfEntity(World world) {
+        super(world);
         this.setBounds(0.6F, 0.8F);
         ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(1, new SwimGoal(this));
@@ -64,8 +64,12 @@ public class WolfEntity extends TameableEntity {
         this.attackGoals.add(1, new TrackOwnerAttackerGoal(this));
         this.attackGoals.add(2, new AttackWithOwnerGoal(this));
         this.attackGoals.add(3, new RevengeGoal(this, true));
-        this.attackGoals.add(4, new FollowTargetIfTamedGoal(this, AnimalEntity.class, false, new class_4537(this)));
-        this.attackGoals.add(5, new FollowTargetGoal(this, SkeletonEntity.class, false));
+        this.attackGoals.add(4, new FollowTargetIfTamedGoal<>(this, AnimalEntity.class, false, new Predicate<Entity>() {
+            public boolean apply(Entity entity) {
+                return entity instanceof SheepEntity || entity instanceof RabbitEntity;
+            }
+        }));
+        this.attackGoals.add(5, new FollowTargetGoal<>(this, SkeletonEntity.class, false));
         this.setTamed(false);
     }
 
@@ -84,9 +88,9 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public void setTarget(LivingEntity var1) {
-        super.setTarget(var1);
-        if (var1 == null) {
+    public void setTarget(LivingEntity target) {
+        super.setTarget(target);
+        if (target == null) {
             this.updateAnger(false);
         } else if (!this.isTamed()) {
             this.updateAnger(true);
@@ -107,23 +111,23 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.wolf.step", 0.15F, 1.0F);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putBoolean("Angry", this.isAngry());
-        var1.putByte("CollarColor", (byte)this.getCollarColor().getSwappedId());
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("Angry", this.isAngry());
+        nbt.putByte("CollarColor", (byte)this.getCollarColor().getSwappedId());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.updateAnger(var1.getBoolean("Angry"));
-        if (var1.contains("CollarColor", 99)) {
-            this.setCollarColor(DyeColor.getById(var1.getByte("CollarColor")));
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.updateAnger(nbt.getBoolean("Angry"));
+        if (nbt.contains("CollarColor", 99)) {
+            this.setCollarColor(DyeColor.getById(nbt.getByte("CollarColor")));
         }
     }
 
@@ -203,13 +207,13 @@ public class WolfEntity extends TameableEntity {
             }
 
             if (this.field_3731 > 0.4F) {
-                float var1 = (float)this.getBoundingBox().minY;
-                int var2 = (int)(MathHelper.sin((this.field_3731 - 0.4F) * (float) Math.PI) * 7.0F);
+                float f = (float)this.getBoundingBox().minY;
+                int i = (int)(MathHelper.sin((this.field_3731 - 0.4F) * (float) Math.PI) * 7.0F);
 
-                for (int var3 = 0; var3 < var2; var3++) {
-                    float var4 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
-                    float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
-                    this.world.addParticle(ParticleType.WATER, this.x + var4, var1 + 0.8F, this.z + var5, this.velocityX, this.velocityY, this.velocityZ);
+                for (int j = 0; j < i; j++) {
+                    float g = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
+                    float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width * 0.5F;
+                    this.world.addParticle(ParticleType.WATER, this.x + g, f + 0.8F, this.z + h, this.velocityX, this.velocityY, this.velocityZ);
                 }
             }
         }
@@ -221,25 +225,25 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public float method_2879(float var1) {
-        return 0.75F + (this.field_3732 + (this.field_3731 - this.field_3732) * var1) / 2.0F * 0.25F;
+    public float method_2879(float f) {
+        return 0.75F + (this.field_3732 + (this.field_3731 - this.field_3732) * f) / 2.0F * 0.25F;
     }
 
     @Environment(EnvType.CLIENT)
-    public float method_2876(float var1, float var2) {
-        float var3 = (this.field_3732 + (this.field_3731 - this.field_3732) * var1 + var2) / 1.8F;
-        if (var3 < 0.0F) {
-            var3 = 0.0F;
-        } else if (var3 > 1.0F) {
-            var3 = 1.0F;
+    public float method_2876(float f, float g) {
+        float h = (this.field_3732 + (this.field_3731 - this.field_3732) * f + g) / 1.8F;
+        if (h < 0.0F) {
+            h = 0.0F;
+        } else if (h > 1.0F) {
+            h = 1.0F;
         }
 
-        return MathHelper.sin(var3 * (float) Math.PI) * MathHelper.sin(var3 * (float) Math.PI * 11.0F) * 0.15F * (float) Math.PI;
+        return MathHelper.sin(h * (float) Math.PI) * MathHelper.sin(h * (float) Math.PI * 11.0F) * 0.15F * (float) Math.PI;
     }
 
     @Environment(EnvType.CLIENT)
-    public float method_2880(float var1) {
-        return (this.field_3728 + (this.field_3727 - this.field_3728) * var1) * 0.15F * (float) Math.PI;
+    public float method_2880(float f) {
+        return (this.field_3728 + (this.field_3727 - this.field_3728) * f) * 0.15F * (float) Math.PI;
     }
 
     @Override
@@ -253,34 +257,34 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
-        Entity var3 = var1.getAttacker();
+        Entity entity = source.getAttacker();
         this.sitGoal.setEnabledWithOwner(false);
-        if (var3 != null && !(var3 instanceof PlayerEntity) && !(var3 instanceof AbstractArrowEntity)) {
-            var2 = (var2 + 1.0F) / 2.0F;
+        if (entity != null && !(entity instanceof PlayerEntity) && !(entity instanceof AbstractArrowEntity)) {
+            amount = (amount + 1.0F) / 2.0F;
         }
 
-        return super.damage(var1, var2);
+        return super.damage(source, amount);
     }
 
     @Override
-    public boolean tryAttack(Entity var1) {
-        boolean var2 = var1.damage(DamageSource.mob(this), (int)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue());
-        if (var2) {
-            this.dealDamage(this, var1);
+    public boolean tryAttack(Entity target) {
+        boolean bl = target.damage(DamageSource.mob(this), (int)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue());
+        if (bl) {
+            this.dealDamage(this, target);
         }
 
-        return var2;
+        return bl;
     }
 
     @Override
-    public void setTamed(boolean var1) {
-        super.setTamed(var1);
-        if (var1) {
+    public void setTamed(boolean tamed) {
+        super.setTamed(tamed);
+        if (tamed) {
             this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(20.0);
         } else {
             this.initializeAttribute(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(8.0);
@@ -290,30 +294,30 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getMainHandStack();
+    public boolean method_2537(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getMainHandStack();
         if (this.isTamed()) {
-            if (var2 != null) {
-                if (var2.getItem() instanceof FoodItem) {
-                    FoodItem var3 = (FoodItem)var2.getItem();
-                    if (var3.isMeat() && this.dataTracker.getFloat(18) < 20.0F) {
-                        if (!var1.abilities.creativeMode) {
-                            var2.count--;
+            if (itemStack != null) {
+                if (itemStack.getItem() instanceof FoodItem) {
+                    FoodItem foodItem = (FoodItem)itemStack.getItem();
+                    if (foodItem.isMeat() && this.dataTracker.getFloat(18) < 20.0F) {
+                        if (!playerEntity.abilities.creativeMode) {
+                            itemStack.count--;
                         }
 
-                        this.heal(var3.getHungerPoints(var2));
-                        if (var2.count <= 0) {
-                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                        this.heal(foodItem.getHungerPoints(itemStack));
+                        if (itemStack.count <= 0) {
+                            playerEntity.inventory.setInvStack(playerEntity.inventory.selectedSlot, null);
                         }
 
                         return true;
                     }
-                } else if (var2.getItem() == Items.DYE) {
-                    DyeColor var4 = DyeColor.getById(var2.getData());
-                    if (var4 != this.getCollarColor()) {
-                        this.setCollarColor(var4);
-                        if (!var1.abilities.creativeMode && --var2.count <= 0) {
-                            var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+                } else if (itemStack.getItem() == Items.DYE) {
+                    DyeColor dyeColor = DyeColor.getById(itemStack.getData());
+                    if (dyeColor != this.getCollarColor()) {
+                        this.setCollarColor(dyeColor);
+                        if (!playerEntity.abilities.creativeMode && --itemStack.count <= 0) {
+                            playerEntity.inventory.setInvStack(playerEntity.inventory.selectedSlot, null);
                         }
 
                         return true;
@@ -321,19 +325,19 @@ public class WolfEntity extends TameableEntity {
                 }
             }
 
-            if (this.isOwner(var1) && !this.world.isClient && !this.isBreedingItem(var2)) {
+            if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
                 this.jumping = false;
                 this.navigation.stop();
                 this.setTarget(null);
             }
-        } else if (var2 != null && var2.getItem() == Items.BONE && !this.isAngry()) {
-            if (!var1.abilities.creativeMode) {
-                var2.count--;
+        } else if (itemStack != null && itemStack.getItem() == Items.BONE && !this.isAngry()) {
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.count--;
             }
 
-            if (var2.count <= 0) {
-                var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+            if (itemStack.count <= 0) {
+                playerEntity.inventory.setInvStack(playerEntity.inventory.selectedSlot, null);
             }
 
             if (!this.world.isClient) {
@@ -343,7 +347,7 @@ public class WolfEntity extends TameableEntity {
                     this.setTarget(null);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.setHealth(20.0F);
-                    this.method_2713(var1.getUuid().toString());
+                    this.method_2713(playerEntity.getUuid().toString());
                     this.showEmoteParticle(true);
                     this.world.sendEntityStatus(this, (byte)7);
                 } else {
@@ -355,18 +359,18 @@ public class WolfEntity extends TameableEntity {
             return true;
         }
 
-        return super.method_2537(var1);
+        return super.method_2537(playerEntity);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        if (var1 == 8) {
+    public void handleStatus(byte status) {
+        if (status == 8) {
             this.field_3730 = true;
             this.field_3731 = 0.0F;
             this.field_3732 = 0.0F;
         } else {
-            super.handleStatus(var1);
+            super.handleStatus(status);
         }
     }
 
@@ -380,11 +384,11 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack var1) {
-        if (var1 == null) {
+    public boolean isBreedingItem(ItemStack stack) {
+        if (stack == null) {
             return false;
         } else {
-            return !(var1.getItem() instanceof FoodItem) ? false : ((FoodItem)var1.getItem()).isMeat();
+            return !(stack.getItem() instanceof FoodItem) ? false : ((FoodItem)stack.getItem()).isMeat();
         }
     }
 
@@ -397,12 +401,12 @@ public class WolfEntity extends TameableEntity {
         return (this.dataTracker.getByte(16) & 2) != 0;
     }
 
-    public void updateAnger(boolean var1) {
-        byte var2 = this.dataTracker.getByte(16);
-        if (var1) {
-            this.dataTracker.setProperty(16, (byte)(var2 | 2));
+    public void updateAnger(boolean angry) {
+        byte b = this.dataTracker.getByte(16);
+        if (angry) {
+            this.dataTracker.setProperty(16, (byte)(b | 2));
         } else {
-            this.dataTracker.setProperty(16, (byte)(var2 & -3));
+            this.dataTracker.setProperty(16, (byte)(b & -3));
         }
     }
 
@@ -410,23 +414,23 @@ public class WolfEntity extends TameableEntity {
         return DyeColor.getById(this.dataTracker.getByte(20) & 15);
     }
 
-    public void setCollarColor(DyeColor var1) {
-        this.dataTracker.setProperty(20, (byte)(var1.getSwappedId() & 15));
+    public void setCollarColor(DyeColor color) {
+        this.dataTracker.setProperty(20, (byte)(color.getSwappedId() & 15));
     }
 
-    public WolfEntity breed(PassiveEntity var1) {
-        WolfEntity var2 = new WolfEntity(this.world);
-        String var3 = this.getOwnerId();
-        if (var3 != null && var3.trim().length() > 0) {
-            var2.method_2713(var3);
-            var2.setTamed(true);
+    public WolfEntity breed(PassiveEntity passiveEntity) {
+        WolfEntity wolfEntity = new WolfEntity(this.world);
+        String string = this.getOwnerId();
+        if (string != null && string.trim().length() > 0) {
+            wolfEntity.method_2713(string);
+            wolfEntity.setTamed(true);
         }
 
-        return var2;
+        return wolfEntity;
     }
 
-    public void setBegging(boolean var1) {
-        if (var1) {
+    public void setBegging(boolean begging) {
+        if (begging) {
             this.dataTracker.setProperty(19, (byte)1);
         } else {
             this.dataTracker.setProperty(19, (byte)0);
@@ -434,19 +438,19 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean canBreedWith(AnimalEntity var1) {
-        if (var1 == this) {
+    public boolean canBreedWith(AnimalEntity other) {
+        if (other == this) {
             return false;
         } else if (!this.isTamed()) {
             return false;
-        } else if (!(var1 instanceof WolfEntity)) {
+        } else if (!(other instanceof WolfEntity)) {
             return false;
         } else {
-            WolfEntity var2 = (WolfEntity)var1;
-            if (!var2.isTamed()) {
+            WolfEntity wolfEntity = (WolfEntity)other;
+            if (!wolfEntity.isTamed()) {
                 return false;
             } else {
-                return var2.isSitting() ? false : this.isInLove() && var2.isInLove();
+                return wolfEntity.isSitting() ? false : this.isInLove() && wolfEntity.isInLove();
             }
         }
     }
@@ -461,18 +465,18 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean canAttackWithOwner(LivingEntity var1, LivingEntity var2) {
-        if (!(var1 instanceof CreeperEntity) && !(var1 instanceof GhastEntity)) {
-            if (var1 instanceof WolfEntity) {
-                WolfEntity var3 = (WolfEntity)var1;
-                if (var3.isTamed() && var3.getOwner() == var2) {
+    public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
+        if (!(target instanceof CreeperEntity) && !(target instanceof GhastEntity)) {
+            if (target instanceof WolfEntity) {
+                WolfEntity wolfEntity = (WolfEntity)target;
+                if (wolfEntity.isTamed() && wolfEntity.getOwner() == owner) {
                     return false;
                 }
             }
 
-            return var1 instanceof PlayerEntity && var2 instanceof PlayerEntity && !((PlayerEntity)var2).shouldDamagePlayer((PlayerEntity)var1)
+            return target instanceof PlayerEntity && owner instanceof PlayerEntity && !((PlayerEntity)owner).shouldDamagePlayer((PlayerEntity)target)
                 ? false
-                : !(var1 instanceof HorseBaseEntity) || !((HorseBaseEntity)var1).isTame();
+                : !(target instanceof HorseBaseEntity) || !((HorseBaseEntity)target).isTame();
         } else {
             return false;
         }

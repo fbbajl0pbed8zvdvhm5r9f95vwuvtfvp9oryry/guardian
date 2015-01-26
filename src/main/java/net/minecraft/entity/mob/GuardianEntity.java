@@ -1,18 +1,18 @@
 package net.minecraft.entity.mob;
 
+import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2649;
-import net.minecraft.class_2650;
-import net.minecraft.class_2651;
-import net.minecraft.class_4545;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.control.LookControl;
+import net.minecraft.entity.ai.control.MoveControl;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -22,18 +22,20 @@ import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.passive.SquidEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.entity.projectile.FishingBobberEntity;
+import net.minecraft.item.FishItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
-import net.minecraft.util.FishType;
-import net.minecraft.util.WeightedRandomFishingLoot;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GuardianEntity extends HostileEntity {
@@ -47,21 +49,21 @@ public class GuardianEntity extends HostileEntity {
     private boolean flopping;
     private WanderAroundGoal wanderAroundGoal;
 
-    public GuardianEntity(World var1) {
-        super(var1);
+    public GuardianEntity(World world) {
+        super(world);
         this.experiencePoints = 10;
         this.setBounds(0.85F, 0.85F);
-        this.goals.add(4, new class_2649(this));
-        GoToWalkTargetGoal var2;
-        this.goals.add(5, var2 = new GoToWalkTargetGoal(this, 1.0));
+        this.goals.add(4, new GuardianEntity.FireBeamGoal(this));
+        GoToWalkTargetGoal goToWalkTargetGoal;
+        this.goals.add(5, goToWalkTargetGoal = new GoToWalkTargetGoal(this, 1.0));
         this.goals.add(7, this.wanderAroundGoal = new WanderAroundGoal(this, 1.0, 80));
         this.goals.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(8, new LookAtEntityGoal(this, GuardianEntity.class, 12.0F, 0.01F));
         this.goals.add(9, new LookAroundGoal(this));
         this.wanderAroundGoal.setCategoryBits(3);
-        var2.setCategoryBits(3);
-        this.attackGoals.add(1, new FollowTargetGoal(this, LivingEntity.class, 10, true, false, new class_2650(this)));
-        this.entityMotionHelper = new class_2651(this);
+        goToWalkTargetGoal.setCategoryBits(3);
+        this.attackGoals.add(1, new FollowTargetGoal<>(this, LivingEntity.class, 10, true, false, new GuardianEntity.AttackPredicate(this)));
+        this.entityMotionHelper = new GuardianEntity.GuardianMoveControl(this);
         this.prevSpikesExtension = this.spikesExtension = this.random.nextFloat();
     }
 
@@ -75,20 +77,20 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.setElder(var1.getBoolean("Elder"));
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.setElder(nbt.getBoolean("Elder"));
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putBoolean("Elder", this.isElder());
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("Elder", this.isElder());
     }
 
     @Override
-    protected EntityNavigation createNavigation(World var1) {
-        return new SwimNavigation(this, var1);
+    protected EntityNavigation createNavigation(World world) {
+        return new SwimNavigation(this, world);
     }
 
     @Override
@@ -98,16 +100,16 @@ public class GuardianEntity extends HostileEntity {
         this.dataTracker.track(17, 0);
     }
 
-    private boolean method_11192(int var1) {
-        return (this.dataTracker.getInt(16) & var1) != 0;
+    private boolean method_11192(int i) {
+        return (this.dataTracker.getInt(16) & i) != 0;
     }
 
-    private void method_11193(int var1, boolean var2) {
-        int var3 = this.dataTracker.getInt(16);
-        if (var2) {
-            this.dataTracker.setProperty(16, var3 | var1);
+    private void method_11193(int i, boolean bl) {
+        int j = this.dataTracker.getInt(16);
+        if (bl) {
+            this.dataTracker.setProperty(16, j | i);
         } else {
-            this.dataTracker.setProperty(16, var3 & ~var1);
+            this.dataTracker.setProperty(16, j & ~i);
         }
     }
 
@@ -115,8 +117,8 @@ public class GuardianEntity extends HostileEntity {
         return this.method_11192(2);
     }
 
-    private void setSpikesRetracted(boolean var1) {
-        this.method_11193(2, var1);
+    private void setSpikesRetracted(boolean retracted) {
+        this.method_11193(2, retracted);
     }
 
     public int getWarmupTime() {
@@ -127,9 +129,9 @@ public class GuardianEntity extends HostileEntity {
         return this.method_11192(4);
     }
 
-    public void setElder(boolean var1) {
-        this.method_11193(4, var1);
-        if (var1) {
+    public void setElder(boolean elder) {
+        this.method_11193(4, elder);
+        if (elder) {
             this.setBounds(1.9975F, 1.9975F);
             this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).setBaseValue(0.3F);
             this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).setBaseValue(8.0);
@@ -145,8 +147,8 @@ public class GuardianEntity extends HostileEntity {
         this.prevTailAngle = this.tailAngle = 1.0F;
     }
 
-    private void setBeamTarget(int var1) {
-        this.dataTracker.setProperty(17, var1);
+    private void setBeamTarget(int progress) {
+        this.dataTracker.setProperty(17, progress);
     }
 
     public boolean hasBeamTarget() {
@@ -162,9 +164,9 @@ public class GuardianEntity extends HostileEntity {
             if (this.cachedBeamTarget != null) {
                 return this.cachedBeamTarget;
             } else {
-                Entity var1 = this.world.getEntityById(this.dataTracker.getInt(17));
-                if (var1 instanceof LivingEntity) {
-                    this.cachedBeamTarget = (LivingEntity)var1;
+                Entity entity = this.world.getEntityById(this.dataTracker.getInt(17));
+                if (entity instanceof LivingEntity) {
+                    this.cachedBeamTarget = (LivingEntity)entity;
                     return this.cachedBeamTarget;
                 } else {
                     return null;
@@ -176,13 +178,13 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void method_8364(int var1) {
-        super.method_8364(var1);
-        if (var1 == 16) {
+    public void method_8364(int i) {
+        super.method_8364(i);
+        if (i == 16) {
             if (this.isElder() && this.width < 1.0F) {
                 this.setBounds(1.9975F, 1.9975F);
             }
-        } else if (var1 == 17) {
+        } else if (i == 17) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
         }
@@ -231,10 +233,10 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return this.world.getBlockState(var1).getBlock().getMaterial() == Material.WATER
-            ? 10.0F + this.world.getBrightness(var1) - 0.5F
-            : super.getPathfindingFavor(var1);
+    public float getPathfindingFavor(BlockPos pos) {
+        return this.world.getBlockState(pos).getBlock().getMaterial() == Material.WATER
+            ? 10.0F + this.world.getBrightness(pos) - 0.5F
+            : super.getPathfindingFavor(pos);
     }
 
     @Override
@@ -269,15 +271,15 @@ public class GuardianEntity extends HostileEntity {
             }
 
             if (this.areSpikesRetracted() && this.isTouchingWater()) {
-                Vec3d var1 = this.getRotationVector(0.0F);
+                Vec3d vec3d = this.getRotationVector(0.0F);
 
-                for (int var2 = 0; var2 < 2; var2++) {
+                for (int i = 0; i < 2; i++) {
                     this.world
                         .addParticle(
                             ParticleType.BUBBLE,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width - var1.x * 1.5,
-                            this.y + this.random.nextDouble() * this.height - var1.y * 1.5,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width - var1.z * 1.5,
+                            this.x + (this.random.nextDouble() - 0.5) * this.width - vec3d.x * 1.5,
+                            this.y + this.random.nextDouble() * this.height - vec3d.y * 1.5,
+                            this.z + (this.random.nextDouble() - 0.5) * this.width - vec3d.z * 1.5,
                             0.0,
                             0.0,
                             0.0
@@ -290,26 +292,23 @@ public class GuardianEntity extends HostileEntity {
                     this.beamTicks++;
                 }
 
-                LivingEntity var14 = this.getBeamTarget();
-                if (var14 != null) {
-                    this.getLookControl().lookAt(var14, 90.0F, 90.0F);
+                LivingEntity livingEntity = this.getBeamTarget();
+                if (livingEntity != null) {
+                    this.getLookControl().lookAt(livingEntity, 90.0F, 90.0F);
                     this.getLookControl().tick();
-                    double var15 = this.getBeamProgress(0.0F);
-                    double var4 = var14.x - this.x;
-                    double var6 = var14.y + var14.height * 0.5F - (this.y + this.getEyeHeight());
-                    double var8 = var14.z - this.z;
-                    double var10 = Math.sqrt(var4 * var4 + var6 * var6 + var8 * var8);
-                    var4 /= var10;
-                    var6 /= var10;
-                    var8 /= var10;
-                    double var12 = this.random.nextDouble();
+                    double d = this.getBeamProgress(0.0F);
+                    double e = livingEntity.x - this.x;
+                    double f = livingEntity.y + livingEntity.height * 0.5F - (this.y + this.getEyeHeight());
+                    double g = livingEntity.z - this.z;
+                    double h = Math.sqrt(e * e + f * f + g * g);
+                    e /= h;
+                    f /= h;
+                    g /= h;
+                    double j = this.random.nextDouble();
 
-                    while (var12 < var10) {
-                        var12 += 1.8 - var15 + this.random.nextDouble() * (1.7 - var15);
-                        this.world
-                            .addParticle(
-                                ParticleType.BUBBLE, this.x + var4 * var12, this.y + var6 * var12 + this.getEyeHeight(), this.z + var8 * var12, 0.0, 0.0, 0.0
-                            );
+                    while (j < h) {
+                        j += 1.8 - d + this.random.nextDouble() * (1.7 - d);
+                        this.world.addParticle(ParticleType.BUBBLE, this.x + e * j, this.y + f * j + this.getEyeHeight(), this.z + g * j, 0.0, 0.0, 0.0);
                     }
                 }
             }
@@ -334,34 +333,40 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getSpikesExtension(float var1) {
-        return this.prevSpikesExtension + (this.spikesExtension - this.prevSpikesExtension) * var1;
+    public float getSpikesExtension(float tickDelta) {
+        return this.prevSpikesExtension + (this.spikesExtension - this.prevSpikesExtension) * tickDelta;
     }
 
     @Environment(EnvType.CLIENT)
-    public float getTailAngle(float var1) {
-        return this.prevTailAngle + (this.tailAngle - this.prevTailAngle) * var1;
+    public float getTailAngle(float tickDelta) {
+        return this.prevTailAngle + (this.tailAngle - this.prevTailAngle) * tickDelta;
     }
 
-    public float getBeamProgress(float var1) {
-        return (this.beamTicks + var1) / this.getWarmupTime();
+    public float getBeamProgress(float tickDelta) {
+        return (this.beamTicks + tickDelta) / this.getWarmupTime();
     }
 
     @Override
     protected void creatureTick() {
         super.creatureTick();
         if (this.isElder()) {
-            short var1 = 1200;
-            short var2 = 1200;
-            short var3 = 6000;
-            byte var4 = 2;
+            int i = 1200;
+            int j = 1200;
+            int k = 6000;
+            int l = 2;
             if ((this.ticksAlive + this.getEntityId()) % 1200 == 0) {
-                StatusEffect var5 = StatusEffect.MINING_FATIGUE;
+                StatusEffect statusEffect = StatusEffect.MINING_FATIGUE;
 
-                for (ServerPlayerEntity var8 : this.world.method_8536(ServerPlayerEntity.class, new class_4545(this))) {
-                    if (!var8.hasStatusEffect(var5) || var8.getEffectInstance(var5).getAmplifier() < 2 || var8.getEffectInstance(var5).getDuration() < 1200) {
-                        var8.networkHandler.sendPacket(new GameStateChangeS2CPacket(10, 0.0F));
-                        var8.addStatusEffect(new StatusEffectInstance(var5.id, 6000, 2));
+                for (ServerPlayerEntity serverPlayerEntity : this.world.method_8536(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
+                    public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+                        return GuardianEntity.this.squaredDistanceTo(serverPlayerEntity) < 2500.0 && serverPlayerEntity.interactionManager.isSurvival();
+                    }
+                })) {
+                    if (!serverPlayerEntity.hasStatusEffect(statusEffect)
+                        || serverPlayerEntity.getEffectInstance(statusEffect).getAmplifier() < 2
+                        || serverPlayerEntity.getEffectInstance(statusEffect).getDuration() < 1200) {
+                        serverPlayerEntity.networkHandler.sendPacket(new GameStateChangeS2CPacket(10, 0.0F));
+                        serverPlayerEntity.addStatusEffect(new StatusEffectInstance(statusEffect.id, 6000, 2));
                     }
                 }
             }
@@ -373,27 +378,27 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3) + this.random.nextInt(var2 + 1);
-        if (var3 > 0) {
-            this.dropItem(new ItemStack(Items.PRISMARINE_SHARD, var3, 0), 1.0F);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        int i = this.random.nextInt(3) + this.random.nextInt(lootingMultiplier + 1);
+        if (i > 0) {
+            this.dropItem(new ItemStack(Items.PRISMARINE_SHARD, i, 0), 1.0F);
         }
 
-        if (this.random.nextInt(3 + var2) > 1) {
-            this.dropItem(new ItemStack(Items.RAW_FISH, 1, FishType.COD.getMeta()), 1.0F);
-        } else if (this.random.nextInt(3 + var2) > 1) {
+        if (this.random.nextInt(3 + lootingMultiplier) > 1) {
+            this.dropItem(new ItemStack(Items.RAW_FISH, 1, FishItem.FishType.COD.getId()), 1.0F);
+        } else if (this.random.nextInt(3 + lootingMultiplier) > 1) {
             this.dropItem(new ItemStack(Items.PRISMARINE_CRYSTALS, 1, 0), 1.0F);
         }
 
-        if (var1 && this.isElder()) {
+        if (allowDrops && this.isElder()) {
             this.dropItem(new ItemStack(Blocks.SPONGE, 1, 1), 1.0F);
         }
     }
 
     @Override
     protected void method_4473() {
-        ItemStack var1 = ((WeightedRandomFishingLoot)Weighting.method_10887(this.random, FishingBobberEntity.getFishingLoot())).getItemStack(this.random);
-        this.dropItem(var1, 1.0F);
+        ItemStack itemStack = Weighting.rand(this.random, FishingBobberEntity.getFishingLoot()).getItemStack(this.random);
+        this.dropItem(itemStack, 1.0F);
     }
 
     @Override
@@ -412,17 +417,17 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (!this.areSpikesRetracted() && !var1.getMagic() && var1.getSource() instanceof LivingEntity) {
-            LivingEntity var3 = (LivingEntity)var1.getSource();
-            if (!var1.isExplosive()) {
-                var3.damage(DamageSource.thorns(this), 2.0F);
-                var3.playSound("damage.thorns", 0.5F, 1.0F);
+    public boolean damage(DamageSource source, float amount) {
+        if (!this.areSpikesRetracted() && !source.getMagic() && source.getSource() instanceof LivingEntity) {
+            LivingEntity livingEntity = (LivingEntity)source.getSource();
+            if (!source.isExplosive()) {
+                livingEntity.damage(DamageSource.thorns(this), 2.0F);
+                livingEntity.playSound("damage.thorns", 0.5F, 1.0F);
             }
         }
 
         this.wanderAroundGoal.ignoreChanceOnce();
-        return super.damage(var1, var2);
+        return super.damage(source, amount);
     }
 
     @Override
@@ -431,10 +436,10 @@ public class GuardianEntity extends HostileEntity {
     }
 
     @Override
-    public void travel(float var1, float var2) {
+    public void travel(float f, float g) {
         if (this.canMoveVoluntarily()) {
             if (this.isTouchingWater()) {
-                this.updateVelocity(var1, var2, 0.1F);
+                this.updateVelocity(f, g, 0.1F);
                 this.move(this.velocityX, this.velocityY, this.velocityZ);
                 this.velocityX *= 0.9F;
                 this.velocityY *= 0.9F;
@@ -443,10 +448,144 @@ public class GuardianEntity extends HostileEntity {
                     this.velocityY -= 0.005;
                 }
             } else {
-                super.travel(var1, var2);
+                super.travel(f, g);
             }
         } else {
-            super.travel(var1, var2);
+            super.travel(f, g);
+        }
+    }
+
+    static class AttackPredicate implements Predicate<LivingEntity> {
+        private GuardianEntity guardian;
+
+        public AttackPredicate(GuardianEntity guardianEntity) {
+            this.guardian = guardianEntity;
+        }
+
+        public boolean apply(LivingEntity livingEntity) {
+            return (livingEntity instanceof PlayerEntity || livingEntity instanceof SquidEntity) && livingEntity.squaredDistanceTo(this.guardian) > 9.0;
+        }
+    }
+
+    static class FireBeamGoal extends Goal {
+        private GuardianEntity guardian;
+        private int beamTicks;
+
+        public FireBeamGoal(GuardianEntity guardianEntity) {
+            this.guardian = guardianEntity;
+            this.setCategoryBits(3);
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity livingEntity = this.guardian.getTarget();
+            return livingEntity != null && livingEntity.isAlive();
+        }
+
+        @Override
+        public boolean shouldContinue() {
+            return super.shouldContinue() && (this.guardian.isElder() || this.guardian.squaredDistanceTo(this.guardian.getTarget()) > 9.0);
+        }
+
+        @Override
+        public void start() {
+            this.beamTicks = -10;
+            this.guardian.getNavigation().stop();
+            this.guardian.getLookControl().lookAt(this.guardian.getTarget(), 90.0F, 90.0F);
+            this.guardian.velocityDirty = true;
+        }
+
+        @Override
+        public void stop() {
+            this.guardian.setBeamTarget(0);
+            this.guardian.setTarget(null);
+            this.guardian.wanderAroundGoal.ignoreChanceOnce();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity livingEntity = this.guardian.getTarget();
+            this.guardian.getNavigation().stop();
+            this.guardian.getLookControl().lookAt(livingEntity, 90.0F, 90.0F);
+            if (!this.guardian.canSee(livingEntity)) {
+                this.guardian.setTarget(null);
+            } else {
+                this.beamTicks++;
+                if (this.beamTicks == 0) {
+                    this.guardian.setBeamTarget(this.guardian.getTarget().getEntityId());
+                    this.guardian.world.sendEntityStatus(this.guardian, (byte)21);
+                } else if (this.beamTicks >= this.guardian.getWarmupTime()) {
+                    float f = 1.0F;
+                    if (this.guardian.world.getGlobalDifficulty() == Difficulty.HARD) {
+                        f += 2.0F;
+                    }
+
+                    if (this.guardian.isElder()) {
+                        f += 2.0F;
+                    }
+
+                    livingEntity.damage(DamageSource.magic(this.guardian, this.guardian), f);
+                    livingEntity.damage(
+                        DamageSource.mob(this.guardian), (float)this.guardian.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue()
+                    );
+                    this.guardian.setTarget(null);
+                } else if (this.beamTicks >= 60 && this.beamTicks % 20 == 0) {
+                }
+
+                super.tick();
+            }
+        }
+    }
+
+    static class GuardianMoveControl extends MoveControl {
+        private GuardianEntity guardian;
+
+        public GuardianMoveControl(GuardianEntity guardianEntity) {
+            super(guardianEntity);
+            this.guardian = guardianEntity;
+        }
+
+        @Override
+        public void updateMovement() {
+            if (this.moving && !this.guardian.getNavigation().isIdle()) {
+                double d = this.targetX - this.guardian.x;
+                double e = this.targetY - this.guardian.y;
+                double f = this.targetZ - this.guardian.z;
+                double g = d * d + e * e + f * f;
+                g = MathHelper.sqrt(g);
+                e /= g;
+                float h = (float)(MathHelper.atan2(f, d) * 180.0 / (float) Math.PI) - 90.0F;
+                this.guardian.yaw = this.wrapDegrees(this.guardian.yaw, h, 30.0F);
+                this.guardian.bodyYaw = this.guardian.yaw;
+                float i = (float)(this.speed * this.guardian.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED).getValue());
+                this.guardian.setMovementSpeed(this.guardian.getMovementSpeed() + (i - this.guardian.getMovementSpeed()) * 0.125F);
+                double j = Math.sin((this.guardian.ticksAlive + this.guardian.getEntityId()) * 0.5) * 0.05;
+                double k = Math.cos(this.guardian.yaw * (float) Math.PI / 180.0F);
+                double l = Math.sin(this.guardian.yaw * (float) Math.PI / 180.0F);
+                this.guardian.velocityX += j * k;
+                this.guardian.velocityZ += j * l;
+                j = Math.sin((this.guardian.ticksAlive + this.guardian.getEntityId()) * 0.75) * 0.05;
+                this.guardian.velocityY += j * (l + k) * 0.25;
+                this.guardian.velocityY = this.guardian.velocityY + this.guardian.getMovementSpeed() * e * 0.1;
+                LookControl lookControl = this.guardian.getLookControl();
+                double m = this.guardian.x + d / g * 2.0;
+                double n = this.guardian.getEyeHeight() + this.guardian.y + e / g * 1.0;
+                double o = this.guardian.z + f / g * 2.0;
+                double p = lookControl.getLookX();
+                double q = lookControl.getLookY();
+                double r = lookControl.getLookZ();
+                if (!lookControl.isActive()) {
+                    p = m;
+                    q = n;
+                    r = o;
+                }
+
+                this.guardian.getLookControl().lookAt(p + (m - p) * 0.125, q + (n - q) * 0.125, r + (o - r) * 0.125, 10.0F, 40.0F);
+                this.guardian.setSpikesRetracted(true);
+            } else {
+                this.guardian.setMovementSpeed(0.0F);
+                this.guardian.setSpikesRetracted(false);
+            }
         }
     }
 }

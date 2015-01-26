@@ -9,23 +9,23 @@ import net.minecraft.block.BlockState;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.Property;
 
-public class BlockStatePredicate implements Predicate {
+public class BlockStatePredicate implements Predicate<BlockState> {
     private final StateManager stateManager;
-    private final Map properties = Maps.newHashMap();
+    private final Map<Property, Predicate> properties = Maps.newHashMap();
 
-    private BlockStatePredicate(StateManager var1) {
-        this.stateManager = var1;
+    private BlockStatePredicate(StateManager stateManager) {
+        this.stateManager = stateManager;
     }
 
-    public static BlockStatePredicate create(Block var0) {
-        return new BlockStatePredicate(var0.getStateManager());
+    public static BlockStatePredicate create(Block block) {
+        return new BlockStatePredicate(block.getStateManager());
     }
 
-    public boolean apply(BlockState var1) {
-        if (var1 != null && var1.getBlock().equals(this.stateManager.getBlock())) {
-            for (Entry var3 : this.properties.entrySet()) {
-                Comparable var4 = var1.get((Property)var3.getKey());
-                if (!((Predicate)var3.getValue()).apply(var4)) {
+    public boolean apply(BlockState blockState) {
+        if (blockState != null && blockState.getBlock().equals(this.stateManager.getBlock())) {
+            for (Entry<Property, Predicate> entry : this.properties.entrySet()) {
+                Object object = blockState.get(entry.getKey());
+                if (!entry.getValue().apply(object)) {
                     return false;
                 }
             }
@@ -36,12 +36,12 @@ public class BlockStatePredicate implements Predicate {
         }
     }
 
-    public BlockStatePredicate setProperty(Property var1, Predicate var2) {
-        if (!this.stateManager.getProperties().contains(var1)) {
-            throw new IllegalArgumentException(this.stateManager + " cannot support property " + var1);
+    public <V extends Comparable<V>> BlockStatePredicate setProperty(Property<V> property, Predicate<? extends V> predicate) {
+        if (!this.stateManager.getProperties().contains(property)) {
+            throw new IllegalArgumentException(this.stateManager + " cannot support property " + property);
         }
 
-        this.properties.put(var1, var2);
+        this.properties.put(property, predicate);
         return this;
     }
 }

@@ -10,8 +10,8 @@ import net.minecraft.world.World;
 @Environment(EnvType.CLIENT)
 public class ListChunkRenderFactoryImpl implements ChunkRenderFactory {
     @Override
-    public BuiltChunk get(World var1, WorldRenderer var2, BlockPos var3, int var4) {
-        return new ChunkRenderHelperImpl(var1, var2, var3, var4);
+    public BuiltChunk get(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i) {
+        return new ChunkRenderHelperImpl(world, worldRenderer, blockPos, i);
     }
 }
 

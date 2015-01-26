@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.item.Item;
@@ -22,28 +21,28 @@ public class SugarCaneBlock extends Block {
     protected SugarCaneBlock() {
         super(Material.PLANT);
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
-        float var1 = 0.375F;
-        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 1.0F, 0.5F + var1);
+        float f = 0.375F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 1.0F, 0.5F + f);
         this.setTickRandomly(true);
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (var1.getBlockState(var2.down()).getBlock() == Blocks.SUGARCANE || this.placeSugarCaneBlock(var1, var2, var3)) {
-            if (var1.isAir(var2.up())) {
-                int var5 = 1;
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (world.getBlockState(pos.down()).getBlock() == Blocks.SUGARCANE || this.placeSugarCaneBlock(world, pos, state)) {
+            if (world.isAir(pos.up())) {
+                int i = 1;
 
-                while (var1.getBlockState(var2.down(var5)).getBlock() == this) {
-                    var5++;
+                while (world.getBlockState(pos.down(i)).getBlock() == this) {
+                    i++;
                 }
 
-                if (var5 < 3) {
-                    int var6 = (Integer)var3.get(AGE);
-                    if (var6 == 15) {
-                        var1.setBlockState(var2.up(), this.getDefaultState());
-                        var1.setBlockState(var2, var3.with(AGE, 0), 4);
+                if (i < 3) {
+                    int j = state.get(AGE);
+                    if (j == 15) {
+                        world.setBlockState(pos.up(), this.getDefaultState());
+                        world.setBlockState(pos, state.with(AGE, 0), 4);
                     } else {
-                        var1.setBlockState(var2, var3.with(AGE, var6 + 1), 4);
+                        world.setBlockState(pos, state.with(AGE, j + 1), 4);
                     }
                 }
             }
@@ -51,18 +50,18 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2.down()).getBlock();
-        if (var3 == this) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        Block block = world.getBlockState(pos.down()).getBlock();
+        if (block == this) {
             return true;
         }
 
-        if (var3 != Blocks.GRASS && var3 != Blocks.DIRT && var3 != Blocks.SAND) {
+        if (block != Blocks.GRASS && block != Blocks.DIRT && block != Blocks.SAND) {
             return false;
         }
 
-        for (Direction var5 : class_2560.HORIZONTAL) {
-            if (var1.getBlockState(var2.offset(var5).down()).getBlock().getMaterial() == Material.WATER) {
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (world.getBlockState(pos.offset(direction).down()).getBlock().getMaterial() == Material.WATER) {
                 return true;
             }
         }
@@ -71,31 +70,31 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.placeSugarCaneBlock(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        this.placeSugarCaneBlock(world, pos, state);
     }
 
-    protected final boolean placeSugarCaneBlock(World var1, BlockPos var2, BlockState var3) {
-        if (this.canPlaceAt(var1, var2)) {
+    protected final boolean placeSugarCaneBlock(World world, BlockPos blockPos, BlockState blockState) {
+        if (this.canPlaceAt(world, blockPos)) {
             return true;
         }
 
-        this.dropAsItem(var1, var2, var3, 0);
-        var1.setAir(var2);
+        this.dropAsItem(world, blockPos, blockState, 0);
+        world.setAir(blockPos);
         return false;
     }
 
-    public boolean canPlaceAt(World var1, BlockPos var2) {
-        return this.canBePlacedAtPos(var1, var2);
+    public boolean canPlaceAt(World world, BlockPos blockPos) {
+        return this.canBePlacedAtPos(world, blockPos);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.SUGARCANE;
     }
 
@@ -111,14 +110,14 @@ public class SugarCaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Items.SUGARCANE;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
-        return var1.getBiome(var2).getGrassColor(var2);
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
+        return view.getBiome(pos).getGrassColor(pos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -128,13 +127,13 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(AGE, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(AGE, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(AGE);
+    public int getData(BlockState state) {
+        return state.get(AGE);
     }
 
     @Override

@@ -13,30 +13,30 @@ import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.entity.passive.IronGolemEntity;
 
 @Environment(EnvType.CLIENT)
-public class IronGolemFlowerFeatureRenderer implements FeatureRenderer {
+public class IronGolemFlowerFeatureRenderer implements FeatureRenderer<IronGolemEntity> {
     private final IronGolemEntityRenderer ironGolemRenderer;
 
-    public IronGolemFlowerFeatureRenderer(IronGolemEntityRenderer var1) {
-        this.ironGolemRenderer = var1;
+    public IronGolemFlowerFeatureRenderer(IronGolemEntityRenderer ironGolemEntityRenderer) {
+        this.ironGolemRenderer = ironGolemEntityRenderer;
     }
 
-    public void render(IronGolemEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.getLookingAtVillagerTicks() != 0) {
-            BlockRenderManager var9 = MinecraftClient.getInstance().getBlockRenderManager();
+    public void render(IronGolemEntity ironGolemEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (ironGolemEntity.getLookingAtVillagerTicks() != 0) {
+            BlockRenderManager blockRenderManager = MinecraftClient.getInstance().getBlockRenderManager();
             GlStateManager.enableRescaleNormal();
             GlStateManager.pushMatrix();
             GlStateManager.rotate(5.0F + 180.0F * ((IronGolemEntityModel)this.ironGolemRenderer.getModel()).field_1553.posX / (float) Math.PI, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotate(90.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.translate(-0.9375F, -0.625F, -0.9375F);
-            float var10 = 0.5F;
-            GlStateManager.scale(var10, -var10, var10);
-            int var11 = var1.getLightmapCoordinates(var4);
-            int var12 = var11 % 65536;
-            int var13 = var11 / 65536;
-            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var12 / 1.0F, var13 / 1.0F);
+            float m = 0.5F;
+            GlStateManager.scale(m, -m, m);
+            int n = ironGolemEntity.getLightmapCoordinates(h);
+            int o = n % 65536;
+            int p = n / 65536;
+            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, o / 1.0F, p / 1.0F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.ironGolemRenderer.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
-            var9.renderBlockEntity(Blocks.RED_FLOWER.getDefaultState(), 1.0F);
+            blockRenderManager.renderBlockEntity(Blocks.RED_FLOWER.getDefaultState(), 1.0F);
             GlStateManager.popMatrix();
             GlStateManager.disableRescaleNormal();
         }

@@ -5,26 +5,25 @@ import java.util.Collection;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2290;
 import net.minecraft.util.Formatting;
 
 public class Team extends AbstractTeam {
     private final Scoreboard scoreboardInstance;
     private final String name;
-    private final Set playerList = Sets.newHashSet();
+    private final Set<String> playerList = Sets.newHashSet();
     private String displayName;
     private String prefix = "";
     private String suffix = "";
     private boolean friendlyFire = true;
     private boolean showFriendlyInvisibles = true;
-    private class_2290 field_10271 = class_2290.ALWAYS;
-    private class_2290 field_10272 = class_2290.ALWAYS;
+    private AbstractTeam.VisibilityRule nameTagVisibilityRule = AbstractTeam.VisibilityRule.ALWAYS;
+    private AbstractTeam.VisibilityRule deathMessageVisibilityRule = AbstractTeam.VisibilityRule.ALWAYS;
     private Formatting currentFormatting = Formatting.RESET;
 
-    public Team(Scoreboard var1, String var2) {
-        this.scoreboardInstance = var1;
-        this.name = var2;
-        this.displayName = var2;
+    public Team(Scoreboard scoreboard, String string) {
+        this.scoreboardInstance = scoreboard;
+        this.name = string;
+        this.displayName = string;
     }
 
     @Override
@@ -36,17 +35,17 @@ public class Team extends AbstractTeam {
         return this.displayName;
     }
 
-    public void setDisplayName(String var1) {
-        if (var1 == null) {
+    public void setDisplayName(String displayName) {
+        if (displayName == null) {
             throw new IllegalArgumentException("Name cannot be null");
         }
 
-        this.displayName = var1;
+        this.displayName = displayName;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
     @Override
-    public Collection getPlayerList() {
+    public Collection<String> getPlayerList() {
         return this.playerList;
     }
 
@@ -54,12 +53,12 @@ public class Team extends AbstractTeam {
         return this.prefix;
     }
 
-    public void setPrefix(String var1) {
-        if (var1 == null) {
+    public void setPrefix(String prefix) {
+        if (prefix == null) {
             throw new IllegalArgumentException("Prefix cannot be null");
         }
 
-        this.prefix = var1;
+        this.prefix = prefix;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
@@ -67,18 +66,18 @@ public class Team extends AbstractTeam {
         return this.suffix;
     }
 
-    public void setSuffix(String var1) {
-        this.suffix = var1;
+    public void setSuffix(String suffix) {
+        this.suffix = suffix;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
     @Override
-    public String decorateName(String var1) {
-        return this.getPrefix() + var1 + this.getSuffix();
+    public String decorateName(String name) {
+        return this.getPrefix() + name + this.getSuffix();
     }
 
-    public static String decorateName(AbstractTeam var0, String var1) {
-        return var0 == null ? var1 : var0.decorateName(var1);
+    public static String decorateName(AbstractTeam team, String name) {
+        return team == null ? name : team.decorateName(name);
     }
 
     @Override
@@ -86,8 +85,8 @@ public class Team extends AbstractTeam {
         return this.friendlyFire;
     }
 
-    public void setFriendlyFireAllowed(boolean var1) {
-        this.friendlyFire = var1;
+    public void setFriendlyFireAllowed(boolean friendlyFire) {
+        this.friendlyFire = friendlyFire;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
@@ -96,52 +95,52 @@ public class Team extends AbstractTeam {
         return this.showFriendlyInvisibles;
     }
 
-    public void setShowFriendlyInvisibles(boolean var1) {
-        this.showFriendlyInvisibles = var1;
+    public void setShowFriendlyInvisibles(boolean showFriendlyInvisible) {
+        this.showFriendlyInvisibles = showFriendlyInvisible;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
     @Override
-    public class_2290 method_9363() {
-        return this.field_10271;
+    public AbstractTeam.VisibilityRule getNameTagVisibilityRule() {
+        return this.nameTagVisibilityRule;
     }
 
     @Override
-    public class_2290 method_9364() {
-        return this.field_10272;
+    public AbstractTeam.VisibilityRule getDeathMessageVisibilityRule() {
+        return this.deathMessageVisibilityRule;
     }
 
-    public void method_9353(class_2290 var1) {
-        this.field_10271 = var1;
+    public void setNameTagVisibilityRule(AbstractTeam.VisibilityRule rule) {
+        this.nameTagVisibilityRule = rule;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
-    public void method_9354(class_2290 var1) {
-        this.field_10272 = var1;
+    public void setDeathMessageVisibilityRule(AbstractTeam.VisibilityRule rule) {
+        this.deathMessageVisibilityRule = rule;
         this.scoreboardInstance.updateScoreboardTeam(this);
     }
 
     public int getFriendlyFlagsBitwise() {
-        byte var1 = 0;
+        int i = 0;
         if (this.isFriendlyFireAllowed()) {
-            var1 |= 1;
+            i |= 1;
         }
 
         if (this.shouldShowFriendlyInvisibles()) {
-            var1 |= 2;
+            i |= 2;
         }
 
-        return var1;
+        return i;
     }
 
     @Environment(EnvType.CLIENT)
-    public void setFriendlyFlagsBitwise(int var1) {
-        this.setFriendlyFireAllowed((var1 & 1) > 0);
-        this.setShowFriendlyInvisibles((var1 & 2) > 0);
+    public void setFriendlyFlagsBitwise(int bit) {
+        this.setFriendlyFireAllowed((bit & 1) > 0);
+        this.setShowFriendlyInvisibles((bit & 2) > 0);
     }
 
-    public void setFormatting(Formatting var1) {
-        this.currentFormatting = var1;
+    public void setFormatting(Formatting formatting) {
+        this.currentFormatting = formatting;
     }
 
     public Formatting getFormatting() {

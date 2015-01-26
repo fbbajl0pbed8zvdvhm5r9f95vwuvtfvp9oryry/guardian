@@ -6,17 +6,17 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 
 public class ShovelItem extends ToolItem {
-    private static final Set EFFECTIVE_BLOCKS = Sets.newHashSet(
+    private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
         Blocks.CLAY, Blocks.DIRT, Blocks.FARMLAND, Blocks.GRASS, Blocks.GRAVEL, Blocks.MYCELIUM, Blocks.SAND, Blocks.SNOW, Blocks.SNOW_LAYER, Blocks.SOULSAND
     );
 
-    public ShovelItem(ToolMaterial var1) {
-        super(1.0F, var1, EFFECTIVE_BLOCKS);
+    public ShovelItem(Item.ToolMaterialType toolMaterialType) {
+        super(1.0F, toolMaterialType, EFFECTIVE_BLOCKS);
     }
 
     @Override
-    public boolean isEffectiveOn(Block var1) {
-        return var1 == Blocks.SNOW_LAYER ? true : var1 == Blocks.SNOW;
+    public boolean isEffectiveOn(Block block) {
+        return block == Blocks.SNOW_LAYER ? true : block == Blocks.SNOW;
     }
 }
 

@@ -11,18 +11,18 @@ public class Sound {
     private double volume;
     private double pitch;
 
-    public Sound(Identifier var1, double var2, double var4, boolean var6) {
-        this.id = var1;
-        this.volume = var2;
-        this.pitch = var4;
-        this.field_8187 = var6;
+    public Sound(Identifier identifier, double d, double e, boolean bl) {
+        this.id = identifier;
+        this.volume = d;
+        this.pitch = e;
+        this.field_8187 = bl;
     }
 
-    public Sound(Sound var1) {
-        this.id = var1.id;
-        this.volume = var1.volume;
-        this.pitch = var1.pitch;
-        this.field_8187 = var1.field_8187;
+    public Sound(Sound sound) {
+        this.id = sound.id;
+        this.volume = sound.volume;
+        this.pitch = sound.pitch;
+        this.field_8187 = sound.field_8187;
     }
 
     public Identifier getIdentifier() {
@@ -33,16 +33,16 @@ public class Sound {
         return this.volume;
     }
 
-    public void setVolume(double var1) {
-        this.volume = var1;
+    public void setVolume(double volume) {
+        this.volume = volume;
     }
 
     public double getPitch() {
         return this.pitch;
     }
 
-    public void setPitch(double var1) {
-        this.pitch = var1;
+    public void setPitch(double pitch) {
+        this.pitch = pitch;
     }
 
     public boolean method_7094() {

@@ -12,8 +12,8 @@ public enum RenderLayer {
 
     private final String name;
 
-    RenderLayer(String var3) {
-        this.name = var3;
+    RenderLayer(String string) {
+        this.name = string;
     }
 
     @Override

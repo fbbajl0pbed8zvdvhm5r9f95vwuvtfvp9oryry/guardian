@@ -2,8 +2,8 @@ package net.minecraft.entity.passive;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2632;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.item.Item;
@@ -29,12 +29,12 @@ public class SquidEntity extends WaterCreatureEntity {
     private float constantVelocityY;
     private float constantVelocityZ;
 
-    public SquidEntity(World var1) {
-        super(var1);
+    public SquidEntity(World world) {
+        super(world);
         this.setBounds(0.95F, 0.95F);
         this.random.setSeed(1 + this.getEntityId());
         this.thrustTimerSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
-        this.goals.add(0, new class_2632(this));
+        this.goals.add(0, new SquidEntity.SwimGoal(this));
     }
 
     @Override
@@ -79,10 +79,10 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3 + var2) + 1;
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        int i = this.random.nextInt(3 + lootingMultiplier) + 1;
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int j = 0; j < i; j++) {
             this.dropItem(new ItemStack(Items.DYE, 1, DyeColor.BLACK.getSwappedId()), 0.0F);
         }
     }
@@ -115,9 +115,9 @@ public class SquidEntity extends WaterCreatureEntity {
 
         if (this.touchingWater) {
             if (this.thrustTimer < (float) Math.PI) {
-                float var1 = this.thrustTimer / (float) Math.PI;
-                this.tentacleAngle = MathHelper.sin(var1 * var1 * (float) Math.PI) * (float) Math.PI * 0.25F;
-                if (var1 > 0.75) {
+                float f = this.thrustTimer / (float) Math.PI;
+                this.tentacleAngle = MathHelper.sin(f * f * (float) Math.PI) * (float) Math.PI * 0.25F;
+                if (f > 0.75) {
                     this.constantVelocityRate = 1.0F;
                     this.turningSpeed = 1.0F;
                 } else {
@@ -135,11 +135,11 @@ public class SquidEntity extends WaterCreatureEntity {
                 this.velocityZ = this.constantVelocityZ * this.constantVelocityRate;
             }
 
-            float var2 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+            float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
             this.bodyYaw = this.bodyYaw + (-((float)MathHelper.atan2(this.velocityX, this.velocityZ)) * 180.0F / (float) Math.PI - this.bodyYaw) * 0.1F;
             this.yaw = this.bodyYaw;
             this.rollAngle = (float)(this.rollAngle + Math.PI * this.turningSpeed * 1.5);
-            this.tiltAngle = this.tiltAngle + (-((float)MathHelper.atan2(var2, this.velocityY)) * 180.0F / (float) Math.PI - this.tiltAngle) * 0.1F;
+            this.tiltAngle = this.tiltAngle + (-((float)MathHelper.atan2(g, this.velocityY)) * 180.0F / (float) Math.PI - this.tiltAngle) * 0.1F;
         } else {
             this.tentacleAngle = MathHelper.abs(MathHelper.sin(this.thrustTimer)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {
@@ -154,7 +154,7 @@ public class SquidEntity extends WaterCreatureEntity {
     }
 
     @Override
-    public void travel(float var1, float var2) {
+    public void travel(float f, float g) {
         this.move(this.velocityX, this.velocityY, this.velocityZ);
     }
 
@@ -165,22 +165,49 @@ public class SquidEntity extends WaterCreatureEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        if (var1 == 19) {
+    public void handleStatus(byte status) {
+        if (status == 19) {
             this.thrustTimer = 0.0F;
         } else {
-            super.handleStatus(var1);
+            super.handleStatus(status);
         }
     }
 
-    public void setConstantVelocity(float var1, float var2, float var3) {
-        this.constantVelocityX = var1;
-        this.constantVelocityY = var2;
-        this.constantVelocityZ = var3;
+    public void setConstantVelocity(float f, float g, float h) {
+        this.constantVelocityX = f;
+        this.constantVelocityY = g;
+        this.constantVelocityZ = h;
     }
 
     public boolean hasConstantVelocity() {
         return this.constantVelocityX != 0.0F || this.constantVelocityY != 0.0F || this.constantVelocityZ != 0.0F;
+    }
+
+    static class SwimGoal extends Goal {
+        private SquidEntity squid;
+
+        public SwimGoal(SquidEntity squidEntity) {
+            this.squid = squidEntity;
+        }
+
+        @Override
+        public boolean canStart() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            int i = this.squid.method_6117();
+            if (i > 100) {
+                this.squid.setConstantVelocity(0.0F, 0.0F, 0.0F);
+            } else if (this.squid.getRandom().nextInt(50) == 0 || !this.squid.touchingWater || !this.squid.hasConstantVelocity()) {
+                float f = this.squid.getRandom().nextFloat() * (float) Math.PI * 2.0F;
+                float g = MathHelper.cos(f) * 0.2F;
+                float h = -0.1F + this.squid.getRandom().nextFloat() * 0.2F;
+                float j = MathHelper.sin(f) * 0.2F;
+                this.squid.setConstantVelocity(g, h, j);
+            }
+        }
     }
 }
 

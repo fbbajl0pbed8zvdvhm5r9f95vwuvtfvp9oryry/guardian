@@ -1,61 +1,89 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2573;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.chunk.Chunk;
 
-public class ChunkDeltaUpdateS2CPacket implements Packet {
+public class ChunkDeltaUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private ChunkPos pos;
-    private class_2573[] field_11601;
+    private ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord[] records;
 
     public ChunkDeltaUpdateS2CPacket() {
     }
 
-    public ChunkDeltaUpdateS2CPacket(int var1, short[] var2, Chunk var3) {
-        this.pos = new ChunkPos(var3.chunkX, var3.chunkZ);
-        this.field_11601 = new class_2573[var1];
+    public ChunkDeltaUpdateS2CPacket(int i, short[] ss, Chunk chunk) {
+        this.pos = new ChunkPos(chunk.chunkX, chunk.chunkZ);
+        this.records = new ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord[i];
 
-        for (int var4 = 0; var4 < this.field_11601.length; var4++) {
-            this.field_11601[var4] = new class_2573(this, var2[var4], var3);
+        for (int j = 0; j < this.records.length; j++) {
+            this.records[j] = new ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord(ss[j], chunk);
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = new ChunkPos(var1.readInt(), var1.readInt());
-        this.field_11601 = new class_2573[var1.readVarInt()];
+    public void read(PacketByteBuf buf) throws IOException {
+        this.pos = new ChunkPos(buf.readInt(), buf.readInt());
+        this.records = new ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord[buf.readVarInt()];
 
-        for (int var2 = 0; var2 < this.field_11601.length; var2++) {
-            this.field_11601[var2] = new class_2573(this, var1.readShort(), (BlockState)Block.BLOCK_STATES.fromId(var1.readVarInt()));
+        for (int i = 0; i < this.records.length; i++) {
+            this.records[i] = new ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord(buf.readShort(), Block.BLOCK_STATES.fromId(buf.readVarInt()));
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.pos.x);
-        var1.writeInt(this.pos.z);
-        var1.writeVarInt(this.field_11601.length);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeInt(this.pos.x);
+        buf.writeInt(this.pos.z);
+        buf.writeVarInt(this.records.length);
 
-        for (class_2573 var5 : this.field_11601) {
-            var1.writeShort(var5.method_10650());
-            var1.writeVarInt(Block.BLOCK_STATES.getId(var5.method_10651()));
+        for (ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord chunkDeltaRecord : this.records) {
+            buf.writeShort(chunkDeltaRecord.getPosShort());
+            buf.writeVarInt(Block.BLOCK_STATES.getId(chunkDeltaRecord.getState()));
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onChunkDeltaUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onChunkDeltaUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public class_2573[] method_10647() {
-        return this.field_11601;
+    public ChunkDeltaUpdateS2CPacket.ChunkDeltaRecord[] getRecords() {
+        return this.records;
+    }
+
+    public class ChunkDeltaRecord {
+        private final short pos;
+        private final BlockState state;
+
+        public ChunkDeltaRecord(short s, BlockState blockState) {
+            this.pos = s;
+            this.state = blockState;
+        }
+
+        public ChunkDeltaRecord(short s, Chunk chunk) {
+            this.pos = s;
+            this.state = chunk.method_9154(this.getBlockPos());
+        }
+
+        public BlockPos getBlockPos() {
+            return new BlockPos(ChunkDeltaUpdateS2CPacket.this.pos.toBlockPos(this.pos >> 12 & 15, this.pos & 255, this.pos >> 8 & 15));
+        }
+
+        public short getPosShort() {
+            return this.pos;
+        }
+
+        public BlockState getState() {
+            return this.state;
+        }
     }
 }
 

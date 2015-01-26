@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.particle.ParticleType;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ParticleS2CPacket implements Packet {
+public class ParticleS2CPacket implements Packet<ClientPlayPacketListener> {
     private ParticleType particleType;
     private float x;
     private float y;
@@ -23,62 +24,60 @@ public class ParticleS2CPacket implements Packet {
     public ParticleS2CPacket() {
     }
 
-    public ParticleS2CPacket(
-        ParticleType var1, boolean var2, float var3, float var4, float var5, float var6, float var7, float var8, float var9, int var10, int... var11
-    ) {
-        this.particleType = var1;
-        this.longDistance = var2;
-        this.x = var3;
-        this.y = var4;
-        this.z = var5;
-        this.offsetX = var6;
-        this.offsetY = var7;
-        this.offsetZ = var8;
-        this.speed = var9;
-        this.count = var10;
-        this.args = var11;
+    public ParticleS2CPacket(ParticleType particleType, boolean bl, float f, float g, float h, float i, float j, float k, float l, int m, int... is) {
+        this.particleType = particleType;
+        this.longDistance = bl;
+        this.x = f;
+        this.y = g;
+        this.z = h;
+        this.offsetX = i;
+        this.offsetY = j;
+        this.offsetZ = k;
+        this.speed = l;
+        this.count = m;
+        this.args = is;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.particleType = ParticleType.getById(var1.readInt());
+    public void read(PacketByteBuf buf) throws IOException {
+        this.particleType = ParticleType.getById(buf.readInt());
         if (this.particleType == null) {
             this.particleType = ParticleType.BARRIER;
         }
 
-        this.longDistance = var1.readBoolean();
-        this.x = var1.readFloat();
-        this.y = var1.readFloat();
-        this.z = var1.readFloat();
-        this.offsetX = var1.readFloat();
-        this.offsetY = var1.readFloat();
-        this.offsetZ = var1.readFloat();
-        this.speed = var1.readFloat();
-        this.count = var1.readInt();
-        int var2 = this.particleType.getArgs();
-        this.args = new int[var2];
+        this.longDistance = buf.readBoolean();
+        this.x = buf.readFloat();
+        this.y = buf.readFloat();
+        this.z = buf.readFloat();
+        this.offsetX = buf.readFloat();
+        this.offsetY = buf.readFloat();
+        this.offsetZ = buf.readFloat();
+        this.speed = buf.readFloat();
+        this.count = buf.readInt();
+        int i = this.particleType.getArgs();
+        this.args = new int[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.args[var3] = var1.readVarInt();
+        for (int j = 0; j < i; j++) {
+            this.args[j] = buf.readVarInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.particleType.getId());
-        var1.writeBoolean(this.longDistance);
-        var1.writeFloat(this.x);
-        var1.writeFloat(this.y);
-        var1.writeFloat(this.z);
-        var1.writeFloat(this.offsetX);
-        var1.writeFloat(this.offsetY);
-        var1.writeFloat(this.offsetZ);
-        var1.writeFloat(this.speed);
-        var1.writeInt(this.count);
-        int var2 = this.particleType.getArgs();
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeInt(this.particleType.getId());
+        buf.writeBoolean(this.longDistance);
+        buf.writeFloat(this.x);
+        buf.writeFloat(this.y);
+        buf.writeFloat(this.z);
+        buf.writeFloat(this.offsetX);
+        buf.writeFloat(this.offsetY);
+        buf.writeFloat(this.offsetZ);
+        buf.writeFloat(this.speed);
+        buf.writeInt(this.count);
+        int i = this.particleType.getArgs();
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            var1.writeVarInt(this.args[var3]);
+        for (int j = 0; j < i; j++) {
+            buf.writeVarInt(this.args[j]);
         }
     }
 
@@ -137,8 +136,8 @@ public class ParticleS2CPacket implements Packet {
         return this.args;
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onParticle(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onParticle(this);
     }
 }
 

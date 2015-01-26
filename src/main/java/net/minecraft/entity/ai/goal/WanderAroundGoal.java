@@ -13,14 +13,14 @@ public class WanderAroundGoal extends Goal {
     private int chance;
     private boolean ignoringChance;
 
-    public WanderAroundGoal(PathAwareEntity var1, double var2) {
-        this(var1, var2, 120);
+    public WanderAroundGoal(PathAwareEntity pathAwareEntity, double d) {
+        this(pathAwareEntity, d, 120);
     }
 
-    public WanderAroundGoal(PathAwareEntity var1, double var2, int var4) {
-        this.mob = var1;
-        this.speed = var2;
-        this.chance = var4;
+    public WanderAroundGoal(PathAwareEntity pathAwareEntity, double d, int i) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
+        this.chance = i;
         this.setCategoryBits(1);
     }
 
@@ -36,14 +36,14 @@ public class WanderAroundGoal extends Goal {
             }
         }
 
-        Vec3d var1 = RandomVectorGenerator.method_2799(this.mob, 10, 7);
-        if (var1 == null) {
+        Vec3d vec3d = RandomVectorGenerator.method_2799(this.mob, 10, 7);
+        if (vec3d == null) {
             return false;
         }
 
-        this.targetX = var1.x;
-        this.targetY = var1.y;
-        this.targetZ = var1.z;
+        this.targetX = vec3d.x;
+        this.targetY = vec3d.y;
+        this.targetZ = vec3d.z;
         this.ignoringChance = false;
         return true;
     }
@@ -62,8 +62,8 @@ public class WanderAroundGoal extends Goal {
         this.ignoringChance = true;
     }
 
-    public void setChance(int var1) {
-        this.chance = var1;
+    public void setChance(int chance) {
+        this.chance = chance;
     }
 }
 

@@ -10,21 +10,21 @@ public class BaseFrustum {
     public float[] modelMatrix = new float[16];
     public float[] clipMatrix = new float[16];
 
-    private double multiply(float[] var1, double var2, double var4, double var6) {
-        return var1[0] * var2 + var1[1] * var4 + var1[2] * var6 + var1[3];
+    private double multiply(float[] frustum, double x, double y, double z) {
+        return frustum[0] * x + frustum[1] * y + frustum[2] * z + frustum[3];
     }
 
-    public boolean isInFrustum(double var1, double var3, double var5, double var7, double var9, double var11) {
-        for (int var13 = 0; var13 < 6; var13++) {
-            float[] var14 = this.homogeneousCoordinates[var13];
-            if (!(this.multiply(var14, var1, var3, var5) > 0.0)
-                && !(this.multiply(var14, var7, var3, var5) > 0.0)
-                && !(this.multiply(var14, var1, var9, var5) > 0.0)
-                && !(this.multiply(var14, var7, var9, var5) > 0.0)
-                && !(this.multiply(var14, var1, var3, var11) > 0.0)
-                && !(this.multiply(var14, var7, var3, var11) > 0.0)
-                && !(this.multiply(var14, var1, var9, var11) > 0.0)
-                && !(this.multiply(var14, var7, var9, var11) > 0.0)) {
+    public boolean isInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        for (int i = 0; i < 6; i++) {
+            float[] fs = this.homogeneousCoordinates[i];
+            if (!(this.multiply(fs, minX, minY, minZ) > 0.0)
+                && !(this.multiply(fs, maxX, minY, minZ) > 0.0)
+                && !(this.multiply(fs, minX, maxY, minZ) > 0.0)
+                && !(this.multiply(fs, maxX, maxY, minZ) > 0.0)
+                && !(this.multiply(fs, minX, minY, maxZ) > 0.0)
+                && !(this.multiply(fs, maxX, minY, maxZ) > 0.0)
+                && !(this.multiply(fs, minX, maxY, maxZ) > 0.0)
+                && !(this.multiply(fs, maxX, maxY, maxZ) > 0.0)) {
                 return false;
             }
         }

@@ -4,38 +4,46 @@ import java.util.Collection;
 import java.util.Random;
 
 public class Weighting {
-    public static int getRate(Collection var0) {
-        int var1 = 0;
+    public static int getRate(Collection<? extends Weighting.Weight> pool) {
+        int i = 0;
 
-        for (Weight var3 : var0) {
-            var1 += var3.weight;
+        for (Weighting.Weight weight : pool) {
+            i += weight.weight;
         }
 
-        return var1;
+        return i;
     }
 
-    public static Weight method_10888(Random var0, Collection var1, int var2) {
-        if (var2 <= 0) {
+    public static <T extends Weighting.Weight> T pickRandomly(Random rand, Collection<T> entries, int rate) {
+        if (rate <= 0) {
             throw new IllegalArgumentException();
         }
 
-        int var3 = var0.nextInt(var2);
-        return method_10886(var1, var3);
+        int i = rand.nextInt(rate);
+        return pick(entries, i);
     }
 
-    public static Weight method_10886(Collection var0, int var1) {
-        for (Weight var3 : var0) {
-            var1 -= var3.weight;
-            if (var1 < 0) {
-                return var3;
+    public static <T extends Weighting.Weight> T pick(Collection<T> entries, int rate) {
+        for (T weight : entries) {
+            rate -= weight.weight;
+            if (rate < 0) {
+                return weight;
             }
         }
 
         return null;
     }
 
-    public static Weight method_10887(Random var0, Collection var1) {
-        return method_10888(var0, var1, getRate(var1));
+    public static <T extends Weighting.Weight> T rand(Random rand, Collection<T> entries) {
+        return pickRandomly(rand, entries, getRate(entries));
+    }
+
+    public static class Weight {
+        protected int weight;
+
+        public Weight(int i) {
+            this.weight = i;
+        }
     }
 }
 

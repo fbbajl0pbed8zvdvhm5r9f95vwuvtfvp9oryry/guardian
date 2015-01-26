@@ -8,16 +8,12 @@ import io.netty.buffer.Unpooled;
 import java.io.File;
 import java.net.SocketAddress;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2578;
-import net.minecraft.class_2582;
-import net.minecraft.class_4966;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -58,10 +54,11 @@ import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.UserCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.PlayerDataHandler;
 import net.minecraft.world.World;
 import net.minecraft.world.border.WorldBorder;
+import net.minecraft.world.border.WorldBorderListener;
+import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -74,484 +71,542 @@ public abstract class PlayerManager {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final SimpleDateFormat DATE_FORMATTER = new SimpleDateFormat("yyyy-MM-dd 'at' HH:mm:ss z");
     private final MinecraftServer server;
-    private final List players = Lists.newArrayList();
-    private final Map playerMap = Maps.newHashMap();
+    private final List<ServerPlayerEntity> players = Lists.newArrayList();
+    private final Map<UUID, ServerPlayerEntity> playerMap = Maps.newHashMap();
     private final BannedPlayerList bannedProfiles = new BannedPlayerList(BANNED_PLAYERS_FILE);
     private final BannedIpList bannedIps = new BannedIpList(BANNED_IPS_FILE);
     private final OperatorList ops = new OperatorList(OPERATORS_FILE);
     private final Whitelist whitelist = new Whitelist(WHITELIST_FILE);
-    private final Map advancementTrackers = Maps.newHashMap();
+    private final Map<UUID, ServerStatHandler> advancementTrackers = Maps.newHashMap();
     private PlayerDataHandler saveHandler;
     private boolean whitelistEnabled;
     protected int maxPlayers;
     private int viewDistance;
-    private GameMode field_2719;
+    private LevelInfo.GameMode gameMode;
     private boolean cheatsAllowed;
     private int latencyUpdateTimer;
 
-    public PlayerManager(MinecraftServer var1) {
-        this.server = var1;
+    public PlayerManager(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
         this.bannedProfiles.setEnabled(false);
         this.bannedIps.setEnabled(false);
         this.maxPlayers = 8;
     }
 
-    public void onPlayerConnect(ClientConnection var1, ServerPlayerEntity var2) {
-        GameProfile var3 = var2.getGameProfile();
-        UserCache var4 = this.server.getUserCache();
-        GameProfile var5 = var4.getByUuid(var3.getId());
-        String var6 = var5 == null ? var3.getName() : var5.getName();
-        var4.add(var3);
-        NbtCompound var7 = this.loadPlayerData(var2);
-        var2.setWorld(this.server.getWorld(var2.dimension));
-        var2.interactionManager.setWorld((ServerWorld)var2.world);
-        String var8 = "local";
-        if (var1.getAddress() != null) {
-            var8 = var1.getAddress().toString();
+    public void onPlayerConnect(ClientConnection connection, ServerPlayerEntity player) {
+        GameProfile gameProfile = player.getGameProfile();
+        UserCache userCache = this.server.getUserCache();
+        GameProfile gameProfile2 = userCache.getByUuid(gameProfile.getId());
+        String string = gameProfile2 == null ? gameProfile.getName() : gameProfile2.getName();
+        userCache.add(gameProfile);
+        NbtCompound nbtCompound = this.loadPlayerData(player);
+        player.setWorld(this.server.getWorld(player.dimension));
+        player.interactionManager.setWorld((ServerWorld)player.world);
+        String string2 = "local";
+        if (connection.getAddress() != null) {
+            string2 = connection.getAddress().toString();
         }
 
         LOGGER.info(
-            var2.getTranslationKey() + "[" + var8 + "] logged in with entity id " + var2.getEntityId() + " at (" + var2.x + ", " + var2.y + ", " + var2.z + ")"
+            player.getTranslationKey()
+                + "["
+                + string2
+                + "] logged in with entity id "
+                + player.getEntityId()
+                + " at ("
+                + player.x
+                + ", "
+                + player.y
+                + ", "
+                + player.z
+                + ")"
         );
-        ServerWorld var9 = this.server.getWorld(var2.dimension);
-        LevelProperties var10 = var9.getLevelProperties();
-        BlockPos var11 = var9.getSpawnPos();
-        this.setGameMode(var2, null, var9);
-        ServerPlayNetworkHandler var12 = new ServerPlayNetworkHandler(this.server, var1, var2);
-        var12.sendPacket(
+        ServerWorld serverWorld = this.server.getWorld(player.dimension);
+        LevelProperties levelProperties = serverWorld.getLevelProperties();
+        BlockPos blockPos = serverWorld.getSpawnPos();
+        this.setGameMode(player, null, serverWorld);
+        ServerPlayNetworkHandler serverPlayNetworkHandler = new ServerPlayNetworkHandler(this.server, connection, player);
+        serverPlayNetworkHandler.sendPacket(
             new GameJoinS2CPacket(
-                var2.getEntityId(),
-                var2.interactionManager.getGameMode(),
-                var10.isHardcore(),
-                var9.dimension.getType(),
-                var9.getGlobalDifficulty(),
+                player.getEntityId(),
+                player.interactionManager.getGameMode(),
+                levelProperties.isHardcore(),
+                serverWorld.dimension.getType(),
+                serverWorld.getGlobalDifficulty(),
                 this.getMaxPlayerCount(),
-                var10.getGeneratorType(),
-                var9.getGameRules().getBoolean("reducedDebugInfo")
+                levelProperties.getGeneratorType(),
+                serverWorld.getGameRules().getBoolean("reducedDebugInfo")
             )
         );
-        var12.sendPacket(new CustomPayloadS2CPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(this.getServer().getServerModName())));
-        var12.sendPacket(new DifficultyS2CPacket(var10.getDifficulty(), var10.isDifficultyLocked()));
-        var12.sendPacket(new PlayerSpawnPositionS2CPacket(var11));
-        var12.sendPacket(new PlayerAbilitiesS2CPacket(var2.abilities));
-        var12.sendPacket(new HeldItemChangeS2CPacket(var2.inventory.selectedSlot));
-        var2.getStatHandler().updateStatSet();
-        var2.getStatHandler().method_8275(var2);
-        this.sendScoreboard((ServerScoreboard)var9.getScoreboard(), var2);
+        serverPlayNetworkHandler.sendPacket(
+            new CustomPayloadS2CPacket("MC|Brand", new PacketByteBuf(Unpooled.buffer()).writeString(this.getServer().getServerModName()))
+        );
+        serverPlayNetworkHandler.sendPacket(new DifficultyS2CPacket(levelProperties.getDifficulty(), levelProperties.isDifficultyLocked()));
+        serverPlayNetworkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(blockPos));
+        serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(player.abilities));
+        serverPlayNetworkHandler.sendPacket(new HeldItemChangeS2CPacket(player.inventory.selectedSlot));
+        player.getStatHandler().updateStatSet();
+        player.getStatHandler().method_8275(player);
+        this.sendScoreboard((ServerScoreboard)serverWorld.getScoreboard(), player);
         this.server.forcePlayerSampleUpdate();
-        TranslatableText var13;
-        if (!var2.getTranslationKey().equalsIgnoreCase(var6)) {
-            var13 = new TranslatableText("multiplayer.player.joined.renamed", var2.getName(), var6);
+        TranslatableText translatableText;
+        if (!player.getTranslationKey().equalsIgnoreCase(string)) {
+            translatableText = new TranslatableText("multiplayer.player.joined.renamed", player.getName(), string);
         } else {
-            var13 = new TranslatableText("multiplayer.player.joined", var2.getName());
+            translatableText = new TranslatableText("multiplayer.player.joined", player.getName());
         }
 
-        var13.getStyle().setFormatting(Formatting.YELLOW);
-        this.sendToAll(var13);
-        this.sendPlayerList(var2);
-        var12.requestTeleport(var2.x, var2.y, var2.z, var2.yaw, var2.pitch);
-        this.sendWorldInfo(var2, var9);
+        translatableText.getStyle().setFormatting(Formatting.YELLOW);
+        this.sendToAll(translatableText);
+        this.sendPlayerList(player);
+        serverPlayNetworkHandler.requestTeleport(player.x, player.y, player.z, player.yaw, player.pitch);
+        this.sendWorldInfo(player, serverWorld);
         if (this.server.getResourcePackUrl().length() > 0) {
-            var2.sendResourcePackUrl(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
+            player.sendResourcePackUrl(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
         }
 
-        for (StatusEffectInstance var15 : var2.getStatusEffectInstances()) {
-            var12.sendPacket(new EntityStatusEffectS2CPacket(var2.getEntityId(), var15));
+        for (StatusEffectInstance statusEffectInstance : player.getStatusEffectInstances()) {
+            serverPlayNetworkHandler.sendPacket(new EntityStatusEffectS2CPacket(player.getEntityId(), statusEffectInstance));
         }
 
-        var2.listenToScreenHandler();
-        if (var7 != null && var7.contains("Riding", 10)) {
-            Entity var16 = EntityType.createInstanceFromNbt(var7.getCompound("Riding"), var9);
-            if (var16 != null) {
-                var16.teleporting = true;
-                var9.spawnEntity(var16);
-                var2.startRiding(var16);
-                var16.teleporting = false;
+        player.listenToScreenHandler();
+        if (nbtCompound != null && nbtCompound.contains("Riding", 10)) {
+            Entity entity = EntityType.createInstanceFromNbt(nbtCompound.getCompound("Riding"), serverWorld);
+            if (entity != null) {
+                entity.teleporting = true;
+                serverWorld.spawnEntity(entity);
+                player.startRiding(entity);
+                entity.teleporting = false;
             }
         }
     }
 
-    protected void sendScoreboard(ServerScoreboard var1, ServerPlayerEntity var2) {
-        HashSet var3 = Sets.newHashSet();
+    protected void sendScoreboard(ServerScoreboard scoreboard, ServerPlayerEntity player) {
+        Set<ScoreboardObjective> set = Sets.newHashSet();
 
-        for (Team var5 : var1.getTeams()) {
-            var2.networkHandler.sendPacket(new TeamS2CPacket(var5, 0));
+        for (Team team : scoreboard.getTeams()) {
+            player.networkHandler.sendPacket(new TeamS2CPacket(team, 0));
         }
 
-        for (int var9 = 0; var9 < 19; var9++) {
-            ScoreboardObjective var10 = var1.getObjectiveForSlot(var9);
-            if (var10 != null && !var3.contains(var10)) {
-                for (Packet var8 : var1.createChangePackets(var10)) {
-                    var2.networkHandler.sendPacket(var8);
+        for (int i = 0; i < 19; i++) {
+            ScoreboardObjective scoreboardObjective = scoreboard.getObjectiveForSlot(i);
+            if (scoreboardObjective != null && !set.contains(scoreboardObjective)) {
+                for (Packet packet : scoreboard.createChangePackets(scoreboardObjective)) {
+                    player.networkHandler.sendPacket(packet);
                 }
 
-                var3.add(var10);
+                set.add(scoreboardObjective);
             }
         }
     }
 
-    public void setMainWorld(ServerWorld[] var1) {
-        this.saveHandler = var1[0].getSaveHandler().getInstance();
-        var1[0].getWorldBorder().addListener(new class_4966(this));
+    public void setMainWorld(ServerWorld[] world) {
+        this.saveHandler = world[0].getSaveHandler().getInstance();
+        world[0].getWorldBorder().addListener(new WorldBorderListener() {
+            @Override
+            public void onSizeChange(WorldBorder border, double newSize) {
+                PlayerManager.this.sendToAll(new WorldBorderS2CPacket(border, WorldBorderS2CPacket.Type.SET_SIZE));
+            }
+
+            @Override
+            public void onInterpolateSize(WorldBorder border, double oldSize, double targetSize, long time) {
+                PlayerManager.this.sendToAll(new WorldBorderS2CPacket(border, WorldBorderS2CPacket.Type.LERP_SIZE));
+            }
+
+            @Override
+            public void onCenterChanged(WorldBorder border, double centerX, double centerZ) {
+                PlayerManager.this.sendToAll(new WorldBorderS2CPacket(border, WorldBorderS2CPacket.Type.SET_CENTER));
+            }
+
+            @Override
+            public void onWarningTimeChanged(WorldBorder border, int newTime) {
+                PlayerManager.this.sendToAll(new WorldBorderS2CPacket(border, WorldBorderS2CPacket.Type.SET_WARNING_TIME));
+            }
+
+            @Override
+            public void onWarningBlocksChanged(WorldBorder border, int warningBlocks) {
+                PlayerManager.this.sendToAll(new WorldBorderS2CPacket(border, WorldBorderS2CPacket.Type.SET_WARNING_BLOCKS));
+            }
+
+            @Override
+            public void onDamagePerBlockChanged(WorldBorder border, double damagePerBlock) {
+            }
+
+            @Override
+            public void onSafeZoneChanged(WorldBorder border, double safeZone) {
+            }
+        });
     }
 
-    public void method_1986(ServerPlayerEntity var1, ServerWorld var2) {
-        ServerWorld var3 = var1.getServerWorld();
-        if (var2 != null) {
-            var2.getPlayerWorldManager().method_2115(var1);
+    public void method_1986(ServerPlayerEntity player, ServerWorld world) {
+        ServerWorld serverWorld = player.getServerWorld();
+        if (world != null) {
+            world.getPlayerWorldManager().method_2115(player);
         }
 
-        var3.getPlayerWorldManager().method_2109(var1);
-        var3.chunkCache.getOrGenerateChunk((int)var1.x >> 4, (int)var1.z >> 4);
+        serverWorld.getPlayerWorldManager().method_2109(player);
+        serverWorld.chunkCache.getOrGenerateChunk((int)player.x >> 4, (int)player.z >> 4);
     }
 
     public int method_1978() {
         return PlayerWorldManager.method_2104(this.getViewDistance());
     }
 
-    public NbtCompound loadPlayerData(ServerPlayerEntity var1) {
-        NbtCompound var2 = this.server.worlds[0].getLevelProperties().getNbt();
-        NbtCompound var3;
-        if (var1.getTranslationKey().equals(this.server.getUserName()) && var2 != null) {
-            var1.fromNbt(var2);
-            var3 = var2;
+    public NbtCompound loadPlayerData(ServerPlayerEntity player) {
+        NbtCompound nbtCompound = this.server.worlds[0].getLevelProperties().getNbt();
+        NbtCompound nbtCompound2;
+        if (player.getTranslationKey().equals(this.server.getUserName()) && nbtCompound != null) {
+            player.fromNbt(nbtCompound);
+            nbtCompound2 = nbtCompound;
             LOGGER.debug("loading single player");
         } else {
-            var3 = this.saveHandler.getPlayerData(var1);
+            nbtCompound2 = this.saveHandler.getPlayerData(player);
         }
 
-        return var3;
+        return nbtCompound2;
     }
 
-    protected void savePlayerData(ServerPlayerEntity var1) {
-        this.saveHandler.savePlayerData(var1);
-        ServerStatHandler var2 = (ServerStatHandler)this.advancementTrackers.get(var1.getUuid());
-        if (var2 != null) {
-            var2.save();
-        }
-    }
-
-    public void sendPlayerList(ServerPlayerEntity var1) {
-        this.players.add(var1);
-        this.playerMap.put(var1.getUuid(), var1);
-        this.sendToAll(new PlayerListS2CPacket(class_2578.ADD_PLAYER, var1));
-        ServerWorld var2 = this.server.getWorld(var1.dimension);
-        var2.spawnEntity(var1);
-        this.method_1986(var1, null);
-
-        for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            var1.networkHandler.sendPacket(new PlayerListS2CPacket(class_2578.ADD_PLAYER, var4));
+    protected void savePlayerData(ServerPlayerEntity player) {
+        this.saveHandler.savePlayerData(player);
+        ServerStatHandler serverStatHandler = this.advancementTrackers.get(player.getUuid());
+        if (serverStatHandler != null) {
+            serverStatHandler.save();
         }
     }
 
-    public void method_2003(ServerPlayerEntity var1) {
-        var1.getServerWorld().getPlayerWorldManager().method_2116(var1);
+    public void sendPlayerList(ServerPlayerEntity player) {
+        this.players.add(player);
+        this.playerMap.put(player.getUuid(), player);
+        this.sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.ADD_PLAYER, player));
+        ServerWorld serverWorld = this.server.getWorld(player.dimension);
+        serverWorld.spawnEntity(player);
+        this.method_1986(player, null);
+
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            player.networkHandler.sendPacket(new PlayerListS2CPacket(PlayerListS2CPacket.Action.ADD_PLAYER, serverPlayerEntity));
+        }
     }
 
-    public void remove(ServerPlayerEntity var1) {
-        var1.incrementStat(Stats.GAMES_LEFT);
-        this.savePlayerData(var1);
-        ServerWorld var2 = var1.getServerWorld();
-        if (var1.vehicle != null) {
-            var2.method_3700(var1.vehicle);
+    public void method_2003(ServerPlayerEntity player) {
+        player.getServerWorld().getPlayerWorldManager().method_2116(player);
+    }
+
+    public void remove(ServerPlayerEntity player) {
+        player.incrementStat(Stats.GAMES_LEFT);
+        this.savePlayerData(player);
+        ServerWorld serverWorld = player.getServerWorld();
+        if (player.vehicle != null) {
+            serverWorld.method_3700(player.vehicle);
             LOGGER.debug("removing player mount");
         }
 
-        var2.removeEntity(var1);
-        var2.getPlayerWorldManager().method_2115(var1);
-        this.players.remove(var1);
-        UUID var3 = var1.getUuid();
-        ServerPlayerEntity var4 = (ServerPlayerEntity)this.playerMap.get(var3);
-        if (var4 == var1) {
-            this.playerMap.remove(var3);
-            this.advancementTrackers.remove(var3);
+        serverWorld.removeEntity(player);
+        serverWorld.getPlayerWorldManager().method_2115(player);
+        this.players.remove(player);
+        UUID uUID = player.getUuid();
+        ServerPlayerEntity serverPlayerEntity = this.playerMap.get(uUID);
+        if (serverPlayerEntity == player) {
+            this.playerMap.remove(uUID);
+            this.advancementTrackers.remove(uUID);
         }
 
-        this.sendToAll(new PlayerListS2CPacket(class_2578.REMOVE_PLAYER, var1));
+        this.sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.REMOVE_PLAYER, player));
     }
 
-    public String checkCanJoin(SocketAddress var1, GameProfile var2) {
-        if (this.bannedProfiles.contains(var2)) {
-            BannedPlayerEntry var5 = (BannedPlayerEntry)this.bannedProfiles.get(var2);
-            String var6 = "You are banned from this server!\nReason: " + var5.getReason();
-            if (var5.getExpiryDate() != null) {
-                var6 = var6 + "\nYour ban will be removed on " + DATE_FORMATTER.format(var5.getExpiryDate());
+    public String checkCanJoin(SocketAddress address, GameProfile profile) {
+        if (this.bannedProfiles.contains(profile)) {
+            BannedPlayerEntry bannedPlayerEntry = this.bannedProfiles.get(profile);
+            String string = "You are banned from this server!\nReason: " + bannedPlayerEntry.getReason();
+            if (bannedPlayerEntry.getExpiryDate() != null) {
+                string = string + "\nYour ban will be removed on " + DATE_FORMATTER.format(bannedPlayerEntry.getExpiryDate());
             }
 
-            return var6;
+            return string;
         } else {
-            if (!this.isWhitelisted(var2)) {
+            if (!this.isWhitelisted(profile)) {
                 return "You are not white-listed on this server!";
             }
 
-            if (this.bannedIps.isBanned(var1)) {
-                BannedIpEntry var3 = this.bannedIps.get(var1);
-                String var4 = "Your IP address is banned from this server!\nReason: " + var3.getReason();
-                if (var3.getExpiryDate() != null) {
-                    var4 = var4 + "\nYour ban will be removed on " + DATE_FORMATTER.format(var3.getExpiryDate());
+            if (this.bannedIps.isBanned(address)) {
+                BannedIpEntry bannedIpEntry = this.bannedIps.get(address);
+                String string2 = "Your IP address is banned from this server!\nReason: " + bannedIpEntry.getReason();
+                if (bannedIpEntry.getExpiryDate() != null) {
+                    string2 = string2 + "\nYour ban will be removed on " + DATE_FORMATTER.format(bannedIpEntry.getExpiryDate());
                 }
 
-                return var4;
+                return string2;
             } else {
                 return this.players.size() >= this.maxPlayers ? "The server is full!" : null;
             }
         }
     }
 
-    public ServerPlayerEntity createPlayer(GameProfile var1) {
-        UUID var2 = PlayerEntity.getUuidFromProfile(var1);
-        ArrayList var3 = Lists.newArrayList();
+    public ServerPlayerEntity createPlayer(GameProfile profile) {
+        UUID uUID = PlayerEntity.getUuidFromProfile(profile);
+        List<ServerPlayerEntity> list = Lists.newArrayList();
 
-        for (int var4 = 0; var4 < this.players.size(); var4++) {
-            ServerPlayerEntity var5 = (ServerPlayerEntity)this.players.get(var4);
-            if (var5.getUuid().equals(var2)) {
-                var3.add(var5);
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            if (serverPlayerEntity.getUuid().equals(uUID)) {
+                list.add(serverPlayerEntity);
             }
         }
 
-        ServerPlayerEntity var7 = (ServerPlayerEntity)this.playerMap.get(var1.getId());
-        if (var7 != null && !var3.contains(var7)) {
-            var3.add(var7);
+        ServerPlayerEntity serverPlayerEntity2 = this.playerMap.get(profile.getId());
+        if (serverPlayerEntity2 != null && !list.contains(serverPlayerEntity2)) {
+            list.add(serverPlayerEntity2);
         }
 
-        for (ServerPlayerEntity var6 : var3) {
-            var6.networkHandler.disconnect("You logged in from another location");
+        for (ServerPlayerEntity serverPlayerEntity3 : list) {
+            serverPlayerEntity3.networkHandler.disconnect("You logged in from another location");
         }
 
-        ServerPlayerInteractionManager var9;
+        ServerPlayerInteractionManager serverPlayerInteractionManager;
         if (this.server.isDemo()) {
-            var9 = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
+            serverPlayerInteractionManager = new DemoServerPlayerInteractionManager(this.server.getWorld(0));
         } else {
-            var9 = new ServerPlayerInteractionManager(this.server.getWorld(0));
+            serverPlayerInteractionManager = new ServerPlayerInteractionManager(this.server.getWorld(0));
         }
 
-        return new ServerPlayerEntity(this.server, this.server.getWorld(0), var1, var9);
+        return new ServerPlayerEntity(this.server, this.server.getWorld(0), profile, serverPlayerInteractionManager);
     }
 
-    public ServerPlayerEntity respawnPlayer(ServerPlayerEntity var1, int var2, boolean var3) {
-        var1.getServerWorld().getEntityTracker().method_2096(var1);
-        var1.getServerWorld().getEntityTracker().method_2101(var1);
-        var1.getServerWorld().getPlayerWorldManager().method_2115(var1);
-        this.players.remove(var1);
-        this.server.getWorld(var1.dimension).method_3700(var1);
-        BlockPos var4 = var1.getSpawnPosition();
-        boolean var5 = var1.isSpawnForced();
-        var1.dimension = var2;
-        ServerPlayerInteractionManager var6;
+    public ServerPlayerEntity respawnPlayer(ServerPlayerEntity player, int dimension, boolean alive) {
+        player.getServerWorld().getEntityTracker().method_2096(player);
+        player.getServerWorld().getEntityTracker().method_2101(player);
+        player.getServerWorld().getPlayerWorldManager().method_2115(player);
+        this.players.remove(player);
+        this.server.getWorld(player.dimension).method_3700(player);
+        BlockPos blockPos = player.getSpawnPosition();
+        boolean bl = player.isSpawnForced();
+        player.dimension = dimension;
+        ServerPlayerInteractionManager serverPlayerInteractionManager;
         if (this.server.isDemo()) {
-            var6 = new DemoServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            serverPlayerInteractionManager = new DemoServerPlayerInteractionManager(this.server.getWorld(player.dimension));
         } else {
-            var6 = new ServerPlayerInteractionManager(this.server.getWorld(var1.dimension));
+            serverPlayerInteractionManager = new ServerPlayerInteractionManager(this.server.getWorld(player.dimension));
         }
 
-        ServerPlayerEntity var7 = new ServerPlayerEntity(this.server, this.server.getWorld(var1.dimension), var1.getGameProfile(), var6);
-        var7.networkHandler = var1.networkHandler;
-        var7.copyFrom(var1, var3);
-        var7.setEntityId(var1.getEntityId());
-        var7.method_10965(var1);
-        ServerWorld var8 = this.server.getWorld(var1.dimension);
-        this.setGameMode(var7, var1, var8);
-        if (var4 != null) {
-            BlockPos var9 = PlayerEntity.findRespawnPosition(this.server.getWorld(var1.dimension), var4, var5);
-            if (var9 != null) {
-                var7.refreshPositionAndAngles(var9.getX() + 0.5F, var9.getY() + 0.1F, var9.getZ() + 0.5F, 0.0F, 0.0F);
-                var7.setPlayerSpawn(var4, var5);
+        ServerPlayerEntity serverPlayerEntity = new ServerPlayerEntity(
+            this.server, this.server.getWorld(player.dimension), player.getGameProfile(), serverPlayerInteractionManager
+        );
+        serverPlayerEntity.networkHandler = player.networkHandler;
+        serverPlayerEntity.copyFrom(player, alive);
+        serverPlayerEntity.setEntityId(player.getEntityId());
+        serverPlayerEntity.method_10965(player);
+        ServerWorld serverWorld = this.server.getWorld(player.dimension);
+        this.setGameMode(serverPlayerEntity, player, serverWorld);
+        if (blockPos != null) {
+            BlockPos blockPos2 = PlayerEntity.findRespawnPosition(this.server.getWorld(player.dimension), blockPos, bl);
+            if (blockPos2 != null) {
+                serverPlayerEntity.refreshPositionAndAngles(blockPos2.getX() + 0.5F, blockPos2.getY() + 0.1F, blockPos2.getZ() + 0.5F, 0.0F, 0.0F);
+                serverPlayerEntity.setPlayerSpawn(blockPos, bl);
             } else {
-                var7.networkHandler.sendPacket(new GameStateChangeS2CPacket(0, 0.0F));
+                serverPlayerEntity.networkHandler.sendPacket(new GameStateChangeS2CPacket(0, 0.0F));
             }
         }
 
-        var8.chunkCache.getOrGenerateChunk((int)var7.x >> 4, (int)var7.z >> 4);
+        serverWorld.chunkCache.getOrGenerateChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
 
-        while (!var8.doesBoxCollide(var7, var7.getBoundingBox()).isEmpty() && var7.y < 256.0) {
-            var7.updatePosition(var7.x, var7.y + 1.0, var7.z);
+        while (!serverWorld.doesBoxCollide(serverPlayerEntity, serverPlayerEntity.getBoundingBox()).isEmpty() && serverPlayerEntity.y < 256.0) {
+            serverPlayerEntity.updatePosition(serverPlayerEntity.x, serverPlayerEntity.y + 1.0, serverPlayerEntity.z);
         }
 
-        var7.networkHandler
+        serverPlayerEntity.networkHandler
             .sendPacket(
                 new PlayerRespawnS2CPacket(
-                    var7.dimension, var7.world.getGlobalDifficulty(), var7.world.getLevelProperties().getGeneratorType(), var7.interactionManager.getGameMode()
+                    serverPlayerEntity.dimension,
+                    serverPlayerEntity.world.getGlobalDifficulty(),
+                    serverPlayerEntity.world.getLevelProperties().getGeneratorType(),
+                    serverPlayerEntity.interactionManager.getGameMode()
                 )
             );
-        BlockPos var10 = var8.getSpawnPos();
-        var7.networkHandler.requestTeleport(var7.x, var7.y, var7.z, var7.yaw, var7.pitch);
-        var7.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(var10));
-        var7.networkHandler.sendPacket(new ExperienceBarUpdateS2CPacket(var7.experienceProgress, var7.totalExperience, var7.experienceLevel));
-        this.sendWorldInfo(var7, var8);
-        var8.getPlayerWorldManager().method_2109(var7);
-        var8.spawnEntity(var7);
-        this.players.add(var7);
-        this.playerMap.put(var7.getUuid(), var7);
-        var7.listenToScreenHandler();
-        var7.setHealth(var7.getHealth());
-        return var7;
+        BlockPos blockPos3 = serverWorld.getSpawnPos();
+        serverPlayerEntity.networkHandler
+            .requestTeleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+        serverPlayerEntity.networkHandler.sendPacket(new PlayerSpawnPositionS2CPacket(blockPos3));
+        serverPlayerEntity.networkHandler
+            .sendPacket(
+                new ExperienceBarUpdateS2CPacket(serverPlayerEntity.experienceProgress, serverPlayerEntity.totalExperience, serverPlayerEntity.experienceLevel)
+            );
+        this.sendWorldInfo(serverPlayerEntity, serverWorld);
+        serverWorld.getPlayerWorldManager().method_2109(serverPlayerEntity);
+        serverWorld.spawnEntity(serverPlayerEntity);
+        this.players.add(serverPlayerEntity);
+        this.playerMap.put(serverPlayerEntity.getUuid(), serverPlayerEntity);
+        serverPlayerEntity.listenToScreenHandler();
+        serverPlayerEntity.setHealth(serverPlayerEntity.getHealth());
+        return serverPlayerEntity;
     }
 
-    public void teleportToDimension(ServerPlayerEntity var1, int var2) {
-        int var3 = var1.dimension;
-        ServerWorld var4 = this.server.getWorld(var1.dimension);
-        var1.dimension = var2;
-        ServerWorld var5 = this.server.getWorld(var1.dimension);
-        var1.networkHandler
+    public void teleportToDimension(ServerPlayerEntity player, int dimension) {
+        int i = player.dimension;
+        ServerWorld serverWorld = this.server.getWorld(player.dimension);
+        player.dimension = dimension;
+        ServerWorld serverWorld2 = this.server.getWorld(player.dimension);
+        player.networkHandler
             .sendPacket(
                 new PlayerRespawnS2CPacket(
-                    var1.dimension, var1.world.getGlobalDifficulty(), var1.world.getLevelProperties().getGeneratorType(), var1.interactionManager.getGameMode()
+                    player.dimension,
+                    player.world.getGlobalDifficulty(),
+                    player.world.getLevelProperties().getGeneratorType(),
+                    player.interactionManager.getGameMode()
                 )
             );
-        var4.method_3700(var1);
-        var1.removed = false;
-        this.method_4399(var1, var3, var4, var5);
-        this.method_1986(var1, var4);
-        var1.networkHandler.requestTeleport(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
-        var1.interactionManager.setWorld(var5);
-        this.sendWorldInfo(var1, var5);
-        this.method_2009(var1);
+        serverWorld.method_3700(player);
+        player.removed = false;
+        this.method_4399(player, i, serverWorld, serverWorld2);
+        this.method_1986(player, serverWorld);
+        player.networkHandler.requestTeleport(player.x, player.y, player.z, player.yaw, player.pitch);
+        player.interactionManager.setWorld(serverWorld2);
+        this.sendWorldInfo(player, serverWorld2);
+        this.method_2009(player);
 
-        for (StatusEffectInstance var7 : var1.getStatusEffectInstances()) {
-            var1.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(var1.getEntityId(), var7));
+        for (StatusEffectInstance statusEffectInstance : player.getStatusEffectInstances()) {
+            player.networkHandler.sendPacket(new EntityStatusEffectS2CPacket(player.getEntityId(), statusEffectInstance));
         }
     }
 
-    public void method_4399(Entity var1, int var2, ServerWorld var3, ServerWorld var4) {
-        double var5 = var1.x;
-        double var7 = var1.z;
-        double var9 = 8.0;
-        float var11 = var1.yaw;
-        var3.profiler.push("moving");
-        if (var1.dimension == -1) {
-            var5 = MathHelper.clamp(var5 / var9, var4.getWorldBorder().getBoundWest() + 16.0, var4.getWorldBorder().getBoundEast() - 16.0);
-            var7 = MathHelper.clamp(var7 / var9, var4.getWorldBorder().getBoundNorth() + 16.0, var4.getWorldBorder().getBoundSouth() - 16.0);
-            var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var3.checkChunk(var1, false);
+    public void method_4399(Entity entity, int fromDimension, ServerWorld fromWorld, ServerWorld toWorld) {
+        double d = entity.x;
+        double e = entity.z;
+        double f = 8.0;
+        float g = entity.yaw;
+        fromWorld.profiler.push("moving");
+        if (entity.dimension == -1) {
+            d = MathHelper.clamp(d / f, toWorld.getWorldBorder().getBoundWest() + 16.0, toWorld.getWorldBorder().getBoundEast() - 16.0);
+            e = MathHelper.clamp(e / f, toWorld.getWorldBorder().getBoundNorth() + 16.0, toWorld.getWorldBorder().getBoundSouth() - 16.0);
+            entity.refreshPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
+            if (entity.isAlive()) {
+                fromWorld.checkChunk(entity, false);
             }
-        } else if (var1.dimension == 0) {
-            var5 = MathHelper.clamp(var5 * var9, var4.getWorldBorder().getBoundWest() + 16.0, var4.getWorldBorder().getBoundEast() - 16.0);
-            var7 = MathHelper.clamp(var7 * var9, var4.getWorldBorder().getBoundNorth() + 16.0, var4.getWorldBorder().getBoundSouth() - 16.0);
-            var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
-            if (var1.isAlive()) {
-                var3.checkChunk(var1, false);
+        } else if (entity.dimension == 0) {
+            d = MathHelper.clamp(d * f, toWorld.getWorldBorder().getBoundWest() + 16.0, toWorld.getWorldBorder().getBoundEast() - 16.0);
+            e = MathHelper.clamp(e * f, toWorld.getWorldBorder().getBoundNorth() + 16.0, toWorld.getWorldBorder().getBoundSouth() - 16.0);
+            entity.refreshPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
+            if (entity.isAlive()) {
+                fromWorld.checkChunk(entity, false);
             }
         } else {
-            BlockPos var12;
-            if (var2 == 1) {
-                var12 = var4.getSpawnPos();
+            BlockPos blockPos;
+            if (fromDimension == 1) {
+                blockPos = toWorld.getSpawnPos();
             } else {
-                var12 = var4.getForcedSpawnPoint();
+                blockPos = toWorld.getForcedSpawnPoint();
             }
 
-            var5 = var12.getX();
-            var1.y = var12.getY();
-            var7 = var12.getZ();
-            var1.refreshPositionAndAngles(var5, var1.y, var7, 90.0F, 0.0F);
-            if (var1.isAlive()) {
-                var3.checkChunk(var1, false);
+            d = blockPos.getX();
+            entity.y = blockPos.getY();
+            e = blockPos.getZ();
+            entity.refreshPositionAndAngles(d, entity.y, e, 90.0F, 0.0F);
+            if (entity.isAlive()) {
+                fromWorld.checkChunk(entity, false);
             }
         }
 
-        var3.profiler.pop();
-        if (var2 != 1) {
-            var3.profiler.push("placing");
-            var5 = MathHelper.clamp((int)var5, -29999872, 29999872);
-            var7 = MathHelper.clamp((int)var7, -29999872, 29999872);
-            if (var1.isAlive()) {
-                var1.refreshPositionAndAngles(var5, var1.y, var7, var1.yaw, var1.pitch);
-                var4.getPortalTeleporter().method_8583(var1, var11);
-                var4.spawnEntity(var1);
-                var4.checkChunk(var1, false);
+        fromWorld.profiler.pop();
+        if (fromDimension != 1) {
+            fromWorld.profiler.push("placing");
+            d = MathHelper.clamp((int)d, -29999872, 29999872);
+            e = MathHelper.clamp((int)e, -29999872, 29999872);
+            if (entity.isAlive()) {
+                entity.refreshPositionAndAngles(d, entity.y, e, entity.yaw, entity.pitch);
+                toWorld.getPortalTeleporter().method_8583(entity, g);
+                toWorld.spawnEntity(entity);
+                toWorld.checkChunk(entity, false);
             }
 
-            var3.profiler.pop();
+            fromWorld.profiler.pop();
         }
 
-        var1.setWorld(var4);
+        entity.setWorld(toWorld);
     }
 
     public void updatePlayerLatency() {
         if (++this.latencyUpdateTimer > 600) {
-            this.sendToAll(new PlayerListS2CPacket(class_2578.UPDATE_LATENCY, this.players));
+            this.sendToAll(new PlayerListS2CPacket(PlayerListS2CPacket.Action.UPDATE_LATENCY, this.players));
             this.latencyUpdateTimer = 0;
         }
     }
 
-    public void sendToAll(Packet var1) {
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            ((ServerPlayerEntity)this.players.get(var2)).networkHandler.sendPacket(var1);
+    public void sendToAll(Packet packet) {
+        for (int i = 0; i < this.players.size(); i++) {
+            this.players.get(i).networkHandler.sendPacket(packet);
         }
     }
 
-    public void sendToDimension(Packet var1, int var2) {
-        for (int var3 = 0; var3 < this.players.size(); var3++) {
-            ServerPlayerEntity var4 = (ServerPlayerEntity)this.players.get(var3);
-            if (var4.dimension == var2) {
-                var4.networkHandler.sendPacket(var1);
+    public void sendToDimension(Packet packet, int dimension) {
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            if (serverPlayerEntity.dimension == dimension) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
     }
 
-    public void sendMessageToTeam(PlayerEntity var1, Text var2) {
-        AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var3 != null) {
-            for (String var6 : var3.getPlayerList()) {
-                ServerPlayerEntity var7 = this.getPlayer(var6);
-                if (var7 != null && var7 != var1) {
-                    var7.sendMessage(var2);
+    public void sendMessageToTeam(PlayerEntity source, Text text) {
+        AbstractTeam abstractTeam = source.getScoreboardTeam();
+        if (abstractTeam != null) {
+            for (String string : abstractTeam.getPlayerList()) {
+                ServerPlayerEntity serverPlayerEntity = this.getPlayer(string);
+                if (serverPlayerEntity != null && serverPlayerEntity != source) {
+                    serverPlayerEntity.sendMessage(text);
                 }
             }
         }
     }
 
-    public void sendMessageToOtherTeams(PlayerEntity var1, Text var2) {
-        AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var3 == null) {
-            this.sendToAll(var2);
+    public void sendMessageToOtherTeams(PlayerEntity source, Text text) {
+        AbstractTeam abstractTeam = source.getScoreboardTeam();
+        if (abstractTeam == null) {
+            this.sendToAll(text);
         } else {
-            for (int var4 = 0; var4 < this.players.size(); var4++) {
-                ServerPlayerEntity var5 = (ServerPlayerEntity)this.players.get(var4);
-                if (var5.getScoreboardTeam() != var3) {
-                    var5.sendMessage(var2);
+            for (int i = 0; i < this.players.size(); i++) {
+                ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+                if (serverPlayerEntity.getScoreboardTeam() != abstractTeam) {
+                    serverPlayerEntity.sendMessage(text);
                 }
             }
         }
     }
 
-    public String method_8226(boolean var1) {
-        String var2 = "";
-        ArrayList var3 = Lists.newArrayList(this.players);
+    public String method_8226(boolean bl) {
+        String string = "";
+        List<ServerPlayerEntity> list = Lists.newArrayList(this.players);
 
-        for (int var4 = 0; var4 < var3.size(); var4++) {
-            if (var4 > 0) {
-                var2 = var2 + ", ";
+        for (int i = 0; i < list.size(); i++) {
+            if (i > 0) {
+                string = string + ", ";
             }
 
-            var2 = var2 + ((ServerPlayerEntity)var3.get(var4)).getTranslationKey();
-            if (var1) {
-                var2 = var2 + " (" + ((ServerPlayerEntity)var3.get(var4)).getUuid().toString() + ")";
+            string = string + list.get(i).getTranslationKey();
+            if (bl) {
+                string = string + " (" + list.get(i).getUuid().toString() + ")";
             }
         }
 
-        return var2;
+        return string;
     }
 
     public String[] getPlayerNames() {
-        String[] var1 = new String[this.players.size()];
+        String[] strings = new String[this.players.size()];
 
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).getTranslationKey();
+        for (int i = 0; i < this.players.size(); i++) {
+            strings[i] = this.players.get(i).getTranslationKey();
         }
 
-        return var1;
+        return strings;
     }
 
     public GameProfile[] getProfiles() {
-        GameProfile[] var1 = new GameProfile[this.players.size()];
+        GameProfile[] gameProfiles = new GameProfile[this.players.size()];
 
-        for (int var2 = 0; var2 < this.players.size(); var2++) {
-            var1[var2] = ((ServerPlayerEntity)this.players.get(var2)).getGameProfile();
+        for (int i = 0; i < this.players.size(); i++) {
+            gameProfiles[i] = this.players.get(i).getGameProfile();
         }
 
-        return var1;
+        return gameProfiles;
     }
 
     public BannedPlayerList getUserBanList() {
@@ -562,66 +617,66 @@ public abstract class PlayerManager {
         return this.bannedIps;
     }
 
-    public void op(GameProfile var1) {
-        this.ops.add(new OperatorEntry(var1, this.server.getOpPermissionLevel()));
+    public void op(GameProfile profile) {
+        this.ops.add(new OperatorEntry(profile, this.server.getOpPermissionLevel()));
     }
 
-    public void deop(GameProfile var1) {
-        this.ops.remove(var1);
+    public void deop(GameProfile profile) {
+        this.ops.remove(profile);
     }
 
-    public boolean isWhitelisted(GameProfile var1) {
-        return !this.whitelistEnabled || this.ops.contains(var1) || this.whitelist.contains(var1);
+    public boolean isWhitelisted(GameProfile profile) {
+        return !this.whitelistEnabled || this.ops.contains(profile) || this.whitelist.contains(profile);
     }
 
-    public boolean isOperator(GameProfile var1) {
-        return this.ops.contains(var1)
+    public boolean isOperator(GameProfile profile) {
+        return this.ops.contains(profile)
             || this.server.isSinglePlayer()
                 && this.server.worlds[0].getLevelProperties().areCheatsEnabled()
-                && this.server.getUserName().equalsIgnoreCase(var1.getName())
+                && this.server.getUserName().equalsIgnoreCase(profile.getName())
             || this.cheatsAllowed;
     }
 
-    public ServerPlayerEntity getPlayer(String var1) {
-        for (ServerPlayerEntity var3 : this.players) {
-            if (var3.getTranslationKey().equalsIgnoreCase(var1)) {
-                return var3;
+    public ServerPlayerEntity getPlayer(String username) {
+        for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            if (serverPlayerEntity.getTranslationKey().equalsIgnoreCase(username)) {
+                return serverPlayerEntity;
             }
         }
 
         return null;
     }
 
-    public void sendToAround(double var1, double var3, double var5, double var7, int var9, Packet var10) {
-        this.sendToAround(null, var1, var3, var5, var7, var9, var10);
+    public void sendToAround(double x, double y, double z, double distance, int dimension, Packet packet) {
+        this.sendToAround(null, x, y, z, distance, dimension, packet);
     }
 
-    public void sendToAround(PlayerEntity var1, double var2, double var4, double var6, double var8, int var10, Packet var11) {
-        for (int var12 = 0; var12 < this.players.size(); var12++) {
-            ServerPlayerEntity var13 = (ServerPlayerEntity)this.players.get(var12);
-            if (var13 != var1 && var13.dimension == var10) {
-                double var14 = var2 - var13.x;
-                double var16 = var4 - var13.y;
-                double var18 = var6 - var13.z;
-                if (var14 * var14 + var16 * var16 + var18 * var18 < var8 * var8) {
-                    var13.networkHandler.sendPacket(var11);
+    public void sendToAround(PlayerEntity player, double x, double y, double z, double distance, int dimension, Packet packet) {
+        for (int i = 0; i < this.players.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = this.players.get(i);
+            if (serverPlayerEntity != player && serverPlayerEntity.dimension == dimension) {
+                double d = x - serverPlayerEntity.x;
+                double e = y - serverPlayerEntity.y;
+                double f = z - serverPlayerEntity.z;
+                if (d * d + e * e + f * f < distance * distance) {
+                    serverPlayerEntity.networkHandler.sendPacket(packet);
                 }
             }
         }
     }
 
     public void saveAllPlayerData() {
-        for (int var1 = 0; var1 < this.players.size(); var1++) {
-            this.savePlayerData((ServerPlayerEntity)this.players.get(var1));
+        for (int i = 0; i < this.players.size(); i++) {
+            this.savePlayerData(this.players.get(i));
         }
     }
 
-    public void whitelist(GameProfile var1) {
-        this.whitelist.add(new WhitelistEntry(var1));
+    public void whitelist(GameProfile profile) {
+        this.whitelist.add(new WhitelistEntry(profile));
     }
 
-    public void unWhitelist(GameProfile var1) {
-        this.whitelist.remove(var1);
+    public void unWhitelist(GameProfile profile) {
+        this.whitelist.remove(profile);
     }
 
     public Whitelist getWhitelist() {
@@ -643,22 +698,22 @@ public abstract class PlayerManager {
     public void reloadWhitelist() {
     }
 
-    public void sendWorldInfo(ServerPlayerEntity var1, ServerWorld var2) {
-        WorldBorder var3 = this.server.worlds[0].getWorldBorder();
-        var1.networkHandler.sendPacket(new WorldBorderS2CPacket(var3, class_2582.INITIALIZE));
-        var1.networkHandler
-            .sendPacket(new WorldTimeUpdateS2CPacket(var2.getLastUpdateTime(), var2.getTimeOfDay(), var2.getGameRules().getBoolean("doDaylightCycle")));
-        if (var2.isRaining()) {
-            var1.networkHandler.sendPacket(new GameStateChangeS2CPacket(1, 0.0F));
-            var1.networkHandler.sendPacket(new GameStateChangeS2CPacket(7, var2.getRainGradient(1.0F)));
-            var1.networkHandler.sendPacket(new GameStateChangeS2CPacket(8, var2.getThunderGradient(1.0F)));
+    public void sendWorldInfo(ServerPlayerEntity player, ServerWorld world) {
+        WorldBorder worldBorder = this.server.worlds[0].getWorldBorder();
+        player.networkHandler.sendPacket(new WorldBorderS2CPacket(worldBorder, WorldBorderS2CPacket.Type.INITIALIZE));
+        player.networkHandler
+            .sendPacket(new WorldTimeUpdateS2CPacket(world.getLastUpdateTime(), world.getTimeOfDay(), world.getGameRules().getBoolean("doDaylightCycle")));
+        if (world.isRaining()) {
+            player.networkHandler.sendPacket(new GameStateChangeS2CPacket(1, 0.0F));
+            player.networkHandler.sendPacket(new GameStateChangeS2CPacket(7, world.getRainGradient(1.0F)));
+            player.networkHandler.sendPacket(new GameStateChangeS2CPacket(8, world.getThunderGradient(1.0F)));
         }
     }
 
-    public void method_2009(ServerPlayerEntity var1) {
-        var1.refreshScreenHandler(var1.playerScreenHandler);
-        var1.markHealthDirty();
-        var1.networkHandler.sendPacket(new HeldItemChangeS2CPacket(var1.inventory.selectedSlot));
+    public void method_2009(ServerPlayerEntity player) {
+        player.refreshScreenHandler(player.playerScreenHandler);
+        player.markHealthDirty();
+        player.networkHandler.sendPacket(new HeldItemChangeS2CPacket(player.inventory.selectedSlot));
     }
 
     public int getCurrentPlayerCount() {
@@ -678,20 +733,20 @@ public abstract class PlayerManager {
         return this.whitelistEnabled;
     }
 
-    public List getPlayersByIp(String var1) {
-        ArrayList var2 = Lists.newArrayList();
+    public List<ServerPlayerEntity> getPlayersByIp(String ip) {
+        List<ServerPlayerEntity> list = Lists.newArrayList();
 
-        for (ServerPlayerEntity var4 : this.players) {
-            if (var4.getIp().equals(var1)) {
-                var2.add(var4);
+        for (ServerPlayerEntity serverPlayerEntity : this.players) {
+            if (serverPlayerEntity.getIp().equals(ip)) {
+                list.add(serverPlayerEntity);
             }
         }
 
-        return var2;
+        return list;
     }
 
-    public void setWhitelistEnabled(boolean var1) {
-        this.whitelistEnabled = var1;
+    public void setWhitelistEnabled(boolean whitelistEnabled) {
+        this.whitelistEnabled = whitelistEnabled;
     }
 
     public MinecraftServer getServer() {
@@ -703,18 +758,18 @@ public abstract class PlayerManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setGameMode(GameMode var1) {
-        this.field_2719 = var1;
+    public void setGameMode(LevelInfo.GameMode gameMode) {
+        this.gameMode = gameMode;
     }
 
-    private void setGameMode(ServerPlayerEntity var1, ServerPlayerEntity var2, World var3) {
-        if (var2 != null) {
-            var1.interactionManager.setGameMode(var2.interactionManager.getGameMode());
-        } else if (this.field_2719 != null) {
-            var1.interactionManager.setGameMode(this.field_2719);
+    private void setGameMode(ServerPlayerEntity player, ServerPlayerEntity oldPlayer, World world) {
+        if (oldPlayer != null) {
+            player.interactionManager.setGameMode(oldPlayer.interactionManager.getGameMode());
+        } else if (this.gameMode != null) {
+            player.interactionManager.setGameMode(this.gameMode);
         }
 
-        var1.interactionManager.method_2174(var3.getLevelProperties().getGamemode());
+        player.interactionManager.setGameModeIfNotPresent(world.getLevelProperties().getGameMode());
     }
 
     public NbtCompound getUserData() {
@@ -722,64 +777,64 @@ public abstract class PlayerManager {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setCheatsAllowed(boolean var1) {
-        this.cheatsAllowed = var1;
+    public void setCheatsAllowed(boolean cheatsAllowed) {
+        this.cheatsAllowed = cheatsAllowed;
     }
 
     public void disconnectAllPlayers() {
-        for (int var1 = 0; var1 < this.players.size(); var1++) {
-            ((ServerPlayerEntity)this.players.get(var1)).networkHandler.disconnect("Server closed");
+        for (int i = 0; i < this.players.size(); i++) {
+            this.players.get(i).networkHandler.disconnect("Server closed");
         }
     }
 
-    public void broadcastChatMessage(Text var1, boolean var2) {
-        this.server.sendMessage(var1);
-        int var3 = var2 ? 1 : 0;
-        this.sendToAll(new ChatMessageS2CPacket(var1, (byte)var3));
+    public void broadcastChatMessage(Text text, boolean system) {
+        this.server.sendMessage(text);
+        byte b = (byte)(system ? 1 : 0);
+        this.sendToAll(new ChatMessageS2CPacket(text, b));
     }
 
-    public void sendToAll(Text var1) {
-        this.broadcastChatMessage(var1, true);
+    public void sendToAll(Text text) {
+        this.broadcastChatMessage(text, true);
     }
 
-    public ServerStatHandler createStatHandler(PlayerEntity var1) {
-        UUID var2 = var1.getUuid();
-        ServerStatHandler var3 = var2 == null ? null : (ServerStatHandler)this.advancementTrackers.get(var2);
-        if (var3 == null) {
-            File var4 = new File(this.server.getWorld(0).getSaveHandler().getWorldFolder(), "stats");
-            File var5 = new File(var4, var2.toString() + ".json");
-            if (!var5.exists()) {
-                File var6 = new File(var4, var1.getTranslationKey() + ".json");
-                if (var6.exists() && var6.isFile()) {
-                    var6.renameTo(var5);
+    public ServerStatHandler createStatHandler(PlayerEntity player) {
+        UUID uUID = player.getUuid();
+        ServerStatHandler serverStatHandler = uUID == null ? null : this.advancementTrackers.get(uUID);
+        if (serverStatHandler == null) {
+            File file = new File(this.server.getWorld(0).getSaveHandler().getWorldFolder(), "stats");
+            File file2 = new File(file, uUID.toString() + ".json");
+            if (!file2.exists()) {
+                File file3 = new File(file, player.getTranslationKey() + ".json");
+                if (file3.exists() && file3.isFile()) {
+                    file3.renameTo(file2);
                 }
             }
 
-            var3 = new ServerStatHandler(this.server, var5);
-            var3.method_8270();
-            this.advancementTrackers.put(var2, var3);
+            serverStatHandler = new ServerStatHandler(this.server, file2);
+            serverStatHandler.method_8270();
+            this.advancementTrackers.put(uUID, serverStatHandler);
         }
 
-        return var3;
+        return serverStatHandler;
     }
 
-    public void setViewDistance(int var1) {
-        this.viewDistance = var1;
+    public void setViewDistance(int viewDistance) {
+        this.viewDistance = viewDistance;
         if (this.server.worlds != null) {
-            for (ServerWorld var5 : this.server.worlds) {
-                if (var5 != null) {
-                    var5.getPlayerWorldManager().applyViewDistance(var1);
+            for (ServerWorld serverWorld : this.server.worlds) {
+                if (serverWorld != null) {
+                    serverWorld.getPlayerWorldManager().applyViewDistance(viewDistance);
                 }
             }
         }
     }
 
-    public List getPlayers() {
+    public List<ServerPlayerEntity> getPlayers() {
         return this.players;
     }
 
-    public ServerPlayerEntity getPlayer(UUID var1) {
-        return (ServerPlayerEntity)this.playerMap.get(var1);
+    public ServerPlayerEntity getPlayer(UUID UUID) {
+        return this.playerMap.get(UUID);
     }
 }
 

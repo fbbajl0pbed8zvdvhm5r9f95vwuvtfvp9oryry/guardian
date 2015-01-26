@@ -1,12 +1,13 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ConfirmGuiActionS2CPacket implements Packet {
+public class ConfirmGuiActionS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private short actionId;
     private boolean accepted;
@@ -14,28 +15,28 @@ public class ConfirmGuiActionS2CPacket implements Packet {
     public ConfirmGuiActionS2CPacket() {
     }
 
-    public ConfirmGuiActionS2CPacket(int var1, short var2, boolean var3) {
-        this.id = var1;
-        this.actionId = var2;
-        this.accepted = var3;
+    public ConfirmGuiActionS2CPacket(int i, short s, boolean bl) {
+        this.id = i;
+        this.actionId = s;
+        this.accepted = bl;
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onGuiActionConfirm(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readUnsignedByte();
-        this.actionId = var1.readShort();
-        this.accepted = var1.readBoolean();
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onGuiActionConfirm(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.id);
-        var1.writeShort(this.actionId);
-        var1.writeBoolean(this.accepted);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readUnsignedByte();
+        this.actionId = buf.readShort();
+        this.accepted = buf.readBoolean();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.id);
+        buf.writeShort(this.actionId);
+        buf.writeBoolean(this.accepted);
     }
 
     @Environment(EnvType.CLIENT)

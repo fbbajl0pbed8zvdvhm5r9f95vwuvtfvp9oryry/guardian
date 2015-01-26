@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
-    private final List elements = Lists.newArrayList();
+    private final List<SpectatorMenuCommand> elements = Lists.newArrayList();
 
     public RootSpectatorCommandGroup() {
         this.elements.add(new TeleportSpectatorMenu());
@@ -17,7 +17,7 @@ public class RootSpectatorCommandGroup implements SpectatorMenuCommandGroup {
     }
 
     @Override
-    public List getCommands() {
+    public List<SpectatorMenuCommand> getCommands() {
         return this.elements;
     }
 

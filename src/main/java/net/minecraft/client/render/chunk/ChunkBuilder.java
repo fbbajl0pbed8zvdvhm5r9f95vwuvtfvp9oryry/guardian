@@ -8,16 +8,12 @@ import com.google.common.util.concurrent.ListenableFutureTask;
 import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ThreadFactory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4805;
-import net.minecraft.class_4806;
-import net.minecraft.class_4807;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BlockBufferBuilderStorage;
 import net.minecraft.client.render.BufferBuilder;
@@ -37,23 +33,23 @@ import org.lwjgl.opengl.GL11;
 public class ChunkBuilder {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadFactory threadFactory = new ThreadFactoryBuilder().setNameFormat("Chunk Batcher %d").setDaemon(true).build();
-    private final List field_11037 = Lists.newArrayList();
-    private final BlockingQueue rebuildQueue = Queues.newArrayBlockingQueue(100);
-    private final BlockingQueue threadBuffers = Queues.newArrayBlockingQueue(5);
+    private final List<ChunkRenderThread> field_11037 = Lists.newArrayList();
+    private final BlockingQueue<net.minecraft.client.world.ChunkBuilder> rebuildQueue = Queues.newArrayBlockingQueue(100);
+    private final BlockingQueue<BlockBufferBuilderStorage> threadBuffers = Queues.newArrayBlockingQueue(5);
     private final BufferRenderer bufferRenderer = new BufferRenderer();
     private final VertexBufferUploader vertexUploader = new VertexBufferUploader();
-    private final Queue uploadQueue = Queues.newArrayDeque();
+    private final Queue<ListenableFutureTask<?>> uploadQueue = Queues.newArrayDeque();
     private final ChunkRenderThread renderThread;
 
     public ChunkBuilder() {
-        for (int var1 = 0; var1 < 2; var1++) {
-            ChunkRenderThread var2 = new ChunkRenderThread(this);
-            Thread var3 = threadFactory.newThread(var2);
-            var3.start();
-            this.field_11037.add(var2);
+        for (int i = 0; i < 2; i++) {
+            ChunkRenderThread chunkRenderThread = new ChunkRenderThread(this);
+            Thread thread = threadFactory.newThread(chunkRenderThread);
+            thread.start();
+            this.field_11037.add(chunkRenderThread);
         }
 
-        for (int var4 = 0; var4 < 5; var4++) {
+        for (int j = 0; j < 5; j++) {
             this.threadBuffers.add(new BlockBufferBuilderStorage());
         }
 
@@ -64,61 +60,66 @@ public class ChunkBuilder {
         return String.format("pC: %03d, pU: %1d, aB: %1d", this.rebuildQueue.size(), this.uploadQueue.size(), this.threadBuffers.size());
     }
 
-    public boolean upload(long var1) {
-        boolean var3 = false;
+    public boolean upload(long timeout) {
+        boolean bl = false;
 
-        long var8;
+        long l;
         do {
-            boolean var4 = false;
+            boolean bl2 = false;
             synchronized (this.uploadQueue) {
                 if (!this.uploadQueue.isEmpty()) {
-                    ((ListenableFutureTask)this.uploadQueue.poll()).run();
-                    var4 = true;
-                    var3 = true;
+                    this.uploadQueue.poll().run();
+                    bl2 = true;
+                    bl = true;
                 }
             }
 
-            if (var1 == 0L || !var4) {
+            if (timeout == 0L || !bl2) {
                 break;
             }
 
-            var8 = var1 - System.nanoTime();
-        } while (var8 >= 0L);
+            l = timeout - System.nanoTime();
+        } while (l >= 0L);
 
-        return var3;
+        return bl;
     }
 
-    public boolean send(BuiltChunk var1) {
-        var1.method_10166().lock();
+    public boolean send(BuiltChunk chunk) {
+        chunk.method_10166().lock();
 
         try {
-            net.minecraft.client.world.ChunkBuilder var2 = var1.method_10167();
-            var2.method_10114(new class_4805(this, var2));
-            boolean var3 = this.rebuildQueue.offer(var2);
-            if (!var3) {
-                var2.method_10118();
+            final net.minecraft.client.world.ChunkBuilder chunkBuilder = chunk.method_10167();
+            chunkBuilder.method_10114(new Runnable() {
+                @Override
+                public void run() {
+                    ChunkBuilder.this.rebuildQueue.remove(chunkBuilder);
+                }
+            });
+            boolean bl = this.rebuildQueue.offer(chunkBuilder);
+            if (!bl) {
+                chunkBuilder.method_10118();
             }
 
-            return var3;
+            return bl;
         } finally {
-            var1.method_10166().unlock();
+            chunk.method_10166().unlock();
         }
     }
 
-    public boolean upload(BuiltChunk var1) {
-        var1.method_10166().lock();
+    public boolean upload(BuiltChunk chunk) {
+        chunk.method_10166().lock();
 
         try {
-            net.minecraft.client.world.ChunkBuilder var2 = var1.method_10167();
+            net.minecraft.client.world.ChunkBuilder chunkBuilder = chunk.method_10167();
 
             try {
-                this.renderThread.method_10137(var2);
+                this.renderThread.method_10137(chunkBuilder);
             } catch (InterruptedException var7) {
             }
 
             return true;
         } finally {
-            var1.method_10166().unlock();
+            chunk.method_10166().unlock();
         }
     }
 
@@ -128,84 +129,96 @@ public class ChunkBuilder {
         while (this.upload(0L)) {
         }
 
-        ArrayList var1 = Lists.newArrayList();
+        List<BlockBufferBuilderStorage> list = Lists.newArrayList();
 
-        while (var1.size() != 5) {
+        while (list.size() != 5) {
             try {
-                var1.add(this.takeBuffer());
+                list.add(this.takeBuffer());
             } catch (InterruptedException var3) {
             }
         }
 
-        this.threadBuffers.addAll(var1);
+        this.threadBuffers.addAll(list);
     }
 
-    public void addThreadBuffer(BlockBufferBuilderStorage var1) {
-        this.threadBuffers.add(var1);
+    public void addThreadBuffer(BlockBufferBuilderStorage storage) {
+        this.threadBuffers.add(storage);
     }
 
-    public BlockBufferBuilderStorage takeBuffer() {
-        return (BlockBufferBuilderStorage)this.threadBuffers.take();
+    public BlockBufferBuilderStorage takeBuffer() throws InterruptedException {
+        return this.threadBuffers.take();
     }
 
-    public net.minecraft.client.world.ChunkBuilder takeRebuildQueue() {
-        return (net.minecraft.client.world.ChunkBuilder)this.rebuildQueue.take();
+    public net.minecraft.client.world.ChunkBuilder takeRebuildQueue() throws InterruptedException {
+        return this.rebuildQueue.take();
     }
 
-    public boolean method_10133(BuiltChunk var1) {
-        var1.method_10166().lock();
+    public boolean method_10133(BuiltChunk chunk) {
+        chunk.method_10166().lock();
 
         try {
-            net.minecraft.client.world.ChunkBuilder var2 = var1.method_10168();
-            if (var2 != null) {
-                var2.method_10114(new class_4806(this, var2));
-                return this.rebuildQueue.offer(var2);
+            final net.minecraft.client.world.ChunkBuilder chunkBuilder = chunk.method_10168();
+            if (chunkBuilder != null) {
+                chunkBuilder.method_10114(new Runnable() {
+                    @Override
+                    public void run() {
+                        ChunkBuilder.this.rebuildQueue.remove(chunkBuilder);
+                    }
+                });
+                return this.rebuildQueue.offer(chunkBuilder);
             } else {
                 return true;
             }
         } finally {
-            var1.method_10166().unlock();
+            chunk.method_10166().unlock();
         }
     }
 
-    public ListenableFuture upload(RenderLayer var1, BufferBuilder var2, BuiltChunk var3, ChunkAssemblyHelper var4) {
+    public ListenableFuture<Object> upload(
+        final RenderLayer layer, final BufferBuilder bufferBuilder, final BuiltChunk chunk, final ChunkAssemblyHelper chunkAssemblyHelper
+    ) {
         if (MinecraftClient.getInstance().isOnThread()) {
             if (GLX.supportsVbo()) {
-                this.uploadVertexBuffer(var2, var3.method_10165(var1.ordinal()));
+                this.uploadVertexBuffer(bufferBuilder, chunk.method_10165(layer.ordinal()));
             } else {
-                this.uploadGlList(var2, ((ChunkRenderHelperImpl)var3).method_10153(var1, var4), var3);
+                this.uploadGlList(bufferBuilder, ((ChunkRenderHelperImpl)chunk).method_10153(layer, chunkAssemblyHelper), chunk);
             }
 
-            var2.offset(0.0, 0.0, 0.0);
+            bufferBuilder.offset(0.0, 0.0, 0.0);
             return Futures.immediateFuture(null);
         } else {
-            ListenableFutureTask var5 = ListenableFutureTask.create(new class_4807(this, var1, var2, var3, var4), null);
+            ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(new Runnable() {
+                @Override
+                public void run() {
+                    ChunkBuilder.this.upload(layer, bufferBuilder, chunk, chunkAssemblyHelper);
+                }
+            }, null);
             synchronized (this.uploadQueue) {
-                this.uploadQueue.add(var5);
-                return var5;
+                this.uploadQueue.add(listenableFutureTask);
+                return listenableFutureTask;
             }
         }
     }
 
-    private void uploadGlList(BufferBuilder var1, int var2, BuiltChunk var3) {
-        GL11.glNewList(var2, 4864);
+    private void uploadGlList(BufferBuilder bufferBuilder, int id, BuiltChunk chunk) {
+        GL11.glNewList(id, 4864);
         GlStateManager.pushMatrix();
-        var3.method_10169();
-        this.bufferRenderer.draw(var1);
+        chunk.method_10169();
+        this.bufferRenderer.draw(bufferBuilder);
         GlStateManager.popMatrix();
         GL11.glEndList();
     }
 
-    private void uploadVertexBuffer(BufferBuilder var1, VertexBuffer var2) {
-        this.vertexUploader.setBuffer(var2);
-        this.vertexUploader.draw(var1);
+    private void uploadVertexBuffer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {
+        this.vertexUploader.setBuffer(vertexBuffer);
+        this.vertexUploader.draw(bufferBuilder);
     }
 
     public void clear() {
         while (!this.rebuildQueue.isEmpty()) {
-            net.minecraft.client.world.ChunkBuilder var1 = (net.minecraft.client.world.ChunkBuilder)this.rebuildQueue.poll();
-            if (var1 != null) {
-                var1.method_10118();
+            net.minecraft.client.world.ChunkBuilder chunkBuilder = this.rebuildQueue.poll();
+            if (chunkBuilder != null) {
+                chunkBuilder.method_10118();
             }
         }
     }

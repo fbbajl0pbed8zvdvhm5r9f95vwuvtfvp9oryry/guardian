@@ -1,27 +1,95 @@
 package net.minecraft.client;
 
+import com.mojang.authlib.properties.PropertyMap;
+import java.io.File;
+import java.net.Proxy;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2333;
-import net.minecraft.class_2334;
-import net.minecraft.class_2335;
-import net.minecraft.class_2336;
-import net.minecraft.class_2337;
+import net.minecraft.client.util.Session;
 
 @Environment(EnvType.CLIENT)
 public class RunArgs {
-    public final class_2337 field_10519;
-    public final class_2333 field_10520;
-    public final class_2334 field_10521;
-    public final class_2335 field_10522;
-    public final class_2336 field_10523;
+    public final RunArgs.Args args;
+    public final RunArgs.WindowInformation windowInformation;
+    public final RunArgs.Directories directories;
+    public final RunArgs.Game game;
+    public final RunArgs.AutoConnect autoConnect;
 
-    public RunArgs(class_2337 var1, class_2333 var2, class_2334 var3, class_2335 var4, class_2336 var5) {
-        this.field_10519 = var1;
-        this.field_10520 = var2;
-        this.field_10521 = var3;
-        this.field_10522 = var4;
-        this.field_10523 = var5;
+    public RunArgs(
+        RunArgs.Args args, RunArgs.WindowInformation windowInformation, RunArgs.Directories directories, RunArgs.Game game, RunArgs.AutoConnect autoConnect
+    ) {
+        this.args = args;
+        this.windowInformation = windowInformation;
+        this.directories = directories;
+        this.game = game;
+        this.autoConnect = autoConnect;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Args {
+        public final Session session;
+        public final PropertyMap userProperties;
+        public final PropertyMap profileProperties;
+        public final Proxy netProxy;
+
+        public Args(Session session, PropertyMap propertyMap, PropertyMap propertyMap2, Proxy proxy) {
+            this.session = session;
+            this.userProperties = propertyMap;
+            this.profileProperties = propertyMap2;
+            this.netProxy = proxy;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class AutoConnect {
+        public final String serverIp;
+        public final int serverPort;
+
+        public AutoConnect(String string, int i) {
+            this.serverIp = string;
+            this.serverPort = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Directories {
+        public final File runDir;
+        public final File resourcePackDir;
+        public final File assetDir;
+        public final String assetIndex;
+
+        public Directories(File file, File file2, File file3, String string) {
+            this.runDir = file;
+            this.resourcePackDir = file2;
+            this.assetDir = file3;
+            this.assetIndex = string;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Game {
+        public final boolean demo;
+        public final String version;
+
+        public Game(boolean bl, String string) {
+            this.demo = bl;
+            this.version = string;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class WindowInformation {
+        public final int width;
+        public final int height;
+        public final boolean fullscreen;
+        public final boolean checkGlErrors;
+
+        public WindowInformation(int i, int j, boolean bl, boolean bl2) {
+            this.width = i;
+            this.height = j;
+            this.fullscreen = bl;
+            this.checkGlErrors = bl2;
+        }
     }
 }
 

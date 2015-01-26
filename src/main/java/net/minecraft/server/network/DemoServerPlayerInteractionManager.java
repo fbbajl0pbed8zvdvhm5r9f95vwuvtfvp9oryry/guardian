@@ -14,39 +14,39 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     private int reminderTicks;
     private int tick;
 
-    public DemoServerPlayerInteractionManager(World var1) {
-        super(var1);
+    public DemoServerPlayerInteractionManager(World world) {
+        super(world);
     }
 
     @Override
     public void tick() {
         super.tick();
         this.tick++;
-        long var1 = this.world.getLastUpdateTime();
-        long var3 = var1 / 24000L + 1L;
+        long l = this.world.getLastUpdateTime();
+        long m = l / 24000L + 1L;
         if (!this.sentHelp && this.tick > 20) {
             this.sentHelp = true;
             this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 0.0F));
         }
 
-        this.demoEnded = var1 > 120500L;
+        this.demoEnded = l > 120500L;
         if (this.demoEnded) {
             this.reminderTicks++;
         }
 
-        if (var1 % 24000L == 500L) {
-            if (var3 <= 6L) {
-                this.player.sendMessage(new TranslatableText("demo.day." + var3));
+        if (l % 24000L == 500L) {
+            if (m <= 6L) {
+                this.player.sendMessage(new TranslatableText("demo.day." + m));
             }
-        } else if (var3 == 1L) {
-            if (var1 == 100L) {
+        } else if (m == 1L) {
+            if (l == 100L) {
                 this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 101.0F));
-            } else if (var1 == 175L) {
+            } else if (l == 175L) {
                 this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 102.0F));
-            } else if (var1 == 250L) {
+            } else if (l == 250L) {
                 this.player.networkHandler.sendPacket(new GameStateChangeS2CPacket(5, 103.0F));
             }
-        } else if (var3 == 5L && var1 % 24000L == 22000L) {
+        } else if (m == 5L && l % 24000L == 22000L) {
             this.player.sendMessage(new TranslatableText("demo.day.warning"));
         }
     }
@@ -59,43 +59,43 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public void processBlockBreakingAction(BlockPos var1, Direction var2) {
+    public void processBlockBreakingAction(BlockPos pos, Direction direction) {
         if (this.demoEnded) {
             this.sendDemoReminder();
         } else {
-            super.processBlockBreakingAction(var1, var2);
+            super.processBlockBreakingAction(pos, direction);
         }
     }
 
     @Override
-    public void method_10764(BlockPos var1) {
+    public void method_10764(BlockPos blockPos) {
         if (!this.demoEnded) {
-            super.method_10764(var1);
+            super.method_10764(blockPos);
         }
     }
 
     @Override
-    public boolean method_10766(BlockPos var1) {
-        return this.demoEnded ? false : super.method_10766(var1);
+    public boolean method_10766(BlockPos pos) {
+        return this.demoEnded ? false : super.method_10766(pos);
     }
 
     @Override
-    public boolean interactItem(PlayerEntity var1, World var2, ItemStack var3) {
+    public boolean interactItem(PlayerEntity player, World world, ItemStack stack) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.interactItem(var1, var2, var3);
+            return super.interactItem(player, world, stack);
         }
     }
 
     @Override
-    public boolean interactBlock(PlayerEntity var1, World var2, ItemStack var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
+    public boolean interactBlock(PlayerEntity player, World world, ItemStack stack, BlockPos pos, Direction direction, float x, float y, float z) {
         if (this.demoEnded) {
             this.sendDemoReminder();
             return false;
         } else {
-            return super.interactBlock(var1, var2, var3, var4, var5, var6, var7, var8);
+            return super.interactBlock(player, world, stack, pos, direction, x, y, z);
         }
     }
 }

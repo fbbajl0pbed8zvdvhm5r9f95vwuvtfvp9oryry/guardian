@@ -44,39 +44,39 @@ public class MaterialColor {
     public final int color;
     public final int id;
 
-    private MaterialColor(int var1, int var2) {
-        if (var1 >= 0 && var1 <= 63) {
-            this.id = var1;
-            this.color = var2;
-            COLORS[var1] = this;
+    private MaterialColor(int i, int j) {
+        if (i >= 0 && i <= 63) {
+            this.id = i;
+            this.color = j;
+            COLORS[i] = this;
         } else {
             throw new IndexOutOfBoundsException("Map colour ID must be between 0 and 63 (inclusive)");
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public int getRenderColor(int var1) {
-        short var2 = 220;
-        if (var1 == 3) {
-            var2 = 135;
+    public int getRenderColor(int shade) {
+        int i = 220;
+        if (shade == 3) {
+            i = 135;
         }
 
-        if (var1 == 2) {
-            var2 = 255;
+        if (shade == 2) {
+            i = 255;
         }
 
-        if (var1 == 1) {
-            var2 = 220;
+        if (shade == 1) {
+            i = 220;
         }
 
-        if (var1 == 0) {
-            var2 = 180;
+        if (shade == 0) {
+            i = 180;
         }
 
-        int var3 = (this.color >> 16 & 0xFF) * var2 / 255;
-        int var4 = (this.color >> 8 & 0xFF) * var2 / 255;
-        int var5 = (this.color & 0xFF) * var2 / 255;
-        return 0xFF000000 | var3 << 16 | var4 << 8 | var5;
+        int j = (this.color >> 16 & 0xFF) * i / 255;
+        int k = (this.color >> 8 & 0xFF) * i / 255;
+        int l = (this.color & 0xFF) * i / 255;
+        return 0xFF000000 | j << 16 | k << 8 | l;
     }
 }
 

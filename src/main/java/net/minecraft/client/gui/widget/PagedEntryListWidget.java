@@ -1,16 +1,12 @@
 package net.minecraft.client.gui.widget;
 
+import com.google.common.base.Objects;
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
 import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2301;
-import net.minecraft.class_2302;
-import net.minecraft.class_2303;
-import net.minecraft.class_2304;
-import net.minecraft.class_2305;
-import net.minecraft.class_2306;
-import net.minecraft.class_2307;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.screen.Screen;
@@ -18,43 +14,52 @@ import net.minecraft.util.collection.IntObjectStorage;
 
 @Environment(EnvType.CLIENT)
 public class PagedEntryListWidget extends EntryListWidget {
-    private final List widgetEntries = Lists.newArrayList();
-    private final IntObjectStorage widgets = new IntObjectStorage();
-    private final List textFields = Lists.newArrayList();
-    private final class_2306[][] field_10384;
+    private final List<PagedEntryListWidget.DualDrawableEntry> widgetEntries = Lists.newArrayList();
+    private final IntObjectStorage<DrawableHelper> widgets = new IntObjectStorage<>();
+    private final List<TextFieldWidget> textFields = Lists.newArrayList();
+    private final PagedEntryListWidget.ListEntry[][] pages;
     private int currentPageId;
-    private class_2302 field_10386;
+    private PagedEntryListWidget.Listener listener;
     private DrawableHelper currentWidget;
 
-    public PagedEntryListWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6, class_2302 var7, class_2306[]... var8) {
-        super(var1, var2, var3, var4, var5, var6);
-        this.field_10386 = var7;
-        this.field_10384 = var8;
+    public PagedEntryListWidget(
+        MinecraftClient minecraftClient,
+        int i,
+        int j,
+        int k,
+        int l,
+        int m,
+        PagedEntryListWidget.Listener listener,
+        PagedEntryListWidget.ListEntry[]... listEntrys
+    ) {
+        super(minecraftClient, i, j, k, l, m);
+        this.listener = listener;
+        this.pages = listEntrys;
         this.centerListVertically = false;
         this.initWidgets();
         this.initWidgetEntries();
     }
 
     private void initWidgets() {
-        for (class_2306[] var4 : this.field_10384) {
-            for (byte var5 = 0; var5 < var4.length; var5 += 2) {
-                class_2306 var6 = var4[var5];
-                class_2306 var7 = var5 < var4.length - 1 ? var4[var5 + 1] : null;
-                DrawableHelper var8 = this.method_9480(var6, 0, var7 == null);
-                DrawableHelper var9 = this.method_9480(var7, 160, var6 == null);
-                class_2304 var10 = new class_2304(var8, var9);
-                this.widgetEntries.add(var10);
-                if (var6 != null && var8 != null) {
-                    this.widgets.set(var6.method_9512(), var8);
-                    if (var8 instanceof TextFieldWidget) {
-                        this.textFields.add((TextFieldWidget)var8);
+        for (PagedEntryListWidget.ListEntry[] listEntrys2 : this.pages) {
+            for (int k = 0; k < listEntrys2.length; k += 2) {
+                PagedEntryListWidget.ListEntry listEntry = listEntrys2[k];
+                PagedEntryListWidget.ListEntry listEntry2 = k < listEntrys2.length - 1 ? listEntrys2[k + 1] : null;
+                DrawableHelper drawableHelper = this.createWidget(listEntry, 0, listEntry2 == null);
+                DrawableHelper drawableHelper2 = this.createWidget(listEntry2, 160, listEntry == null);
+                PagedEntryListWidget.DualDrawableEntry dualDrawableEntry = new PagedEntryListWidget.DualDrawableEntry(drawableHelper, drawableHelper2);
+                this.widgetEntries.add(dualDrawableEntry);
+                if (listEntry != null && drawableHelper != null) {
+                    this.widgets.set(listEntry.getId(), drawableHelper);
+                    if (drawableHelper instanceof TextFieldWidget) {
+                        this.textFields.add((TextFieldWidget)drawableHelper);
                     }
                 }
 
-                if (var7 != null && var9 != null) {
-                    this.widgets.set(var7.method_9512(), var9);
-                    if (var9 instanceof TextFieldWidget) {
-                        this.textFields.add((TextFieldWidget)var9);
+                if (listEntry2 != null && drawableHelper2 != null) {
+                    this.widgets.set(listEntry2.getId(), drawableHelper2);
+                    if (drawableHelper2 instanceof TextFieldWidget) {
+                        this.textFields.add((TextFieldWidget)drawableHelper2);
                     }
                 }
             }
@@ -64,22 +69,22 @@ public class PagedEntryListWidget extends EntryListWidget {
     private void initWidgetEntries() {
         this.widgetEntries.clear();
 
-        for (byte var1 = 0; var1 < this.field_10384[this.currentPageId].length; var1 += 2) {
-            class_2306 var2 = this.field_10384[this.currentPageId][var1];
-            class_2306 var3 = var1 < this.field_10384[this.currentPageId].length - 1 ? this.field_10384[this.currentPageId][var1 + 1] : null;
-            DrawableHelper var4 = (DrawableHelper)this.widgets.get(var2.method_9512());
-            DrawableHelper var5 = var3 != null ? (DrawableHelper)this.widgets.get(var3.method_9512()) : null;
-            class_2304 var6 = new class_2304(var4, var5);
-            this.widgetEntries.add(var6);
+        for (int i = 0; i < this.pages[this.currentPageId].length; i += 2) {
+            PagedEntryListWidget.ListEntry listEntry = this.pages[this.currentPageId][i];
+            PagedEntryListWidget.ListEntry listEntry2 = i < this.pages[this.currentPageId].length - 1 ? this.pages[this.currentPageId][i + 1] : null;
+            DrawableHelper drawableHelper = this.widgets.get(listEntry.getId());
+            DrawableHelper drawableHelper2 = listEntry2 != null ? this.widgets.get(listEntry2.getId()) : null;
+            PagedEntryListWidget.DualDrawableEntry dualDrawableEntry = new PagedEntryListWidget.DualDrawableEntry(drawableHelper, drawableHelper2);
+            this.widgetEntries.add(dualDrawableEntry);
         }
     }
 
-    public void setCurrentPage(int var1) {
-        if (var1 != this.currentPageId) {
-            int var2 = this.currentPageId;
-            this.currentPageId = var1;
+    public void setCurrentPage(int pageId) {
+        if (pageId != this.currentPageId) {
+            int i = this.currentPageId;
+            this.currentPageId = pageId;
             this.initWidgetEntries();
-            this.updateWidgetVisibility(var2, var1);
+            this.updateWidgetVisibility(i, pageId);
             this.scrollAmount = 0.0F;
         }
     }
@@ -89,7 +94,7 @@ public class PagedEntryListWidget extends EntryListWidget {
     }
 
     public int getMaxPages() {
-        return this.field_10384.length;
+        return this.pages.length;
     }
 
     public DrawableHelper getCurrentWidget() {
@@ -103,171 +108,165 @@ public class PagedEntryListWidget extends EntryListWidget {
     }
 
     public void nextPage() {
-        if (this.currentPageId < this.field_10384.length - 1) {
+        if (this.currentPageId < this.pages.length - 1) {
             this.setCurrentPage(this.currentPageId + 1);
         }
     }
 
-    public DrawableHelper getWidget(int var1) {
-        return (DrawableHelper)this.widgets.get(var1);
+    public DrawableHelper getWidget(int id) {
+        return this.widgets.get(id);
     }
 
-    private void updateWidgetVisibility(int var1, int var2) {
-        for (class_2306 var6 : this.field_10384[var1]) {
-            if (var6 != null) {
-                this.setVisible((DrawableHelper)this.widgets.get(var6.method_9512()), false);
+    private void updateWidgetVisibility(int disablePageId, int enablePageId) {
+        for (PagedEntryListWidget.ListEntry listEntry : this.pages[disablePageId]) {
+            if (listEntry != null) {
+                this.setVisible(this.widgets.get(listEntry.getId()), false);
             }
         }
 
-        for (class_2306 var10 : this.field_10384[var2]) {
-            if (var10 != null) {
-                this.setVisible((DrawableHelper)this.widgets.get(var10.method_9512()), true);
+        for (PagedEntryListWidget.ListEntry listEntry2 : this.pages[enablePageId]) {
+            if (listEntry2 != null) {
+                this.setVisible(this.widgets.get(listEntry2.getId()), true);
             }
         }
     }
 
-    private void setVisible(DrawableHelper var1, boolean var2) {
-        if (var1 instanceof ButtonWidget) {
-            ((ButtonWidget)var1).visible = var2;
-        } else if (var1 instanceof TextFieldWidget) {
-            ((TextFieldWidget)var1).setVisible(var2);
-        } else if (var1 instanceof LabelWidget) {
-            ((LabelWidget)var1).visible = var2;
+    private void setVisible(DrawableHelper drawable, boolean visible) {
+        if (drawable instanceof ButtonWidget) {
+            ((ButtonWidget)drawable).visible = visible;
+        } else if (drawable instanceof TextFieldWidget) {
+            ((TextFieldWidget)drawable).setVisible(visible);
+        } else if (drawable instanceof LabelWidget) {
+            ((LabelWidget)drawable).visible = visible;
         }
     }
 
-    private DrawableHelper method_9480(class_2306 var1, int var2, boolean var3) {
-        if (var1 instanceof class_2307) {
-            return this.method_9478(this.width / 2 - 155 + var2, 0, (class_2307)var1);
-        } else if (var1 instanceof class_2301) {
-            return this.method_9475(this.width / 2 - 155 + var2, 0, (class_2301)var1);
-        } else if (var1 instanceof class_2303) {
-            return this.method_9476(this.width / 2 - 155 + var2, 0, (class_2303)var1);
+    private DrawableHelper createWidget(PagedEntryListWidget.ListEntry entry, int offsetX, boolean isSingle) {
+        if (entry instanceof PagedEntryListWidget.LabelSupplierEntry) {
+            return this.createSliderWidget(this.width / 2 - 155 + offsetX, 0, (PagedEntryListWidget.LabelSupplierEntry)entry);
+        } else if (entry instanceof PagedEntryListWidget.ButtonEntry) {
+            return this.createSwitchWidget(this.width / 2 - 155 + offsetX, 0, (PagedEntryListWidget.ButtonEntry)entry);
+        } else if (entry instanceof PagedEntryListWidget.TextFieldEntry) {
+            return this.createTextWidget(this.width / 2 - 155 + offsetX, 0, (PagedEntryListWidget.TextFieldEntry)entry);
         } else {
-            return var1 instanceof class_2305 ? this.method_9477(this.width / 2 - 155 + var2, 0, (class_2305)var1, var3) : null;
+            return entry instanceof PagedEntryListWidget.TextFieldLabelEntry
+                ? this.createLabelWidget(this.width / 2 - 155 + offsetX, 0, (PagedEntryListWidget.TextFieldLabelEntry)entry, isSingle)
+                : null;
         }
     }
 
-    public void setActive(boolean var1) {
-        for (class_2304 var3 : this.widgetEntries) {
-            if (class_2304.method_9506(var3) instanceof ButtonWidget) {
-                ((ButtonWidget)class_2304.method_9506(var3)).active = var1;
+    public void setActive(boolean active) {
+        for (PagedEntryListWidget.DualDrawableEntry dualDrawableEntry : this.widgetEntries) {
+            if (dualDrawableEntry.first instanceof ButtonWidget) {
+                ((ButtonWidget)dualDrawableEntry.first).active = active;
             }
 
-            if (class_2304.method_9510(var3) instanceof ButtonWidget) {
-                ((ButtonWidget)class_2304.method_9510(var3)).active = var1;
+            if (dualDrawableEntry.second instanceof ButtonWidget) {
+                ((ButtonWidget)dualDrawableEntry.second).active = active;
             }
         }
     }
 
     @Override
-    public boolean mouseClicked(int var1, int var2, int var3) {
-        boolean var4 = super.mouseClicked(var1, var2, var3);
-        int var5 = this.getEntryAt(var1, var2);
-        if (var5 >= 0) {
-            class_2304 var6 = this.method_9485(var5);
-            if (this.currentWidget != class_2304.method_9511(var6) && this.currentWidget != null && this.currentWidget instanceof TextFieldWidget) {
+    public boolean mouseClicked(int mouseX, int mouseY, int button) {
+        boolean bl = super.mouseClicked(mouseX, mouseY, button);
+        int i = this.getEntryAt(mouseX, mouseY);
+        if (i >= 0) {
+            PagedEntryListWidget.DualDrawableEntry dualDrawableEntry = this.getEntry(i);
+            if (this.currentWidget != dualDrawableEntry.prevClicked && this.currentWidget != null && this.currentWidget instanceof TextFieldWidget) {
                 ((TextFieldWidget)this.currentWidget).setFocused(false);
             }
 
-            this.currentWidget = class_2304.method_9511(var6);
+            this.currentWidget = dualDrawableEntry.prevClicked;
         }
 
-        return var4;
+        return bl;
     }
 
-    private SliderWidget method_9478(int var1, int var2, class_2307 var3) {
-        SliderWidget var4 = new SliderWidget(
-            this.field_10386,
-            var3.method_9512(),
-            var1,
-            var2,
-            var3.method_9513(),
-            var3.method_9516(),
-            var3.method_9517(),
-            var3.method_9518(),
-            var3.method_9515()
+    private SliderWidget createSliderWidget(int x, int y, PagedEntryListWidget.LabelSupplierEntry entry) {
+        SliderWidget sliderWidget = new SliderWidget(
+            this.listener, entry.getId(), x, y, entry.getLabel(), entry.getMin(), entry.getMax(), entry.getCurrentValue(), entry.getLabelSupplier()
         );
-        var4.visible = var3.method_9514();
-        return var4;
+        sliderWidget.visible = entry.isVisible();
+        return sliderWidget;
     }
 
-    private SwitchWidget method_9475(int var1, int var2, class_2301 var3) {
-        SwitchWidget var4 = new SwitchWidget(this.field_10386, var3.method_9512(), var1, var2, var3.method_9513(), var3.method_9493());
-        var4.visible = var3.method_9514();
-        return var4;
+    private SwitchWidget createSwitchWidget(int x, int y, PagedEntryListWidget.ButtonEntry entry) {
+        SwitchWidget switchWidget = new SwitchWidget(this.listener, entry.getId(), x, y, entry.getLabel(), entry.isValueEnabled());
+        switchWidget.visible = entry.isVisible();
+        return switchWidget;
     }
 
-    private TextFieldWidget method_9476(int var1, int var2, class_2303 var3) {
-        TextFieldWidget var4 = new TextFieldWidget(var3.method_9512(), this.client.textRenderer, var1, var2, 150, 20);
-        var4.setText(var3.method_9513());
-        var4.method_9456(this.field_10386);
-        var4.setVisible(var3.method_9514());
-        var4.setTextPredicate(var3.method_9497());
-        return var4;
+    private TextFieldWidget createTextWidget(int x, int y, PagedEntryListWidget.TextFieldEntry entry) {
+        TextFieldWidget textFieldWidget = new TextFieldWidget(entry.getId(), this.client.textRenderer, x, y, 150, 20);
+        textFieldWidget.setText(entry.getLabel());
+        textFieldWidget.setListener(this.listener);
+        textFieldWidget.setVisible(entry.isVisible());
+        textFieldWidget.setTextPredicate(entry.getPredicate());
+        return textFieldWidget;
     }
 
-    private LabelWidget method_9477(int var1, int var2, class_2305 var3, boolean var4) {
-        LabelWidget var5;
-        if (var4) {
-            var5 = new LabelWidget(this.client.textRenderer, var3.method_9512(), var1, var2, this.width - var1 * 2, 20, -1);
+    private LabelWidget createLabelWidget(int x, int y, PagedEntryListWidget.TextFieldLabelEntry entry, boolean isSingle) {
+        LabelWidget labelWidget;
+        if (isSingle) {
+            labelWidget = new LabelWidget(this.client.textRenderer, entry.getId(), x, y, this.width - x * 2, 20, -1);
         } else {
-            var5 = new LabelWidget(this.client.textRenderer, var3.method_9512(), var1, var2, 150, 20, -1);
+            labelWidget = new LabelWidget(this.client.textRenderer, entry.getId(), x, y, 150, 20, -1);
         }
 
-        var5.visible = var3.method_9514();
-        var5.addLine(var3.method_9513());
-        var5.centered();
-        return var5;
+        labelWidget.visible = entry.isVisible();
+        labelWidget.addLine(entry.getLabel());
+        labelWidget.centered();
+        return labelWidget;
     }
 
-    public void updateText(char var1, int var2) {
+    public void updateText(char id, int code) {
         if (this.currentWidget instanceof TextFieldWidget) {
-            TextFieldWidget var3 = (TextFieldWidget)this.currentWidget;
-            if (!Screen.isPaste(var2)) {
-                if (var2 == 15) {
-                    var3.setFocused(false);
-                    int var13 = this.textFields.indexOf(this.currentWidget);
+            TextFieldWidget textFieldWidget = (TextFieldWidget)this.currentWidget;
+            if (!Screen.isPaste(code)) {
+                if (code == 15) {
+                    textFieldWidget.setFocused(false);
+                    int m = this.textFields.indexOf(this.currentWidget);
                     if (Screen.hasShiftDown()) {
-                        if (var13 == 0) {
-                            var13 = this.textFields.size() - 1;
+                        if (m == 0) {
+                            m = this.textFields.size() - 1;
                         } else {
-                            var13--;
+                            m--;
                         }
-                    } else if (var13 == this.textFields.size() - 1) {
-                        var13 = 0;
+                    } else if (m == this.textFields.size() - 1) {
+                        m = 0;
                     } else {
-                        var13++;
+                        m++;
                     }
 
-                    this.currentWidget = (DrawableHelper)this.textFields.get(var13);
-                    var3 = (TextFieldWidget)this.currentWidget;
-                    var3.setFocused(true);
-                    int var15 = var3.y + this.entryHeight;
-                    int var16 = var3.y;
-                    if (var15 > this.yEnd) {
-                        this.scrollAmount = this.scrollAmount + (var15 - this.yEnd);
-                    } else if (var16 < this.yStart) {
-                        this.scrollAmount = var16;
+                    this.currentWidget = this.textFields.get(m);
+                    textFieldWidget = (TextFieldWidget)this.currentWidget;
+                    textFieldWidget.setFocused(true);
+                    int n = textFieldWidget.y + this.entryHeight;
+                    int o = textFieldWidget.y;
+                    if (n > this.yEnd) {
+                        this.scrollAmount = this.scrollAmount + (n - this.yEnd);
+                    } else if (o < this.yStart) {
+                        this.scrollAmount = o;
                     }
                 } else {
-                    var3.keyPressed(var1, var2);
+                    textFieldWidget.keyPressed(id, code);
                 }
             } else {
-                String var4 = Screen.getClipboard();
-                String[] var5 = var4.split(";");
-                int var6 = this.textFields.indexOf(this.currentWidget);
-                int var7 = var6;
+                String string = Screen.getClipboard();
+                String[] strings = string.split(";");
+                int i = this.textFields.indexOf(this.currentWidget);
+                int j = i;
 
-                for (String var11 : var5) {
-                    ((TextFieldWidget)this.textFields.get(var7)).setText(var11);
-                    if (var7 == this.textFields.size() - 1) {
-                        var7 = 0;
+                for (String string2 : strings) {
+                    this.textFields.get(j).setText(string2);
+                    if (j == this.textFields.size() - 1) {
+                        j = 0;
                     } else {
-                        var7++;
+                        j++;
                     }
 
-                    if (var7 == var6) {
+                    if (j == i) {
                         break;
                     }
                 }
@@ -275,8 +274,8 @@ public class PagedEntryListWidget extends EntryListWidget {
         }
     }
 
-    public class_2304 method_9485(int var1) {
-        return (class_2304)this.widgetEntries.get(var1);
+    public PagedEntryListWidget.DualDrawableEntry getEntry(int i) {
+        return this.widgetEntries.get(i);
     }
 
     @Override
@@ -292,6 +291,230 @@ public class PagedEntryListWidget extends EntryListWidget {
     @Override
     protected int getScrollbarPosition() {
         return super.getScrollbarPosition() + 32;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class ButtonEntry extends PagedEntryListWidget.ListEntry {
+        private final boolean valueEnabled;
+
+        public ButtonEntry(int i, String string, boolean bl, boolean bl2) {
+            super(i, string, bl);
+            this.valueEnabled = bl2;
+        }
+
+        public boolean isValueEnabled() {
+            return this.valueEnabled;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class DualDrawableEntry implements EntryListWidget.Entry {
+        private final MinecraftClient client = MinecraftClient.getInstance();
+        private final DrawableHelper first;
+        private final DrawableHelper second;
+        private DrawableHelper prevClicked;
+
+        public DualDrawableEntry(DrawableHelper drawableHelper, DrawableHelper drawableHelper2) {
+            this.first = drawableHelper;
+            this.second = drawableHelper2;
+        }
+
+        public DrawableHelper getFirst() {
+            return this.first;
+        }
+
+        public DrawableHelper getSecond() {
+            return this.second;
+        }
+
+        @Override
+        public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
+            this.renderDrawable(this.first, y, mouseX, mouseY, false);
+            this.renderDrawable(this.second, y, mouseX, mouseY, false);
+        }
+
+        private void renderDrawable(DrawableHelper drawable, int y, int mouseX, int mouseY, boolean hidden) {
+            if (drawable != null) {
+                if (drawable instanceof ButtonWidget) {
+                    this.renderButton((ButtonWidget)drawable, y, mouseX, mouseY, hidden);
+                } else if (drawable instanceof TextFieldWidget) {
+                    this.renderTextField((TextFieldWidget)drawable, y, hidden);
+                } else if (drawable instanceof LabelWidget) {
+                    this.renderLabel((LabelWidget)drawable, y, mouseX, mouseY, hidden);
+                }
+            }
+        }
+
+        private void renderButton(ButtonWidget widget, int y, int mouseX, int mouseY, boolean hidden) {
+            widget.y = y;
+            if (!hidden) {
+                widget.render(this.client, mouseX, mouseY);
+            }
+        }
+
+        private void renderTextField(TextFieldWidget widget, int y, boolean hidden) {
+            widget.y = y;
+            if (!hidden) {
+                widget.render();
+            }
+        }
+
+        private void renderLabel(LabelWidget widget, int y, int mouseX, int mouseY, boolean hidden) {
+            widget.y = y;
+            if (!hidden) {
+                widget.render(this.client, mouseX, mouseY);
+            }
+        }
+
+        @Override
+        public void updatePosition(int index, int x, int y) {
+            this.renderDrawable(this.first, y, 0, 0, true);
+            this.renderDrawable(this.second, y, 0, 0, true);
+        }
+
+        @Override
+        public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
+            boolean bl = this.drawableClicked(this.first, mouseX, mouseY, button);
+            boolean bl2 = this.drawableClicked(this.second, mouseX, mouseY, button);
+            return bl || bl2;
+        }
+
+        private boolean drawableClicked(DrawableHelper drawable, int mouseX, int mouseY, int button) {
+            if (drawable == null) {
+                return false;
+            }
+
+            if (drawable instanceof ButtonWidget) {
+                return this.buttonClicked((ButtonWidget)drawable, mouseX, mouseY, button);
+            }
+
+            if (drawable instanceof TextFieldWidget) {
+                this.textFieldClicked((TextFieldWidget)drawable, mouseX, mouseY, button);
+            }
+
+            return false;
+        }
+
+        private boolean buttonClicked(ButtonWidget widget, int mouseX, int mouseY, int button) {
+            boolean bl = widget.isMouseOver(this.client, mouseX, mouseY);
+            if (bl) {
+                this.prevClicked = widget;
+            }
+
+            return bl;
+        }
+
+        private void textFieldClicked(TextFieldWidget widget, int mouseX, int mouseY, int button) {
+            widget.mouseClicked(mouseX, mouseY, button);
+            if (widget.isFocused()) {
+                this.prevClicked = widget;
+            }
+        }
+
+        @Override
+        public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
+            this.drawableReleased(this.first, mouseX, mouseY, button);
+            this.drawableReleased(this.second, mouseX, mouseY, button);
+        }
+
+        private void drawableReleased(DrawableHelper drawable, int mouseX, int mouseY, int button) {
+            if (drawable != null) {
+                if (drawable instanceof ButtonWidget) {
+                    this.buttonReleased((ButtonWidget)drawable, mouseX, mouseY, button);
+                }
+            }
+        }
+
+        private void buttonReleased(ButtonWidget widget, int mouseX, int mouseY, int button) {
+            widget.mouseReleased(mouseX, mouseY);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class LabelSupplierEntry extends PagedEntryListWidget.ListEntry {
+        private final SliderWidget.LabelSupplier labelSupplier;
+        private final float min;
+        private final float max;
+        private final float currentValue;
+
+        public LabelSupplierEntry(int i, String string, boolean bl, SliderWidget.LabelSupplier labelSupplier, float f, float g, float h) {
+            super(i, string, bl);
+            this.labelSupplier = labelSupplier;
+            this.min = f;
+            this.max = g;
+            this.currentValue = h;
+        }
+
+        public SliderWidget.LabelSupplier getLabelSupplier() {
+            return this.labelSupplier;
+        }
+
+        public float getMin() {
+            return this.min;
+        }
+
+        public float getMax() {
+            return this.max;
+        }
+
+        public float getCurrentValue() {
+            return this.currentValue;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class ListEntry {
+        private final int id;
+        private final String label;
+        private final boolean visible;
+
+        public ListEntry(int i, String string, boolean bl) {
+            this.id = i;
+            this.label = string;
+            this.visible = bl;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getLabel() {
+            return this.label;
+        }
+
+        public boolean isVisible() {
+            return this.visible;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface Listener {
+        void setBooleanValue(int id, boolean value);
+
+        void setFloatValue(int id, float value);
+
+        void setStringValue(int id, String text);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class TextFieldEntry extends PagedEntryListWidget.ListEntry {
+        private final Predicate<String> predicate;
+
+        public TextFieldEntry(int i, String string, boolean bl, Predicate<String> predicate) {
+            super(i, string, bl);
+            this.predicate = (Predicate<String>)Objects.firstNonNull(predicate, Predicates.alwaysTrue());
+        }
+
+        public Predicate<String> getPredicate() {
+            return this.predicate;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class TextFieldLabelEntry extends PagedEntryListWidget.ListEntry {
+        public TextFieldLabelEntry(int i, String string, boolean bl) {
+            super(i, string, bl);
+        }
     }
 }
 

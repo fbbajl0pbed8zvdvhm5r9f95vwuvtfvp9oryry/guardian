@@ -1,96 +1,96 @@
 package net.minecraft.util.collection;
 
-public class IntObjectStorage {
-    private transient class_834[] field_3066;
+public class IntObjectStorage<V> {
+    private transient IntObjectStorage.Entry<V>[] buckets;
     private transient int size;
     private int capacity;
     private final float growthFactor = 0.75F;
 
     public IntObjectStorage() {
         this.capacity = 12;
-        this.field_3066 = new class_834[16];
+        this.buckets = new IntObjectStorage.Entry[16];
     }
 
-    private static int hash(int var0) {
-        var0 ^= var0 >>> 20 ^ var0 >>> 12;
-        return var0 ^ var0 >>> 7 ^ var0 >>> 4;
+    private static int hash(int key) {
+        key ^= key >>> 20 ^ key >>> 12;
+        return key ^ key >>> 7 ^ key >>> 4;
     }
 
-    private static int getIndex(int var0, int var1) {
-        return var0 & var1 - 1;
+    private static int getIndex(int hash, int bucketLength) {
+        return hash & bucketLength - 1;
     }
 
-    public Object get(int var1) {
-        int var2 = hash(var1);
+    public V get(int key) {
+        int i = hash(key);
 
-        for (class_834 var3 = this.field_3066[getIndex(var2, this.field_3066.length)]; var3 != null; var3 = var3.field_3074) {
-            if (var3.field_3072 == var1) {
-                return var3.field_3073;
+        for (IntObjectStorage.Entry<V> entry = this.buckets[getIndex(i, this.buckets.length)]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                return entry.value;
             }
         }
 
         return null;
     }
 
-    public boolean hasEntry(int var1) {
-        return this.method_2308(var1) != null;
+    public boolean hasEntry(int key) {
+        return this.getEntry(key) != null;
     }
 
-    final class_834 method_2308(int var1) {
-        int var2 = hash(var1);
+    final IntObjectStorage.Entry<V> getEntry(int key) {
+        int i = hash(key);
 
-        for (class_834 var3 = this.field_3066[getIndex(var2, this.field_3066.length)]; var3 != null; var3 = var3.field_3074) {
-            if (var3.field_3072 == var1) {
-                return var3;
+        for (IntObjectStorage.Entry<V> entry = this.buckets[getIndex(i, this.buckets.length)]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                return entry;
             }
         }
 
         return null;
     }
 
-    public void set(int var1, Object var2) {
-        int var3 = hash(var1);
-        int var4 = getIndex(var3, this.field_3066.length);
+    public void set(int key, V value) {
+        int i = hash(key);
+        int j = getIndex(i, this.buckets.length);
 
-        for (class_834 var5 = this.field_3066[var4]; var5 != null; var5 = var5.field_3074) {
-            if (var5.field_3072 == var1) {
-                var5.field_3073 = var2;
+        for (IntObjectStorage.Entry<V> entry = this.buckets[j]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                entry.value = value;
                 return;
             }
         }
 
-        this.insert(var3, var1, var2, var4);
+        this.insert(i, key, value, j);
     }
 
-    private void expandSize(int var1) {
-        class_834[] var2 = this.field_3066;
-        int var3 = var2.length;
-        if (var3 == 1073741824) {
+    private void expandSize(int updatedSize) {
+        IntObjectStorage.Entry<V>[] entrys = this.buckets;
+        int i = entrys.length;
+        if (i == 1073741824) {
             this.capacity = Integer.MAX_VALUE;
         } else {
-            class_834[] var4 = new class_834[var1];
-            this.method_2305(var4);
-            this.field_3066 = var4;
-            this.capacity = (int)(var1 * this.growthFactor);
+            IntObjectStorage.Entry<V>[] entrys2 = new IntObjectStorage.Entry[updatedSize];
+            this.moveTo(entrys2);
+            this.buckets = entrys2;
+            this.capacity = (int)(updatedSize * this.growthFactor);
         }
     }
 
-    private void method_2305(class_834[] var1) {
-        class_834[] var2 = this.field_3066;
-        int var3 = var1.length;
+    private void moveTo(IntObjectStorage.Entry<V>[] newEntryArray) {
+        IntObjectStorage.Entry<V>[] entrys = this.buckets;
+        int i = newEntryArray.length;
 
-        for (int var4 = 0; var4 < var2.length; var4++) {
-            class_834 var5 = var2[var4];
-            if (var5 != null) {
-                var2[var4] = null;
+        for (int j = 0; j < entrys.length; j++) {
+            IntObjectStorage.Entry<V> entry = entrys[j];
+            if (entry != null) {
+                entrys[j] = null;
 
                 while (true) {
-                    class_834 var6 = var5.field_3074;
-                    int var7 = getIndex(var5.field_3075, var3);
-                    var5.field_3074 = var1[var7];
-                    var1[var7] = var5;
-                    var5 = var6;
-                    if (var5 == null) {
+                    IntObjectStorage.Entry<V> entry2 = entry.next;
+                    int k = getIndex(entry.hash, i);
+                    entry.next = newEntryArray[k];
+                    newEntryArray[k] = entry;
+                    entry = entry2;
+                    if (entry == null) {
                         break;
                     }
                 }
@@ -98,52 +98,104 @@ public class IntObjectStorage {
         }
     }
 
-    public Object remove(int var1) {
-        class_834 var2 = this.method_2311(var1);
-        return var2 == null ? null : var2.field_3073;
+    public V remove(int key) {
+        IntObjectStorage.Entry<V> entry = this.removeEntry(key);
+        return entry == null ? null : entry.value;
     }
 
-    final class_834 method_2311(int var1) {
-        int var2 = hash(var1);
-        int var3 = getIndex(var2, this.field_3066.length);
-        class_834 var4 = this.field_3066[var3];
-        class_834 var5 = var4;
+    final IntObjectStorage.Entry<V> removeEntry(int key) {
+        int i = hash(key);
+        int j = getIndex(i, this.buckets.length);
+        IntObjectStorage.Entry<V> entry = this.buckets[j];
+        IntObjectStorage.Entry<V> entry2 = entry;
 
-        while (var5 != null) {
-            class_834 var6 = var5.field_3074;
-            if (var5.field_3072 == var1) {
+        while (entry2 != null) {
+            IntObjectStorage.Entry<V> entry3 = entry2.next;
+            if (entry2.key == key) {
                 this.size--;
-                if (var4 == var5) {
-                    this.field_3066[var3] = var6;
+                if (entry == entry2) {
+                    this.buckets[j] = entry3;
                 } else {
-                    var4.field_3074 = var6;
+                    entry.next = entry3;
                 }
 
-                return var5;
+                return entry2;
             }
 
-            var4 = var5;
-            var5 = var6;
+            entry = entry2;
+            entry2 = entry3;
         }
 
-        return var5;
+        return entry2;
     }
 
     public void clear() {
-        class_834[] var1 = this.field_3066;
+        IntObjectStorage.Entry<V>[] entrys = this.buckets;
 
-        for (int var2 = 0; var2 < var1.length; var2++) {
-            var1[var2] = null;
+        for (int i = 0; i < entrys.length; i++) {
+            entrys[i] = null;
         }
 
         this.size = 0;
     }
 
-    private void insert(int var1, int var2, Object var3, int var4) {
-        class_834 var5 = this.field_3066[var4];
-        this.field_3066[var4] = new class_834(var1, var2, var3, var5);
+    private void insert(int hash, int key, V value, int index) {
+        IntObjectStorage.Entry<V> entry = this.buckets[index];
+        this.buckets[index] = new IntObjectStorage.Entry<>(hash, key, value, entry);
         if (this.size++ >= this.capacity) {
-            this.expandSize(2 * this.field_3066.length);
+            this.expandSize(2 * this.buckets.length);
+        }
+    }
+
+    static class Entry<V> {
+        final int key;
+        V value;
+        IntObjectStorage.Entry<V> next;
+        final int hash;
+
+        Entry(int i, int j, V object, IntObjectStorage.Entry<V> entry) {
+            this.value = object;
+            this.next = entry;
+            this.key = j;
+            this.hash = i;
+        }
+
+        public final int getKey() {
+            return this.key;
+        }
+
+        public final V getValue() {
+            return this.value;
+        }
+
+        @Override
+        public final boolean equals(Object object) {
+            if (!(object instanceof IntObjectStorage.Entry)) {
+                return false;
+            }
+
+            IntObjectStorage.Entry<V> entry = (IntObjectStorage.Entry<V>)object;
+            Object object2 = this.getKey();
+            Object object3 = entry.getKey();
+            if (object2 == object3 || object2 != null && object2.equals(object3)) {
+                Object object4 = this.getValue();
+                Object object5 = entry.getValue();
+                if (object4 == object5 || object4 != null && object4.equals(object5)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        @Override
+        public final int hashCode() {
+            return IntObjectStorage.hash(this.key);
+        }
+
+        @Override
+        public final String toString() {
+            return this.getKey() + "=" + this.getValue();
         }
     }
 }

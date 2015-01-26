@@ -3,6 +3,7 @@ package net.minecraft.world.level.storage;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.ClientException;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.level.LevelProperties;
@@ -16,7 +17,7 @@ public interface LevelStorageAccess {
     void clearAll();
 
     @Environment(EnvType.CLIENT)
-    List getLevelList();
+    List<LevelSummary> getLevelList() throws ClientException;
 
     @Environment(EnvType.CLIENT)
     LevelProperties getLevelProperties(String name);

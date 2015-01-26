@@ -4,7 +4,6 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.enums.BedPart;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
@@ -18,41 +17,41 @@ public class BedItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var3.isClient) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (world.isClient) {
             return true;
         }
 
-        if (var5 != Direction.UP) {
+        if (direction != Direction.UP) {
             return false;
         }
 
-        BlockState var9 = var3.getBlockState(var4);
-        Block var10 = var9.getBlock();
-        boolean var11 = var10.isReplaceable(var3, var4);
-        if (!var11) {
-            var4 = var4.up();
+        BlockState blockState = world.getBlockState(pos);
+        Block block = blockState.getBlock();
+        boolean bl = block.isReplaceable(world, pos);
+        if (!bl) {
+            pos = pos.up();
         }
 
-        int var12 = MathHelper.floor(var2.yaw * 4.0F / 360.0F + 0.5) & 3;
-        Direction var13 = Direction.fromHorizontal(var12);
-        BlockPos var14 = var4.offset(var13);
-        if (var2.canModify(var4, var5, var1) && var2.canModify(var14, var5, var1)) {
-            boolean var15 = var3.getBlockState(var14).getBlock().isReplaceable(var3, var14);
-            boolean var16 = var11 || var3.isAir(var4);
-            boolean var17 = var15 || var3.isAir(var14);
-            if (var16 && var17 && World.isOpaque(var3, var4.down()) && World.isOpaque(var3, var14.down())) {
-                BlockState var18 = Blocks.BED
+        int i = MathHelper.floor(player.yaw * 4.0F / 360.0F + 0.5) & 3;
+        Direction direction2 = Direction.fromHorizontal(i);
+        BlockPos blockPos = pos.offset(direction2);
+        if (player.canModify(pos, direction, itemStack) && player.canModify(blockPos, direction, itemStack)) {
+            boolean bl2 = world.getBlockState(blockPos).getBlock().isReplaceable(world, blockPos);
+            boolean bl3 = bl || world.isAir(pos);
+            boolean bl4 = bl2 || world.isAir(blockPos);
+            if (bl3 && bl4 && World.isOpaque(world, pos.down()) && World.isOpaque(world, blockPos.down())) {
+                BlockState blockState2 = Blocks.BED
                     .getDefaultState()
                     .with(BedBlock.OCCUPIED, false)
-                    .with(BedBlock.FACING, var13)
-                    .with(BedBlock.BED_TYPE, BedPart.FOOT);
-                if (var3.setBlockState(var4, var18, 3)) {
-                    BlockState var19 = var18.with(BedBlock.BED_TYPE, BedPart.HEAD);
-                    var3.setBlockState(var14, var19, 3);
+                    .with(BedBlock.FACING, direction2)
+                    .with(BedBlock.BED_TYPE, BedBlock.BedBlockType.FOOT);
+                if (world.setBlockState(pos, blockState2, 3)) {
+                    BlockState blockState3 = blockState2.with(BedBlock.BED_TYPE, BedBlock.BedBlockType.HEAD);
+                    world.setBlockState(blockPos, blockState3, 3);
                 }
 
-                var1.count--;
+                itemStack.count--;
                 return true;
             } else {
                 return false;

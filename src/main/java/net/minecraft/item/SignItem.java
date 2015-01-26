@@ -19,39 +19,39 @@ public class SignItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 == Direction.DOWN) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (direction == Direction.DOWN) {
             return false;
         }
 
-        if (!var3.getBlockState(var4).getBlock().getMaterial().isSolid()) {
+        if (!world.getBlockState(pos).getBlock().getMaterial().isSolid()) {
             return false;
         }
 
-        var4 = var4.offset(var5);
-        if (!var2.canModify(var4, var5, var1)) {
+        pos = pos.offset(direction);
+        if (!player.canModify(pos, direction, itemStack)) {
             return false;
         }
 
-        if (!Blocks.STANDING_SIGN.canBePlacedAtPos(var3, var4)) {
+        if (!Blocks.STANDING_SIGN.canBePlacedAtPos(world, pos)) {
             return false;
         }
 
-        if (var3.isClient) {
+        if (world.isClient) {
             return true;
         }
 
-        if (var5 == Direction.UP) {
-            int var9 = MathHelper.floor((var2.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            var3.setBlockState(var4, Blocks.STANDING_SIGN.getDefaultState().with(StandingSignBlock.ROTATION, var9), 3);
+        if (direction == Direction.UP) {
+            int i = MathHelper.floor((player.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
+            world.setBlockState(pos, Blocks.STANDING_SIGN.getDefaultState().with(StandingSignBlock.ROTATION, i), 3);
         } else {
-            var3.setBlockState(var4, Blocks.WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, var5), 3);
+            world.setBlockState(pos, Blocks.WALL_SIGN.getDefaultState().with(WallSignBlock.FACING, direction), 3);
         }
 
-        var1.count--;
-        BlockEntity var11 = var3.getBlockEntity(var4);
-        if (var11 instanceof SignBlockEntity && !BlockItem.method_11270(var3, var4, var1)) {
-            var2.openEditSignScreen((SignBlockEntity)var11);
+        itemStack.count--;
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof SignBlockEntity && !BlockItem.method_11270(world, pos, itemStack)) {
+            player.openEditSignScreen((SignBlockEntity)blockEntity);
         }
 
         return true;

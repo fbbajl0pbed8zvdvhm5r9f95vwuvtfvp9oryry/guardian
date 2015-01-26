@@ -10,41 +10,41 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
 public class EggEntity extends ThrowableEntity {
-    public EggEntity(World var1) {
-        super(var1);
+    public EggEntity(World world) {
+        super(world);
     }
 
-    public EggEntity(World var1, LivingEntity var2) {
-        super(var1, var2);
+    public EggEntity(World world, LivingEntity livingEntity) {
+        super(world, livingEntity);
     }
 
-    public EggEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public EggEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    protected void onCollision(BlockHitResult var1) {
-        if (var1.entity != null) {
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), 0.0F);
+    protected void onCollision(BlockHitResult result) {
+        if (result.entity != null) {
+            result.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), 0.0F);
         }
 
         if (!this.world.isClient && this.random.nextInt(8) == 0) {
-            byte var2 = 1;
+            int i = 1;
             if (this.random.nextInt(32) == 0) {
-                var2 = 4;
+                i = 4;
             }
 
-            for (int var3 = 0; var3 < var2; var3++) {
-                ChickenEntity var4 = new ChickenEntity(this.world);
-                var4.setAge(-24000);
-                var4.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
-                this.world.spawnEntity(var4);
+            for (int j = 0; j < i; j++) {
+                ChickenEntity chickenEntity = new ChickenEntity(this.world);
+                chickenEntity.setAge(-24000);
+                chickenEntity.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, 0.0F);
+                this.world.spawnEntity(chickenEntity);
             }
         }
 
-        double var5 = 0.08;
+        double d = 0.08;
 
-        for (int var6 = 0; var6 < 8; var6++) {
+        for (int k = 0; k < 8; k++) {
             this.world
                 .addParticle(
                     ParticleType.ITEM_CRACK,

@@ -1,11 +1,8 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
-import net.minecraft.class_2599;
-import net.minecraft.class_2635;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -13,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
@@ -33,160 +31,162 @@ public class CloneCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.clone.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 9) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 9) {
             throw new IncorrectUsageException("commands.clone.usage");
         }
 
-        var1.method_10786(class_2599.AFFECTED_BLOCKS, 0);
-        BlockPos var3 = getBlockPos(var1, var2, 0, false);
-        BlockPos var4 = getBlockPos(var1, var2, 3, false);
-        BlockPos var5 = getBlockPos(var1, var2, 6, false);
-        BlockBox var6 = new BlockBox(var3, var4);
-        BlockBox var7 = new BlockBox(var5, var5.add(var6.getDimensions()));
-        int var8 = var6.getBlockCountX() * var6.getBlockCountY() * var6.getBlockCountZ();
-        if (var8 > 32768) {
-            throw new CommandException("commands.clone.tooManyBlocks", var8, 32768);
+        source.setStat(CommandStats.Type.AFFECTED_BLOCKS, 0);
+        BlockPos blockPos = getBlockPos(source, args, 0, false);
+        BlockPos blockPos2 = getBlockPos(source, args, 3, false);
+        BlockPos blockPos3 = getBlockPos(source, args, 6, false);
+        BlockBox blockBox = new BlockBox(blockPos, blockPos2);
+        BlockBox blockBox2 = new BlockBox(blockPos3, blockPos3.add(blockBox.getDimensions()));
+        int i = blockBox.getBlockCountX() * blockBox.getBlockCountY() * blockBox.getBlockCountZ();
+        if (i > 32768) {
+            throw new CommandException("commands.clone.tooManyBlocks", i, 32768);
         }
 
-        boolean var9 = false;
-        Block var10 = null;
-        int var11 = -1;
-        if ((var2.length < 11 || !var2[10].equals("force") && !var2[10].equals("move")) && var6.intersects(var7)) {
+        boolean bl = false;
+        Block block = null;
+        int j = -1;
+        if ((args.length < 11 || !args[10].equals("force") && !args[10].equals("move")) && blockBox.intersects(blockBox2)) {
             throw new CommandException("commands.clone.noOverlap");
         }
 
-        if (var2.length >= 11 && var2[10].equals("move")) {
-            var9 = true;
+        if (args.length >= 11 && args[10].equals("move")) {
+            bl = true;
         }
 
-        if (var6.minY >= 0 && var6.maxY < 256 && var7.minY >= 0 && var7.maxY < 256) {
-            World var12 = var1.getWorld();
-            if (var12.isRegionLoaded(var6) && var12.isRegionLoaded(var7)) {
-                boolean var13 = false;
-                if (var2.length >= 10) {
-                    if (var2[9].equals("masked")) {
-                        var13 = true;
-                    } else if (var2[9].equals("filtered")) {
-                        if (var2.length < 12) {
+        if (blockBox.minY >= 0 && blockBox.maxY < 256 && blockBox2.minY >= 0 && blockBox2.maxY < 256) {
+            World world = source.getWorld();
+            if (world.isRegionLoaded(blockBox) && world.isRegionLoaded(blockBox2)) {
+                boolean bl2 = false;
+                if (args.length >= 10) {
+                    if (args[9].equals("masked")) {
+                        bl2 = true;
+                    } else if (args[9].equals("filtered")) {
+                        if (args.length < 12) {
                             throw new IncorrectUsageException("commands.clone.usage");
                         }
 
-                        var10 = getBlock(var1, var2[11]);
-                        if (var2.length >= 13) {
-                            var11 = parseClampedInt(var2[12], 0, 15);
+                        block = getBlock(source, args[11]);
+                        if (args.length >= 13) {
+                            j = parseClampedInt(args[12], 0, 15);
                         }
                     }
                 }
 
-                ArrayList var14 = Lists.newArrayList();
-                ArrayList var15 = Lists.newArrayList();
-                ArrayList var16 = Lists.newArrayList();
-                LinkedList var17 = Lists.newLinkedList();
-                BlockPos var18 = new BlockPos(var7.minX - var6.minX, var7.minY - var6.minY, var7.minZ - var6.minZ);
+                List<CloneCommand.BlockInfo> list = Lists.newArrayList();
+                List<CloneCommand.BlockInfo> list2 = Lists.newArrayList();
+                List<CloneCommand.BlockInfo> list3 = Lists.newArrayList();
+                LinkedList<BlockPos> linkedList = Lists.newLinkedList();
+                BlockPos blockPos4 = new BlockPos(blockBox2.minX - blockBox.minX, blockBox2.minY - blockBox.minY, blockBox2.minZ - blockBox.minZ);
 
-                for (int var19 = var6.minZ; var19 <= var6.maxZ; var19++) {
-                    for (int var20 = var6.minY; var20 <= var6.maxY; var20++) {
-                        for (int var21 = var6.minX; var21 <= var6.maxX; var21++) {
-                            BlockPos var22 = new BlockPos(var21, var20, var19);
-                            BlockPos var23 = var22.add(var18);
-                            BlockState var24 = var12.getBlockState(var22);
-                            if ((!var13 || var24.getBlock() != Blocks.AIR)
-                                && (var10 == null || var24.getBlock() == var10 && (var11 < 0 || var24.getBlock().getData(var24) == var11))) {
-                                BlockEntity var25 = var12.getBlockEntity(var22);
-                                if (var25 != null) {
-                                    NbtCompound var26 = new NbtCompound();
-                                    var25.toNbt(var26);
-                                    var15.add(new class_2635(var23, var24, var26));
-                                    var17.addLast(var22);
-                                } else if (!var24.getBlock().isFullBlock() && !var24.getBlock().renderAsNormalBlock()) {
-                                    var16.add(new class_2635(var23, var24, null));
-                                    var17.addFirst(var22);
+                for (int k = blockBox.minZ; k <= blockBox.maxZ; k++) {
+                    for (int l = blockBox.minY; l <= blockBox.maxY; l++) {
+                        for (int m = blockBox.minX; m <= blockBox.maxX; m++) {
+                            BlockPos blockPos5 = new BlockPos(m, l, k);
+                            BlockPos blockPos6 = blockPos5.add(blockPos4);
+                            BlockState blockState = world.getBlockState(blockPos5);
+                            if ((!bl2 || blockState.getBlock() != Blocks.AIR)
+                                && (block == null || blockState.getBlock() == block && (j < 0 || blockState.getBlock().getData(blockState) == j))) {
+                                BlockEntity blockEntity = world.getBlockEntity(blockPos5);
+                                if (blockEntity != null) {
+                                    NbtCompound nbtCompound = new NbtCompound();
+                                    blockEntity.toNbt(nbtCompound);
+                                    list2.add(new CloneCommand.BlockInfo(blockPos6, blockState, nbtCompound));
+                                    linkedList.addLast(blockPos5);
+                                } else if (!blockState.getBlock().isFullBlock() && !blockState.getBlock().renderAsNormalBlock()) {
+                                    list3.add(new CloneCommand.BlockInfo(blockPos6, blockState, null));
+                                    linkedList.addFirst(blockPos5);
                                 } else {
-                                    var14.add(new class_2635(var23, var24, null));
-                                    var17.addLast(var22);
+                                    list.add(new CloneCommand.BlockInfo(blockPos6, blockState, null));
+                                    linkedList.addLast(blockPos5);
                                 }
                             }
                         }
                     }
                 }
 
-                if (var9) {
-                    for (BlockPos var31 : var17) {
-                        BlockEntity var34 = var12.getBlockEntity(var31);
-                        if (var34 instanceof Inventory) {
-                            ((Inventory)var34).clear();
+                if (bl) {
+                    for (BlockPos blockPos7 : linkedList) {
+                        BlockEntity blockEntity2 = world.getBlockEntity(blockPos7);
+                        if (blockEntity2 instanceof Inventory) {
+                            ((Inventory)blockEntity2).clear();
                         }
 
-                        var12.setBlockState(var31, Blocks.BARRIER.getDefaultState(), 2);
+                        world.setBlockState(blockPos7, Blocks.BARRIER.getDefaultState(), 2);
                     }
 
-                    for (BlockPos var32 : var17) {
-                        var12.setBlockState(var32, Blocks.AIR.getDefaultState(), 3);
-                    }
-                }
-
-                ArrayList var30 = Lists.newArrayList();
-                var30.addAll(var14);
-                var30.addAll(var15);
-                var30.addAll(var16);
-                List var33 = Lists.reverse(var30);
-
-                for (class_2635 var40 : var33) {
-                    BlockEntity var45 = var12.getBlockEntity(var40.field_12011);
-                    if (var45 instanceof Inventory) {
-                        ((Inventory)var45).clear();
-                    }
-
-                    var12.setBlockState(var40.field_12011, Blocks.BARRIER.getDefaultState(), 2);
-                }
-
-                var8 = 0;
-
-                for (class_2635 var41 : var30) {
-                    if (var12.setBlockState(var41.field_12011, var41.field_12012, 2)) {
-                        var8++;
+                    for (BlockPos blockPos8 : linkedList) {
+                        world.setBlockState(blockPos8, Blocks.AIR.getDefaultState(), 3);
                     }
                 }
 
-                for (class_2635 var42 : var15) {
-                    BlockEntity var46 = var12.getBlockEntity(var42.field_12011);
-                    if (var42.field_12013 != null && var46 != null) {
-                        var42.field_12013.putInt("x", var42.field_12011.getX());
-                        var42.field_12013.putInt("y", var42.field_12011.getY());
-                        var42.field_12013.putInt("z", var42.field_12011.getZ());
-                        var46.fromNbt(var42.field_12013);
-                        var46.markDirty();
+                List<CloneCommand.BlockInfo> list4 = Lists.newArrayList();
+                list4.addAll(list);
+                list4.addAll(list2);
+                list4.addAll(list3);
+                List<CloneCommand.BlockInfo> list5 = Lists.reverse(list4);
+
+                for (CloneCommand.BlockInfo blockInfo : list5) {
+                    BlockEntity blockEntity3 = world.getBlockEntity(blockInfo.field_12011);
+                    if (blockEntity3 instanceof Inventory) {
+                        ((Inventory)blockEntity3).clear();
                     }
 
-                    var12.setBlockState(var42.field_12011, var42.field_12012, 2);
+                    world.setBlockState(blockInfo.field_12011, Blocks.BARRIER.getDefaultState(), 2);
                 }
 
-                for (class_2635 var43 : var33) {
-                    var12.updateNeighbors(var43.field_12011, var43.field_12012.getBlock());
+                i = 0;
+
+                for (CloneCommand.BlockInfo blockInfo2 : list4) {
+                    if (world.setBlockState(blockInfo2.field_12011, blockInfo2.field_12012, 2)) {
+                        i++;
+                    }
                 }
 
-                List var39 = var12.getScheduledTicks(var6, false);
-                if (var39 != null) {
-                    for (ScheduledTick var47 : var39) {
-                        if (var6.contains(var47.pos)) {
-                            BlockPos var48 = var47.pos.add(var18);
-                            var12.scheduleTick(var48, var47.getBlock(), (int)(var47.time - var12.getLevelProperties().getTime()), var47.priority);
+                for (CloneCommand.BlockInfo blockInfo3 : list2) {
+                    BlockEntity blockEntity4 = world.getBlockEntity(blockInfo3.field_12011);
+                    if (blockInfo3.field_12013 != null && blockEntity4 != null) {
+                        blockInfo3.field_12013.putInt("x", blockInfo3.field_12011.getX());
+                        blockInfo3.field_12013.putInt("y", blockInfo3.field_12011.getY());
+                        blockInfo3.field_12013.putInt("z", blockInfo3.field_12011.getZ());
+                        blockEntity4.fromNbt(blockInfo3.field_12013);
+                        blockEntity4.markDirty();
+                    }
+
+                    world.setBlockState(blockInfo3.field_12011, blockInfo3.field_12012, 2);
+                }
+
+                for (CloneCommand.BlockInfo blockInfo4 : list5) {
+                    world.updateNeighbors(blockInfo4.field_12011, blockInfo4.field_12012.getBlock());
+                }
+
+                List<ScheduledTick> list6 = world.getScheduledTicks(blockBox, false);
+                if (list6 != null) {
+                    for (ScheduledTick scheduledTick : list6) {
+                        if (blockBox.contains(scheduledTick.pos)) {
+                            BlockPos blockPos9 = scheduledTick.pos.add(blockPos4);
+                            world.scheduleTick(
+                                blockPos9, scheduledTick.getBlock(), (int)(scheduledTick.time - world.getLevelProperties().getTime()), scheduledTick.priority
+                            );
                         }
                     }
                 }
 
-                if (var8 <= 0) {
+                if (i <= 0) {
                     throw new CommandException("commands.clone.failed");
                 }
 
-                var1.method_10786(class_2599.AFFECTED_BLOCKS, var8);
-                run(var1, this, "commands.clone.success", var8);
+                source.setStat(CommandStats.Type.AFFECTED_BLOCKS, i);
+                run(source, this, "commands.clone.success", i);
             } else {
                 throw new CommandException("commands.clone.outOfWorld");
             }
@@ -196,19 +196,31 @@ public class CloneCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length > 0 && var2.length <= 3) {
-            return method_10707(var2, 0, var3);
-        } else if (var2.length > 3 && var2.length <= 6) {
-            return method_10707(var2, 3, var3);
-        } else if (var2.length > 6 && var2.length <= 9) {
-            return method_10707(var2, 6, var3);
-        } else if (var2.length == 10) {
-            return method_2894(var2, "replace", "masked", "filtered");
-        } else if (var2.length == 11) {
-            return method_2894(var2, "normal", "force", "move");
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length > 0 && args.length <= 3) {
+            return method_10707(args, 0, pos);
+        } else if (args.length > 3 && args.length <= 6) {
+            return method_10707(args, 3, pos);
+        } else if (args.length > 6 && args.length <= 9) {
+            return method_10707(args, 6, pos);
+        } else if (args.length == 10) {
+            return method_2894(args, "replace", "masked", "filtered");
+        } else if (args.length == 11) {
+            return method_2894(args, "normal", "force", "move");
         } else {
-            return var2.length == 12 && "filtered".equals(var2[9]) ? method_10708(var2, Block.REGISTRY.keySet()) : null;
+            return args.length == 12 && "filtered".equals(args[9]) ? method_10708(args, Block.REGISTRY.keySet()) : null;
+        }
+    }
+
+    static class BlockInfo {
+        public final BlockPos field_12011;
+        public final BlockState field_12012;
+        public final NbtCompound field_12013;
+
+        public BlockInfo(BlockPos blockPos, BlockState blockState, NbtCompound nbtCompound) {
+            this.field_12011 = blockPos;
+            this.field_12012 = blockState;
+            this.field_12013 = nbtCompound;
         }
     }
 }

@@ -2,14 +2,10 @@ package net.minecraft.client.render.model.json;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2458;
-import net.minecraft.class_2459;
-import net.minecraft.class_4801;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.util.Identifier;
@@ -18,193 +14,266 @@ import org.lwjgl.util.vector.Vector3f;
 
 @Environment(EnvType.CLIENT)
 public class ItemModelGenerator {
-    public static final List LAYERS = Lists.newArrayList("layer0", "layer1", "layer2", "layer3", "layer4");
+    public static final List<String> LAYERS = Lists.newArrayList("layer0", "layer1", "layer2", "layer3", "layer4");
 
-    public BlockModel method_10065(SpriteAtlasTexture var1, BlockModel var2) {
-        HashMap var3 = Maps.newHashMap();
-        ArrayList var4 = Lists.newArrayList();
+    public BlockModel method_10065(SpriteAtlasTexture atlas, BlockModel model) {
+        Map<String, String> map = Maps.newHashMap();
+        List<ModelElement> list = Lists.newArrayList();
 
-        for (int var5 = 0; var5 < LAYERS.size(); var5++) {
-            String var6 = (String)LAYERS.get(var5);
-            if (!var2.isValidTexture(var6)) {
+        for (int i = 0; i < LAYERS.size(); i++) {
+            String string = LAYERS.get(i);
+            if (!model.isValidTexture(string)) {
                 break;
             }
 
-            String var7 = var2.resolveTexture(var6);
-            var3.put(var6, var7);
-            Sprite var8 = var1.getSprite(new Identifier(var7).toString());
-            var4.addAll(this.method_10063(var5, var6, var8));
+            String string2 = model.resolveTexture(string);
+            map.put(string, string2);
+            Sprite sprite = atlas.getSprite(new Identifier(string2).toString());
+            list.addAll(this.method_10063(i, string, sprite));
         }
 
-        if (var4.isEmpty()) {
+        if (list.isEmpty()) {
             return null;
         }
 
-        var3.put("particle", var2.isValidTexture("particle") ? var2.resolveTexture("particle") : (String)var3.get("layer0"));
-        return new BlockModel(var4, var3, false, false, new class_4801(var2.method_21810(), var2.method_21811(), var2.method_21812(), var2.method_21813()));
+        map.put("particle", model.isValidTexture("particle") ? model.resolveTexture("particle") : map.get("layer0"));
+        return new BlockModel(list, map, false, false, model.getTransformation());
     }
 
-    private List method_10063(int var1, String var2, Sprite var3) {
-        HashMap var4 = Maps.newHashMap();
-        var4.put(Direction.SOUTH, new ModelElementFace(null, var1, var2, new ModelElementTexture(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)));
-        var4.put(Direction.NORTH, new ModelElementFace(null, var1, var2, new ModelElementTexture(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0)));
-        ArrayList var5 = Lists.newArrayList();
-        var5.add(new ModelElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), var4, null, true));
-        var5.addAll(this.method_10067(var3, var2, var1));
-        return var5;
+    private List<ModelElement> method_10063(int i, String string, Sprite sprite) {
+        Map<Direction, ModelElementFace> map = Maps.newHashMap();
+        map.put(Direction.SOUTH, new ModelElementFace(null, i, string, new ModelElementTexture(new float[]{0.0F, 0.0F, 16.0F, 16.0F}, 0)));
+        map.put(Direction.NORTH, new ModelElementFace(null, i, string, new ModelElementTexture(new float[]{16.0F, 0.0F, 0.0F, 16.0F}, 0)));
+        List<ModelElement> list = Lists.newArrayList();
+        list.add(new ModelElement(new Vector3f(0.0F, 0.0F, 7.5F), new Vector3f(16.0F, 16.0F, 8.5F), map, null, true));
+        list.addAll(this.method_10067(sprite, string, i));
+        return list;
     }
 
-    private List method_10067(Sprite var1, String var2, int var3) {
-        float var4 = var1.getWidth();
-        float var5 = var1.getHeight();
-        ArrayList var6 = Lists.newArrayList();
+    private List<ModelElement> method_10067(Sprite sprite, String string, int i) {
+        float f = sprite.getWidth();
+        float g = sprite.getHeight();
+        List<ModelElement> list = Lists.newArrayList();
 
-        for (class_2458 var8 : this.method_10066(var1)) {
-            float var9 = 0.0F;
-            float var10 = 0.0F;
-            float var11 = 0.0F;
-            float var12 = 0.0F;
-            float var13 = 0.0F;
-            float var14 = 0.0F;
-            float var15 = 0.0F;
-            float var16 = 0.0F;
-            float var17 = 0.0F;
-            float var18 = 0.0F;
-            float var19 = var8.method_10072();
-            float var20 = var8.method_10073();
-            float var21 = var8.method_10074();
-            class_2459 var22 = var8.method_10070();
-            switch (var22) {
+        for (ItemModelGenerator.Frame frame : this.method_10066(sprite)) {
+            float h = 0.0F;
+            float j = 0.0F;
+            float k = 0.0F;
+            float l = 0.0F;
+            float m = 0.0F;
+            float n = 0.0F;
+            float o = 0.0F;
+            float p = 0.0F;
+            float q = 0.0F;
+            float r = 0.0F;
+            float s = frame.getMin();
+            float t = frame.getMax();
+            float u = frame.getLevel();
+            ItemModelGenerator.Side side = frame.getSide();
+            switch (side) {
                 case UP:
-                    var13 = var19;
-                    var9 = var19;
-                    var11 = var14 = var20 + 1.0F;
-                    var15 = var21;
-                    var10 = var21;
-                    var16 = var21;
-                    var12 = var21;
-                    var17 = 16.0F / var4;
-                    var18 = 16.0F / (var5 - 1.0F);
+                    m = s;
+                    h = s;
+                    k = n = t + 1.0F;
+                    o = u;
+                    j = u;
+                    p = u;
+                    l = u;
+                    q = 16.0F / f;
+                    r = 16.0F / (g - 1.0F);
                     break;
                 case DOWN:
-                    var16 = var21;
-                    var15 = var21;
-                    var13 = var19;
-                    var9 = var19;
-                    var11 = var14 = var20 + 1.0F;
-                    var10 = var21 + 1.0F;
-                    var12 = var21 + 1.0F;
-                    var17 = 16.0F / var4;
-                    var18 = 16.0F / (var5 - 1.0F);
+                    p = u;
+                    o = u;
+                    m = s;
+                    h = s;
+                    k = n = t + 1.0F;
+                    j = u + 1.0F;
+                    l = u + 1.0F;
+                    q = 16.0F / f;
+                    r = 16.0F / (g - 1.0F);
                     break;
                 case LEFT:
-                    var13 = var21;
-                    var9 = var21;
-                    var14 = var21;
-                    var11 = var21;
-                    var16 = var19;
-                    var10 = var19;
-                    var12 = var15 = var20 + 1.0F;
-                    var17 = 16.0F / (var4 - 1.0F);
-                    var18 = 16.0F / var5;
+                    m = u;
+                    h = u;
+                    n = u;
+                    k = u;
+                    p = s;
+                    j = s;
+                    l = o = t + 1.0F;
+                    q = 16.0F / (f - 1.0F);
+                    r = 16.0F / g;
                     break;
                 case RIGHT:
-                    var14 = var21;
-                    var13 = var21;
-                    var9 = var21 + 1.0F;
-                    var11 = var21 + 1.0F;
-                    var16 = var19;
-                    var10 = var19;
-                    var12 = var15 = var20 + 1.0F;
-                    var17 = 16.0F / (var4 - 1.0F);
-                    var18 = 16.0F / var5;
+                    n = u;
+                    m = u;
+                    h = u + 1.0F;
+                    k = u + 1.0F;
+                    p = s;
+                    j = s;
+                    l = o = t + 1.0F;
+                    q = 16.0F / (f - 1.0F);
+                    r = 16.0F / g;
             }
 
-            float var23 = 16.0F / var4;
-            float var24 = 16.0F / var5;
-            var9 *= var23;
-            var11 *= var23;
-            var10 *= var24;
-            var12 *= var24;
-            var10 = 16.0F - var10;
-            var12 = 16.0F - var12;
-            var13 *= var17;
-            var14 *= var17;
-            var15 *= var18;
-            var16 *= var18;
-            HashMap var25 = Maps.newHashMap();
-            var25.put(var22.method_10075(), new ModelElementFace(null, var3, var2, new ModelElementTexture(new float[]{var13, var15, var14, var16}, 0)));
-            switch (var22) {
+            float v = 16.0F / f;
+            float w = 16.0F / g;
+            h *= v;
+            k *= v;
+            j *= w;
+            l *= w;
+            j = 16.0F - j;
+            l = 16.0F - l;
+            m *= q;
+            n *= q;
+            o *= r;
+            p *= r;
+            Map<Direction, ModelElementFace> map = Maps.newHashMap();
+            map.put(side.getDirection(), new ModelElementFace(null, i, string, new ModelElementTexture(new float[]{m, o, n, p}, 0)));
+            switch (side) {
                 case UP:
-                    var6.add(new ModelElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var11, var10, 8.5F), var25, null, true));
+                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(k, j, 8.5F), map, null, true));
                     break;
                 case DOWN:
-                    var6.add(new ModelElement(new Vector3f(var9, var12, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null, true));
+                    list.add(new ModelElement(new Vector3f(h, l, 7.5F), new Vector3f(k, l, 8.5F), map, null, true));
                     break;
                 case LEFT:
-                    var6.add(new ModelElement(new Vector3f(var9, var10, 7.5F), new Vector3f(var9, var12, 8.5F), var25, null, true));
+                    list.add(new ModelElement(new Vector3f(h, j, 7.5F), new Vector3f(h, l, 8.5F), map, null, true));
                     break;
                 case RIGHT:
-                    var6.add(new ModelElement(new Vector3f(var11, var10, 7.5F), new Vector3f(var11, var12, 8.5F), var25, null, true));
+                    list.add(new ModelElement(new Vector3f(k, j, 7.5F), new Vector3f(k, l, 8.5F), map, null, true));
             }
         }
 
-        return var6;
+        return list;
     }
 
-    private List method_10066(Sprite var1) {
-        int var2 = var1.getWidth();
-        int var3 = var1.getHeight();
-        ArrayList var4 = Lists.newArrayList();
+    private List<ItemModelGenerator.Frame> method_10066(Sprite sprite) {
+        int i = sprite.getWidth();
+        int j = sprite.getHeight();
+        List<ItemModelGenerator.Frame> list = Lists.newArrayList();
 
-        for (int var5 = 0; var5 < var1.getSize(); var5++) {
-            int[] var6 = var1.method_5831(var5)[0];
+        for (int k = 0; k < sprite.getSize(); k++) {
+            int[] is = sprite.method_5831(k)[0];
 
-            for (int var7 = 0; var7 < var3; var7++) {
-                for (int var8 = 0; var8 < var2; var8++) {
-                    boolean var9 = !this.method_10069(var6, var8, var7, var2, var3);
-                    this.method_10064(class_2459.UP, var4, var6, var8, var7, var2, var3, var9);
-                    this.method_10064(class_2459.DOWN, var4, var6, var8, var7, var2, var3, var9);
-                    this.method_10064(class_2459.LEFT, var4, var6, var8, var7, var2, var3, var9);
-                    this.method_10064(class_2459.RIGHT, var4, var6, var8, var7, var2, var3, var9);
+            for (int l = 0; l < j; l++) {
+                for (int m = 0; m < i; m++) {
+                    boolean bl = !this.method_10069(is, m, l, i, j);
+                    this.method_10064(ItemModelGenerator.Side.UP, list, is, m, l, i, j, bl);
+                    this.method_10064(ItemModelGenerator.Side.DOWN, list, is, m, l, i, j, bl);
+                    this.method_10064(ItemModelGenerator.Side.LEFT, list, is, m, l, i, j, bl);
+                    this.method_10064(ItemModelGenerator.Side.RIGHT, list, is, m, l, i, j, bl);
                 }
             }
         }
 
-        return var4;
+        return list;
     }
 
-    private void method_10064(class_2459 var1, List var2, int[] var3, int var4, int var5, int var6, int var7, boolean var8) {
-        boolean var9 = this.method_10069(var3, var4 + var1.method_10077(), var5 + var1.method_10078(), var6, var7) && var8;
-        if (var9) {
-            this.method_10068(var2, var1, var4, var5);
+    private void method_10064(ItemModelGenerator.Side side, List<ItemModelGenerator.Frame> list, int[] is, int i, int j, int k, int l, boolean bl) {
+        boolean bl2 = this.method_10069(is, i + side.getOffsetX(), j + side.getOffsetY(), k, l) && bl;
+        if (bl2) {
+            this.method_10068(list, side, i, j);
         }
     }
 
-    private void method_10068(List var1, class_2459 var2, int var3, int var4) {
-        class_2458 var5 = null;
+    private void method_10068(List<ItemModelGenerator.Frame> list, ItemModelGenerator.Side side, int i, int j) {
+        ItemModelGenerator.Frame frame = null;
 
-        for (class_2458 var7 : var1) {
-            if (var7.method_10070() == var2) {
-                int var8 = class_2459.method_10076(var2) ? var4 : var3;
-                if (var7.method_10074() == var8) {
-                    var5 = var7;
+        for (ItemModelGenerator.Frame frame2 : list) {
+            if (frame2.getSide() == side) {
+                int k = side.isVertical() ? j : i;
+                if (frame2.getLevel() == k) {
+                    frame = frame2;
                     break;
                 }
             }
         }
 
-        int var9 = class_2459.method_10076(var2) ? var4 : var3;
-        int var10 = class_2459.method_10076(var2) ? var3 : var4;
-        if (var5 == null) {
-            var1.add(new class_2458(var2, var10, var9));
+        int l = side.isVertical() ? j : i;
+        int m = side.isVertical() ? i : j;
+        if (frame == null) {
+            list.add(new ItemModelGenerator.Frame(side, m, l));
         } else {
-            var5.method_10071(var10);
+            frame.expand(m);
         }
     }
 
-    private boolean method_10069(int[] var1, int var2, int var3, int var4, int var5) {
-        return var2 >= 0 && var3 >= 0 && var2 < var4 && var3 < var5 ? (var1[var3 * var4 + var2] >> 24 & 0xFF) == 0 : true;
+    private boolean method_10069(int[] is, int i, int j, int k, int l) {
+        return i >= 0 && j >= 0 && i < k && j < l ? (is[j * k + i] >> 24 & 0xFF) == 0 : true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Frame {
+        private final ItemModelGenerator.Side field_10956;
+        private int min;
+        private int max;
+        private final int level;
+
+        public Frame(ItemModelGenerator.Side side, int i, int j) {
+            this.field_10956 = side;
+            this.min = i;
+            this.max = i;
+            this.level = j;
+        }
+
+        public void expand(int newValue) {
+            if (newValue < this.min) {
+                this.min = newValue;
+            } else if (newValue > this.max) {
+                this.max = newValue;
+            }
+        }
+
+        public ItemModelGenerator.Side getSide() {
+            return this.field_10956;
+        }
+
+        public int getMin() {
+            return this.min;
+        }
+
+        public int getMax() {
+            return this.max;
+        }
+
+        public int getLevel() {
+            return this.level;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum Side {
+        UP(Direction.UP, 0, -1),
+        DOWN(Direction.DOWN, 0, 1),
+        LEFT(Direction.EAST, -1, 0),
+        RIGHT(Direction.WEST, 1, 0);
+
+        private final Direction field_10964;
+        private final int offsetX;
+        private final int offsetY;
+
+        Side(Direction direction, int i, int j) {
+            this.field_10964 = direction;
+            this.offsetX = i;
+            this.offsetY = j;
+        }
+
+        public Direction getDirection() {
+            return this.field_10964;
+        }
+
+        public int getOffsetX() {
+            return this.offsetX;
+        }
+
+        public int getOffsetY() {
+            return this.offsetY;
+        }
+
+        private boolean isVertical() {
+            return this == DOWN || this == UP;
+        }
     }
 }
 

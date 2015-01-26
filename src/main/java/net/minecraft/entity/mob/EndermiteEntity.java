@@ -21,8 +21,8 @@ public class EndermiteEntity extends HostileEntity {
     private int lifeTime = 0;
     private boolean playerSpawned = false;
 
-    public EndermiteEntity(World var1) {
-        super(var1);
+    public EndermiteEntity(World world) {
+        super(world);
         this.experiencePoints = 3;
         this.setBounds(0.4F, 0.3F);
         this.goals.add(1, new SwimGoal(this));
@@ -31,7 +31,7 @@ public class EndermiteEntity extends HostileEntity {
         this.goals.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(8, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, true));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, true));
+        this.attackGoals.add(2, new FollowTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -68,7 +68,7 @@ public class EndermiteEntity extends HostileEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.silverfish.step", 0.15F, 1.0F);
     }
 
@@ -78,17 +78,17 @@ public class EndermiteEntity extends HostileEntity {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.lifeTime = var1.getInt("Lifetime");
-        this.playerSpawned = var1.getBoolean("PlayerSpawned");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.lifeTime = nbt.getInt("Lifetime");
+        this.playerSpawned = nbt.getBoolean("PlayerSpawned");
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putInt("Lifetime", this.lifeTime);
-        var1.putBoolean("PlayerSpawned", this.playerSpawned);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("Lifetime", this.lifeTime);
+        nbt.putBoolean("PlayerSpawned", this.playerSpawned);
     }
 
     @Override
@@ -104,15 +104,15 @@ public class EndermiteEntity extends HostileEntity {
         return this.playerSpawned;
     }
 
-    public void setPlayerSpawned(boolean var1) {
-        this.playerSpawned = var1;
+    public void setPlayerSpawned(boolean playerSpawned) {
+        this.playerSpawned = playerSpawned;
     }
 
     @Override
     public void tickMovement() {
         super.tickMovement();
         if (this.world.isClient) {
-            for (int var1 = 0; var1 < 2; var1++) {
+            for (int i = 0; i < 2; i++) {
                 this.world
                     .addParticle(
                         ParticleType.NETHER_PORTAL,
@@ -143,8 +143,8 @@ public class EndermiteEntity extends HostileEntity {
     @Override
     public boolean canSpawn() {
         if (super.canSpawn()) {
-            PlayerEntity var1 = this.world.getClosestPlayer(this, 5.0);
-            return var1 == null;
+            PlayerEntity playerEntity = this.world.getClosestPlayer(this, 5.0);
+            return playerEntity == null;
         } else {
             return false;
         }

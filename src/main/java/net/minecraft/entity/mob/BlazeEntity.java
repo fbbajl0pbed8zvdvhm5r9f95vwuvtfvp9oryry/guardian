@@ -2,11 +2,11 @@ package net.minecraft.entity.mob;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2639;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.FollowTargetGoal;
 import net.minecraft.entity.ai.goal.GoToWalkTargetGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
@@ -14,25 +14,28 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BlazeEntity extends HostileEntity {
     private float eyeOffset = 0.5F;
     private int eyeOffsetCooldown;
 
-    public BlazeEntity(World var1) {
-        super(var1);
+    public BlazeEntity(World world) {
+        super(world);
         this.isFireImmune = true;
         this.experiencePoints = 10;
-        this.goals.add(4, new class_2639(this));
+        this.goals.add(4, new BlazeEntity.ShootFireballGoal(this));
         this.goals.add(5, new GoToWalkTargetGoal(this, 1.0));
         this.goals.add(7, new WanderAroundGoal(this, 1.0));
         this.goals.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goals.add(8, new LookAroundGoal(this));
         this.attackGoals.add(1, new RevengeGoal(this, true));
-        this.attackGoals.add(2, new FollowTargetGoal(this, PlayerEntity.class, true));
+        this.attackGoals.add(2, new FollowTargetGoal<>(this, PlayerEntity.class, true));
     }
 
     @Override
@@ -66,12 +69,12 @@ public class BlazeEntity extends HostileEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightmapCoordinates(float var1) {
+    public int getLightmapCoordinates(float f) {
         return 15728880;
     }
 
     @Override
-    public float getBrightnessAtEyes(float var1) {
+    public float getBrightnessAtEyes(float f) {
         return 1.0F;
     }
 
@@ -89,7 +92,7 @@ public class BlazeEntity extends HostileEntity {
                     );
             }
 
-            for (int var1 = 0; var1 < 2; var1++) {
+            for (int i = 0; i < 2; i++) {
                 this.world
                     .addParticle(
                         ParticleType.SMOKE_LARGE,
@@ -118,8 +121,8 @@ public class BlazeEntity extends HostileEntity {
             this.eyeOffset = 0.5F + (float)this.random.nextGaussian() * 3.0F;
         }
 
-        LivingEntity var1 = this.getTarget();
-        if (var1 != null && var1.y + var1.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
+        LivingEntity livingEntity = this.getTarget();
+        if (livingEntity != null && livingEntity.y + livingEntity.getEyeHeight() > this.y + this.getEyeHeight() + this.eyeOffset) {
             this.velocityY = this.velocityY + (0.3F - this.velocityY) * 0.3F;
             this.velocityDirty = true;
         }
@@ -128,7 +131,7 @@ public class BlazeEntity extends HostileEntity {
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
     }
 
     @Override
@@ -142,11 +145,11 @@ public class BlazeEntity extends HostileEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        if (var1) {
-            int var3 = this.random.nextInt(2 + var2);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        if (allowDrops) {
+            int i = this.random.nextInt(2 + lootingMultiplier);
 
-            for (int var4 = 0; var4 < var3; var4++) {
+            for (int j = 0; j < i; j++) {
                 this.dropItem(Items.BLAZE_ROD, 1);
             }
         }
@@ -156,20 +159,99 @@ public class BlazeEntity extends HostileEntity {
         return (this.dataTracker.getByte(16) & 1) != 0;
     }
 
-    public void setFireActive(boolean var1) {
-        byte var2 = this.dataTracker.getByte(16);
-        if (var1) {
-            var2 = (byte)(var2 | 1);
+    public void setFireActive(boolean value) {
+        byte b = this.dataTracker.getByte(16);
+        if (value) {
+            b = (byte)(b | 1);
         } else {
-            var2 = (byte)(var2 & -2);
+            b = (byte)(b & -2);
         }
 
-        this.dataTracker.setProperty(16, var2);
+        this.dataTracker.setProperty(16, b);
     }
 
     @Override
     protected boolean method_3087() {
         return true;
+    }
+
+    static class ShootFireballGoal extends Goal {
+        private BlazeEntity blaze;
+        private int fireballsFired;
+        private int cooldown;
+
+        public ShootFireballGoal(BlazeEntity blazeEntity) {
+            this.blaze = blazeEntity;
+            this.setCategoryBits(3);
+        }
+
+        @Override
+        public boolean canStart() {
+            LivingEntity livingEntity = this.blaze.getTarget();
+            return livingEntity != null && livingEntity.isAlive();
+        }
+
+        @Override
+        public void start() {
+            this.fireballsFired = 0;
+        }
+
+        @Override
+        public void stop() {
+            this.blaze.setFireActive(false);
+        }
+
+        @Override
+        public void tick() {
+            this.cooldown--;
+            LivingEntity livingEntity = this.blaze.getTarget();
+            double d = this.blaze.squaredDistanceTo(livingEntity);
+            if (d < 4.0) {
+                if (this.cooldown <= 0) {
+                    this.cooldown = 20;
+                    this.blaze.tryAttack(livingEntity);
+                }
+
+                this.blaze.getMotionHelper().moveTo(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
+            } else if (d < 256.0) {
+                double e = livingEntity.x - this.blaze.x;
+                double f = livingEntity.getBoundingBox().minY + livingEntity.height / 2.0F - (this.blaze.y + this.blaze.height / 2.0F);
+                double g = livingEntity.z - this.blaze.z;
+                if (this.cooldown <= 0) {
+                    this.fireballsFired++;
+                    if (this.fireballsFired == 1) {
+                        this.cooldown = 60;
+                        this.blaze.setFireActive(true);
+                    } else if (this.fireballsFired <= 4) {
+                        this.cooldown = 6;
+                    } else {
+                        this.cooldown = 100;
+                        this.fireballsFired = 0;
+                        this.blaze.setFireActive(false);
+                    }
+
+                    if (this.fireballsFired > 1) {
+                        float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
+                        this.blaze.world.syncWorldEvent(null, 1009, new BlockPos((int)this.blaze.x, (int)this.blaze.y, (int)this.blaze.z), 0);
+
+                        for (int i = 0; i < 1; i++) {
+                            SmallFireballEntity smallFireballEntity = new SmallFireballEntity(
+                                this.blaze.world, this.blaze, e + this.blaze.getRandom().nextGaussian() * h, f, g + this.blaze.getRandom().nextGaussian() * h
+                            );
+                            smallFireballEntity.y = this.blaze.y + this.blaze.height / 2.0F + 0.5;
+                            this.blaze.world.spawnEntity(smallFireballEntity);
+                        }
+                    }
+                }
+
+                this.blaze.getLookControl().lookAt(livingEntity, 10.0F, 10.0F);
+            } else {
+                this.blaze.getNavigation().stop();
+                this.blaze.getMotionHelper().moveTo(livingEntity.x, livingEntity.y, livingEntity.z, 1.0);
+            }
+
+            super.tick();
+        }
     }
 }
 

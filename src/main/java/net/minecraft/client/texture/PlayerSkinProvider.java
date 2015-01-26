@@ -1,11 +1,15 @@
 package net.minecraft.client.texture;
 
 import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.InsecureTextureException;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
@@ -14,10 +18,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1890;
-import net.minecraft.class_4840;
-import net.minecraft.class_4841;
-import net.minecraft.class_4842;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.BufferedImageSkinProvider;
 import net.minecraft.client.render.DownloadedSkinParser;
 import net.minecraft.client.util.DefaultSkinHelper;
 import net.minecraft.util.Identifier;
@@ -28,45 +30,105 @@ public class PlayerSkinProvider {
     private final TextureManager field_8116;
     private final File skinCacheDir;
     private final MinecraftSessionService sessionService;
-    private final LoadingCache skinCache;
+    private final LoadingCache<GameProfile, Map<Type, MinecraftProfileTexture>> skinCache;
 
-    public PlayerSkinProvider(TextureManager var1, File var2, MinecraftSessionService var3) {
-        this.field_8116 = var1;
-        this.skinCacheDir = var2;
-        this.sessionService = var3;
-        this.skinCache = CacheBuilder.newBuilder().expireAfterAccess(15L, TimeUnit.SECONDS).build(new class_4840(this));
+    public PlayerSkinProvider(TextureManager textureManager, File file, MinecraftSessionService minecraftSessionService) {
+        this.field_8116 = textureManager;
+        this.skinCacheDir = file;
+        this.sessionService = minecraftSessionService;
+        this.skinCache = CacheBuilder.newBuilder()
+            .expireAfterAccess(15L, TimeUnit.SECONDS)
+            .build(new CacheLoader<GameProfile, Map<Type, MinecraftProfileTexture>>() {
+                public Map<Type, MinecraftProfileTexture> load(GameProfile gameProfile) throws Exception {
+                    return MinecraftClient.getInstance().getSessionService().getTextures(gameProfile, false);
+                }
+            });
     }
 
-    public Identifier loadSkin(MinecraftProfileTexture var1, Type var2) {
-        return this.method_7045(var1, var2, null);
+    public Identifier loadSkin(MinecraftProfileTexture profileTexture, Type type) {
+        return this.loadSkin(profileTexture, type, null);
     }
 
-    public Identifier method_7045(MinecraftProfileTexture var1, Type var2, class_1890 var3) {
-        Identifier var4 = new Identifier("skins/" + var1.getHash());
-        Texture var5 = this.field_8116.getTexture(var4);
-        if (var5 != null) {
-            if (var3 != null) {
-                var3.method_7047(var2, var4, var1);
+    public Identifier loadSkin(final MinecraftProfileTexture profileTexture, final Type type, final PlayerSkinProvider.class_1890 callback) {
+        final Identifier identifier = new Identifier("skins/" + profileTexture.getHash());
+        Texture texture = this.field_8116.getTexture(identifier);
+        if (texture != null) {
+            if (callback != null) {
+                callback.method_7047(type, identifier, profileTexture);
             }
         } else {
-            File var6 = new File(this.skinCacheDir, var1.getHash().substring(0, 2));
-            File var7 = new File(var6, var1.getHash());
-            DownloadedSkinParser var8 = var2 == Type.SKIN ? new DownloadedSkinParser() : null;
-            PlayerSkinTexture var9 = new PlayerSkinTexture(
-                var7, var1.getUrl(), DefaultSkinHelper.getTexture(), new class_4841(this, var8, var3, var2, var4, var1)
+            File file = new File(this.skinCacheDir, profileTexture.getHash().substring(0, 2));
+            File file2 = new File(file, profileTexture.getHash());
+            final BufferedImageSkinProvider bufferedImageSkinProvider = type == Type.SKIN ? new DownloadedSkinParser() : null;
+            PlayerSkinTexture playerSkinTexture = new PlayerSkinTexture(
+                file2, profileTexture.getUrl(), DefaultSkinHelper.getTexture(), new BufferedImageSkinProvider() {
+                    @Override
+                    public BufferedImage parseSkin(BufferedImage image) {
+                        if (bufferedImageSkinProvider != null) {
+                            image = bufferedImageSkinProvider.parseSkin(image);
+                        }
+
+                        return image;
+                    }
+
+                    @Override
+                    public void setAvailable() {
+                        if (bufferedImageSkinProvider != null) {
+                            bufferedImageSkinProvider.setAvailable();
+                        }
+
+                        if (callback != null) {
+                            callback.method_7047(type, identifier, profileTexture);
+                        }
+                    }
+                }
             );
-            this.field_8116.loadTexture(var4, var9);
+            this.field_8116.loadTexture(identifier, playerSkinTexture);
         }
 
-        return var4;
+        return identifier;
     }
 
-    public void method_7043(GameProfile var1, class_1890 var2, boolean var3) {
-        executorService.submit(new class_4842(this, var1, var3, var2));
+    public void loadProfileSkin(final GameProfile profile, final PlayerSkinProvider.class_1890 callback, final boolean bl) {
+        executorService.submit(new Runnable() {
+            @Override
+            public void run() {
+                final Map<Type, MinecraftProfileTexture> map = Maps.newHashMap();
+
+                try {
+                    map.putAll(PlayerSkinProvider.this.sessionService.getTextures(profile, bl));
+                } catch (InsecureTextureException var3) {
+                }
+
+                if (map.isEmpty() && profile.getId().equals(MinecraftClient.getInstance().getSession().getProfile().getId())) {
+                    profile.getProperties().clear();
+                    profile.getProperties().putAll(MinecraftClient.getInstance().getSessionProperties());
+                    map.putAll(PlayerSkinProvider.this.sessionService.getTextures(profile, false));
+                }
+
+                MinecraftClient.getInstance().submit(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (map.containsKey(Type.SKIN)) {
+                            PlayerSkinProvider.this.loadSkin(map.get(Type.SKIN), Type.SKIN, callback);
+                        }
+
+                        if (map.containsKey(Type.CAPE)) {
+                            PlayerSkinProvider.this.loadSkin(map.get(Type.CAPE), Type.CAPE, callback);
+                        }
+                    }
+                });
+            }
+        });
     }
 
-    public Map getTextures(GameProfile var1) {
-        return (Map)this.skinCache.getUnchecked(var1);
+    public Map<Type, MinecraftProfileTexture> getTextures(GameProfile profile) {
+        return this.skinCache.getUnchecked(profile);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public interface class_1890 {
+        void method_7047(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture);
     }
 }
 

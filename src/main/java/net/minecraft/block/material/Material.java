@@ -1,7 +1,5 @@
 package net.minecraft.block.material;
 
-import net.minecraft.class_4701;
-
 public class Material {
     public static final Material AIR = new AirMaterial(MaterialColor.AIR);
     public static final Material GRASS = new Material(MaterialColor.GRASS);
@@ -35,7 +33,12 @@ public class Material {
     public static final Material EGG = new Material(MaterialColor.FOLIAGE).setNoPushing();
     public static final Material PORTAL = new PortalMaterial(MaterialColor.AIR).setImmovable();
     public static final Material CAKE = new Material(MaterialColor.AIR).setNoPushing();
-    public static final Material COBWEB = new class_4701(MaterialColor.WEB).requiresTool().setNoPushing();
+    public static final Material COBWEB = (new Material(MaterialColor.WEB) {
+        @Override
+        public boolean blocksMovement() {
+            return false;
+        }
+    }).requiresTool().setNoPushing();
     public static final Material PISTON = new Material(MaterialColor.STONE).setImmovable();
     public static final Material BARRIER = new Material(MaterialColor.AIR).requiresTool().setImmovable();
     private boolean burnable;
@@ -46,8 +49,8 @@ public class Material {
     private int pistonInteractionType;
     private boolean canBeBrokenInAdventureMode;
 
-    public Material(MaterialColor var1) {
-        this.color = var1;
+    public Material(MaterialColor materialColor) {
+        this.color = materialColor;
     }
 
     public boolean isFluid() {

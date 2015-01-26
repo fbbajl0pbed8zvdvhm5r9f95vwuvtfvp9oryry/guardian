@@ -14,25 +14,25 @@ public class LightningBoltEntity extends WeatherEntity {
     public long seed;
     private int remainingActions;
 
-    public LightningBoltEntity(World var1, double var2, double var4, double var6) {
-        super(var1);
-        this.refreshPositionAndAngles(var2, var4, var6, 0.0F, 0.0F);
+    public LightningBoltEntity(World world, double d, double e, double f) {
+        super(world);
+        this.refreshPositionAndAngles(d, e, f, 0.0F, 0.0F);
         this.ambientTick = 2;
         this.seed = this.random.nextLong();
         this.remainingActions = this.random.nextInt(3) + 1;
-        BlockPos var8 = new BlockPos(this);
-        if (!var1.isClient
-            && var1.getGameRules().getBoolean("doFireTick")
-            && (var1.getGlobalDifficulty() == Difficulty.NORMAL || var1.getGlobalDifficulty() == Difficulty.HARD)
-            && var1.isRegionLoaded(var8, 10)) {
-            if (var1.getBlockState(var8).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(var1, var8)) {
-                var1.setBlockState(var8, Blocks.FIRE.getDefaultState());
+        BlockPos blockPos = new BlockPos(this);
+        if (!world.isClient
+            && world.getGameRules().getBoolean("doFireTick")
+            && (world.getGlobalDifficulty() == Difficulty.NORMAL || world.getGlobalDifficulty() == Difficulty.HARD)
+            && world.isRegionLoaded(blockPos, 10)) {
+            if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(world, blockPos)) {
+                world.setBlockState(blockPos, Blocks.FIRE.getDefaultState());
             }
 
-            for (int var9 = 0; var9 < 4; var9++) {
-                BlockPos var10 = var8.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                if (var1.getBlockState(var10).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(var1, var10)) {
-                    var1.setBlockState(var10, Blocks.FIRE.getDefaultState());
+            for (int i = 0; i < 4; i++) {
+                BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
+                if (world.getBlockState(blockPos2).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlacedAtPos(world, blockPos2)) {
+                    world.setBlockState(blockPos2, Blocks.FIRE.getDefaultState());
                 }
             }
         }
@@ -54,13 +54,13 @@ public class LightningBoltEntity extends WeatherEntity {
                 this.remainingActions--;
                 this.ambientTick = 1;
                 this.seed = this.random.nextLong();
-                BlockPos var1 = new BlockPos(this);
+                BlockPos blockPos = new BlockPos(this);
                 if (!this.world.isClient
                     && this.world.getGameRules().getBoolean("doFireTick")
-                    && this.world.isRegionLoaded(var1, 10)
-                    && this.world.getBlockState(var1).getBlock().getMaterial() == Material.AIR
-                    && Blocks.FIRE.canBePlacedAtPos(this.world, var1)) {
-                    this.world.setBlockState(var1, Blocks.FIRE.getDefaultState());
+                    && this.world.isRegionLoaded(blockPos, 10)
+                    && this.world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR
+                    && Blocks.FIRE.canBePlacedAtPos(this.world, blockPos)) {
+                    this.world.setBlockState(blockPos, Blocks.FIRE.getDefaultState());
                 }
             }
         }
@@ -69,13 +69,12 @@ public class LightningBoltEntity extends WeatherEntity {
             if (this.world.isClient) {
                 this.world.setLightningTicksLeft(2);
             } else {
-                double var6 = 3.0;
-                List var3 = this.world
-                    .getEntitiesIn(this, new Box(this.x - var6, this.y - var6, this.z - var6, this.x + var6, this.y + 6.0 + var6, this.z + var6));
+                double d = 3.0;
+                List<Entity> list = this.world.getEntitiesIn(this, new Box(this.x - d, this.y - d, this.z - d, this.x + d, this.y + 6.0 + d, this.z + d));
 
-                for (int var4 = 0; var4 < var3.size(); var4++) {
-                    Entity var5 = (Entity)var3.get(var4);
-                    var5.onLightningStrike(this);
+                for (int i = 0; i < list.size(); i++) {
+                    Entity entity = list.get(i);
+                    entity.onLightningStrike(this);
                 }
             }
         }
@@ -86,11 +85,11 @@ public class LightningBoltEntity extends WeatherEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
     }
 }
 

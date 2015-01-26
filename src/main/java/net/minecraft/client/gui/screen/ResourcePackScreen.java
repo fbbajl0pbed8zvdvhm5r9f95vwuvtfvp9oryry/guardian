@@ -4,12 +4,10 @@ import com.google.common.collect.Lists;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1659;
 import net.minecraft.client.gui.screen.resourcepack.AvailableResourcePackListWidget;
 import net.minecraft.client.gui.screen.resourcepack.DefaultResourcePackEntryWidget;
 import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntryWidget;
@@ -19,7 +17,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.resource.ResourcePackLoader;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.util.OperatingSystem;
 import net.minecraft.util.Util;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -29,14 +26,14 @@ import org.lwjgl.Sys;
 public class ResourcePackScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private Screen parent;
-    private List availablePackList;
-    private List selectedPackList;
+    private List<ResourcePackWidget> availablePackList;
+    private List<ResourcePackWidget> selectedPackList;
     private AvailableResourcePackListWidget availablePacks;
     private SelectedResourcePackListWidget selectedPacks;
     private boolean dirty = false;
 
-    public ResourcePackScreen(Screen var1) {
-        this.parent = var1;
+    public ResourcePackScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
@@ -45,17 +42,17 @@ public class ResourcePackScreen extends Screen {
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
         this.availablePackList = Lists.newArrayList();
         this.selectedPackList = Lists.newArrayList();
-        ResourcePackLoader var1 = this.client.getResourcePackLoader();
-        var1.initResourcePacks();
-        ArrayList var2 = Lists.newArrayList(var1.getAvailableResourcePacks());
-        var2.removeAll(var1.getSelectedResourcePacks());
+        ResourcePackLoader resourcePackLoader = this.client.getResourcePackLoader();
+        resourcePackLoader.initResourcePacks();
+        List<ResourcePackLoader.Entry> list = Lists.newArrayList(resourcePackLoader.getAvailableResourcePacks());
+        list.removeAll(resourcePackLoader.getSelectedResourcePacks());
 
-        for (class_1659 var4 : var2) {
-            this.availablePackList.add(new ResourcePackEntryWidget(this, var4));
+        for (ResourcePackLoader.Entry entry : list) {
+            this.availablePackList.add(new ResourcePackEntryWidget(this, entry));
         }
 
-        for (class_1659 var6 : Lists.reverse(var1.getSelectedResourcePacks())) {
-            this.selectedPackList.add(new ResourcePackEntryWidget(this, var6));
+        for (ResourcePackLoader.Entry entry2 : Lists.reverse(resourcePackLoader.getSelectedResourcePacks())) {
+            this.selectedPackList.add(new ResourcePackEntryWidget(this, entry2));
         }
 
         this.selectedPackList.add(new DefaultResourcePackEntryWidget(this));
@@ -74,78 +71,78 @@ public class ResourcePackScreen extends Screen {
         this.availablePacks.handleMouse();
     }
 
-    public boolean isPackSelected(ResourcePackWidget var1) {
-        return this.selectedPackList.contains(var1);
+    public boolean isPackSelected(ResourcePackWidget resourcePack) {
+        return this.selectedPackList.contains(resourcePack);
     }
 
-    public List getContainingList(ResourcePackWidget var1) {
-        return this.isPackSelected(var1) ? this.selectedPackList : this.availablePackList;
+    public List<ResourcePackWidget> getContainingList(ResourcePackWidget resourcePack) {
+        return this.isPackSelected(resourcePack) ? this.selectedPackList : this.availablePackList;
     }
 
-    public List getAvailablePacks() {
+    public List<ResourcePackWidget> getAvailablePacks() {
         return this.availablePackList;
     }
 
-    public List getSelectedPacks() {
+    public List<ResourcePackWidget> getSelectedPacks() {
         return this.selectedPackList;
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 2) {
-                File var2 = this.client.getResourcePackLoader().getResourcePackDir();
-                String var3 = var2.getAbsolutePath();
-                if (Util.method_6318() == OperatingSystem.OSX) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 2) {
+                File file = this.client.getResourcePackLoader().getResourcePackDir();
+                String string = file.getAbsolutePath();
+                if (Util.getOperatingSystem() == Util.OperatingSystem.MACOS) {
                     try {
-                        LOGGER.info(var3);
-                        Runtime.getRuntime().exec(new String[]{"/usr/bin/open", var3});
+                        LOGGER.info(string);
+                        Runtime.getRuntime().exec(new String[]{"/usr/bin/open", string});
                         return;
-                    } catch (IOException var9) {
-                        LOGGER.error("Couldn't open file", var9);
+                    } catch (IOException iOException) {
+                        LOGGER.error("Couldn't open file", iOException);
                     }
-                } else if (Util.method_6318() == OperatingSystem.WINDOWS) {
-                    String var4 = String.format("cmd.exe /C start \"Open file\" \"%s\"", var3);
+                } else if (Util.getOperatingSystem() == Util.OperatingSystem.WINDOWS) {
+                    String string2 = String.format("cmd.exe /C start \"Open file\" \"%s\"", string);
 
                     try {
-                        Runtime.getRuntime().exec(var4);
+                        Runtime.getRuntime().exec(string2);
                         return;
-                    } catch (IOException var8) {
-                        LOGGER.error("Couldn't open file", var8);
+                    } catch (IOException iOException2) {
+                        LOGGER.error("Couldn't open file", iOException2);
                     }
                 }
 
-                boolean var13 = false;
+                boolean bl = false;
 
                 try {
-                    Class var5 = Class.forName("java.awt.Desktop");
-                    Object var6 = var5.getMethod("getDesktop").invoke(null);
-                    var5.getMethod("browse", URI.class).invoke(var6, var2.toURI());
-                } catch (Throwable var7) {
-                    LOGGER.error("Couldn't open link", var7);
-                    var13 = true;
+                    Class<?> class_ = Class.forName("java.awt.Desktop");
+                    Object object = class_.getMethod("getDesktop").invoke(null);
+                    class_.getMethod("browse", URI.class).invoke(object, file.toURI());
+                } catch (Throwable throwable) {
+                    LOGGER.error("Couldn't open link", throwable);
+                    bl = true;
                 }
 
-                if (var13) {
+                if (bl) {
                     LOGGER.info("Opening via system class!");
-                    Sys.openURL("file://" + var3);
+                    Sys.openURL("file://" + string);
                 }
-            } else if (var1.id == 1) {
+            } else if (button.id == 1) {
                 if (this.dirty) {
-                    ArrayList var10 = Lists.newArrayList();
+                    List<ResourcePackLoader.Entry> list = Lists.newArrayList();
 
-                    for (ResourcePackWidget var14 : this.selectedPackList) {
-                        if (var14 instanceof ResourcePackEntryWidget) {
-                            var10.add(((ResourcePackEntryWidget)var14).method_6807());
+                    for (ResourcePackWidget resourcePackWidget : this.selectedPackList) {
+                        if (resourcePackWidget instanceof ResourcePackEntryWidget) {
+                            list.add(((ResourcePackEntryWidget)resourcePackWidget).getEntry());
                         }
                     }
 
-                    Collections.reverse(var10);
-                    this.client.getResourcePackLoader().setSelectedResourcePacks(var10);
+                    Collections.reverse(list);
+                    this.client.getResourcePackLoader().setSelectedResourcePacks(list);
                     this.client.options.resourcePacks.clear();
 
-                    for (class_1659 var15 : var10) {
-                        this.client.options.resourcePacks.add(var15.method_5914());
+                    for (ResourcePackLoader.Entry entry : list) {
+                        this.client.options.resourcePacks.add(entry.getName());
                     }
 
                     this.client.options.save();
@@ -158,25 +155,25 @@ public class ResourcePackScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.availablePacks.mouseClicked(var1, var2, var3);
-        this.selectedPacks.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        this.availablePacks.mouseClicked(mouseX, mouseY, button);
+        this.selectedPacks.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        super.mouseReleased(var1, var2, var3);
+    protected void mouseReleased(int mouseX, int mouseY, int button) {
+        super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderDirtBackground(0);
-        this.availablePacks.render(var1, var2, var3);
-        this.selectedPacks.render(var1, var2, var3);
+        this.availablePacks.render(mouseX, mouseY, tickDelta);
+        this.selectedPacks.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.title"), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, I18n.translate("resourcePack.folderInfo"), this.width / 2 - 77, this.height - 26, 8421504);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
     public void markDirty() {

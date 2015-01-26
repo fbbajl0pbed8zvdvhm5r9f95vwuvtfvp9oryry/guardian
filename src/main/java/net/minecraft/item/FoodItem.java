@@ -19,57 +19,57 @@ public class FoodItem extends Item {
     private int multiplier;
     private float effectChance;
 
-    public FoodItem(int var1, float var2, boolean var3) {
-        this.hungerPoints = var1;
-        this.meat = var3;
-        this.saturation = var2;
+    public FoodItem(int i, float f, boolean bl) {
+        this.hungerPoints = i;
+        this.meat = bl;
+        this.saturation = f;
         this.setItemGroup(ItemGroup.FOOD);
     }
 
-    public FoodItem(int var1, boolean var2) {
-        this(var1, 0.6F, var2);
+    public FoodItem(int i, boolean bl) {
+        this(i, 0.6F, bl);
     }
 
     @Override
-    public ItemStack onFinishUse(ItemStack var1, World var2, PlayerEntity var3) {
-        var1.count--;
-        var3.getHungerManager().incrementStat(this, var1);
-        var2.playSound((Entity)var3, "random.burp", 0.5F, var2.random.nextFloat() * 0.1F + 0.9F);
-        this.eat(var1, var2, var3);
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1;
+    public ItemStack onFinishUse(ItemStack stack, World world, PlayerEntity player) {
+        stack.count--;
+        player.getHungerManager().incrementStat(this, stack);
+        world.playSound((Entity)player, "random.burp", 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
+        this.eat(stack, world, player);
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack;
     }
 
-    protected void eat(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var2.isClient && this.statusEffectId > 0 && var2.random.nextFloat() < this.effectChance) {
-            var3.addStatusEffect(new StatusEffectInstance(this.statusEffectId, this.duration * 20, this.multiplier));
+    protected void eat(ItemStack stack, World world, PlayerEntity player) {
+        if (!world.isClient && this.statusEffectId > 0 && world.random.nextFloat() < this.effectChance) {
+            player.addStatusEffect(new StatusEffectInstance(this.statusEffectId, this.duration * 20, this.multiplier));
         }
     }
 
     @Override
-    public int getMaxUseTime(ItemStack var1) {
+    public int getMaxUseTime(ItemStack stack) {
         return 32;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack stack) {
         return UseAction.EAT;
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.canConsume(this.alwaysEdible)) {
-            var3.setUseItem(var1, this.getMaxUseTime(var1));
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        if (player.canConsume(this.alwaysEdible)) {
+            player.setUseItem(stack, this.getMaxUseTime(stack));
         }
 
-        return var1;
+        return stack;
     }
 
-    public int getHungerPoints(ItemStack var1) {
+    public int getHungerPoints(ItemStack stack) {
         return this.hungerPoints;
     }
 
-    public float getSaturation(ItemStack var1) {
+    public float getSaturation(ItemStack stack) {
         return this.saturation;
     }
 
@@ -77,11 +77,11 @@ public class FoodItem extends Item {
         return this.meat;
     }
 
-    public FoodItem setStatusEffect(int var1, int var2, int var3, float var4) {
-        this.statusEffectId = var1;
-        this.duration = var2;
-        this.multiplier = var3;
-        this.effectChance = var4;
+    public FoodItem setStatusEffect(int id, int duration, int multiplier, float effectChance) {
+        this.statusEffectId = id;
+        this.duration = duration;
+        this.multiplier = multiplier;
+        this.effectChance = effectChance;
         return this;
     }
 

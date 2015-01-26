@@ -1,41 +1,77 @@
 package net.minecraft.block;
 
-import net.minecraft.class_2197;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class LogBlock extends PillarBlock {
-    public static final EnumProperty LOG_AXIS = EnumProperty.of("axis", class_2197.class);
+    public static final EnumProperty<LogBlock.Axis> LOG_AXIS = EnumProperty.of("axis", LogBlock.Axis.class);
 
     public LogBlock() {
         super(Material.WOOD);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
         this.setStrength(2.0F);
-        this.setBlockSoundGroup(WOOD_SOUND_GROUP);
+        this.setSound(WOOD);
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        byte var4 = 4;
-        int var5 = var4 + 1;
-        if (var1.isRegionLoaded(var2.add(-var5, -var5, -var5), var2.add(var5, var5, var5))) {
-            for (BlockPos var7 : BlockPos.iterate(var2.add(-var4, -var4, -var4), var2.add(var4, var4, var4))) {
-                BlockState var8 = var1.getBlockState(var7);
-                if (var8.getBlock().getMaterial() == Material.FOLIAGE && !(Boolean)var8.get(LeavesBlock.CHECK_DECAY)) {
-                    var1.setBlockState(var7, var8.with(LeavesBlock.CHECK_DECAY, true), 4);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        int i = 4;
+        int j = i + 1;
+        if (world.isRegionLoaded(pos.add(-j, -j, -j), pos.add(j, j, j))) {
+            for (BlockPos blockPos : BlockPos.iterate(pos.add(-i, -i, -i), pos.add(i, i, i))) {
+                BlockState blockState = world.getBlockState(blockPos);
+                if (blockState.getBlock().getMaterial() == Material.FOLIAGE && !blockState.get(LeavesBlock.CHECK_DECAY)) {
+                    world.setBlockState(blockPos, blockState.with(LeavesBlock.CHECK_DECAY, true), 4);
                 }
             }
         }
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return super.getStateFromData(var1, var2, var3, var4, var5, var6, var7, var8).with(LOG_AXIS, class_2197.method_8824(var3.method_10538()));
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return super.getStateFromData(world, pos, dir, x, y, z, id, entity).with(LOG_AXIS, LogBlock.Axis.getByDirectionAxis(dir.getAxis()));
+    }
+
+    public enum Axis implements StringIdentifiable {
+        X("x"),
+        Y("y"),
+        Z("z"),
+        NONE("none");
+
+        private final String name;
+
+        Axis(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static LogBlock.Axis getByDirectionAxis(Direction.Axis axis) {
+            switch (axis) {
+                case X:
+                    return X;
+                case Y:
+                    return Y;
+                case Z:
+                    return Z;
+                default:
+                    return NONE;
+            }
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

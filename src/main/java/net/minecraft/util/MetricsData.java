@@ -10,8 +10,8 @@ public class MetricsData {
     private int sampleCount;
     private int writeIndex;
 
-    public void pushSample(long var1) {
-        this.samples[this.writeIndex] = var1;
+    public void pushSample(long time) {
+        this.samples[this.writeIndex] = time;
         this.writeIndex++;
         if (this.writeIndex == 240) {
             this.writeIndex = 0;
@@ -25,9 +25,9 @@ public class MetricsData {
         }
     }
 
-    public int getFps(long var1, int var3) {
-        double var4 = var1 / 1.6666666E7;
-        return (int)(var4 * var3);
+    public int getFps(long l, int i) {
+        double d = l / 1.6666666E7;
+        return (int)(d * i);
     }
 
     public int getStartIndex() {
@@ -38,8 +38,8 @@ public class MetricsData {
         return this.writeIndex;
     }
 
-    public int wrapIndex(int var1) {
-        return var1 % 240;
+    public int wrapIndex(int index) {
+        return index % 240;
     }
 
     public long[] getSamples() {

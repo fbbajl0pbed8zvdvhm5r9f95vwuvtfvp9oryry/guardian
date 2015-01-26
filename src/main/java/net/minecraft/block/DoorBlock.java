@@ -3,9 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2560;
-import net.minecraft.block.enums.DoorHinge;
-import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerEntity;
@@ -16,6 +13,7 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -25,22 +23,22 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DoorBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
-    public static final EnumProperty HINGE = EnumProperty.of("hinge", DoorHinge.class);
+    public static final EnumProperty<DoorBlock.DoorType> HINGE = EnumProperty.of("hinge", DoorBlock.DoorType.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final EnumProperty HALF = EnumProperty.of("half", DoubleBlockHalf.class);
+    public static final EnumProperty<DoorBlock.HalfType> HALF = EnumProperty.of("half", DoorBlock.HalfType.class);
 
-    protected DoorBlock(Material var1) {
-        super(var1);
+    protected DoorBlock(Material material) {
+        super(material);
         this.setDefaultState(
             this.stateManager
                 .getDefaultState()
                 .with(FACING, Direction.NORTH)
                 .with(OPEN, false)
-                .with(HINGE, DoorHinge.LEFT)
+                .with(HINGE, DoorBlock.DoorType.LEFT)
                 .with(POWERED, false)
-                .with(HALF, DoubleBlockHalf.LOWER)
+                .with(HALF, DoorBlock.HalfType.LOWER)
         );
     }
 
@@ -55,8 +53,8 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean blocksMovement(BlockView var1, BlockPos var2) {
-        return isOpen(getTotalData(var1, var2));
+    public boolean blocksMovement(BlockView view, BlockPos pos) {
+        return isOpen(getTotalData(view, pos));
     }
 
     @Override
@@ -66,136 +64,136 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getSelectionBox(World var1, BlockPos var2) {
-        this.setBoundingBox(var1, var2);
-        return super.getSelectionBox(var1, var2);
+    public Box getSelectionBox(World world, BlockPos pos) {
+        this.setBoundingBox(world, pos);
+        return super.getSelectionBox(world, pos);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
-        this.setBoundingBox(var1, var2);
-        return super.getCollisionBox(var1, var2, var3);
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
+        this.setBoundingBox(world, pos);
+        return super.getCollisionBox(world, pos, state);
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        this.setBoundingBoxWithData(getTotalData(var1, var2));
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        this.setBoundingBoxWithData(getTotalData(view, pos));
     }
 
-    private void setBoundingBoxWithData(int var1) {
-        float var2 = 0.1875F;
+    private void setBoundingBoxWithData(int totalData) {
+        float f = 0.1875F;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
-        Direction var3 = getDirection(var1);
-        boolean var4 = isOpen(var1);
-        boolean var5 = isHingeOnLeft(var1);
-        if (var4) {
-            if (var3 == Direction.EAST) {
-                if (!var5) {
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
+        Direction direction = getDirection(totalData);
+        boolean bl = isOpen(totalData);
+        boolean bl2 = isHingeOnLeft(totalData);
+        if (bl) {
+            if (direction == Direction.EAST) {
+                if (!bl2) {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
                 } else {
-                    this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+                    this.setBoundingBox(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
                 }
-            } else if (var3 == Direction.SOUTH) {
-                if (!var5) {
-                    this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            } else if (direction == Direction.SOUTH) {
+                if (!bl2) {
+                    this.setBoundingBox(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
                 } else {
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
                 }
-            } else if (var3 == Direction.WEST) {
-                if (!var5) {
-                    this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+            } else if (direction == Direction.WEST) {
+                if (!bl2) {
+                    this.setBoundingBox(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
                 } else {
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
                 }
-            } else if (var3 == Direction.NORTH) {
-                if (!var5) {
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
+            } else if (direction == Direction.NORTH) {
+                if (!bl2) {
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
                 } else {
-                    this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.setBoundingBox(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
                 }
             }
-        } else if (var3 == Direction.EAST) {
-            this.setBoundingBox(0.0F, 0.0F, 0.0F, var2, 1.0F, 1.0F);
-        } else if (var3 == Direction.SOUTH) {
-            this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var2);
-        } else if (var3 == Direction.WEST) {
-            this.setBoundingBox(1.0F - var2, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        } else if (var3 == Direction.NORTH) {
-            this.setBoundingBox(0.0F, 0.0F, 1.0F - var2, 1.0F, 1.0F, 1.0F);
+        } else if (direction == Direction.EAST) {
+            this.setBoundingBox(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+        } else if (direction == Direction.SOUTH) {
+            this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+        } else if (direction == Direction.WEST) {
+            this.setBoundingBox(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        } else if (direction == Direction.NORTH) {
+            this.setBoundingBox(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
         }
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
         if (this.material == Material.IRON) {
             return true;
         }
 
-        BlockPos var9 = var3.get(HALF) == DoubleBlockHalf.LOWER ? var2 : var2.down();
-        BlockState var10 = var2.equals(var9) ? var3 : var1.getBlockState(var9);
-        if (var10.getBlock() != this) {
+        BlockPos blockPos = state.get(HALF) == DoorBlock.HalfType.LOWER ? pos : pos.down();
+        BlockState blockState = pos.equals(blockPos) ? state : world.getBlockState(blockPos);
+        if (blockState.getBlock() != this) {
             return false;
         }
 
-        var3 = var10.withDefaultValue(OPEN);
-        var1.setBlockState(var9, var3, 2);
-        var1.onRenderRegionUpdate(var9, var2);
-        var1.syncWorldEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
+        state = blockState.withDefaultValue(OPEN);
+        world.setBlockState(blockPos, state, 2);
+        world.onRenderRegionUpdate(blockPos, pos);
+        world.syncWorldEvent(player, state.get(OPEN) ? 1003 : 1006, pos, 0);
         return true;
     }
 
-    public void activateDoor(World var1, BlockPos var2, boolean var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        if (var4.getBlock() == this) {
-            BlockPos var5 = var4.get(HALF) == DoubleBlockHalf.LOWER ? var2 : var2.down();
-            BlockState var6 = var2 == var5 ? var4 : var1.getBlockState(var5);
-            if (var6.getBlock() == this && (Boolean)var6.get(OPEN) != var3) {
-                var1.setBlockState(var5, var6.with(OPEN, var3), 2);
-                var1.onRenderRegionUpdate(var5, var2);
-                var1.syncWorldEvent(null, var3 ? 1003 : 1006, var2, 0);
+    public void activateDoor(World world, BlockPos pos, boolean isOpen) {
+        BlockState blockState = world.getBlockState(pos);
+        if (blockState.getBlock() == this) {
+            BlockPos blockPos = blockState.get(HALF) == DoorBlock.HalfType.LOWER ? pos : pos.down();
+            BlockState blockState2 = pos == blockPos ? blockState : world.getBlockState(blockPos);
+            if (blockState2.getBlock() == this && blockState2.get(OPEN) != isOpen) {
+                world.setBlockState(blockPos, blockState2.with(OPEN, isOpen), 2);
+                world.onRenderRegionUpdate(blockPos, pos);
+                world.syncWorldEvent(null, isOpen ? 1003 : 1006, pos, 0);
             }
         }
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (var3.get(HALF) == DoubleBlockHalf.UPPER) {
-            BlockPos var5 = var2.down();
-            BlockState var6 = var1.getBlockState(var5);
-            if (var6.getBlock() != this) {
-                var1.setAir(var2);
-            } else if (var4 != this) {
-                this.neighborUpdate(var1, var5, var6, var4);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (state.get(HALF) == DoorBlock.HalfType.UPPER) {
+            BlockPos blockPos = pos.down();
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() != this) {
+                world.setAir(pos);
+            } else if (block != this) {
+                this.neighborUpdate(world, blockPos, blockState, block);
             }
         } else {
-            boolean var9 = false;
-            BlockPos var10 = var2.up();
-            BlockState var7 = var1.getBlockState(var10);
-            if (var7.getBlock() != this) {
-                var1.setAir(var2);
-                var9 = true;
+            boolean bl = false;
+            BlockPos blockPos2 = pos.up();
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            if (blockState2.getBlock() != this) {
+                world.setAir(pos);
+                bl = true;
             }
 
-            if (!World.isOpaque(var1, var2.down())) {
-                var1.setAir(var2);
-                var9 = true;
-                if (var7.getBlock() == this) {
-                    var1.setAir(var10);
+            if (!World.isOpaque(world, pos.down())) {
+                world.setAir(pos);
+                bl = true;
+                if (blockState2.getBlock() == this) {
+                    world.setAir(blockPos2);
                 }
             }
 
-            if (var9) {
-                if (!var1.isClient) {
-                    this.dropAsItem(var1, var2, var3, 0);
+            if (bl) {
+                if (!world.isClient) {
+                    this.dropAsItem(world, pos, state, 0);
                 }
             } else {
-                boolean var8 = var1.isReceivingRedstonePower(var2) || var1.isReceivingRedstonePower(var10);
-                if ((var8 || var4.emitsRedstonePower()) && var4 != this && var8 != (Boolean)var7.get(POWERED)) {
-                    var1.setBlockState(var10, var7.with(POWERED, var8), 2);
-                    if (var8 != (Boolean)var3.get(OPEN)) {
-                        var1.setBlockState(var2, var3.with(OPEN, var8), 2);
-                        var1.onRenderRegionUpdate(var2, var2);
-                        var1.syncWorldEvent(null, var8 ? 1003 : 1006, var2, 0);
+                boolean bl2 = world.isReceivingRedstonePower(pos) || world.isReceivingRedstonePower(blockPos2);
+                if ((bl2 || block.emitsRedstonePower()) && block != this && bl2 != blockState2.get(POWERED)) {
+                    world.setBlockState(blockPos2, blockState2.with(POWERED, bl2), 2);
+                    if (bl2 != state.get(OPEN)) {
+                        world.setBlockState(pos, state.with(OPEN, bl2), 2);
+                        world.onRenderRegionUpdate(pos, pos);
+                        world.syncWorldEvent(null, bl2 ? 1003 : 1006, pos, 0);
                     }
                 }
             }
@@ -203,19 +201,19 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var1.get(HALF) == DoubleBlockHalf.UPPER ? null : this.getItem();
+    public Item getDropItem(BlockState state, Random random, int id) {
+        return state.get(HALF) == DoorBlock.HalfType.UPPER ? null : this.getItem();
     }
 
     @Override
-    public BlockHitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
-        this.setBoundingBox(var1, var2);
-        return super.rayTrace(var1, var2, var3, var4);
+    public BlockHitResult rayTrace(World world, BlockPos pos, Vec3d start, Vec3d end) {
+        this.setBoundingBox(world, pos);
+        return super.rayTrace(world, pos, start, end);
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return var2.getY() >= 255 ? false : World.isOpaque(var1, var2.down()) && super.canBePlacedAtPos(var1, var2) && super.canBePlacedAtPos(var1, var2.up());
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return pos.getY() >= 255 ? false : World.isOpaque(world, pos.down()) && super.canBePlacedAtPos(world, pos) && super.canBePlacedAtPos(world, pos.up());
     }
 
     @Override
@@ -223,19 +221,19 @@ public class DoorBlock extends Block {
         return 1;
     }
 
-    public static int getTotalData(BlockView var0, BlockPos var1) {
-        BlockState var2 = var0.getBlockState(var1);
-        int var3 = var2.getBlock().getData(var2);
-        boolean var4 = isTopHalf(var3);
-        BlockState var5 = var0.getBlockState(var1.down());
-        int var6 = var5.getBlock().getData(var5);
-        int var7 = var4 ? var6 : var3;
-        BlockState var8 = var0.getBlockState(var1.up());
-        int var9 = var8.getBlock().getData(var8);
-        int var10 = var4 ? var3 : var9;
-        boolean var11 = (var10 & 1) != 0;
-        boolean var12 = (var10 & 2) != 0;
-        return removeHalf(var7) | (var4 ? 8 : 0) | (var11 ? 16 : 0) | (var12 ? 32 : 0);
+    public static int getTotalData(BlockView view, BlockPos pos) {
+        BlockState blockState = view.getBlockState(pos);
+        int i = blockState.getBlock().getData(blockState);
+        boolean bl = isTopHalf(i);
+        BlockState blockState2 = view.getBlockState(pos.down());
+        int j = blockState2.getBlock().getData(blockState2);
+        int k = bl ? j : i;
+        BlockState blockState3 = view.getBlockState(pos.up());
+        int l = blockState3.getBlock().getData(blockState3);
+        int m = bl ? i : l;
+        boolean bl2 = (m & 1) != 0;
+        boolean bl3 = (m & 2) != 0;
+        return removeHalf(k) | (bl ? 8 : 0) | (bl2 ? 16 : 0) | (bl3 ? 32 : 0);
     }
 
     private Item getItem() {
@@ -256,33 +254,33 @@ public class DoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return this.getItem();
     }
 
     @Override
-    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        BlockPos var5 = var2.down();
-        if (var4.abilities.creativeMode && var3.get(HALF) == DoubleBlockHalf.UPPER && var1.getBlockState(var5).getBlock() == this) {
-            var1.setAir(var5);
+    public void onBreakByPlayer(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        BlockPos blockPos = pos.down();
+        if (player.abilities.creativeMode && state.get(HALF) == DoorBlock.HalfType.UPPER && world.getBlockState(blockPos).getBlock() == this) {
+            world.setAir(blockPos);
         }
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        if (var1.get(HALF) == DoubleBlockHalf.LOWER) {
-            BlockState var4 = var2.getBlockState(var3.up());
-            if (var4.getBlock() == this) {
-                var1 = var1.with(HINGE, var4.get(HINGE)).with(POWERED, var4.get(POWERED));
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        if (state.get(HALF) == DoorBlock.HalfType.LOWER) {
+            BlockState blockState = view.getBlockState(pos.up());
+            if (blockState.getBlock() == this) {
+                state = state.with(HINGE, blockState.get(HINGE)).with(POWERED, blockState.get(POWERED));
             }
         } else {
-            BlockState var5 = var2.getBlockState(var3.down());
-            if (var5.getBlock() == this) {
-                var1 = var1.with(FACING, var5.get(FACING)).with(OPEN, var5.get(OPEN));
+            BlockState blockState2 = view.getBlockState(pos.down());
+            if (blockState2.getBlock() == this) {
+                state = state.with(FACING, blockState2.get(FACING)).with(OPEN, blockState2.get(OPEN));
             }
         }
 
-        return var1;
+        return state;
     }
 
     @Environment(EnvType.CLIENT)
@@ -292,71 +290,101 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return (var1 & 8) > 0
+    public BlockState stateFromData(int data) {
+        return (data & 8) > 0
             ? this.getDefaultState()
-                .with(HALF, DoubleBlockHalf.UPPER)
-                .with(HINGE, (var1 & 1) > 0 ? DoorHinge.RIGHT : DoorHinge.LEFT)
-                .with(POWERED, (var1 & 2) > 0)
+                .with(HALF, DoorBlock.HalfType.UPPER)
+                .with(HINGE, (data & 1) > 0 ? DoorBlock.DoorType.RIGHT : DoorBlock.DoorType.LEFT)
+                .with(POWERED, (data & 2) > 0)
             : this.getDefaultState()
-                .with(HALF, DoubleBlockHalf.LOWER)
-                .with(FACING, Direction.fromHorizontal(var1 & 3).rotateYCounterclockwise())
-                .with(OPEN, (var1 & 4) > 0);
+                .with(HALF, DoorBlock.HalfType.LOWER)
+                .with(FACING, Direction.fromHorizontal(data & 3).rotateYCounterclockwise())
+                .with(OPEN, (data & 4) > 0);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        if (var1.get(HALF) == DoubleBlockHalf.UPPER) {
-            var2 |= 8;
-            if (var1.get(HINGE) == DoorHinge.RIGHT) {
-                var2 |= 1;
+    public int getData(BlockState state) {
+        int i = 0;
+        if (state.get(HALF) == DoorBlock.HalfType.UPPER) {
+            i |= 8;
+            if (state.get(HINGE) == DoorBlock.DoorType.RIGHT) {
+                i |= 1;
             }
 
-            if ((Boolean)var1.get(POWERED)) {
-                var2 |= 2;
+            if (state.get(POWERED)) {
+                i |= 2;
             }
         } else {
-            var2 |= ((Direction)var1.get(FACING)).rotateYClockwise().getHorizontal();
-            if ((Boolean)var1.get(OPEN)) {
-                var2 |= 4;
+            i |= state.get(FACING).rotateYClockwise().getHorizontal();
+            if (state.get(OPEN)) {
+                i |= 4;
             }
         }
 
-        return var2;
+        return i;
     }
 
-    protected static int removeHalf(int var0) {
-        return var0 & 7;
+    protected static int removeHalf(int data) {
+        return data & 7;
     }
 
-    public static boolean isOpen(BlockView var0, BlockPos var1) {
-        return isOpen(getTotalData(var0, var1));
+    public static boolean isOpen(BlockView view, BlockPos pos) {
+        return isOpen(getTotalData(view, pos));
     }
 
-    public static Direction getDirection(BlockView var0, BlockPos var1) {
-        return getDirection(getTotalData(var0, var1));
+    public static Direction getDirection(BlockView view, BlockPos pos) {
+        return getDirection(getTotalData(view, pos));
     }
 
-    public static Direction getDirection(int var0) {
-        return Direction.fromHorizontal(var0 & 3).rotateYCounterclockwise();
+    public static Direction getDirection(int data) {
+        return Direction.fromHorizontal(data & 3).rotateYCounterclockwise();
     }
 
-    protected static boolean isOpen(int var0) {
-        return (var0 & 4) != 0;
+    protected static boolean isOpen(int totalData) {
+        return (totalData & 4) != 0;
     }
 
-    protected static boolean isTopHalf(int var0) {
-        return (var0 & 8) != 0;
+    protected static boolean isTopHalf(int data) {
+        return (data & 8) != 0;
     }
 
-    protected static boolean isHingeOnLeft(int var0) {
-        return (var0 & 16) != 0;
+    protected static boolean isHingeOnLeft(int totalData) {
+        return (totalData & 16) != 0;
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, HALF, FACING, OPEN, HINGE, POWERED);
+    }
+
+    public enum DoorType implements StringIdentifiable {
+        LEFT,
+        RIGHT;
+
+        @Override
+        public String toString() {
+            return this.asString();
+        }
+
+        @Override
+        public String asString() {
+            return this == LEFT ? "left" : "right";
+        }
+    }
+
+    public enum HalfType implements StringIdentifiable {
+        UPPER,
+        LOWER;
+
+        @Override
+        public String toString() {
+            return this.asString();
+        }
+
+        @Override
+        public String asString() {
+            return this == UPPER ? "upper" : "lower";
+        }
     }
 }
 

@@ -10,21 +10,21 @@ import net.minecraft.util.DyeColor;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class WolfCollarFeatureRenderer implements FeatureRenderer {
+public class WolfCollarFeatureRenderer implements FeatureRenderer<WolfEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/wolf/wolf_collar.png");
     private final WolfEntityRenderer wolfRenderer;
 
-    public WolfCollarFeatureRenderer(WolfEntityRenderer var1) {
-        this.wolfRenderer = var1;
+    public WolfCollarFeatureRenderer(WolfEntityRenderer wolfEntityRenderer) {
+        this.wolfRenderer = wolfEntityRenderer;
     }
 
-    public void render(WolfEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.isTamed() && !var1.isInvisible()) {
+    public void render(WolfEntity wolfEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (wolfEntity.isTamed() && !wolfEntity.isInvisible()) {
             this.wolfRenderer.bindTexture(TEXTURE);
-            DyeColor var9 = DyeColor.byId(var1.getCollarColor().getId());
-            float[] var10 = SheepEntity.getDyedColor(var9);
-            GlStateManager.color(var10[0], var10[1], var10[2]);
-            this.wolfRenderer.getModel().render(var1, var2, var3, var5, var6, var7, var8);
+            DyeColor dyeColor = DyeColor.byId(wolfEntity.getCollarColor().getId());
+            float[] fs = SheepEntity.getDyedColor(dyeColor);
+            GlStateManager.color(fs[0], fs[1], fs[2]);
+            this.wolfRenderer.getModel().render(wolfEntity, f, g, i, j, k, l);
         }
     }
 

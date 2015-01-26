@@ -22,8 +22,8 @@ public abstract class Goal {
     public void tick() {
     }
 
-    public void setCategoryBits(int var1) {
-        this.categoryBits = var1;
+    public void setCategoryBits(int newBits) {
+        this.categoryBits = newBits;
     }
 
     public int getCategoryBits() {

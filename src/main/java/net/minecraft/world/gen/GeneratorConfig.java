@@ -12,7 +12,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public abstract class GeneratorConfig {
-    protected LinkedList children = new LinkedList();
+    protected LinkedList<StructurePiece> children = new LinkedList<>();
     protected BlockBox boundingBox;
     private int chunkX;
     private int chunkZ;
@@ -20,26 +20,26 @@ public abstract class GeneratorConfig {
     public GeneratorConfig() {
     }
 
-    public GeneratorConfig(int var1, int var2) {
-        this.chunkX = var1;
-        this.chunkZ = var2;
+    public GeneratorConfig(int i, int j) {
+        this.chunkX = i;
+        this.chunkZ = j;
     }
 
     public BlockBox getBoundingBox() {
         return this.boundingBox;
     }
 
-    public LinkedList getChildren() {
+    public LinkedList<StructurePiece> getChildren() {
         return this.children;
     }
 
-    public void generateStructure(World var1, Random var2, BlockBox var3) {
-        Iterator var4 = this.children.iterator();
+    public void generateStructure(World world, Random random, BlockBox boundingBox) {
+        Iterator<StructurePiece> iterator = this.children.iterator();
 
-        while (var4.hasNext()) {
-            StructurePiece var5 = (StructurePiece)var4.next();
-            if (var5.getBoundingBox().intersects(var3) && !var5.generate(var1, var2, var3)) {
-                var4.remove();
+        while (iterator.hasNext()) {
+            StructurePiece structurePiece = iterator.next();
+            if (structurePiece.getBoundingBox().intersects(boundingBox) && !structurePiece.generate(world, random, boundingBox)) {
+                iterator.remove();
             }
         }
     }
@@ -47,79 +47,79 @@ public abstract class GeneratorConfig {
     protected void setBoundingBoxFromChildren() {
         this.boundingBox = BlockBox.empty();
 
-        for (StructurePiece var2 : this.children) {
-            this.boundingBox.encompass(var2.getBoundingBox());
+        for (StructurePiece structurePiece : this.children) {
+            this.boundingBox.encompass(structurePiece.getBoundingBox());
         }
     }
 
-    public NbtCompound toNbt(int var1, int var2) {
-        NbtCompound var3 = new NbtCompound();
-        var3.putString("id", StructurePieceManager.getId(this));
-        var3.putInt("ChunkX", var1);
-        var3.putInt("ChunkZ", var2);
-        var3.put("BB", this.boundingBox.toNbt());
-        NbtList var4 = new NbtList();
+    public NbtCompound toNbt(int chunkX, int chunkZ) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("id", StructurePieceManager.getId(this));
+        nbtCompound.putInt("ChunkX", chunkX);
+        nbtCompound.putInt("ChunkZ", chunkZ);
+        nbtCompound.put("BB", this.boundingBox.toNbt());
+        NbtList nbtList = new NbtList();
 
-        for (StructurePiece var6 : this.children) {
-            var4.add(var6.toNbt());
+        for (StructurePiece structurePiece : this.children) {
+            nbtList.add(structurePiece.toNbt());
         }
 
-        var3.put("Children", var4);
-        this.serialize(var3);
-        return var3;
+        nbtCompound.put("Children", nbtList);
+        this.serialize(nbtCompound);
+        return nbtCompound;
     }
 
-    public void serialize(NbtCompound var1) {
+    public void serialize(NbtCompound nbt) {
     }
 
-    public void fromNbt(World var1, NbtCompound var2) {
-        this.chunkX = var2.getInt("ChunkX");
-        this.chunkZ = var2.getInt("ChunkZ");
-        if (var2.contains("BB")) {
-            this.boundingBox = new BlockBox(var2.getIntArray("BB"));
+    public void fromNbt(World random, NbtCompound nbt) {
+        this.chunkX = nbt.getInt("ChunkX");
+        this.chunkZ = nbt.getInt("ChunkZ");
+        if (nbt.contains("BB")) {
+            this.boundingBox = new BlockBox(nbt.getIntArray("BB"));
         }
 
-        NbtList var3 = var2.getList("Children", 10);
+        NbtList nbtList = nbt.getList("Children", 10);
 
-        for (int var4 = 0; var4 < var3.size(); var4++) {
-            this.children.add(StructurePieceManager.getStructurePieceFromNbt(var3.getCompound(var4), var1));
+        for (int i = 0; i < nbtList.size(); i++) {
+            this.children.add(StructurePieceManager.getStructurePieceFromNbt(nbtList.getCompound(i), random));
         }
 
-        this.deserialize(var2);
+        this.deserialize(nbt);
     }
 
-    public void deserialize(NbtCompound var1) {
+    public void deserialize(NbtCompound nbt) {
     }
 
-    protected void method_80(World var1, Random var2, int var3) {
-        int var4 = 63 - var3;
-        int var5 = this.boundingBox.getBlockCountY() + 1;
-        if (var5 < var4) {
-            var5 += var2.nextInt(var4 - var5);
+    protected void method_80(World world, Random random, int i) {
+        int j = 63 - i;
+        int k = this.boundingBox.getBlockCountY() + 1;
+        if (k < j) {
+            k += random.nextInt(j - k);
         }
 
-        int var6 = var5 - this.boundingBox.maxY;
-        this.boundingBox.move(0, var6, 0);
+        int l = k - this.boundingBox.maxY;
+        this.boundingBox.move(0, l, 0);
 
-        for (StructurePiece var8 : this.children) {
-            var8.translate(0, var6, 0);
+        for (StructurePiece structurePiece : this.children) {
+            structurePiece.translate(0, l, 0);
         }
     }
 
-    protected void method_81(World var1, Random var2, int var3, int var4) {
-        int var5 = var4 - var3 + 1 - this.boundingBox.getBlockCountY();
-        int var6 = 1;
-        if (var5 > 1) {
-            var6 = var3 + var2.nextInt(var5);
+    protected void method_81(World world, Random random, int i, int j) {
+        int k = j - i + 1 - this.boundingBox.getBlockCountY();
+        int l = 1;
+        if (k > 1) {
+            l = i + random.nextInt(k);
         } else {
-            var6 = var3;
+            l = i;
         }
 
-        int var7 = var6 - this.boundingBox.minY;
-        this.boundingBox.move(0, var7, 0);
+        int m = l - this.boundingBox.minY;
+        this.boundingBox.move(0, m, 0);
 
-        for (StructurePiece var9 : this.children) {
-            var9.translate(0, var7, 0);
+        for (StructurePiece structurePiece : this.children) {
+            structurePiece.translate(0, m, 0);
         }
     }
 
@@ -127,11 +127,11 @@ public abstract class GeneratorConfig {
         return true;
     }
 
-    public boolean method_9277(ChunkPos var1) {
+    public boolean method_9277(ChunkPos chunkPos) {
         return true;
     }
 
-    public void method_9278(ChunkPos var1) {
+    public void method_9278(ChunkPos chunkPos) {
     }
 
     public int getChunkX() {

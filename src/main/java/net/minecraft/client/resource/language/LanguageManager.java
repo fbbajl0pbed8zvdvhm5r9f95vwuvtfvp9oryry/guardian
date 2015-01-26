@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedSet;
@@ -25,43 +24,43 @@ public class LanguageManager implements ResourceReloadListener {
     private final MetadataSerializer serializer;
     private String currentLanguageCode;
     protected static final TranslationStorage translationStorage = new TranslationStorage();
-    private Map languageDefs = Maps.newHashMap();
+    private Map<String, LanguageDefinition> languageDefs = Maps.newHashMap();
 
-    public LanguageManager(MetadataSerializer var1, String var2) {
-        this.serializer = var1;
-        this.currentLanguageCode = var2;
+    public LanguageManager(MetadataSerializer metadataSerializer, String string) {
+        this.serializer = metadataSerializer;
+        this.currentLanguageCode = string;
         I18n.setTranslationStorage(translationStorage);
     }
 
-    public void reloadResourceLanguages(List var1) {
+    public void reloadResourceLanguages(List<ResourcePack> resourcePacks) {
         this.languageDefs.clear();
 
-        for (ResourcePack var3 : var1) {
+        for (ResourcePack resourcePack : resourcePacks) {
             try {
-                LanguageResourceMetadata var4 = (LanguageResourceMetadata)var3.parseMetadata(this.serializer, "language");
-                if (var4 != null) {
-                    for (LanguageDefinition var6 : var4.getLanguageDefinitions()) {
-                        if (!this.languageDefs.containsKey(var6.getCode())) {
-                            this.languageDefs.put(var6.getCode(), var6);
+                LanguageResourceMetadata languageResourceMetadata = resourcePack.parseMetadata(this.serializer, "language");
+                if (languageResourceMetadata != null) {
+                    for (LanguageDefinition languageDefinition : languageResourceMetadata.getLanguageDefinitions()) {
+                        if (!this.languageDefs.containsKey(languageDefinition.getCode())) {
+                            this.languageDefs.put(languageDefinition.getCode(), languageDefinition);
                         }
                     }
                 }
-            } catch (RuntimeException var7) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var7);
-            } catch (IOException var8) {
-                LOGGER.warn("Unable to parse metadata section of resourcepack: " + var3.getName(), var8);
+            } catch (RuntimeException runtimeException) {
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), runtimeException);
+            } catch (IOException iOException) {
+                LOGGER.warn("Unable to parse metadata section of resourcepack: " + resourcePack.getName(), iOException);
             }
         }
     }
 
     @Override
-    public void reload(ResourceManager var1) {
-        ArrayList var2 = Lists.newArrayList("en_US");
+    public void reload(ResourceManager resourceManager) {
+        List<String> list = Lists.newArrayList("en_US");
         if (!"en_US".equals(this.currentLanguageCode)) {
-            var2.add(this.currentLanguageCode);
+            list.add(this.currentLanguageCode);
         }
 
-        translationStorage.load(var1, var2);
+        translationStorage.load(resourceManager, list);
         Language.load(translationStorage.translations);
     }
 
@@ -73,17 +72,15 @@ public class LanguageManager implements ResourceReloadListener {
         return this.getLanguage() != null && this.getLanguage().isRightToLeft();
     }
 
-    public void setLanguage(LanguageDefinition var1) {
-        this.currentLanguageCode = var1.getCode();
+    public void setLanguage(LanguageDefinition language) {
+        this.currentLanguageCode = language.getCode();
     }
 
     public LanguageDefinition getLanguage() {
-        return this.languageDefs.containsKey(this.currentLanguageCode)
-            ? (LanguageDefinition)this.languageDefs.get(this.currentLanguageCode)
-            : (LanguageDefinition)this.languageDefs.get("en_US");
+        return this.languageDefs.containsKey(this.currentLanguageCode) ? this.languageDefs.get(this.currentLanguageCode) : this.languageDefs.get("en_US");
     }
 
-    public SortedSet getAllLanguages() {
+    public SortedSet<LanguageDefinition> getAllLanguages() {
         return Sets.newTreeSet(this.languageDefs.values());
     }
 }

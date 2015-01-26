@@ -17,7 +17,6 @@ import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
 import java.util.UUID;
-import net.minecraft.class_1983;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -29,190 +28,190 @@ import net.minecraft.util.math.BlockPos;
 public class PacketByteBuf extends ByteBuf {
     private final ByteBuf parent;
 
-    public PacketByteBuf(ByteBuf var1) {
-        this.parent = var1;
+    public PacketByteBuf(ByteBuf byteBuf) {
+        this.parent = byteBuf;
     }
 
-    public static int getVarIntSizeBytes(int var0) {
-        for (int var1 = 1; var1 < 5; var1++) {
-            if ((var0 & -1 << var1 * 7) == 0) {
-                return var1;
+    public static int getVarIntSizeBytes(int size) {
+        for (int i = 1; i < 5; i++) {
+            if ((size & -1 << i * 7) == 0) {
+                return i;
             }
         }
 
         return 5;
     }
 
-    public void writeByteArray(byte[] var1) {
-        this.writeVarInt(var1.length);
-        this.writeBytes(var1);
+    public void writeByteArray(byte[] bytes) {
+        this.writeVarInt(bytes.length);
+        this.writeBytes(bytes);
     }
 
     public byte[] readByteArray() {
-        byte[] var1 = new byte[this.readVarInt()];
-        this.readBytes(var1);
-        return var1;
+        byte[] bs = new byte[this.readVarInt()];
+        this.readBytes(bs);
+        return bs;
     }
 
     public BlockPos readBlockPos() {
         return BlockPos.fromLong(this.readLong());
     }
 
-    public void writeBlockPos(BlockPos var1) {
-        this.writeLong(var1.asLong());
+    public void writeBlockPos(BlockPos pos) {
+        this.writeLong(pos.asLong());
     }
 
-    public Text readText() {
-        return class_1983.method_7479(this.readString(32767));
+    public Text readText() throws IOException {
+        return Text.Serializer.deserialize(this.readString(32767));
     }
 
-    public void writeText(Text var1) {
-        this.writeString(class_1983.method_7476(var1));
+    public void writeText(Text text) throws IOException {
+        this.writeString(Text.Serializer.serialize(text));
     }
 
-    public Enum readEnumConstant(Class var1) {
-        return ((Enum[])var1.getEnumConstants())[this.readVarInt()];
+    public <T extends Enum<T>> T readEnumConstant(Class<T> instance) {
+        return instance.getEnumConstants()[this.readVarInt()];
     }
 
-    public void writeEnum(Enum var1) {
-        this.writeVarInt(var1.ordinal());
+    public void writeEnum(Enum<?> instance) {
+        this.writeVarInt(instance.ordinal());
     }
 
     public int readVarInt() {
-        int var1 = 0;
-        int var2 = 0;
+        int i = 0;
+        int j = 0;
 
-        byte var3;
+        byte b;
         do {
-            var3 = this.readByte();
-            var1 |= (var3 & 127) << var2++ * 7;
-            if (var2 > 5) {
+            b = this.readByte();
+            i |= (b & 127) << j++ * 7;
+            if (j > 5) {
                 throw new RuntimeException("VarInt too big");
             }
-        } while ((var3 & 128) == 128);
+        } while ((b & 128) == 128);
 
-        return var1;
+        return i;
     }
 
     public long readVarLong() {
-        long var1 = 0L;
-        int var3 = 0;
+        long l = 0L;
+        int i = 0;
 
-        byte var4;
+        byte b;
         do {
-            var4 = this.readByte();
-            var1 |= (long)(var4 & 127) << var3++ * 7;
-            if (var3 > 10) {
+            b = this.readByte();
+            l |= (long)(b & 127) << i++ * 7;
+            if (i > 10) {
                 throw new RuntimeException("VarLong too big");
             }
-        } while ((var4 & 128) == 128);
+        } while ((b & 128) == 128);
 
-        return var1;
+        return l;
     }
 
-    public void writeUUID(UUID var1) {
-        this.writeLong(var1.getMostSignificantBits());
-        this.writeLong(var1.getLeastSignificantBits());
+    public void writeUUID(UUID uuid) {
+        this.writeLong(uuid.getMostSignificantBits());
+        this.writeLong(uuid.getLeastSignificantBits());
     }
 
     public UUID readUuid() {
         return new UUID(this.readLong(), this.readLong());
     }
 
-    public void writeVarInt(int var1) {
-        while ((var1 & -128) != 0) {
-            this.writeByte(var1 & 127 | 128);
-            var1 >>>= 7;
+    public void writeVarInt(int value) {
+        while ((value & -128) != 0) {
+            this.writeByte(value & 127 | 128);
+            value >>>= 7;
         }
 
-        this.writeByte(var1);
+        this.writeByte(value);
     }
 
-    public void writeVarLong(long var1) {
-        while ((var1 & -128L) != 0L) {
-            this.writeByte((int)(var1 & 127L) | 128);
-            var1 >>>= 7;
+    public void writeVarLong(long value) {
+        while ((value & -128L) != 0L) {
+            this.writeByte((int)(value & 127L) | 128);
+            value >>>= 7;
         }
 
-        this.writeByte((int)var1);
+        this.writeByte((int)value);
     }
 
-    public void writeNbtCompound(NbtCompound var1) {
-        if (var1 == null) {
+    public void writeNbtCompound(NbtCompound nbt) {
+        if (nbt == null) {
             this.writeByte(0);
         } else {
             try {
-                NbtIo.write(var1, new ByteBufOutputStream(this));
-            } catch (IOException var3) {
-                throw new EncoderException(var3);
+                NbtIo.write(nbt, new ByteBufOutputStream(this));
+            } catch (IOException iOException) {
+                throw new EncoderException(iOException);
             }
         }
     }
 
-    public NbtCompound readNbtCompound() {
-        int var1 = this.readerIndex();
-        byte var2 = this.readByte();
-        if (var2 == 0) {
+    public NbtCompound readNbtCompound() throws IOException {
+        int i = this.readerIndex();
+        byte b = this.readByte();
+        if (b == 0) {
             return null;
         }
 
-        this.readerIndex(var1);
+        this.readerIndex(i);
         return NbtIo.read(new ByteBufInputStream(this), new PositionTracker(2097152L));
     }
 
-    public void writeItemStack(ItemStack var1) {
-        if (var1 == null) {
+    public void writeItemStack(ItemStack stack) {
+        if (stack == null) {
             this.writeShort(-1);
         } else {
-            this.writeShort(Item.getRawId(var1.getItem()));
-            this.writeByte(var1.count);
-            this.writeShort(var1.getData());
-            NbtCompound var2 = null;
-            if (var1.getItem().isDamageable() || var1.getItem().shouldSyncNbtToClient()) {
-                var2 = var1.getNbt();
+            this.writeShort(Item.getRawId(stack.getItem()));
+            this.writeByte(stack.count);
+            this.writeShort(stack.getData());
+            NbtCompound nbtCompound = null;
+            if (stack.getItem().isDamageable() || stack.getItem().shouldSyncNbtToClient()) {
+                nbtCompound = stack.getNbt();
             }
 
-            this.writeNbtCompound(var2);
+            this.writeNbtCompound(nbtCompound);
         }
     }
 
-    public ItemStack readItemStack() {
-        ItemStack var1 = null;
-        short var2 = this.readShort();
-        if (var2 >= 0) {
-            byte var3 = this.readByte();
-            short var4 = this.readShort();
-            var1 = new ItemStack(Item.byRawId(var2), var3, var4);
-            var1.setNbt(this.readNbtCompound());
+    public ItemStack readItemStack() throws IOException {
+        ItemStack itemStack = null;
+        int i = this.readShort();
+        if (i >= 0) {
+            int j = this.readByte();
+            int k = this.readShort();
+            itemStack = new ItemStack(Item.byRawId(i), j, k);
+            itemStack.setNbt(this.readNbtCompound());
         }
 
-        return var1;
+        return itemStack;
     }
 
-    public String readString(int var1) {
-        int var2 = this.readVarInt();
-        if (var2 > var1 * 4) {
-            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + var2 + " > " + var1 * 4 + ")");
-        } else if (var2 < 0) {
+    public String readString(int maxLength) {
+        int i = this.readVarInt();
+        if (i > maxLength * 4) {
+            throw new DecoderException("The received encoded string buffer length is longer than maximum allowed (" + i + " > " + maxLength * 4 + ")");
+        } else if (i < 0) {
             throw new DecoderException("The received encoded string buffer length is less than zero! Weird string!");
         } else {
-            String var3 = new String(this.readBytes(var2).array(), Charsets.UTF_8);
-            if (var3.length() > var1) {
-                throw new DecoderException("The received string length is longer than maximum allowed (" + var2 + " > " + var1 + ")");
+            String string = new String(this.readBytes(i).array(), Charsets.UTF_8);
+            if (string.length() > maxLength) {
+                throw new DecoderException("The received string length is longer than maximum allowed (" + i + " > " + maxLength + ")");
             } else {
-                return var3;
+                return string;
             }
         }
     }
 
-    public PacketByteBuf writeString(String var1) {
-        byte[] var2 = var1.getBytes(Charsets.UTF_8);
-        if (var2.length > 32767) {
-            throw new EncoderException("String too big (was " + var1.length() + " bytes encoded, max " + 32767 + ")");
+    public PacketByteBuf writeString(String string) {
+        byte[] bs = string.getBytes(Charsets.UTF_8);
+        if (bs.length > 32767) {
+            throw new EncoderException("String too big (was " + string.length() + " bytes encoded, max " + 32767 + ")");
         }
 
-        this.writeVarInt(var2.length);
-        this.writeBytes(var2);
+        this.writeVarInt(bs.length);
+        this.writeBytes(bs);
         return this;
     }
 
@@ -222,8 +221,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf capacity(int var1) {
-        return this.parent.capacity(var1);
+    public ByteBuf capacity(int capacity) {
+        return this.parent.capacity(capacity);
     }
 
     @Override
@@ -242,8 +241,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf order(ByteOrder var1) {
-        return this.parent.order(var1);
+    public ByteBuf order(ByteOrder byteOrder) {
+        return this.parent.order(byteOrder);
     }
 
     @Override
@@ -262,8 +261,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf readerIndex(int var1) {
-        return this.parent.readerIndex(var1);
+    public ByteBuf readerIndex(int index) {
+        return this.parent.readerIndex(index);
     }
 
     @Override
@@ -272,13 +271,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf writerIndex(int var1) {
-        return this.parent.writerIndex(var1);
+    public ByteBuf writerIndex(int index) {
+        return this.parent.writerIndex(index);
     }
 
     @Override
-    public ByteBuf setIndex(int var1, int var2) {
-        return this.parent.setIndex(var1, var2);
+    public ByteBuf setIndex(int readerIndex, int writerIndex) {
+        return this.parent.setIndex(readerIndex, writerIndex);
     }
 
     @Override
@@ -302,8 +301,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public boolean isReadable(int var1) {
-        return this.parent.isReadable(var1);
+    public boolean isReadable(int size) {
+        return this.parent.isReadable(size);
     }
 
     @Override
@@ -312,8 +311,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public boolean isWritable(int var1) {
-        return this.parent.isWritable(var1);
+    public boolean isWritable(int size) {
+        return this.parent.isWritable(size);
     }
 
     @Override
@@ -352,208 +351,208 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf ensureWritable(int var1) {
-        return this.parent.ensureWritable(var1);
+    public ByteBuf ensureWritable(int minBytes) {
+        return this.parent.ensureWritable(minBytes);
     }
 
     @Override
-    public int ensureWritable(int var1, boolean var2) {
-        return this.parent.ensureWritable(var1, var2);
+    public int ensureWritable(int minBytes, boolean force) {
+        return this.parent.ensureWritable(minBytes, force);
     }
 
     @Override
-    public boolean getBoolean(int var1) {
-        return this.parent.getBoolean(var1);
+    public boolean getBoolean(int index) {
+        return this.parent.getBoolean(index);
     }
 
     @Override
-    public byte getByte(int var1) {
-        return this.parent.getByte(var1);
+    public byte getByte(int index) {
+        return this.parent.getByte(index);
     }
 
     @Override
-    public short getUnsignedByte(int var1) {
-        return this.parent.getUnsignedByte(var1);
+    public short getUnsignedByte(int index) {
+        return this.parent.getUnsignedByte(index);
     }
 
     @Override
-    public short getShort(int var1) {
-        return this.parent.getShort(var1);
+    public short getShort(int index) {
+        return this.parent.getShort(index);
     }
 
     @Override
-    public int getUnsignedShort(int var1) {
-        return this.parent.getUnsignedShort(var1);
+    public int getUnsignedShort(int index) {
+        return this.parent.getUnsignedShort(index);
     }
 
     @Override
-    public int getMedium(int var1) {
-        return this.parent.getMedium(var1);
+    public int getMedium(int index) {
+        return this.parent.getMedium(index);
     }
 
     @Override
-    public int getUnsignedMedium(int var1) {
-        return this.parent.getUnsignedMedium(var1);
+    public int getUnsignedMedium(int index) {
+        return this.parent.getUnsignedMedium(index);
     }
 
     @Override
-    public int getInt(int var1) {
-        return this.parent.getInt(var1);
+    public int getInt(int index) {
+        return this.parent.getInt(index);
     }
 
     @Override
-    public long getUnsignedInt(int var1) {
-        return this.parent.getUnsignedInt(var1);
+    public long getUnsignedInt(int index) {
+        return this.parent.getUnsignedInt(index);
     }
 
     @Override
-    public long getLong(int var1) {
-        return this.parent.getLong(var1);
+    public long getLong(int index) {
+        return this.parent.getLong(index);
     }
 
     @Override
-    public char getChar(int var1) {
-        return this.parent.getChar(var1);
+    public char getChar(int index) {
+        return this.parent.getChar(index);
     }
 
     @Override
-    public float getFloat(int var1) {
-        return this.parent.getFloat(var1);
+    public float getFloat(int index) {
+        return this.parent.getFloat(index);
     }
 
     @Override
-    public double getDouble(int var1) {
-        return this.parent.getDouble(var1);
+    public double getDouble(int index) {
+        return this.parent.getDouble(index);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, ByteBuf var2) {
-        return this.parent.getBytes(var1, var2);
+    public ByteBuf getBytes(int index, ByteBuf buf) {
+        return this.parent.getBytes(index, buf);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, ByteBuf var2, int var3) {
-        return this.parent.getBytes(var1, var2, var3);
+    public ByteBuf getBytes(int index, ByteBuf buf, int length) {
+        return this.parent.getBytes(index, buf, length);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, ByteBuf var2, int var3, int var4) {
-        return this.parent.getBytes(var1, var2, var3, var4);
+    public ByteBuf getBytes(int index, ByteBuf buf, int outputIndex, int length) {
+        return this.parent.getBytes(index, buf, outputIndex, length);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, byte[] var2) {
-        return this.parent.getBytes(var1, var2);
+    public ByteBuf getBytes(int index, byte[] bytes) {
+        return this.parent.getBytes(index, bytes);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, byte[] var2, int var3, int var4) {
-        return this.parent.getBytes(var1, var2, var3, var4);
+    public ByteBuf getBytes(int index, byte[] bytes, int outputIndex, int length) {
+        return this.parent.getBytes(index, bytes, outputIndex, length);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, ByteBuffer var2) {
-        return this.parent.getBytes(var1, var2);
+    public ByteBuf getBytes(int index, ByteBuffer buf) {
+        return this.parent.getBytes(index, buf);
     }
 
     @Override
-    public ByteBuf getBytes(int var1, OutputStream var2, int var3) {
-        return this.parent.getBytes(var1, var2, var3);
+    public ByteBuf getBytes(int index, OutputStream stream, int length) throws IOException {
+        return this.parent.getBytes(index, stream, length);
     }
 
     @Override
-    public int getBytes(int var1, GatheringByteChannel var2, int var3) {
-        return this.parent.getBytes(var1, var2, var3);
+    public int getBytes(int index, GatheringByteChannel channel, int length) throws IOException {
+        return this.parent.getBytes(index, channel, length);
     }
 
     @Override
-    public ByteBuf setBoolean(int var1, boolean var2) {
-        return this.parent.setBoolean(var1, var2);
+    public ByteBuf setBoolean(int index, boolean value) {
+        return this.parent.setBoolean(index, value);
     }
 
     @Override
-    public ByteBuf setByte(int var1, int var2) {
-        return this.parent.setByte(var1, var2);
+    public ByteBuf setByte(int index, int value) {
+        return this.parent.setByte(index, value);
     }
 
     @Override
-    public ByteBuf setShort(int var1, int var2) {
-        return this.parent.setShort(var1, var2);
+    public ByteBuf setShort(int index, int value) {
+        return this.parent.setShort(index, value);
     }
 
     @Override
-    public ByteBuf setMedium(int var1, int var2) {
-        return this.parent.setMedium(var1, var2);
+    public ByteBuf setMedium(int index, int value) {
+        return this.parent.setMedium(index, value);
     }
 
     @Override
-    public ByteBuf setInt(int var1, int var2) {
-        return this.parent.setInt(var1, var2);
+    public ByteBuf setInt(int index, int value) {
+        return this.parent.setInt(index, value);
     }
 
     @Override
-    public ByteBuf setLong(int var1, long var2) {
-        return this.parent.setLong(var1, var2);
+    public ByteBuf setLong(int index, long value) {
+        return this.parent.setLong(index, value);
     }
 
     @Override
-    public ByteBuf setChar(int var1, int var2) {
-        return this.parent.setChar(var1, var2);
+    public ByteBuf setChar(int index, int value) {
+        return this.parent.setChar(index, value);
     }
 
     @Override
-    public ByteBuf setFloat(int var1, float var2) {
-        return this.parent.setFloat(var1, var2);
+    public ByteBuf setFloat(int index, float value) {
+        return this.parent.setFloat(index, value);
     }
 
     @Override
-    public ByteBuf setDouble(int var1, double var2) {
-        return this.parent.setDouble(var1, var2);
+    public ByteBuf setDouble(int index, double value) {
+        return this.parent.setDouble(index, value);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, ByteBuf var2) {
-        return this.parent.setBytes(var1, var2);
+    public ByteBuf setBytes(int index, ByteBuf buf) {
+        return this.parent.setBytes(index, buf);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, ByteBuf var2, int var3) {
-        return this.parent.setBytes(var1, var2, var3);
+    public ByteBuf setBytes(int index, ByteBuf buf, int length) {
+        return this.parent.setBytes(index, buf, length);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, ByteBuf var2, int var3, int var4) {
-        return this.parent.setBytes(var1, var2, var3, var4);
+    public ByteBuf setBytes(int index, ByteBuf buf, int sourceIndex, int length) {
+        return this.parent.setBytes(index, buf, sourceIndex, length);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, byte[] var2) {
-        return this.parent.setBytes(var1, var2);
+    public ByteBuf setBytes(int index, byte[] bytes) {
+        return this.parent.setBytes(index, bytes);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, byte[] var2, int var3, int var4) {
-        return this.parent.setBytes(var1, var2, var3, var4);
+    public ByteBuf setBytes(int index, byte[] bytes, int sourceIndex, int length) {
+        return this.parent.setBytes(index, bytes, sourceIndex, length);
     }
 
     @Override
-    public ByteBuf setBytes(int var1, ByteBuffer var2) {
-        return this.parent.setBytes(var1, var2);
+    public ByteBuf setBytes(int index, ByteBuffer buf) {
+        return this.parent.setBytes(index, buf);
     }
 
     @Override
-    public int setBytes(int var1, InputStream var2, int var3) {
-        return this.parent.setBytes(var1, var2, var3);
+    public int setBytes(int index, InputStream stream, int length) throws IOException {
+        return this.parent.setBytes(index, stream, length);
     }
 
     @Override
-    public int setBytes(int var1, ScatteringByteChannel var2, int var3) {
-        return this.parent.setBytes(var1, var2, var3);
+    public int setBytes(int index, ScatteringByteChannel channel, int length) throws IOException {
+        return this.parent.setBytes(index, channel, length);
     }
 
     @Override
-    public ByteBuf setZero(int var1, int var2) {
-        return this.parent.setZero(var1, var2);
+    public ByteBuf setZero(int index, int length) {
+        return this.parent.setZero(index, length);
     }
 
     @Override
@@ -622,188 +621,188 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf readBytes(int var1) {
-        return this.parent.readBytes(var1);
+    public ByteBuf readBytes(int length) {
+        return this.parent.readBytes(length);
     }
 
     @Override
-    public ByteBuf readSlice(int var1) {
-        return this.parent.readSlice(var1);
+    public ByteBuf readSlice(int length) {
+        return this.parent.readSlice(length);
     }
 
     @Override
-    public ByteBuf readBytes(ByteBuf var1) {
-        return this.parent.readBytes(var1);
+    public ByteBuf readBytes(ByteBuf buf) {
+        return this.parent.readBytes(buf);
     }
 
     @Override
-    public ByteBuf readBytes(ByteBuf var1, int var2) {
-        return this.parent.readBytes(var1, var2);
+    public ByteBuf readBytes(ByteBuf buf, int length) {
+        return this.parent.readBytes(buf, length);
     }
 
     @Override
-    public ByteBuf readBytes(ByteBuf var1, int var2, int var3) {
-        return this.parent.readBytes(var1, var2, var3);
+    public ByteBuf readBytes(ByteBuf buf, int outputIndex, int length) {
+        return this.parent.readBytes(buf, outputIndex, length);
     }
 
     @Override
-    public ByteBuf readBytes(byte[] var1) {
-        return this.parent.readBytes(var1);
+    public ByteBuf readBytes(byte[] bytes) {
+        return this.parent.readBytes(bytes);
     }
 
     @Override
-    public ByteBuf readBytes(byte[] var1, int var2, int var3) {
-        return this.parent.readBytes(var1, var2, var3);
+    public ByteBuf readBytes(byte[] bytes, int outputIndex, int length) {
+        return this.parent.readBytes(bytes, outputIndex, length);
     }
 
     @Override
-    public ByteBuf readBytes(ByteBuffer var1) {
-        return this.parent.readBytes(var1);
+    public ByteBuf readBytes(ByteBuffer buf) {
+        return this.parent.readBytes(buf);
     }
 
     @Override
-    public ByteBuf readBytes(OutputStream var1, int var2) {
-        return this.parent.readBytes(var1, var2);
+    public ByteBuf readBytes(OutputStream stream, int length) throws IOException {
+        return this.parent.readBytes(stream, length);
     }
 
     @Override
-    public int readBytes(GatheringByteChannel var1, int var2) {
-        return this.parent.readBytes(var1, var2);
+    public int readBytes(GatheringByteChannel cannel, int length) throws IOException {
+        return this.parent.readBytes(cannel, length);
     }
 
     @Override
-    public ByteBuf skipBytes(int var1) {
-        return this.parent.skipBytes(var1);
+    public ByteBuf skipBytes(int length) {
+        return this.parent.skipBytes(length);
     }
 
     @Override
-    public ByteBuf writeBoolean(boolean var1) {
-        return this.parent.writeBoolean(var1);
+    public ByteBuf writeBoolean(boolean value) {
+        return this.parent.writeBoolean(value);
     }
 
     @Override
-    public ByteBuf writeByte(int var1) {
-        return this.parent.writeByte(var1);
+    public ByteBuf writeByte(int value) {
+        return this.parent.writeByte(value);
     }
 
     @Override
-    public ByteBuf writeShort(int var1) {
-        return this.parent.writeShort(var1);
+    public ByteBuf writeShort(int value) {
+        return this.parent.writeShort(value);
     }
 
     @Override
-    public ByteBuf writeMedium(int var1) {
-        return this.parent.writeMedium(var1);
+    public ByteBuf writeMedium(int value) {
+        return this.parent.writeMedium(value);
     }
 
     @Override
-    public ByteBuf writeInt(int var1) {
-        return this.parent.writeInt(var1);
+    public ByteBuf writeInt(int value) {
+        return this.parent.writeInt(value);
     }
 
     @Override
-    public ByteBuf writeLong(long var1) {
-        return this.parent.writeLong(var1);
+    public ByteBuf writeLong(long value) {
+        return this.parent.writeLong(value);
     }
 
     @Override
-    public ByteBuf writeChar(int var1) {
-        return this.parent.writeChar(var1);
+    public ByteBuf writeChar(int value) {
+        return this.parent.writeChar(value);
     }
 
     @Override
-    public ByteBuf writeFloat(float var1) {
-        return this.parent.writeFloat(var1);
+    public ByteBuf writeFloat(float value) {
+        return this.parent.writeFloat(value);
     }
 
     @Override
-    public ByteBuf writeDouble(double var1) {
-        return this.parent.writeDouble(var1);
+    public ByteBuf writeDouble(double value) {
+        return this.parent.writeDouble(value);
     }
 
     @Override
-    public ByteBuf writeBytes(ByteBuf var1) {
-        return this.parent.writeBytes(var1);
+    public ByteBuf writeBytes(ByteBuf buf) {
+        return this.parent.writeBytes(buf);
     }
 
     @Override
-    public ByteBuf writeBytes(ByteBuf var1, int var2) {
-        return this.parent.writeBytes(var1, var2);
+    public ByteBuf writeBytes(ByteBuf buf, int length) {
+        return this.parent.writeBytes(buf, length);
     }
 
     @Override
-    public ByteBuf writeBytes(ByteBuf var1, int var2, int var3) {
-        return this.parent.writeBytes(var1, var2, var3);
+    public ByteBuf writeBytes(ByteBuf buf, int sourceIndex, int length) {
+        return this.parent.writeBytes(buf, sourceIndex, length);
     }
 
     @Override
-    public ByteBuf writeBytes(byte[] var1) {
-        return this.parent.writeBytes(var1);
+    public ByteBuf writeBytes(byte[] bytes) {
+        return this.parent.writeBytes(bytes);
     }
 
     @Override
-    public ByteBuf writeBytes(byte[] var1, int var2, int var3) {
-        return this.parent.writeBytes(var1, var2, var3);
+    public ByteBuf writeBytes(byte[] bytes, int sourceIndex, int length) {
+        return this.parent.writeBytes(bytes, sourceIndex, length);
     }
 
     @Override
-    public ByteBuf writeBytes(ByteBuffer var1) {
-        return this.parent.writeBytes(var1);
+    public ByteBuf writeBytes(ByteBuffer buf) {
+        return this.parent.writeBytes(buf);
     }
 
     @Override
-    public int writeBytes(InputStream var1, int var2) {
-        return this.parent.writeBytes(var1, var2);
+    public int writeBytes(InputStream stream, int length) throws IOException {
+        return this.parent.writeBytes(stream, length);
     }
 
     @Override
-    public int writeBytes(ScatteringByteChannel var1, int var2) {
-        return this.parent.writeBytes(var1, var2);
+    public int writeBytes(ScatteringByteChannel channel, int length) throws IOException {
+        return this.parent.writeBytes(channel, length);
     }
 
     @Override
-    public ByteBuf writeZero(int var1) {
-        return this.parent.writeZero(var1);
+    public ByteBuf writeZero(int length) {
+        return this.parent.writeZero(length);
     }
 
     @Override
-    public int indexOf(int var1, int var2, byte var3) {
-        return this.parent.indexOf(var1, var2, var3);
+    public int indexOf(int start, int end, byte value) {
+        return this.parent.indexOf(start, end, value);
     }
 
     @Override
-    public int bytesBefore(byte var1) {
-        return this.parent.bytesBefore(var1);
+    public int bytesBefore(byte value) {
+        return this.parent.bytesBefore(value);
     }
 
     @Override
-    public int bytesBefore(int var1, byte var2) {
-        return this.parent.bytesBefore(var1, var2);
+    public int bytesBefore(int index, byte value) {
+        return this.parent.bytesBefore(index, value);
     }
 
     @Override
-    public int bytesBefore(int var1, int var2, byte var3) {
-        return this.parent.bytesBefore(var1, var2, var3);
+    public int bytesBefore(int index, int length, byte value) {
+        return this.parent.bytesBefore(index, length, value);
     }
 
     @Override
-    public int forEachByte(ByteBufProcessor var1) {
-        return this.parent.forEachByte(var1);
+    public int forEachByte(ByteBufProcessor byteBufProcessor) {
+        return this.parent.forEachByte(byteBufProcessor);
     }
 
     @Override
-    public int forEachByte(int var1, int var2, ByteBufProcessor var3) {
-        return this.parent.forEachByte(var1, var2, var3);
+    public int forEachByte(int index, int length, ByteBufProcessor byteBufProcessor) {
+        return this.parent.forEachByte(index, length, byteBufProcessor);
     }
 
     @Override
-    public int forEachByteDesc(ByteBufProcessor var1) {
-        return this.parent.forEachByteDesc(var1);
+    public int forEachByteDesc(ByteBufProcessor byteBufProcessor) {
+        return this.parent.forEachByteDesc(byteBufProcessor);
     }
 
     @Override
-    public int forEachByteDesc(int var1, int var2, ByteBufProcessor var3) {
-        return this.parent.forEachByteDesc(var1, var2, var3);
+    public int forEachByteDesc(int index, int length, ByteBufProcessor byteBufProcessor) {
+        return this.parent.forEachByteDesc(index, length, byteBufProcessor);
     }
 
     @Override
@@ -812,8 +811,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf copy(int var1, int var2) {
-        return this.parent.copy(var1, var2);
+    public ByteBuf copy(int index, int length) {
+        return this.parent.copy(index, length);
     }
 
     @Override
@@ -822,8 +821,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf slice(int var1, int var2) {
-        return this.parent.slice(var1, var2);
+    public ByteBuf slice(int index, int length) {
+        return this.parent.slice(index, length);
     }
 
     @Override
@@ -842,13 +841,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuffer nioBuffer(int var1, int var2) {
-        return this.parent.nioBuffer(var1, var2);
+    public ByteBuffer nioBuffer(int index, int length) {
+        return this.parent.nioBuffer(index, length);
     }
 
     @Override
-    public ByteBuffer internalNioBuffer(int var1, int var2) {
-        return this.parent.internalNioBuffer(var1, var2);
+    public ByteBuffer internalNioBuffer(int index, int length) {
+        return this.parent.internalNioBuffer(index, length);
     }
 
     @Override
@@ -857,8 +856,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuffer[] nioBuffers(int var1, int var2) {
-        return this.parent.nioBuffers(var1, var2);
+    public ByteBuffer[] nioBuffers(int index, int length) {
+        return this.parent.nioBuffers(index, length);
     }
 
     @Override
@@ -887,13 +886,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public String toString(Charset var1) {
-        return this.parent.toString(var1);
+    public String toString(Charset charset) {
+        return this.parent.toString(charset);
     }
 
     @Override
-    public String toString(int var1, int var2, Charset var3) {
-        return this.parent.toString(var1, var2, var3);
+    public String toString(int index, int length, Charset charset) {
+        return this.parent.toString(index, length, charset);
     }
 
     @Override
@@ -902,13 +901,13 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return this.parent.equals(var1);
+    public boolean equals(Object object) {
+        return this.parent.equals(object);
     }
 
     @Override
-    public int compareTo(ByteBuf var1) {
-        return this.parent.compareTo(var1);
+    public int compareTo(ByteBuf byteBuf) {
+        return this.parent.compareTo(byteBuf);
     }
 
     @Override
@@ -917,8 +916,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public ByteBuf retain(int var1) {
-        return this.parent.retain(var1);
+    public ByteBuf retain(int i) {
+        return this.parent.retain(i);
     }
 
     @Override
@@ -937,8 +936,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     @Override
-    public boolean release(int var1) {
-        return this.parent.release(var1);
+    public boolean release(int decrement) {
+        return this.parent.release(decrement);
     }
 }
 

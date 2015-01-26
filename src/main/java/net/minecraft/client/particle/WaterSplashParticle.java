@@ -6,14 +6,22 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class WaterSplashParticle extends RainSplashParticle {
-    protected WaterSplashParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6);
+    protected WaterSplashParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f);
         this.gravityStrength = 0.04F;
         this.method_5133();
-        if (var10 == 0.0 && (var8 != 0.0 || var12 != 0.0)) {
-            this.velocityX = var8;
-            this.velocityY = var10 + 0.1;
-            this.velocityZ = var12;
+        if (h == 0.0 && (g != 0.0 || i != 0.0)) {
+            this.velocityX = g;
+            this.velocityY = h + 0.1;
+            this.velocityZ = i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new WaterSplashParticle(world, x, y, z, velocityX, velocityY, velocityZ);
         }
     }
 }

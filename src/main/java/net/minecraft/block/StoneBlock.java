@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2217;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
@@ -13,57 +12,121 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 
 public class StoneBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2217.class);
+    public static final EnumProperty<StoneBlock.StoneType> VARIANT = EnumProperty.of("variant", StoneBlock.StoneType.class);
 
     public StoneBlock() {
         super(Material.STONE);
-        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2217.STONE));
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, StoneBlock.StoneType.STONE));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
     public String getTranslatedName() {
-        return CommonI18n.translate(this.getTranslationKey() + "." + class_2217.STONE.method_8922() + ".name");
+        return CommonI18n.translate(this.getTranslationKey() + "." + StoneBlock.StoneType.STONE.getTranslationKey() + ".name");
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((class_2217)var1.get(VARIANT)).method_8921();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(VARIANT).getColor();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var1.get(VARIANT) == class_2217.STONE ? Item.fromBlock(Blocks.COBBLESTONE) : Item.fromBlock(Blocks.STONE);
+    public Item getDropItem(BlockState state, Random random, int id) {
+        return state.get(VARIANT) == StoneBlock.StoneType.STONE ? Item.fromBlock(Blocks.COBBLESTONE) : Item.fromBlock(Blocks.STONE);
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((class_2217)var1.get(VARIANT)).method_8919();
+    public int getMeta(BlockState state) {
+        return state.get(VARIANT).byId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (class_2217 var7 : class_2217.values()) {
-            var3.add(new ItemStack(var1, 1, var7.method_8919()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        for (StoneBlock.StoneType stoneType : StoneBlock.StoneType.values()) {
+            stacks.add(new ItemStack(item, 1, stoneType.byId()));
         }
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(VARIANT, class_2217.method_8920(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(VARIANT, StoneBlock.StoneType.getById(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2217)var1.get(VARIANT)).method_8919();
+    public int getData(BlockState state) {
+        return state.get(VARIANT).byId();
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, VARIANT);
+    }
+
+    public enum StoneType implements StringIdentifiable {
+        STONE(0, MaterialColor.STONE, "stone"),
+        GRANITE(1, MaterialColor.DIRT, "granite"),
+        POLISHED_GRANITE(2, MaterialColor.DIRT, "smooth_granite", "graniteSmooth"),
+        DIORITE(3, MaterialColor.QUARTZ, "diorite"),
+        POLISHED_DIORITE(4, MaterialColor.QUARTZ, "smooth_diorite", "dioriteSmooth"),
+        ANDESITE(5, MaterialColor.STONE, "andesite"),
+        POLISHED_ANDESITE(6, MaterialColor.STONE, "smooth_andesite", "andesiteSmooth");
+
+        private static final StoneBlock.StoneType[] TYPES = new StoneBlock.StoneType[values().length];
+        private final int id;
+        private final String name;
+        private final String translationKey;
+        private final MaterialColor color;
+
+        StoneType(int i, MaterialColor materialColor, String string) {
+            this(i, materialColor, string, string);
+        }
+
+        StoneType(int i, MaterialColor materialColor, String string, String string2) {
+            this.id = i;
+            this.name = string;
+            this.translationKey = string2;
+            this.color = materialColor;
+        }
+
+        public int byId() {
+            return this.id;
+        }
+
+        public MaterialColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static StoneBlock.StoneType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        public String getTranslationKey() {
+            return this.translationKey;
+        }
+
+        static {
+            for (StoneBlock.StoneType stoneType : values()) {
+                TYPES[stoneType.byId()] = stoneType;
+            }
+        }
     }
 }
 

@@ -7,52 +7,52 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class FluidBlock extends AbstractFluidBlock {
-    protected FluidBlock(Material var1) {
-        super(var1);
+    protected FluidBlock(Material material) {
+        super(material);
         this.setTickRandomly(false);
-        if (var1 == Material.LAVA) {
+        if (material == Material.LAVA) {
             this.setTickRandomly(true);
         }
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.canChangeFromLava(var1, var2, var3)) {
-            this.updateLevel(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!this.canChangeFromLava(world, pos, state)) {
+            this.updateLevel(world, pos, state);
         }
     }
 
-    private void updateLevel(World var1, BlockPos var2, BlockState var3) {
-        FlowingFluidBlock var4 = getFlowingFluidByMaterial(this.material);
-        var1.setBlockState(var2, var4.getDefaultState().with(LEVEL, var3.get(LEVEL)), 2);
-        var1.createAndScheduleBlockTick(var2, var4, this.getTickRate(var1));
+    private void updateLevel(World world, BlockPos pos, BlockState state) {
+        FlowingFluidBlock flowingFluidBlock = getFlowingFluidByMaterial(this.material);
+        world.setBlockState(pos, flowingFluidBlock.getDefaultState().with(LEVEL, state.get(LEVEL)), 2);
+        world.createAndScheduleBlockTick(pos, flowingFluidBlock, this.getTickRate(world));
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
         if (this.material == Material.LAVA) {
-            if (var1.getGameRules().getBoolean("doFireTick")) {
-                int var5 = var4.nextInt(3);
-                if (var5 > 0) {
-                    BlockPos var6 = var2;
+            if (world.getGameRules().getBoolean("doFireTick")) {
+                int i = rand.nextInt(3);
+                if (i > 0) {
+                    BlockPos blockPos = pos;
 
-                    for (int var7 = 0; var7 < var5; var7++) {
-                        var6 = var6.add(var4.nextInt(3) - 1, 1, var4.nextInt(3) - 1);
-                        Block var8 = var1.getBlockState(var6).getBlock();
-                        if (var8.material == Material.AIR) {
-                            if (this.isAdjacentBurnable(var1, var6)) {
-                                var1.setBlockState(var6, Blocks.FIRE.getDefaultState());
+                    for (int j = 0; j < i; j++) {
+                        blockPos = blockPos.add(rand.nextInt(3) - 1, 1, rand.nextInt(3) - 1);
+                        Block block = world.getBlockState(blockPos).getBlock();
+                        if (block.material == Material.AIR) {
+                            if (this.isAdjacentBurnable(world, blockPos)) {
+                                world.setBlockState(blockPos, Blocks.FIRE.getDefaultState());
                                 return;
                             }
-                        } else if (var8.material.blocksMovement()) {
+                        } else if (block.material.blocksMovement()) {
                             return;
                         }
                     }
                 } else {
-                    for (int var9 = 0; var9 < 3; var9++) {
-                        BlockPos var10 = var2.add(var4.nextInt(3) - 1, 0, var4.nextInt(3) - 1);
-                        if (var1.isAir(var10.up()) && this.isBurnable(var1, var10)) {
-                            var1.setBlockState(var10.up(), Blocks.FIRE.getDefaultState());
+                    for (int k = 0; k < 3; k++) {
+                        BlockPos blockPos2 = pos.add(rand.nextInt(3) - 1, 0, rand.nextInt(3) - 1);
+                        if (world.isAir(blockPos2.up()) && this.isBurnable(world, blockPos2)) {
+                            world.setBlockState(blockPos2.up(), Blocks.FIRE.getDefaultState());
                         }
                     }
                 }
@@ -60,9 +60,9 @@ public class FluidBlock extends AbstractFluidBlock {
         }
     }
 
-    protected boolean isAdjacentBurnable(World var1, BlockPos var2) {
-        for (Direction var6 : Direction.values()) {
-            if (this.isBurnable(var1, var2.offset(var6))) {
+    protected boolean isAdjacentBurnable(World world, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (this.isBurnable(world, pos.offset(direction))) {
                 return true;
             }
         }
@@ -70,8 +70,8 @@ public class FluidBlock extends AbstractFluidBlock {
         return false;
     }
 
-    private boolean isBurnable(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).getBlock().getMaterial().isBurnable();
+    private boolean isBurnable(World world, BlockPos pos) {
+        return world.getBlockState(pos).getBlock().getMaterial().isBurnable();
     }
 }
 

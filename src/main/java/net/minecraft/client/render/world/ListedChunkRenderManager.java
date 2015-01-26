@@ -10,13 +10,13 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class ListedChunkRenderManager extends AbstractChunkRenderManager {
     @Override
-    public void render(RenderLayer var1) {
+    public void render(RenderLayer layer) {
         if (this.field_10667) {
-            for (BuiltChunk var3 : this.helpers) {
-                ChunkRenderHelperImpl var4 = (ChunkRenderHelperImpl)var3;
+            for (BuiltChunk builtChunk : this.helpers) {
+                ChunkRenderHelperImpl chunkRenderHelperImpl = (ChunkRenderHelperImpl)builtChunk;
                 GlStateManager.pushMatrix();
-                this.method_9770(var3);
-                GL11.glCallList(var4.method_10153(var1, var4.method_10170()));
+                this.method_9770(builtChunk);
+                GL11.glCallList(chunkRenderHelperImpl.method_10153(layer, chunkRenderHelperImpl.method_10170()));
                 GlStateManager.popMatrix();
             }
 

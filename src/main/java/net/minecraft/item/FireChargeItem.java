@@ -14,25 +14,25 @@ public class FireChargeItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var3.isClient) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (world.isClient) {
             return true;
         }
 
-        var4 = var4.offset(var5);
-        if (!var2.canModify(var4, var5, var1)) {
+        pos = pos.offset(direction);
+        if (!player.canModify(pos, direction, itemStack)) {
             return false;
         }
 
-        if (var3.getBlockState(var4).getBlock().getMaterial() == Material.AIR) {
-            var3.playSound(
-                var4.getX() + 0.5, var4.getY() + 0.5, var4.getZ() + 0.5, "item.fireCharge.use", 1.0F, (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2F + 1.0F
+        if (world.getBlockState(pos).getBlock().getMaterial() == Material.AIR) {
+            world.playSound(
+                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "item.fireCharge.use", 1.0F, (RANDOM.nextFloat() - RANDOM.nextFloat()) * 0.2F + 1.0F
             );
-            var3.setBlockState(var4, Blocks.FIRE.getDefaultState());
+            world.setBlockState(pos, Blocks.FIRE.getDefaultState());
         }
 
-        if (!var2.abilities.creativeMode) {
-            var1.count--;
+        if (!player.abilities.creativeMode) {
+            itemStack.count--;
         }
 
         return true;

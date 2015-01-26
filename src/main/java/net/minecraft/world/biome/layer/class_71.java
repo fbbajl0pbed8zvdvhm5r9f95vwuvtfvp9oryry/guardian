@@ -1,13 +1,13 @@
 package net.minecraft.world.biome.layer;
 
 public class class_71 extends class_84 {
-    public class_71(long var1, Layer var3) {
-        super(var1, var3);
+    public class_71(long l, Layer layer) {
+        super(l, layer);
     }
 
     @Override
-    protected int method_6598(int var1, int var2, int var3, int var4) {
-        return this.getRandomBiome(var1, var2, var3, var4);
+    protected int method_6598(int i, int j, int k, int l) {
+        return this.getRandomBiome(i, j, k, l);
     }
 }
 

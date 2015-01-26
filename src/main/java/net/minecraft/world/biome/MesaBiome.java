@@ -4,8 +4,6 @@ import java.util.Arrays;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2180;
-import net.minecraft.class_2210;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
@@ -28,14 +26,14 @@ public class MesaBiome extends Biome {
     private boolean field_7249;
     private boolean field_7250;
 
-    public MesaBiome(int var1, boolean var2, boolean var3) {
-        super(var1);
-        this.field_7249 = var2;
-        this.field_7250 = var3;
+    public MesaBiome(int i, boolean bl, boolean bl2) {
+        super(i);
+        this.field_7249 = bl;
+        this.field_7250 = bl2;
         this.method_3839();
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
-        this.topBlock = Blocks.SAND.getDefaultState().with(SandBlock.sandType, class_2210.RED_SAND);
+        this.topBlock = Blocks.SAND.getDefaultState().with(SandBlock.sandType, SandBlock.SandType.RED_SAND);
         this.baseBlock = Blocks.STAINED_TERRACOTTA.getDefaultState();
         this.biomeDecorator.treesPerChunk = -999;
         this.biomeDecorator.deadBushesPerChunk = 20;
@@ -43,136 +41,136 @@ public class MesaBiome extends Biome {
         this.biomeDecorator.cactusPerChunk = 5;
         this.biomeDecorator.flowersPerChunk = 0;
         this.passiveEntries.clear();
-        if (var3) {
+        if (bl2) {
             this.biomeDecorator.treesPerChunk = 5;
         }
     }
 
     @Override
-    public FoliageFeature method_3822(Random var1) {
+    public FoliageFeature method_3822(Random random) {
         return this.JUNGLE_TREE_FEATURE;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getFoliageColor(BlockPos var1) {
+    public int getFoliageColor(BlockPos pos) {
         return 10387789;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getGrassColor(BlockPos var1) {
+    public int getGrassColor(BlockPos pos) {
         return 9470285;
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
-        super.decorate(var1, var2, var3);
+    public void decorate(World world, Random random, BlockPos pos) {
+        super.decorate(world, random, pos);
     }
 
     @Override
-    public void method_6420(World var1, Random var2, ChunkBlockStateStorage var3, int var4, int var5, double var6) {
-        if (this.layerBlocks == null || this.seed != var1.getSeed()) {
-            this.initLayerBlocks(var1.getSeed());
+    public void method_6420(World world, Random random, ChunkBlockStateStorage chunkStorage, int i, int j, double d) {
+        if (this.layerBlocks == null || this.seed != world.getSeed()) {
+            this.initLayerBlocks(world.getSeed());
         }
 
-        if (this.heightCutoffNoise == null || this.heightNoise == null || this.seed != var1.getSeed()) {
-            Random var8 = new Random(this.seed);
-            this.heightCutoffNoise = new PerlinNoiseGenerator(var8, 4);
-            this.heightNoise = new PerlinNoiseGenerator(var8, 1);
+        if (this.heightCutoffNoise == null || this.heightNoise == null || this.seed != world.getSeed()) {
+            Random random2 = new Random(this.seed);
+            this.heightCutoffNoise = new PerlinNoiseGenerator(random2, 4);
+            this.heightNoise = new PerlinNoiseGenerator(random2, 1);
         }
 
-        this.seed = var1.getSeed();
-        double var22 = 0.0;
+        this.seed = world.getSeed();
+        double e = 0.0;
         if (this.field_7249) {
-            int var10 = (var4 & -16) + (var5 & 15);
-            int var11 = (var5 & -16) + (var4 & 15);
-            double var12 = Math.min(Math.abs(var6), this.heightCutoffNoise.noise(var10 * 0.25, var11 * 0.25));
-            if (var12 > 0.0) {
-                double var14 = 0.001953125;
-                double var16 = Math.abs(this.heightNoise.noise(var10 * var14, var11 * var14));
-                var22 = var12 * var12 * 2.5;
-                double var18 = Math.ceil(var16 * 50.0) + 14.0;
-                if (var22 > var18) {
-                    var22 = var18;
+            int k = (i & -16) + (j & 15);
+            int l = (j & -16) + (i & 15);
+            double f = Math.min(Math.abs(d), this.heightCutoffNoise.noise(k * 0.25, l * 0.25));
+            if (f > 0.0) {
+                double g = 0.001953125;
+                double h = Math.abs(this.heightNoise.noise(k * g, l * g));
+                e = f * f * 2.5;
+                double m = Math.ceil(h * 50.0) + 14.0;
+                if (e > m) {
+                    e = m;
                 }
 
-                var22 += 64.0;
+                e += 64.0;
             }
         }
 
-        int var24 = var4 & 15;
-        int var25 = var5 & 15;
-        byte var26 = 63;
-        BlockState var13 = Blocks.STAINED_TERRACOTTA.getDefaultState();
-        BlockState var27 = this.baseBlock;
-        int var15 = (int)(var6 / 3.0 + 3.0 + var2.nextDouble() * 0.25);
-        boolean var28 = Math.cos(var6 / 3.0 * Math.PI) > 0.0;
-        int var17 = -1;
-        boolean var29 = false;
+        int n = i & 15;
+        int o = j & 15;
+        int p = 63;
+        BlockState blockState = Blocks.STAINED_TERRACOTTA.getDefaultState();
+        BlockState blockState2 = this.baseBlock;
+        int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
+        boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
+        int r = -1;
+        boolean bl2 = false;
 
-        for (int var19 = 255; var19 >= 0; var19--) {
-            if (var3.get(var25, var19, var24).getBlock().getMaterial() == Material.AIR && var19 < (int)var22) {
-                var3.set(var25, var19, var24, Blocks.STONE.getDefaultState());
+        for (int s = 255; s >= 0; s--) {
+            if (chunkStorage.get(o, s, n).getBlock().getMaterial() == Material.AIR && s < (int)e) {
+                chunkStorage.set(o, s, n, Blocks.STONE.getDefaultState());
             }
 
-            if (var19 <= var2.nextInt(5)) {
-                var3.set(var25, var19, var24, Blocks.BEDROCK.getDefaultState());
+            if (s <= random.nextInt(5)) {
+                chunkStorage.set(o, s, n, Blocks.BEDROCK.getDefaultState());
             } else {
-                BlockState var20 = var3.get(var25, var19, var24);
-                if (var20.getBlock().getMaterial() == Material.AIR) {
-                    var17 = -1;
-                } else if (var20.getBlock() == Blocks.STONE) {
-                    if (var17 == -1) {
-                        var29 = false;
-                        if (var15 <= 0) {
-                            var13 = null;
-                            var27 = Blocks.STONE.getDefaultState();
-                        } else if (var19 >= 59 && var19 <= 64) {
-                            var13 = Blocks.STAINED_TERRACOTTA.getDefaultState();
-                            var27 = this.baseBlock;
+                BlockState blockState3 = chunkStorage.get(o, s, n);
+                if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                    r = -1;
+                } else if (blockState3.getBlock() == Blocks.STONE) {
+                    if (r == -1) {
+                        bl2 = false;
+                        if (q <= 0) {
+                            blockState = null;
+                            blockState2 = Blocks.STONE.getDefaultState();
+                        } else if (s >= 59 && s <= 64) {
+                            blockState = Blocks.STAINED_TERRACOTTA.getDefaultState();
+                            blockState2 = this.baseBlock;
                         }
 
-                        if (var19 < 63 && (var13 == null || var13.getBlock().getMaterial() == Material.AIR)) {
-                            var13 = Blocks.WATER.getDefaultState();
+                        if (s < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                            blockState = Blocks.WATER.getDefaultState();
                         }
 
-                        var17 = var15 + Math.max(0, var19 - 63);
-                        if (var19 >= 62) {
-                            if (this.field_7250 && var19 > 86 + var15 * 2) {
-                                if (var28) {
-                                    var3.set(var25, var19, var24, Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.COARSE_DIRT));
+                        r = q + Math.max(0, s - 63);
+                        if (s >= 62) {
+                            if (this.field_7250 && s > 86 + q * 2) {
+                                if (bl) {
+                                    chunkStorage.set(o, s, n, Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.COARSE_DIRT));
                                 } else {
-                                    var3.set(var25, var19, var24, Blocks.GRASS.getDefaultState());
+                                    chunkStorage.set(o, s, n, Blocks.GRASS.getDefaultState());
                                 }
-                            } else if (var19 > 66 + var15) {
-                                BlockState var21;
-                                if (var19 < 64 || var19 > 127) {
-                                    var21 = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
-                                } else if (var28) {
-                                    var21 = Blocks.TERRACOTTA.getDefaultState();
+                            } else if (s > 66 + q) {
+                                BlockState blockState4;
+                                if (s < 64 || s > 127) {
+                                    blockState4 = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
+                                } else if (bl) {
+                                    blockState4 = Blocks.TERRACOTTA.getDefaultState();
                                 } else {
-                                    var21 = this.calculateLayerBlockState(var4, var19, var5);
+                                    blockState4 = this.calculateLayerBlockState(i, s, j);
                                 }
 
-                                var3.set(var25, var19, var24, var21);
+                                chunkStorage.set(o, s, n, blockState4);
                             } else {
-                                var3.set(var25, var19, var24, this.topBlock);
-                                var29 = true;
+                                chunkStorage.set(o, s, n, this.topBlock);
+                                bl2 = true;
                             }
                         } else {
-                            var3.set(var25, var19, var24, var27);
-                            if (var27.getBlock() == Blocks.STAINED_TERRACOTTA) {
-                                var3.set(var25, var19, var24, var27.getBlock().getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE));
+                            chunkStorage.set(o, s, n, blockState2);
+                            if (blockState2.getBlock() == Blocks.STAINED_TERRACOTTA) {
+                                chunkStorage.set(o, s, n, blockState2.getBlock().getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE));
                             }
                         }
-                    } else if (var17 > 0) {
-                        var17--;
-                        if (var29) {
-                            var3.set(var25, var19, var24, Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE));
+                    } else if (r > 0) {
+                        r--;
+                        if (bl2) {
+                            chunkStorage.set(o, s, n, Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE));
                         } else {
-                            BlockState var30 = this.calculateLayerBlockState(var4, var19, var5);
-                            var3.set(var25, var19, var24, var30);
+                            BlockState blockState7 = this.calculateLayerBlockState(i, s, j);
+                            chunkStorage.set(o, s, n, blockState7);
                         }
                     }
                 }
@@ -180,90 +178,90 @@ public class MesaBiome extends Biome {
         }
     }
 
-    private void initLayerBlocks(long var1) {
+    private void initLayerBlocks(long seed) {
         this.layerBlocks = new BlockState[64];
         Arrays.fill(this.layerBlocks, Blocks.TERRACOTTA.getDefaultState());
-        Random var3 = new Random(var1);
-        this.layerNoise = new PerlinNoiseGenerator(var3, 1);
+        Random random = new Random(seed);
+        this.layerNoise = new PerlinNoiseGenerator(random, 1);
 
-        for (int var12 = 0; var12 < 64; var12++) {
-            var12 += var3.nextInt(5) + 1;
-            if (var12 < 64) {
-                this.layerBlocks[var12] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
+        for (int i = 0; i < 64; i++) {
+            i += random.nextInt(5) + 1;
+            if (i < 64) {
+                this.layerBlocks[i] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
             }
         }
 
-        int var13 = var3.nextInt(4) + 2;
+        int j = random.nextInt(4) + 2;
 
-        for (int var5 = 0; var5 < var13; var5++) {
-            int var6 = var3.nextInt(3) + 1;
-            int var7 = var3.nextInt(64);
+        for (int k = 0; k < j; k++) {
+            int l = random.nextInt(3) + 1;
+            int m = random.nextInt(64);
 
-            for (int var8 = 0; var7 + var8 < 64 && var8 < var6; var8++) {
-                this.layerBlocks[var7 + var8] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.YELLOW);
+            for (int n = 0; m + n < 64 && n < l; n++) {
+                this.layerBlocks[m + n] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.YELLOW);
             }
         }
 
-        int var14 = var3.nextInt(4) + 2;
+        int o = random.nextInt(4) + 2;
 
-        for (int var15 = 0; var15 < var14; var15++) {
-            int var17 = var3.nextInt(3) + 2;
-            int var20 = var3.nextInt(64);
+        for (int p = 0; p < o; p++) {
+            int q = random.nextInt(3) + 2;
+            int r = random.nextInt(64);
 
-            for (int var9 = 0; var20 + var9 < 64 && var9 < var17; var9++) {
-                this.layerBlocks[var20 + var9] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.BROWN);
+            for (int s = 0; r + s < 64 && s < q; s++) {
+                this.layerBlocks[r + s] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.BROWN);
             }
         }
 
-        int var16 = var3.nextInt(4) + 2;
+        int t = random.nextInt(4) + 2;
 
-        for (int var18 = 0; var18 < var16; var18++) {
-            int var21 = var3.nextInt(3) + 1;
-            int var23 = var3.nextInt(64);
+        for (int u = 0; u < t; u++) {
+            int v = random.nextInt(3) + 1;
+            int w = random.nextInt(64);
 
-            for (int var10 = 0; var23 + var10 < 64 && var10 < var21; var10++) {
-                this.layerBlocks[var23 + var10] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.RED);
+            for (int x = 0; w + x < 64 && x < v; x++) {
+                this.layerBlocks[w + x] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.RED);
             }
         }
 
-        int var19 = var3.nextInt(3) + 3;
-        int var22 = 0;
+        int y = random.nextInt(3) + 3;
+        int z = 0;
 
-        for (int var24 = 0; var24 < var19; var24++) {
-            byte var25 = 1;
-            var22 += var3.nextInt(16) + 4;
+        for (int ab = 0; ab < y; ab++) {
+            int bb = 1;
+            z += random.nextInt(16) + 4;
 
-            for (int var11 = 0; var22 + var11 < 64 && var11 < var25; var11++) {
-                this.layerBlocks[var22 + var11] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.WHITE);
-                if (var22 + var11 > 1 && var3.nextBoolean()) {
-                    this.layerBlocks[var22 + var11 - 1] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.SILVER);
+            for (int cb = 0; z + cb < 64 && cb < bb; cb++) {
+                this.layerBlocks[z + cb] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.WHITE);
+                if (z + cb > 1 && random.nextBoolean()) {
+                    this.layerBlocks[z + cb - 1] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.SILVER);
                 }
 
-                if (var22 + var11 < 63 && var3.nextBoolean()) {
-                    this.layerBlocks[var22 + var11 + 1] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.SILVER);
+                if (z + cb < 63 && random.nextBoolean()) {
+                    this.layerBlocks[z + cb + 1] = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.SILVER);
                 }
             }
         }
     }
 
-    private BlockState calculateLayerBlockState(int var1, int var2, int var3) {
-        int var4 = (int)Math.round(this.layerNoise.noise(var1 * 1.0 / 512.0, var1 * 1.0 / 512.0) * 2.0);
-        return this.layerBlocks[(var2 + var4 + 64) % 64];
+    private BlockState calculateLayerBlockState(int x, int y, int z) {
+        int i = (int)Math.round(this.layerNoise.noise(x * 1.0 / 512.0, x * 1.0 / 512.0) * 2.0);
+        return this.layerBlocks[(y + i + 64) % 64];
     }
 
     @Override
-    protected Biome getMutatedVariant(int var1) {
-        boolean var2 = this.id == Biome.MESA.id;
-        MesaBiome var3 = new MesaBiome(var1, var2, this.field_7250);
-        if (!var2) {
-            var3.method_6422(field_7212);
-            var3.setName(this.name + " M");
+    protected Biome getMutatedVariant(int id) {
+        boolean bl = this.id == Biome.MESA.id;
+        MesaBiome mesaBiome = new MesaBiome(id, bl, this.field_7250);
+        if (!bl) {
+            mesaBiome.setHeight(HILLS_HEIGHT);
+            mesaBiome.setName(this.name + " M");
         } else {
-            var3.setName(this.name + " (Bryce)");
+            mesaBiome.setName(this.name + " (Bryce)");
         }
 
-        var3.seedModifier(this.field_4661, true);
-        return var3;
+        mesaBiome.seedModifier(this.field_4661, true);
+        return mesaBiome;
     }
 }
 

@@ -17,20 +17,20 @@ public class Language {
     private static final Pattern TOKEN_PATTERN = Pattern.compile("%(\\d+\\$)?[\\d\\.]*[df]");
     private static final Splitter SPLITTER = Splitter.on('=').limit(2);
     private static Language INSTANCE = new Language();
-    private final Map translations = Maps.newHashMap();
+    private final Map<String, String> translations = Maps.newHashMap();
     private long timeLoaded;
 
     public Language() {
         try {
-            InputStream var1 = Language.class.getResourceAsStream("/assets/minecraft/lang/en_US.lang");
+            InputStream inputStream = Language.class.getResourceAsStream("/assets/minecraft/lang/en_US.lang");
 
-            for (String var3 : IOUtils.readLines(var1, Charsets.UTF_8)) {
-                if (!var3.isEmpty() && var3.charAt(0) != '#') {
-                    String[] var4 = Iterables.toArray(SPLITTER.split(var3), String.class);
-                    if (var4 != null && var4.length == 2) {
-                        String var5 = var4[0];
-                        String var6 = TOKEN_PATTERN.matcher(var4[1]).replaceAll("%$1s");
-                        this.translations.put(var5, var6);
+            for (String string : IOUtils.readLines(inputStream, Charsets.UTF_8)) {
+                if (!string.isEmpty() && string.charAt(0) != '#') {
+                    String[] strings = Iterables.toArray(SPLITTER.split(string), String.class);
+                    if (strings != null && strings.length == 2) {
+                        String string2 = strings[0];
+                        String string3 = TOKEN_PATTERN.matcher(strings[1]).replaceAll("%$1s");
+                        this.translations.put(string2, string3);
                     }
                 }
             }
@@ -45,33 +45,33 @@ public class Language {
     }
 
     @Environment(EnvType.CLIENT)
-    public static synchronized void load(Map var0) {
+    public static synchronized void load(Map<String, String> map) {
         INSTANCE.translations.clear();
-        INSTANCE.translations.putAll(var0);
+        INSTANCE.translations.putAll(map);
         INSTANCE.timeLoaded = System.currentTimeMillis();
     }
 
-    public synchronized String translate(String var1) {
-        return this.translateNullSafe(var1);
+    public synchronized String translate(String key) {
+        return this.translateNullSafe(key);
     }
 
-    public synchronized String translate(String var1, Object... var2) {
-        String var3 = this.translateNullSafe(var1);
+    public synchronized String translate(String key, Object... args) {
+        String string = this.translateNullSafe(key);
 
         try {
-            return String.format(var3, var2);
-        } catch (IllegalFormatException var5) {
-            return "Format error: " + var3;
+            return String.format(string, args);
+        } catch (IllegalFormatException illegalFormatException) {
+            return "Format error: " + string;
         }
     }
 
-    private String translateNullSafe(String var1) {
-        String var2 = (String)this.translations.get(var1);
-        return var2 == null ? var1 : var2;
+    private String translateNullSafe(String key) {
+        String string = this.translations.get(key);
+        return string == null ? key : string;
     }
 
-    public synchronized boolean hasTranslation(String var1) {
-        return this.translations.containsKey(var1);
+    public synchronized boolean hasTranslation(String translation) {
+        return this.translations.containsKey(translation);
     }
 
     public long getTimeLoaded() {

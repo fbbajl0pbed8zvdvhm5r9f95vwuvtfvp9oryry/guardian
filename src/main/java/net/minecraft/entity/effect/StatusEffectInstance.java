@@ -18,45 +18,45 @@ public class StatusEffectInstance {
     private boolean permanent;
     private boolean showParticles;
 
-    public StatusEffectInstance(int var1, int var2) {
-        this(var1, var2, 0);
+    public StatusEffectInstance(int i, int j) {
+        this(i, j, 0);
     }
 
-    public StatusEffectInstance(int var1, int var2, int var3) {
-        this(var1, var2, var3, false, true);
+    public StatusEffectInstance(int i, int j, int k) {
+        this(i, j, k, false, true);
     }
 
-    public StatusEffectInstance(int var1, int var2, int var3, boolean var4, boolean var5) {
-        this.effectId = var1;
-        this.duration = var2;
-        this.amplifier = var3;
-        this.ambient = var4;
-        this.showParticles = var5;
+    public StatusEffectInstance(int i, int j, int k, boolean bl, boolean bl2) {
+        this.effectId = i;
+        this.duration = j;
+        this.amplifier = k;
+        this.ambient = bl;
+        this.showParticles = bl2;
     }
 
-    public StatusEffectInstance(StatusEffectInstance var1) {
-        this.effectId = var1.effectId;
-        this.duration = var1.duration;
-        this.amplifier = var1.amplifier;
-        this.ambient = var1.ambient;
-        this.showParticles = var1.showParticles;
+    public StatusEffectInstance(StatusEffectInstance statusEffectInstance) {
+        this.effectId = statusEffectInstance.effectId;
+        this.duration = statusEffectInstance.duration;
+        this.amplifier = statusEffectInstance.amplifier;
+        this.ambient = statusEffectInstance.ambient;
+        this.showParticles = statusEffectInstance.showParticles;
     }
 
-    public void setFrom(StatusEffectInstance var1) {
-        if (this.effectId != var1.effectId) {
+    public void setFrom(StatusEffectInstance instance) {
+        if (this.effectId != instance.effectId) {
             LOGGER.warn("This method should only be called for matching effects!");
         }
 
-        if (var1.amplifier > this.amplifier) {
-            this.amplifier = var1.amplifier;
-            this.duration = var1.duration;
-        } else if (var1.amplifier == this.amplifier && this.duration < var1.duration) {
-            this.duration = var1.duration;
-        } else if (!var1.ambient && this.ambient) {
-            this.ambient = var1.ambient;
+        if (instance.amplifier > this.amplifier) {
+            this.amplifier = instance.amplifier;
+            this.duration = instance.duration;
+        } else if (instance.amplifier == this.amplifier && this.duration < instance.duration) {
+            this.duration = instance.duration;
+        } else if (!instance.ambient && this.ambient) {
+            this.ambient = instance.ambient;
         }
 
-        this.showParticles = var1.showParticles;
+        this.showParticles = instance.showParticles;
     }
 
     public int getEffectId() {
@@ -71,8 +71,8 @@ public class StatusEffectInstance {
         return this.amplifier;
     }
 
-    public void setSplash(boolean var1) {
-        this.splash = var1;
+    public void setSplash(boolean splash) {
+        this.splash = splash;
     }
 
     public boolean isAmbient() {
@@ -83,10 +83,10 @@ public class StatusEffectInstance {
         return this.showParticles;
     }
 
-    public boolean method_6093(LivingEntity var1) {
+    public boolean method_6093(LivingEntity livingEntity) {
         if (this.duration > 0) {
             if (StatusEffect.STATUS_EFFECTS[this.effectId].canApplyUpdateEffect(this.duration, this.amplifier)) {
-                this.method_6094(var1);
+                this.method_6094(livingEntity);
             }
 
             this.updateDuration();
@@ -99,9 +99,9 @@ public class StatusEffectInstance {
         return --this.duration;
     }
 
-    public void method_6094(LivingEntity var1) {
+    public void method_6094(LivingEntity livingEntity) {
         if (this.duration > 0) {
-            StatusEffect.STATUS_EFFECTS[this.effectId].method_6087(var1, this.amplifier);
+            StatusEffect.STATUS_EFFECTS[this.effectId].method_6087(livingEntity, this.amplifier);
         }
     }
 
@@ -116,67 +116,67 @@ public class StatusEffectInstance {
 
     @Override
     public String toString() {
-        String var1 = "";
+        String string = "";
         if (this.getAmplifier() > 0) {
-            var1 = this.getTranslationKey() + " x " + (this.getAmplifier() + 1) + ", Duration: " + this.getDuration();
+            string = this.getTranslationKey() + " x " + (this.getAmplifier() + 1) + ", Duration: " + this.getDuration();
         } else {
-            var1 = this.getTranslationKey() + ", Duration: " + this.getDuration();
+            string = this.getTranslationKey() + ", Duration: " + this.getDuration();
         }
 
         if (this.splash) {
-            var1 = var1 + ", Splash: true";
+            string = string + ", Splash: true";
         }
 
         if (!this.showParticles) {
-            var1 = var1 + ", Particles: false";
+            string = string + ", Particles: false";
         }
 
-        return StatusEffect.STATUS_EFFECTS[this.effectId].method_2448() ? "(" + var1 + ")" : var1;
+        return StatusEffect.STATUS_EFFECTS[this.effectId].method_2448() ? "(" + string + ")" : string;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof StatusEffectInstance)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof StatusEffectInstance)) {
             return false;
         }
 
-        StatusEffectInstance var2 = (StatusEffectInstance)var1;
-        return this.effectId == var2.effectId
-            && this.amplifier == var2.amplifier
-            && this.duration == var2.duration
-            && this.splash == var2.splash
-            && this.ambient == var2.ambient;
+        StatusEffectInstance statusEffectInstance = (StatusEffectInstance)object;
+        return this.effectId == statusEffectInstance.effectId
+            && this.amplifier == statusEffectInstance.amplifier
+            && this.duration == statusEffectInstance.duration
+            && this.splash == statusEffectInstance.splash
+            && this.ambient == statusEffectInstance.ambient;
     }
 
-    public NbtCompound toNbt(NbtCompound var1) {
-        var1.putByte("Id", (byte)this.getEffectId());
-        var1.putByte("Amplifier", (byte)this.getAmplifier());
-        var1.putInt("Duration", this.getDuration());
-        var1.putBoolean("Ambient", this.isAmbient());
-        var1.putBoolean("ShowParticles", this.shouldShowParticles());
-        return var1;
+    public NbtCompound toNbt(NbtCompound nbt) {
+        nbt.putByte("Id", (byte)this.getEffectId());
+        nbt.putByte("Amplifier", (byte)this.getAmplifier());
+        nbt.putInt("Duration", this.getDuration());
+        nbt.putBoolean("Ambient", this.isAmbient());
+        nbt.putBoolean("ShowParticles", this.shouldShowParticles());
+        return nbt;
     }
 
-    public static StatusEffectInstance fromNbt(NbtCompound var0) {
-        byte var1 = var0.getByte("Id");
-        if (var1 >= 0 && var1 < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[var1] != null) {
-            byte var2 = var0.getByte("Amplifier");
-            int var3 = var0.getInt("Duration");
-            boolean var4 = var0.getBoolean("Ambient");
-            boolean var5 = true;
-            if (var0.contains("ShowParticles", 1)) {
-                var5 = var0.getBoolean("ShowParticles");
+    public static StatusEffectInstance fromNbt(NbtCompound nbt) {
+        int i = nbt.getByte("Id");
+        if (i >= 0 && i < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[i] != null) {
+            int j = nbt.getByte("Amplifier");
+            int k = nbt.getInt("Duration");
+            boolean bl = nbt.getBoolean("Ambient");
+            boolean bl2 = true;
+            if (nbt.contains("ShowParticles", 1)) {
+                bl2 = nbt.getBoolean("ShowParticles");
             }
 
-            return new StatusEffectInstance(var1, var3, var2, var4, var5);
+            return new StatusEffectInstance(i, k, j, bl, bl2);
         } else {
             return null;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public void setPermanent(boolean var1) {
-        this.permanent = var1;
+    public void setPermanent(boolean permanent) {
+        this.permanent = permanent;
     }
 
     @Environment(EnvType.CLIENT)

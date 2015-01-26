@@ -6,96 +6,104 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.entity.projectile.FishingBobberEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
-public class FishingBobberEntityRenderer extends EntityRenderer {
+public class FishingBobberEntityRenderer extends EntityRenderer<FishingBobberEntity> {
     private static final Identifier PARTICLES = new Identifier("textures/particle/particles.png");
 
-    public FishingBobberEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+    public FishingBobberEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
-    public void render(FishingBobberEntity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(FishingBobberEntity fishingBobberEntity, double d, double e, double f, float g, float h) {
         GlStateManager.pushMatrix();
-        GlStateManager.translate((float)var2, (float)var4, (float)var6);
+        GlStateManager.translate((float)d, (float)e, (float)f);
         GlStateManager.enableRescaleNormal();
         GlStateManager.scale(0.5F, 0.5F, 0.5F);
-        this.bindTexture(var1);
-        Tessellator var10 = Tessellator.getInstance();
-        BufferBuilder var11 = var10.getBuffer();
-        byte var12 = 1;
-        byte var13 = 2;
-        float var14 = (var12 * 8 + 0) / 128.0F;
-        float var15 = (var12 * 8 + 8) / 128.0F;
-        float var16 = (var13 * 8 + 0) / 128.0F;
-        float var17 = (var13 * 8 + 8) / 128.0F;
-        float var18 = 1.0F;
-        float var19 = 0.5F;
-        float var20 = 0.5F;
+        this.bindTexture(fishingBobberEntity);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
+        int i = 1;
+        int j = 2;
+        float k = 0.0625F;
+        float l = 0.125F;
+        float m = 0.125F;
+        float n = 0.1875F;
+        float o = 1.0F;
+        float p = 0.5F;
+        float q = 0.5F;
         GlStateManager.rotate(180.0F - this.dispatcher.yaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotate(-this.dispatcher.pitch, 1.0F, 0.0F, 0.0F);
-        var11.method_21806();
-        var11.method_21808(0.0F, 1.0F, 0.0F);
-        var11.method_9728(0.0F - var19, 0.0F - var20, 0.0, var14, var17);
-        var11.method_9728(var18 - var19, 0.0F - var20, 0.0, var15, var17);
-        var11.method_9728(var18 - var19, 1.0F - var20, 0.0, var15, var16);
-        var11.method_9728(0.0F - var19, 1.0F - var20, 0.0, var14, var16);
-        var10.draw();
+        bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_NORMAL);
+        bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.0625, 0.1875).normal(0.0F, 1.0F, 0.0F).next();
+        bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.125, 0.1875).normal(0.0F, 1.0F, 0.0F).next();
+        bufferBuilder.vertex(0.5, 0.5, 0.0).texture(0.125, 0.125).normal(0.0F, 1.0F, 0.0F).next();
+        bufferBuilder.vertex(-0.5, 0.5, 0.0).texture(0.0625, 0.125).normal(0.0F, 1.0F, 0.0F).next();
+        tessellator.draw();
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
-        if (var1.thrower != null) {
-            float var21 = var1.thrower.getHandSwingProgress(var9);
-            float var22 = MathHelper.sin(MathHelper.sqrt(var21) * (float) Math.PI);
-            Vec3d var23 = new Vec3d(-0.36, 0.03, 0.35);
-            var23 = var23.rotateX(-(var1.thrower.prevPitch + (var1.thrower.pitch - var1.thrower.prevPitch) * var9) * (float) Math.PI / 180.0F);
-            var23 = var23.rotateY(-(var1.thrower.prevYaw + (var1.thrower.yaw - var1.thrower.prevYaw) * var9) * (float) Math.PI / 180.0F);
-            var23 = var23.rotateY(var22 * 0.5F);
-            var23 = var23.rotateX(-var22 * 0.7F);
-            double var24 = var1.thrower.prevX + (var1.thrower.x - var1.thrower.prevX) * var9 + var23.x;
-            double var26 = var1.thrower.prevY + (var1.thrower.y - var1.thrower.prevY) * var9 + var23.y;
-            double var28 = var1.thrower.prevZ + (var1.thrower.z - var1.thrower.prevZ) * var9 + var23.z;
-            double var30 = var1.thrower.getEyeHeight();
-            if (this.dispatcher.options != null && this.dispatcher.options.perspective > 0 || var1.thrower != MinecraftClient.getInstance().player) {
-                float var32 = (var1.thrower.prevBodyYaw + (var1.thrower.bodyYaw - var1.thrower.prevBodyYaw) * var9) * (float) Math.PI / 180.0F;
-                double var33 = MathHelper.sin(var32);
-                double var35 = MathHelper.cos(var32);
-                double var37 = 0.35;
-                double var39 = 0.8;
-                var24 = var1.thrower.prevX + (var1.thrower.x - var1.thrower.prevX) * var9 - var35 * 0.35 - var33 * 0.8;
-                var26 = var1.thrower.prevY + var30 + (var1.thrower.y - var1.thrower.prevY) * var9 - 0.45;
-                var28 = var1.thrower.prevZ + (var1.thrower.z - var1.thrower.prevZ) * var9 - var33 * 0.35 + var35 * 0.8;
-                var30 = var1.thrower.isSneaking() ? -0.1875 : 0.0;
+        if (fishingBobberEntity.thrower != null) {
+            float r = fishingBobberEntity.thrower.getHandSwingProgress(h);
+            float s = MathHelper.sin(MathHelper.sqrt(r) * (float) Math.PI);
+            Vec3d vec3d = new Vec3d(-0.36, 0.03, 0.35);
+            vec3d = vec3d.rotateX(
+                -(fishingBobberEntity.thrower.prevPitch + (fishingBobberEntity.thrower.pitch - fishingBobberEntity.thrower.prevPitch) * h)
+                    * (float) Math.PI
+                    / 180.0F
+            );
+            vec3d = vec3d.rotateY(
+                -(fishingBobberEntity.thrower.prevYaw + (fishingBobberEntity.thrower.yaw - fishingBobberEntity.thrower.prevYaw) * h) * (float) Math.PI / 180.0F
+            );
+            vec3d = vec3d.rotateY(s * 0.5F);
+            vec3d = vec3d.rotateX(-s * 0.7F);
+            double t = fishingBobberEntity.thrower.prevX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.prevX) * h + vec3d.x;
+            double u = fishingBobberEntity.thrower.prevY + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.prevY) * h + vec3d.y;
+            double v = fishingBobberEntity.thrower.prevZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.prevZ) * h + vec3d.z;
+            double w = fishingBobberEntity.thrower.getEyeHeight();
+            if (this.dispatcher.options != null && this.dispatcher.options.perspective > 0
+                || fishingBobberEntity.thrower != MinecraftClient.getInstance().player) {
+                float x = (fishingBobberEntity.thrower.prevBodyYaw + (fishingBobberEntity.thrower.bodyYaw - fishingBobberEntity.thrower.prevBodyYaw) * h)
+                    * (float) Math.PI
+                    / 180.0F;
+                double y = MathHelper.sin(x);
+                double z = MathHelper.cos(x);
+                double ab = 0.35;
+                double bb = 0.8;
+                t = fishingBobberEntity.thrower.prevX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.prevX) * h - z * 0.35 - y * 0.8;
+                u = fishingBobberEntity.thrower.prevY + w + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.prevY) * h - 0.45;
+                v = fishingBobberEntity.thrower.prevZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.prevZ) * h - y * 0.35 + z * 0.8;
+                w = fishingBobberEntity.thrower.isSneaking() ? -0.1875 : 0.0;
             }
 
-            double var51 = var1.prevX + (var1.x - var1.prevX) * var9;
-            double var34 = var1.prevY + (var1.y - var1.prevY) * var9 + 0.25;
-            double var36 = var1.prevZ + (var1.z - var1.prevZ) * var9;
-            double var38 = (float)(var24 - var51);
-            double var40 = (float)(var26 - var34) + var30;
-            double var42 = (float)(var28 - var36);
+            double cb = fishingBobberEntity.prevX + (fishingBobberEntity.x - fishingBobberEntity.prevX) * h;
+            double db = fishingBobberEntity.prevY + (fishingBobberEntity.y - fishingBobberEntity.prevY) * h + 0.25;
+            double eb = fishingBobberEntity.prevZ + (fishingBobberEntity.z - fishingBobberEntity.prevZ) * h;
+            double fb = (float)(t - cb);
+            double gb = (float)(u - db) + w;
+            double hb = (float)(v - eb);
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
-            var11.method_9737(3);
-            var11.method_21807(0);
-            byte var44 = 16;
+            bufferBuilder.begin(3, VertexFormats.POSITION_COLOR);
+            int ib = 16;
 
-            for (int var45 = 0; var45 <= var44; var45++) {
-                float var46 = (float)var45 / var44;
-                var11.method_9742(var2 + var38 * var46, var4 + var40 * (var46 * var46 + var46) * 0.5 + 0.25, var6 + var42 * var46);
+            for (int jb = 0; jb <= 16; jb++) {
+                float kb = jb / 16.0F;
+                bufferBuilder.vertex(d + fb * kb, e + gb * (kb * kb + kb) * 0.5 + 0.25, f + hb * kb).color(0, 0, 0, 255).next();
             }
 
-            var10.draw();
+            tessellator.draw();
             GlStateManager.enableLighting();
             GlStateManager.enableTexture();
-            super.render(var1, var2, var4, var6, var8, var9);
+            super.render(fishingBobberEntity, d, e, f, g, h);
         }
     }
 
-    protected Identifier getTexture(FishingBobberEntity var1) {
+    protected Identifier getTexture(FishingBobberEntity fishingBobberEntity) {
         return PARTICLES;
     }
 }

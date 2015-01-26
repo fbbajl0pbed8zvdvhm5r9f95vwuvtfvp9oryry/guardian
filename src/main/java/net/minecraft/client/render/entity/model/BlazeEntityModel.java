@@ -12,9 +12,9 @@ public class BlazeEntityModel extends EntityModel {
     private ModelPart head;
 
     public BlazeEntityModel() {
-        for (int var1 = 0; var1 < this.rods.length; var1++) {
-            this.rods[var1] = new ModelPart(this, 0, 16);
-            this.rods[var1].addCuboid(0.0F, 0.0F, 0.0F, 2, 8, 2);
+        for (int i = 0; i < this.rods.length; i++) {
+            this.rods[i] = new ModelPart(this, 0, 16);
+            this.rods[i].addCuboid(0.0F, 0.0F, 0.0F, 2, 8, 2);
         }
 
         this.head = new ModelPart(this, 0, 0);
@@ -22,46 +22,46 @@ public class BlazeEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        this.head.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.head.render(scale);
 
-        for (int var8 = 0; var8 < this.rods.length; var8++) {
-            this.rods[var8].render(var7);
+        for (int i = 0; i < this.rods.length; i++) {
+            this.rods[i].render(scale);
         }
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        float var8 = var3 * (float) Math.PI * -0.1F;
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        float f = tickDelta * (float) Math.PI * -0.1F;
 
-        for (int var9 = 0; var9 < 4; var9++) {
-            this.rods[var9].pivotY = -2.0F + MathHelper.cos((var9 * 2 + var3) * 0.25F);
-            this.rods[var9].pivotX = MathHelper.cos(var8) * 9.0F;
-            this.rods[var9].pivotZ = MathHelper.sin(var8) * 9.0F;
-            var8 += (float) (Math.PI / 2);
+        for (int i = 0; i < 4; i++) {
+            this.rods[i].pivotY = -2.0F + MathHelper.cos((i * 2 + tickDelta) * 0.25F);
+            this.rods[i].pivotX = MathHelper.cos(f) * 9.0F;
+            this.rods[i].pivotZ = MathHelper.sin(f) * 9.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        var8 = (float) (Math.PI / 4) + var3 * (float) Math.PI * 0.03F;
+        f = (float) (Math.PI / 4) + tickDelta * (float) Math.PI * 0.03F;
 
-        for (int var12 = 4; var12 < 8; var12++) {
-            this.rods[var12].pivotY = 2.0F + MathHelper.cos((var12 * 2 + var3) * 0.25F);
-            this.rods[var12].pivotX = MathHelper.cos(var8) * 7.0F;
-            this.rods[var12].pivotZ = MathHelper.sin(var8) * 7.0F;
-            var8 += (float) (Math.PI / 2);
+        for (int j = 4; j < 8; j++) {
+            this.rods[j].pivotY = 2.0F + MathHelper.cos((j * 2 + tickDelta) * 0.25F);
+            this.rods[j].pivotX = MathHelper.cos(f) * 7.0F;
+            this.rods[j].pivotZ = MathHelper.sin(f) * 7.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        var8 = 0.47123894F + var3 * (float) Math.PI * -0.05F;
+        f = 0.47123894F + tickDelta * (float) Math.PI * -0.05F;
 
-        for (int var13 = 8; var13 < 12; var13++) {
-            this.rods[var13].pivotY = 11.0F + MathHelper.cos((var13 * 1.5F + var3) * 0.5F);
-            this.rods[var13].pivotX = MathHelper.cos(var8) * 5.0F;
-            this.rods[var13].pivotZ = MathHelper.sin(var8) * 5.0F;
-            var8 += (float) (Math.PI / 2);
+        for (int k = 8; k < 12; k++) {
+            this.rods[k].pivotY = 11.0F + MathHelper.cos((k * 1.5F + tickDelta) * 0.5F);
+            this.rods[k].pivotX = MathHelper.cos(f) * 5.0F;
+            this.rods[k].pivotZ = MathHelper.sin(f) * 5.0F;
+            f += (float) (Math.PI / 2);
         }
 
-        this.head.posY = var4 / (180.0F / (float)Math.PI);
-        this.head.posX = var5 / (180.0F / (float)Math.PI);
+        this.head.posY = age / (180.0F / (float)Math.PI);
+        this.head.posX = headPitch / (180.0F / (float)Math.PI);
     }
 }
 

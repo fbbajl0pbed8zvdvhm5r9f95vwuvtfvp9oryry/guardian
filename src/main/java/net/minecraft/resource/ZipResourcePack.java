@@ -7,10 +7,9 @@ import java.io.Closeable;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Enumeration;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -22,11 +21,11 @@ public class ZipResourcePack extends AbstractFileResourcePack implements Closeab
     public static final Splitter TYPE_NAMESPACE_SPLITTER = Splitter.on('/').omitEmptyStrings().limit(3);
     private ZipFile file;
 
-    public ZipResourcePack(File var1) {
-        super(var1);
+    public ZipResourcePack(File file) {
+        super(file);
     }
 
-    private ZipFile getZipFile() {
+    private ZipFile getZipFile() throws IOException {
         if (this.file == null) {
             this.file = new ZipFile(this.base);
         }
@@ -35,64 +34,64 @@ public class ZipResourcePack extends AbstractFileResourcePack implements Closeab
     }
 
     @Override
-    protected InputStream openFile(String var1) {
-        ZipFile var2 = this.getZipFile();
-        ZipEntry var3 = var2.getEntry(var1);
-        if (var3 == null) {
-            throw new ResourceNotFoundException(this.base, var1);
+    protected InputStream openFile(String name) throws IOException {
+        ZipFile zipFile = this.getZipFile();
+        ZipEntry zipEntry = zipFile.getEntry(name);
+        if (zipEntry == null) {
+            throw new ResourceNotFoundException(this.base, name);
         } else {
-            return var2.getInputStream(var3);
+            return zipFile.getInputStream(zipEntry);
         }
     }
 
     @Override
-    public boolean containsFile(String var1) {
+    public boolean containsFile(String name) {
         try {
-            return this.getZipFile().getEntry(var1) != null;
-        } catch (IOException var3) {
+            return this.getZipFile().getEntry(name) != null;
+        } catch (IOException iOException) {
             return false;
         }
     }
 
     @Override
-    public Set getNamespaces() {
-        ZipFile var1;
+    public Set<String> getNamespaces() {
+        ZipFile zipFile;
         try {
-            var1 = this.getZipFile();
-        } catch (IOException var8) {
+            zipFile = this.getZipFile();
+        } catch (IOException iOException) {
             return Collections.emptySet();
         }
 
-        Enumeration var2 = var1.entries();
-        HashSet var3 = Sets.newHashSet();
+        Enumeration<? extends ZipEntry> enumeration = zipFile.entries();
+        Set<String> set = Sets.newHashSet();
 
-        while (var2.hasMoreElements()) {
-            ZipEntry var4 = (ZipEntry)var2.nextElement();
-            String var5 = var4.getName();
-            if (var5.startsWith("assets/")) {
-                ArrayList var6 = Lists.newArrayList(TYPE_NAMESPACE_SPLITTER.split(var5));
-                if (var6.size() > 1) {
-                    String var7 = (String)var6.get(1);
-                    if (!var7.equals(var7.toLowerCase())) {
-                        this.warnNonLowercaseNamespace(var7);
+        while (enumeration.hasMoreElements()) {
+            ZipEntry zipEntry = enumeration.nextElement();
+            String string = zipEntry.getName();
+            if (string.startsWith("assets/")) {
+                List<String> list = Lists.newArrayList(TYPE_NAMESPACE_SPLITTER.split(string));
+                if (list.size() > 1) {
+                    String string2 = list.get(1);
+                    if (!string2.equals(string2.toLowerCase())) {
+                        this.warnNonLowercaseNamespace(string2);
                     } else {
-                        var3.add(var7);
+                        set.add(string2);
                     }
                 }
             }
         }
 
-        return var3;
+        return set;
     }
 
     @Override
-    protected void finalize() {
+    protected void finalize() throws Throwable {
         this.close();
         super.finalize();
     }
 
     @Override
-    public void close() {
+    public void close() throws IOException {
         if (this.file != null) {
             this.file.close();
             this.file = null;

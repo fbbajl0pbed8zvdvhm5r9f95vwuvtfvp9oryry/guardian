@@ -8,30 +8,30 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
 public class SnowballEntity extends ThrowableEntity {
-    public SnowballEntity(World var1) {
-        super(var1);
+    public SnowballEntity(World world) {
+        super(world);
     }
 
-    public SnowballEntity(World var1, LivingEntity var2) {
-        super(var1, var2);
+    public SnowballEntity(World world, LivingEntity livingEntity) {
+        super(world, livingEntity);
     }
 
-    public SnowballEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public SnowballEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    protected void onCollision(BlockHitResult var1) {
-        if (var1.entity != null) {
-            byte var2 = 0;
-            if (var1.entity instanceof BlazeEntity) {
-                var2 = 3;
+    protected void onCollision(BlockHitResult result) {
+        if (result.entity != null) {
+            int i = 0;
+            if (result.entity instanceof BlazeEntity) {
+                i = 3;
             }
 
-            var1.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), var2);
+            result.entity.damage(DamageSource.thrownProjectile(this, this.getOwner()), i);
         }
 
-        for (int var3 = 0; var3 < 8; var3++) {
+        for (int j = 0; j < 8; j++) {
             this.world.addParticle(ParticleType.SNOWBALL, this.x, this.y, this.z, 0.0, 0.0, 0.0);
         }
 

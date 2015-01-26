@@ -29,27 +29,27 @@ public class FishingRodItem extends Item {
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.fishHook != null) {
-            int var4 = var3.fishHook.retract();
-            var1.damage(var4, var3);
-            var3.swingHand();
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        if (player.fishHook != null) {
+            int i = player.fishHook.retract();
+            stack.damage(i, player);
+            player.swingHand();
         } else {
-            var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
-            if (!var2.isClient) {
-                var2.spawnEntity(new FishingBobberEntity(var2, var3));
+            world.playSound((Entity)player, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
+            if (!world.isClient) {
+                world.spawnEntity(new FishingBobberEntity(world, player));
             }
 
-            var3.swingHand();
-            var3.incrementStat(Stats.USED[Item.getRawId(this)]);
+            player.swingHand();
+            player.incrementStat(Stats.USED[Item.getRawId(this)]);
         }
 
-        return var1;
+        return stack;
     }
 
     @Override
-    public boolean isEnchantable(ItemStack var1) {
-        return super.isEnchantable(var1);
+    public boolean isEnchantable(ItemStack stack) {
+        return super.isEnchantable(stack);
     }
 
     @Override

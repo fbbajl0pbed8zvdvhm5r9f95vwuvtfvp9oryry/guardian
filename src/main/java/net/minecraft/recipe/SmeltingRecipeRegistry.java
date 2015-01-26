@@ -6,16 +6,16 @@ import java.util.Map.Entry;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StoneBrickBlock;
+import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.DyeColor;
-import net.minecraft.util.FishType;
 
 public class SmeltingRecipeRegistry {
     private static final SmeltingRecipeRegistry INSTANCE = new SmeltingRecipeRegistry();
-    private Map ORIGINAL_PRODUCT_MAP = Maps.newHashMap();
-    private Map PRODUCT_XP_MAP = Maps.newHashMap();
+    private Map<ItemStack, ItemStack> ORIGINAL_PRODUCT_MAP = Maps.newHashMap();
+    private Map<ItemStack, Float> PRODUCT_XP_MAP = Maps.newHashMap();
 
     public static SmeltingRecipeRegistry getInstance() {
         return INSTANCE;
@@ -45,9 +45,9 @@ public class SmeltingRecipeRegistry {
         this.addBlock(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
         this.addItemStack(new ItemStack(Blocks.SPONGE, 1, 1), new ItemStack(Blocks.SPONGE, 1, 0), 0.15F);
 
-        for (FishType var4 : FishType.values()) {
-            if (var4.method_6359()) {
-                this.addItemStack(new ItemStack(Items.RAW_FISH, 1, var4.getMeta()), new ItemStack(Items.COOKED_FISH, 1, var4.getMeta()), 0.35F);
+        for (FishItem.FishType fishType : FishItem.FishType.values()) {
+            if (fishType.canBeCooked()) {
+                this.addItemStack(new ItemStack(Items.RAW_FISH, 1, fishType.getId()), new ItemStack(Items.COOKED_FISH, 1, fishType.getId()), 0.35F);
             }
         }
 
@@ -57,41 +57,41 @@ public class SmeltingRecipeRegistry {
         this.addBlock(Blocks.NETHER_QUARTZ_ORE, new ItemStack(Items.QUARTZ), 0.2F);
     }
 
-    public void addBlock(Block var1, ItemStack var2, float var3) {
-        this.addItem(Item.fromBlock(var1), var2, var3);
+    public void addBlock(Block block, ItemStack stack, float xp) {
+        this.addItem(Item.fromBlock(block), stack, xp);
     }
 
-    public void addItem(Item var1, ItemStack var2, float var3) {
-        this.addItemStack(new ItemStack(var1, 1, 32767), var2, var3);
+    public void addItem(Item item, ItemStack stack, float xp) {
+        this.addItemStack(new ItemStack(item, 1, 32767), stack, xp);
     }
 
-    public void addItemStack(ItemStack var1, ItemStack var2, float var3) {
-        this.ORIGINAL_PRODUCT_MAP.put(var1, var2);
-        this.PRODUCT_XP_MAP.put(var2, var3);
+    public void addItemStack(ItemStack original, ItemStack product, float xp) {
+        this.ORIGINAL_PRODUCT_MAP.put(original, product);
+        this.PRODUCT_XP_MAP.put(product, xp);
     }
 
-    public ItemStack getResult(ItemStack var1) {
-        for (Entry var3 : this.ORIGINAL_PRODUCT_MAP.entrySet()) {
-            if (this.stackEquals(var1, (ItemStack)var3.getKey())) {
-                return (ItemStack)var3.getValue();
+    public ItemStack getResult(ItemStack stack) {
+        for (Entry<ItemStack, ItemStack> entry : this.ORIGINAL_PRODUCT_MAP.entrySet()) {
+            if (this.stackEquals(stack, entry.getKey())) {
+                return entry.getValue();
             }
         }
 
         return null;
     }
 
-    private boolean stackEquals(ItemStack var1, ItemStack var2) {
-        return var2.getItem() == var1.getItem() && (var2.getData() == 32767 || var2.getData() == var1.getData());
+    private boolean stackEquals(ItemStack stack1, ItemStack stack2) {
+        return stack2.getItem() == stack1.getItem() && (stack2.getData() == 32767 || stack2.getData() == stack1.getData());
     }
 
-    public Map getRecipeMap() {
+    public Map<ItemStack, ItemStack> getRecipeMap() {
         return this.ORIGINAL_PRODUCT_MAP;
     }
 
-    public float getXp(ItemStack var1) {
-        for (Entry var3 : this.PRODUCT_XP_MAP.entrySet()) {
-            if (this.stackEquals(var1, (ItemStack)var3.getKey())) {
-                return (Float)var3.getValue();
+    public float getXp(ItemStack stack) {
+        for (Entry<ItemStack, Float> entry : this.PRODUCT_XP_MAP.entrySet()) {
+            if (this.stackEquals(stack, entry.getKey())) {
+                return entry.getValue();
             }
         }
 

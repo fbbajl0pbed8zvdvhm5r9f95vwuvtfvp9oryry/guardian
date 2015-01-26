@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2590;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.client.resource.language.I18n;
@@ -17,15 +16,15 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (var2 == 1) {
+    protected void keyPressed(char id, int code) {
+        if (code == 1) {
             this.stopSleeping();
-        } else if (var2 != 28 && var2 != 156) {
-            super.keyPressed(var1, var2);
+        } else if (code != 28 && code != 156) {
+            super.keyPressed(id, code);
         } else {
-            String var3 = this.chatField.getText().trim();
-            if (!var3.isEmpty()) {
-                this.client.player.sendChatMessage(var3);
+            String string = this.chatField.getText().trim();
+            if (!string.isEmpty()) {
+                this.client.player.sendChatMessage(string);
             }
 
             this.chatField.setText("");
@@ -34,17 +33,17 @@ public class SleepingChatScreen extends ChatScreen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 1) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 1) {
             this.stopSleeping();
         } else {
-            super.buttonClicked(var1);
+            super.buttonClicked(button);
         }
     }
 
     private void stopSleeping() {
-        ClientPlayNetworkHandler var1 = this.client.player.networkHandler;
-        var1.sendPacket(new ClientCommandC2SPacket(this.client.player, class_2590.STOP_SLEEPING));
+        ClientPlayNetworkHandler clientPlayNetworkHandler = this.client.player.networkHandler;
+        clientPlayNetworkHandler.sendPacket(new ClientCommandC2SPacket(this.client.player, ClientCommandC2SPacket.Mode.STOP_SLEEPING));
     }
 }
 

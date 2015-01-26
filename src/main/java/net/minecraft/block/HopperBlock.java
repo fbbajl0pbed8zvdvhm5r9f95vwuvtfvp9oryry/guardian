@@ -1,9 +1,9 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4634;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.HopperBlockEntity;
 import net.minecraft.block.material.Material;
@@ -27,7 +27,11 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class HopperBlock extends BlockWithEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new class_4634());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
+        public boolean apply(Direction direction) {
+            return direction != Direction.UP;
+        }
+    });
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
 
     public HopperBlock() {
@@ -38,93 +42,93 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+    public void appendCollisionBoxes(World world, BlockPos pos, BlockState state, Box box, List<Box> list, Entity entity) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-        float var7 = 0.125F;
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, var7, 1.0F, 1.0F);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var7);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-        this.setBoundingBox(1.0F - var7, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-        this.setBoundingBox(0.0F, 0.0F, 1.0F - var7, 1.0F, 1.0F, 1.0F);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
+        float f = 0.125F;
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
+        this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
+        this.setBoundingBox(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
+        this.setBoundingBox(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        Direction var9 = var3.getOpposite();
-        if (var9 == Direction.UP) {
-            var9 = Direction.DOWN;
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        Direction direction = dir.getOpposite();
+        if (direction == Direction.UP) {
+            direction = Direction.DOWN;
         }
 
-        return this.getDefaultState().with(FACING, var9).with(ENABLED, true);
+        return this.getDefaultState().with(FACING, direction).with(ENABLED, true);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new HopperBlockEntity();
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        super.onPlaced(var1, var2, var3, var4, var5);
-        if (var5.hasCustomName()) {
-            BlockEntity var6 = var1.getBlockEntity(var2);
-            if (var6 instanceof HopperBlockEntity) {
-                ((HopperBlockEntity)var6).setCustomName(var5.getCustomName());
+    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+        super.onPlaced(world, pos, state, placer, itemStack);
+        if (itemStack.hasCustomName()) {
+            BlockEntity blockEntity = world.getBlockEntity(pos);
+            if (blockEntity instanceof HopperBlockEntity) {
+                ((HopperBlockEntity)blockEntity).setCustomName(itemStack.getCustomName());
             }
         }
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        this.updateEnabled(var1, var2, var3);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        this.updateEnabled(world, pos, state);
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        if (var9 instanceof HopperBlockEntity) {
-            var4.openInventory((HopperBlockEntity)var9);
-            var4.incrementStat(Stats.INTERACTIONS_WITH_HOPPER);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof HopperBlockEntity) {
+            player.openInventory((HopperBlockEntity)blockEntity);
+            player.incrementStat(Stats.INTERACTIONS_WITH_HOPPER);
         }
 
         return true;
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.updateEnabled(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        this.updateEnabled(world, pos, state);
     }
 
-    private void updateEnabled(World var1, BlockPos var2, BlockState var3) {
-        boolean var4 = !var1.isReceivingRedstonePower(var2);
-        if (var4 != (Boolean)var3.get(ENABLED)) {
-            var1.setBlockState(var2, var3.with(ENABLED, var4), 4);
+    private void updateEnabled(World world, BlockPos pos, BlockState state) {
+        boolean bl = !world.isReceivingRedstonePower(pos);
+        if (bl != state.get(ENABLED)) {
+            world.setBlockState(pos, state.with(ENABLED, bl), 4);
         }
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (var4 instanceof HopperBlockEntity) {
-            ItemScatterer.spawn(var1, var2, (HopperBlockEntity)var4);
-            var1.updateHorizontalAdjacent(var2, this);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof HopperBlockEntity) {
+            ItemScatterer.spawn(world, pos, (HopperBlockEntity)blockEntity);
+            world.updateHorizontalAdjacent(pos, this);
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
     @Override
@@ -144,16 +148,16 @@ public class HopperBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
         return true;
     }
 
-    public static Direction getDirection(int var0) {
-        return Direction.getById(var0 & 7);
+    public static Direction getDirection(int data) {
+        return Direction.getById(data & 7);
     }
 
-    public static boolean isEnabled(int var0) {
-        return (var0 & 8) != 8;
+    public static boolean isEnabled(int data) {
+        return (data & 8) != 8;
     }
 
     @Override
@@ -162,8 +166,8 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public int getComparatorOutput(World var1, BlockPos var2) {
-        return ScreenHandler.calculateComparatorOutput(var1.getBlockEntity(var2));
+    public int getComparatorOutput(World world, BlockPos pos) {
+        return ScreenHandler.calculateComparatorOutput(world.getBlockEntity(pos));
     }
 
     @Environment(EnvType.CLIENT)
@@ -173,19 +177,19 @@ public class HopperBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(FACING, getDirection(var1)).with(ENABLED, isEnabled(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(FACING, getDirection(data)).with(ENABLED, isEnabled(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getId();
-        if (!(Boolean)var1.get(ENABLED)) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(FACING).getId();
+        if (!state.get(ENABLED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

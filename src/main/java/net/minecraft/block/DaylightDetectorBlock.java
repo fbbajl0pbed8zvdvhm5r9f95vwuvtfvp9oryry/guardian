@@ -9,6 +9,7 @@ import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
@@ -23,75 +24,75 @@ public class DaylightDetectorBlock extends BlockWithEntity {
     public static final IntProperty POWER = IntProperty.of("power", 0, 15);
     private final boolean inverted;
 
-    public DaylightDetectorBlock(boolean var1) {
+    public DaylightDetectorBlock(boolean bl) {
         super(Material.WOOD);
-        this.inverted = var1;
+        this.inverted = bl;
         this.setDefaultState(this.stateManager.getDefaultState().with(POWER, 0));
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setStrength(0.2F);
-        this.setBlockSoundGroup(WOOD_SOUND_GROUP);
+        this.setSound(WOOD);
         this.setTranslationKey("daylightDetector");
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return (Integer)var3.get(POWER);
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return state.get(POWER);
     }
 
-    public void updateState(World var1, BlockPos var2) {
-        if (!var1.dimension.hasNoSkylight()) {
-            BlockState var3 = var1.getBlockState(var2);
-            int var4 = var1.getLightAtPos(LightType.SKY, var2) - var1.getAmbientDarkness();
-            float var5 = var1.getSkyAngleRadians(1.0F);
-            float var6 = var5 < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
-            var5 += (var6 - var5) * 0.2F;
-            var4 = Math.round(var4 * MathHelper.cos(var5));
-            var4 = MathHelper.clamp(var4, 0, 15);
+    public void updateState(World world, BlockPos pos) {
+        if (!world.dimension.hasNoSkylight()) {
+            BlockState blockState = world.getBlockState(pos);
+            int i = world.getLightAtPos(LightType.SKY, pos) - world.getAmbientDarkness();
+            float f = world.getSkyAngleRadians(1.0F);
+            float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+            f += (g - f) * 0.2F;
+            i = Math.round(i * MathHelper.cos(f));
+            i = MathHelper.clamp(i, 0, 15);
             if (this.inverted) {
-                var4 = 15 - var4;
+                i = 15 - i;
             }
 
-            if ((Integer)var3.get(POWER) != var4) {
-                var1.setBlockState(var2, var3.with(POWER, var4), 3);
+            if (blockState.get(POWER) != i) {
+                world.setBlockState(pos, blockState.with(POWER, i), 3);
             }
         }
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var4.canModifyWorld()) {
-            if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (player.canModifyWorld()) {
+            if (world.isClient) {
                 return true;
             }
 
             if (this.inverted) {
-                var1.setBlockState(var2, Blocks.DAYLIGHT_DETECTOR.getDefaultState().with(POWER, var3.get(POWER)), 4);
-                Blocks.DAYLIGHT_DETECTOR.updateState(var1, var2);
+                world.setBlockState(pos, Blocks.DAYLIGHT_DETECTOR.getDefaultState().with(POWER, state.get(POWER)), 4);
+                Blocks.DAYLIGHT_DETECTOR.updateState(world, pos);
             } else {
-                var1.setBlockState(var2, Blocks.DAYLIGHT_DETECTOR_INVERTED.getDefaultState().with(POWER, var3.get(POWER)), 4);
-                Blocks.DAYLIGHT_DETECTOR_INVERTED.updateState(var1, var2);
+                world.setBlockState(pos, Blocks.DAYLIGHT_DETECTOR_INVERTED.getDefaultState().with(POWER, state.get(POWER)), 4);
+                Blocks.DAYLIGHT_DETECTOR_INVERTED.updateState(world, pos);
             }
 
             return true;
         } else {
-            return super.onUse(var1, var2, var3, var4, var5, var6, var7, var8);
+            return super.onUse(world, pos, state, player, direction, posX, posY, posZ);
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
@@ -116,18 +117,18 @@ public class DaylightDetectorBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new DaylightDetectorBlockEntity();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(POWER, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(POWER, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(POWER);
+    public int getData(BlockState state) {
+        return state.get(POWER);
     }
 
     @Override
@@ -137,9 +138,9 @@ public class DaylightDetectorBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
         if (!this.inverted) {
-            super.appendItemStacks(var1, var2, var3);
+            super.appendItemStacks(item, group, stacks);
         }
     }
 }

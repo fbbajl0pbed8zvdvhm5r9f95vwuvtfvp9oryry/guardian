@@ -5,8 +5,6 @@ import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2227;
-import net.minecraft.class_2553;
 import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -35,7 +33,7 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
     };
-    private final List beamSegments = Lists.newArrayList();
+    private final List<BeaconBlockEntity.BeamSegment> beamSegments = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
     private long lastBeamRenderTime;
     @Environment(EnvType.CLIENT)
@@ -61,99 +59,99 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
 
     private void addPlayerEffects() {
         if (this.hasValidBase && this.levels > 0 && !this.world.isClient && this.primary > 0) {
-            double var1 = this.levels * 10 + 10;
-            byte var3 = 0;
+            double d = this.levels * 10 + 10;
+            int i = 0;
             if (this.levels >= 4 && this.primary == this.secondary) {
-                var3 = 1;
+                i = 1;
             }
 
-            int var4 = this.pos.getX();
-            int var5 = this.pos.getY();
-            int var6 = this.pos.getZ();
-            Box var7 = new Box(var4, var5, var6, var4 + 1, var5 + 1, var6 + 1).expand(var1, var1, var1).stretch(0.0, this.world.getMaxBuildHeight(), 0.0);
-            List var8 = this.world.getEntitiesInBox(PlayerEntity.class, var7);
+            int j = this.pos.getX();
+            int k = this.pos.getY();
+            int l = this.pos.getZ();
+            Box box = new Box(j, k, l, j + 1, k + 1, l + 1).expand(d, d, d).stretch(0.0, this.world.getMaxBuildHeight(), 0.0);
+            List<PlayerEntity> list = this.world.getEntitiesInBox(PlayerEntity.class, box);
 
-            for (PlayerEntity var10 : var8) {
-                var10.addStatusEffect(new StatusEffectInstance(this.primary, 180, var3, true, true));
+            for (PlayerEntity playerEntity : list) {
+                playerEntity.addStatusEffect(new StatusEffectInstance(this.primary, 180, i, true, true));
             }
 
             if (this.levels >= 4 && this.primary != this.secondary && this.secondary > 0) {
-                for (PlayerEntity var12 : var8) {
-                    var12.addStatusEffect(new StatusEffectInstance(this.secondary, 180, 0, true, true));
+                for (PlayerEntity playerEntity2 : list) {
+                    playerEntity2.addStatusEffect(new StatusEffectInstance(this.secondary, 180, 0, true, true));
                 }
             }
         }
     }
 
     private void updateBeam() {
-        int var1 = this.levels;
-        int var2 = this.pos.getX();
-        int var3 = this.pos.getY();
-        int var4 = this.pos.getZ();
+        int i = this.levels;
+        int j = this.pos.getX();
+        int k = this.pos.getY();
+        int l = this.pos.getZ();
         this.levels = 0;
         this.beamSegments.clear();
         this.hasValidBase = true;
-        class_2227 var5 = new class_2227(SheepEntity.getDyedColor(DyeColor.WHITE));
-        this.beamSegments.add(var5);
-        boolean var6 = true;
-        class_2553 var7 = new class_2553();
+        BeaconBlockEntity.BeamSegment beamSegment = new BeaconBlockEntity.BeamSegment(SheepEntity.getDyedColor(DyeColor.WHITE));
+        this.beamSegments.add(beamSegment);
+        boolean bl = true;
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var8 = var3 + 1; var8 < this.world.getEffectiveHeight(); var8++) {
-            BlockState var9 = this.world.getBlockState(var7.method_10512(var2, var8, var4));
-            float[] var10;
-            if (var9.getBlock() == Blocks.STAINED_GLASS) {
-                var10 = SheepEntity.getDyedColor((DyeColor)var9.get(StainedGlassBlock.COLOR));
+        for (int m = k + 1; m < 256; m++) {
+            BlockState blockState = this.world.getBlockState(mutable.setPosition(j, m, l));
+            float[] fs;
+            if (blockState.getBlock() == Blocks.STAINED_GLASS) {
+                fs = SheepEntity.getDyedColor(blockState.get(StainedGlassBlock.COLOR));
             } else {
-                if (var9.getBlock() != Blocks.STAINED_GLASS_PANE) {
-                    if (var9.getBlock().getOpacity() >= 15) {
+                if (blockState.getBlock() != Blocks.STAINED_GLASS_PANE) {
+                    if (blockState.getBlock().getOpacity() >= 15 && blockState.getBlock() != Blocks.BEDROCK) {
                         this.hasValidBase = false;
                         this.beamSegments.clear();
                         break;
                     }
 
-                    var5.method_8978();
+                    beamSegment.increaseHeight();
                     continue;
                 }
 
-                var10 = SheepEntity.getDyedColor((DyeColor)var9.get(StainedGlassPaneBlock.COLOR));
+                fs = SheepEntity.getDyedColor(blockState.get(StainedGlassPaneBlock.COLOR));
             }
 
-            if (!var6) {
-                var10 = new float[]{
-                    (var5.method_8979()[0] + var10[0]) / 2.0F, (var5.method_8979()[1] + var10[1]) / 2.0F, (var5.method_8979()[2] + var10[2]) / 2.0F
+            if (!bl) {
+                fs = new float[]{
+                    (beamSegment.getColor()[0] + fs[0]) / 2.0F, (beamSegment.getColor()[1] + fs[1]) / 2.0F, (beamSegment.getColor()[2] + fs[2]) / 2.0F
                 };
             }
 
-            if (Arrays.equals(var10, var5.method_8979())) {
-                var5.method_8978();
+            if (Arrays.equals(fs, beamSegment.getColor())) {
+                beamSegment.increaseHeight();
             } else {
-                var5 = new class_2227(var10);
-                this.beamSegments.add(var5);
+                beamSegment = new BeaconBlockEntity.BeamSegment(fs);
+                this.beamSegments.add(beamSegment);
             }
 
-            var6 = false;
+            bl = false;
         }
 
         if (this.hasValidBase) {
-            for (int var14 = 1; var14 <= 4; this.levels = var14++) {
-                int var16 = var3 - var14;
-                if (var16 < 0) {
+            for (int n = 1; n <= 4; this.levels = n++) {
+                int o = k - n;
+                if (o < 0) {
                     break;
                 }
 
-                boolean var18 = true;
+                boolean bl2 = true;
 
-                for (int var11 = var2 - var14; var11 <= var2 + var14 && var18; var11++) {
-                    for (int var12 = var4 - var14; var12 <= var4 + var14; var12++) {
-                        Block var13 = this.world.getBlockState(new BlockPos(var11, var16, var12)).getBlock();
-                        if (var13 != Blocks.EMERALD_BLOCK && var13 != Blocks.GOLD_BLOCK && var13 != Blocks.DIAMOND_BLOCK && var13 != Blocks.IRON_BLOCK) {
-                            var18 = false;
+                for (int p = j - n; p <= j + n && bl2; p++) {
+                    for (int q = l - n; q <= l + n; q++) {
+                        Block block = this.world.getBlockState(new BlockPos(p, o, q)).getBlock();
+                        if (block != Blocks.EMERALD_BLOCK && block != Blocks.GOLD_BLOCK && block != Blocks.DIAMOND_BLOCK && block != Blocks.IRON_BLOCK) {
+                            bl2 = false;
                             break;
                         }
                     }
                 }
 
-                if (!var18) {
+                if (!bl2) {
                     break;
                 }
             }
@@ -163,15 +161,15 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
             }
         }
 
-        if (!this.world.isClient && this.levels == 4 && var1 < this.levels) {
-            for (PlayerEntity var17 : this.world.getEntitiesInBox(PlayerEntity.class, new Box(var2, var3, var4, var2, var3 - 4, var4).expand(10.0, 5.0, 10.0))) {
-                var17.incrementStat(AchievementsAndCriterions.FULL_BEACON);
+        if (!this.world.isClient && this.levels == 4 && i < this.levels) {
+            for (PlayerEntity playerEntity : this.world.getEntitiesInBox(PlayerEntity.class, new Box(j, k, l, j, k - 4, l).expand(10.0, 5.0, 10.0))) {
+                playerEntity.incrementStat(AchievementsAndCriterions.FULL_BEACON);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public List getBeamSegments() {
+    public List<BeaconBlockEntity.BeamSegment> getBeamSegments() {
         return this.beamSegments;
     }
 
@@ -181,10 +179,10 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
             return 0.0F;
         }
 
-        int var1 = (int)(this.world.getLastUpdateTime() - this.lastBeamRenderTime);
+        int i = (int)(this.world.getLastUpdateTime() - this.lastBeamRenderTime);
         this.lastBeamRenderTime = this.world.getLastUpdateTime();
-        if (var1 > 1) {
-            this.beamSpeed -= var1 / 40.0F;
+        if (i > 1) {
+            this.beamSpeed -= i / 40.0F;
             if (this.beamSpeed < 0.0F) {
                 this.beamSpeed = 0.0F;
             }
@@ -200,17 +198,17 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
 
     @Override
     public Packet getPacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.toNbt(var1);
-        return new BlockEntityUpdateS2CPacket(this.pos, 3, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.toNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.primary = var1.getInt("Primary");
-        this.secondary = var1.getInt("Secondary");
-        this.levels = var1.getInt("Levels");
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.primary = nbt.getInt("Primary");
+        this.secondary = nbt.getInt("Secondary");
+        this.levels = nbt.getInt("Levels");
     }
 
     @Environment(EnvType.CLIENT)
@@ -220,11 +218,11 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putInt("Primary", this.primary);
-        var1.putInt("Secondary", this.secondary);
-        var1.putInt("Levels", this.levels);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putInt("Primary", this.primary);
+        nbt.putInt("Secondary", this.secondary);
+        nbt.putInt("Levels", this.levels);
     }
 
     @Override
@@ -233,39 +231,39 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return var1 == 0 ? this.priceStack : null;
+    public ItemStack getInvStack(int slot) {
+        return slot == 0 ? this.priceStack : null;
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (var1 != 0 || this.priceStack == null) {
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (slot != 0 || this.priceStack == null) {
             return null;
-        } else if (var2 >= this.priceStack.count) {
-            ItemStack var3 = this.priceStack;
+        } else if (amount >= this.priceStack.count) {
+            ItemStack itemStack = this.priceStack;
             this.priceStack = null;
-            return var3;
+            return itemStack;
         } else {
-            this.priceStack.count -= var2;
-            return new ItemStack(this.priceStack.getItem(), var2, this.priceStack.getData());
+            this.priceStack.count -= amount;
+            return new ItemStack(this.priceStack.getItem(), amount, this.priceStack.getData());
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (var1 == 0 && this.priceStack != null) {
-            ItemStack var2 = this.priceStack;
+    public ItemStack removeInvStack(int slot) {
+        if (slot == 0 && this.priceStack != null) {
+            ItemStack itemStack = this.priceStack;
             this.priceStack = null;
-            return var2;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        if (var1 == 0) {
-            this.priceStack = var2;
+    public void setInvStack(int slot, ItemStack stack) {
+        if (slot == 0) {
+            this.priceStack = stack;
         }
     }
 
@@ -279,8 +277,8 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String customName) {
+        this.customName = customName;
     }
 
     @Override
@@ -289,23 +287,26 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
-        return var2.getItem() == Items.EMERALD || var2.getItem() == Items.DIAMOND || var2.getItem() == Items.GOLD_INGOT || var2.getItem() == Items.IRON_INGOT;
+    public boolean isValidInvStack(int slot, ItemStack stack) {
+        return stack.getItem() == Items.EMERALD
+            || stack.getItem() == Items.DIAMOND
+            || stack.getItem() == Items.GOLD_INGOT
+            || stack.getItem() == Items.IRON_INGOT;
     }
 
     @Override
@@ -314,13 +315,13 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new BeaconScreenHandler(var1, this);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new BeaconScreenHandler(inventory, this);
     }
 
     @Override
-    public int getProperty(int var1) {
-        switch (var1) {
+    public int getProperty(int key) {
+        switch (key) {
             case 0:
                 return this.levels;
             case 1:
@@ -333,16 +334,16 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
-        switch (var1) {
+    public void setProperty(int id, int value) {
+        switch (id) {
             case 0:
-                this.levels = var2;
+                this.levels = value;
                 break;
             case 1:
-                this.primary = var2;
+                this.primary = value;
                 break;
             case 2:
-                this.secondary = var2;
+                this.secondary = value;
         }
     }
 
@@ -357,12 +358,35 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
     }
 
     @Override
-    public boolean onBlockAction(int var1, int var2) {
-        if (var1 == 1) {
+    public boolean onBlockAction(int code, int data) {
+        if (code == 1) {
             this.tickBeacon();
             return true;
         } else {
-            return super.onBlockAction(var1, var2);
+            return super.onBlockAction(code, data);
+        }
+    }
+
+    public static class BeamSegment {
+        private final float[] color;
+        private int height;
+
+        public BeamSegment(float[] fs) {
+            this.color = fs;
+            this.height = 1;
+        }
+
+        protected void increaseHeight() {
+            this.height++;
+        }
+
+        public float[] getColor() {
+            return this.color;
+        }
+
+        @Environment(EnvType.CLIENT)
+        public int getHeight() {
+            return this.height;
         }
     }
 }

@@ -30,83 +30,83 @@ public class ModelPart {
     public boolean mirror;
     public boolean visible = true;
     public boolean hide;
-    public List cuboids = Lists.newArrayList();
-    public List modelList;
+    public List<ModelBox> cuboids = Lists.newArrayList();
+    public List<ModelPart> modelList;
     public final String name;
     private EntityModel renderer;
     public float offsetX;
     public float offsetY;
     public float offsetZ;
 
-    public ModelPart(EntityModel var1, String var2) {
-        this.renderer = var1;
-        var1.parts.add(this);
-        this.name = var2;
-        this.setTextureSize(var1.textureWidth, var1.textureHeight);
+    public ModelPart(EntityModel entityModel, String string) {
+        this.renderer = entityModel;
+        entityModel.parts.add(this);
+        this.name = string;
+        this.setTextureSize(entityModel.textureWidth, entityModel.textureHeight);
     }
 
-    public ModelPart(EntityModel var1) {
-        this(var1, null);
+    public ModelPart(EntityModel entityModel) {
+        this(entityModel, null);
     }
 
-    public ModelPart(EntityModel var1, int var2, int var3) {
-        this(var1);
-        this.setTextureOffset(var2, var3);
+    public ModelPart(EntityModel entityModel, int i, int j) {
+        this(entityModel);
+        this.setTextureOffset(i, j);
     }
 
-    public void add(ModelPart var1) {
+    public void add(ModelPart part) {
         if (this.modelList == null) {
             this.modelList = Lists.newArrayList();
         }
 
-        this.modelList.add(var1);
+        this.modelList.add(part);
     }
 
-    public ModelPart setTextureOffset(int var1, int var2) {
-        this.textureOffsetU = var1;
-        this.textureOffsetV = var2;
+    public ModelPart setTextureOffset(int textureOffsetU, int textureOffsetV) {
+        this.textureOffsetU = textureOffsetU;
+        this.textureOffsetV = textureOffsetV;
         return this;
     }
 
-    public ModelPart addCuboid(String var1, float var2, float var3, float var4, int var5, int var6, int var7) {
-        var1 = this.name + "." + var1;
-        TextureOffset var8 = this.renderer.getTexture(var1);
-        this.setTextureOffset(var8.x, var8.y);
-        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var2, var3, var4, var5, var6, var7, 0.0F).setName(var1));
+    public ModelPart addCuboid(String name, float x, float y, float z, int sizeX, int sizeY, int sizeZ) {
+        name = this.name + "." + name;
+        TextureOffset textureOffset = this.renderer.getTexture(name);
+        this.setTextureOffset(textureOffset.x, textureOffset.y);
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, x, y, z, sizeX, sizeY, sizeZ, 0.0F).setName(name));
         return this;
     }
 
-    public ModelPart addCuboid(float var1, float var2, float var3, int var4, int var5, int var6) {
-        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var1, var2, var3, var4, var5, var6, 0.0F));
+    public ModelPart addCuboid(float x, float y, float z, int sizeX, int sizeY, int sizeZ) {
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, x, y, z, sizeX, sizeY, sizeZ, 0.0F));
         return this;
     }
 
-    public ModelPart addCuboid(float var1, float var2, float var3, int var4, int var5, int var6, boolean var7) {
-        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var1, var2, var3, var4, var5, var6, 0.0F, var7));
+    public ModelPart addCuboid(float x, float y, float z, int sizeX, int sizeY, int sizeZ, boolean mirror) {
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, x, y, z, sizeX, sizeY, sizeZ, 0.0F, mirror));
         return this;
     }
 
-    public void addCuboid(float var1, float var2, float var3, int var4, int var5, int var6, float var7) {
-        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, var1, var2, var3, var4, var5, var6, var7));
+    public void addCuboid(float x, float y, float z, int sizeX, int sizeY, int sizeZ, float reduction) {
+        this.cuboids.add(new ModelBox(this, this.textureOffsetU, this.textureOffsetV, x, y, z, sizeX, sizeY, sizeZ, reduction));
     }
 
-    public void setPivot(float var1, float var2, float var3) {
-        this.pivotX = var1;
-        this.pivotY = var2;
-        this.pivotZ = var3;
+    public void setPivot(float x, float y, float z) {
+        this.pivotX = x;
+        this.pivotY = y;
+        this.pivotZ = z;
     }
 
-    public void render(float var1) {
+    public void render(float scale) {
         if (!this.hide) {
             if (this.visible) {
                 if (!this.compiledList) {
-                    this.compileList(var1);
+                    this.compileList(scale);
                 }
 
                 GlStateManager.translate(this.offsetX, this.offsetY, this.offsetZ);
                 if (this.posX != 0.0F || this.posY != 0.0F || this.posZ != 0.0F) {
                     GlStateManager.pushMatrix();
-                    GlStateManager.translate(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    GlStateManager.translate(this.pivotX * scale, this.pivotY * scale, this.pivotZ * scale);
                     if (this.posZ != 0.0F) {
                         GlStateManager.rotate(this.posZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
@@ -121,8 +121,8 @@ public class ModelPart {
 
                     GlStateManager.callList(this.glList);
                     if (this.modelList != null) {
-                        for (int var4 = 0; var4 < this.modelList.size(); var4++) {
-                            ((ModelPart)this.modelList.get(var4)).render(var1);
+                        for (int i = 0; i < this.modelList.size(); i++) {
+                            this.modelList.get(i).render(scale);
                         }
                     }
 
@@ -130,20 +130,20 @@ public class ModelPart {
                 } else if (this.pivotX == 0.0F && this.pivotY == 0.0F && this.pivotZ == 0.0F) {
                     GlStateManager.callList(this.glList);
                     if (this.modelList != null) {
-                        for (int var3 = 0; var3 < this.modelList.size(); var3++) {
-                            ((ModelPart)this.modelList.get(var3)).render(var1);
+                        for (int k = 0; k < this.modelList.size(); k++) {
+                            this.modelList.get(k).render(scale);
                         }
                     }
                 } else {
-                    GlStateManager.translate(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    GlStateManager.translate(this.pivotX * scale, this.pivotY * scale, this.pivotZ * scale);
                     GlStateManager.callList(this.glList);
                     if (this.modelList != null) {
-                        for (int var2 = 0; var2 < this.modelList.size(); var2++) {
-                            ((ModelPart)this.modelList.get(var2)).render(var1);
+                        for (int j = 0; j < this.modelList.size(); j++) {
+                            this.modelList.get(j).render(scale);
                         }
                     }
 
-                    GlStateManager.translate(-this.pivotX * var1, -this.pivotY * var1, -this.pivotZ * var1);
+                    GlStateManager.translate(-this.pivotX * scale, -this.pivotY * scale, -this.pivotZ * scale);
                 }
 
                 GlStateManager.translate(-this.offsetX, -this.offsetY, -this.offsetZ);
@@ -151,15 +151,15 @@ public class ModelPart {
         }
     }
 
-    public void rotateAndRender(float var1) {
+    public void rotateAndRender(float scale) {
         if (!this.hide) {
             if (this.visible) {
                 if (!this.compiledList) {
-                    this.compileList(var1);
+                    this.compileList(scale);
                 }
 
                 GlStateManager.pushMatrix();
-                GlStateManager.translate(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                GlStateManager.translate(this.pivotX * scale, this.pivotY * scale, this.pivotZ * scale);
                 if (this.posY != 0.0F) {
                     GlStateManager.rotate(this.posY * (180.0F / (float)Math.PI), 0.0F, 1.0F, 0.0F);
                 }
@@ -178,15 +178,15 @@ public class ModelPart {
         }
     }
 
-    public void preRender(float var1) {
+    public void preRender(float scale) {
         if (!this.hide) {
             if (this.visible) {
                 if (!this.compiledList) {
-                    this.compileList(var1);
+                    this.compileList(scale);
                 }
 
                 if (this.posX != 0.0F || this.posY != 0.0F || this.posZ != 0.0F) {
-                    GlStateManager.translate(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    GlStateManager.translate(this.pivotX * scale, this.pivotY * scale, this.pivotZ * scale);
                     if (this.posZ != 0.0F) {
                         GlStateManager.rotate(this.posZ * (180.0F / (float)Math.PI), 0.0F, 0.0F, 1.0F);
                     }
@@ -199,28 +199,28 @@ public class ModelPart {
                         GlStateManager.rotate(this.posX * (180.0F / (float)Math.PI), 1.0F, 0.0F, 0.0F);
                     }
                 } else if (this.pivotX != 0.0F || this.pivotY != 0.0F || this.pivotZ != 0.0F) {
-                    GlStateManager.translate(this.pivotX * var1, this.pivotY * var1, this.pivotZ * var1);
+                    GlStateManager.translate(this.pivotX * scale, this.pivotY * scale, this.pivotZ * scale);
                 }
             }
         }
     }
 
-    private void compileList(float var1) {
+    private void compileList(float scale) {
         this.glList = GlAllocationUtils.genLists(1);
         GL11.glNewList(this.glList, 4864);
-        BufferBuilder var2 = Tessellator.getInstance().getBuffer();
+        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
 
-        for (int var3 = 0; var3 < this.cuboids.size(); var3++) {
-            ((ModelBox)this.cuboids.get(var3)).draw(var2, var1);
+        for (int i = 0; i < this.cuboids.size(); i++) {
+            this.cuboids.get(i).draw(bufferBuilder, scale);
         }
 
         GL11.glEndList();
         this.compiledList = true;
     }
 
-    public ModelPart setTextureSize(int var1, int var2) {
-        this.textureWidth = var1;
-        this.textureHeight = var2;
+    public ModelPart setTextureSize(int width, int height) {
+        this.textureWidth = width;
+        this.textureHeight = height;
         return this;
     }
 }

@@ -9,25 +9,25 @@ public class PrintStreamLogger extends PrintStream {
     private static final Logger LOGGER = LogManager.getLogger();
     private final String name;
 
-    public PrintStreamLogger(String var1, OutputStream var2) {
-        super(var2);
-        this.name = var1;
+    public PrintStreamLogger(String string, OutputStream outputStream) {
+        super(outputStream);
+        this.name = string;
     }
 
     @Override
-    public void println(String var1) {
-        this.log(var1);
+    public void println(String message) {
+        this.log(message);
     }
 
     @Override
-    public void println(Object var1) {
-        this.log(String.valueOf(var1));
+    public void println(Object message) {
+        this.log(String.valueOf(message));
     }
 
-    private void log(String var1) {
-        StackTraceElement[] var2 = Thread.currentThread().getStackTrace();
-        StackTraceElement var3 = var2[Math.min(3, var2.length)];
-        LOGGER.info("[{}]@.({}:{}): {}", this.name, var3.getFileName(), var3.getLineNumber(), var1);
+    private void log(String message) {
+        StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
+        StackTraceElement stackTraceElement = stackTraceElements[Math.min(3, stackTraceElements.length)];
+        LOGGER.info("[{}]@.({}:{}): {}", this.name, stackTraceElement.getFileName(), stackTraceElement.getLineNumber(), message);
     }
 }
 

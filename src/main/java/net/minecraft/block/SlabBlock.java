@@ -4,13 +4,13 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2192;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Property;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -18,10 +18,10 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class SlabBlock extends Block {
-    public static final EnumProperty HALF = EnumProperty.of("half", class_2192.class);
+    public static final EnumProperty<SlabBlock.SlabType> HALF = EnumProperty.of("half", SlabBlock.SlabType.class);
 
-    public SlabBlock(Material var1) {
-        super(var1);
+    public SlabBlock(Material material) {
+        super(material);
         if (this.isDoubleSlab()) {
             this.fullBlock = true;
         } else {
@@ -37,13 +37,13 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
         if (this.isDoubleSlab()) {
             this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         } else {
-            BlockState var3 = var1.getBlockState(var2);
-            if (var3.getBlock() == this) {
-                if (var3.get(HALF) == class_2192.TOP) {
+            BlockState blockState = view.getBlockState(pos);
+            if (blockState.getBlock() == this) {
+                if (blockState.get(HALF) == SlabBlock.SlabType.TOP) {
                     this.setBoundingBox(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
                 } else {
                     this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
@@ -62,9 +62,9 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        this.setBoundingBox(var1, var2);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+    public void appendCollisionBoxes(World world, BlockPos pos, BlockState state, Box box, List<Box> list, Entity entity) {
+        this.setBoundingBox(world, pos);
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
     }
 
     @Override
@@ -73,17 +73,17 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = super.getStateFromData(var1, var2, var3, var4, var5, var6, var7, var8).with(HALF, class_2192.BOTTOM);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        BlockState blockState = super.getStateFromData(world, pos, dir, x, y, z, id, entity).with(HALF, SlabBlock.SlabType.BOTTOM);
         if (this.isDoubleSlab()) {
-            return var9;
+            return blockState;
         } else {
-            return var3 != Direction.DOWN && (var3 == Direction.UP || !(var5 > 0.5)) ? var9 : var9.with(HALF, class_2192.TOP);
+            return dir != Direction.DOWN && (dir == Direction.UP || !(y > 0.5)) ? blockState : blockState.with(HALF, SlabBlock.SlabType.TOP);
         }
     }
 
     @Override
-    public int getDropCount(Random var1) {
+    public int getDropCount(Random rand) {
         return this.isDoubleSlab() ? 2 : 1;
     }
 
@@ -94,49 +94,70 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
         if (this.isDoubleSlab()) {
-            return super.isSideInvisible(var1, var2, var3);
+            return super.isSideInvisible(view, pos, facing);
         }
 
-        if (var3 != Direction.UP && var3 != Direction.DOWN && !super.isSideInvisible(var1, var2, var3)) {
+        if (facing != Direction.UP && facing != Direction.DOWN && !super.isSideInvisible(view, pos, facing)) {
             return false;
         }
 
-        BlockPos var4 = var2.offset(var3.getOpposite());
-        BlockState var5 = var1.getBlockState(var2);
-        BlockState var6 = var1.getBlockState(var4);
-        boolean var7 = isSlab(var5.getBlock()) && var5.get(HALF) == class_2192.TOP;
-        boolean var8 = isSlab(var6.getBlock()) && var6.get(HALF) == class_2192.TOP;
-        if (var8) {
-            if (var3 == Direction.DOWN) {
+        BlockPos blockPos = pos.offset(facing.getOpposite());
+        BlockState blockState = view.getBlockState(pos);
+        BlockState blockState2 = view.getBlockState(blockPos);
+        boolean bl = isSlab(blockState.getBlock()) && blockState.get(HALF) == SlabBlock.SlabType.TOP;
+        boolean bl2 = isSlab(blockState2.getBlock()) && blockState2.get(HALF) == SlabBlock.SlabType.TOP;
+        if (bl2) {
+            if (facing == Direction.DOWN) {
                 return true;
             } else {
-                return var3 == Direction.UP && super.isSideInvisible(var1, var2, var3) ? true : !isSlab(var5.getBlock()) || !var7;
+                return facing == Direction.UP && super.isSideInvisible(view, pos, facing) ? true : !isSlab(blockState.getBlock()) || !bl;
             }
-        } else if (var3 == Direction.UP) {
+        } else if (facing == Direction.UP) {
             return true;
         } else {
-            return var3 == Direction.DOWN && super.isSideInvisible(var1, var2, var3) ? true : !isSlab(var5.getBlock()) || var7;
+            return facing == Direction.DOWN && super.isSideInvisible(view, pos, facing) ? true : !isSlab(blockState.getBlock()) || bl;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    protected static boolean isSlab(Block var0) {
-        return var0 == Blocks.STONE_SLAB || var0 == Blocks.WOODEN_SLAB || var0 == Blocks.STONE_SLAB2;
+    protected static boolean isSlab(Block block) {
+        return block == Blocks.STONE_SLAB || block == Blocks.WOODEN_SLAB || block == Blocks.STONE_SLAB2;
     }
 
     public abstract String getVariantTranslationKey(int slabType);
 
     @Override
-    public int getMeta(World var1, BlockPos var2) {
-        return super.getMeta(var1, var2) & 7;
+    public int getMeta(World world, BlockPos pos) {
+        return super.getMeta(world, pos) & 7;
     }
 
     public abstract boolean isDoubleSlab();
 
-    public abstract Property getSlabProperty();
+    public abstract Property<?> getSlabProperty();
 
     public abstract Object getSlabType(ItemStack stack);
+
+    public enum SlabType implements StringIdentifiable {
+        TOP("top"),
+        BOTTOM("bottom");
+
+        private final String name;
+
+        SlabType(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+    }
 }
 

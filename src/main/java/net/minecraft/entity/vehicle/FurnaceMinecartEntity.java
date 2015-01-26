@@ -1,6 +1,5 @@
 package net.minecraft.entity.vehicle;
 
-import net.minecraft.class_2638;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
@@ -20,17 +19,17 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     public double pushX;
     public double pushZ;
 
-    public FurnaceMinecartEntity(World var1) {
-        super(var1);
+    public FurnaceMinecartEntity(World world) {
+        super(world);
     }
 
-    public FurnaceMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public FurnaceMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public class_2638 method_11169() {
-        return class_2638.FURNACE;
+    public AbstractMinecartEntity.Type getMinecartType() {
+        return AbstractMinecartEntity.Type.FURNACE;
     }
 
     @Override
@@ -62,45 +61,45 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
-        if (!var1.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
+        if (!damageSource.isExplosive() && this.world.getGameRules().getBoolean("doEntityDrops")) {
             this.dropItem(new ItemStack(Blocks.FURNACE, 1), 0.0F);
         }
     }
 
     @Override
-    protected void moveOnRail(BlockPos var1, BlockState var2) {
-        super.moveOnRail(var1, var2);
-        double var3 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var3 > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
-            var3 = MathHelper.sqrt(var3);
-            this.pushX /= var3;
-            this.pushZ /= var3;
+    protected void moveOnRail(BlockPos pos, BlockState state) {
+        super.moveOnRail(pos, state);
+        double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (d > 1.0E-4 && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.001) {
+            d = MathHelper.sqrt(d);
+            this.pushX /= d;
+            this.pushZ /= d;
             if (this.pushX * this.velocityX + this.pushZ * this.velocityZ < 0.0) {
                 this.pushX = 0.0;
                 this.pushZ = 0.0;
             } else {
-                double var5 = var3 / this.getMaxOffRailSpeed();
-                this.pushX *= var5;
-                this.pushZ *= var5;
+                double e = d / this.getMaxOffRailSpeed();
+                this.pushX *= e;
+                this.pushZ *= e;
             }
         }
     }
 
     @Override
     protected void applySlowdown() {
-        double var1 = this.pushX * this.pushX + this.pushZ * this.pushZ;
-        if (var1 > 1.0E-4) {
-            var1 = MathHelper.sqrt(var1);
-            this.pushX /= var1;
-            this.pushZ /= var1;
-            double var3 = 1.0;
+        double d = this.pushX * this.pushX + this.pushZ * this.pushZ;
+        if (d > 1.0E-4) {
+            d = MathHelper.sqrt(d);
+            this.pushX /= d;
+            this.pushZ /= d;
+            double e = 1.0;
             this.velocityX *= 0.8F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.8F;
-            this.velocityX = this.velocityX + this.pushX * var3;
-            this.velocityZ = this.velocityZ + this.pushZ * var3;
+            this.velocityX = this.velocityX + this.pushX * e;
+            this.velocityZ = this.velocityZ + this.pushZ * e;
         } else {
             this.velocityX *= 0.98F;
             this.velocityY *= 0.0;
@@ -111,43 +110,43 @@ public class FurnaceMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    public boolean openInventory(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getMainHandStack();
-        if (var2 != null && var2.getItem() == Items.COAL) {
-            if (!var1.abilities.creativeMode && --var2.count == 0) {
-                var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+    public boolean openInventory(PlayerEntity player) {
+        ItemStack itemStack = player.inventory.getMainHandStack();
+        if (itemStack != null && itemStack.getItem() == Items.COAL) {
+            if (!player.abilities.creativeMode && --itemStack.count == 0) {
+                player.inventory.setInvStack(player.inventory.selectedSlot, null);
             }
 
             this.fuel += 3600;
         }
 
-        this.pushX = this.x - var1.x;
-        this.pushZ = this.z - var1.z;
+        this.pushX = this.x - player.x;
+        this.pushZ = this.z - player.z;
         return true;
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putDouble("PushX", this.pushX);
-        var1.putDouble("PushZ", this.pushZ);
-        var1.putShort("Fuel", (short)this.fuel);
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putDouble("PushX", this.pushX);
+        nbt.putDouble("PushZ", this.pushZ);
+        nbt.putShort("Fuel", (short)this.fuel);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.pushX = var1.getDouble("PushX");
-        this.pushZ = var1.getDouble("PushZ");
-        this.fuel = var1.getShort("Fuel");
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.pushX = nbt.getDouble("PushX");
+        this.pushZ = nbt.getDouble("PushZ");
+        this.fuel = nbt.getShort("Fuel");
     }
 
     protected boolean isLit() {
         return (this.dataTracker.getByte(16) & 1) != 0;
     }
 
-    protected void setLit(boolean var1) {
-        if (var1) {
+    protected void setLit(boolean lit) {
+        if (lit) {
             this.dataTracker.setProperty(16, (byte)(this.dataTracker.getByte(16) | 1));
         } else {
             this.dataTracker.setProperty(16, (byte)(this.dataTracker.getByte(16) & -2));

@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.Entity;
@@ -27,40 +26,40 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        BlockPos var5 = var2.up();
-        if (var1.isAir(var5)) {
-            int var6 = 1;
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        BlockPos blockPos = pos.up();
+        if (world.isAir(blockPos)) {
+            int i = 1;
 
-            while (var1.getBlockState(var2.down(var6)).getBlock() == this) {
-                var6++;
+            while (world.getBlockState(pos.down(i)).getBlock() == this) {
+                i++;
             }
 
-            if (var6 < 3) {
-                int var7 = (Integer)var3.get(AGE);
-                if (var7 == 15) {
-                    var1.setBlockState(var5, this.getDefaultState());
-                    BlockState var8 = var3.with(AGE, 0);
-                    var1.setBlockState(var2, var8, 4);
-                    this.neighborUpdate(var1, var5, var8, this);
+            if (i < 3) {
+                int j = state.get(AGE);
+                if (j == 15) {
+                    world.setBlockState(blockPos, this.getDefaultState());
+                    BlockState blockState = state.with(AGE, 0);
+                    world.setBlockState(pos, blockState, 4);
+                    this.neighborUpdate(world, blockPos, blockState, this);
                 } else {
-                    var1.setBlockState(var2, var3.with(AGE, var7 + 1), 4);
+                    world.setBlockState(pos, state.with(AGE, j + 1), 4);
                 }
             }
         }
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
-        float var4 = 0.0625F;
-        return new Box(var2.getX() + var4, var2.getY(), var2.getZ() + var4, var2.getX() + 1 - var4, var2.getY() + 1 - var4, var2.getZ() + 1 - var4);
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
+        float f = 0.0625F;
+        return new Box(pos.getX() + f, pos.getY(), pos.getZ() + f, pos.getX() + 1 - f, pos.getY() + 1 - f, pos.getZ() + 1 - f);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getSelectionBox(World var1, BlockPos var2) {
-        float var3 = 0.0625F;
-        return new Box(var2.getX() + var3, var2.getY(), var2.getZ() + var3, var2.getX() + 1 - var3, var2.getY() + 1, var2.getZ() + 1 - var3);
+    public Box getSelectionBox(World world, BlockPos pos) {
+        float f = 0.0625F;
+        return new Box(pos.getX() + f, pos.getY(), pos.getZ() + f, pos.getX() + 1 - f, pos.getY() + 1, pos.getZ() + 1 - f);
     }
 
     @Override
@@ -74,31 +73,31 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return super.canBePlacedAtPos(var1, var2) ? this.canPlaceCactusAt(var1, var2) : false;
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return super.canBePlacedAtPos(world, pos) ? this.canPlaceCactusAt(world, pos) : false;
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.canPlaceCactusAt(var1, var2)) {
-            var1.removeBlock(var2, true);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!this.canPlaceCactusAt(world, pos)) {
+            world.removeBlock(pos, true);
         }
     }
 
-    public boolean canPlaceCactusAt(World var1, BlockPos var2) {
-        for (Direction var4 : class_2560.HORIZONTAL) {
-            if (var1.getBlockState(var2.offset(var4)).getBlock().getMaterial().isSolid()) {
+    public boolean canPlaceCactusAt(World world, BlockPos pos) {
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (world.getBlockState(pos.offset(direction)).getBlock().getMaterial().isSolid()) {
                 return false;
             }
         }
 
-        Block var5 = var1.getBlockState(var2.down()).getBlock();
-        return var5 == Blocks.CACTUS || var5 == Blocks.SAND;
+        Block block = world.getBlockState(pos.down()).getBlock();
+        return block == Blocks.CACTUS || block == Blocks.SAND;
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        var4.damage(DamageSource.CACTUS, 1.0F);
+    public void onEntityCollision(World world, BlockPos pos, BlockState state, Entity entity) {
+        entity.damage(DamageSource.CACTUS, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -108,13 +107,13 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(AGE, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(AGE, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(AGE);
+    public int getData(BlockState state) {
+        return state.get(AGE);
     }
 
     @Override

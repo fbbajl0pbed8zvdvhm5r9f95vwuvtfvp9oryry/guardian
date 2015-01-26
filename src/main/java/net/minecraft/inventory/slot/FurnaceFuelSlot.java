@@ -6,22 +6,22 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 public class FurnaceFuelSlot extends Slot {
-    public FurnaceFuelSlot(Inventory var1, int var2, int var3, int var4) {
-        super(var1, var2, var3, var4);
+    public FurnaceFuelSlot(Inventory inventory, int i, int j, int k) {
+        super(inventory, i, j, k);
     }
 
     @Override
-    public boolean canInsert(ItemStack var1) {
-        return FurnaceBlockEntity.isFuel(var1) || isBucket(var1);
+    public boolean canInsert(ItemStack stack) {
+        return FurnaceBlockEntity.isFuel(stack) || isBucket(stack);
     }
 
     @Override
-    public int getMaxStackAmount(ItemStack var1) {
-        return isBucket(var1) ? 1 : super.getMaxStackAmount(var1);
+    public int getMaxStackAmount(ItemStack stack) {
+        return isBucket(stack) ? 1 : super.getMaxStackAmount(stack);
     }
 
-    public static boolean isBucket(ItemStack var0) {
-        return var0 != null && var0.getItem() != null && var0.getItem() == Items.BUCKET;
+    public static boolean isBucket(ItemStack stack) {
+        return stack != null && stack.getItem() != null && stack.getItem() == Items.BUCKET;
     }
 }
 

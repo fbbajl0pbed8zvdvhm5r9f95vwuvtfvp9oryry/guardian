@@ -12,34 +12,34 @@ import net.minecraft.entity.passive.HorseBaseEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class HorseBaseEntityRenderer extends MobEntityRenderer {
-    private static final Map MODEL_IDENTIFIERS = Maps.newHashMap();
+public class HorseBaseEntityRenderer extends MobEntityRenderer<HorseBaseEntity> {
+    private static final Map<String, Identifier> MODEL_IDENTIFIERS = Maps.newHashMap();
     private static final Identifier WHITE_HORSE = new Identifier("textures/entity/horse/horse_white.png");
     private static final Identifier MULE = new Identifier("textures/entity/horse/mule.png");
     private static final Identifier DONKEY = new Identifier("textures/entity/horse/donkey.png");
     private static final Identifier ZOMBIE_HORSE = new Identifier("textures/entity/horse/horse_zombie.png");
     private static final Identifier SKELETON_HORSE = new Identifier("textures/entity/horse/horse_skeleton.png");
 
-    public HorseBaseEntityRenderer(EntityRenderDispatcher var1, HorseBaseEntityModel var2, float var3) {
-        super(var1, var2, var3);
+    public HorseBaseEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, HorseBaseEntityModel horseBaseEntityModel, float f) {
+        super(entityRenderDispatcher, horseBaseEntityModel, f);
     }
 
-    protected void scale(HorseBaseEntity var1, float var2) {
-        float var3 = 1.0F;
-        int var4 = var1.getType();
-        if (var4 == 1) {
-            var3 *= 0.87F;
-        } else if (var4 == 2) {
-            var3 *= 0.92F;
+    protected void scale(HorseBaseEntity horseBaseEntity, float f) {
+        float g = 1.0F;
+        int i = horseBaseEntity.getType();
+        if (i == 1) {
+            g *= 0.87F;
+        } else if (i == 2) {
+            g *= 0.92F;
         }
 
-        GlStateManager.scale(var3, var3, var3);
-        super.scale(var1, var2);
+        GlStateManager.scale(g, g, g);
+        super.scale(horseBaseEntity, f);
     }
 
-    protected Identifier getTexture(HorseBaseEntity var1) {
-        if (!var1.method_6271()) {
-            switch (var1.getType()) {
+    protected Identifier getTexture(HorseBaseEntity horseBaseEntity) {
+        if (!horseBaseEntity.method_6271()) {
+            switch (horseBaseEntity.getType()) {
                 case 0:
                 default:
                     return WHITE_HORSE;
@@ -53,24 +53,24 @@ public class HorseBaseEntityRenderer extends MobEntityRenderer {
                     return SKELETON_HORSE;
             }
         } else {
-            return this.method_5756(var1);
+            return this.method_5756(horseBaseEntity);
         }
     }
 
-    private Identifier method_5756(HorseBaseEntity var1) {
-        String var2 = var1.method_6272();
-        if (!var1.method_11071()) {
+    private Identifier method_5756(HorseBaseEntity horse) {
+        String string = horse.method_6272();
+        if (!horse.method_11071()) {
             return null;
         }
 
-        Identifier var3 = (Identifier)MODEL_IDENTIFIERS.get(var2);
-        if (var3 == null) {
-            var3 = new Identifier(var2);
-            MinecraftClient.getInstance().getTextureManager().loadTexture(var3, new LayeredTexture(var1.method_6273()));
-            MODEL_IDENTIFIERS.put(var2, var3);
+        Identifier identifier = MODEL_IDENTIFIERS.get(string);
+        if (identifier == null) {
+            identifier = new Identifier(string);
+            MinecraftClient.getInstance().getTextureManager().loadTexture(identifier, new LayeredTexture(horse.method_6273()));
+            MODEL_IDENTIFIERS.put(string, identifier);
         }
 
-        return var3;
+        return identifier;
     }
 }
 

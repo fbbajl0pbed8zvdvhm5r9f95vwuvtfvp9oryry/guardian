@@ -9,16 +9,21 @@ import net.minecraft.world.World;
 
 public class DeadbushFeature extends Feature {
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        Block var4;
-        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.FOLIAGE) && var3.getY() > 0) {
-            var3 = var3.down();
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        Block block;
+        while (
+            ((block = world.getBlockState(blockPos).getBlock()).getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE)
+                && blockPos.getY() > 0
+        ) {
+            blockPos = blockPos.down();
         }
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            BlockPos var6 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var6) && Blocks.DEADBUSH.canPlantAt(var1, var6, Blocks.DEADBUSH.getDefaultState())) {
-                var1.setBlockState(var6, Blocks.DEADBUSH.getDefaultState(), 2);
+        for (int i = 0; i < 4; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
+            );
+            if (world.isAir(blockPos2) && Blocks.DEADBUSH.canPlantAt(world, blockPos2, Blocks.DEADBUSH.getDefaultState())) {
+                world.setBlockState(blockPos2, Blocks.DEADBUSH.getDefaultState(), 2);
             }
         }
 

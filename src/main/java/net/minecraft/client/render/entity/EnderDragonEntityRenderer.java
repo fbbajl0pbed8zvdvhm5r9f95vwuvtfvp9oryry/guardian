@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.render.entity.feature.DragonEyesFeatureRenderer;
 import net.minecraft.client.render.entity.feature.EnderDragonDeathFeature;
 import net.minecraft.client.render.entity.model.EnderDragonModel;
@@ -15,112 +16,110 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class EnderDragonEntityRenderer extends MobEntityRenderer {
+public class EnderDragonEntityRenderer extends MobEntityRenderer<EnderDragonEntity> {
     private static final Identifier CRYSTAL_BEAM_TEXTURE = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
     private static final Identifier EXPLOSION_TEXTURE = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_TEXTURE = new Identifier("textures/entity/enderdragon/dragon.png");
     protected EnderDragonModel dragonModel = (EnderDragonModel)this.model;
 
-    public EnderDragonEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new EnderDragonModel(0.0F), 0.5F);
+    public EnderDragonEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new EnderDragonModel(0.0F), 0.5F);
         this.addFeature(new DragonEyesFeatureRenderer(this));
         this.addFeature(new EnderDragonDeathFeature());
     }
 
-    protected void method_5777(EnderDragonEntity var1, float var2, float var3, float var4) {
-        float var5 = (float)var1.getSegmentProperties(7, var4)[0];
-        float var6 = (float)(var1.getSegmentProperties(5, var4)[1] - var1.getSegmentProperties(10, var4)[1]);
-        GlStateManager.rotate(-var5, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(var6 * 10.0F, 1.0F, 0.0F, 0.0F);
+    protected void method_5777(EnderDragonEntity enderDragonEntity, float f, float g, float h) {
+        float i = (float)enderDragonEntity.getSegmentProperties(7, h)[0];
+        float j = (float)(enderDragonEntity.getSegmentProperties(5, h)[1] - enderDragonEntity.getSegmentProperties(10, h)[1]);
+        GlStateManager.rotate(-i, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate(j * 10.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.translate(0.0F, 0.0F, 1.0F);
-        if (var1.deathTime > 0) {
-            float var7 = (var1.deathTime + var4 - 1.0F) / 20.0F * 1.6F;
-            var7 = MathHelper.sqrt(var7);
-            if (var7 > 1.0F) {
-                var7 = 1.0F;
+        if (enderDragonEntity.deathTime > 0) {
+            float k = (enderDragonEntity.deathTime + h - 1.0F) / 20.0F * 1.6F;
+            k = MathHelper.sqrt(k);
+            if (k > 1.0F) {
+                k = 1.0F;
             }
 
-            GlStateManager.rotate(var7 * this.method_5771(var1), 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(k * this.method_5771(enderDragonEntity), 0.0F, 0.0F, 1.0F);
         }
     }
 
-    protected void renderModel(EnderDragonEntity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        if (var1.field_3746 > 0) {
-            float var8 = var1.field_3746 / 200.0F;
+    protected void renderModel(EnderDragonEntity enderDragonEntity, float f, float g, float h, float i, float j, float k) {
+        if (enderDragonEntity.field_3746 > 0) {
+            float l = enderDragonEntity.field_3746 / 200.0F;
             GlStateManager.depthFunc(515);
             GlStateManager.enableAlphaTest();
-            GlStateManager.alphaFunc(516, var8);
+            GlStateManager.alphaFunc(516, l);
             this.bindTexture(EXPLOSION_TEXTURE);
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
+            this.model.render(enderDragonEntity, f, g, h, i, j, k);
             GlStateManager.alphaFunc(516, 0.1F);
             GlStateManager.depthFunc(514);
         }
 
-        this.bindTexture(var1);
-        this.model.render(var1, var2, var3, var4, var5, var6, var7);
-        if (var1.hurtTime > 0) {
+        this.bindTexture(enderDragonEntity);
+        this.model.render(enderDragonEntity, f, g, h, i, j, k);
+        if (enderDragonEntity.hurtTime > 0) {
             GlStateManager.depthFunc(514);
             GlStateManager.disableTexture();
             GlStateManager.enableBlend();
             GlStateManager.blendFunc(770, 771);
             GlStateManager.color(1.0F, 0.0F, 0.0F, 0.5F);
-            this.model.render(var1, var2, var3, var4, var5, var6, var7);
+            this.model.render(enderDragonEntity, f, g, h, i, j, k);
             GlStateManager.enableTexture();
             GlStateManager.disableBlend();
             GlStateManager.depthFunc(515);
         }
     }
 
-    public void render(EnderDragonEntity var1, double var2, double var4, double var6, float var8, float var9) {
-        BossBar.update(var1, false);
-        super.render(var1, var2, var4, var6, var8, var9);
-        if (var1.connectedCrystal != null) {
-            this.method_10194(var1, var2, var4, var6, var9);
+    public void render(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, float h) {
+        BossBar.update(enderDragonEntity, false);
+        super.render(enderDragonEntity, d, e, f, g, h);
+        if (enderDragonEntity.connectedCrystal != null) {
+            this.method_10194(enderDragonEntity, d, e, f, h);
         }
     }
 
-    protected void method_10194(EnderDragonEntity var1, double var2, double var4, double var6, float var8) {
-        float var9 = var1.connectedCrystal.endCrystalAge + var8;
-        float var10 = MathHelper.sin(var9 * 0.2F) / 2.0F + 0.5F;
-        var10 = (var10 * var10 + var10) * 0.2F;
-        float var11 = (float)(var1.connectedCrystal.x - var1.x - (var1.prevX - var1.x) * (1.0F - var8));
-        float var12 = (float)(var10 + var1.connectedCrystal.y - 1.0 - var1.y - (var1.prevY - var1.y) * (1.0F - var8));
-        float var13 = (float)(var1.connectedCrystal.z - var1.z - (var1.prevZ - var1.z) * (1.0F - var8));
-        float var14 = MathHelper.sqrt(var11 * var11 + var13 * var13);
-        float var15 = MathHelper.sqrt(var11 * var11 + var12 * var12 + var13 * var13);
+    protected void method_10194(EnderDragonEntity dragon, double d, double e, double f, float g) {
+        float h = dragon.connectedCrystal.endCrystalAge + g;
+        float i = MathHelper.sin(h * 0.2F) / 2.0F + 0.5F;
+        i = (i * i + i) * 0.2F;
+        float j = (float)(dragon.connectedCrystal.x - dragon.x - (dragon.prevX - dragon.x) * (1.0F - g));
+        float k = (float)(i + dragon.connectedCrystal.y - 1.0 - dragon.y - (dragon.prevY - dragon.y) * (1.0F - g));
+        float l = (float)(dragon.connectedCrystal.z - dragon.z - (dragon.prevZ - dragon.z) * (1.0F - g));
+        float m = MathHelper.sqrt(j * j + l * l);
+        float n = MathHelper.sqrt(j * j + k * k + l * l);
         GlStateManager.pushMatrix();
-        GlStateManager.translate((float)var2, (float)var4 + 2.0F, (float)var6);
-        GlStateManager.rotate((float)(-Math.atan2(var13, var11)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate((float)(-Math.atan2(var14, var12)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
-        Tessellator var16 = Tessellator.getInstance();
-        BufferBuilder var17 = var16.getBuffer();
+        GlStateManager.translate((float)d, (float)e + 2.0F, (float)f);
+        GlStateManager.rotate((float)(-Math.atan2(l, j)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotate((float)(-Math.atan2(m, k)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
+        Tessellator tessellator = Tessellator.getInstance();
+        BufferBuilder bufferBuilder = tessellator.getBuffer();
         DiffuseLighting.disable();
         GlStateManager.disableCull();
         this.bindTexture(CRYSTAL_BEAM_TEXTURE);
         GlStateManager.shadeModel(7425);
-        float var18 = 0.0F - (var1.ticksAlive + var8) * 0.01F;
-        float var19 = MathHelper.sqrt(var11 * var11 + var12 * var12 + var13 * var13) / 32.0F - (var1.ticksAlive + var8) * 0.01F;
-        var17.method_9737(5);
-        byte var20 = 8;
+        float o = 0.0F - (dragon.ticksAlive + g) * 0.01F;
+        float p = MathHelper.sqrt(j * j + k * k + l * l) / 32.0F - (dragon.ticksAlive + g) * 0.01F;
+        bufferBuilder.begin(5, VertexFormats.POSITION_TEXTURE_COLOR);
+        int q = 8;
 
-        for (int var21 = 0; var21 <= var20; var21++) {
-            float var22 = MathHelper.sin(var21 % var20 * (float) Math.PI * 2.0F / var20) * 0.75F;
-            float var23 = MathHelper.cos(var21 % var20 * (float) Math.PI * 2.0F / var20) * 0.75F;
-            float var24 = var21 % var20 * 1.0F / var20;
-            var17.method_21807(0);
-            var17.method_9728(var22 * 0.2F, var23 * 0.2F, 0.0, var24, var19);
-            var17.method_21807(16777215);
-            var17.method_9728(var22, var23, var15, var24, var18);
+        for (int r = 0; r <= 8; r++) {
+            float s = MathHelper.sin(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
+            float t = MathHelper.cos(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
+            float u = r % 8 * 1.0F / 8.0F;
+            bufferBuilder.vertex(s * 0.2F, t * 0.2F, 0.0).texture(u, p).color(0, 0, 0, 255).next();
+            bufferBuilder.vertex(s, t, n).texture(u, o).color(255, 255, 255, 255).next();
         }
 
-        var16.draw();
+        tessellator.draw();
         GlStateManager.enableCull();
         GlStateManager.shadeModel(7424);
         DiffuseLighting.enableNormally();
         GlStateManager.popMatrix();
     }
 
-    protected Identifier getTexture(EnderDragonEntity var1) {
+    protected Identifier getTexture(EnderDragonEntity enderDragonEntity) {
         return DRAGON_TEXTURE;
     }
 }

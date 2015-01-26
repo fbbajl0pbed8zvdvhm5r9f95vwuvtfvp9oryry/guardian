@@ -8,12 +8,12 @@ import net.minecraft.client.gui.widget.DelegatingRealmsClickableScrolledSelectio
 public class RealmsClickableScrolledSelectionList {
     private final DelegatingRealmsClickableScrolledSelectionListWidget proxy;
 
-    public RealmsClickableScrolledSelectionList(int var1, int var2, int var3, int var4, int var5) {
-        this.proxy = new DelegatingRealmsClickableScrolledSelectionListWidget(this, var1, var2, var3, var4, var5);
+    public RealmsClickableScrolledSelectionList(int i, int j, int k, int l, int m) {
+        this.proxy = new DelegatingRealmsClickableScrolledSelectionListWidget(this, i, j, k, l, m);
     }
 
-    public void render(int var1, int var2, float var3) {
-        this.proxy.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        this.proxy.render(mouseX, mouseY, tickDelta);
     }
 
     public int width() {
@@ -28,21 +28,21 @@ public class RealmsClickableScrolledSelectionList {
         return this.proxy.getLastMouseX();
     }
 
-    protected void renderItem(int var1, int var2, int var3, int var4, Tezzelator var5, int var6, int var7) {
+    protected void renderItem(int index, int x, int y, int rowHeight, Tezzelator tessellator, int mouseX, int mouseY) {
     }
 
-    public void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.renderItem(var1, var2, var3, var4, Tezzelator.instance, var5, var6);
+    public void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+        this.renderItem(index, x, y, rowHeight, Tezzelator.instance, mouseX, mouseY);
     }
 
     public int getItemCount() {
         return 0;
     }
 
-    public void selectItem(int var1, boolean var2, int var3, int var4) {
+    public void selectItem(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
     }
 
-    public boolean isSelectedItem(int var1) {
+    public boolean isSelectedItem(int index) {
         return false;
     }
 
@@ -61,28 +61,28 @@ public class RealmsClickableScrolledSelectionList {
         this.proxy.handleMouse();
     }
 
-    public void customMouseEvent(int var1, int var2, int var3, float var4, int var5) {
+    public void customMouseEvent(int yStart, int yEnd, int headerHeight, float scrollAmount, int entryHeight) {
     }
 
-    public void scroll(int var1) {
-        this.proxy.scroll(var1);
+    public void scroll(int amount) {
+        this.proxy.scroll(amount);
     }
 
     public int getScroll() {
         return this.proxy.getScrollAmount();
     }
 
-    protected void renderList(int var1, int var2, int var3, int var4) {
+    protected void renderList(int x, int y, int mouseX, int mouseY) {
     }
 
-    public void itemClicked(int var1, int var2, int var3, int var4, int var5) {
+    public void itemClicked(int mouseX, int mouseY, int button, int x, int y) {
     }
 
-    public void renderSelected(int var1, int var2, int var3, Tezzelator var4) {
+    public void renderSelected(int width, int height, int textHeight, Tezzelator tessellator) {
     }
 
-    public void setLeftPos(int var1) {
-        this.proxy.setXPos(var1);
+    public void setLeftPos(int x) {
+        this.proxy.setXPos(x);
     }
 }
 

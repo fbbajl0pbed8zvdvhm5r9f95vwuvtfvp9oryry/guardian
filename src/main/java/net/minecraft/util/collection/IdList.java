@@ -7,31 +7,31 @@ import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
 
-public class IdList implements ObjectIdIterable {
-    private final IdentityHashMap idMap = new IdentityHashMap(512);
-    private final List list = Lists.newArrayList();
+public class IdList<T> implements ObjectIdIterable<T> {
+    private final IdentityHashMap<T, Integer> idMap = new IdentityHashMap<>(512);
+    private final List<T> list = Lists.newArrayList();
 
-    public void set(Object var1, int var2) {
-        this.idMap.put(var1, var2);
+    public void set(T value, int index) {
+        this.idMap.put(value, index);
 
-        while (this.list.size() <= var2) {
+        while (this.list.size() <= index) {
             this.list.add(null);
         }
 
-        this.list.set(var2, var1);
+        this.list.set(index, value);
     }
 
-    public int getId(Object var1) {
-        Integer var2 = (Integer)this.idMap.get(var1);
-        return var2 == null ? -1 : var2;
+    public int getId(T value) {
+        Integer integer = this.idMap.get(value);
+        return integer == null ? -1 : integer;
     }
 
-    public final Object fromId(int var1) {
-        return var1 >= 0 && var1 < this.list.size() ? this.list.get(var1) : null;
+    public final T fromId(int index) {
+        return index >= 0 && index < this.list.size() ? this.list.get(index) : null;
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return Iterators.filter(this.list.iterator(), Predicates.notNull());
     }
 }

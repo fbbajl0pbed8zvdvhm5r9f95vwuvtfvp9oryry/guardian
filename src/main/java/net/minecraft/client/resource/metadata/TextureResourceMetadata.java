@@ -10,12 +10,12 @@ import net.minecraft.client.resource.ResourceMetadataProvider;
 public class TextureResourceMetadata implements ResourceMetadataProvider {
     private final boolean field_6674;
     private final boolean field_6675;
-    private final List field_8134;
+    private final List<Integer> field_8134;
 
-    public TextureResourceMetadata(boolean var1, boolean var2, List var3) {
-        this.field_6674 = var1;
-        this.field_6675 = var2;
-        this.field_8134 = var3;
+    public TextureResourceMetadata(boolean bl, boolean bl2, List<Integer> list) {
+        this.field_6674 = bl;
+        this.field_6675 = bl2;
+        this.field_8134 = list;
     }
 
     public boolean method_5980() {
@@ -26,7 +26,7 @@ public class TextureResourceMetadata implements ResourceMetadataProvider {
         return this.field_6675;
     }
 
-    public List method_7049() {
+    public List<Integer> method_7049() {
         return Collections.unmodifiableList(this.field_8134);
     }
 }

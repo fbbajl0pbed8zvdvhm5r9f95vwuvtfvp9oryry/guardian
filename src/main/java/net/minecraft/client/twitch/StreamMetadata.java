@@ -12,26 +12,26 @@ public class StreamMetadata {
     private static final Gson GSON = new Gson();
     private final String name;
     private String desc;
-    private Map map;
+    private Map<String, String> map;
 
-    public StreamMetadata(String var1, String var2) {
-        this.name = var1;
-        this.desc = var2;
+    public StreamMetadata(String string, String string2) {
+        this.name = string;
+        this.desc = string2;
     }
 
-    public StreamMetadata(String var1) {
-        this(var1, null);
+    public StreamMetadata(String string) {
+        this(string, null);
     }
 
-    public void setDescription(String var1) {
-        this.desc = var1;
+    public void setDescription(String desc) {
+        this.desc = desc;
     }
 
     public String getDescription() {
         return this.desc == null ? this.name : this.desc;
     }
 
-    public void put(String var1, String var2) {
+    public void put(String key, String value) {
         if (this.map == null) {
             this.map = Maps.newHashMap();
         }
@@ -40,23 +40,23 @@ public class StreamMetadata {
             throw new IllegalArgumentException("Metadata payload is full, cannot add more to it!");
         }
 
-        if (var1 == null) {
+        if (key == null) {
             throw new IllegalArgumentException("Metadata payload key cannot be null!");
         }
 
-        if (var1.length() > 255) {
+        if (key.length() > 255) {
             throw new IllegalArgumentException("Metadata payload key is too long!");
         }
 
-        if (var2 == null) {
+        if (value == null) {
             throw new IllegalArgumentException("Metadata payload value cannot be null!");
         }
 
-        if (var2.length() > 255) {
+        if (value.length() > 255) {
             throw new IllegalArgumentException("Metadata payload value is too long!");
         }
 
-        this.map.put(var1, var2);
+        this.map.put(key, value);
     }
 
     public String toJson() {

@@ -13,40 +13,40 @@ public class PacketInflater extends ByteToMessageDecoder {
     private final Inflater inflater;
     private int compressionThreshold;
 
-    public PacketInflater(int var1) {
-        this.compressionThreshold = var1;
+    public PacketInflater(int i) {
+        this.compressionThreshold = i;
         this.inflater = new Inflater();
     }
 
     @Override
-    protected void decode(ChannelHandlerContext var1, ByteBuf var2, List var3) {
-        if (var2.readableBytes() != 0) {
-            PacketByteBuf var4 = new PacketByteBuf(var2);
-            int var5 = var4.readVarInt();
-            if (var5 == 0) {
-                var3.add(var4.readBytes(var4.readableBytes()));
+    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
+        if (byteBuf.readableBytes() != 0) {
+            PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
+            int i = packetByteBuf.readVarInt();
+            if (i == 0) {
+                list.add(packetByteBuf.readBytes(packetByteBuf.readableBytes()));
             } else {
-                if (var5 < this.compressionThreshold) {
-                    throw new DecoderException("Badly compressed packet - size of " + var5 + " is below server threshold of " + this.compressionThreshold);
+                if (i < this.compressionThreshold) {
+                    throw new DecoderException("Badly compressed packet - size of " + i + " is below server threshold of " + this.compressionThreshold);
                 }
 
-                if (var5 > 2097152) {
-                    throw new DecoderException("Badly compressed packet - size of " + var5 + " is larger than protocol maximum of " + 2097152);
+                if (i > 2097152) {
+                    throw new DecoderException("Badly compressed packet - size of " + i + " is larger than protocol maximum of " + 2097152);
                 }
 
-                byte[] var6 = new byte[var4.readableBytes()];
-                var4.readBytes(var6);
-                this.inflater.setInput(var6);
-                byte[] var7 = new byte[var5];
-                this.inflater.inflate(var7);
-                var3.add(Unpooled.wrappedBuffer(var7));
+                byte[] bs = new byte[packetByteBuf.readableBytes()];
+                packetByteBuf.readBytes(bs);
+                this.inflater.setInput(bs);
+                byte[] cs = new byte[i];
+                this.inflater.inflate(cs);
+                list.add(Unpooled.wrappedBuffer(cs));
                 this.inflater.reset();
             }
         }
     }
 
-    public void setCompressionThreshold(int var1) {
-        this.compressionThreshold = var1;
+    public void setCompressionThreshold(int compressionThreshold) {
+        this.compressionThreshold = compressionThreshold;
     }
 }
 

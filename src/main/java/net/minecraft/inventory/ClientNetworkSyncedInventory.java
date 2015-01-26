@@ -13,21 +13,21 @@ import net.minecraft.text.Text;
 @Environment(EnvType.CLIENT)
 public class ClientNetworkSyncedInventory extends SimpleInventory implements LockableScreenHandlerFactory {
     private String id;
-    private Map properties = Maps.newHashMap();
+    private Map<Integer, Integer> properties = Maps.newHashMap();
 
-    public ClientNetworkSyncedInventory(String var1, Text var2, int var3) {
-        super(var2, var3);
-        this.id = var1;
+    public ClientNetworkSyncedInventory(String string, Text text, int i) {
+        super(text, i);
+        this.id = string;
     }
 
     @Override
-    public int getProperty(int var1) {
-        return this.properties.containsKey(var1) ? (Integer)this.properties.get(var1) : 0;
+    public int getProperty(int key) {
+        return this.properties.containsKey(key) ? this.properties.get(key) : 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
-        this.properties.put(var1, var2);
+    public void setProperty(int id, int value) {
+        this.properties.put(id, value);
     }
 
     @Override
@@ -41,7 +41,7 @@ public class ClientNetworkSyncedInventory extends SimpleInventory implements Loc
     }
 
     @Override
-    public void setLock(ScreenHandlerLock var1) {
+    public void setLock(ScreenHandlerLock lock) {
     }
 
     @Override
@@ -55,7 +55,7 @@ public class ClientNetworkSyncedInventory extends SimpleInventory implements Loc
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
         throw new UnsupportedOperationException();
     }
 }

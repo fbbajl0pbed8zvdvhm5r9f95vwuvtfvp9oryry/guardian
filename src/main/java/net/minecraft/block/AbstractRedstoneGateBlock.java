@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2558;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.LivingEntity;
@@ -16,9 +15,9 @@ import net.minecraft.world.World;
 public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     protected final boolean powered;
 
-    protected AbstractRedstoneGateBlock(boolean var1) {
+    protected AbstractRedstoneGateBlock(boolean bl) {
         super(Material.DECORATION);
-        this.powered = var1;
+        this.powered = bl;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
     }
 
@@ -28,28 +27,28 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return World.isOpaque(var1, var2.down()) ? super.canBePlacedAtPos(var1, var2) : false;
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return World.isOpaque(world, pos.down()) ? super.canBePlacedAtPos(world, pos) : false;
     }
 
-    public boolean isOnOpaqueBlock(World var1, BlockPos var2) {
-        return World.isOpaque(var1, var2.down());
-    }
-
-    @Override
-    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public boolean isOnOpaqueBlock(World world, BlockPos pos) {
+        return World.isOpaque(world, pos.down());
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!this.isLocked(var1, var2, var3)) {
-            boolean var5 = this.hasPower(var1, var2, var3);
-            if (this.powered && !var5) {
-                var1.setBlockState(var2, this.getUnpoweredState(var3), 2);
+    public void onRandomTick(World world, BlockPos pos, BlockState state, Random rand) {
+    }
+
+    @Override
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!this.isLocked(world, pos, state)) {
+            boolean bl = this.hasPower(world, pos, state);
+            if (this.powered && !bl) {
+                world.setBlockState(pos, this.getUnpoweredState(state), 2);
             } else if (!this.powered) {
-                var1.setBlockState(var2, this.getPoweredState(var3), 2);
-                if (!var5) {
-                    var1.createAndScheduleBlockTick(var2, this.getPoweredState(var3).getBlock(), this.getUpdateDelay(var3), -1);
+                world.setBlockState(pos, this.getPoweredState(state), 2);
+                if (!bl) {
+                    world.createAndScheduleBlockTick(pos, this.getPoweredState(state).getBlock(), this.getUpdateDelay(state), -1);
                 }
             }
         }
@@ -57,90 +56,90 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        return var3.method_10538() != class_2558.Y;
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        return facing.getAxis() != Direction.Axis.Y;
     }
 
-    protected boolean isPowered(BlockState var1) {
+    protected boolean isPowered(BlockState state) {
         return this.powered;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return this.getWeakRedstonePower(var1, var2, var3, var4);
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return this.getWeakRedstonePower(view, pos, state, facing);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        if (!this.isPowered(var3)) {
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        if (!this.isPowered(state)) {
             return 0;
         } else {
-            return var3.get(FACING) == var4 ? this.getOutputLevel(var1, var2, var3) : 0;
+            return state.get(FACING) == facing ? this.getOutputLevel(view, pos, state) : 0;
         }
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.isOnOpaqueBlock(var1, var2)) {
-            this.updatePowered(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (this.isOnOpaqueBlock(world, pos)) {
+            this.updatePowered(world, pos, state);
         } else {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
 
-            for (Direction var8 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var8), this);
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
         }
     }
 
-    protected void updatePowered(World var1, BlockPos var2, BlockState var3) {
-        if (!this.isLocked(var1, var2, var3)) {
-            boolean var4 = this.hasPower(var1, var2, var3);
-            if ((this.powered && !var4 || !this.powered && var4) && !var1.hasScheduledTick(var2, this)) {
-                byte var5 = -1;
-                if (this.isTargetNotAligned(var1, var2, var3)) {
-                    var5 = -3;
+    protected void updatePowered(World world, BlockPos pos, BlockState state) {
+        if (!this.isLocked(world, pos, state)) {
+            boolean bl = this.hasPower(world, pos, state);
+            if ((this.powered && !bl || !this.powered && bl) && !world.hasScheduledTick(pos, this)) {
+                int i = -1;
+                if (this.isTargetNotAligned(world, pos, state)) {
+                    i = -3;
                 } else if (this.powered) {
-                    var5 = -2;
+                    i = -2;
                 }
 
-                var1.createAndScheduleBlockTick(var2, this, this.getUpdateDelayInternal(var3), var5);
+                world.createAndScheduleBlockTick(pos, this, this.getUpdateDelayInternal(state), i);
             }
         }
     }
 
-    public boolean isLocked(BlockView var1, BlockPos var2, BlockState var3) {
+    public boolean isLocked(BlockView view, BlockPos pos, BlockState state) {
         return false;
     }
 
-    protected boolean hasPower(World var1, BlockPos var2, BlockState var3) {
-        return this.getPower(var1, var2, var3) > 0;
+    protected boolean hasPower(World world, BlockPos pos, BlockState state) {
+        return this.getPower(world, pos, state) > 0;
     }
 
-    protected int getPower(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = (Direction)var3.get(FACING);
-        BlockPos var5 = var2.offset(var4);
-        int var6 = var1.getEmittedRedstonePower(var5, var4);
-        if (var6 >= 15) {
-            return var6;
+    protected int getPower(World world, BlockPos pos, BlockState state) {
+        Direction direction = state.get(FACING);
+        BlockPos blockPos = pos.offset(direction);
+        int i = world.getEmittedRedstonePower(blockPos, direction);
+        if (i >= 15) {
+            return i;
         }
 
-        BlockState var7 = var1.getBlockState(var5);
-        return Math.max(var6, var7.getBlock() == Blocks.REDSTONE_WIRE ? (Integer)var7.get(RedstoneWireBlock.POWER) : 0);
+        BlockState blockState = world.getBlockState(blockPos);
+        return Math.max(i, blockState.getBlock() == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : 0);
     }
 
-    protected int getMaxInputLevelSides(BlockView var1, BlockPos var2, BlockState var3) {
-        Direction var4 = (Direction)var3.get(FACING);
-        Direction var5 = var4.rotateYClockwise();
-        Direction var6 = var4.rotateYCounterclockwise();
-        return Math.max(this.getInputLevel(var1, var2.offset(var5), var5), this.getInputLevel(var1, var2.offset(var6), var6));
+    protected int getMaxInputLevelSides(BlockView view, BlockPos pos, BlockState state) {
+        Direction direction = state.get(FACING);
+        Direction direction2 = direction.rotateYClockwise();
+        Direction direction3 = direction.rotateYCounterclockwise();
+        return Math.max(this.getInputLevel(view, pos.offset(direction2), direction2), this.getInputLevel(view, pos.offset(direction3), direction3));
     }
 
-    protected int getInputLevel(BlockView var1, BlockPos var2, Direction var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        Block var5 = var4.getBlock();
-        if (this.emitsRedstonePower(var5)) {
-            return var5 == Blocks.REDSTONE_WIRE ? (Integer)var4.get(RedstoneWireBlock.POWER) : var1.getStrongRedstonePower(var2, var3);
+    protected int getInputLevel(BlockView view, BlockPos pos, Direction dir) {
+        BlockState blockState = view.getBlockState(pos);
+        Block block = blockState.getBlock();
+        if (this.emitsRedstonePower(block)) {
+            return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : view.getStrongRedstonePower(pos, dir);
         } else {
             return 0;
         }
@@ -152,38 +151,38 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite());
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return this.getDefaultState().with(FACING, entity.getHorizontalDirection().getOpposite());
     }
 
     @Override
-    public void onPlaced(World var1, BlockPos var2, BlockState var3, LivingEntity var4, ItemStack var5) {
-        if (this.hasPower(var1, var2, var3)) {
-            var1.createAndScheduleBlockTick(var2, this, 1);
+    public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack itemStack) {
+        if (this.hasPower(world, pos, state)) {
+            world.createAndScheduleBlockTick(pos, this, 1);
         }
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        this.updateTarget(var1, var2, var3);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        this.updateTarget(world, pos, state);
     }
 
-    protected void updateTarget(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = (Direction)var3.get(FACING);
-        BlockPos var5 = var2.offset(var4.getOpposite());
-        var1.neighbourUpdate(var5, this);
-        var1.updateNeighborsExcept(var5, this, var4);
+    protected void updateTarget(World world, BlockPos pos, BlockState state) {
+        Direction direction = state.get(FACING);
+        BlockPos blockPos = pos.offset(direction.getOpposite());
+        world.neighbourUpdate(blockPos, this);
+        world.updateNeighborsExcept(blockPos, this, direction);
     }
 
     @Override
-    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3) {
+    public void onBreakByPlayer(World world, BlockPos pos, BlockState state) {
         if (this.powered) {
-            for (Direction var7 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var7), this);
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
         }
 
-        super.onBreakByPlayer(var1, var2, var3);
+        super.onBreakByPlayer(world, pos, state);
     }
 
     @Override
@@ -191,30 +190,30 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
         return false;
     }
 
-    protected boolean emitsRedstonePower(Block var1) {
-        return var1.emitsRedstonePower();
+    protected boolean emitsRedstonePower(Block block) {
+        return block.emitsRedstonePower();
     }
 
-    protected int getOutputLevel(BlockView var1, BlockPos var2, BlockState var3) {
+    protected int getOutputLevel(BlockView world, BlockPos pos, BlockState state) {
         return 15;
     }
 
-    public static boolean isRedstoneGate(Block var0) {
-        return Blocks.UNPOWERED_REPEATER.isComparator(var0) || Blocks.UNPOWERED_COMPARATOR.isComparator(var0);
+    public static boolean isRedstoneGate(Block block) {
+        return Blocks.UNPOWERED_REPEATER.isComparator(block) || Blocks.UNPOWERED_COMPARATOR.isComparator(block);
     }
 
-    public boolean isComparator(Block var1) {
-        return var1 == this.getPoweredState(this.getDefaultState()).getBlock() || var1 == this.getUnpoweredState(this.getDefaultState()).getBlock();
+    public boolean isComparator(Block block) {
+        return block == this.getPoweredState(this.getDefaultState()).getBlock() || block == this.getUnpoweredState(this.getDefaultState()).getBlock();
     }
 
-    public boolean isTargetNotAligned(World var1, BlockPos var2, BlockState var3) {
-        Direction var4 = ((Direction)var3.get(FACING)).getOpposite();
-        BlockPos var5 = var2.offset(var4);
-        return isRedstoneGate(var1.getBlockState(var5).getBlock()) ? var1.getBlockState(var5).get(FACING) != var4 : false;
+    public boolean isTargetNotAligned(World world, BlockPos pos, BlockState state) {
+        Direction direction = state.get(FACING).getOpposite();
+        BlockPos blockPos = pos.offset(direction);
+        return isRedstoneGate(world.getBlockState(blockPos).getBlock()) ? world.getBlockState(blockPos).get(FACING) != direction : false;
     }
 
-    protected int getUpdateDelay(BlockState var1) {
-        return this.getUpdateDelayInternal(var1);
+    protected int getUpdateDelay(BlockState state) {
+        return this.getUpdateDelayInternal(state);
     }
 
     protected abstract int getUpdateDelayInternal(BlockState state);
@@ -224,8 +223,8 @@ public abstract class AbstractRedstoneGateBlock extends FacingBlock {
     protected abstract BlockState getUnpoweredState(BlockState state);
 
     @Override
-    public boolean isEqualTo(Block var1) {
-        return this.isComparator(var1);
+    public boolean isEqualTo(Block block) {
+        return this.isComparator(block);
     }
 
     @Environment(EnvType.CLIENT)

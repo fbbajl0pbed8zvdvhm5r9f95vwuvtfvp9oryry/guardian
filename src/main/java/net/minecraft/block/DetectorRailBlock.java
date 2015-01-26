@@ -3,8 +3,6 @@ package net.minecraft.block;
 import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_4628;
-import net.minecraft.block.enums.RailShape;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.predicate.EntityPredicate;
 import net.minecraft.entity.vehicle.AbstractMinecartEntity;
@@ -22,17 +20,28 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DetectorRailBlock extends AbstractRailBlock {
-    public static final EnumProperty SHAPE = EnumProperty.of("shape", RailShape.class, new class_4628());
+    public static final EnumProperty<AbstractRailBlock.RailShapeType> SHAPE = EnumProperty.of(
+        "shape",
+        AbstractRailBlock.RailShapeType.class,
+        new Predicate<AbstractRailBlock.RailShapeType>() {
+            public boolean apply(AbstractRailBlock.RailShapeType railShapeType) {
+                return railShapeType != AbstractRailBlock.RailShapeType.NORTH_EAST
+                    && railShapeType != AbstractRailBlock.RailShapeType.NORTH_WEST
+                    && railShapeType != AbstractRailBlock.RailShapeType.SOUTH_EAST
+                    && railShapeType != AbstractRailBlock.RailShapeType.SOUTH_WEST;
+            }
+        }
+    );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     public DetectorRailBlock() {
         super(true);
-        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false).with(SHAPE, RailShape.NORTH_SOUTH));
+        this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false).with(SHAPE, AbstractRailBlock.RailShapeType.NORTH_SOUTH));
         this.setTickRandomly(true);
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 20;
     }
 
@@ -42,76 +51,76 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient) {
-            if (!(Boolean)var3.get(POWERED)) {
-                this.updatePoweredStatus(var1, var2, var3);
+    public void onEntityCollision(World world, BlockPos pos, BlockState state, Entity entity) {
+        if (!world.isClient) {
+            if (!state.get(POWERED)) {
+                this.updatePoweredStatus(world, pos, state);
             }
         }
     }
 
     @Override
-    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onRandomTick(World world, BlockPos pos, BlockState state, Random rand) {
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient && (Boolean)var3.get(POWERED)) {
-            this.updatePoweredStatus(var1, var2, var3);
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient && state.get(POWERED)) {
+            this.updatePoweredStatus(world, pos, state);
         }
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var3.get(POWERED) ? 15 : 0;
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return state.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        if (!(Boolean)var3.get(POWERED)) {
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        if (!state.get(POWERED)) {
             return 0;
         } else {
-            return var4 == Direction.UP ? 15 : 0;
+            return facing == Direction.UP ? 15 : 0;
         }
     }
 
-    private void updatePoweredStatus(World var1, BlockPos var2, BlockState var3) {
-        boolean var4 = (Boolean)var3.get(POWERED);
-        boolean var5 = false;
-        List var6 = this.getDetectedMinecarts(var1, var2, AbstractMinecartEntity.class);
-        if (!var6.isEmpty()) {
-            var5 = true;
+    private void updatePoweredStatus(World world, BlockPos pos, BlockState state) {
+        boolean bl = state.get(POWERED);
+        boolean bl2 = false;
+        List<AbstractMinecartEntity> list = this.getDetectedMinecarts(world, pos, AbstractMinecartEntity.class);
+        if (!list.isEmpty()) {
+            bl2 = true;
         }
 
-        if (var5 && !var4) {
-            var1.setBlockState(var2, var3.with(POWERED, true), 3);
-            var1.updateNeighborsAlways(var2, this);
-            var1.updateNeighborsAlways(var2.down(), this);
-            var1.onRenderRegionUpdate(var2, var2);
+        if (bl2 && !bl) {
+            world.setBlockState(pos, state.with(POWERED, true), 3);
+            world.updateNeighborsAlways(pos, this);
+            world.updateNeighborsAlways(pos.down(), this);
+            world.onRenderRegionUpdate(pos, pos);
         }
 
-        if (!var5 && var4) {
-            var1.setBlockState(var2, var3.with(POWERED, false), 3);
-            var1.updateNeighborsAlways(var2, this);
-            var1.updateNeighborsAlways(var2.down(), this);
-            var1.onRenderRegionUpdate(var2, var2);
+        if (!bl2 && bl) {
+            world.setBlockState(pos, state.with(POWERED, false), 3);
+            world.updateNeighborsAlways(pos, this);
+            world.updateNeighborsAlways(pos.down(), this);
+            world.onRenderRegionUpdate(pos, pos);
         }
 
-        if (var5) {
-            var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+        if (bl2) {
+            world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
         }
 
-        var1.updateHorizontalAdjacent(var2, this);
-    }
-
-    @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        super.onCreation(var1, var2, var3);
-        this.updatePoweredStatus(var1, var2, var3);
+        world.updateHorizontalAdjacent(pos, this);
     }
 
     @Override
-    public Property getShapeProperty() {
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        super.onCreation(world, pos, state);
+        this.updatePoweredStatus(world, pos, state);
+    }
+
+    @Override
+    public Property<AbstractRailBlock.RailShapeType> getShapeProperty() {
         return SHAPE;
     }
 
@@ -121,46 +130,46 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getComparatorOutput(World var1, BlockPos var2) {
-        if ((Boolean)var1.getBlockState(var2).get(POWERED)) {
-            List var3 = this.getDetectedMinecarts(var1, var2, CommandBlockMinecartEntity.class);
-            if (!var3.isEmpty()) {
-                return ((CommandBlockMinecartEntity)var3.get(0)).getCommandExecutor().getSuccessCount();
+    public int getComparatorOutput(World world, BlockPos pos) {
+        if (world.getBlockState(pos).get(POWERED)) {
+            List<CommandBlockMinecartEntity> list = this.getDetectedMinecarts(world, pos, CommandBlockMinecartEntity.class);
+            if (!list.isEmpty()) {
+                return list.get(0).getCommandExecutor().getSuccessCount();
             }
 
-            List var4 = this.getDetectedMinecarts(var1, var2, AbstractMinecartEntity.class, EntityPredicate.VALID_INVENTORY);
-            if (!var4.isEmpty()) {
-                return ScreenHandler.calculateComparatorOutput((Inventory)var4.get(0));
+            List<AbstractMinecartEntity> list2 = this.getDetectedMinecarts(world, pos, AbstractMinecartEntity.class, EntityPredicate.VALID_INVENTORY);
+            if (!list2.isEmpty()) {
+                return ScreenHandler.calculateComparatorOutput((Inventory)list2.get(0));
             }
         }
 
         return 0;
     }
 
-    protected List getDetectedMinecarts(World var1, BlockPos var2, Class var3, Predicate... var4) {
-        Box var5 = this.getCartDetectionBox(var2);
-        return var4.length != 1 ? var1.getEntitiesInBox(var3, var5) : var1.getEntitiesInBox(var3, var5, var4[0]);
+    protected <T extends AbstractMinecartEntity> List<T> getDetectedMinecarts(World world, BlockPos pos, Class<T> minecartType, Predicate<Entity>... entities) {
+        Box box = this.getCartDetectionBox(pos);
+        return entities.length != 1 ? world.getEntitiesInBox(minecartType, box) : world.getEntitiesInBox(minecartType, box, entities[0]);
     }
 
-    private Box getCartDetectionBox(BlockPos var1) {
-        float var2 = 0.2F;
-        return new Box(var1.getX() + 0.2F, var1.getY(), var1.getZ() + 0.2F, var1.getX() + 1 - 0.2F, var1.getY() + 1 - 0.2F, var1.getZ() + 1 - 0.2F);
-    }
-
-    @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(SHAPE, RailShape.method_8626(var1 & 7)).with(POWERED, (var1 & 8) > 0);
+    private Box getCartDetectionBox(BlockPos pos) {
+        float f = 0.2F;
+        return new Box(pos.getX() + 0.2F, pos.getY(), pos.getZ() + 0.2F, pos.getX() + 1 - 0.2F, pos.getY() + 1 - 0.2F, pos.getZ() + 1 - 0.2F);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((RailShape)var1.get(SHAPE)).getId();
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(SHAPE, AbstractRailBlock.RailShapeType.getById(data & 7)).with(POWERED, (data & 8) > 0);
+    }
+
+    @Override
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(SHAPE).getData();
+        if (state.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

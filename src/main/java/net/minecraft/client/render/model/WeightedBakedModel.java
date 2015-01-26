@@ -1,10 +1,12 @@
 package net.minecraft.client.render.model;
 
+import com.google.common.collect.ComparisonChain;
+import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2538;
-import net.minecraft.class_4801;
+import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.Direction;
@@ -12,22 +14,22 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class WeightedBakedModel implements BakedModel {
     private final int totalWeight;
-    private final List modelItems;
+    private final List<WeightedBakedModel.WeightedRandomItemEntry> modelItems;
     private final BakedModel model;
 
-    public WeightedBakedModel(List var1) {
-        this.modelItems = var1;
-        this.totalWeight = Weighting.getRate(var1);
-        this.model = ((class_2538)var1.get(0)).field_11341;
+    public WeightedBakedModel(List<WeightedBakedModel.WeightedRandomItemEntry> list) {
+        this.modelItems = list;
+        this.totalWeight = Weighting.getRate(list);
+        this.model = list.get(0).model;
     }
 
     @Override
-    public List getByDirection(Direction var1) {
-        return this.model.getByDirection(var1);
+    public List<BakedQuad> getByDirection(Direction direction) {
+        return this.model.getByDirection(direction);
     }
 
     @Override
-    public List getQuads() {
+    public List<BakedQuad> getQuads() {
         return this.model.getQuads();
     }
 
@@ -52,12 +54,63 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     @Override
-    public class_4801 method_10377() {
-        return this.model.method_10377();
+    public ModelTransformation getTransformation() {
+        return this.model.getTransformation();
     }
 
-    public BakedModel method_10425(long var1) {
-        return ((class_2538)Weighting.method_10886(this.modelItems, Math.abs((int)var1 >> 16) % this.totalWeight)).field_11341;
+    public BakedModel method_10425(long l) {
+        return Weighting.pick(this.modelItems, Math.abs((int)l >> 16) % this.totalWeight).model;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Builder {
+        private List<WeightedBakedModel.WeightedRandomItemEntry> models = Lists.newArrayList();
+
+        public WeightedBakedModel.Builder add(BakedModel model, int weight) {
+            this.models.add(new WeightedBakedModel.WeightedRandomItemEntry(model, weight));
+            return this;
+        }
+
+        public WeightedBakedModel build() {
+            Collections.sort(this.models);
+            return new WeightedBakedModel(this.models);
+        }
+
+        public BakedModel getFirst() {
+            return this.models.get(0).model;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class WeightedRandomItemEntry extends Weighting.Weight implements Comparable<WeightedBakedModel.WeightedRandomItemEntry> {
+        protected final BakedModel model;
+
+        public WeightedRandomItemEntry(BakedModel bakedModel, int i) {
+            super(i);
+            this.model = bakedModel;
+        }
+
+        public int compareTo(WeightedBakedModel.WeightedRandomItemEntry weightedRandomItemEntry) {
+            return ComparisonChain.start()
+                .compare(weightedRandomItemEntry.weight, this.weight)
+                .compare(this.method_10429(), weightedRandomItemEntry.method_10429())
+                .result();
+        }
+
+        protected int method_10429() {
+            int i = this.model.getQuads().size();
+
+            for (Direction direction : Direction.values()) {
+                i += this.model.getByDirection(direction).size();
+            }
+
+            return i;
+        }
+
+        @Override
+        public String toString() {
+            return "MyWeighedRandomItem{weight=" + this.weight + ", model=" + this.model + '}';
+        }
     }
 }
 

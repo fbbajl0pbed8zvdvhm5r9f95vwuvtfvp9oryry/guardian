@@ -1,106 +1,107 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
+import java.io.IOException;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2290;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.scoreboard.Team;
 import net.minecraft.util.PacketByteBuf;
 
-public class TeamS2CPacket implements Packet {
+public class TeamS2CPacket implements Packet<ClientPlayPacketListener> {
     private String teamName = "";
     private String displayName = "";
     private String playerPrefix = "";
     private String nameTagVisibilityRule = "";
-    private String visibilityRule = class_2290.ALWAYS.field_10281;
+    private String visibilityRule = AbstractTeam.VisibilityRule.ALWAYS.name;
     private int teamFormatting = -1;
-    private Collection playerList = Lists.newArrayList();
+    private Collection<String> playerList = Lists.newArrayList();
     private int mode;
     private int flags;
 
     public TeamS2CPacket() {
     }
 
-    public TeamS2CPacket(Team var1, int var2) {
-        this.teamName = var1.getName();
-        this.mode = var2;
-        if (var2 == 0 || var2 == 2) {
-            this.displayName = var1.getDisplayName();
-            this.playerPrefix = var1.getPrefix();
-            this.nameTagVisibilityRule = var1.getSuffix();
-            this.flags = var1.getFriendlyFlagsBitwise();
-            this.visibilityRule = var1.method_9363().field_10281;
-            this.teamFormatting = var1.getFormatting().getColorIndex();
+    public TeamS2CPacket(Team team, int i) {
+        this.teamName = team.getName();
+        this.mode = i;
+        if (i == 0 || i == 2) {
+            this.displayName = team.getDisplayName();
+            this.playerPrefix = team.getPrefix();
+            this.nameTagVisibilityRule = team.getSuffix();
+            this.flags = team.getFriendlyFlagsBitwise();
+            this.visibilityRule = team.getNameTagVisibilityRule().name;
+            this.teamFormatting = team.getFormatting().getColorIndex();
         }
 
-        if (var2 == 0) {
-            this.playerList.addAll(var1.getPlayerList());
+        if (i == 0) {
+            this.playerList.addAll(team.getPlayerList());
         }
     }
 
-    public TeamS2CPacket(Team var1, Collection var2, int var3) {
-        if (var3 != 3 && var3 != 4) {
+    public TeamS2CPacket(Team team, Collection<String> collection, int i) {
+        if (i != 3 && i != 4) {
             throw new IllegalArgumentException("Method must be join or leave for player constructor");
         }
 
-        if (var2 != null && !var2.isEmpty()) {
-            this.mode = var3;
-            this.teamName = var1.getName();
-            this.playerList.addAll(var2);
+        if (collection != null && !collection.isEmpty()) {
+            this.mode = i;
+            this.teamName = team.getName();
+            this.playerList.addAll(collection);
         } else {
             throw new IllegalArgumentException("Players cannot be null/empty");
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.teamName = var1.readString(16);
-        this.mode = var1.readByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.teamName = buf.readString(16);
+        this.mode = buf.readByte();
         if (this.mode == 0 || this.mode == 2) {
-            this.displayName = var1.readString(32);
-            this.playerPrefix = var1.readString(16);
-            this.nameTagVisibilityRule = var1.readString(16);
-            this.flags = var1.readByte();
-            this.visibilityRule = var1.readString(32);
-            this.teamFormatting = var1.readByte();
+            this.displayName = buf.readString(32);
+            this.playerPrefix = buf.readString(16);
+            this.nameTagVisibilityRule = buf.readString(16);
+            this.flags = buf.readByte();
+            this.visibilityRule = buf.readString(32);
+            this.teamFormatting = buf.readByte();
         }
 
         if (this.mode == 0 || this.mode == 3 || this.mode == 4) {
-            int var2 = var1.readVarInt();
+            int i = buf.readVarInt();
 
-            for (int var3 = 0; var3 < var2; var3++) {
-                this.playerList.add(var1.readString(40));
+            for (int j = 0; j < i; j++) {
+                this.playerList.add(buf.readString(40));
             }
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.teamName);
-        var1.writeByte(this.mode);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeString(this.teamName);
+        buf.writeByte(this.mode);
         if (this.mode == 0 || this.mode == 2) {
-            var1.writeString(this.displayName);
-            var1.writeString(this.playerPrefix);
-            var1.writeString(this.nameTagVisibilityRule);
-            var1.writeByte(this.flags);
-            var1.writeString(this.visibilityRule);
-            var1.writeByte(this.teamFormatting);
+            buf.writeString(this.displayName);
+            buf.writeString(this.playerPrefix);
+            buf.writeString(this.nameTagVisibilityRule);
+            buf.writeByte(this.flags);
+            buf.writeString(this.visibilityRule);
+            buf.writeByte(this.teamFormatting);
         }
 
         if (this.mode == 0 || this.mode == 3 || this.mode == 4) {
-            var1.writeVarInt(this.playerList.size());
+            buf.writeVarInt(this.playerList.size());
 
-            for (String var3 : this.playerList) {
-                var1.writeString(var3);
+            for (String string : this.playerList) {
+                buf.writeString(string);
             }
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onTeam(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onTeam(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -124,7 +125,7 @@ public class TeamS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public Collection getPlayerList() {
+    public Collection<String> getPlayerList() {
         return this.playerList;
     }
 

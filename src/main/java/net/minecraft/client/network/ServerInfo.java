@@ -2,8 +2,9 @@ package net.minecraft.client.network;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.screen.multiplayer.ServerResourcePackMode;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class ServerInfo {
@@ -13,81 +14,98 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 47;
-    public String version = "1.8.2-pre4";
+    public String version = "1.8.2-pre5";
     public boolean online;
     public String playerListSummary;
-    private ServerResourcePackMode field_7927 = ServerResourcePackMode.PROMPT;
+    private ServerInfo.ResourcePackState resourcePackState = ServerInfo.ResourcePackState.PROMPT;
     private String icon;
     private boolean local;
 
-    public ServerInfo(String var1, String var2, boolean var3) {
-        this.name = var1;
-        this.address = var2;
-        this.local = var3;
+    public ServerInfo(String string, String string2, boolean bl) {
+        this.name = string;
+        this.address = string2;
+        this.local = bl;
     }
 
     public NbtCompound serialize() {
-        NbtCompound var1 = new NbtCompound();
-        var1.putString("name", this.name);
-        var1.putString("ip", this.address);
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putString("name", this.name);
+        nbtCompound.putString("ip", this.address);
         if (this.icon != null) {
-            var1.putString("icon", this.icon);
+            nbtCompound.putString("icon", this.icon);
         }
 
-        if (this.field_7927 == ServerResourcePackMode.ENABLED) {
-            var1.putBoolean("acceptTextures", true);
-        } else if (this.field_7927 == ServerResourcePackMode.DISABLED) {
-            var1.putBoolean("acceptTextures", false);
+        if (this.resourcePackState == ServerInfo.ResourcePackState.ENABLED) {
+            nbtCompound.putBoolean("acceptTextures", true);
+        } else if (this.resourcePackState == ServerInfo.ResourcePackState.DISABLED) {
+            nbtCompound.putBoolean("acceptTextures", false);
         }
 
-        return var1;
+        return nbtCompound;
     }
 
-    public ServerResourcePackMode method_6849() {
-        return this.field_7927;
+    public ServerInfo.ResourcePackState getResourcePack() {
+        return this.resourcePackState;
     }
 
-    public void method_6846(ServerResourcePackMode var1) {
-        this.field_7927 = var1;
+    public void setResourcePackState(ServerInfo.ResourcePackState state) {
+        this.resourcePackState = state;
     }
 
-    public static ServerInfo deserialize(NbtCompound var0) {
-        ServerInfo var1 = new ServerInfo(var0.getString("name"), var0.getString("ip"), false);
-        if (var0.contains("icon", 8)) {
-            var1.setIcon(var0.getString("icon"));
+    public static ServerInfo deserialize(NbtCompound nbt) {
+        ServerInfo serverInfo = new ServerInfo(nbt.getString("name"), nbt.getString("ip"), false);
+        if (nbt.contains("icon", 8)) {
+            serverInfo.setIcon(nbt.getString("icon"));
         }
 
-        if (var0.contains("acceptTextures", 1)) {
-            if (var0.getBoolean("acceptTextures")) {
-                var1.method_6846(ServerResourcePackMode.ENABLED);
+        if (nbt.contains("acceptTextures", 1)) {
+            if (nbt.getBoolean("acceptTextures")) {
+                serverInfo.setResourcePackState(ServerInfo.ResourcePackState.ENABLED);
             } else {
-                var1.method_6846(ServerResourcePackMode.DISABLED);
+                serverInfo.setResourcePackState(ServerInfo.ResourcePackState.DISABLED);
             }
         } else {
-            var1.method_6846(ServerResourcePackMode.PROMPT);
+            serverInfo.setResourcePackState(ServerInfo.ResourcePackState.PROMPT);
         }
 
-        return var1;
+        return serverInfo;
     }
 
     public String getIcon() {
         return this.icon;
     }
 
-    public void setIcon(String var1) {
-        this.icon = var1;
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public boolean isLocal() {
         return this.local;
     }
 
-    public void copyFrom(ServerInfo var1) {
-        this.address = var1.address;
-        this.name = var1.name;
-        this.method_6846(var1.method_6849());
-        this.icon = var1.icon;
-        this.local = var1.local;
+    public void copyFrom(ServerInfo info) {
+        this.address = info.address;
+        this.name = info.name;
+        this.setResourcePackState(info.getResourcePack());
+        this.icon = info.icon;
+        this.local = info.local;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ResourcePackState {
+        ENABLED("enabled"),
+        DISABLED("disabled"),
+        PROMPT("prompt");
+
+        private final Text name;
+
+        ResourcePackState(String string) {
+            this.name = new TranslatableText("addServer.resourcePack." + string);
+        }
+
+        public Text getName() {
+            return this.name;
+        }
     }
 }
 

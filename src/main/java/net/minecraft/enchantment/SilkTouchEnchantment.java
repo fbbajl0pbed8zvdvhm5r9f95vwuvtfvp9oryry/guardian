@@ -5,19 +5,19 @@ import net.minecraft.item.Items;
 import net.minecraft.util.Identifier;
 
 public class SilkTouchEnchantment extends Enchantment {
-    protected SilkTouchEnchantment(int var1, Identifier var2, int var3) {
-        super(var1, var2, var3, EnchantmentTarget.DIGGER);
+    protected SilkTouchEnchantment(int i, Identifier identifier, int j) {
+        super(i, identifier, j, EnchantmentTarget.DIGGER);
         this.setName("untouching");
     }
 
     @Override
-    public int getMinimumPower(int var1) {
+    public int getMinimumPower(int level) {
         return 15;
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return super.getMinimumPower(var1) + 50;
+    public int getMaximumPower(int level) {
+        return super.getMinimumPower(level) + 50;
     }
 
     @Override
@@ -26,13 +26,13 @@ public class SilkTouchEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean differs(Enchantment var1) {
-        return super.differs(var1) && var1.id != FORTUNE.id;
+    public boolean differs(Enchantment other) {
+        return super.differs(other) && other.id != FORTUNE.id;
     }
 
     @Override
-    public boolean isAcceptableItem(ItemStack var1) {
-        return var1.getItem() == Items.SHEARS ? true : super.isAcceptableItem(var1);
+    public boolean isAcceptableItem(ItemStack stack) {
+        return stack.getItem() == Items.SHEARS ? true : super.isAcceptableItem(stack);
     }
 }
 

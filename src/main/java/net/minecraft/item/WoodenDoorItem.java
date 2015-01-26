@@ -3,8 +3,6 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.enums.DoorHinge;
-import net.minecraft.block.enums.DoubleBlockHalf;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.util.math.BlockPos;
@@ -14,54 +12,56 @@ import net.minecraft.world.World;
 public class WoodenDoorItem extends Item {
     private Block doorBlock;
 
-    public WoodenDoorItem(Block var1) {
-        this.doorBlock = var1;
+    public WoodenDoorItem(Block block) {
+        this.doorBlock = block;
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 != Direction.UP) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (direction != Direction.UP) {
             return false;
         }
 
-        BlockState var9 = var3.getBlockState(var4);
-        Block var10 = var9.getBlock();
-        if (!var10.isReplaceable(var3, var4)) {
-            var4 = var4.offset(var5);
+        BlockState blockState = world.getBlockState(pos);
+        Block block = blockState.getBlock();
+        if (!block.isReplaceable(world, pos)) {
+            pos = pos.offset(direction);
         }
 
-        if (!var2.canModify(var4, var5, var1)) {
+        if (!player.canModify(pos, direction, itemStack)) {
             return false;
         }
 
-        if (!this.doorBlock.canBePlacedAtPos(var3, var4)) {
+        if (!this.doorBlock.canBePlacedAtPos(world, pos)) {
             return false;
         }
 
-        place(var3, var4, Direction.fromRotation(var2.yaw), this.doorBlock);
-        var1.count--;
+        place(world, pos, Direction.fromRotation(player.yaw), this.doorBlock);
+        itemStack.count--;
         return true;
     }
 
-    public static void place(World var0, BlockPos var1, Direction var2, Block var3) {
-        BlockPos var4 = var1.offset(var2.rotateYClockwise());
-        BlockPos var5 = var1.offset(var2.rotateYCounterclockwise());
-        int var6 = (var0.getBlockState(var5).getBlock().isFullCube() ? 1 : 0) + (var0.getBlockState(var5.up()).getBlock().isFullCube() ? 1 : 0);
-        int var7 = (var0.getBlockState(var4).getBlock().isFullCube() ? 1 : 0) + (var0.getBlockState(var4.up()).getBlock().isFullCube() ? 1 : 0);
-        boolean var8 = var0.getBlockState(var5).getBlock() == var3 || var0.getBlockState(var5.up()).getBlock() == var3;
-        boolean var9 = var0.getBlockState(var4).getBlock() == var3 || var0.getBlockState(var4.up()).getBlock() == var3;
-        boolean var10 = false;
-        if (var8 && !var9 || var7 > var6) {
-            var10 = true;
+    public static void place(World world, BlockPos pos, Direction direction, Block block) {
+        BlockPos blockPos = pos.offset(direction.rotateYClockwise());
+        BlockPos blockPos2 = pos.offset(direction.rotateYCounterclockwise());
+        int i = (world.getBlockState(blockPos2).getBlock().isFullCube() ? 1 : 0) + (world.getBlockState(blockPos2.up()).getBlock().isFullCube() ? 1 : 0);
+        int j = (world.getBlockState(blockPos).getBlock().isFullCube() ? 1 : 0) + (world.getBlockState(blockPos.up()).getBlock().isFullCube() ? 1 : 0);
+        boolean bl = world.getBlockState(blockPos2).getBlock() == block || world.getBlockState(blockPos2.up()).getBlock() == block;
+        boolean bl2 = world.getBlockState(blockPos).getBlock() == block || world.getBlockState(blockPos.up()).getBlock() == block;
+        boolean bl3 = false;
+        if (bl && !bl2 || j > i) {
+            bl3 = true;
         }
 
-        BlockPos var11 = var1.up();
-        BlockState var12 = var3.getDefaultState().with(DoorBlock.FACING, var2).with(DoorBlock.HINGE, var10 ? DoorHinge.RIGHT : DoorHinge.LEFT);
-        var0.setBlockState(var1, var12.with(DoorBlock.HALF, DoubleBlockHalf.LOWER), 2);
-        var0.setBlockState(var11, var12.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), 2);
-        var0.updateNeighborsAlways(var1, var3);
-        var0.updateNeighborsAlways(var11, var3);
+        BlockPos blockPos3 = pos.up();
+        BlockState blockState = block.getDefaultState()
+            .with(DoorBlock.FACING, direction)
+            .with(DoorBlock.HINGE, bl3 ? DoorBlock.DoorType.RIGHT : DoorBlock.DoorType.LEFT);
+        world.setBlockState(pos, blockState.with(DoorBlock.HALF, DoorBlock.HalfType.LOWER), 2);
+        world.setBlockState(blockPos3, blockState.with(DoorBlock.HALF, DoorBlock.HalfType.UPPER), 2);
+        world.updateNeighborsAlways(pos, block);
+        world.updateNeighborsAlways(blockPos3, block);
     }
 }
 

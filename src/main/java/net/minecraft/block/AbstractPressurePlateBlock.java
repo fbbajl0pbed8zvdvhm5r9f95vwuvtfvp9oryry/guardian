@@ -12,25 +12,25 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public abstract class AbstractPressurePlateBlock extends Block {
-    protected AbstractPressurePlateBlock(Material var1) {
-        this(var1, var1.getColor());
+    protected AbstractPressurePlateBlock(Material material) {
+        this(material, material.getColor());
     }
 
-    protected AbstractPressurePlateBlock(Material var1, MaterialColor var2) {
-        super(var1, var2);
+    protected AbstractPressurePlateBlock(Material material, MaterialColor materialColor) {
+        super(material, materialColor);
         this.setItemGroup(ItemGroup.REDSTONE);
         this.setTickRandomly(true);
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        this.setBoundingBox(var1.getBlockState(var2));
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        this.setBoundingBox(view.getBlockState(pos));
     }
 
-    protected void setBoundingBox(BlockState var1) {
-        boolean var2 = this.getRedstoneOutput(var1) > 0;
-        float var3 = 0.0625F;
-        if (var2) {
+    protected void setBoundingBox(BlockState state) {
+        boolean bl = this.getRedstoneOutput(state) > 0;
+        float f = 0.0625F;
+        if (bl) {
             this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.03125F, 0.9375F);
         } else {
             this.setBoundingBox(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.0625F, 0.9375F);
@@ -38,12 +38,12 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 20;
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -58,100 +58,100 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public boolean blocksMovement(BlockView var1, BlockPos var2) {
+    public boolean blocksMovement(BlockView view, BlockPos pos) {
         return true;
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return this.canBePlacedOnBlockBelow(var1, var2.down());
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return this.canBePlacedOnBlockBelow(world, pos.down());
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!this.canBePlacedOnBlockBelow(var1, var2.down())) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!this.canBePlacedOnBlockBelow(world, pos.down())) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
     }
 
-    private boolean canBePlacedOnBlockBelow(World var1, BlockPos var2) {
-        return World.isOpaque(var1, var2) || var1.getBlockState(var2).getBlock() instanceof FenceBlock;
+    private boolean canBePlacedOnBlockBelow(World world, BlockPos pos) {
+        return World.isOpaque(world, pos) || world.getBlockState(pos).getBlock() instanceof FenceBlock;
     }
 
     @Override
-    public void onRandomTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onRandomTick(World world, BlockPos pos, BlockState state, Random rand) {
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            int var5 = this.getRedstoneOutput(var3);
-            if (var5 > 0) {
-                this.checkRedstoneOutput(var1, var2, var3, var5);
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            int i = this.getRedstoneOutput(state);
+            if (i > 0) {
+                this.checkRedstoneOutput(world, pos, state, i);
             }
         }
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        if (!var1.isClient) {
-            int var5 = this.getRedstoneOutput(var3);
-            if (var5 == 0) {
-                this.checkRedstoneOutput(var1, var2, var3, var5);
+    public void onEntityCollision(World world, BlockPos pos, BlockState state, Entity entity) {
+        if (!world.isClient) {
+            int i = this.getRedstoneOutput(state);
+            if (i == 0) {
+                this.checkRedstoneOutput(world, pos, state, i);
             }
         }
     }
 
-    protected void checkRedstoneOutput(World var1, BlockPos var2, BlockState var3, int var4) {
-        int var5 = this.getRedstoneOutput(var1, var2);
-        boolean var6 = var4 > 0;
-        boolean var7 = var5 > 0;
-        if (var4 != var5) {
-            var3 = this.setRedstoneOutput(var3, var5);
-            var1.setBlockState(var2, var3, 2);
-            this.updateNeighbours(var1, var2);
-            var1.onRenderRegionUpdate(var2, var2);
+    protected void checkRedstoneOutput(World world, BlockPos pos, BlockState state, int redstoneOutput) {
+        int i = this.getRedstoneOutput(world, pos);
+        boolean bl = redstoneOutput > 0;
+        boolean bl2 = i > 0;
+        if (redstoneOutput != i) {
+            state = this.setRedstoneOutput(state, i);
+            world.setBlockState(pos, state, 2);
+            this.updateNeighbours(world, pos);
+            world.onRenderRegionUpdate(pos, pos);
         }
 
-        if (!var7 && var6) {
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.5F);
-        } else if (var7 && !var6) {
-            var1.playSound(var2.getX() + 0.5, var2.getY() + 0.1, var2.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        if (!bl2 && bl) {
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+        } else if (bl2 && !bl) {
+            world.playSound(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
         }
 
-        if (var7) {
-            var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+        if (bl2) {
+            world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
         }
     }
 
-    protected Box getPlateHitBox(BlockPos var1) {
-        float var2 = 0.125F;
-        return new Box(var1.getX() + 0.125F, var1.getY(), var1.getZ() + 0.125F, var1.getX() + 1 - 0.125F, var1.getY() + 0.25, var1.getZ() + 1 - 0.125F);
+    protected Box getPlateHitBox(BlockPos pos) {
+        float f = 0.125F;
+        return new Box(pos.getX() + 0.125F, pos.getY(), pos.getZ() + 0.125F, pos.getX() + 1 - 0.125F, pos.getY() + 0.25, pos.getZ() + 1 - 0.125F);
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        if (this.getRedstoneOutput(var3) > 0) {
-            this.updateNeighbours(var1, var2);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        if (this.getRedstoneOutput(state) > 0) {
+            this.updateNeighbours(world, pos);
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
-    protected void updateNeighbours(World var1, BlockPos var2) {
-        var1.updateNeighborsAlways(var2, this);
-        var1.updateNeighborsAlways(var2.down(), this);
-    }
-
-    @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return this.getRedstoneOutput(var3);
+    protected void updateNeighbours(World world, BlockPos pos) {
+        world.updateNeighborsAlways(pos, this);
+        world.updateNeighborsAlways(pos.down(), this);
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var4 == Direction.UP ? this.getRedstoneOutput(var3) : 0;
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return this.getRedstoneOutput(state);
+    }
+
+    @Override
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return facing == Direction.UP ? this.getRedstoneOutput(state) : 0;
     }
 
     @Override
@@ -161,9 +161,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public void setBlockItemBounds() {
-        float var1 = 0.5F;
-        float var2 = 0.125F;
-        float var3 = 0.5F;
+        float f = 0.5F;
+        float g = 0.125F;
+        float h = 0.5F;
         this.setBoundingBox(0.0F, 0.375F, 0.0F, 1.0F, 0.625F, 1.0F);
     }
 

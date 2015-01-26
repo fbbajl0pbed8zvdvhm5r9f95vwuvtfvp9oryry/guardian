@@ -9,12 +9,12 @@ import net.minecraft.text.Text;
 public class CraftingStat extends Stat {
     private final Item item;
 
-    public CraftingStat(String var1, String var2, Text var3, Item var4) {
-        super(var1 + var2, var3);
-        this.item = var4;
-        int var5 = Item.getRawId(var4);
-        if (var5 != 0) {
-            ScoreboardCriterion.OBJECTIVES.put(var1 + var5, this.getCriterion());
+    public CraftingStat(String string, String string2, Text text, Item item) {
+        super(string + string2, text);
+        this.item = item;
+        int i = Item.getRawId(item);
+        if (i != 0) {
+            ScoreboardCriterion.OBJECTIVES.put(string + i, this.getCriterion());
         }
     }
 

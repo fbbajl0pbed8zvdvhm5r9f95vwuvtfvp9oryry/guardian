@@ -10,113 +10,112 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BucketItem extends Item {
     private Block fluid;
 
-    public BucketItem(Block var1) {
+    public BucketItem(Block block) {
         this.maxCount = 1;
-        this.fluid = var1;
+        this.fluid = block;
         this.setItemGroup(ItemGroup.MISC);
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        boolean var4 = this.fluid == Blocks.AIR;
-        BlockHitResult var5 = this.onHit(var2, var3, var4);
-        if (var5 == null) {
-            return var1;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        boolean bl = this.fluid == Blocks.AIR;
+        BlockHitResult blockHitResult = this.onHit(world, player, bl);
+        if (blockHitResult == null) {
+            return stack;
         }
 
-        if (var5.hitResult == HitResultType.BLOCK) {
-            BlockPos var6 = var5.getBlockPos();
-            if (!var2.canPlayerModifyAt(var3, var6)) {
-                return var1;
+        if (blockHitResult.type == BlockHitResult.Type.BLOCK) {
+            BlockPos blockPos = blockHitResult.getBlockPos();
+            if (!world.canPlayerModifyAt(player, blockPos)) {
+                return stack;
             }
 
-            if (var4) {
-                if (!var3.canModify(var6.offset(var5.direction), var5.direction, var1)) {
-                    return var1;
+            if (bl) {
+                if (!player.canModify(blockPos.offset(blockHitResult.direction), blockHitResult.direction, stack)) {
+                    return stack;
                 }
 
-                BlockState var7 = var2.getBlockState(var6);
-                Material var8 = var7.getBlock().getMaterial();
-                if (var8 == Material.WATER && (Integer)var7.get(AbstractFluidBlock.LEVEL) == 0) {
-                    var2.setAir(var6);
-                    var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-                    return this.fill(var1, var3, Items.WATER_BUCKET);
+                BlockState blockState = world.getBlockState(blockPos);
+                Material material = blockState.getBlock().getMaterial();
+                if (material == Material.WATER && blockState.get(AbstractFluidBlock.LEVEL) == 0) {
+                    world.setAir(blockPos);
+                    player.incrementStat(Stats.USED[Item.getRawId(this)]);
+                    return this.fill(stack, player, Items.WATER_BUCKET);
                 }
 
-                if (var8 == Material.LAVA && (Integer)var7.get(AbstractFluidBlock.LEVEL) == 0) {
-                    var2.setAir(var6);
-                    var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-                    return this.fill(var1, var3, Items.LAVA_BUCKET);
+                if (material == Material.LAVA && blockState.get(AbstractFluidBlock.LEVEL) == 0) {
+                    world.setAir(blockPos);
+                    player.incrementStat(Stats.USED[Item.getRawId(this)]);
+                    return this.fill(stack, player, Items.LAVA_BUCKET);
                 }
             } else {
                 if (this.fluid == Blocks.AIR) {
                     return new ItemStack(Items.BUCKET);
                 }
 
-                BlockPos var9 = var6.offset(var5.direction);
-                if (!var3.canModify(var9, var5.direction, var1)) {
-                    return var1;
+                BlockPos blockPos2 = blockPos.offset(blockHitResult.direction);
+                if (!player.canModify(blockPos2, blockHitResult.direction, stack)) {
+                    return stack;
                 }
 
-                if (this.empty(var2, var9) && !var3.abilities.creativeMode) {
-                    var3.incrementStat(Stats.USED[Item.getRawId(this)]);
+                if (this.empty(world, blockPos2) && !player.abilities.creativeMode) {
+                    player.incrementStat(Stats.USED[Item.getRawId(this)]);
                     return new ItemStack(Items.BUCKET);
                 }
             }
         }
 
-        return var1;
+        return stack;
     }
 
-    private ItemStack fill(ItemStack var1, PlayerEntity var2, Item var3) {
-        if (var2.abilities.creativeMode) {
-            return var1;
+    private ItemStack fill(ItemStack stack, PlayerEntity player, Item item) {
+        if (player.abilities.creativeMode) {
+            return stack;
         }
 
-        if (--var1.count <= 0) {
-            return new ItemStack(var3);
+        if (--stack.count <= 0) {
+            return new ItemStack(item);
         }
 
-        if (!var2.inventory.insertStack(new ItemStack(var3))) {
-            var2.dropItem(new ItemStack(var3, 1, 0), false);
+        if (!player.inventory.insertStack(new ItemStack(item))) {
+            player.dropItem(new ItemStack(item, 1, 0), false);
         }
 
-        return var1;
+        return stack;
     }
 
-    public boolean empty(World var1, BlockPos var2) {
+    public boolean empty(World world, BlockPos pos) {
         if (this.fluid == Blocks.AIR) {
             return false;
         }
 
-        Material var3 = var1.getBlockState(var2).getBlock().getMaterial();
-        boolean var4 = !var3.isSolid();
-        if (!var1.isAir(var2) && !var4) {
+        Material material = world.getBlockState(pos).getBlock().getMaterial();
+        boolean bl = !material.isSolid();
+        if (!world.isAir(pos) && !bl) {
             return false;
         }
 
-        if (var1.dimension.doesWaterVaporize() && this.fluid == Blocks.FLOWING_WATER) {
-            int var5 = var2.getX();
-            int var6 = var2.getY();
-            int var7 = var2.getZ();
-            var1.playSound(var5 + 0.5F, var6 + 0.5F, var7 + 0.5F, "random.fizz", 0.5F, 2.6F + (var1.random.nextFloat() - var1.random.nextFloat()) * 0.8F);
+        if (world.dimension.doesWaterVaporize() && this.fluid == Blocks.FLOWING_WATER) {
+            int i = pos.getX();
+            int j = pos.getY();
+            int k = pos.getZ();
+            world.playSound(i + 0.5F, j + 0.5F, k + 0.5F, "random.fizz", 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
 
-            for (int var8 = 0; var8 < 8; var8++) {
-                var1.addParticle(ParticleType.SMOKE_LARGE, var5 + Math.random(), var6 + Math.random(), var7 + Math.random(), 0.0, 0.0, 0.0);
+            for (int l = 0; l < 8; l++) {
+                world.addParticle(ParticleType.SMOKE_LARGE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            if (!var1.isClient && var4 && !var3.isFluid()) {
-                var1.removeBlock(var2, true);
+            if (!world.isClient && bl && !material.isFluid()) {
+                world.removeBlock(pos, true);
             }
 
-            var1.setBlockState(var2, this.fluid.getDefaultState(), 3);
+            world.setBlockState(pos, this.fluid.getDefaultState(), 3);
         }
 
         return true;

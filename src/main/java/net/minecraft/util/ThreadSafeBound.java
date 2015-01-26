@@ -7,52 +7,52 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ThreadSafeBound {
-    private final Object[] data;
-    private final Class clazz;
+public class ThreadSafeBound<T> {
+    private final T[] data;
+    private final Class<? extends T> clazz;
     private final ReadWriteLock readWriteLock = new ReentrantReadWriteLock();
     private int lastReadIndex;
     private int lastWrittenIndex;
 
-    public ThreadSafeBound(Class var1, int var2) {
-        this.clazz = var1;
-        this.data = (Object[])Array.newInstance(var1, var2);
+    public ThreadSafeBound(Class<? extends T> class_, int i) {
+        this.clazz = class_;
+        this.data = (T[])((Object[])Array.newInstance(class_, i));
     }
 
-    public Object add(Object var1) {
+    public T add(T item) {
         this.readWriteLock.writeLock().lock();
-        this.data[this.lastWrittenIndex] = var1;
+        this.data[this.lastWrittenIndex] = item;
         this.lastWrittenIndex = (this.lastWrittenIndex + 1) % this.size();
         if (this.lastReadIndex < this.size()) {
             this.lastReadIndex++;
         }
 
         this.readWriteLock.writeLock().unlock();
-        return var1;
+        return item;
     }
 
     public int size() {
         this.readWriteLock.readLock().lock();
-        int var1 = this.data.length;
+        int i = this.data.length;
         this.readWriteLock.readLock().unlock();
-        return var1;
+        return i;
     }
 
-    public Object[] copyAndGetData() {
-        Object[] var1 = (Object[])Array.newInstance(this.clazz, this.lastReadIndex);
+    public T[] copyAndGetData() {
+        T[] objects = (T[])((Object[])Array.newInstance(this.clazz, this.lastReadIndex));
         this.readWriteLock.readLock().lock();
 
-        for (int var2 = 0; var2 < this.lastReadIndex; var2++) {
-            int var3 = (this.lastWrittenIndex - this.lastReadIndex + var2) % this.size();
-            if (var3 < 0) {
-                var3 += this.size();
+        for (int i = 0; i < this.lastReadIndex; i++) {
+            int j = (this.lastWrittenIndex - this.lastReadIndex + i) % this.size();
+            if (j < 0) {
+                j += this.size();
             }
 
-            var1[var2] = this.data[var3];
+            objects[i] = this.data[j];
         }
 
         this.readWriteLock.readLock().unlock();
-        return var1;
+        return objects;
     }
 }
 

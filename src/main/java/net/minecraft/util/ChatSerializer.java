@@ -1,6 +1,7 @@
 package net.minecraft.util;
 
 import java.util.List;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.EntityNotFoundException;
 import net.minecraft.entity.Entity;
@@ -12,57 +13,59 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class ChatSerializer {
-    public static Text process(CommandSource var0, Text var1, Entity var2) {
-        ScoreText var3 = null;
-        if (var1 instanceof ScoreText) {
-            ScoreText var4 = (ScoreText)var1;
-            String var5 = var4.getName();
-            if (PlayerSelector.method_4091(var5)) {
-                List var6 = PlayerSelector.method_10866(var0, var5, Entity.class);
-                if (var6.size() != 1) {
+    public static Text process(CommandSource source, Text test, Entity entity) throws CommandException {
+        Text text = null;
+        if (test instanceof ScoreText) {
+            ScoreText scoreText = (ScoreText)test;
+            String string = scoreText.getName();
+            if (PlayerSelector.method_4091(string)) {
+                List<Entity> list = PlayerSelector.method_10866(source, string, Entity.class);
+                if (list.size() != 1) {
                     throw new EntityNotFoundException();
                 }
 
-                var5 = ((Entity)var6.get(0)).getTranslationKey();
+                string = list.get(0).getTranslationKey();
             }
 
-            var3 = var2 != null && var5.equals("*") ? new ScoreText(var2.getTranslationKey(), var4.getObjective()) : new ScoreText(var5, var4.getObjective());
-            var3.setScore(var4.computeValue());
-        } else if (var1 instanceof SelectorText) {
-            String var8 = ((SelectorText)var1).getPattern();
-            var3 = PlayerSelector.method_6362(var0, var8);
-            if (var3 == null) {
-                var3 = new LiteralText("");
+            text = entity != null && string.equals("*")
+                ? new ScoreText(entity.getTranslationKey(), scoreText.getObjective())
+                : new ScoreText(string, scoreText.getObjective());
+            ((ScoreText)text).setScore(scoreText.computeValue());
+        } else if (test instanceof SelectorText) {
+            String string2 = ((SelectorText)test).getPattern();
+            text = PlayerSelector.method_6362(source, string2);
+            if (text == null) {
+                text = new LiteralText("");
             }
-        } else if (var1 instanceof LiteralText) {
-            var3 = new LiteralText(((LiteralText)var1).getRawString());
+        } else if (test instanceof LiteralText) {
+            text = new LiteralText(((LiteralText)test).getRawString());
         } else {
-            if (!(var1 instanceof TranslatableText)) {
-                return var1;
+            if (!(test instanceof TranslatableText)) {
+                return test;
             }
 
-            Object[] var9 = ((TranslatableText)var1).getArgs();
+            Object[] objects = ((TranslatableText)test).getArgs();
 
-            for (int var11 = 0; var11 < var9.length; var11++) {
-                Object var13 = var9[var11];
-                if (var13 instanceof Text) {
-                    var9[var11] = process(var0, (Text)var13, var2);
+            for (int i = 0; i < objects.length; i++) {
+                Object object = objects[i];
+                if (object instanceof Text) {
+                    objects[i] = process(source, (Text)object, entity);
                 }
             }
 
-            var3 = new TranslatableText(((TranslatableText)var1).getKey(), var9);
+            text = new TranslatableText(((TranslatableText)test).getKey(), objects);
         }
 
-        Style var10 = var1.getStyle();
-        if (var10 != null) {
-            var3.setStyle(var10.deepCopy());
+        Style style = test.getStyle();
+        if (style != null) {
+            text.setStyle(style.deepCopy());
         }
 
-        for (Text var14 : var1.getSiblings()) {
-            var3.append(process(var0, var14, var2));
+        for (Text text2 : test.getSiblings()) {
+            text.append(process(source, text2, entity));
         }
 
-        return var3;
+        return text;
     }
 }
 

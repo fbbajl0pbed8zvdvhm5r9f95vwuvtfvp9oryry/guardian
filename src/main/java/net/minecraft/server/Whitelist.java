@@ -6,41 +6,41 @@ import java.io.File;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
-public class Whitelist extends ServerConfigList {
-    public Whitelist(File var1) {
-        super(var1);
+public class Whitelist extends ServerConfigList<GameProfile, WhitelistEntry> {
+    public Whitelist(File file) {
+        super(file);
     }
 
     @Override
-    protected ServerConfigEntry fromJson(JsonObject var1) {
-        return new WhitelistEntry(var1);
+    protected ServerConfigEntry<GameProfile> fromJson(JsonObject jsonObject) {
+        return new WhitelistEntry(jsonObject);
     }
 
     @Environment(EnvType.SERVER)
-    public boolean isAllowed(GameProfile var1) {
-        return this.contains(var1);
+    public boolean isAllowed(GameProfile profile) {
+        return this.contains(profile);
     }
 
-    protected String toString(GameProfile var1) {
-        return var1.getId().toString();
+    protected String toString(GameProfile gameProfile) {
+        return gameProfile.getId().toString();
     }
 
     @Override
     public String[] getNames() {
-        String[] var1 = new String[this.values().size()];
-        int var2 = 0;
+        String[] strings = new String[this.values().size()];
+        int i = 0;
 
-        for (WhitelistEntry var4 : this.values().values()) {
-            var1[var2++] = ((GameProfile)var4.getKey()).getName();
+        for (WhitelistEntry whitelistEntry : this.values().values()) {
+            strings[i++] = whitelistEntry.getKey().getName();
         }
 
-        return var1;
+        return strings;
     }
 
-    public GameProfile getProfile(String var1) {
-        for (WhitelistEntry var3 : this.values().values()) {
-            if (var1.equalsIgnoreCase(((GameProfile)var3.getKey()).getName())) {
-                return (GameProfile)var3.getKey();
+    public GameProfile getProfile(String value) {
+        for (WhitelistEntry whitelistEntry : this.values().values()) {
+            if (value.equalsIgnoreCase(whitelistEntry.getKey().getName())) {
+                return whitelistEntry.getKey();
             }
         }
 

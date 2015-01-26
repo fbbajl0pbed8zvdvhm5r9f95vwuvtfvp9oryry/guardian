@@ -17,33 +17,33 @@ public class EnderChestBlockEntity extends BlockEntity implements Tickable {
         }
 
         this.lastAnimationProgress = this.animationProgress;
-        int var1 = this.pos.getX();
-        int var2 = this.pos.getY();
-        int var3 = this.pos.getZ();
-        float var4 = 0.1F;
+        int i = this.pos.getX();
+        int j = this.pos.getY();
+        int k = this.pos.getZ();
+        float f = 0.1F;
         if (this.viewerCount > 0 && this.animationProgress == 0.0F) {
-            double var5 = var1 + 0.5;
-            double var7 = var3 + 0.5;
-            this.world.playSound(var5, var2 + 0.5, var7, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            double d = i + 0.5;
+            double e = k + 0.5;
+            this.world.playSound(d, j + 0.5, e, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
-            float var11 = this.animationProgress;
+            float g = this.animationProgress;
             if (this.viewerCount > 0) {
-                this.animationProgress += var4;
+                this.animationProgress += f;
             } else {
-                this.animationProgress -= var4;
+                this.animationProgress -= f;
             }
 
             if (this.animationProgress > 1.0F) {
                 this.animationProgress = 1.0F;
             }
 
-            float var6 = 0.5F;
-            if (this.animationProgress < var6 && var11 >= var6) {
-                double var12 = var1 + 0.5;
-                double var9 = var3 + 0.5;
-                this.world.playSound(var12, var2 + 0.5, var9, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            float h = 0.5F;
+            if (this.animationProgress < h && g >= h) {
+                double l = i + 0.5;
+                double m = k + 0.5;
+                this.world.playSound(l, j + 0.5, m, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -53,12 +53,12 @@ public class EnderChestBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public boolean onBlockAction(int var1, int var2) {
-        if (var1 == 1) {
-            this.viewerCount = var2;
+    public boolean onBlockAction(int code, int data) {
+        if (code == 1) {
+            this.viewerCount = data;
             return true;
         } else {
-            return super.onBlockAction(var1, var2);
+            return super.onBlockAction(code, data);
         }
     }
 
@@ -78,10 +78,10 @@ public class EnderChestBlockEntity extends BlockEntity implements Tickable {
         this.world.addBlockAction(this.pos, Blocks.ENDERCHEST, 1, this.viewerCount);
     }
 
-    public boolean canPlayerUse(PlayerEntity var1) {
+    public boolean canPlayerUse(PlayerEntity player) {
         return this.world.getBlockEntity(this.pos) != this
             ? false
-            : !(var1.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.pos.getX() + 0.5, this.pos.getY() + 0.5, this.pos.getZ() + 0.5) > 64.0);
     }
 }
 

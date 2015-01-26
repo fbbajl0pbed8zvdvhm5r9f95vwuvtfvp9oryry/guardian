@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1901;
 import net.minecraft.entity.mob.GuardianEntity;
 import net.minecraft.util.Identifier;
 
@@ -10,10 +9,10 @@ import net.minecraft.util.Identifier;
 public class GuardianAttackSoundInstance extends MovingSoundInstance {
     private final GuardianEntity field_11342;
 
-    public GuardianAttackSoundInstance(GuardianEntity var1) {
+    public GuardianAttackSoundInstance(GuardianEntity guardianEntity) {
         super(new Identifier("minecraft:mob.guardian.attack"));
-        this.field_11342 = var1;
-        this.field_8143 = class_1901.NONE;
+        this.field_11342 = guardianEntity;
+        this.attenuationType = SoundInstance.AttenuationType.NONE;
         this.repeat = true;
         this.repeatDelay = 0;
     }
@@ -24,9 +23,9 @@ public class GuardianAttackSoundInstance extends MovingSoundInstance {
             this.x = (float)this.field_11342.x;
             this.y = (float)this.field_11342.y;
             this.z = (float)this.field_11342.z;
-            float var1 = this.field_11342.getBeamProgress(0.0F);
-            this.volume = 0.0F + 1.0F * var1 * var1;
-            this.pitch = 0.7F + 0.5F * var1;
+            float f = this.field_11342.getBeamProgress(0.0F);
+            this.volume = 0.0F + 1.0F * f * f;
+            this.pitch = 0.7F + 0.5F * f;
         } else {
             this.done = true;
         }

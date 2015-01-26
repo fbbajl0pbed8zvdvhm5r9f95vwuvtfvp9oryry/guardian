@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.class_2560;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.VineBlock;
@@ -11,26 +10,26 @@ import net.minecraft.world.World;
 
 public class VineFeature extends Feature {
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        while (var3.getY() < 128) {
-            if (var1.isAir(var3)) {
-                for (Direction var7 : class_2560.HORIZONTAL.method_10549()) {
-                    if (Blocks.VINE.canBePlacedAdjacent(var1, var3, var7)) {
-                        BlockState var8 = Blocks.VINE
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        while (blockPos.getY() < 128) {
+            if (world.isAir(blockPos)) {
+                for (Direction direction : Direction.DirectionType.HORIZONTAL.getDirections()) {
+                    if (Blocks.VINE.canBePlacedAdjacent(world, blockPos, direction)) {
+                        BlockState blockState = Blocks.VINE
                             .getDefaultState()
-                            .with(VineBlock.NORTH, var7 == Direction.NORTH)
-                            .with(VineBlock.EAST, var7 == Direction.EAST)
-                            .with(VineBlock.SOUTH, var7 == Direction.SOUTH)
-                            .with(VineBlock.WEST, var7 == Direction.WEST);
-                        var1.setBlockState(var3, var8, 2);
+                            .with(VineBlock.NORTH, direction == Direction.NORTH)
+                            .with(VineBlock.EAST, direction == Direction.EAST)
+                            .with(VineBlock.SOUTH, direction == Direction.SOUTH)
+                            .with(VineBlock.WEST, direction == Direction.WEST);
+                        world.setBlockState(blockPos, blockState, 2);
                         break;
                     }
                 }
             } else {
-                var3 = var3.add(var2.nextInt(4) - var2.nextInt(4), 0, var2.nextInt(4) - var2.nextInt(4));
+                blockPos = blockPos.add(random.nextInt(4) - random.nextInt(4), 0, random.nextInt(4) - random.nextInt(4));
             }
 
-            var3 = var3.up();
+            blockPos = blockPos.up();
         }
 
         return true;

@@ -1,7 +1,6 @@
 package net.minecraft.item;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,12 +15,14 @@ import net.minecraft.world.World;
 
 public class FireworkItem extends Item {
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (!var3.isClient) {
-            FireworkRocketEntity var9 = new FireworkRocketEntity(var3, var4.getX() + var6, var4.getY() + var7, var4.getZ() + var8, var1);
-            var3.spawnEntity(var9);
-            if (!var2.abilities.creativeMode) {
-                var1.count--;
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (!world.isClient) {
+            FireworkRocketEntity fireworkRocketEntity = new FireworkRocketEntity(
+                world, pos.getX() + facingX, pos.getY() + facingY, pos.getZ() + facingZ, itemStack
+            );
+            world.spawnEntity(fireworkRocketEntity);
+            if (!player.abilities.creativeMode) {
+                itemStack.count--;
             }
 
             return true;
@@ -32,26 +33,26 @@ public class FireworkItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        if (var1.hasNbt()) {
-            NbtCompound var5 = var1.getNbt().getCompound("Fireworks");
-            if (var5 != null) {
-                if (var5.contains("Flight", 99)) {
-                    var3.add(CommonI18n.translate("item.fireworks.flight") + " " + var5.getByte("Flight"));
+    public void appendTooltip(ItemStack stack, PlayerEntity player, List<String> lines, boolean advanced) {
+        if (stack.hasNbt()) {
+            NbtCompound nbtCompound = stack.getNbt().getCompound("Fireworks");
+            if (nbtCompound != null) {
+                if (nbtCompound.contains("Flight", 99)) {
+                    lines.add(CommonI18n.translate("item.fireworks.flight") + " " + nbtCompound.getByte("Flight"));
                 }
 
-                NbtList var6 = var5.getList("Explosions", 10);
-                if (var6 != null && var6.size() > 0) {
-                    for (int var7 = 0; var7 < var6.size(); var7++) {
-                        NbtCompound var8 = var6.getCompound(var7);
-                        ArrayList var9 = Lists.newArrayList();
-                        FireworkChargeItem.addExplosionInfo(var8, var9);
-                        if (var9.size() > 0) {
-                            for (int var10 = 1; var10 < var9.size(); var10++) {
-                                var9.set(var10, "  " + (String)var9.get(var10));
+                NbtList nbtList = nbtCompound.getList("Explosions", 10);
+                if (nbtList != null && nbtList.size() > 0) {
+                    for (int i = 0; i < nbtList.size(); i++) {
+                        NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                        List<String> list = Lists.newArrayList();
+                        FireworkChargeItem.addExplosionInfo(nbtCompound2, list);
+                        if (list.size() > 0) {
+                            for (int j = 1; j < list.size(); j++) {
+                                list.set(j, "  " + list.get(j));
                             }
 
-                            var3.addAll(var9);
+                            lines.addAll(list);
                         }
                     }
                 }

@@ -13,76 +13,76 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class DebugChunkGenerator implements ChunkProvider {
-    private static final List field_10119 = Lists.newArrayList();
+    private static final List<BlockState> field_10119 = Lists.newArrayList();
     private static final int field_10120;
     private static final int field_10121;
     private final World world;
 
-    public DebugChunkGenerator(World var1) {
-        this.world = var1;
+    public DebugChunkGenerator(World world) {
+        this.world = world;
     }
 
     @Override
-    public Chunk getChunk(int var1, int var2) {
-        ChunkBlockStateStorage var3 = new ChunkBlockStateStorage();
+    public Chunk getChunk(int x, int z) {
+        ChunkBlockStateStorage chunkBlockStateStorage = new ChunkBlockStateStorage();
 
-        for (int var4 = 0; var4 < 16; var4++) {
-            for (int var5 = 0; var5 < 16; var5++) {
-                int var6 = var1 * 16 + var4;
-                int var7 = var2 * 16 + var5;
-                var3.set(var4, 60, var5, Blocks.BARRIER.getDefaultState());
-                BlockState var8 = method_9190(var6, var7);
-                if (var8 != null) {
-                    var3.set(var4, 70, var5, var8);
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                int k = x * 16 + i;
+                int l = z * 16 + j;
+                chunkBlockStateStorage.set(i, 60, j, Blocks.BARRIER.getDefaultState());
+                BlockState blockState = method_9190(k, l);
+                if (blockState != null) {
+                    chunkBlockStateStorage.set(i, 70, j, blockState);
                 }
             }
         }
 
-        Chunk var9 = new Chunk(this.world, var3, var1, var2);
-        var9.calculateSkyLight();
-        Biome[] var10 = this.world.getBiomeSource().method_3861(null, var1 * 16, var2 * 16, 16, 16);
-        byte[] var11 = var9.getBiomeArray();
+        Chunk chunk = new Chunk(this.world, chunkBlockStateStorage, x, z);
+        chunk.calculateSkyLight();
+        Biome[] biomes = this.world.getBiomeSource().method_3861(null, x * 16, z * 16, 16, 16);
+        byte[] bs = chunk.getBiomeArray();
 
-        for (int var12 = 0; var12 < var11.length; var12++) {
-            var11[var12] = (byte)var10[var12].id;
+        for (int m = 0; m < bs.length; m++) {
+            bs[m] = (byte)biomes[m].id;
         }
 
-        var9.calculateSkyLight();
-        return var9;
+        chunk.calculateSkyLight();
+        return chunk;
     }
 
-    public static BlockState method_9190(int var0, int var1) {
-        BlockState var2 = null;
-        if (var0 > 0 && var1 > 0 && var0 % 2 != 0 && var1 % 2 != 0) {
-            var0 /= 2;
-            var1 /= 2;
-            if (var0 <= field_10120 && var1 <= field_10121) {
-                int var3 = MathHelper.abs(var0 * field_10120 + var1);
-                if (var3 < field_10119.size()) {
-                    var2 = (BlockState)field_10119.get(var3);
+    public static BlockState method_9190(int i, int j) {
+        BlockState blockState = null;
+        if (i > 0 && j > 0 && i % 2 != 0 && j % 2 != 0) {
+            i /= 2;
+            j /= 2;
+            if (i <= field_10120 && j <= field_10121) {
+                int k = MathHelper.abs(i * field_10120 + j);
+                if (k < field_10119.size()) {
+                    blockState = field_10119.get(k);
                 }
             }
         }
 
-        return var2;
+        return blockState;
     }
 
     @Override
-    public boolean chunkExists(int var1, int var2) {
+    public boolean chunkExists(int x, int z) {
         return true;
     }
 
     @Override
-    public void decorateChunk(ChunkProvider var1, int var2, int var3) {
+    public void decorateChunk(ChunkProvider provider, int x, int z) {
     }
 
     @Override
-    public boolean isChunkModified(ChunkProvider var1, Chunk var2, int var3, int var4) {
+    public boolean isChunkModified(ChunkProvider chunkProvider, Chunk chunk, int x, int z) {
         return false;
     }
 
     @Override
-    public boolean saveChunks(boolean var1, ProgressListener var2) {
+    public boolean saveChunks(boolean saveEntities, ProgressListener progressListener) {
         return true;
     }
 
@@ -106,13 +106,13 @@ public class DebugChunkGenerator implements ChunkProvider {
     }
 
     @Override
-    public List getSpawnEntries(EntityCategory var1, BlockPos var2) {
-        Biome var3 = this.world.getBiome(var2);
-        return var3.getSpawnEntries(var1);
+    public List<Biome.SpawnEntry> getSpawnEntries(EntityCategory category, BlockPos pos) {
+        Biome biome = this.world.getBiome(pos);
+        return biome.getSpawnEntries(category);
     }
 
     @Override
-    public BlockPos getNearestStructurePos(World var1, String var2, BlockPos var3) {
+    public BlockPos getNearestStructurePos(World world, String structureName, BlockPos pos) {
         return null;
     }
 
@@ -122,17 +122,17 @@ public class DebugChunkGenerator implements ChunkProvider {
     }
 
     @Override
-    public void handleInitialLoad(Chunk var1, int var2, int var3) {
+    public void handleInitialLoad(Chunk chunk, int x, int z) {
     }
 
     @Override
-    public Chunk getChunk(BlockPos var1) {
-        return this.getChunk(var1.getX() >> 4, var1.getZ() >> 4);
+    public Chunk getChunk(BlockPos pos) {
+        return this.getChunk(pos.getX() >> 4, pos.getZ() >> 4);
     }
 
     static {
-        for (Block var1 : Block.REGISTRY) {
-            field_10119.addAll(var1.getStateManager().getBlockStates());
+        for (Block block : Block.REGISTRY) {
+            field_10119.addAll(block.getStateManager().getBlockStates());
         }
 
         field_10120 = MathHelper.ceil(MathHelper.sqrt(field_10119.size()));

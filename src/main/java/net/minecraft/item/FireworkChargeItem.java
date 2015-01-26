@@ -13,44 +13,44 @@ import net.minecraft.util.DyeColor;
 public class FireworkChargeItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        if (var2 != 1) {
-            return super.getDisplayColor(var1, var2);
+    public int getDisplayColor(ItemStack stack, int color) {
+        if (color != 1) {
+            return super.getDisplayColor(stack, color);
         }
 
-        NbtElement var3 = getExplosionNbt(var1, "Colors");
-        if (!(var3 instanceof NbtIntArray)) {
+        NbtElement nbtElement = getExplosionNbt(stack, "Colors");
+        if (!(nbtElement instanceof NbtIntArray)) {
             return 9079434;
         }
 
-        NbtIntArray var4 = (NbtIntArray)var3;
-        int[] var5 = var4.getIntArray();
-        if (var5.length == 1) {
-            return var5[0];
+        NbtIntArray nbtIntArray = (NbtIntArray)nbtElement;
+        int[] is = nbtIntArray.getIntArray();
+        if (is.length == 1) {
+            return is[0];
         }
 
-        int var6 = 0;
-        int var7 = 0;
-        int var8 = 0;
+        int i = 0;
+        int j = 0;
+        int k = 0;
 
-        for (int var12 : var5) {
-            var6 += (var12 & 0xFF0000) >> 16;
-            var7 += (var12 & 0xFF00) >> 8;
-            var8 += (var12 & 0xFF) >> 0;
+        for (int n : is) {
+            i += (n & 0xFF0000) >> 16;
+            j += (n & 0xFF00) >> 8;
+            k += (n & 0xFF) >> 0;
         }
 
-        var6 /= var5.length;
-        var7 /= var5.length;
-        var8 /= var5.length;
-        return var6 << 16 | var7 << 8 | var8;
+        i /= is.length;
+        j /= is.length;
+        k /= is.length;
+        return i << 16 | j << 8 | k;
     }
 
     @Environment(EnvType.CLIENT)
-    public static NbtElement getExplosionNbt(ItemStack var0, String var1) {
-        if (var0.hasNbt()) {
-            NbtCompound var2 = var0.getNbt().getCompound("Explosion");
-            if (var2 != null) {
-                return var2.get(var1);
+    public static NbtElement getExplosionNbt(ItemStack stack, String name) {
+        if (stack.hasNbt()) {
+            NbtCompound nbtCompound = stack.getNbt().getCompound("Explosion");
+            if (nbtCompound != null) {
+                return nbtCompound.get(name);
             }
         }
 
@@ -59,90 +59,90 @@ public class FireworkChargeItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendTooltip(ItemStack var1, PlayerEntity var2, List var3, boolean var4) {
-        if (var1.hasNbt()) {
-            NbtCompound var5 = var1.getNbt().getCompound("Explosion");
-            if (var5 != null) {
-                addExplosionInfo(var5, var3);
+    public void appendTooltip(ItemStack stack, PlayerEntity player, List<String> lines, boolean advanced) {
+        if (stack.hasNbt()) {
+            NbtCompound nbtCompound = stack.getNbt().getCompound("Explosion");
+            if (nbtCompound != null) {
+                addExplosionInfo(nbtCompound, lines);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void addExplosionInfo(NbtCompound var0, List var1) {
-        byte var2 = var0.getByte("Type");
-        if (var2 >= 0 && var2 <= 4) {
-            var1.add(CommonI18n.translate("item.fireworksCharge.type." + var2).trim());
+    public static void addExplosionInfo(NbtCompound nbt, List<String> list) {
+        byte b = nbt.getByte("Type");
+        if (b >= 0 && b <= 4) {
+            list.add(CommonI18n.translate("item.fireworksCharge.type." + b).trim());
         } else {
-            var1.add(CommonI18n.translate("item.fireworksCharge.type").trim());
+            list.add(CommonI18n.translate("item.fireworksCharge.type").trim());
         }
 
-        int[] var3 = var0.getIntArray("Colors");
-        if (var3.length > 0) {
-            boolean var4 = true;
-            String var5 = "";
+        int[] is = nbt.getIntArray("Colors");
+        if (is.length > 0) {
+            boolean bl = true;
+            String string = "";
 
-            for (int var9 : var3) {
-                if (!var4) {
-                    var5 = var5 + ", ";
+            for (int k : is) {
+                if (!bl) {
+                    string = string + ", ";
                 }
 
-                var4 = false;
-                boolean var10 = false;
+                bl = false;
+                boolean bl2 = false;
 
-                for (int var11 = 0; var11 < DyeItem.COLORS.length; var11++) {
-                    if (var9 == DyeItem.COLORS[var11]) {
-                        var10 = true;
-                        var5 = var5 + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(var11).getTranslationKey());
+                for (int l = 0; l < DyeItem.COLORS.length; l++) {
+                    if (k == DyeItem.COLORS[l]) {
+                        bl2 = true;
+                        string = string + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(l).getTranslationKey());
                         break;
                     }
                 }
 
-                if (!var10) {
-                    var5 = var5 + CommonI18n.translate("item.fireworksCharge.customColor");
+                if (!bl2) {
+                    string = string + CommonI18n.translate("item.fireworksCharge.customColor");
                 }
             }
 
-            var1.add(var5);
+            list.add(string);
         }
 
-        int[] var13 = var0.getIntArray("FadeColors");
-        if (var13.length > 0) {
-            boolean var14 = true;
-            String var16 = CommonI18n.translate("item.fireworksCharge.fadeTo") + " ";
+        int[] ks = nbt.getIntArray("FadeColors");
+        if (ks.length > 0) {
+            boolean bl3 = true;
+            String string2 = CommonI18n.translate("item.fireworksCharge.fadeTo") + " ";
 
-            for (int var21 : var13) {
-                if (!var14) {
-                    var16 = var16 + ", ";
+            for (int o : ks) {
+                if (!bl3) {
+                    string2 = string2 + ", ";
                 }
 
-                var14 = false;
-                boolean var22 = false;
+                bl3 = false;
+                boolean bl4 = false;
 
-                for (int var12 = 0; var12 < 16; var12++) {
-                    if (var21 == DyeItem.COLORS[var12]) {
-                        var22 = true;
-                        var16 = var16 + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(var12).getTranslationKey());
+                for (int p = 0; p < 16; p++) {
+                    if (o == DyeItem.COLORS[p]) {
+                        bl4 = true;
+                        string2 = string2 + CommonI18n.translate("item.fireworksCharge." + DyeColor.getById(p).getTranslationKey());
                         break;
                     }
                 }
 
-                if (!var22) {
-                    var16 = var16 + CommonI18n.translate("item.fireworksCharge.customColor");
+                if (!bl4) {
+                    string2 = string2 + CommonI18n.translate("item.fireworksCharge.customColor");
                 }
             }
 
-            var1.add(var16);
+            list.add(string2);
         }
 
-        boolean var15 = var0.getBoolean("Trail");
-        if (var15) {
-            var1.add(CommonI18n.translate("item.fireworksCharge.trail"));
+        boolean bl5 = nbt.getBoolean("Trail");
+        if (bl5) {
+            list.add(CommonI18n.translate("item.fireworksCharge.trail"));
         }
 
-        boolean var17 = var0.getBoolean("Flicker");
-        if (var17) {
-            var1.add(CommonI18n.translate("item.fireworksCharge.flicker"));
+        boolean bl6 = nbt.getBoolean("Flicker");
+        if (bl6) {
+            list.add(CommonI18n.translate("item.fireworksCharge.flicker"));
         }
     }
 }

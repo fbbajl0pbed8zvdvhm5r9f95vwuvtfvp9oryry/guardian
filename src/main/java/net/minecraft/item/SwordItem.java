@@ -17,42 +17,46 @@ import net.minecraft.world.World;
 
 public class SwordItem extends Item {
     private float attackMultiplier;
-    private final ToolMaterial field_4411;
+    private final Item.ToolMaterialType material;
 
-    public SwordItem(ToolMaterial var1) {
-        this.field_4411 = var1;
+    public SwordItem(Item.ToolMaterialType toolMaterialType) {
+        this.material = toolMaterialType;
         this.maxCount = 1;
-        this.setMaxDamage(var1.method_3399());
+        this.setMaxDamage(toolMaterialType.getMaxDurability());
         this.setItemGroup(ItemGroup.COMBAT);
-        this.attackMultiplier = 4.0F + var1.method_3401();
+        this.attackMultiplier = 4.0F + toolMaterialType.getAttackMultiplier();
     }
 
     public float getAttackDamage() {
-        return this.field_4411.method_3401();
+        return this.material.getAttackMultiplier();
     }
 
     @Override
-    public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        if (var2 == Blocks.COBWEB) {
+    public float getMiningSpeedMultiplier(ItemStack stack, Block block) {
+        if (block == Blocks.COBWEB) {
             return 15.0F;
         }
 
-        Material var3 = var2.getMaterial();
-        return var3 != Material.PLANT && var3 != Material.REPLACEABLE_PLANT && var3 != Material.SWORD && var3 != Material.FOLIAGE && var3 != Material.PUMPKIN
+        Material material = block.getMaterial();
+        return material != Material.PLANT
+                && material != Material.REPLACEABLE_PLANT
+                && material != Material.SWORD
+                && material != Material.FOLIAGE
+                && material != Material.PUMPKIN
             ? 1.0F
             : 1.5F;
     }
 
     @Override
-    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
-        var1.damage(1, var3);
+    public boolean onEntityHit(ItemStack stack, LivingEntity entity1, LivingEntity entity2) {
+        stack.damage(1, entity2);
         return true;
     }
 
     @Override
-    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
-        if (var3.getStrength(var2, var4) != 0.0) {
-            var1.damage(2, var5);
+    public boolean onBlockBroken(ItemStack stack, World world, Block block, BlockPos pos, LivingEntity entity) {
+        if (block.getStrength(world, pos) != 0.0) {
+            stack.damage(2, entity);
         }
 
         return true;
@@ -65,47 +69,47 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public UseAction getUseAction(ItemStack var1) {
+    public UseAction getUseAction(ItemStack stack) {
         return UseAction.BLOCK;
     }
 
     @Override
-    public int getMaxUseTime(ItemStack var1) {
+    public int getMaxUseTime(ItemStack stack) {
         return 72000;
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        var3.setUseItem(var1, this.getMaxUseTime(var1));
-        return var1;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        player.setUseItem(stack, this.getMaxUseTime(stack));
+        return stack;
     }
 
     @Override
-    public boolean isEffectiveOn(Block var1) {
-        return var1 == Blocks.COBWEB;
+    public boolean isEffectiveOn(Block block) {
+        return block == Blocks.COBWEB;
     }
 
     @Override
     public int getEnchantability() {
-        return this.field_4411.method_3403();
+        return this.material.getEnchantability();
     }
 
     public String getToolMaterial() {
-        return this.field_4411.toString();
+        return this.material.toString();
     }
 
     @Override
-    public boolean canRepair(ItemStack var1, ItemStack var2) {
-        return this.field_4411.method_6370() == var2.getItem() ? true : super.canRepair(var1, var2);
+    public boolean canRepair(ItemStack stack, ItemStack ingredient) {
+        return this.material.getRepairIngredient() == ingredient.getItem() ? true : super.canRepair(stack, ingredient);
     }
 
     @Override
-    public Multimap getAttributeModifierMap() {
-        Multimap var1 = super.getAttributeModifierMap();
-        var1.put(
+    public Multimap<String, AttributeModifier> getAttributeModifierMap() {
+        Multimap<String, AttributeModifier> multimap = super.getAttributeModifierMap();
+        multimap.put(
             EntityAttributes.GENERIC_ATTACK_DAMAGE.getId(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", this.attackMultiplier, 0)
         );
-        return var1;
+        return multimap;
     }
 }
 

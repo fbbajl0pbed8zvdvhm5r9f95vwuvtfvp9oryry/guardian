@@ -1,15 +1,18 @@
 package net.minecraft.text;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
+
 public class ClickEvent {
-    private final ClickEventAction action;
+    private final ClickEvent.Action action;
     private final String value;
 
-    public ClickEvent(ClickEventAction var1, String var2) {
-        this.action = var1;
-        this.value = var2;
+    public ClickEvent(ClickEvent.Action action, String string) {
+        this.action = action;
+        this.value = string;
     }
 
-    public ClickEventAction getAction() {
+    public ClickEvent.Action getAction() {
         return this.action;
     }
 
@@ -18,17 +21,17 @@ public class ClickEvent {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (var1 != null && this.getClass() == var1.getClass()) {
-            ClickEvent var2 = (ClickEvent)var1;
-            if (this.action != var2.action) {
+        if (object != null && this.getClass() == object.getClass()) {
+            ClickEvent clickEvent = (ClickEvent)object;
+            if (this.action != clickEvent.action) {
                 return false;
             } else {
-                return this.value != null ? this.value.equals(var2.value) : var2.value == null;
+                return this.value != null ? this.value.equals(clickEvent.value) : clickEvent.value == null;
             }
         } else {
             return false;
@@ -42,8 +45,44 @@ public class ClickEvent {
 
     @Override
     public int hashCode() {
-        int var1 = this.action.hashCode();
-        return 31 * var1 + (this.value != null ? this.value.hashCode() : 0);
+        int i = this.action.hashCode();
+        return 31 * i + (this.value != null ? this.value.hashCode() : 0);
+    }
+
+    public enum Action {
+        OPEN_URL("open_url", true),
+        OPEN_FILE("open_file", false),
+        RUN_COMMAND("run_command", true),
+        TWITCH_USER_INFO("twitch_user_info", false),
+        SUGGEST_COMMAND("suggest_command", true),
+        CHANGE_PAGE("change_page", true);
+
+        private static final Map<String, ClickEvent.Action> ACTIONS = Maps.newHashMap();
+        private final boolean userDefinable;
+        private final String name;
+
+        Action(String string, boolean bl) {
+            this.name = string;
+            this.userDefinable = bl;
+        }
+
+        public boolean isUserDefinable() {
+            return this.userDefinable;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static ClickEvent.Action byName(String name) {
+            return ACTIONS.get(name);
+        }
+
+        static {
+            for (ClickEvent.Action action : values()) {
+                ACTIONS.put(action.getName(), action);
+            }
+        }
     }
 }
 

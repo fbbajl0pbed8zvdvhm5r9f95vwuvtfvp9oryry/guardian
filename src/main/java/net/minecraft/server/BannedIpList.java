@@ -4,37 +4,37 @@ import com.google.gson.JsonObject;
 import java.io.File;
 import java.net.SocketAddress;
 
-public class BannedIpList extends ServerConfigList {
-    public BannedIpList(File var1) {
-        super(var1);
+public class BannedIpList extends ServerConfigList<String, BannedIpEntry> {
+    public BannedIpList(File file) {
+        super(file);
     }
 
     @Override
-    protected ServerConfigEntry fromJson(JsonObject var1) {
-        return new BannedIpEntry(var1);
+    protected ServerConfigEntry<String> fromJson(JsonObject jsonObject) {
+        return new BannedIpEntry(jsonObject);
     }
 
-    public boolean isBanned(SocketAddress var1) {
-        String var2 = this.stringifyAddress(var1);
-        return this.contains(var2);
+    public boolean isBanned(SocketAddress ip) {
+        String string = this.stringifyAddress(ip);
+        return this.contains(string);
     }
 
-    public BannedIpEntry get(SocketAddress var1) {
-        String var2 = this.stringifyAddress(var1);
-        return (BannedIpEntry)this.get(var2);
+    public BannedIpEntry get(SocketAddress address) {
+        String string = this.stringifyAddress(address);
+        return this.get(string);
     }
 
-    private String stringifyAddress(SocketAddress var1) {
-        String var2 = var1.toString();
-        if (var2.contains("/")) {
-            var2 = var2.substring(var2.indexOf(47) + 1);
+    private String stringifyAddress(SocketAddress address) {
+        String string = address.toString();
+        if (string.contains("/")) {
+            string = string.substring(string.indexOf(47) + 1);
         }
 
-        if (var2.contains(":")) {
-            var2 = var2.substring(0, var2.indexOf(58));
+        if (string.contains(":")) {
+            string = string.substring(0, string.indexOf(58));
         }
 
-        return var2;
+        return string;
     }
 }
 

@@ -11,6 +11,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.CommonI18n;
 import net.minecraft.util.Formatting;
+import net.minecraft.util.JsonElementProvider;
 
 public class Achievement extends Stat {
     public final int column;
@@ -22,37 +23,37 @@ public class Achievement extends Stat {
     public final ItemStack logo;
     private boolean challenge;
 
-    public Achievement(String var1, String var2, int var3, int var4, Item var5, Achievement var6) {
-        this(var1, var2, var3, var4, new ItemStack(var5), var6);
+    public Achievement(String string, String string2, int i, int j, Item item, Achievement achievement) {
+        this(string, string2, i, j, new ItemStack(item), achievement);
     }
 
-    public Achievement(String var1, String var2, int var3, int var4, Block var5, Achievement var6) {
-        this(var1, var2, var3, var4, new ItemStack(var5), var6);
+    public Achievement(String string, String string2, int i, int j, Block block, Achievement achievement) {
+        this(string, string2, i, j, new ItemStack(block), achievement);
     }
 
-    public Achievement(String var1, String var2, int var3, int var4, ItemStack var5, Achievement var6) {
-        super(var1, new TranslatableText("achievement." + var2));
-        this.logo = var5;
-        this.translationKey = "achievement." + var2 + ".desc";
-        this.column = var3;
-        this.row = var4;
-        if (var3 < AchievementsAndCriterions.minColumn) {
-            AchievementsAndCriterions.minColumn = var3;
+    public Achievement(String string, String string2, int i, int j, ItemStack itemStack, Achievement achievement) {
+        super(string, new TranslatableText("achievement." + string2));
+        this.logo = itemStack;
+        this.translationKey = "achievement." + string2 + ".desc";
+        this.column = i;
+        this.row = j;
+        if (i < AchievementsAndCriterions.minColumn) {
+            AchievementsAndCriterions.minColumn = i;
         }
 
-        if (var4 < AchievementsAndCriterions.minRow) {
-            AchievementsAndCriterions.minRow = var4;
+        if (j < AchievementsAndCriterions.minRow) {
+            AchievementsAndCriterions.minRow = j;
         }
 
-        if (var3 > AchievementsAndCriterions.maxColumn) {
-            AchievementsAndCriterions.maxColumn = var3;
+        if (i > AchievementsAndCriterions.maxColumn) {
+            AchievementsAndCriterions.maxColumn = i;
         }
 
-        if (var4 > AchievementsAndCriterions.maxRow) {
-            AchievementsAndCriterions.maxRow = var4;
+        if (j > AchievementsAndCriterions.maxRow) {
+            AchievementsAndCriterions.maxRow = j;
         }
 
-        this.parent = var6;
+        this.parent = achievement;
     }
 
     public Achievement localOnly() {
@@ -78,13 +79,13 @@ public class Achievement extends Stat {
 
     @Override
     public Text getText() {
-        Text var1 = super.getText();
-        var1.getStyle().setFormatting(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
-        return var1;
+        Text text = super.getText();
+        text.getStyle().setFormatting(this.isChallenge() ? Formatting.DARK_PURPLE : Formatting.GREEN);
+        return text;
     }
 
-    public Achievement setJsonElementProvider(Class var1) {
-        return (Achievement)super.setJsonElementProvider(var1);
+    public Achievement setJsonElementProvider(Class<? extends JsonElementProvider> class_) {
+        return (Achievement)super.setJsonElementProvider(class_);
     }
 
     @Environment(EnvType.CLIENT)
@@ -93,8 +94,8 @@ public class Achievement extends Stat {
     }
 
     @Environment(EnvType.CLIENT)
-    public Achievement setStatFormatter(StatFormatter var1) {
-        this.statFormatter = var1;
+    public Achievement setStatFormatter(StatFormatter statFormatter) {
+        this.statFormatter = statFormatter;
         return this;
     }
 

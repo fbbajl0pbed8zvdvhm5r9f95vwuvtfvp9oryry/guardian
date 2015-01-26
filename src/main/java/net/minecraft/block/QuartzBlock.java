@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2205;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.LivingEntity;
@@ -12,78 +11,128 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class QuartzBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2205.class);
+    public static final EnumProperty<QuartzBlock.QuartzType> VARIANT = EnumProperty.of("variant", QuartzBlock.QuartzType.class);
 
     public QuartzBlock() {
         super(Material.STONE);
-        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2205.DEFAULT));
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.DEFAULT));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var7 == class_2205.LINES_Y.method_8867()) {
-            switch (var3.method_10538()) {
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        if (id == QuartzBlock.QuartzType.LINES_X.getId()) {
+            switch (dir.getAxis()) {
                 case Z:
-                    return this.getDefaultState().with(VARIANT, class_2205.LINES_Z);
+                    return this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.LINES_Z);
                 case X:
-                    return this.getDefaultState().with(VARIANT, class_2205.LINES_X);
+                    return this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.LINES_Y);
                 case Y:
                 default:
-                    return this.getDefaultState().with(VARIANT, class_2205.LINES_Y);
+                    return this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.LINES_X);
             }
         } else {
-            return var7 == class_2205.CHISELED.method_8867()
-                ? this.getDefaultState().with(VARIANT, class_2205.CHISELED)
-                : this.getDefaultState().with(VARIANT, class_2205.DEFAULT);
+            return id == QuartzBlock.QuartzType.CHISELED.getId()
+                ? this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.CHISELED)
+                : this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.DEFAULT);
         }
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        class_2205 var2 = (class_2205)var1.get(VARIANT);
-        return var2 != class_2205.LINES_X && var2 != class_2205.LINES_Z ? var2.method_8867() : class_2205.LINES_Y.method_8867();
+    public int getMeta(BlockState state) {
+        QuartzBlock.QuartzType quartzType = state.get(VARIANT);
+        return quartzType != QuartzBlock.QuartzType.LINES_Y && quartzType != QuartzBlock.QuartzType.LINES_Z
+            ? quartzType.getId()
+            : QuartzBlock.QuartzType.LINES_X.getId();
     }
 
     @Override
-    protected ItemStack createStackFromBlock(BlockState var1) {
-        class_2205 var2 = (class_2205)var1.get(VARIANT);
-        return var2 != class_2205.LINES_X && var2 != class_2205.LINES_Z
-            ? super.createStackFromBlock(var1)
-            : new ItemStack(Item.fromBlock(this), 1, class_2205.LINES_Y.method_8867());
+    protected ItemStack createStackFromBlock(BlockState state) {
+        QuartzBlock.QuartzType quartzType = state.get(VARIANT);
+        return quartzType != QuartzBlock.QuartzType.LINES_Y && quartzType != QuartzBlock.QuartzType.LINES_Z
+            ? super.createStackFromBlock(state)
+            : new ItemStack(Item.fromBlock(this), 1, QuartzBlock.QuartzType.LINES_X.getId());
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(var1, 1, class_2205.DEFAULT.method_8867()));
-        var3.add(new ItemStack(var1, 1, class_2205.CHISELED.method_8867()));
-        var3.add(new ItemStack(var1, 1, class_2205.LINES_Y.method_8867()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        stacks.add(new ItemStack(item, 1, QuartzBlock.QuartzType.DEFAULT.getId()));
+        stacks.add(new ItemStack(item, 1, QuartzBlock.QuartzType.CHISELED.getId()));
+        stacks.add(new ItemStack(item, 1, QuartzBlock.QuartzType.LINES_X.getId()));
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
+    public MaterialColor getMaterialColor(BlockState state) {
         return MaterialColor.QUARTZ;
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(VARIANT, class_2205.method_8868(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(VARIANT, QuartzBlock.QuartzType.getById(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2205)var1.get(VARIANT)).method_8867();
+    public int getData(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, VARIANT);
+    }
+
+    public enum QuartzType implements StringIdentifiable {
+        DEFAULT(0, "default", "default"),
+        CHISELED(1, "chiseled", "chiseled"),
+        LINES_X(2, "lines_y", "lines"),
+        LINES_Y(3, "lines_x", "lines"),
+        LINES_Z(4, "lines_z", "lines");
+
+        private static final QuartzBlock.QuartzType[] TYPES = new QuartzBlock.QuartzType[values().length];
+        private final int id;
+        private final String name;
+        private final String stateName;
+
+        QuartzType(int i, String string, String string2) {
+            this.id = i;
+            this.name = string;
+            this.stateName = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.stateName;
+        }
+
+        public static QuartzBlock.QuartzType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        static {
+            for (QuartzBlock.QuartzType quartzType : values()) {
+                TYPES[quartzType.getId()] = quartzType;
+            }
+        }
     }
 }
 

@@ -15,7 +15,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gl.Framebuffer;
 import net.minecraft.client.texture.TextureUtil;
 import net.minecraft.text.ClickEvent;
-import net.minecraft.text.ClickEventAction;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -31,81 +30,81 @@ public class ScreenshotUtils {
     private static IntBuffer intBuffer;
     private static int[] field_1035;
 
-    public static Text saveScreenshot(File var0, int var1, int var2, Framebuffer var3) {
-        return saveScreenshot(var0, null, var1, var2, var3);
+    public static Text saveScreenshot(File parent, int textureWidth, int textureHeight, Framebuffer buffer) {
+        return saveScreenshot(parent, null, textureWidth, textureHeight, buffer);
     }
 
-    public static Text saveScreenshot(File var0, String var1, int var2, int var3, Framebuffer var4) {
+    public static Text saveScreenshot(File parent, String name, int textureWidth, int textureHeight, Framebuffer buffer) {
         try {
-            File var5 = new File(var0, "screenshots");
-            var5.mkdir();
+            File file = new File(parent, "screenshots");
+            file.mkdir();
             if (GLX.supportsFbo()) {
-                var2 = var4.textureWidth;
-                var3 = var4.textureHeight;
+                textureWidth = buffer.textureWidth;
+                textureHeight = buffer.textureHeight;
             }
 
-            int var6 = var2 * var3;
-            if (intBuffer == null || intBuffer.capacity() < var6) {
-                intBuffer = BufferUtils.createIntBuffer(var6);
-                field_1035 = new int[var6];
+            int i = textureWidth * textureHeight;
+            if (intBuffer == null || intBuffer.capacity() < i) {
+                intBuffer = BufferUtils.createIntBuffer(i);
+                field_1035 = new int[i];
             }
 
             GL11.glPixelStorei(3333, 1);
             GL11.glPixelStorei(3317, 1);
             ((Buffer)intBuffer).clear();
             if (GLX.supportsFbo()) {
-                GlStateManager.bindTexture(var4.colorAttachment);
+                GlStateManager.bindTexture(buffer.colorAttachment);
                 GL11.glGetTexImage(3553, 0, 32993, 33639, intBuffer);
             } else {
-                GL11.glReadPixels(0, 0, var2, var3, 32993, 33639, intBuffer);
+                GL11.glReadPixels(0, 0, textureWidth, textureHeight, 32993, 33639, intBuffer);
             }
 
             intBuffer.get(field_1035);
-            TextureUtil.flipXY(field_1035, var2, var3);
-            BufferedImage var7 = null;
+            TextureUtil.flipXY(field_1035, textureWidth, textureHeight);
+            BufferedImage bufferedImage = null;
             if (GLX.supportsFbo()) {
-                var7 = new BufferedImage(var4.viewportWidth, var4.viewportHeight, 1);
-                int var8 = var4.textureHeight - var4.viewportHeight;
+                bufferedImage = new BufferedImage(buffer.viewportWidth, buffer.viewportHeight, 1);
+                int j = buffer.textureHeight - buffer.viewportHeight;
 
-                for (int var9 = var8; var9 < var4.textureHeight; var9++) {
-                    for (int var10 = 0; var10 < var4.viewportWidth; var10++) {
-                        var7.setRGB(var10, var9 - var8, field_1035[var9 * var4.textureWidth + var10]);
+                for (int k = j; k < buffer.textureHeight; k++) {
+                    for (int l = 0; l < buffer.viewportWidth; l++) {
+                        bufferedImage.setRGB(l, k - j, field_1035[k * buffer.textureWidth + l]);
                     }
                 }
             } else {
-                var7 = new BufferedImage(var2, var3, 1);
-                var7.setRGB(0, 0, var2, var3, field_1035, 0, var2);
+                bufferedImage = new BufferedImage(textureWidth, textureHeight, 1);
+                bufferedImage.setRGB(0, 0, textureWidth, textureHeight, field_1035, 0, textureWidth);
             }
 
-            File var13;
-            if (var1 == null) {
-                var13 = getScreenshotFile(var5);
+            File file2;
+            if (name == null) {
+                file2 = getScreenshotFile(file);
             } else {
-                var13 = new File(var5, var1);
+                file2 = new File(file, name);
             }
 
-            ImageIO.write(var7, "png", var13);
-            LiteralText var14 = new LiteralText(var13.getName());
-            var14.getStyle().setClickEvent(new ClickEvent(ClickEventAction.OPEN_FILE, var13.getAbsolutePath()));
-            var14.getStyle().setUnderline(true);
-            return new TranslatableText("screenshot.success", var14);
-        } catch (Exception var11) {
-            LOGGER.warn("Couldn't save screenshot", var11);
-            return new TranslatableText("screenshot.failure", var11.getMessage());
+            ImageIO.write(bufferedImage, "png", file2);
+            Text text = new LiteralText(file2.getName());
+            text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_FILE, file2.getAbsolutePath()));
+            text.getStyle().setUnderline(true);
+            return new TranslatableText("screenshot.success", text);
+        } catch (Exception exception) {
+            LOGGER.warn("Couldn't save screenshot", exception);
+            return new TranslatableText("screenshot.failure", exception.getMessage());
         }
     }
 
-    private static File getScreenshotFile(File var0) {
-        String var2 = DATE_FORMAT.format(new Date()).toString();
-        int var3 = 1;
+    private static File getScreenshotFile(File screenshotsDirectory) {
+        String string = DATE_FORMAT.format(new Date()).toString();
+        int i = 1;
 
         while (true) {
-            File var1 = new File(var0, var2 + (var3 == 1 ? "" : "_" + var3) + ".png");
-            if (!var1.exists()) {
-                return var1;
+            File file = new File(screenshotsDirectory, string + (i == 1 ? "" : "_" + i) + ".png");
+            if (!file.exists()) {
+                return file;
             }
 
-            var3++;
+            i++;
         }
     }
 }

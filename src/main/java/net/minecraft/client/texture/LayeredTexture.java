@@ -15,35 +15,35 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class LayeredTexture extends AbstractTexture {
     private static final Logger LOGGER = LogManager.getLogger();
-    public final List locations;
+    public final List<String> locations;
 
-    public LayeredTexture(String... var1) {
-        this.locations = Lists.newArrayList(var1);
+    public LayeredTexture(String... strings) {
+        this.locations = Lists.newArrayList(strings);
     }
 
     @Override
-    public void load(ResourceManager var1) {
+    public void load(ResourceManager manager) throws IOException {
         this.clearGlId();
-        BufferedImage var2 = null;
+        BufferedImage bufferedImage = null;
 
         try {
-            for (String var4 : this.locations) {
-                if (var4 != null) {
-                    InputStream var5 = var1.getResource(new Identifier(var4)).getInputStream();
-                    BufferedImage var6 = TextureUtil.create(var5);
-                    if (var2 == null) {
-                        var2 = new BufferedImage(var6.getWidth(), var6.getHeight(), 2);
+            for (String string : this.locations) {
+                if (string != null) {
+                    InputStream inputStream = manager.getResource(new Identifier(string)).getInputStream();
+                    BufferedImage bufferedImage2 = TextureUtil.create(inputStream);
+                    if (bufferedImage == null) {
+                        bufferedImage = new BufferedImage(bufferedImage2.getWidth(), bufferedImage2.getHeight(), 2);
                     }
 
-                    var2.getGraphics().drawImage(var6, 0, 0, null);
+                    bufferedImage.getGraphics().drawImage(bufferedImage2, 0, 0, null);
                 }
             }
-        } catch (IOException var7) {
-            LOGGER.error("Couldn't load layered image", var7);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load layered image", iOException);
             return;
         }
 
-        TextureUtil.method_5858(this.getGlId(), var2);
+        TextureUtil.method_5858(this.getGlId(), bufferedImage);
     }
 }
 

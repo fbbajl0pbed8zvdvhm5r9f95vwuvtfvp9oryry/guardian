@@ -7,47 +7,47 @@ public class NoiseGenerator extends AbstractNoiseGenerator {
     private class_1779[] field_7557;
     private int field_111;
 
-    public NoiseGenerator(Random var1, int var2) {
-        this.field_111 = var2;
-        this.field_7557 = new class_1779[var2];
+    public NoiseGenerator(Random random, int i) {
+        this.field_111 = i;
+        this.field_7557 = new class_1779[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.field_7557[var3] = new class_1779(var1);
+        for (int j = 0; j < i; j++) {
+            this.field_7557[j] = new class_1779(random);
         }
     }
 
-    public double[] method_122(double[] var1, int var2, int var3, int var4, int var5, int var6, int var7, double var8, double var10, double var12) {
-        if (var1 == null) {
-            var1 = new double[var5 * var6 * var7];
+    public double[] method_122(double[] ds, int i, int j, int k, int l, int m, int n, double d, double e, double f) {
+        if (ds == null) {
+            ds = new double[l * m * n];
         } else {
-            for (int var14 = 0; var14 < var1.length; var14++) {
-                var1[var14] = 0.0;
+            for (int o = 0; o < ds.length; o++) {
+                ds[o] = 0.0;
             }
         }
 
-        double var27 = 1.0;
+        double g = 1.0;
 
-        for (int var16 = 0; var16 < this.field_111; var16++) {
-            double var17 = var2 * var27 * var8;
-            double var19 = var3 * var27 * var10;
-            double var21 = var4 * var27 * var12;
-            long var23 = MathHelper.lfloor(var17);
-            long var25 = MathHelper.lfloor(var21);
-            var17 -= var23;
-            var21 -= var25;
-            var23 %= 16777216L;
-            var25 %= 16777216L;
-            var17 += var23;
-            var21 += var25;
-            this.field_7557[var16].method_6577(var1, var17, var19, var21, var5, var6, var7, var8 * var27, var10 * var27, var12 * var27, var27);
-            var27 /= 2.0;
+        for (int p = 0; p < this.field_111; p++) {
+            double h = i * g * d;
+            double q = j * g * e;
+            double r = k * g * f;
+            long s = MathHelper.lfloor(h);
+            long t = MathHelper.lfloor(r);
+            h -= s;
+            r -= t;
+            s %= 16777216L;
+            t %= 16777216L;
+            h += s;
+            r += t;
+            this.field_7557[p].method_6577(ds, h, q, r, l, m, n, d * g, e * g, f * g, g);
+            g /= 2.0;
         }
 
-        return var1;
+        return ds;
     }
 
-    public double[] method_121(double[] var1, int var2, int var3, int var4, int var5, double var6, double var8, double var10) {
-        return this.method_122(var1, var2, 10, var3, var4, 1, var5, var6, 1.0, var8);
+    public double[] method_121(double[] ds, int i, int j, int k, int l, double d, double e, double f) {
+        return this.method_122(ds, i, 10, j, k, 1, l, d, 1.0, e);
     }
 }
 

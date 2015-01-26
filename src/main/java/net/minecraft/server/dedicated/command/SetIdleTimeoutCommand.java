@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
@@ -17,19 +18,19 @@ public class SetIdleTimeoutCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.setidletimeout.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length != 1) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length != 1) {
             throw new IncorrectUsageException("commands.setidletimeout.usage");
         }
 
-        int var3 = parseClampedInt(var2[0], 0);
-        MinecraftServer.getServer().setPlayerIdleTimeout(var3);
-        run(var1, this, "commands.setidletimeout.success", var3);
+        int i = parseClampedInt(args[0], 0);
+        MinecraftServer.getServer().setPlayerIdleTimeout(i);
+        run(source, this, "commands.setidletimeout.success", i);
     }
 }
 

@@ -21,13 +21,13 @@ public class BatEntityModel extends EntityModel {
         this.textureHeight = 64;
         this.head = new ModelPart(this, 0, 0);
         this.head.addCuboid(-3.0F, -3.0F, -3.0F, 6, 6, 6);
-        ModelPart var1 = new ModelPart(this, 24, 0);
-        var1.addCuboid(-4.0F, -6.0F, -2.0F, 3, 4, 1);
-        this.head.add(var1);
-        ModelPart var2 = new ModelPart(this, 24, 0);
-        var2.mirror = true;
-        var2.addCuboid(1.0F, -6.0F, -2.0F, 3, 4, 1);
-        this.head.add(var2);
+        ModelPart modelPart = new ModelPart(this, 24, 0);
+        modelPart.addCuboid(-4.0F, -6.0F, -2.0F, 3, 4, 1);
+        this.head.add(modelPart);
+        ModelPart modelPart2 = new ModelPart(this, 24, 0);
+        modelPart2.mirror = true;
+        modelPart2.addCuboid(1.0F, -6.0F, -2.0F, 3, 4, 1);
+        this.head.add(modelPart2);
         this.body = new ModelPart(this, 0, 16);
         this.body.addCuboid(-3.0F, 4.0F, -3.0F, 6, 12, 6);
         this.body.setTextureOffset(0, 34).addCuboid(-5.0F, 16.0F, 0.0F, 10, 6, 1);
@@ -50,18 +50,18 @@ public class BatEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
-        this.head.render(var7);
-        this.body.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.head.render(scale);
+        this.body.render(scale);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        if (((BatEntity)var7).isRoosting()) {
-            float var8 = 180.0F / (float)Math.PI;
-            this.head.posX = var5 / (180.0F / (float)Math.PI);
-            this.head.posY = (float) Math.PI - var4 / (180.0F / (float)Math.PI);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        if (((BatEntity)entity).isRoosting()) {
+            float f = 180.0F / (float)Math.PI;
+            this.head.posX = headPitch / (180.0F / (float)Math.PI);
+            this.head.posY = (float) Math.PI - age / (180.0F / (float)Math.PI);
             this.head.posZ = (float) Math.PI;
             this.head.setPivot(0.0F, -2.0F, 0.0F);
             this.rightWing.setPivot(-3.0F, 0.0F, 3.0F);
@@ -74,16 +74,16 @@ public class BatEntityModel extends EntityModel {
             this.leftWing.posY = -this.rightWing.posY;
             this.leftWingTip.posY = -this.rightWingTip.posY;
         } else {
-            float var9 = 180.0F / (float)Math.PI;
-            this.head.posX = var5 / (180.0F / (float)Math.PI);
-            this.head.posY = var4 / (180.0F / (float)Math.PI);
+            float g = 180.0F / (float)Math.PI;
+            this.head.posX = headPitch / (180.0F / (float)Math.PI);
+            this.head.posY = age / (180.0F / (float)Math.PI);
             this.head.posZ = 0.0F;
             this.head.setPivot(0.0F, 0.0F, 0.0F);
             this.rightWing.setPivot(0.0F, 0.0F, 0.0F);
             this.leftWing.setPivot(0.0F, 0.0F, 0.0F);
-            this.body.posX = (float) (Math.PI / 4) + MathHelper.cos(var3 * 0.1F) * 0.15F;
+            this.body.posX = (float) (Math.PI / 4) + MathHelper.cos(tickDelta * 0.1F) * 0.15F;
             this.body.posY = 0.0F;
-            this.rightWing.posY = MathHelper.cos(var3 * 1.3F) * (float) Math.PI * 0.25F;
+            this.rightWing.posY = MathHelper.cos(tickDelta * 1.3F) * (float) Math.PI * 0.25F;
             this.leftWing.posY = -this.rightWing.posY;
             this.rightWingTip.posY = this.rightWing.posY * 0.5F;
             this.leftWingTip.posY = -this.rightWing.posY * 0.5F;

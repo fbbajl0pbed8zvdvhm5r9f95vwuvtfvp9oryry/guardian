@@ -7,12 +7,12 @@ import net.fabricmc.api.Environment;
 public class I18n {
     private static TranslationStorage storage;
 
-    static void setTranslationStorage(TranslationStorage var0) {
-        storage = var0;
+    static void setTranslationStorage(TranslationStorage storage) {
+        I18n.storage = storage;
     }
 
-    public static String translate(String var0, Object... var1) {
-        return storage.translateAndFormat(var0, var1);
+    public static String translate(String key, Object... args) {
+        return storage.translateAndFormat(key, args);
     }
 }
 

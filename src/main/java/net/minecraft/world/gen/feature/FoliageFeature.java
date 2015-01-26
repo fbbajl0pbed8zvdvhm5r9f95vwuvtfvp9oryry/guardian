@@ -8,28 +8,28 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class FoliageFeature extends Feature {
-    public FoliageFeature(boolean var1) {
-        super(var1);
+    public FoliageFeature(boolean bl) {
+        super(bl);
     }
 
-    protected boolean isBlockReplaceable(Block var1) {
-        Material var2 = var1.getMaterial();
-        return var2 == Material.AIR
-            || var2 == Material.FOLIAGE
-            || var1 == Blocks.GRASS
-            || var1 == Blocks.DIRT
-            || var1 == Blocks.LOG
-            || var1 == Blocks.LOG2
-            || var1 == Blocks.SAPLING
-            || var1 == Blocks.VINE;
+    protected boolean isBlockReplaceable(Block block) {
+        Material material = block.getMaterial();
+        return material == Material.AIR
+            || material == Material.FOLIAGE
+            || block == Blocks.GRASS
+            || block == Blocks.DIRT
+            || block == Blocks.LOG
+            || block == Blocks.LOG2
+            || block == Blocks.SAPLING
+            || block == Blocks.VINE;
     }
 
-    public void generateSurroundingFeatures(World var1, Random var2, BlockPos var3) {
+    public void generateSurroundingFeatures(World world, Random random, BlockPos pos) {
     }
 
-    protected void setDirt(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2).getBlock() != Blocks.DIRT) {
-            this.setBlockStateWithoutUpdatingNeighbors(var1, var2, Blocks.DIRT.getDefaultState());
+    protected void setDirt(World world, BlockPos pos) {
+        if (world.getBlockState(pos).getBlock() != Blocks.DIRT) {
+            this.setBlockStateWithoutUpdatingNeighbors(world, pos, Blocks.DIRT.getDefaultState());
         }
     }
 }

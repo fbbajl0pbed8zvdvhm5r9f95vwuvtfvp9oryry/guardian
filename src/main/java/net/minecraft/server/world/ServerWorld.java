@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
@@ -14,7 +15,6 @@ import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4943;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -28,7 +28,6 @@ import net.minecraft.entity.LightningBoltEntity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.MobSpawnerHelper;
 import net.minecraft.entity.PortalTeleporter;
-import net.minecraft.entity.SpawnEntry;
 import net.minecraft.entity.Tradable;
 import net.minecraft.entity.mob.WaterCreatureEntity;
 import net.minecraft.entity.passive.AnimalEntity;
@@ -36,6 +35,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockActionS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntitySpawnGlobalS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusS2CPacket;
@@ -50,7 +50,6 @@ import net.minecraft.util.ProgressListener;
 import net.minecraft.util.ScheduledTick;
 import net.minecraft.util.ThreadExecutor;
 import net.minecraft.util.WeightedRandomChestContent;
-import net.minecraft.util.class_797;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
@@ -59,16 +58,15 @@ import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.village.VillageState;
 import net.minecraft.village.ZombieSiegeManager;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.LayeredBiomeSource;
 import net.minecraft.world.PersistentStateManager;
 import net.minecraft.world.SaveHandler;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkProvider;
 import net.minecraft.world.chunk.ChunkSection;
@@ -80,6 +78,7 @@ import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.level.LevelGeneratorType;
 import net.minecraft.world.level.LevelInfo;
 import net.minecraft.world.level.LevelProperties;
+import net.minecraft.world.level.storage.WorldSaveException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -88,9 +87,9 @@ public class ServerWorld extends World implements ThreadExecutor {
     private final MinecraftServer server;
     private final EntityTracker entityTracker;
     private final PlayerWorldManager playerWorldManager;
-    private final Set field_2811 = Sets.newHashSet();
-    private final TreeSet scheduledTicks = new TreeSet();
-    private final Map entitiesByUuid = Maps.newHashMap();
+    private final Set<ScheduledTick> field_2811 = Sets.newHashSet();
+    private final TreeSet<ScheduledTick> scheduledTicks = new TreeSet<>();
+    private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
     public ServerChunkProvider chunkCache;
     public boolean savingDisabled;
     private boolean ready;
@@ -98,9 +97,9 @@ public class ServerWorld extends World implements ThreadExecutor {
     private final PortalTeleporter portalTeleporter;
     private final MobSpawnerHelper field_6728 = new MobSpawnerHelper();
     protected final ZombieSiegeManager field_11761 = new ZombieSiegeManager(this);
-    private class_797[] field_2815 = new class_797[]{new class_797(null), new class_797(null)};
+    private ServerWorld.BlockActionList[] field_2815 = new ServerWorld.BlockActionList[]{new ServerWorld.BlockActionList(), new ServerWorld.BlockActionList()};
     private int field_2816;
-    private static final List BONUS_CHEST_LOOT_TABLE = Lists.newArrayList(
+    private static final List<WeightedRandomChestContent> BONUS_CHEST_LOOT_TABLE = Lists.newArrayList(
         new WeightedRandomChestContent(Items.STICK, 0, 1, 3, 10),
         new WeightedRandomChestContent(Item.fromBlock(Blocks.PLANKS), 0, 1, 3, 10),
         new WeightedRandomChestContent(Item.fromBlock(Blocks.LOG), 0, 1, 3, 10),
@@ -112,11 +111,11 @@ public class ServerWorld extends World implements ThreadExecutor {
         new WeightedRandomChestContent(Items.BREAD, 0, 2, 3, 3),
         new WeightedRandomChestContent(Item.fromBlock(Blocks.LOG2), 0, 1, 3, 10)
     );
-    private List field_6729 = Lists.newArrayList();
+    private List<ScheduledTick> field_6729 = Lists.newArrayList();
 
-    public ServerWorld(MinecraftServer var1, SaveHandler var2, LevelProperties var3, int var4, Profiler var5) {
-        super(var2, var3, Dimension.getById(var4), var5, false);
-        this.server = var1;
+    public ServerWorld(MinecraftServer minecraftServer, SaveHandler saveHandler, LevelProperties levelProperties, int i, Profiler profiler) {
+        super(saveHandler, levelProperties, Dimension.getById(i), profiler, false);
+        this.server = minecraftServer;
         this.entityTracker = new EntityTracker(this);
         this.playerWorldManager = new PlayerWorldManager(this);
         this.dimension.copyFromWorld(this);
@@ -124,31 +123,31 @@ public class ServerWorld extends World implements ThreadExecutor {
         this.portalTeleporter = new PortalTeleporter(this);
         this.calculateAmbientDarkness();
         this.initWeatherGradients();
-        this.getWorldBorder().setMaxWorldBorderRadius(var1.getMaxWorldBorderRadius());
+        this.getWorldBorder().setMaxWorldBorderRadius(minecraftServer.getMaxWorldBorderRadius());
     }
 
     @Override
     public World getWorld() {
         this.persistentStateManager = new PersistentStateManager(this.saveHandler);
-        String var1 = VillageState.getId(this.dimension);
-        VillageState var2 = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, var1);
-        if (var2 == null) {
+        String string = VillageState.getId(this.dimension);
+        VillageState villageState = (VillageState)this.persistentStateManager.getOrCreate(VillageState.class, string);
+        if (villageState == null) {
             this.villageState = new VillageState(this);
-            this.persistentStateManager.replace(var1, this.villageState);
+            this.persistentStateManager.replace(string, this.villageState);
         } else {
-            this.villageState = var2;
+            this.villageState = villageState;
             this.villageState.setWorld(this);
         }
 
         this.scoreboard = new ServerScoreboard(this.server);
-        ScoreboardState var3 = (ScoreboardState)this.persistentStateManager.getOrCreate(ScoreboardState.class, "scoreboard");
-        if (var3 == null) {
-            var3 = new ScoreboardState();
-            this.persistentStateManager.replace("scoreboard", var3);
+        ScoreboardState scoreboardState = (ScoreboardState)this.persistentStateManager.getOrCreate(ScoreboardState.class, "scoreboard");
+        if (scoreboardState == null) {
+            scoreboardState = new ScoreboardState();
+            this.persistentStateManager.replace("scoreboard", scoreboardState);
         }
 
-        var3.setScoreboard(this.scoreboard);
-        ((ServerScoreboard)this.scoreboard).setScoreboardState(var3);
+        scoreboardState.setScoreboard(this.scoreboard);
+        ((ServerScoreboard)this.scoreboard).setScoreboardState(scoreboardState);
         this.getWorldBorder().setCenter(this.levelProperties.getBorderCenterX(), this.levelProperties.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.levelProperties.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.levelProperties.getSafeZone());
@@ -176,8 +175,8 @@ public class ServerWorld extends World implements ThreadExecutor {
         this.dimension.getBiomeSource().method_3859();
         if (this.isReady()) {
             if (this.getGameRules().getBoolean("doDaylightCycle")) {
-                long var1 = this.levelProperties.getTimeOfDay() + 24000L;
-                this.levelProperties.setDayTime(var1 - var1 % 24000L);
+                long l = this.levelProperties.getTimeOfDay() + 24000L;
+                this.levelProperties.setDayTime(l - l % 24000L);
             }
 
             this.awakenPlayers();
@@ -190,9 +189,9 @@ public class ServerWorld extends World implements ThreadExecutor {
 
         this.profiler.swap("chunkSource");
         this.chunkProvider.tickChunks();
-        int var3 = this.method_3597(1.0F);
-        if (var3 != this.getAmbientDarkness()) {
-            this.setAmbientDarkness(var3);
+        int i = this.method_3597(1.0F);
+        if (i != this.getAmbientDarkness()) {
+            this.setAmbientDarkness(i);
         }
 
         this.levelProperties.setTime(this.levelProperties.getTime() + 1L);
@@ -215,41 +214,41 @@ public class ServerWorld extends World implements ThreadExecutor {
         this.method_2131();
     }
 
-    public SpawnEntry method_10754(EntityCategory var1, BlockPos var2) {
-        List var3 = this.getChunkProvider().getSpawnEntries(var1, var2);
-        return var3 != null && !var3.isEmpty() ? (SpawnEntry)Weighting.method_10887(this.random, var3) : null;
+    public Biome.SpawnEntry method_10754(EntityCategory entityCategory, BlockPos blockPos) {
+        List<Biome.SpawnEntry> list = this.getChunkProvider().getSpawnEntries(entityCategory, blockPos);
+        return list != null && !list.isEmpty() ? Weighting.rand(this.random, list) : null;
     }
 
-    public boolean method_10753(EntityCategory var1, SpawnEntry var2, BlockPos var3) {
-        List var4 = this.getChunkProvider().getSpawnEntries(var1, var3);
-        return var4 != null && !var4.isEmpty() ? var4.contains(var2) : false;
+    public boolean method_10753(EntityCategory entityCategory, Biome.SpawnEntry spawnEntry, BlockPos blockPos) {
+        List<Biome.SpawnEntry> list = this.getChunkProvider().getSpawnEntries(entityCategory, blockPos);
+        return list != null && !list.isEmpty() ? list.contains(spawnEntry) : false;
     }
 
     @Override
     public void updateSleepingStatus() {
         this.ready = false;
         if (!this.playerEntities.isEmpty()) {
-            int var1 = 0;
-            int var2 = 0;
+            int i = 0;
+            int j = 0;
 
-            for (PlayerEntity var4 : this.playerEntities) {
-                if (var4.isSpectator()) {
-                    var1++;
-                } else if (var4.isSleeping()) {
-                    var2++;
+            for (PlayerEntity playerEntity : this.playerEntities) {
+                if (playerEntity.isSpectator()) {
+                    i++;
+                } else if (playerEntity.isSleeping()) {
+                    j++;
                 }
             }
 
-            this.ready = var2 > 0 && var2 >= this.playerEntities.size() - var1;
+            this.ready = j > 0 && j >= this.playerEntities.size() - i;
         }
     }
 
     protected void awakenPlayers() {
         this.ready = false;
 
-        for (PlayerEntity var2 : this.playerEntities) {
-            if (var2.isSleeping()) {
-                var2.awaken(false, false, true);
+        for (PlayerEntity playerEntity : this.playerEntities) {
+            if (playerEntity.isSleeping()) {
+                playerEntity.awaken(false, false, true);
             }
         }
 
@@ -265,8 +264,8 @@ public class ServerWorld extends World implements ThreadExecutor {
 
     public boolean isReady() {
         if (this.ready && !this.isClient) {
-            for (PlayerEntity var2 : this.playerEntities) {
-                if (var2.isSpectator() || !var2.isSleepingLongEnough()) {
+            for (PlayerEntity playerEntity : this.playerEntities) {
+                if (playerEntity.isSpectator() || !playerEntity.isSleepingLongEnough()) {
                     return false;
                 }
             }
@@ -284,87 +283,87 @@ public class ServerWorld extends World implements ThreadExecutor {
             this.levelProperties.setSpawnY(64);
         }
 
-        int var1 = this.levelProperties.getSpawnX();
-        int var2 = this.levelProperties.getSpawnZ();
-        int var3 = 0;
+        int i = this.levelProperties.getSpawnX();
+        int j = this.levelProperties.getSpawnZ();
+        int k = 0;
 
-        while (this.getBlockAt(new BlockPos(var1, 0, var2)).getMaterial() == Material.AIR) {
-            var1 += this.random.nextInt(8) - this.random.nextInt(8);
-            var2 += this.random.nextInt(8) - this.random.nextInt(8);
-            if (++var3 == 10000) {
+        while (this.getBlockAt(new BlockPos(i, 0, j)).getMaterial() == Material.AIR) {
+            i += this.random.nextInt(8) - this.random.nextInt(8);
+            j += this.random.nextInt(8) - this.random.nextInt(8);
+            if (++k == 10000) {
                 break;
             }
         }
 
-        this.levelProperties.setSpawnX(var1);
-        this.levelProperties.setSpawnZ(var2);
+        this.levelProperties.setSpawnX(i);
+        this.levelProperties.setSpawnZ(j);
     }
 
     @Override
     protected void tickBlocks() {
         super.tickBlocks();
         if (this.levelProperties.getGeneratorType() == LevelGeneratorType.DEBUG) {
-            for (ChunkPos var21 : this.field_4530) {
-                this.getChunk(var21.x, var21.z).populateBlockEntities(false);
+            for (ChunkPos chunkPos : this.field_4530) {
+                this.getChunk(chunkPos.x, chunkPos.z).populateBlockEntities(false);
             }
         } else {
-            int var1 = 0;
-            int var2 = 0;
+            int i = 0;
+            int j = 0;
 
-            for (ChunkPos var4 : this.field_4530) {
-                int var5 = var4.x * 16;
-                int var6 = var4.z * 16;
+            for (ChunkPos chunkPos2 : this.field_4530) {
+                int k = chunkPos2.x * 16;
+                int l = chunkPos2.z * 16;
                 this.profiler.push("getChunk");
-                Chunk var7 = this.getChunk(var4.x, var4.z);
-                this.method_3605(var5, var6, var7);
+                Chunk chunk = this.getChunk(chunkPos2.x, chunkPos2.z);
+                this.method_3605(k, l, chunk);
                 this.profiler.swap("tickChunk");
-                var7.populateBlockEntities(false);
+                chunk.populateBlockEntities(false);
                 this.profiler.swap("thunder");
                 if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
                     this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
-                    int var8 = this.lcgBlockSeed >> 2;
-                    BlockPos var9 = this.method_10749(new BlockPos(var5 + (var8 & 15), 0, var6 + (var8 >> 8 & 15)));
-                    if (this.hasRain(var9)) {
-                        this.addEntity(new LightningBoltEntity(this, var9.getX(), var9.getY(), var9.getZ()));
+                    int m = this.lcgBlockSeed >> 2;
+                    BlockPos blockPos = this.method_10749(new BlockPos(k + (m & 15), 0, l + (m >> 8 & 15)));
+                    if (this.hasRain(blockPos)) {
+                        this.addEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                     }
                 }
 
                 this.profiler.swap("iceandsnow");
                 if (this.random.nextInt(16) == 0) {
                     this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
-                    int var22 = this.lcgBlockSeed >> 2;
-                    BlockPos var24 = this.method_8562(new BlockPos(var5 + (var22 & 15), 0, var6 + (var22 >> 8 & 15)));
-                    BlockPos var10 = var24.down();
-                    if (this.canWaterNotFreezeAt(var10)) {
-                        this.setBlockState(var10, Blocks.ICE.getDefaultState());
+                    int n = this.lcgBlockSeed >> 2;
+                    BlockPos blockPos2 = this.method_8562(new BlockPos(k + (n & 15), 0, l + (n >> 8 & 15)));
+                    BlockPos blockPos3 = blockPos2.down();
+                    if (this.canWaterNotFreezeAt(blockPos3)) {
+                        this.setBlockState(blockPos3, Blocks.ICE.getDefaultState());
                     }
 
-                    if (this.isRaining() && this.method_8552(var24, true)) {
-                        this.setBlockState(var24, Blocks.SNOW_LAYER.getDefaultState());
+                    if (this.isRaining() && this.method_8552(blockPos2, true)) {
+                        this.setBlockState(blockPos2, Blocks.SNOW_LAYER.getDefaultState());
                     }
 
-                    if (this.isRaining() && this.getBiome(var10).method_3830()) {
-                        this.getBlockState(var10).getBlock().onRainTick(this, var10);
+                    if (this.isRaining() && this.getBiome(blockPos3).method_3830()) {
+                        this.getBlockState(blockPos3).getBlock().onRainTick(this, blockPos3);
                     }
                 }
 
                 this.profiler.swap("tickBlocks");
-                int var23 = this.getGameRules().getInt("randomTickSpeed");
-                if (var23 > 0) {
-                    for (ChunkSection var12 : var7.getBlockStorage()) {
-                        if (var12 != null && var12.hasTickableBlocks()) {
-                            for (int var13 = 0; var13 < var23; var13++) {
+                int o = this.getGameRules().getInt("randomTickSpeed");
+                if (o > 0) {
+                    for (ChunkSection chunkSection : chunk.getBlockStorage()) {
+                        if (chunkSection != null && chunkSection.hasTickableBlocks()) {
+                            for (int r = 0; r < o; r++) {
                                 this.lcgBlockSeed = this.lcgBlockSeed * 3 + 1013904223;
-                                int var14 = this.lcgBlockSeed >> 2;
-                                int var15 = var14 & 15;
-                                int var16 = var14 >> 8 & 15;
-                                int var17 = var14 >> 16 & 15;
-                                var2++;
-                                BlockState var18 = var12.getBlockState(var15, var17, var16);
-                                Block var19 = var18.getBlock();
-                                if (var19.ticksRandomly()) {
-                                    var1++;
-                                    var19.onRandomTick(this, new BlockPos(var15 + var5, var17 + var12.getYOffset(), var16 + var6), var18, this.random);
+                                int s = this.lcgBlockSeed >> 2;
+                                int t = s & 15;
+                                int u = s >> 8 & 15;
+                                int v = s >> 16 & 15;
+                                j++;
+                                BlockState blockState = chunkSection.getBlockState(t, v, u);
+                                Block block = blockState.getBlock();
+                                if (block.ticksRandomly()) {
+                                    i++;
+                                    block.onRandomTick(this, new BlockPos(t + k, v + chunkSection.getYOffset(), u + l), blockState, this.random);
                                 }
                             }
                         }
@@ -376,68 +375,72 @@ public class ServerWorld extends World implements ThreadExecutor {
         }
     }
 
-    protected BlockPos method_10749(BlockPos var1) {
-        BlockPos var2 = this.method_8562(var1);
-        Box var3 = new Box(var2, new BlockPos(var2.getX(), this.getMaxBuildHeight(), var2.getZ())).expand(3.0, 3.0, 3.0);
-        List var4 = this.getEntitiesInBox(LivingEntity.class, var3, new class_4943(this));
-        return !var4.isEmpty() ? ((LivingEntity)var4.get(this.random.nextInt(var4.size()))).getBlockPos() : var2;
+    protected BlockPos method_10749(BlockPos blockPos) {
+        BlockPos blockPos2 = this.method_8562(blockPos);
+        Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getMaxBuildHeight(), blockPos2.getZ())).expand(3.0, 3.0, 3.0);
+        List<LivingEntity> list = this.getEntitiesInBox(LivingEntity.class, box, new Predicate<LivingEntity>() {
+            public boolean apply(LivingEntity livingEntity) {
+                return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasDirectSunlight(livingEntity.getBlockPos());
+            }
+        });
+        return !list.isEmpty() ? list.get(this.random.nextInt(list.size())).getBlockPos() : blockPos2;
     }
 
     @Override
-    public boolean hasScheduledTick(BlockPos var1, Block var2) {
-        ScheduledTick var3 = new ScheduledTick(var1, var2);
-        return this.field_6729.contains(var3);
+    public boolean hasScheduledTick(BlockPos pos, Block block) {
+        ScheduledTick scheduledTick = new ScheduledTick(pos, block);
+        return this.field_6729.contains(scheduledTick);
     }
 
     @Override
-    public void createAndScheduleBlockTick(BlockPos var1, Block var2, int var3) {
-        this.createAndScheduleBlockTick(var1, var2, var3, 0);
+    public void createAndScheduleBlockTick(BlockPos pos, Block block, int tickRate) {
+        this.createAndScheduleBlockTick(pos, block, tickRate, 0);
     }
 
     @Override
-    public void createAndScheduleBlockTick(BlockPos var1, Block var2, int var3, int var4) {
-        ScheduledTick var5 = new ScheduledTick(var1, var2);
-        byte var6 = 0;
-        if (this.immediateUpdates && var2.getMaterial() != Material.AIR) {
-            if (var2.doImmediateUpdates()) {
-                var6 = 8;
-                if (this.isRegionLoaded(var5.pos.add(-var6, -var6, -var6), var5.pos.add(var6, var6, var6))) {
-                    BlockState var7 = this.getBlockState(var5.pos);
-                    if (var7.getBlock().getMaterial() != Material.AIR && var7.getBlock() == var5.getBlock()) {
-                        var7.getBlock().onScheduledTick(this, var5.pos, var7, this.random);
+    public void createAndScheduleBlockTick(BlockPos pos, Block block, int tickRate, int priority) {
+        ScheduledTick scheduledTick = new ScheduledTick(pos, block);
+        int i = 0;
+        if (this.immediateUpdates && block.getMaterial() != Material.AIR) {
+            if (block.doImmediateUpdates()) {
+                int var8 = 8;
+                if (this.isRegionLoaded(scheduledTick.pos.add(-var8, -var8, -var8), scheduledTick.pos.add(var8, var8, var8))) {
+                    BlockState blockState = this.getBlockState(scheduledTick.pos);
+                    if (blockState.getBlock().getMaterial() != Material.AIR && blockState.getBlock() == scheduledTick.getBlock()) {
+                        blockState.getBlock().onScheduledTick(this, scheduledTick.pos, blockState, this.random);
                     }
                 }
 
                 return;
             }
 
-            var3 = 1;
+            tickRate = 1;
         }
 
-        if (this.isRegionLoaded(var1.add(-var6, -var6, -var6), var1.add(var6, var6, var6))) {
-            if (var2.getMaterial() != Material.AIR) {
-                var5.setTime(var3 + this.levelProperties.getTime());
-                var5.setPriority(var4);
+        if (this.isRegionLoaded(pos.add(-i, -i, -i), pos.add(i, i, i))) {
+            if (block.getMaterial() != Material.AIR) {
+                scheduledTick.setTime(tickRate + this.levelProperties.getTime());
+                scheduledTick.setPriority(priority);
             }
 
-            if (!this.field_2811.contains(var5)) {
-                this.field_2811.add(var5);
-                this.scheduledTicks.add(var5);
+            if (!this.field_2811.contains(scheduledTick)) {
+                this.field_2811.add(scheduledTick);
+                this.scheduledTicks.add(scheduledTick);
             }
         }
     }
 
     @Override
-    public void scheduleTick(BlockPos var1, Block var2, int var3, int var4) {
-        ScheduledTick var5 = new ScheduledTick(var1, var2);
-        var5.setPriority(var4);
-        if (var2.getMaterial() != Material.AIR) {
-            var5.setTime(var3 + this.levelProperties.getTime());
+    public void scheduleTick(BlockPos pos, Block block, int tickRate, int priority) {
+        ScheduledTick scheduledTick = new ScheduledTick(pos, block);
+        scheduledTick.setPriority(priority);
+        if (block.getMaterial() != Material.AIR) {
+            scheduledTick.setTime(tickRate + this.levelProperties.getTime());
         }
 
-        if (!this.field_2811.contains(var5)) {
-            this.field_2811.add(var5);
-            this.scheduledTicks.add(var5);
+        if (!this.field_2811.contains(scheduledTick)) {
+            this.field_2811.add(scheduledTick);
+            this.scheduledTicks.add(scheduledTick);
         }
     }
 
@@ -459,55 +462,55 @@ public class ServerWorld extends World implements ThreadExecutor {
     }
 
     @Override
-    public boolean method_3644(boolean var1) {
+    public boolean method_3644(boolean bl) {
         if (this.levelProperties.getGeneratorType() == LevelGeneratorType.DEBUG) {
             return false;
         }
 
-        int var2 = this.scheduledTicks.size();
-        if (var2 != this.field_2811.size()) {
+        int i = this.scheduledTicks.size();
+        if (i != this.field_2811.size()) {
             throw new IllegalStateException("TickNextTick list out of synch");
         }
 
-        if (var2 > 1000) {
-            var2 = 1000;
+        if (i > 1000) {
+            i = 1000;
         }
 
         this.profiler.push("cleaning");
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            ScheduledTick var4 = (ScheduledTick)this.scheduledTicks.first();
-            if (!var1 && var4.time > this.levelProperties.getTime()) {
+        for (int j = 0; j < i; j++) {
+            ScheduledTick scheduledTick = this.scheduledTicks.first();
+            if (!bl && scheduledTick.time > this.levelProperties.getTime()) {
                 break;
             }
 
-            this.scheduledTicks.remove(var4);
-            this.field_2811.remove(var4);
-            this.field_6729.add(var4);
+            this.scheduledTicks.remove(scheduledTick);
+            this.field_2811.remove(scheduledTick);
+            this.field_6729.add(scheduledTick);
         }
 
         this.profiler.pop();
         this.profiler.push("ticking");
-        Iterator var11 = this.field_6729.iterator();
+        Iterator<ScheduledTick> iterator = this.field_6729.iterator();
 
-        while (var11.hasNext()) {
-            ScheduledTick var12 = (ScheduledTick)var11.next();
-            var11.remove();
-            byte var5 = 0;
-            if (this.isRegionLoaded(var12.pos.add(-var5, -var5, -var5), var12.pos.add(var5, var5, var5))) {
-                BlockState var6 = this.getBlockState(var12.pos);
-                if (var6.getBlock().getMaterial() != Material.AIR && Block.areBlocksEqual(var6.getBlock(), var12.getBlock())) {
+        while (iterator.hasNext()) {
+            ScheduledTick scheduledTick2 = iterator.next();
+            iterator.remove();
+            int k = 0;
+            if (this.isRegionLoaded(scheduledTick2.pos.add(-k, -k, -k), scheduledTick2.pos.add(k, k, k))) {
+                BlockState blockState = this.getBlockState(scheduledTick2.pos);
+                if (blockState.getBlock().getMaterial() != Material.AIR && Block.areBlocksEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
                     try {
-                        var6.getBlock().onScheduledTick(this, var12.pos, var6, this.random);
-                    } catch (Throwable var10) {
-                        CrashReport var8 = CrashReport.create(var10, "Exception while ticking a block");
-                        CrashReportSection var9 = var8.addElement("Block being ticked");
-                        CrashReportSection.addBlockInfo(var9, var12.pos, var6);
-                        throw new CrashException(var8);
+                        blockState.getBlock().onScheduledTick(this, scheduledTick2.pos, blockState, this.random);
+                    } catch (Throwable throwable) {
+                        CrashReport crashReport = CrashReport.create(throwable, "Exception while ticking a block");
+                        CrashReportSection crashReportSection = crashReport.addElement("Block being ticked");
+                        CrashReportSection.addBlockInfo(crashReportSection, scheduledTick2.pos, blockState);
+                        throw new CrashException(crashReport);
                     }
                 }
             } else {
-                this.createAndScheduleBlockTick(var12.pos, var12.getBlock(), 0);
+                this.createAndScheduleBlockTick(scheduledTick2.pos, scheduledTick2.getBlock(), 0);
             }
         }
 
@@ -517,62 +520,62 @@ public class ServerWorld extends World implements ThreadExecutor {
     }
 
     @Override
-    public List getScheduledTicks(Chunk var1, boolean var2) {
-        ChunkPos var3 = var1.getChunkPos();
-        int var4 = (var3.x << 4) - 2;
-        int var5 = var4 + 16 + 2;
-        int var6 = (var3.z << 4) - 2;
-        int var7 = var6 + 16 + 2;
-        return this.getScheduledTicks(new BlockBox(var4, 0, var6, var5, 256, var7), var2);
+    public List<ScheduledTick> getScheduledTicks(Chunk chunk, boolean bl) {
+        ChunkPos chunkPos = chunk.getChunkPos();
+        int i = (chunkPos.x << 4) - 2;
+        int j = i + 16 + 2;
+        int k = (chunkPos.z << 4) - 2;
+        int l = k + 16 + 2;
+        return this.getScheduledTicks(new BlockBox(i, 0, k, j, 256, l), bl);
     }
 
     @Override
-    public List getScheduledTicks(BlockBox var1, boolean var2) {
-        ArrayList var3 = null;
+    public List<ScheduledTick> getScheduledTicks(BlockBox box, boolean bl) {
+        List<ScheduledTick> list = null;
 
-        for (int var4 = 0; var4 < 2; var4++) {
-            Iterator var5;
-            if (var4 == 0) {
-                var5 = this.scheduledTicks.iterator();
+        for (int i = 0; i < 2; i++) {
+            Iterator<ScheduledTick> iterator;
+            if (i == 0) {
+                iterator = this.scheduledTicks.iterator();
             } else {
-                var5 = this.field_6729.iterator();
+                iterator = this.field_6729.iterator();
                 if (!this.field_6729.isEmpty()) {
                     LOGGER.debug("toBeTicked = " + this.field_6729.size());
                 }
             }
 
-            while (var5.hasNext()) {
-                ScheduledTick var6 = (ScheduledTick)var5.next();
-                BlockPos var7 = var6.pos;
-                if (var7.getX() >= var1.minX && var7.getX() < var1.maxX && var7.getZ() >= var1.minZ && var7.getZ() < var1.maxZ) {
-                    if (var2) {
-                        this.field_2811.remove(var6);
-                        var5.remove();
+            while (iterator.hasNext()) {
+                ScheduledTick scheduledTick = iterator.next();
+                BlockPos blockPos = scheduledTick.pos;
+                if (blockPos.getX() >= box.minX && blockPos.getX() < box.maxX && blockPos.getZ() >= box.minZ && blockPos.getZ() < box.maxZ) {
+                    if (bl) {
+                        this.field_2811.remove(scheduledTick);
+                        iterator.remove();
                     }
 
-                    if (var3 == null) {
-                        var3 = Lists.newArrayList();
+                    if (list == null) {
+                        list = Lists.newArrayList();
                     }
 
-                    var3.add(var6);
+                    list.add(scheduledTick);
                 }
             }
         }
 
-        return var3;
+        return list;
     }
 
     @Override
-    public void checkChunk(Entity var1, boolean var2) {
-        if (!this.method_10756() && (var1 instanceof AnimalEntity || var1 instanceof WaterCreatureEntity)) {
-            var1.remove();
+    public void checkChunk(Entity entity, boolean bl) {
+        if (!this.method_10756() && (entity instanceof AnimalEntity || entity instanceof WaterCreatureEntity)) {
+            entity.remove();
         }
 
-        if (!this.method_10755() && var1 instanceof Tradable) {
-            var1.remove();
+        if (!this.method_10755() && entity instanceof Tradable) {
+            entity.remove();
         }
 
-        super.checkChunk(var1, var2);
+        super.checkChunk(entity, bl);
     }
 
     private boolean method_10755() {
@@ -585,49 +588,49 @@ public class ServerWorld extends World implements ThreadExecutor {
 
     @Override
     protected ChunkProvider getChunkCache() {
-        ChunkStorage var1 = this.saveHandler.getChunkWriter(this.dimension);
-        this.chunkCache = new ServerChunkProvider(this, var1, this.dimension.createChunkGenerator());
+        ChunkStorage chunkStorage = this.saveHandler.getChunkWriter(this.dimension);
+        this.chunkCache = new ServerChunkProvider(this, chunkStorage, this.dimension.createChunkGenerator());
         return this.chunkCache;
     }
 
-    public List method_2134(int var1, int var2, int var3, int var4, int var5, int var6) {
-        ArrayList var7 = Lists.newArrayList();
+    public List<BlockEntity> method_2134(int i, int j, int k, int l, int m, int n) {
+        List<BlockEntity> list = Lists.newArrayList();
 
-        for (int var8 = 0; var8 < this.blockEntities.size(); var8++) {
-            BlockEntity var9 = (BlockEntity)this.blockEntities.get(var8);
-            BlockPos var10 = var9.getPos();
-            if (var10.getX() >= var1 && var10.getY() >= var2 && var10.getZ() >= var3 && var10.getX() < var4 && var10.getY() < var5 && var10.getZ() < var6) {
-                var7.add(var9);
+        for (int o = 0; o < this.blockEntities.size(); o++) {
+            BlockEntity blockEntity = this.blockEntities.get(o);
+            BlockPos blockPos = blockEntity.getPos();
+            if (blockPos.getX() >= i && blockPos.getY() >= j && blockPos.getZ() >= k && blockPos.getX() < l && blockPos.getY() < m && blockPos.getZ() < n) {
+                list.add(blockEntity);
             }
         }
 
-        return var7;
+        return list;
     }
 
     @Override
-    public boolean canPlayerModifyAt(PlayerEntity var1, BlockPos var2) {
-        return !this.server.isSpawnProtected(this, var2, var1) && this.getWorldBorder().contains(var2);
+    public boolean canPlayerModifyAt(PlayerEntity player, BlockPos pos) {
+        return !this.server.isSpawnProtected(this, pos, player) && this.getWorldBorder().contains(pos);
     }
 
     @Override
-    public void setPropertiesInitialized(LevelInfo var1) {
+    public void setPropertiesInitialized(LevelInfo info) {
         if (!this.levelProperties.isInitialized()) {
             try {
-                this.init(var1);
+                this.init(info);
                 if (this.levelProperties.getGeneratorType() == LevelGeneratorType.DEBUG) {
                     this.setDebugLevelProperties();
                 }
 
-                super.setPropertiesInitialized(var1);
-            } catch (Throwable var6) {
-                CrashReport var3 = CrashReport.create(var6, "Exception initializing level");
+                super.setPropertiesInitialized(info);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Exception initializing level");
 
                 try {
-                    this.addToCrashReport(var3);
+                    this.addToCrashReport(crashReport);
                 } catch (Throwable var5) {
                 }
 
-                throw new CrashException(var3);
+                throw new CrashException(crashReport);
             }
 
             this.levelProperties.setInitialized(true);
@@ -641,60 +644,60 @@ public class ServerWorld extends World implements ThreadExecutor {
         this.levelProperties.setThundering(false);
         this.levelProperties.setClearWeatherTime(1000000000);
         this.levelProperties.setDayTime(6000L);
-        this.levelProperties.getGameMode(GameMode.SPECTATOR);
+        this.levelProperties.setGamemode(LevelInfo.GameMode.SPECTATOR);
         this.levelProperties.setHardcore(false);
         this.levelProperties.setDifficulty(Difficulty.PEACEFUL);
         this.levelProperties.setDifficultyLocked(true);
         this.getGameRules().setGameRule("doDaylightCycle", "false");
     }
 
-    private void init(LevelInfo var1) {
+    private void init(LevelInfo levelInfo) {
         if (!this.dimension.containsWorldSpawn()) {
             this.levelProperties.setSpawnPos(BlockPos.ORIGIN.up(this.dimension.getAverageYLevel()));
         } else if (this.levelProperties.getGeneratorType() == LevelGeneratorType.DEBUG) {
             this.levelProperties.setSpawnPos(BlockPos.ORIGIN.up());
         } else {
             this.field_4523 = true;
-            LayeredBiomeSource var2 = this.dimension.getBiomeSource();
-            List var3 = var2.getBiomes();
-            Random var4 = new Random(this.getSeed());
-            BlockPos var5 = var2.method_3855(0, 0, 256, var3, var4);
-            int var6 = 0;
-            int var7 = this.dimension.getAverageYLevel();
-            int var8 = 0;
-            if (var5 != null) {
-                var6 = var5.getX();
-                var8 = var5.getZ();
+            LayeredBiomeSource layeredBiomeSource = this.dimension.getBiomeSource();
+            List<Biome> list = layeredBiomeSource.getBiomes();
+            Random random = new Random(this.getSeed());
+            BlockPos blockPos = layeredBiomeSource.method_3855(0, 0, 256, list, random);
+            int i = 0;
+            int j = this.dimension.getAverageYLevel();
+            int k = 0;
+            if (blockPos != null) {
+                i = blockPos.getX();
+                k = blockPos.getZ();
             } else {
                 LOGGER.warn("Unable to find spawn biome");
             }
 
-            int var9 = 0;
+            int l = 0;
 
-            while (!this.dimension.isSpawnableBlock(var6, var8)) {
-                var6 += var4.nextInt(64) - var4.nextInt(64);
-                var8 += var4.nextInt(64) - var4.nextInt(64);
-                if (++var9 == 1000) {
+            while (!this.dimension.isSpawnableBlock(i, k)) {
+                i += random.nextInt(64) - random.nextInt(64);
+                k += random.nextInt(64) - random.nextInt(64);
+                if (++l == 1000) {
                     break;
                 }
             }
 
-            this.levelProperties.setSpawnPos(new BlockPos(var6, var7, var8));
+            this.levelProperties.setSpawnPos(new BlockPos(i, j, k));
             this.field_4523 = false;
-            if (var1.hasBonusChest()) {
+            if (levelInfo.hasBonusChest()) {
                 this.placeBonusChest();
             }
         }
     }
 
     protected void placeBonusChest() {
-        BonusChestFeature var1 = new BonusChestFeature(BONUS_CHEST_LOOT_TABLE, 10);
+        BonusChestFeature bonusChestFeature = new BonusChestFeature(BONUS_CHEST_LOOT_TABLE, 10);
 
-        for (int var2 = 0; var2 < 10; var2++) {
-            int var3 = this.levelProperties.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
-            int var4 = this.levelProperties.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
-            BlockPos var5 = this.getTopPosition(new BlockPos(var3, 0, var4)).up();
-            if (var1.generate(this, this.random, var5)) {
+        for (int i = 0; i < 10; i++) {
+            int j = this.levelProperties.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
+            int k = this.levelProperties.getSpawnZ() + this.random.nextInt(6) - this.random.nextInt(6);
+            BlockPos blockPos = this.getTopPosition(new BlockPos(j, 0, k)).up();
+            if (bonusChestFeature.generate(this, this.random, blockPos)) {
                 break;
             }
         }
@@ -704,22 +707,22 @@ public class ServerWorld extends World implements ThreadExecutor {
         return this.dimension.getForcedSpawnPoint();
     }
 
-    public void save(boolean var1, ProgressListener var2) {
+    public void save(boolean bl, ProgressListener listener) throws WorldSaveException {
         if (this.chunkProvider.isSavingEnabled()) {
-            if (var2 != null) {
-                var2.setTitle("Saving level");
+            if (listener != null) {
+                listener.setTitle("Saving level");
             }
 
             this.method_2132();
-            if (var2 != null) {
-                var2.setTask("Saving chunks");
+            if (listener != null) {
+                listener.setTask("Saving chunks");
             }
 
-            this.chunkProvider.saveChunks(var1, var2);
+            this.chunkProvider.saveChunks(bl, listener);
 
-            for (Chunk var5 : Lists.newArrayList(this.chunkCache.getChunks())) {
-                if (var5 != null && !this.playerWorldManager.method_8116(var5.chunkX, var5.chunkZ)) {
-                    this.chunkCache.scheduleUnload(var5.chunkX, var5.chunkZ);
+            for (Chunk chunk : Lists.newArrayList(this.chunkCache.getChunks())) {
+                if (chunk != null && !this.playerWorldManager.method_8116(chunk.chunkX, chunk.chunkZ)) {
+                    this.chunkCache.scheduleUnload(chunk.chunkX, chunk.chunkZ);
                 }
             }
         }
@@ -731,7 +734,7 @@ public class ServerWorld extends World implements ThreadExecutor {
         }
     }
 
-    protected void method_2132() {
+    protected void method_2132() throws WorldSaveException {
         this.readSaveLock();
         this.levelProperties.setBorderSize(this.getWorldBorder().getOldSize());
         this.levelProperties.setBorderCenterX(this.getWorldBorder().getCenterX());
@@ -747,35 +750,35 @@ public class ServerWorld extends World implements ThreadExecutor {
     }
 
     @Override
-    protected void onEntitySpawned(Entity var1) {
-        super.onEntitySpawned(var1);
-        this.idToEntity.set(var1.getEntityId(), var1);
-        this.entitiesByUuid.put(var1.getUuid(), var1);
-        Entity[] var2 = var1.getParts();
-        if (var2 != null) {
-            for (int var3 = 0; var3 < var2.length; var3++) {
-                this.idToEntity.set(var2[var3].getEntityId(), var2[var3]);
+    protected void onEntitySpawned(Entity entity) {
+        super.onEntitySpawned(entity);
+        this.idToEntity.set(entity.getEntityId(), entity);
+        this.entitiesByUuid.put(entity.getUuid(), entity);
+        Entity[] entitys = entity.getParts();
+        if (entitys != null) {
+            for (int i = 0; i < entitys.length; i++) {
+                this.idToEntity.set(entitys[i].getEntityId(), entitys[i]);
             }
         }
     }
 
     @Override
-    protected void onEntityRemoved(Entity var1) {
-        super.onEntityRemoved(var1);
-        this.idToEntity.remove(var1.getEntityId());
-        this.entitiesByUuid.remove(var1.getUuid());
-        Entity[] var2 = var1.getParts();
-        if (var2 != null) {
-            for (int var3 = 0; var3 < var2.length; var3++) {
-                this.idToEntity.remove(var2[var3].getEntityId());
+    protected void onEntityRemoved(Entity entity) {
+        super.onEntityRemoved(entity);
+        this.idToEntity.remove(entity.getEntityId());
+        this.entitiesByUuid.remove(entity.getUuid());
+        Entity[] entitys = entity.getParts();
+        if (entitys != null) {
+            for (int i = 0; i < entitys.length; i++) {
+                this.idToEntity.remove(entitys[i].getEntityId());
             }
         }
     }
 
     @Override
-    public boolean addEntity(Entity var1) {
-        if (super.addEntity(var1)) {
-            this.server.getPlayerManager().sendToAround(var1.x, var1.y, var1.z, 512.0, this.dimension.getType(), new EntitySpawnGlobalS2CPacket(var1));
+    public boolean addEntity(Entity entity) {
+        if (super.addEntity(entity)) {
+            this.server.getPlayerManager().sendToAround(entity.x, entity.y, entity.z, 512.0, this.dimension.getType(), new EntitySpawnGlobalS2CPacket(entity));
             return true;
         } else {
             return false;
@@ -783,70 +786,72 @@ public class ServerWorld extends World implements ThreadExecutor {
     }
 
     @Override
-    public void sendEntityStatus(Entity var1, byte var2) {
-        this.getEntityTracker().sendToAllTrackingEntities(var1, new EntityStatusS2CPacket(var1, var2));
+    public void sendEntityStatus(Entity entity, byte status) {
+        this.getEntityTracker().sendToAllTrackingEntities(entity, new EntityStatusS2CPacket(entity, status));
     }
 
     @Override
-    public Explosion createExplosion(Entity var1, double var2, double var4, double var6, float var8, boolean var9, boolean var10) {
-        Explosion var11 = new Explosion(this, var1, var2, var4, var6, var8, var9, var10);
-        var11.collectBlocksAndDamageEntities();
-        var11.affectWorld(false);
-        if (!var10) {
-            var11.clearAffectedBlocks();
+    public Explosion createExplosion(Entity entity, double x, double y, double z, float power, boolean createFire, boolean destructive) {
+        Explosion explosion = new Explosion(this, entity, x, y, z, power, createFire, destructive);
+        explosion.collectBlocksAndDamageEntities();
+        explosion.affectWorld(false);
+        if (!destructive) {
+            explosion.clearAffectedBlocks();
         }
 
-        for (PlayerEntity var13 : this.playerEntities) {
-            if (var13.squaredDistanceTo(var2, var4, var6) < 4096.0) {
-                ((ServerPlayerEntity)var13)
+        for (PlayerEntity playerEntity : this.playerEntities) {
+            if (playerEntity.squaredDistanceTo(x, y, z) < 4096.0) {
+                ((ServerPlayerEntity)playerEntity)
                     .networkHandler
-                    .sendPacket(new ExplosionS2CPacket(var2, var4, var6, var8, var11.getAffectedBlocks(), (Vec3d)var11.getAffectedPlayers().get(var13)));
+                    .sendPacket(new ExplosionS2CPacket(x, y, z, power, explosion.getAffectedBlocks(), explosion.getAffectedPlayers().get(playerEntity)));
             }
         }
 
-        return var11;
+        return explosion;
     }
 
     @Override
-    public void addBlockAction(BlockPos var1, Block var2, int var3, int var4) {
-        BlockAction var5 = new BlockAction(var1, var2, var3, var4);
+    public void addBlockAction(BlockPos pos, Block block, int type, int data) {
+        BlockAction blockAction = new BlockAction(pos, block, type, data);
 
-        for (BlockAction var7 : this.field_2815[this.field_2816]) {
-            if (var7.equals(var5)) {
+        for (BlockAction blockAction2 : this.field_2815[this.field_2816]) {
+            if (blockAction2.equals(blockAction)) {
                 return;
             }
         }
 
-        this.field_2815[this.field_2816].add(var5);
+        this.field_2815[this.field_2816].add(blockAction);
     }
 
     private void method_2131() {
         while (!this.field_2815[this.field_2816].isEmpty()) {
-            int var1 = this.field_2816;
+            int i = this.field_2816;
             this.field_2816 ^= 1;
 
-            for (BlockAction var3 : this.field_2815[var1]) {
-                if (this.method_2137(var3)) {
+            for (BlockAction blockAction : this.field_2815[i]) {
+                if (this.method_2137(blockAction)) {
                     this.server
                         .getPlayerManager()
                         .sendToAround(
-                            var3.getPos().getX(),
-                            var3.getPos().getY(),
-                            var3.getPos().getZ(),
+                            blockAction.getPos().getX(),
+                            blockAction.getPos().getY(),
+                            blockAction.getPos().getZ(),
                             64.0,
                             this.dimension.getType(),
-                            new BlockActionS2CPacket(var3.getPos(), var3.getBlock(), var3.getType(), var3.getData())
+                            new BlockActionS2CPacket(blockAction.getPos(), blockAction.getBlock(), blockAction.getType(), blockAction.getData())
                         );
                 }
             }
 
-            this.field_2815[var1].clear();
+            this.field_2815[i].clear();
         }
     }
 
-    private boolean method_2137(BlockAction var1) {
-        BlockState var2 = this.getBlockState(var1.getPos());
-        return var2.getBlock() == var1.getBlock() ? var2.getBlock().onEvent(this, var1.getPos(), var2, var1.getType(), var1.getData()) : false;
+    private boolean method_2137(BlockAction blockAction) {
+        BlockState blockState = this.getBlockState(blockAction.getPos());
+        return blockState.getBlock() == blockAction.getBlock()
+            ? blockState.getBlock().onEvent(this, blockAction.getPos(), blockState, blockAction.getType(), blockAction.getData())
+            : false;
     }
 
     public void close() {
@@ -855,7 +860,7 @@ public class ServerWorld extends World implements ThreadExecutor {
 
     @Override
     protected void tickWeather() {
-        boolean var1 = this.isRaining();
+        boolean bl = this.isRaining();
         super.tickWeather();
         if (this.rainGradientPrev != this.rainGradient) {
             this.server.getPlayerManager().sendToDimension(new GameStateChangeS2CPacket(7, this.rainGradient), this.dimension.getType());
@@ -865,8 +870,8 @@ public class ServerWorld extends World implements ThreadExecutor {
             this.server.getPlayerManager().sendToDimension(new GameStateChangeS2CPacket(8, this.thunderGradient), this.dimension.getType());
         }
 
-        if (var1 != this.isRaining()) {
-            if (var1) {
+        if (bl != this.isRaining()) {
+            if (bl) {
                 this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(2, 0.0F));
             } else {
                 this.server.getPlayerManager().sendToAll(new GameStateChangeS2CPacket(1, 0.0F));
@@ -899,40 +904,55 @@ public class ServerWorld extends World implements ThreadExecutor {
     }
 
     public void addParticle(
-        ParticleType var1, double var2, double var4, double var6, int var8, double var9, double var11, double var13, double var15, int... var17
+        ParticleType type, double x, double y, double z, int count, double offsetX, double offsetY, double offsetZ, double speed, int... args
     ) {
-        this.addParticle(var1, false, var2, var4, var6, var8, var9, var11, var13, var15, var17);
+        this.addParticle(type, false, x, y, z, count, offsetX, offsetY, offsetZ, speed, args);
     }
 
     public void addParticle(
-        ParticleType var1, boolean var2, double var3, double var5, double var7, int var9, double var10, double var12, double var14, double var16, int... var18
+        ParticleType type,
+        boolean longDistance,
+        double x,
+        double y,
+        double z,
+        int count,
+        double offsetX,
+        double offsetY,
+        double offsetZ,
+        double speed,
+        int... args
     ) {
-        ParticleS2CPacket var19 = new ParticleS2CPacket(
-            var1, var2, (float)var3, (float)var5, (float)var7, (float)var10, (float)var12, (float)var14, (float)var16, var9, var18
+        Packet packet = new ParticleS2CPacket(
+            type, longDistance, (float)x, (float)y, (float)z, (float)offsetX, (float)offsetY, (float)offsetZ, (float)speed, count, args
         );
 
-        for (int var20 = 0; var20 < this.playerEntities.size(); var20++) {
-            ServerPlayerEntity var21 = (ServerPlayerEntity)this.playerEntities.get(var20);
-            BlockPos var22 = var21.getBlockPos();
-            double var23 = var22.squaredDistanceTo(var3, var5, var7);
-            if (var23 <= 256.0 || var2 && var23 <= 65536.0) {
-                var21.networkHandler.sendPacket(var19);
+        for (int i = 0; i < this.playerEntities.size(); i++) {
+            ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.playerEntities.get(i);
+            BlockPos blockPos = serverPlayerEntity.getBlockPos();
+            double d = blockPos.squaredDistanceTo(x, y, z);
+            if (d <= 256.0 || longDistance && d <= 65536.0) {
+                serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
     }
 
-    public Entity getEntity(UUID var1) {
-        return (Entity)this.entitiesByUuid.get(var1);
+    public Entity getEntity(UUID uuid) {
+        return this.entitiesByUuid.get(uuid);
     }
 
     @Override
-    public ListenableFuture submit(Runnable var1) {
-        return this.server.submit(var1);
+    public ListenableFuture<Object> submit(Runnable task) {
+        return this.server.submit(task);
     }
 
     @Override
     public boolean isOnThread() {
         return this.server.isOnThread();
+    }
+
+    static class BlockActionList extends ArrayList<BlockAction> {
+        private BlockActionList() {
+        }
     }
 }
 

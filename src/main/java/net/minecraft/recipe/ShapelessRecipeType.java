@@ -1,7 +1,6 @@
 package net.minecraft.recipe;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
@@ -9,11 +8,11 @@ import net.minecraft.world.World;
 
 public class ShapelessRecipeType implements RecipeType {
     private final ItemStack result;
-    private final List stacks;
+    private final List<ItemStack> stacks;
 
-    public ShapelessRecipeType(ItemStack var1, List var2) {
-        this.result = var1;
-        this.stacks = var2;
+    public ShapelessRecipeType(ItemStack itemStack, List<ItemStack> list) {
+        this.result = itemStack;
+        this.stacks = list;
     }
 
     @Override
@@ -22,49 +21,49 @@ public class ShapelessRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack[] getRemainders(CraftingInventory var1) {
-        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+    public ItemStack[] getRemainders(CraftingInventory inventory) {
+        ItemStack[] itemStacks = new ItemStack[inventory.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.getItem().isFood()) {
-                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+        for (int i = 0; i < itemStacks.length; i++) {
+            ItemStack itemStack = inventory.getInvStack(i);
+            if (itemStack != null && itemStack.getItem().isFood()) {
+                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             }
         }
 
-        return var2;
+        return itemStacks;
     }
 
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
-        ArrayList var3 = Lists.newArrayList(this.stacks);
+    public boolean matches(CraftingInventory inventory, World world) {
+        List<ItemStack> list = Lists.newArrayList(this.stacks);
 
-        for (int var4 = 0; var4 < var1.getHeight(); var4++) {
-            for (int var5 = 0; var5 < var1.getWidth(); var5++) {
-                ItemStack var6 = var1.getStackAt(var5, var4);
-                if (var6 != null) {
-                    boolean var7 = false;
+        for (int i = 0; i < inventory.getHeight(); i++) {
+            for (int j = 0; j < inventory.getWidth(); j++) {
+                ItemStack itemStack = inventory.getStackAt(j, i);
+                if (itemStack != null) {
+                    boolean bl = false;
 
-                    for (ItemStack var9 : var3) {
-                        if (var6.getItem() == var9.getItem() && (var9.getData() == 32767 || var6.getData() == var9.getData())) {
-                            var7 = true;
-                            var3.remove(var9);
+                    for (ItemStack itemStack2 : list) {
+                        if (itemStack.getItem() == itemStack2.getItem() && (itemStack2.getData() == 32767 || itemStack.getData() == itemStack2.getData())) {
+                            bl = true;
+                            list.remove(itemStack2);
                             break;
                         }
                     }
 
-                    if (!var7) {
+                    if (!bl) {
                         return false;
                     }
                 }
             }
         }
 
-        return var3.isEmpty();
+        return list.isEmpty();
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
+    public ItemStack getResult(CraftingInventory inventory) {
         return this.result.copy();
     }
 

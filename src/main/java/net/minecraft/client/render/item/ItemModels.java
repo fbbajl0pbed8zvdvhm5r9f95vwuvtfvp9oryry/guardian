@@ -15,59 +15,59 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ItemModels {
-    private final Map modelIds = Maps.newHashMap();
-    private final Map models = Maps.newHashMap();
-    private final Map meshes = Maps.newHashMap();
+    private final Map<Integer, ModelIdentifier> modelIds = Maps.newHashMap();
+    private final Map<Integer, BakedModel> models = Maps.newHashMap();
+    private final Map<Item, MeshDefinition> meshes = Maps.newHashMap();
     private final BakedModelManager modelManager;
 
-    public ItemModels(BakedModelManager var1) {
-        this.modelManager = var1;
+    public ItemModels(BakedModelManager bakedModelManager) {
+        this.modelManager = bakedModelManager;
     }
 
-    public Sprite getSprite(Item var1) {
-        return this.getSprite(var1, 0);
+    public Sprite getSprite(Item item) {
+        return this.getSprite(item, 0);
     }
 
-    public Sprite getSprite(Item var1, int var2) {
-        return this.getModel(new ItemStack(var1, 1, var2)).getParticleSprite();
+    public Sprite getSprite(Item item, int metadata) {
+        return this.getModel(new ItemStack(item, 1, metadata)).getParticleSprite();
     }
 
-    public BakedModel getModel(ItemStack var1) {
-        Item var2 = var1.getItem();
-        BakedModel var3 = this.getModel(var2, this.getMetadata(var1));
-        if (var3 == null) {
-            MeshDefinition var4 = (MeshDefinition)this.meshes.get(var2);
-            if (var4 != null) {
-                var3 = this.modelManager.getByIdentifier(var4.getIdentifier(var1));
+    public BakedModel getModel(ItemStack stack) {
+        Item item = stack.getItem();
+        BakedModel bakedModel = this.getModel(item, this.getMetadata(stack));
+        if (bakedModel == null) {
+            MeshDefinition meshDefinition = this.meshes.get(item);
+            if (meshDefinition != null) {
+                bakedModel = this.modelManager.getByIdentifier(meshDefinition.getIdentifier(stack));
             }
         }
 
-        if (var3 == null) {
-            var3 = this.modelManager.getBakedModel();
+        if (bakedModel == null) {
+            bakedModel = this.modelManager.getBakedModel();
         }
 
-        return var3;
+        return bakedModel;
     }
 
-    protected int getMetadata(ItemStack var1) {
-        return var1.isDamageable() ? 0 : var1.getData();
+    protected int getMetadata(ItemStack stack) {
+        return stack.isDamageable() ? 0 : stack.getData();
     }
 
-    protected BakedModel getModel(Item var1, int var2) {
-        return (BakedModel)this.models.get(this.pack(var1, var2));
+    protected BakedModel getModel(Item item, int metadata) {
+        return this.models.get(this.pack(item, metadata));
     }
 
-    private int pack(Item var1, int var2) {
-        return Item.getRawId(var1) << 16 | var2;
+    private int pack(Item item, int metadata) {
+        return Item.getRawId(item) << 16 | metadata;
     }
 
-    public void putModel(Item var1, int var2, ModelIdentifier var3) {
-        this.modelIds.put(this.pack(var1, var2), var3);
-        this.models.put(this.pack(var1, var2), this.modelManager.getByIdentifier(var3));
+    public void putModel(Item item, int metadata, ModelIdentifier id) {
+        this.modelIds.put(this.pack(item, metadata), id);
+        this.models.put(this.pack(item, metadata), this.modelManager.getByIdentifier(id));
     }
 
-    public void putMesh(Item var1, MeshDefinition var2) {
-        this.meshes.put(var1, var2);
+    public void putMesh(Item item, MeshDefinition definition) {
+        this.meshes.put(item, definition);
     }
 
     public BakedModelManager getModelManager() {
@@ -77,8 +77,8 @@ public class ItemModels {
     public void reloadModels() {
         this.models.clear();
 
-        for (Entry var2 : this.modelIds.entrySet()) {
-            this.models.put(var2.getKey(), this.modelManager.getByIdentifier((ModelIdentifier)var2.getValue()));
+        for (Entry<Integer, ModelIdentifier> entry : this.modelIds.entrySet()) {
+            this.models.put(entry.getKey(), this.modelManager.getByIdentifier(entry.getValue()));
         }
     }
 }

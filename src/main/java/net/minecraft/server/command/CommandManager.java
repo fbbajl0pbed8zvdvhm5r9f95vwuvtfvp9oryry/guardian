@@ -19,6 +19,7 @@ import net.minecraft.server.dedicated.command.SaveOnCommand;
 import net.minecraft.server.dedicated.command.SetIdleTimeoutCommand;
 import net.minecraft.server.dedicated.command.StopCommand;
 import net.minecraft.server.dedicated.command.WhitelistCommand;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.world.CommandBlockExecutor;
@@ -92,38 +93,38 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
     }
 
     @Override
-    public void run(CommandSource var1, Command var2, int var3, String var4, Object... var5) {
-        boolean var6 = true;
-        MinecraftServer var7 = MinecraftServer.getServer();
-        if (!var1.sendCommandFeedback()) {
-            var6 = false;
+    public void run(CommandSource sender, Command command, int permissionLevel, String label, Object... args) {
+        boolean bl = true;
+        MinecraftServer minecraftServer = MinecraftServer.getServer();
+        if (!sender.sendCommandFeedback()) {
+            bl = false;
         }
 
-        TranslatableText var8 = new TranslatableText("chat.type.admin", var1.getTranslationKey(), new TranslatableText(var4, var5));
-        var8.getStyle().setFormatting(Formatting.GRAY);
-        var8.getStyle().setItalic(true);
-        if (var6) {
-            for (PlayerEntity var10 : var7.getPlayerManager().getPlayers()) {
-                if (var10 != var1
-                    && var7.getPlayerManager().isOperator(var10.getGameProfile())
-                    && var2.isAccessible(var1)
-                    && (!(var1 instanceof Console) || MinecraftServer.getServer().shouldBroadcastRconToOps())) {
-                    var10.sendMessage(var8);
+        Text text = new TranslatableText("chat.type.admin", sender.getTranslationKey(), new TranslatableText(label, args));
+        text.getStyle().setFormatting(Formatting.GRAY);
+        text.getStyle().setItalic(true);
+        if (bl) {
+            for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getPlayers()) {
+                if (playerEntity != sender
+                    && minecraftServer.getPlayerManager().isOperator(playerEntity.getGameProfile())
+                    && command.isAccessible(sender)
+                    && (!(sender instanceof Console) || MinecraftServer.getServer().shouldBroadcastRconToOps())) {
+                    playerEntity.sendMessage(text);
                 }
             }
         }
 
-        if (var1 != var7 && var7.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
-            var7.sendMessage(var8);
+        if (sender != minecraftServer && minecraftServer.worlds[0].getGameRules().getBoolean("logAdminCommands")) {
+            minecraftServer.sendMessage(text);
         }
 
-        boolean var11 = var7.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-        if (var1 instanceof CommandBlockExecutor) {
-            var11 = ((CommandBlockExecutor)var1).isTrackingOutput();
+        boolean bl2 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        if (sender instanceof CommandBlockExecutor) {
+            bl2 = ((CommandBlockExecutor)sender).isTrackingOutput();
         }
 
-        if ((var3 & 1) != 1 && var11) {
-            var1.sendMessage(new TranslatableText(var4, var5));
+        if ((permissionLevel & 1) != 1 && bl2) {
+            sender.sendMessage(new TranslatableText(label, args));
         }
     }
 }

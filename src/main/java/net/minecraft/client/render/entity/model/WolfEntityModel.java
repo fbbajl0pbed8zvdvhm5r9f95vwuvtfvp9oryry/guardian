@@ -21,80 +21,80 @@ public class WolfEntityModel extends EntityModel {
     ModelPart field_1569;
 
     public WolfEntityModel() {
-        float var1 = 0.0F;
-        float var2 = 13.5F;
+        float f = 0.0F;
+        float g = 13.5F;
         this.field_1562 = new ModelPart(this, 0, 0);
-        this.field_1562.addCuboid(-3.0F, -3.0F, -2.0F, 6, 6, 4, var1);
-        this.field_1562.setPivot(-1.0F, var2, -7.0F);
+        this.field_1562.addCuboid(-3.0F, -3.0F, -2.0F, 6, 6, 4, f);
+        this.field_1562.setPivot(-1.0F, g, -7.0F);
         this.field_1563 = new ModelPart(this, 18, 14);
-        this.field_1563.addCuboid(-4.0F, -2.0F, -3.0F, 6, 9, 6, var1);
+        this.field_1563.addCuboid(-4.0F, -2.0F, -3.0F, 6, 9, 6, f);
         this.field_1563.setPivot(0.0F, 14.0F, 2.0F);
         this.field_1569 = new ModelPart(this, 21, 0);
-        this.field_1569.addCuboid(-4.0F, -3.0F, -3.0F, 8, 6, 7, var1);
+        this.field_1569.addCuboid(-4.0F, -3.0F, -3.0F, 8, 6, 7, f);
         this.field_1569.setPivot(-1.0F, 14.0F, 2.0F);
         this.field_1564 = new ModelPart(this, 0, 18);
-        this.field_1564.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, var1);
+        this.field_1564.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.field_1564.setPivot(-2.5F, 16.0F, 7.0F);
         this.field_1565 = new ModelPart(this, 0, 18);
-        this.field_1565.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, var1);
+        this.field_1565.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.field_1565.setPivot(0.5F, 16.0F, 7.0F);
         this.field_1566 = new ModelPart(this, 0, 18);
-        this.field_1566.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, var1);
+        this.field_1566.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.field_1566.setPivot(-2.5F, 16.0F, -4.0F);
         this.field_1567 = new ModelPart(this, 0, 18);
-        this.field_1567.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, var1);
+        this.field_1567.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.field_1567.setPivot(0.5F, 16.0F, -4.0F);
         this.field_1568 = new ModelPart(this, 9, 18);
-        this.field_1568.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, var1);
+        this.field_1568.addCuboid(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.field_1568.setPivot(-1.0F, 12.0F, 8.0F);
-        this.field_1562.setTextureOffset(16, 14).addCuboid(-3.0F, -5.0F, 0.0F, 2, 2, 1, var1);
-        this.field_1562.setTextureOffset(16, 14).addCuboid(1.0F, -5.0F, 0.0F, 2, 2, 1, var1);
-        this.field_1562.setTextureOffset(0, 10).addCuboid(-1.5F, 0.0F, -5.0F, 3, 3, 4, var1);
+        this.field_1562.setTextureOffset(16, 14).addCuboid(-3.0F, -5.0F, 0.0F, 2, 2, 1, f);
+        this.field_1562.setTextureOffset(16, 14).addCuboid(1.0F, -5.0F, 0.0F, 2, 2, 1, f);
+        this.field_1562.setTextureOffset(0, 10).addCuboid(-1.5F, 0.0F, -5.0F, 3, 3, 4, f);
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        super.render(var1, var2, var3, var4, var5, var6, var7);
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        super.render(entity, handSwing, handSwingAmount, tickDelta, age, headPitch, scale);
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         if (this.child) {
-            float var8 = 2.0F;
+            float f = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.translate(0.0F, 5.0F * var7, 2.0F * var7);
-            this.field_1562.rotateAndRender(var7);
+            GlStateManager.translate(0.0F, 5.0F * scale, 2.0F * scale);
+            this.field_1562.rotateAndRender(scale);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scale(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translate(0.0F, 24.0F * var7, 0.0F);
-            this.field_1563.render(var7);
-            this.field_1564.render(var7);
-            this.field_1565.render(var7);
-            this.field_1566.render(var7);
-            this.field_1567.render(var7);
-            this.field_1568.rotateAndRender(var7);
-            this.field_1569.render(var7);
+            GlStateManager.scale(1.0F / f, 1.0F / f, 1.0F / f);
+            GlStateManager.translate(0.0F, 24.0F * scale, 0.0F);
+            this.field_1563.render(scale);
+            this.field_1564.render(scale);
+            this.field_1565.render(scale);
+            this.field_1566.render(scale);
+            this.field_1567.render(scale);
+            this.field_1568.rotateAndRender(scale);
+            this.field_1569.render(scale);
             GlStateManager.popMatrix();
         } else {
-            this.field_1562.rotateAndRender(var7);
-            this.field_1563.render(var7);
-            this.field_1564.render(var7);
-            this.field_1565.render(var7);
-            this.field_1566.render(var7);
-            this.field_1567.render(var7);
-            this.field_1568.rotateAndRender(var7);
-            this.field_1569.render(var7);
+            this.field_1562.rotateAndRender(scale);
+            this.field_1563.render(scale);
+            this.field_1564.render(scale);
+            this.field_1565.render(scale);
+            this.field_1566.render(scale);
+            this.field_1567.render(scale);
+            this.field_1568.rotateAndRender(scale);
+            this.field_1569.render(scale);
         }
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
-        WolfEntity var5 = (WolfEntity)var1;
-        if (var5.isAngry()) {
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
+        WolfEntity wolfEntity = (WolfEntity)entity;
+        if (wolfEntity.isAngry()) {
             this.field_1568.posY = 0.0F;
         } else {
-            this.field_1568.posY = MathHelper.cos(var2 * 0.6662F) * 1.4F * var3;
+            this.field_1568.posY = MathHelper.cos(limbAngle * 0.6662F) * 1.4F * limbDistance;
         }
 
-        if (var5.isSitting()) {
+        if (wolfEntity.isSitting()) {
             this.field_1569.setPivot(-1.0F, 16.0F, -3.0F);
             this.field_1569.posX = (float) (Math.PI * 2.0 / 5.0);
             this.field_1569.posY = 0.0F;
@@ -119,24 +119,24 @@ public class WolfEntityModel extends EntityModel {
             this.field_1565.setPivot(0.5F, 16.0F, 7.0F);
             this.field_1566.setPivot(-2.5F, 16.0F, -4.0F);
             this.field_1567.setPivot(0.5F, 16.0F, -4.0F);
-            this.field_1564.posX = MathHelper.cos(var2 * 0.6662F) * 1.4F * var3;
-            this.field_1565.posX = MathHelper.cos(var2 * 0.6662F + (float) Math.PI) * 1.4F * var3;
-            this.field_1566.posX = MathHelper.cos(var2 * 0.6662F + (float) Math.PI) * 1.4F * var3;
-            this.field_1567.posX = MathHelper.cos(var2 * 0.6662F) * 1.4F * var3;
+            this.field_1564.posX = MathHelper.cos(limbAngle * 0.6662F) * 1.4F * limbDistance;
+            this.field_1565.posX = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * 1.4F * limbDistance;
+            this.field_1566.posX = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI) * 1.4F * limbDistance;
+            this.field_1567.posX = MathHelper.cos(limbAngle * 0.6662F) * 1.4F * limbDistance;
         }
 
-        this.field_1562.posZ = var5.method_2880(var4) + var5.method_2876(var4, 0.0F);
-        this.field_1569.posZ = var5.method_2876(var4, -0.08F);
-        this.field_1563.posZ = var5.method_2876(var4, -0.16F);
-        this.field_1568.posZ = var5.method_2876(var4, -0.2F);
+        this.field_1562.posZ = wolfEntity.method_2880(tickDelta) + wolfEntity.method_2876(tickDelta, 0.0F);
+        this.field_1569.posZ = wolfEntity.method_2876(tickDelta, -0.08F);
+        this.field_1563.posZ = wolfEntity.method_2876(tickDelta, -0.16F);
+        this.field_1568.posZ = wolfEntity.method_2876(tickDelta, -0.2F);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
-        this.field_1562.posX = var5 / (180.0F / (float)Math.PI);
-        this.field_1562.posY = var4 / (180.0F / (float)Math.PI);
-        this.field_1568.posX = var3;
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        super.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
+        this.field_1562.posX = headPitch / (180.0F / (float)Math.PI);
+        this.field_1562.posY = age / (180.0F / (float)Math.PI);
+        this.field_1568.posX = tickDelta;
     }
 }
 

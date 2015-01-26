@@ -4,13 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class SoundContainerImpl implements SoundContainer {
+public class SoundContainerImpl implements SoundContainer<Sound> {
     private final Sound sound;
     private final int weight;
 
-    SoundContainerImpl(Sound var1, int var2) {
-        this.sound = var1;
-        this.weight = var2;
+    SoundContainerImpl(Sound sound, int i) {
+        this.sound = sound;
+        this.weight = i;
     }
 
     @Override

@@ -11,20 +11,20 @@ import net.minecraft.world.World;
 
 public abstract class ProjectileDispenserBehavior extends ItemDispenserBehavior {
     @Override
-    public ItemStack dispenseSilently(BlockPointer var1, ItemStack var2) {
-        World var3 = var1.getWorld();
-        Position var4 = DispenserBlock.getPosition(var1);
-        Direction var5 = DispenserBlock.getDirection(var1.getBlockStateData());
-        Projectile var6 = this.getProjectile(var3, var4);
-        var6.setVelocity(var5.getOffsetX(), var5.getOffsetY() + 0.1F, var5.getOffsetZ(), this.getForce(), this.getVariation());
-        var3.spawnEntity((Entity)var6);
-        var2.split(1);
-        return var2;
+    public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+        World world = pointer.getWorld();
+        Position position = DispenserBlock.getPosition(pointer);
+        Direction direction = DispenserBlock.getDirection(pointer.getBlockStateData());
+        Projectile projectile = this.getProjectile(world, position);
+        projectile.setVelocity(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
+        world.spawnEntity((Entity)projectile);
+        stack.split(1);
+        return stack;
     }
 
     @Override
-    protected void playSound(BlockPointer var1) {
-        var1.getWorld().syncGlobalEvent(1002, var1.getBlockPos(), 0);
+    protected void playSound(BlockPointer pointer) {
+        pointer.getWorld().syncGlobalEvent(1002, pointer.getBlockPos(), 0);
     }
 
     protected abstract Projectile getProjectile(World world, Position pos);

@@ -12,11 +12,11 @@ public class ShapedRecipeType implements RecipeType {
     private final ItemStack result;
     private boolean copyIngredientsNbt;
 
-    public ShapedRecipeType(int var1, int var2, ItemStack[] var3, ItemStack var4) {
-        this.width = var1;
-        this.height = var2;
-        this.ingredients = var3;
-        this.result = var4;
+    public ShapedRecipeType(int i, int j, ItemStack[] itemStacks, ItemStack itemStack) {
+        this.width = i;
+        this.height = j;
+        this.ingredients = itemStacks;
+        this.result = itemStack;
     }
 
     @Override
@@ -25,28 +25,28 @@ public class ShapedRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack[] getRemainders(CraftingInventory var1) {
-        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+    public ItemStack[] getRemainders(CraftingInventory inventory) {
+        ItemStack[] itemStacks = new ItemStack[inventory.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.getItem().isFood()) {
-                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+        for (int i = 0; i < itemStacks.length; i++) {
+            ItemStack itemStack = inventory.getInvStack(i);
+            if (itemStack != null && itemStack.getItem().isFood()) {
+                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             }
         }
 
-        return var2;
+        return itemStacks;
     }
 
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
-        for (int var3 = 0; var3 <= 3 - this.width; var3++) {
-            for (int var4 = 0; var4 <= 3 - this.height; var4++) {
-                if (this.method_3503(var1, var3, var4, true)) {
+    public boolean matches(CraftingInventory inventory, World world) {
+        for (int i = 0; i <= 3 - this.width; i++) {
+            for (int j = 0; j <= 3 - this.height; j++) {
+                if (this.method_3503(inventory, i, j, true)) {
                     return true;
                 }
 
-                if (this.method_3503(var1, var3, var4, false)) {
+                if (this.method_3503(inventory, i, j, false)) {
                     return true;
                 }
             }
@@ -55,31 +55,31 @@ public class ShapedRecipeType implements RecipeType {
         return false;
     }
 
-    private boolean method_3503(CraftingInventory var1, int var2, int var3, boolean var4) {
-        for (int var5 = 0; var5 < 3; var5++) {
-            for (int var6 = 0; var6 < 3; var6++) {
-                int var7 = var5 - var2;
-                int var8 = var6 - var3;
-                ItemStack var9 = null;
-                if (var7 >= 0 && var8 >= 0 && var7 < this.width && var8 < this.height) {
-                    if (var4) {
-                        var9 = this.ingredients[this.width - var7 - 1 + var8 * this.width];
+    private boolean method_3503(CraftingInventory inventory, int width, int height, boolean bl) {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                int k = i - width;
+                int l = j - height;
+                ItemStack itemStack = null;
+                if (k >= 0 && l >= 0 && k < this.width && l < this.height) {
+                    if (bl) {
+                        itemStack = this.ingredients[this.width - k - 1 + l * this.width];
                     } else {
-                        var9 = this.ingredients[var7 + var8 * this.width];
+                        itemStack = this.ingredients[k + l * this.width];
                     }
                 }
 
-                ItemStack var10 = var1.getStackAt(var5, var6);
-                if (var10 != null || var9 != null) {
-                    if (var10 == null && var9 != null || var10 != null && var9 == null) {
+                ItemStack itemStack2 = inventory.getStackAt(i, j);
+                if (itemStack2 != null || itemStack != null) {
+                    if (itemStack2 == null && itemStack != null || itemStack2 != null && itemStack == null) {
                         return false;
                     }
 
-                    if (var9.getItem() != var10.getItem()) {
+                    if (itemStack.getItem() != itemStack2.getItem()) {
                         return false;
                     }
 
-                    if (var9.getData() != 32767 && var9.getData() != var10.getData()) {
+                    if (itemStack.getData() != 32767 && itemStack.getData() != itemStack2.getData()) {
                         return false;
                     }
                 }
@@ -90,18 +90,18 @@ public class ShapedRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
-        ItemStack var2 = this.getOutput().copy();
+    public ItemStack getResult(CraftingInventory inventory) {
+        ItemStack itemStack = this.getOutput().copy();
         if (this.copyIngredientsNbt) {
-            for (int var3 = 0; var3 < var1.getInvSize(); var3++) {
-                ItemStack var4 = var1.getInvStack(var3);
-                if (var4 != null && var4.hasNbt()) {
-                    var2.setNbt((NbtCompound)var4.getNbt().copy());
+            for (int i = 0; i < inventory.getInvSize(); i++) {
+                ItemStack itemStack2 = inventory.getInvStack(i);
+                if (itemStack2 != null && itemStack2.hasNbt()) {
+                    itemStack.setNbt((NbtCompound)itemStack2.getNbt().copy());
                 }
             }
         }
 
-        return var2;
+        return itemStack;
     }
 
     @Override

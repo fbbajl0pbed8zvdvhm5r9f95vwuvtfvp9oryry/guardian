@@ -1,16 +1,17 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.hud.ChatVisibility;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ClientSettingsC2SPacket implements Packet {
+public class ClientSettingsC2SPacket implements Packet<ServerPlayPacketListener> {
     private String language;
     private int viewDistance;
-    private ChatVisibility field_8772;
+    private PlayerEntity.ChatVisibilityType chatVisibilityType;
     private boolean chatColors;
     private int playerModelBitMask;
 
@@ -18,42 +19,42 @@ public class ClientSettingsC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClientSettingsC2SPacket(String var1, int var2, ChatVisibility var3, boolean var4, int var5) {
-        this.language = var1;
-        this.viewDistance = var2;
-        this.field_8772 = var3;
-        this.chatColors = var4;
-        this.playerModelBitMask = var5;
+    public ClientSettingsC2SPacket(String string, int i, PlayerEntity.ChatVisibilityType chatVisibilityType, boolean bl, int j) {
+        this.language = string;
+        this.viewDistance = i;
+        this.chatVisibilityType = chatVisibilityType;
+        this.chatColors = bl;
+        this.playerModelBitMask = j;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.language = var1.readString(7);
-        this.viewDistance = var1.readByte();
-        this.field_8772 = ChatVisibility.get(var1.readByte());
-        this.chatColors = var1.readBoolean();
-        this.playerModelBitMask = var1.readUnsignedByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.language = buf.readString(7);
+        this.viewDistance = buf.readByte();
+        this.chatVisibilityType = PlayerEntity.ChatVisibilityType.getById(buf.readByte());
+        this.chatColors = buf.readBoolean();
+        this.playerModelBitMask = buf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.language);
-        var1.writeByte(this.viewDistance);
-        var1.writeByte(this.field_8772.getId());
-        var1.writeBoolean(this.chatColors);
-        var1.writeByte(this.playerModelBitMask);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeString(this.language);
+        buf.writeByte(this.viewDistance);
+        buf.writeByte(this.chatVisibilityType.getId());
+        buf.writeBoolean(this.chatColors);
+        buf.writeByte(this.playerModelBitMask);
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onClientSettings(this);
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onClientSettings(this);
     }
 
     public String getLanguage() {
         return this.language;
     }
 
-    public ChatVisibility method_7961() {
-        return this.field_8772;
+    public PlayerEntity.ChatVisibilityType getChatVisibility() {
+        return this.chatVisibilityType;
     }
 
     public boolean hasChatColors() {

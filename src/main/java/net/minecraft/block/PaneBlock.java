@@ -24,24 +24,24 @@ public class PaneBlock extends Block {
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     private final boolean canDrop;
 
-    protected PaneBlock(Material var1, boolean var2) {
-        super(var1);
+    protected PaneBlock(Material material, boolean bl) {
+        super(material);
         this.setDefaultState(this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false));
-        this.canDrop = var2;
+        this.canDrop = bl;
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        return var1.with(NORTH, this.canConnectToGlass(var2.getBlockState(var3.north()).getBlock()))
-            .with(SOUTH, this.canConnectToGlass(var2.getBlockState(var3.south()).getBlock()))
-            .with(WEST, this.canConnectToGlass(var2.getBlockState(var3.west()).getBlock()))
-            .with(EAST, this.canConnectToGlass(var2.getBlockState(var3.east()).getBlock()));
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        return state.with(NORTH, this.canConnectToGlass(view.getBlockState(pos.north()).getBlock()))
+            .with(SOUTH, this.canConnectToGlass(view.getBlockState(pos.south()).getBlock()))
+            .with(WEST, this.canConnectToGlass(view.getBlockState(pos.west()).getBlock()))
+            .with(EAST, this.canConnectToGlass(view.getBlockState(pos.east()).getBlock()));
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return !this.canDrop ? null : super.getDropItem(var1, var2, var3);
+    public Item getDropItem(BlockState state, Random random, int id) {
+        return !this.canDrop ? null : super.getDropItem(state, random, id);
     }
 
     @Override
@@ -56,40 +56,40 @@ public class PaneBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2).getBlock() == this ? false : super.isSideInvisible(var1, var2, var3);
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        return view.getBlockState(pos).getBlock() == this ? false : super.isSideInvisible(view, pos, facing);
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        boolean var7 = this.canConnectToGlass(var1.getBlockState(var2.north()).getBlock());
-        boolean var8 = this.canConnectToGlass(var1.getBlockState(var2.south()).getBlock());
-        boolean var9 = this.canConnectToGlass(var1.getBlockState(var2.west()).getBlock());
-        boolean var10 = this.canConnectToGlass(var1.getBlockState(var2.east()).getBlock());
-        if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
-            if (var9) {
+    public void appendCollisionBoxes(World world, BlockPos pos, BlockState state, Box box, List<Box> list, Entity entity) {
+        boolean bl = this.canConnectToGlass(world.getBlockState(pos.north()).getBlock());
+        boolean bl2 = this.canConnectToGlass(world.getBlockState(pos.south()).getBlock());
+        boolean bl3 = this.canConnectToGlass(world.getBlockState(pos.west()).getBlock());
+        boolean bl4 = this.canConnectToGlass(world.getBlockState(pos.east()).getBlock());
+        if ((!bl3 || !bl4) && (bl3 || bl4 || bl || bl2)) {
+            if (bl3) {
                 this.setBoundingBox(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
-                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-            } else if (var10) {
+                super.appendCollisionBoxes(world, pos, state, box, list, entity);
+            } else if (bl4) {
                 this.setBoundingBox(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+                super.appendCollisionBoxes(world, pos, state, box, list, entity);
             }
         } else {
             this.setBoundingBox(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+            super.appendCollisionBoxes(world, pos, state, box, list, entity);
         }
 
-        if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
-            if (var7) {
+        if ((!bl || !bl2) && (bl3 || bl4 || bl || bl2)) {
+            if (bl) {
                 this.setBoundingBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F);
-                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-            } else if (var8) {
+                super.appendCollisionBoxes(world, pos, state, box, list, entity);
+            } else if (bl2) {
                 this.setBoundingBox(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F);
-                super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+                super.appendCollisionBoxes(world, pos, state, box, list, entity);
             }
         } else {
             this.setBoundingBox(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F);
-            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+            super.appendCollisionBoxes(world, pos, state, box, list, entity);
         }
     }
 
@@ -99,47 +99,47 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        float var3 = 0.4375F;
-        float var4 = 0.5625F;
-        float var5 = 0.4375F;
-        float var6 = 0.5625F;
-        boolean var7 = this.canConnectToGlass(var1.getBlockState(var2.north()).getBlock());
-        boolean var8 = this.canConnectToGlass(var1.getBlockState(var2.south()).getBlock());
-        boolean var9 = this.canConnectToGlass(var1.getBlockState(var2.west()).getBlock());
-        boolean var10 = this.canConnectToGlass(var1.getBlockState(var2.east()).getBlock());
-        if ((!var9 || !var10) && (var9 || var10 || var7 || var8)) {
-            if (var9) {
-                var3 = 0.0F;
-            } else if (var10) {
-                var4 = 1.0F;
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        float f = 0.4375F;
+        float g = 0.5625F;
+        float h = 0.4375F;
+        float i = 0.5625F;
+        boolean bl = this.canConnectToGlass(view.getBlockState(pos.north()).getBlock());
+        boolean bl2 = this.canConnectToGlass(view.getBlockState(pos.south()).getBlock());
+        boolean bl3 = this.canConnectToGlass(view.getBlockState(pos.west()).getBlock());
+        boolean bl4 = this.canConnectToGlass(view.getBlockState(pos.east()).getBlock());
+        if ((!bl3 || !bl4) && (bl3 || bl4 || bl || bl2)) {
+            if (bl3) {
+                f = 0.0F;
+            } else if (bl4) {
+                g = 1.0F;
             }
         } else {
-            var3 = 0.0F;
-            var4 = 1.0F;
+            f = 0.0F;
+            g = 1.0F;
         }
 
-        if ((!var7 || !var8) && (var9 || var10 || var7 || var8)) {
-            if (var7) {
-                var5 = 0.0F;
-            } else if (var8) {
-                var6 = 1.0F;
+        if ((!bl || !bl2) && (bl3 || bl4 || bl || bl2)) {
+            if (bl) {
+                h = 0.0F;
+            } else if (bl2) {
+                i = 1.0F;
             }
         } else {
-            var5 = 0.0F;
-            var6 = 1.0F;
+            h = 0.0F;
+            i = 1.0F;
         }
 
-        this.setBoundingBox(var3, 0.0F, var5, var4, 1.0F, var6);
+        this.setBoundingBox(f, 0.0F, h, g, 1.0F, i);
     }
 
-    public final boolean canConnectToGlass(Block var1) {
-        return var1.isFullBlock()
-            || var1 == this
-            || var1 == Blocks.GLASS
-            || var1 == Blocks.STAINED_GLASS
-            || var1 == Blocks.STAINED_GLASS_PANE
-            || var1 instanceof PaneBlock;
+    public final boolean canConnectToGlass(Block block) {
+        return block.isFullBlock()
+            || block == this
+            || block == Blocks.GLASS
+            || block == Blocks.STAINED_GLASS
+            || block == Blocks.STAINED_GLASS_PANE
+            || block instanceof PaneBlock;
     }
 
     @Override
@@ -148,7 +148,7 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public int getData(BlockState var1) {
+    public int getData(BlockState state) {
         return 0;
     }
 

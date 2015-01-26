@@ -22,46 +22,46 @@ public class EntityDataCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.entitydata.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 2) {
             throw new IncorrectUsageException("commands.entitydata.usage");
         }
 
-        Entity var3 = getEntity(var1, var2[0]);
-        if (var3 instanceof PlayerEntity) {
-            throw new CommandException("commands.entitydata.noPlayers", var3.getName());
+        Entity entity = getEntity(source, args[0]);
+        if (entity instanceof PlayerEntity) {
+            throw new CommandException("commands.entitydata.noPlayers", entity.getName());
         }
 
-        NbtCompound var4 = new NbtCompound();
-        var3.writePlayerData(var4);
-        NbtCompound var5 = (NbtCompound)var4.copy();
+        NbtCompound nbtCompound = new NbtCompound();
+        entity.writePlayerData(nbtCompound);
+        NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
-        NbtCompound var6;
+        NbtCompound nbtCompound3;
         try {
-            var6 = StringNbtReader.parse(method_4635(var1, var2, 1).asUnformattedString());
-        } catch (NbtException var8) {
-            throw new CommandException("commands.entitydata.tagError", var8.getMessage());
+            nbtCompound3 = StringNbtReader.parse(method_4635(source, args, 1).asUnformattedString());
+        } catch (NbtException nbtException) {
+            throw new CommandException("commands.entitydata.tagError", nbtException.getMessage());
         }
 
-        var6.remove("UUIDMost");
-        var6.remove("UUIDLeast");
-        var4.copyFrom(var6);
-        if (var4.equals(var5)) {
-            throw new CommandException("commands.entitydata.failed", var4.toString());
+        nbtCompound3.remove("UUIDMost");
+        nbtCompound3.remove("UUIDLeast");
+        nbtCompound.copyFrom(nbtCompound3);
+        if (nbtCompound.equals(nbtCompound2)) {
+            throw new CommandException("commands.entitydata.failed", nbtCompound.toString());
         }
 
-        var3.fromNbt(var4);
-        run(var1, this, "commands.entitydata.success", var4.toString());
+        entity.fromNbt(nbtCompound);
+        run(source, this, "commands.entitydata.success", nbtCompound.toString());
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return index == 0;
     }
 }
 

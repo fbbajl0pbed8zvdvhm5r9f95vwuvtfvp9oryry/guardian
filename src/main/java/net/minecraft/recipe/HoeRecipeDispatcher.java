@@ -15,17 +15,17 @@ public class HoeRecipeDispatcher {
         {Items.WOODEN_HOE, Items.STONE_HOE, Items.IRON_HOE, Items.DIAMOND_HOE, Items.GOLDEN_HOE}
     };
 
-    public void register(RecipeDispatcher var1) {
-        for (int var2 = 0; var2 < this.items[0].length; var2++) {
-            Object var3 = this.items[0][var2];
+    public void register(RecipeDispatcher recipes) {
+        for (int i = 0; i < this.items[0].length; i++) {
+            Object object = this.items[0][i];
 
-            for (int var4 = 0; var4 < this.items.length - 1; var4++) {
-                Item var5 = (Item)this.items[var4 + 1][var2];
-                var1.registerShapedRecipe(new ItemStack(var5), this.pattern[var4], '#', Items.STICK, 'X', var3);
+            for (int j = 0; j < this.items.length - 1; j++) {
+                Item item = (Item)this.items[j + 1][i];
+                recipes.registerShapedRecipe(new ItemStack(item), this.pattern[j], '#', Items.STICK, 'X', object);
             }
         }
 
-        var1.registerShapedRecipe(new ItemStack(Items.SHEARS), " #", "# ", '#', Items.IRON_INGOT);
+        recipes.registerShapedRecipe(new ItemStack(Items.SHEARS), " #", "# ", '#', Items.IRON_INGOT);
     }
 }
 

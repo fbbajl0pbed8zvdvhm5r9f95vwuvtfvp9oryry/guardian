@@ -13,23 +13,23 @@ public class ServerQueryNetworkHandler implements ServerQueryPacketListener {
     private final MinecraftServer server;
     private final ClientConnection connection;
 
-    public ServerQueryNetworkHandler(MinecraftServer var1, ClientConnection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public ServerQueryNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection) {
+        this.server = minecraftServer;
+        this.connection = clientConnection;
     }
 
     @Override
-    public void onDisconnected(Text var1) {
+    public void onDisconnected(Text reason) {
     }
 
     @Override
-    public void onRequest(QueryRequestC2SPacket var1) {
+    public void onRequest(QueryRequestC2SPacket packet) {
         this.connection.send(new QueryResponseS2CPacket(this.server.getServerMetadata()));
     }
 
     @Override
-    public void onPing(QueryPingC2SPacket var1) {
-        this.connection.send(new QueryPongS2CPacket(var1.getStartTime()));
+    public void onPing(QueryPingC2SPacket packet) {
+        this.connection.send(new QueryPongS2CPacket(packet.getStartTime()));
     }
 }
 

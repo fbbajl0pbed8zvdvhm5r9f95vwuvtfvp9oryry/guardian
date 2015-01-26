@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -7,36 +8,36 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScoreboardDisplayS2CPacket implements Packet {
+public class ScoreboardDisplayS2CPacket implements Packet<ClientPlayPacketListener> {
     private int slot;
     private String name;
 
     public ScoreboardDisplayS2CPacket() {
     }
 
-    public ScoreboardDisplayS2CPacket(int var1, ScoreboardObjective var2) {
-        this.slot = var1;
-        if (var2 == null) {
+    public ScoreboardDisplayS2CPacket(int i, ScoreboardObjective scoreboardObjective) {
+        this.slot = i;
+        if (scoreboardObjective == null) {
             this.name = "";
         } else {
-            this.name = var2.getName();
+            this.name = scoreboardObjective.getName();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.slot = var1.readByte();
-        this.name = var1.readString(16);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.slot = buf.readByte();
+        this.name = buf.readString(16);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.slot);
-        var1.writeString(this.name);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.slot);
+        buf.writeString(this.name);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onScoreboardDisplay(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onScoreboardDisplay(this);
     }
 
     @Environment(EnvType.CLIENT)

@@ -9,11 +9,11 @@ public class BlockAction {
     private int type;
     private int data;
 
-    public BlockAction(BlockPos var1, Block var2, int var3, int var4) {
-        this.pos = var1;
-        this.type = var3;
-        this.data = var4;
-        this.block = var2;
+    public BlockAction(BlockPos blockPos, Block block, int i, int j) {
+        this.pos = blockPos;
+        this.type = i;
+        this.data = j;
+        this.block = block;
     }
 
     public BlockPos getPos() {
@@ -33,13 +33,13 @@ public class BlockAction {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof BlockAction)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof BlockAction)) {
             return false;
         }
 
-        BlockAction var2 = (BlockAction)var1;
-        return this.pos.equals(var2.pos) && this.type == var2.type && this.data == var2.data && this.block == var2.block;
+        BlockAction blockAction = (BlockAction)object;
+        return this.pos.equals(blockAction.pos) && this.type == blockAction.type && this.data == blockAction.data && this.block == blockAction.block;
     }
 
     @Override

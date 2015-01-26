@@ -29,13 +29,13 @@ public enum DyeColor implements StringIdentifiable {
     private final MaterialColor color;
     private final Formatting formatting;
 
-    DyeColor(int var3, int var4, String var5, String var6, MaterialColor var7, Formatting var8) {
-        this.id = var3;
-        this.idSwapped = var4;
-        this.name = var5;
-        this.translationKey = var6;
-        this.color = var7;
-        this.formatting = var8;
+    DyeColor(int i, int j, String string, String string2, MaterialColor materialColor, Formatting formatting) {
+        this.id = i;
+        this.idSwapped = j;
+        this.name = string;
+        this.translationKey = string2;
+        this.color = materialColor;
+        this.formatting = formatting;
     }
 
     public int getId() {
@@ -54,20 +54,20 @@ public enum DyeColor implements StringIdentifiable {
         return this.color;
     }
 
-    public static DyeColor getById(int var0) {
-        if (var0 < 0 || var0 >= COLORS.length) {
-            var0 = 0;
+    public static DyeColor getById(int id) {
+        if (id < 0 || id >= COLORS.length) {
+            id = 0;
         }
 
-        return COLORS[var0];
+        return COLORS[id];
     }
 
-    public static DyeColor byId(int var0) {
-        if (var0 < 0 || var0 >= COLORS2.length) {
-            var0 = 0;
+    public static DyeColor byId(int id) {
+        if (id < 0 || id >= COLORS2.length) {
+            id = 0;
         }
 
-        return COLORS2[var0];
+        return COLORS2[id];
     }
 
     @Override
@@ -81,9 +81,9 @@ public enum DyeColor implements StringIdentifiable {
     }
 
     static {
-        for (DyeColor var3 : values()) {
-            COLORS2[var3.getId()] = var3;
-            COLORS[var3.getSwappedId()] = var3;
+        for (DyeColor dyeColor : values()) {
+            COLORS2[dyeColor.getId()] = dyeColor;
+            COLORS[dyeColor.getSwappedId()] = dyeColor;
         }
     }
 }

@@ -3,14 +3,17 @@ package net.minecraft.client.texture;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4829;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferedImageSkinProvider;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
+import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -25,11 +28,11 @@ public class PlayerSkinTexture extends ResourceTexture {
     private Thread field_6551;
     private boolean field_6553;
 
-    public PlayerSkinTexture(File var1, String var2, Identifier var3, BufferedImageSkinProvider var4) {
-        super(var3);
-        this.field_8081 = var1;
-        this.field_6548 = var2;
-        this.field_6549 = var4;
+    public PlayerSkinTexture(File file, String string, Identifier identifier, BufferedImageSkinProvider bufferedImageSkinProvider) {
+        super(identifier);
+        this.field_8081 = file;
+        this.field_6548 = string;
+        this.field_6549 = bufferedImageSkinProvider;
     }
 
     private void method_6997() {
@@ -51,17 +54,17 @@ public class PlayerSkinTexture extends ResourceTexture {
         return super.getGlId();
     }
 
-    public void method_6994(BufferedImage var1) {
-        this.field_6550 = var1;
+    public void method_6994(BufferedImage bufferedImage) {
+        this.field_6550 = bufferedImage;
         if (this.field_6549 != null) {
             this.field_6549.setAvailable();
         }
     }
 
     @Override
-    public void load(ResourceManager var1) {
+    public void load(ResourceManager manager) throws IOException {
         if (this.field_6550 == null && this.field_6555 != null) {
-            super.load(var1);
+            super.load(manager);
         }
 
         if (this.field_6551 == null) {
@@ -73,8 +76,8 @@ public class PlayerSkinTexture extends ResourceTexture {
                     if (this.field_6549 != null) {
                         this.method_6994(this.field_6549.parseSkin(this.field_6550));
                     }
-                } catch (IOException var3) {
-                    field_8079.error("Couldn't load skin " + this.field_8081, var3);
+                } catch (IOException iOException) {
+                    field_8079.error("Couldn't load skin " + this.field_8081, iOException);
                     this.method_6993();
                 }
             } else {
@@ -84,7 +87,45 @@ public class PlayerSkinTexture extends ResourceTexture {
     }
 
     protected void method_6993() {
-        this.field_6551 = new class_4829(this, "Texture Downloader #" + field_8080.incrementAndGet());
+        this.field_6551 = new Thread("Texture Downloader #" + field_8080.incrementAndGet()) {
+            @Override
+            public void run() {
+                HttpURLConnection httpURLConnection = null;
+                PlayerSkinTexture.field_8079
+                    .debug("Downloading http texture from {} to {}", PlayerSkinTexture.this.field_6548, PlayerSkinTexture.this.field_8081);
+
+                try {
+                    httpURLConnection = (HttpURLConnection)new URL(PlayerSkinTexture.this.field_6548)
+                        .openConnection(MinecraftClient.getInstance().getNetworkProxy());
+                    httpURLConnection.setDoInput(true);
+                    httpURLConnection.setDoOutput(false);
+                    httpURLConnection.connect();
+                    if (httpURLConnection.getResponseCode() / 100 == 2) {
+                        BufferedImage bufferedImage;
+                        if (PlayerSkinTexture.this.field_8081 != null) {
+                            FileUtils.copyInputStreamToFile(httpURLConnection.getInputStream(), PlayerSkinTexture.this.field_8081);
+                            bufferedImage = ImageIO.read(PlayerSkinTexture.this.field_8081);
+                        } else {
+                            bufferedImage = TextureUtil.create(httpURLConnection.getInputStream());
+                        }
+
+                        if (PlayerSkinTexture.this.field_6549 != null) {
+                            bufferedImage = PlayerSkinTexture.this.field_6549.parseSkin(bufferedImage);
+                        }
+
+                        PlayerSkinTexture.this.method_6994(bufferedImage);
+                        return;
+                    }
+                } catch (Exception exception) {
+                    PlayerSkinTexture.field_8079.error("Couldn't download http texture", exception);
+                    return;
+                } finally {
+                    if (httpURLConnection != null) {
+                        httpURLConnection.disconnect();
+                    }
+                }
+            }
+        };
         this.field_6551.setDaemon(true);
         this.field_6551.start();
     }

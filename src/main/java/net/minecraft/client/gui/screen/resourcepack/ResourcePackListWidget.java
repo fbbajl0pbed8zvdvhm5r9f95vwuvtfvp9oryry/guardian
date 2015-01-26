@@ -11,27 +11,27 @@ import net.minecraft.util.Formatting;
 @Environment(EnvType.CLIENT)
 public abstract class ResourcePackListWidget extends EntryListWidget {
     protected final MinecraftClient clientInstance;
-    protected final List widgets;
+    protected final List<ResourcePackWidget> widgets;
 
-    public ResourcePackListWidget(MinecraftClient var1, int var2, int var3, List var4) {
-        super(var1, var2, var3, 32, var3 - 55 + 4, 36);
-        this.clientInstance = var1;
-        this.widgets = var4;
+    public ResourcePackListWidget(MinecraftClient minecraftClient, int i, int j, List<ResourcePackWidget> list) {
+        super(minecraftClient, i, j, 32, j - 55 + 4, 36);
+        this.clientInstance = minecraftClient;
+        this.widgets = list;
         this.centerListVertically = false;
-        this.setHeader(true, (int)(var1.textRenderer.fontHeight * 1.5F));
+        this.setHeader(true, (int)(minecraftClient.textRenderer.fontHeight * 1.5F));
     }
 
     @Override
-    protected void renderHeader(int var1, int var2, Tessellator var3) {
-        String var4 = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
+    protected void renderHeader(int x, int y, Tessellator tessellator) {
+        String string = Formatting.UNDERLINE + "" + Formatting.BOLD + this.getTitle();
         this.clientInstance
             .textRenderer
-            .draw(var4, var1 + this.width / 2 - this.clientInstance.textRenderer.getStringWidth(var4) / 2, Math.min(this.yStart + 3, var2), 16777215);
+            .draw(string, x + this.width / 2 - this.clientInstance.textRenderer.getStringWidth(string) / 2, Math.min(this.yStart + 3, y), 16777215);
     }
 
     protected abstract String getTitle();
 
-    public List getWidgets() {
+    public List<ResourcePackWidget> getWidgets() {
         return this.widgets;
     }
 
@@ -40,8 +40,8 @@ public abstract class ResourcePackListWidget extends EntryListWidget {
         return this.getWidgets().size();
     }
 
-    public ResourcePackWidget method_6808(int var1) {
-        return (ResourcePackWidget)this.getWidgets().get(var1);
+    public ResourcePackWidget getEntry(int i) {
+        return this.getWidgets().get(i);
     }
 
     @Override

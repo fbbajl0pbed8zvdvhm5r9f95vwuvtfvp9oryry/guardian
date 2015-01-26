@@ -23,81 +23,81 @@ public class ButtonWidget extends DrawableHelper {
     public boolean visible = true;
     protected boolean hovered;
 
-    public ButtonWidget(int var1, int var2, int var3, String var4) {
-        this(var1, var2, var3, 200, 20, var4);
+    public ButtonWidget(int i, int j, int k, String string) {
+        this(i, j, k, 200, 20, string);
     }
 
-    public ButtonWidget(int var1, int var2, int var3, int var4, int var5, String var6) {
-        this.id = var1;
-        this.x = var2;
-        this.y = var3;
-        this.width = var4;
-        this.height = var5;
-        this.message = var6;
+    public ButtonWidget(int i, int j, int k, int l, int m, String string) {
+        this.id = i;
+        this.x = j;
+        this.y = k;
+        this.width = l;
+        this.height = m;
+        this.message = string;
     }
 
-    protected int getYImage(boolean var1) {
-        byte var2 = 1;
+    protected int getYImage(boolean isHovered) {
+        int i = 1;
         if (!this.active) {
-            var2 = 0;
-        } else if (var1) {
-            var2 = 2;
+            i = 0;
+        } else if (isHovered) {
+            i = 2;
         }
 
-        return var2;
+        return i;
     }
 
-    public void render(MinecraftClient var1, int var2, int var3) {
+    public void render(MinecraftClient client, int mouseX, int mouseY) {
         if (this.visible) {
-            TextRenderer var4 = var1.textRenderer;
-            var1.getTextureManager().bindTexture(WIDGETS_LOCATION);
+            TextRenderer textRenderer = client.textRenderer;
+            client.getTextureManager().bindTexture(WIDGETS_LOCATION);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.hovered = var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
-            int var5 = this.getYImage(this.hovered);
+            this.hovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
+            int i = this.getYImage(this.hovered);
             GlStateManager.enableBlend();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
             GlStateManager.blendFunc(770, 771);
-            this.drawTexture(this.x, this.y, 0, 46 + var5 * 20, this.width / 2, this.height);
-            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + var5 * 20, this.width / 2, this.height);
-            this.mouseDragged(var1, var2, var3);
-            int var6 = 14737632;
+            this.drawTexture(this.x, this.y, 0, 46 + i * 20, this.width / 2, this.height);
+            this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + i * 20, this.width / 2, this.height);
+            this.mouseDragged(client, mouseX, mouseY);
+            int j = 14737632;
             if (!this.active) {
-                var6 = 10526880;
+                j = 10526880;
             } else if (this.hovered) {
-                var6 = 16777120;
+                j = 16777120;
             }
 
-            this.drawCenteredString(var4, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, var6);
+            this.drawCenteredString(textRenderer, this.message, this.x + this.width / 2, this.y + (this.height - 8) / 2, j);
         }
     }
 
-    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient client, int mouseX, int mouseY) {
     }
 
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int mouseX, int mouseY) {
     }
 
-    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
-        return this.active && this.visible && var2 >= this.x && var3 >= this.y && var2 < this.x + this.width && var3 < this.y + this.height;
+    public boolean isMouseOver(MinecraftClient client, int mouseX, int mouseY) {
+        return this.active && this.visible && mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
     }
 
     public boolean isHovered() {
         return this.hovered;
     }
 
-    public void renderToolTip(int var1, int var2) {
+    public void renderToolTip(int mouseX, int mouseY) {
     }
 
-    public void playDownSound(SoundManager var1) {
-        var1.play(PositionedSoundInstance.master(new Identifier("gui.button.press"), 1.0F));
+    public void playDownSound(SoundManager soundManager) {
+        soundManager.play(PositionedSoundInstance.master(new Identifier("gui.button.press"), 1.0F));
     }
 
     public int getWidth() {
         return this.width;
     }
 
-    public void setWidth(int var1) {
-        this.width = var1;
+    public void setWidth(int width) {
+        this.width = width;
     }
 }
 

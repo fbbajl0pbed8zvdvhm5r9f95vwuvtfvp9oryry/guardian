@@ -1,11 +1,15 @@
 package net.minecraft.block.dispenser;
 
-import net.minecraft.class_4877;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPointer;
 
 public interface DispenserBehavior {
-    DispenserBehavior INSTANCE = new class_4877();
+    DispenserBehavior INSTANCE = new DispenserBehavior() {
+        @Override
+        public ItemStack dispense(BlockPointer pointer, ItemStack stack) {
+            return stack;
+        }
+    };
 
     ItemStack dispense(BlockPointer pointer, ItemStack stack);
 }

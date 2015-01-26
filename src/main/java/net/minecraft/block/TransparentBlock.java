@@ -11,13 +11,13 @@ import net.minecraft.world.BlockView;
 public class TransparentBlock extends Block {
     private boolean ignoreSimilar;
 
-    protected TransparentBlock(Material var1, boolean var2) {
-        this(var1, var2, var1.getColor());
+    protected TransparentBlock(Material material, boolean bl) {
+        this(material, bl, material.getColor());
     }
 
-    protected TransparentBlock(Material var1, boolean var2, MaterialColor var3) {
-        super(var1, var3);
-        this.ignoreSimilar = var2;
+    protected TransparentBlock(Material material, boolean bl, MaterialColor materialColor) {
+        super(material, materialColor);
+        this.ignoreSimilar = bl;
     }
 
     @Override
@@ -27,20 +27,20 @@ public class TransparentBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        Block var5 = var4.getBlock();
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        BlockState blockState = view.getBlockState(pos);
+        Block block = blockState.getBlock();
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (var1.getBlockState(var2.offset(var3.getOpposite())) != var4) {
+            if (view.getBlockState(pos.offset(facing.getOpposite())) != blockState) {
                 return true;
             }
 
-            if (var5 == this) {
+            if (block == this) {
                 return false;
             }
         }
 
-        return !this.ignoreSimilar && var5 == this ? false : super.isSideInvisible(var1, var2, var3);
+        return !this.ignoreSimilar && block == this ? false : super.isSideInvisible(view, pos, facing);
     }
 }
 

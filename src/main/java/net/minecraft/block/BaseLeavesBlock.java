@@ -10,9 +10,9 @@ import net.minecraft.world.BlockView;
 public class BaseLeavesBlock extends Block {
     protected boolean fancyGraphics;
 
-    protected BaseLeavesBlock(Material var1, boolean var2) {
-        super(var1);
-        this.fancyGraphics = var2;
+    protected BaseLeavesBlock(Material material, boolean bl) {
+        super(material);
+        this.fancyGraphics = bl;
     }
 
     @Override
@@ -22,8 +22,8 @@ public class BaseLeavesBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        return !this.fancyGraphics && var1.getBlockState(var2).getBlock() == this ? false : super.isSideInvisible(var1, var2, var3);
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        return !this.fancyGraphics && view.getBlockState(pos).getBlock() == this ? false : super.isSideInvisible(view, pos, facing);
     }
 }
 

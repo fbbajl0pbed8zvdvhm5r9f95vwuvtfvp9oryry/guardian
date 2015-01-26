@@ -14,8 +14,8 @@ import net.minecraft.world.World;
 public class BatEntity extends AmbientEntity {
     private BlockPos field_5365;
 
-    public BatEntity(World var1) {
-        super(var1);
+    public BatEntity(World world) {
+        super(world);
         this.setBounds(0.5F, 0.9F);
         this.setRoosting(true);
     }
@@ -57,7 +57,7 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    protected void pushAway(Entity var1) {
+    protected void pushAway(Entity entity) {
     }
 
     @Override
@@ -74,12 +74,12 @@ public class BatEntity extends AmbientEntity {
         return (this.dataTracker.getByte(16) & 1) != 0;
     }
 
-    public void setRoosting(boolean var1) {
-        byte var2 = this.dataTracker.getByte(16);
-        if (var1) {
-            this.dataTracker.setProperty(16, (byte)(var2 | 1));
+    public void setRoosting(boolean bl) {
+        byte b = this.dataTracker.getByte(16);
+        if (bl) {
+            this.dataTracker.setProperty(16, (byte)(b | 1));
         } else {
-            this.dataTracker.setProperty(16, (byte)(var2 & -2));
+            this.dataTracker.setProperty(16, (byte)(b & -2));
         }
     }
 
@@ -97,12 +97,12 @@ public class BatEntity extends AmbientEntity {
     @Override
     protected void creatureTick() {
         super.creatureTick();
-        BlockPos var1 = new BlockPos(this);
-        BlockPos var2 = var1.up();
+        BlockPos blockPos = new BlockPos(this);
+        BlockPos blockPos2 = blockPos.up();
         if (this.isRoosting()) {
-            if (!this.world.getBlockState(var2).getBlock().isFullCube()) {
+            if (!this.world.getBlockState(blockPos2).getBlock().isFullCube()) {
                 this.setRoosting(false);
-                this.world.syncWorldEvent(null, 1015, var1, 0);
+                this.world.syncWorldEvent(null, 1015, blockPos, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
@@ -110,7 +110,7 @@ public class BatEntity extends AmbientEntity {
 
                 if (this.world.getClosestPlayer(this, 4.0) != null) {
                     this.setRoosting(false);
-                    this.world.syncWorldEvent(null, 1015, var1, 0);
+                    this.world.syncWorldEvent(null, 1015, blockPos, 0);
                 }
             }
         } else {
@@ -126,17 +126,17 @@ public class BatEntity extends AmbientEntity {
                 );
             }
 
-            double var3 = this.field_5365.getX() + 0.5 - this.x;
-            double var5 = this.field_5365.getY() + 0.1 - this.y;
-            double var7 = this.field_5365.getZ() + 0.5 - this.z;
-            this.velocityX = this.velocityX + (Math.signum(var3) * 0.5 - this.velocityX) * 0.1F;
-            this.velocityY = this.velocityY + (Math.signum(var5) * 0.7F - this.velocityY) * 0.1F;
-            this.velocityZ = this.velocityZ + (Math.signum(var7) * 0.5 - this.velocityZ) * 0.1F;
-            float var9 = (float)(MathHelper.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
-            float var10 = MathHelper.wrapDegrees(var9 - this.yaw);
+            double d = this.field_5365.getX() + 0.5 - this.x;
+            double e = this.field_5365.getY() + 0.1 - this.y;
+            double f = this.field_5365.getZ() + 0.5 - this.z;
+            this.velocityX = this.velocityX + (Math.signum(d) * 0.5 - this.velocityX) * 0.1F;
+            this.velocityY = this.velocityY + (Math.signum(e) * 0.7F - this.velocityY) * 0.1F;
+            this.velocityZ = this.velocityZ + (Math.signum(f) * 0.5 - this.velocityZ) * 0.1F;
+            float g = (float)(MathHelper.atan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) - 90.0F;
+            float h = MathHelper.wrapDegrees(g - this.yaw);
             this.forwardSpeed = 0.5F;
-            this.yaw += var10;
-            if (this.random.nextInt(100) == 0 && this.world.getBlockState(var2).getBlock().isFullCube()) {
+            this.yaw += h;
+            if (this.random.nextInt(100) == 0 && this.world.getBlockState(blockPos2).getBlock().isFullCube()) {
                 this.setRoosting(true);
             }
         }
@@ -148,11 +148,11 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
     }
 
     @Override
-    protected void fall(double var1, boolean var3, Block var4, BlockPos var5) {
+    protected void fall(double heightDifference, boolean onGround, Block landedBlock, BlockPos landedPosition) {
     }
 
     @Override
@@ -161,8 +161,8 @@ public class BatEntity extends AmbientEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
@@ -170,41 +170,41 @@ public class BatEntity extends AmbientEntity {
             this.setRoosting(false);
         }
 
-        return super.damage(var1, var2);
+        return super.damage(source, amount);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.dataTracker.setProperty(16, var1.getByte("BatFlags"));
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.dataTracker.setProperty(16, nbt.getByte("BatFlags"));
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putByte("BatFlags", this.dataTracker.getByte(16));
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putByte("BatFlags", this.dataTracker.getByte(16));
     }
 
     @Override
     public boolean canSpawn() {
-        BlockPos var1 = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
-        if (var1.getY() >= 63) {
+        BlockPos blockPos = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
+        if (blockPos.getY() >= 63) {
             return false;
         }
 
-        int var2 = this.world.getLightLevelWithNeighbours(var1);
-        byte var3 = 4;
+        int i = this.world.getLightLevelWithNeighbours(blockPos);
+        int j = 4;
         if (this.method_11069(this.world.getCalenderInstance())) {
-            var3 = 7;
+            j = 7;
         } else if (this.random.nextBoolean()) {
             return false;
         }
 
-        return var2 > this.random.nextInt(var3) ? false : super.canSpawn();
+        return i > this.random.nextInt(j) ? false : super.canSpawn();
     }
 
-    private boolean method_11069(Calendar var1) {
-        return var1.get(2) + 1 == 10 && var1.get(5) >= 20 || var1.get(2) + 1 == 11 && var1.get(5) <= 3;
+    private boolean method_11069(Calendar calendar) {
+        return calendar.get(2) + 1 == 10 && calendar.get(5) >= 20 || calendar.get(2) + 1 == 11 && calendar.get(5) <= 3;
     }
 
     @Override

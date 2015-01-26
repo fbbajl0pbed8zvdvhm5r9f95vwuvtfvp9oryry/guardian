@@ -9,60 +9,60 @@ import net.minecraft.item.ItemStack;
 public class HopperScreenHandler extends ScreenHandler {
     private final Inventory inventory;
 
-    public HopperScreenHandler(PlayerInventory var1, Inventory var2, PlayerEntity var3) {
-        this.inventory = var2;
-        var2.onInvOpen(var3);
-        byte var4 = 51;
+    public HopperScreenHandler(PlayerInventory playerInventory, Inventory inventory, PlayerEntity playerEntity) {
+        this.inventory = inventory;
+        inventory.onInvOpen(playerEntity);
+        int i = 51;
 
-        for (int var5 = 0; var5 < var2.getInvSize(); var5++) {
-            this.addSlot(new Slot(var2, var5, 44 + var5 * 18, 20));
+        for (int j = 0; j < inventory.getInvSize(); j++) {
+            this.addSlot(new Slot(inventory, j, 44 + j * 18, 20));
         }
 
-        for (int var7 = 0; var7 < 3; var7++) {
-            for (int var6 = 0; var6 < 9; var6++) {
-                this.addSlot(new Slot(var1, var6 + var7 * 9 + 9, 8 + var6 * 18, var7 * 18 + var4));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new Slot(playerInventory, l + k * 9 + 9, 8 + l * 18, k * 18 + i));
             }
         }
 
-        for (int var8 = 0; var8 < 9; var8++) {
-            this.addSlot(new Slot(var1, var8, 8 + var8 * 18, 58 + var4));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new Slot(playerInventory, m, 8 + m * 18, 58 + i));
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
-        return this.inventory.canPlayerUseInv(var1);
+    public boolean canUse(PlayerEntity player) {
+        return this.inventory.canPlayerUseInv(player);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if (var2 < this.inventory.getInvSize()) {
-                if (!this.insertItem(var5, this.inventory.getInvSize(), this.slots.size(), true)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if (invSlot < this.inventory.getInvSize()) {
+                if (!this.insertItem(itemStack2, this.inventory.getInvSize(), this.slots.size(), true)) {
                     return null;
                 }
-            } else if (!this.insertItem(var5, 0, this.inventory.getInvSize(), false)) {
+            } else if (!this.insertItem(itemStack2, 0, this.inventory.getInvSize(), false)) {
                 return null;
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
-        this.inventory.onInvClose(var1);
+    public void close(PlayerEntity player) {
+        super.close(player);
+        this.inventory.onInvClose(player);
     }
 }
 

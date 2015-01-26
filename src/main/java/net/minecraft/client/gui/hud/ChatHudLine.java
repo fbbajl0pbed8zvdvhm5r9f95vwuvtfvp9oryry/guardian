@@ -10,10 +10,10 @@ public class ChatHudLine {
     private final Text text;
     private final int id;
 
-    public ChatHudLine(int var1, Text var2, int var3) {
-        this.text = var2;
-        this.creationTick = var1;
-        this.id = var3;
+    public ChatHudLine(int i, Text text, int j) {
+        this.text = text;
+        this.creationTick = i;
+        this.id = j;
     }
 
     public Text getText() {

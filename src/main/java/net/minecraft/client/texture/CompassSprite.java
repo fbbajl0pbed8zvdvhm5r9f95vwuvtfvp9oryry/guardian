@@ -13,63 +13,63 @@ public class CompassSprite extends Sprite {
     public double field_2151;
     public static String field_11201;
 
-    public CompassSprite(String var1) {
-        super(var1);
-        field_11201 = var1;
+    public CompassSprite(String string) {
+        super(string);
+        field_11201 = string;
     }
 
     @Override
     public void update() {
-        MinecraftClient var1 = MinecraftClient.getInstance();
-        if (var1.world != null && var1.player != null) {
-            this.method_5241(var1.world, var1.player.x, var1.player.z, var1.player.yaw, false, false);
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        if (minecraftClient.world != null && minecraftClient.player != null) {
+            this.method_5241(minecraftClient.world, minecraftClient.player.x, minecraftClient.player.z, minecraftClient.player.yaw, false, false);
         } else {
             this.method_5241(null, 0.0, 0.0, 0.0, true, false);
         }
     }
 
-    public void method_5241(World var1, double var2, double var4, double var6, boolean var8, boolean var9) {
+    public void method_5241(World world, double d, double e, double f, boolean bl, boolean bl2) {
         if (!this.frames.isEmpty()) {
-            double var10 = 0.0;
-            if (var1 != null && !var8) {
-                BlockPos var12 = var1.getSpawnPos();
-                double var13 = var12.getX() - var2;
-                double var15 = var12.getZ() - var4;
-                var6 %= 360.0;
-                var10 = -((var6 - 90.0) * Math.PI / 180.0 - Math.atan2(var15, var13));
-                if (!var1.dimension.canPlayersSleep()) {
-                    var10 = Math.random() * (float) Math.PI * 2.0;
+            double g = 0.0;
+            if (world != null && !bl) {
+                BlockPos blockPos = world.getSpawnPos();
+                double h = blockPos.getX() - d;
+                double i = blockPos.getZ() - e;
+                f %= 360.0;
+                g = -((f - 90.0) * Math.PI / 180.0 - Math.atan2(i, h));
+                if (!world.dimension.canPlayersSleep()) {
+                    g = Math.random() * (float) Math.PI * 2.0;
                 }
             }
 
-            if (var9) {
-                this.field_2150 = var10;
+            if (bl2) {
+                this.field_2150 = g;
             } else {
-                double var18 = var10 - this.field_2150;
+                double j = g - this.field_2150;
 
-                while (var18 < -Math.PI) {
-                    var18 += Math.PI * 2;
+                while (j < -Math.PI) {
+                    j += Math.PI * 2;
                 }
 
-                while (var18 >= Math.PI) {
-                    var18 -= Math.PI * 2;
+                while (j >= Math.PI) {
+                    j -= Math.PI * 2;
                 }
 
-                var18 = MathHelper.clamp(var18, -1.0, 1.0);
-                this.field_2151 += var18 * 0.1;
+                j = MathHelper.clamp(j, -1.0, 1.0);
+                this.field_2151 += j * 0.1;
                 this.field_2151 *= 0.8;
                 this.field_2150 = this.field_2150 + this.field_2151;
             }
 
-            int var20 = (int)((this.field_2150 / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
+            int k = (int)((this.field_2150 / (Math.PI * 2) + 1.0) * this.frames.size()) % this.frames.size();
 
-            while (var20 < 0) {
-                var20 = (var20 + this.frames.size()) % this.frames.size();
+            while (k < 0) {
+                k = (k + this.frames.size()) % this.frames.size();
             }
 
-            if (var20 != this.frameIndex) {
-                this.frameIndex = var20;
-                TextureUtil.method_7027((int[][])this.frames.get(this.frameIndex), this.width, this.height, this.x, this.y, false, false);
+            if (k != this.frameIndex) {
+                this.frameIndex = k;
+                TextureUtil.method_7027(this.frames.get(this.frameIndex), this.width, this.height, this.x, this.y, false, false);
             }
         }
     }

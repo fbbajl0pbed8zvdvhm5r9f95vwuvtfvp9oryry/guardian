@@ -1,10 +1,10 @@
 package net.minecraft.util;
 
-public abstract class Lazy {
-    private Object value;
+public abstract class Lazy<T> {
+    private T value;
     private boolean initialized = false;
 
-    public Object get() {
+    public T get() {
         if (!this.initialized) {
             this.initialized = true;
             this.value = this.create();
@@ -13,6 +13,6 @@ public abstract class Lazy {
         return this.value;
     }
 
-    protected abstract Object create();
+    protected abstract T create();
 }
 

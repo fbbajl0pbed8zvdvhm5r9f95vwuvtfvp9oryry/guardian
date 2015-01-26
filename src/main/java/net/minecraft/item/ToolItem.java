@@ -13,36 +13,36 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ToolItem extends Item {
-    private Set effectiveBlocks;
+    private Set<Block> effectiveBlocks;
     protected float miningSpeed = 4.0F;
     private float attackDamage;
-    protected ToolMaterial field_4192;
+    protected Item.ToolMaterialType material;
 
-    protected ToolItem(float var1, ToolMaterial var2, Set var3) {
-        this.field_4192 = var2;
-        this.effectiveBlocks = var3;
+    protected ToolItem(float f, Item.ToolMaterialType toolMaterialType, Set<Block> set) {
+        this.material = toolMaterialType;
+        this.effectiveBlocks = set;
         this.maxCount = 1;
-        this.setMaxDamage(var2.method_3399());
-        this.miningSpeed = var2.method_3400();
-        this.attackDamage = var1 + var2.method_3401();
+        this.setMaxDamage(toolMaterialType.getMaxDurability());
+        this.miningSpeed = toolMaterialType.getMiningSpeedMultiplier();
+        this.attackDamage = f + toolMaterialType.getAttackMultiplier();
         this.setItemGroup(ItemGroup.TOOLS);
     }
 
     @Override
-    public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        return this.effectiveBlocks.contains(var2) ? this.miningSpeed : 1.0F;
+    public float getMiningSpeedMultiplier(ItemStack stack, Block block) {
+        return this.effectiveBlocks.contains(block) ? this.miningSpeed : 1.0F;
     }
 
     @Override
-    public boolean onEntityHit(ItemStack var1, LivingEntity var2, LivingEntity var3) {
-        var1.damage(2, var3);
+    public boolean onEntityHit(ItemStack stack, LivingEntity entity1, LivingEntity entity2) {
+        stack.damage(2, entity2);
         return true;
     }
 
     @Override
-    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
-        if (var3.getStrength(var2, var4) != 0.0) {
-            var1.damage(1, var5);
+    public boolean onBlockBroken(ItemStack stack, World world, Block block, BlockPos pos, LivingEntity entity) {
+        if (block.getStrength(world, pos) != 0.0) {
+            stack.damage(1, entity);
         }
 
         return true;
@@ -54,29 +54,29 @@ public class ToolItem extends Item {
         return true;
     }
 
-    public ToolMaterial method_6345() {
-        return this.field_4192;
+    public Item.ToolMaterialType getMaterial() {
+        return this.material;
     }
 
     @Override
     public int getEnchantability() {
-        return this.field_4192.method_3403();
+        return this.material.getEnchantability();
     }
 
     public String getMaterialAsString() {
-        return this.field_4192.toString();
+        return this.material.toString();
     }
 
     @Override
-    public boolean canRepair(ItemStack var1, ItemStack var2) {
-        return this.field_4192.method_6370() == var2.getItem() ? true : super.canRepair(var1, var2);
+    public boolean canRepair(ItemStack stack, ItemStack ingredient) {
+        return this.material.getRepairIngredient() == ingredient.getItem() ? true : super.canRepair(stack, ingredient);
     }
 
     @Override
-    public Multimap getAttributeModifierMap() {
-        Multimap var1 = super.getAttributeModifierMap();
-        var1.put(EntityAttributes.GENERIC_ATTACK_DAMAGE.getId(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", this.attackDamage, 0));
-        return var1;
+    public Multimap<String, AttributeModifier> getAttributeModifierMap() {
+        Multimap<String, AttributeModifier> multimap = super.getAttributeModifierMap();
+        multimap.put(EntityAttributes.GENERIC_ATTACK_DAMAGE.getId(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Tool modifier", this.attackDamage, 0));
+        return multimap;
     }
 }
 

@@ -13,13 +13,13 @@ public class TemporaryStateManager extends PersistentStateManager {
     }
 
     @Override
-    public PersistentState getOrCreate(Class var1, String var2) {
-        return (PersistentState)this.stateMap.get(var2);
+    public PersistentState getOrCreate(Class<? extends PersistentState> clazz, String name) {
+        return this.stateMap.get(name);
     }
 
     @Override
-    public void replace(String var1, PersistentState var2) {
-        this.stateMap.put(var1, var2);
+    public void replace(String name, PersistentState state) {
+        this.stateMap.put(name, state);
     }
 
     @Override
@@ -27,7 +27,7 @@ public class TemporaryStateManager extends PersistentStateManager {
     }
 
     @Override
-    public int getInt(String var1) {
+    public int getInt(String name) {
         return 0;
     }
 }

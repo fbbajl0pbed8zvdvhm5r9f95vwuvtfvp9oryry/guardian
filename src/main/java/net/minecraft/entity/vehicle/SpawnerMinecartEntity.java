@@ -2,28 +2,42 @@ package net.minecraft.entity.vehicle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2638;
-import net.minecraft.class_4541;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.SpawnerBlockEntityBehavior;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SpawnerMinecartEntity extends AbstractMinecartEntity {
-    private final SpawnerBlockEntityBehavior spawner = new class_4541(this);
+    private final SpawnerBlockEntityBehavior spawner = new SpawnerBlockEntityBehavior() {
+        @Override
+        public void sendStatus(int status) {
+            SpawnerMinecartEntity.this.world.sendEntityStatus(SpawnerMinecartEntity.this, (byte)status);
+        }
 
-    public SpawnerMinecartEntity(World var1) {
-        super(var1);
+        @Override
+        public World getWorld() {
+            return SpawnerMinecartEntity.this.world;
+        }
+
+        @Override
+        public BlockPos getPos() {
+            return new BlockPos(SpawnerMinecartEntity.this);
+        }
+    };
+
+    public SpawnerMinecartEntity(World world) {
+        super(world);
     }
 
-    public SpawnerMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public SpawnerMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public class_2638 method_11169() {
-        return class_2638.SPAWNER;
+    public AbstractMinecartEntity.Type getMinecartType() {
+        return AbstractMinecartEntity.Type.SPAWNER;
     }
 
     @Override
@@ -32,21 +46,21 @@ public class SpawnerMinecartEntity extends AbstractMinecartEntity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.spawner.deserialize(var1);
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.spawner.deserialize(nbt);
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        this.spawner.serialize(var1);
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        this.spawner.serialize(nbt);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        this.spawner.handleStatus(var1);
+    public void handleStatus(byte status) {
+        this.spawner.handleStatus(status);
     }
 
     @Override

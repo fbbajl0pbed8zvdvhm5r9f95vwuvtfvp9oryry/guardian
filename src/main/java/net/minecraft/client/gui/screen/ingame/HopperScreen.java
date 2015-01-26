@@ -15,27 +15,27 @@ public class HopperScreen extends HandledScreen {
     private Inventory playerInventory;
     private Inventory hopperInventory;
 
-    public HopperScreen(PlayerInventory var1, Inventory var2) {
-        super(new HopperScreenHandler(var1, var2, MinecraftClient.getInstance().player));
-        this.playerInventory = var1;
-        this.hopperInventory = var2;
+    public HopperScreen(PlayerInventory playerInventory, Inventory inventory) {
+        super(new HopperScreenHandler(playerInventory, inventory, MinecraftClient.getInstance().player));
+        this.playerInventory = playerInventory;
+        this.hopperInventory = inventory;
         this.passEvents = false;
         this.backgroundHeight = 133;
     }
 
     @Override
-    protected void drawForeground(int var1, int var2) {
+    protected void drawForeground(int mouseX, int mouseY) {
         this.textRenderer.draw(this.hopperInventory.getName().asUnformattedString(), 8, 6, 4210752);
         this.textRenderer.draw(this.playerInventory.getName().asUnformattedString(), 8, this.backgroundHeight - 96 + 2, 4210752);
     }
 
     @Override
-    protected void drawBackground(float var1, int var2, int var3) {
+    protected void drawBackground(float delta, int mouseX, int mouseY) {
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         this.client.getTextureManager().bindTexture(TEXTURE);
-        int var4 = (this.width - this.backgroundWidth) / 2;
-        int var5 = (this.height - this.backgroundHeight) / 2;
-        this.drawTexture(var4, var5, 0, 0, this.backgroundWidth, this.backgroundHeight);
+        int i = (this.width - this.backgroundWidth) / 2;
+        int j = (this.height - this.backgroundHeight) / 2;
+        this.drawTexture(i, j, 0, 0, this.backgroundWidth, this.backgroundHeight);
     }
 }
 

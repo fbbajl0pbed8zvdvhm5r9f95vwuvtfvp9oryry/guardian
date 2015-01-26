@@ -21,29 +21,29 @@ public class DeOpCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.deop.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getServer();
-            GameProfile var4 = var3.getPlayerManager().getOpList().getOperatorPlayer(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.deop.failed", var2[0]);
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getServer();
+            GameProfile gameProfile = minecraftServer.getPlayerManager().getOpList().getOperatorPlayer(args[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.deop.failed", args[0]);
             }
 
-            var3.getPlayerManager().deop(var4);
-            run(var1, this, "commands.deop.success", var2[0]);
+            minecraftServer.getPlayerManager().deop(gameProfile);
+            run(source, this, "commands.deop.success", args[0]);
         } else {
             throw new IncorrectUsageException("commands.deop.usage");
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerManager().getOpNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, MinecraftServer.getServer().getPlayerManager().getOpNames()) : null;
     }
 }
 

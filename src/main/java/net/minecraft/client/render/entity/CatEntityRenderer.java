@@ -8,18 +8,18 @@ import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class CatEntityRenderer extends MobEntityRenderer {
+public class CatEntityRenderer extends MobEntityRenderer<OcelotEntity> {
     private static final Identifier BLACK_CAT = new Identifier("textures/entity/cat/black.png");
     private static final Identifier OCELOT = new Identifier("textures/entity/cat/ocelot.png");
     private static final Identifier RED_CAT = new Identifier("textures/entity/cat/red.png");
     private static final Identifier SIAMESE_CAT = new Identifier("textures/entity/cat/siamese.png");
 
-    public CatEntityRenderer(EntityRenderDispatcher var1, EntityModel var2, float var3) {
-        super(var1, var2, var3);
+    public CatEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, EntityModel entityModel, float f) {
+        super(entityRenderDispatcher, entityModel, f);
     }
 
-    protected Identifier getTexture(OcelotEntity var1) {
-        switch (var1.getCatVariant()) {
+    protected Identifier getTexture(OcelotEntity ocelotEntity) {
+        switch (ocelotEntity.getCatVariant()) {
             case 0:
             default:
                 return OCELOT;
@@ -32,9 +32,9 @@ public class CatEntityRenderer extends MobEntityRenderer {
         }
     }
 
-    protected void scale(OcelotEntity var1, float var2) {
-        super.scale(var1, var2);
-        if (var1.isTamed()) {
+    protected void scale(OcelotEntity ocelotEntity, float f) {
+        super.scale(ocelotEntity, f);
+        if (ocelotEntity.isTamed()) {
             GlStateManager.scale(0.8F, 0.8F, 0.8F);
         }
     }

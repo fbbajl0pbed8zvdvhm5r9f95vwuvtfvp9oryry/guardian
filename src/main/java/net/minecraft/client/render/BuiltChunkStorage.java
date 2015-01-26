@@ -17,126 +17,126 @@ public class BuiltChunkStorage {
     protected int sizeZ;
     public BuiltChunk[] chunks;
 
-    public BuiltChunkStorage(World var1, int var2, WorldRenderer var3, ChunkRenderFactory var4) {
-        this.worldRenderer = var3;
-        this.world = var1;
-        this.setViewDistance(var2);
-        this.createChunks(var4);
+    public BuiltChunkStorage(World world, int i, WorldRenderer worldRenderer, ChunkRenderFactory chunkRenderFactory) {
+        this.worldRenderer = worldRenderer;
+        this.world = world;
+        this.setViewDistance(i);
+        this.createChunks(chunkRenderFactory);
     }
 
-    protected void createChunks(ChunkRenderFactory var1) {
-        int var2 = this.sizeX * this.sizeY * this.sizeZ;
-        this.chunks = new BuiltChunk[var2];
-        int var3 = 0;
+    protected void createChunks(ChunkRenderFactory chunks) {
+        int i = this.sizeX * this.sizeY * this.sizeZ;
+        this.chunks = new BuiltChunk[i];
+        int j = 0;
 
-        for (int var4 = 0; var4 < this.sizeX; var4++) {
-            for (int var5 = 0; var5 < this.sizeY; var5++) {
-                for (int var6 = 0; var6 < this.sizeZ; var6++) {
-                    int var7 = (var6 * this.sizeY + var5) * this.sizeX + var4;
-                    BlockPos var8 = new BlockPos(var4 * 16, var5 * 16, var6 * 16);
-                    this.chunks[var7] = var1.get(this.world, this.worldRenderer, var8, var3++);
+        for (int k = 0; k < this.sizeX; k++) {
+            for (int l = 0; l < this.sizeY; l++) {
+                for (int m = 0; m < this.sizeZ; m++) {
+                    int n = (m * this.sizeY + l) * this.sizeX + k;
+                    BlockPos blockPos = new BlockPos(k * 16, l * 16, m * 16);
+                    this.chunks[n] = chunks.get(this.world, this.worldRenderer, blockPos, j++);
                 }
             }
         }
     }
 
     public void clear() {
-        for (BuiltChunk var4 : this.chunks) {
-            var4.delete();
+        for (BuiltChunk builtChunk : this.chunks) {
+            builtChunk.delete();
         }
     }
 
-    protected void setViewDistance(int var1) {
-        int var2 = var1 * 2 + 1;
-        this.sizeX = var2;
+    protected void setViewDistance(int viewDistance) {
+        int i = viewDistance * 2 + 1;
+        this.sizeX = i;
         this.sizeY = 16;
-        this.sizeZ = var2;
+        this.sizeZ = i;
     }
 
-    public void updateCameraPosition(double var1, double var3) {
-        int var5 = MathHelper.floor(var1) - 8;
-        int var6 = MathHelper.floor(var3) - 8;
-        int var7 = this.sizeX * 16;
+    public void updateCameraPosition(double x, double z) {
+        int i = MathHelper.floor(x) - 8;
+        int j = MathHelper.floor(z) - 8;
+        int k = this.sizeX * 16;
 
-        for (int var8 = 0; var8 < this.sizeX; var8++) {
-            int var9 = this.method_9934(var5, var7, var8);
+        for (int l = 0; l < this.sizeX; l++) {
+            int m = this.method_9934(i, k, l);
 
-            for (int var10 = 0; var10 < this.sizeZ; var10++) {
-                int var11 = this.method_9934(var6, var7, var10);
+            for (int n = 0; n < this.sizeZ; n++) {
+                int o = this.method_9934(j, k, n);
 
-                for (int var12 = 0; var12 < this.sizeY; var12++) {
-                    int var13 = var12 * 16;
-                    BuiltChunk var14 = this.chunks[(var10 * this.sizeY + var12) * this.sizeX + var8];
-                    BlockPos var15 = new BlockPos(var9, var13, var11);
-                    if (!var15.equals(var14.getPos())) {
-                        var14.method_10160(var15);
+                for (int p = 0; p < this.sizeY; p++) {
+                    int q = p * 16;
+                    BuiltChunk builtChunk = this.chunks[(n * this.sizeY + p) * this.sizeX + l];
+                    BlockPos blockPos = new BlockPos(m, q, o);
+                    if (!blockPos.equals(builtChunk.getPos())) {
+                        builtChunk.method_10160(blockPos);
                     }
                 }
             }
         }
     }
 
-    private int method_9934(int var1, int var2, int var3) {
-        int var4 = var3 * 16;
-        int var5 = var4 - var1 + var2 / 2;
-        if (var5 < 0) {
-            var5 -= var2 - 1;
+    private int method_9934(int i, int j, int k) {
+        int l = k * 16;
+        int m = l - i + j / 2;
+        if (m < 0) {
+            m -= j - 1;
         }
 
-        return var4 - var5 / var2 * var2;
+        return l - m / j * j;
     }
 
-    public void scheduleRebuild(int var1, int var2, int var3, int var4, int var5, int var6) {
-        int var7 = MathHelper.floorDiv(var1, 16);
-        int var8 = MathHelper.floorDiv(var2, 16);
-        int var9 = MathHelper.floorDiv(var3, 16);
-        int var10 = MathHelper.floorDiv(var4, 16);
-        int var11 = MathHelper.floorDiv(var5, 16);
-        int var12 = MathHelper.floorDiv(var6, 16);
+    public void scheduleRebuild(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {
+        int i = MathHelper.floorDiv(minX, 16);
+        int j = MathHelper.floorDiv(minY, 16);
+        int k = MathHelper.floorDiv(minZ, 16);
+        int l = MathHelper.floorDiv(maxX, 16);
+        int m = MathHelper.floorDiv(maxY, 16);
+        int n = MathHelper.floorDiv(maxZ, 16);
 
-        for (int var13 = var7; var13 <= var10; var13++) {
-            int var14 = var13 % this.sizeX;
-            if (var14 < 0) {
-                var14 += this.sizeX;
+        for (int o = i; o <= l; o++) {
+            int p = o % this.sizeX;
+            if (p < 0) {
+                p += this.sizeX;
             }
 
-            for (int var15 = var8; var15 <= var11; var15++) {
-                int var16 = var15 % this.sizeY;
-                if (var16 < 0) {
-                    var16 += this.sizeY;
+            for (int q = j; q <= m; q++) {
+                int r = q % this.sizeY;
+                if (r < 0) {
+                    r += this.sizeY;
                 }
 
-                for (int var17 = var9; var17 <= var12; var17++) {
-                    int var18 = var17 % this.sizeZ;
-                    if (var18 < 0) {
-                        var18 += this.sizeZ;
+                for (int s = k; s <= n; s++) {
+                    int t = s % this.sizeZ;
+                    if (t < 0) {
+                        t += this.sizeZ;
                     }
 
-                    int var19 = (var18 * this.sizeY + var16) * this.sizeX + var14;
-                    BuiltChunk var20 = this.chunks[var19];
-                    var20.method_10162(true);
+                    int u = (t * this.sizeY + r) * this.sizeX + p;
+                    BuiltChunk builtChunk = this.chunks[u];
+                    builtChunk.method_10162(true);
                 }
             }
         }
     }
 
-    protected BuiltChunk getRenderedChunk(BlockPos var1) {
-        int var2 = MathHelper.floorDiv(var1.getX(), 16);
-        int var3 = MathHelper.floorDiv(var1.getY(), 16);
-        int var4 = MathHelper.floorDiv(var1.getZ(), 16);
-        if (var3 >= 0 && var3 < this.sizeY) {
-            var2 %= this.sizeX;
-            if (var2 < 0) {
-                var2 += this.sizeX;
+    protected BuiltChunk getRenderedChunk(BlockPos pos) {
+        int i = MathHelper.floorDiv(pos.getX(), 16);
+        int j = MathHelper.floorDiv(pos.getY(), 16);
+        int k = MathHelper.floorDiv(pos.getZ(), 16);
+        if (j >= 0 && j < this.sizeY) {
+            i %= this.sizeX;
+            if (i < 0) {
+                i += this.sizeX;
             }
 
-            var4 %= this.sizeZ;
-            if (var4 < 0) {
-                var4 += this.sizeZ;
+            k %= this.sizeZ;
+            if (k < 0) {
+                k += this.sizeZ;
             }
 
-            int var5 = (var4 * this.sizeY + var3) * this.sizeX + var2;
-            return this.chunks[var5];
+            int l = (k * this.sizeY + j) * this.sizeX + i;
+            return this.chunks[l];
         } else {
             return null;
         }

@@ -20,38 +20,38 @@ public enum EnchantmentTarget {
     BREAKABLE,
     BOW;
 
-    public boolean isCompatible(Item var1) {
+    public boolean isCompatible(Item item) {
         if (this == ALL) {
             return true;
         }
 
-        if (this == BREAKABLE && var1.isDamageable()) {
+        if (this == BREAKABLE && item.isDamageable()) {
             return true;
         }
 
-        if (var1 instanceof ArmorItem) {
+        if (item instanceof ArmorItem) {
             if (this == ALL_ARMOR) {
                 return true;
             } else {
-                ArmorItem var2 = (ArmorItem)var1;
-                if (var2.slot == 0) {
+                ArmorItem armorItem = (ArmorItem)item;
+                if (armorItem.slot == 0) {
                     return this == HEAD;
-                } else if (var2.slot == 2) {
+                } else if (armorItem.slot == 2) {
                     return this == LEGS;
-                } else if (var2.slot == 1) {
+                } else if (armorItem.slot == 1) {
                     return this == TORSO;
                 } else {
-                    return var2.slot == 3 ? this == FEET : false;
+                    return armorItem.slot == 3 ? this == FEET : false;
                 }
             }
-        } else if (var1 instanceof SwordItem) {
+        } else if (item instanceof SwordItem) {
             return this == WEAPON;
-        } else if (var1 instanceof ToolItem) {
+        } else if (item instanceof ToolItem) {
             return this == DIGGER;
-        } else if (var1 instanceof BowItem) {
+        } else if (item instanceof BowItem) {
             return this == BOW;
         } else {
-            return var1 instanceof FishingRodItem ? this == FISHING_ROD : false;
+            return item instanceof FishingRodItem ? this == FISHING_ROD : false;
         }
     }
 }

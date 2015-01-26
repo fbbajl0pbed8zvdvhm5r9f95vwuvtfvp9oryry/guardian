@@ -11,7 +11,7 @@ public class HardenedClayBlock extends Block {
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
+    public MaterialColor getMaterialColor(BlockState state) {
         return MaterialColor.ORANGE;
     }
 }

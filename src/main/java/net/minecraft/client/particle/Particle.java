@@ -29,13 +29,13 @@ public class Particle extends Entity {
     public static double field_1723;
     public static double field_1724;
 
-    protected Particle(World var1, double var2, double var4, double var6) {
-        super(var1);
+    protected Particle(World world, double d, double e, double f) {
+        super(world);
         this.setBounds(0.2F, 0.2F);
-        this.updatePosition(var2, var4, var6);
-        this.prevTickX = this.prevX = var2;
-        this.prevTickY = this.prevY = var4;
-        this.prevTickZ = this.prevZ = var6;
+        this.updatePosition(d, e, f);
+        this.prevTickX = this.prevX = d;
+        this.prevTickY = this.prevY = e;
+        this.prevTickZ = this.prevZ = f;
         this.red = this.green = this.blue = 1.0F;
         this.field_1725 = this.random.nextFloat() * 3.0F;
         this.field_1726 = this.random.nextFloat() * 3.0F;
@@ -44,45 +44,45 @@ public class Particle extends Entity {
         this.age = 0;
     }
 
-    public Particle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this(var1, var2, var4, var6);
-        this.velocityX = var8 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityY = var10 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        this.velocityZ = var12 + (Math.random() * 2.0 - 1.0) * 0.4F;
-        float var14 = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
-        float var15 = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
-        this.velocityX = this.velocityX / var15 * var14 * 0.4F;
-        this.velocityY = this.velocityY / var15 * var14 * 0.4F + 0.1F;
-        this.velocityZ = this.velocityZ / var15 * var14 * 0.4F;
+    public Particle(World world, double d, double e, double f, double g, double h, double i) {
+        this(world, d, e, f);
+        this.velocityX = g + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityY = h + (Math.random() * 2.0 - 1.0) * 0.4F;
+        this.velocityZ = i + (Math.random() * 2.0 - 1.0) * 0.4F;
+        float j = (float)(Math.random() + Math.random() + 1.0) * 0.15F;
+        float k = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ);
+        this.velocityX = this.velocityX / k * j * 0.4F;
+        this.velocityY = this.velocityY / k * j * 0.4F + 0.1F;
+        this.velocityZ = this.velocityZ / k * j * 0.4F;
     }
 
-    public Particle move(float var1) {
-        this.velocityX *= var1;
-        this.velocityY = (this.velocityY - 0.1F) * var1 + 0.1F;
-        this.velocityZ *= var1;
+    public Particle move(float f) {
+        this.velocityX *= f;
+        this.velocityY = (this.velocityY - 0.1F) * f + 0.1F;
+        this.velocityZ *= f;
         return this;
     }
 
-    public Particle scale(float var1) {
-        this.setBounds(0.2F * var1, 0.2F * var1);
-        this.scale *= var1;
+    public Particle scale(float f) {
+        this.setBounds(0.2F * f, 0.2F * f);
+        this.scale *= f;
         return this;
     }
 
-    public void setColor(float var1, float var2, float var3) {
-        this.red = var1;
-        this.green = var2;
-        this.blue = var3;
+    public void setColor(float red, float green, float blue) {
+        this.red = red;
+        this.green = green;
+        this.blue = blue;
     }
 
-    public void setColorAlpha(float var1) {
-        if (this.alpha == 1.0F && var1 < 1.0F) {
+    public void setColorAlpha(float alpha) {
+        if (this.alpha == 1.0F && alpha < 1.0F) {
             MinecraftClient.getInstance().particleManager.moveToAlphaLayer(this);
-        } else if (this.alpha < 1.0F && var1 == 1.0F) {
+        } else if (this.alpha < 1.0F && alpha == 1.0F) {
             MinecraftClient.getInstance().particleManager.moveToNoAlphaLayer(this);
         }
 
-        this.alpha = var1;
+        this.alpha = alpha;
     }
 
     public float getRed() {
@@ -130,27 +130,29 @@ public class Particle extends Entity {
         }
     }
 
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = this.field_5935 / 16.0F;
-        float var10 = var9 + 0.0624375F;
-        float var11 = this.field_5936 / 16.0F;
-        float var12 = var11 + 0.0624375F;
-        float var13 = 0.1F * this.scale;
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = this.field_5935 / 16.0F;
+        float l = f + 0.0624375F;
+        float m = this.field_5936 / 16.0F;
+        float n = m + 0.0624375F;
+        float o = 0.1F * this.scale;
         if (this.sprite != null) {
-            var9 = this.sprite.getMinU();
-            var10 = this.sprite.getMaxU();
-            var11 = this.sprite.getMinV();
-            var12 = this.sprite.getMaxV();
+            f = this.sprite.getMinU();
+            l = this.sprite.getMaxU();
+            m = this.sprite.getMinV();
+            n = this.sprite.getMaxV();
         }
 
-        float var14 = (float)(this.prevX + (this.x - this.prevX) * var3 - field_1722);
-        float var15 = (float)(this.prevY + (this.y - this.prevY) * var3 - field_1723);
-        float var16 = (float)(this.prevZ + (this.z - this.prevZ) * var3 - field_1724);
-        var1.method_9731(this.red, this.green, this.blue, this.alpha);
-        var1.method_9728(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var10, var12);
-        var1.method_9728(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var10, var11);
-        var1.method_9728(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var9, var11);
-        var1.method_9728(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var9, var12);
+        float p = (float)(this.prevX + (this.x - this.prevX) * tickDelta - field_1722);
+        float q = (float)(this.prevY + (this.y - this.prevY) * tickDelta - field_1723);
+        float r = (float)(this.prevZ + (this.z - this.prevZ) * tickDelta - field_1724);
+        int s = this.getLightmapCoordinates(tickDelta);
+        int t = s >> 16 & 65535;
+        int u = s & 65535;
+        builder.vertex(p - g * o - j * o, q - h * o, r - i * o - k * o).texture(l, n).color(this.red, this.green, this.blue, this.alpha).texture2(t, u).next();
+        builder.vertex(p - g * o + j * o, q + h * o, r - i * o + k * o).texture(l, m).color(this.red, this.green, this.blue, this.alpha).texture2(t, u).next();
+        builder.vertex(p + g * o + j * o, q + h * o, r + i * o + k * o).texture(f, m).color(this.red, this.green, this.blue, this.alpha).texture2(t, u).next();
+        builder.vertex(p + g * o - j * o, q - h * o, r + i * o - k * o).texture(f, n).color(this.red, this.green, this.blue, this.alpha).texture2(t, u).next();
     }
 
     public int getLayer() {
@@ -158,29 +160,29 @@ public class Particle extends Entity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
+    public void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
-    public void setTexture(Sprite var1) {
-        int var2 = this.getLayer();
-        if (var2 == 1) {
-            this.sprite = var1;
+    public void setTexture(Sprite sprite) {
+        int i = this.getLayer();
+        if (i == 1) {
+            this.sprite = sprite;
         } else {
             throw new RuntimeException("Invalid call to Particle.setTex, use coordinate methods");
         }
     }
 
-    public void setMiscTexture(int var1) {
+    public void setMiscTexture(int i) {
         if (this.getLayer() != 0) {
             throw new RuntimeException("Invalid call to Particle.setMiscTex");
         }
 
-        this.field_5935 = var1 % 16;
-        this.field_5936 = var1 / 16;
+        this.field_5935 = i % 16;
+        this.field_5936 = i / 16;
     }
 
     public void method_5133() {

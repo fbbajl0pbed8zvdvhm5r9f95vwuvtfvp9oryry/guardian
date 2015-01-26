@@ -15,63 +15,63 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     private ItemStack[] stacks = new ItemStack[36];
     private boolean field_6145 = true;
 
-    public StorageMinecartEntity(World var1) {
-        super(var1);
+    public StorageMinecartEntity(World world) {
+        super(world);
     }
 
-    public StorageMinecartEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public StorageMinecartEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
-    public void dropItems(DamageSource var1) {
-        super.dropItems(var1);
+    public void dropItems(DamageSource damageSource) {
+        super.dropItems(damageSource);
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemScatterer.spawn(this.world, this, this);
         }
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return this.stacks[var1];
+    public ItemStack getInvStack(int slot) {
+        return this.stacks[slot];
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        if (this.stacks[var1] != null) {
-            if (this.stacks[var1].count <= var2) {
-                ItemStack var4 = this.stacks[var1];
-                this.stacks[var1] = null;
-                return var4;
+    public ItemStack takeInvStack(int slot, int amount) {
+        if (this.stacks[slot] != null) {
+            if (this.stacks[slot].count <= amount) {
+                ItemStack itemStack = this.stacks[slot];
+                this.stacks[slot] = null;
+                return itemStack;
             }
 
-            ItemStack var3 = this.stacks[var1].split(var2);
-            if (this.stacks[var1].count == 0) {
-                this.stacks[var1] = null;
+            ItemStack itemStack2 = this.stacks[slot].split(amount);
+            if (this.stacks[slot].count == 0) {
+                this.stacks[slot] = null;
             }
 
-            return var3;
+            return itemStack2;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        if (this.stacks[var1] != null) {
-            ItemStack var2 = this.stacks[var1];
-            this.stacks[var1] = null;
-            return var2;
+    public ItemStack removeInvStack(int slot) {
+        if (this.stacks[slot] != null) {
+            ItemStack itemStack = this.stacks[slot];
+            this.stacks[slot] = null;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        this.stacks[var1] = var2;
-        if (var2 != null && var2.count > this.getInvMaxStackAmount()) {
-            var2.count = this.getInvMaxStackAmount();
+    public void setInvStack(int slot, ItemStack stack) {
+        this.stacks[slot] = stack;
+        if (stack != null && stack.count > this.getInvMaxStackAmount()) {
+            stack.count = this.getInvMaxStackAmount();
         }
     }
 
@@ -80,20 +80,20 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
-        return this.removed ? false : !(var1.squaredDistanceTo(this) > 64.0);
+    public boolean canPlayerUseInv(PlayerEntity player) {
+        return this.removed ? false : !(player.squaredDistanceTo(this) > 64.0);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
         return true;
     }
 
@@ -108,9 +108,9 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public void teleportToDimension(int var1) {
+    public void teleportToDimension(int dimensionId) {
         this.field_6145 = false;
-        super.teleportToDimension(var1);
+        super.teleportToDimension(dimensionId);
     }
 
     @Override
@@ -123,41 +123,41 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        NbtList var2 = new NbtList();
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.stacks.length; var3++) {
-            if (this.stacks[var3] != null) {
-                NbtCompound var4 = new NbtCompound();
-                var4.putByte("Slot", (byte)var3);
-                this.stacks[var3].toNbt(var4);
-                var2.add(var4);
+        for (int i = 0; i < this.stacks.length; i++) {
+            if (this.stacks[i] != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                nbtCompound.putByte("Slot", (byte)i);
+                this.stacks[i].toNbt(nbtCompound);
+                nbtList.add(nbtCompound);
             }
         }
 
-        var1.put("Items", var2);
+        nbt.put("Items", nbtList);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        NbtList var2 = var1.getList("Items", 10);
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        NbtList nbtList = nbt.getList("Items", 10);
         this.stacks = new ItemStack[this.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.size(); var3++) {
-            NbtCompound var4 = var2.getCompound(var3);
-            int var5 = var4.getByte("Slot") & 255;
-            if (var5 >= 0 && var5 < this.stacks.length) {
-                this.stacks[var5] = ItemStack.fromNbt(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            NbtCompound nbtCompound = nbtList.getCompound(i);
+            int j = nbtCompound.getByte("Slot") & 255;
+            if (j >= 0 && j < this.stacks.length) {
+                this.stacks[j] = ItemStack.fromNbt(nbtCompound);
             }
         }
     }
 
     @Override
-    public boolean openInventory(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity player) {
         if (!this.world.isClient) {
-            var1.openInventory(this);
+            player.openInventory(this);
         }
 
         return true;
@@ -165,20 +165,20 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
 
     @Override
     protected void applySlowdown() {
-        int var1 = 15 - ScreenHandler.calculateComparatorOutput(this);
-        float var2 = 0.98F + var1 * 0.001F;
-        this.velocityX *= var2;
+        int i = 15 - ScreenHandler.calculateComparatorOutput(this);
+        float f = 0.98F + i * 0.001F;
+        this.velocityX *= f;
         this.velocityY *= 0.0;
-        this.velocityZ *= var2;
+        this.velocityZ *= f;
     }
 
     @Override
-    public int getProperty(int var1) {
+    public int getProperty(int key) {
         return 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
+    public void setProperty(int id, int value) {
     }
 
     @Override
@@ -192,7 +192,7 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
     }
 
     @Override
-    public void setLock(ScreenHandlerLock var1) {
+    public void setLock(ScreenHandlerLock lock) {
     }
 
     @Override
@@ -202,8 +202,8 @@ public abstract class StorageMinecartEntity extends AbstractMinecartEntity imple
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.stacks.length; var1++) {
-            this.stacks[var1] = null;
+        for (int i = 0; i < this.stacks.length; i++) {
+            this.stacks[i] = null;
         }
     }
 }

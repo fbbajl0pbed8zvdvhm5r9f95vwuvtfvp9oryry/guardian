@@ -2,18 +2,24 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2220;
 import net.minecraft.block.Blocks;
-import net.minecraft.client.class_1321;
-import net.minecraft.client.class_1322;
+import net.minecraft.block.TallPlantBlock;
+import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.DiffuseLighting;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.FlatWorldHelper;
@@ -22,17 +28,17 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class SuperflatPresetScreen extends Screen {
-    private static final List PRESETS = Lists.newArrayList();
+    private static final List<SuperflatPresetScreen.PresetEntry> PRESETS = Lists.newArrayList();
     private final CustomizeFlatLevelScreen parent;
     private String title;
     private String shareText;
     private String listText;
-    private class_1322 field_5082;
+    private SuperflatPresetScreen.SuperflatPresetsListWidget listWidget;
     private ButtonWidget selectButton;
     private TextFieldWidget customPresetField;
 
-    public SuperflatPresetScreen(CustomizeFlatLevelScreen var1) {
-        this.parent = var1;
+    public SuperflatPresetScreen(CustomizeFlatLevelScreen customizeFlatLevelScreen) {
+        this.parent = customizeFlatLevelScreen;
     }
 
     @Override
@@ -43,7 +49,7 @@ public class SuperflatPresetScreen extends Screen {
         this.shareText = I18n.translate("createWorld.customize.presets.share");
         this.listText = I18n.translate("createWorld.customize.presets.list");
         this.customPresetField = new TextFieldWidget(2, this.textRenderer, 50, 40, this.width - 100, 20);
-        this.field_5082 = new class_1322(this);
+        this.listWidget = new SuperflatPresetScreen.SuperflatPresetsListWidget();
         this.customPresetField.setMaxLength(1230);
         this.customPresetField.setText(this.parent.getConfigString());
         this.buttons
@@ -57,7 +63,7 @@ public class SuperflatPresetScreen extends Screen {
     @Override
     public void handleMouse() {
         super.handleMouse();
-        this.field_5082.handleMouse();
+        this.listWidget.handleMouse();
     }
 
     @Override
@@ -66,37 +72,37 @@ public class SuperflatPresetScreen extends Screen {
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        this.customPresetField.mouseClicked(var1, var2, var3);
-        super.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        this.customPresetField.mouseClicked(mouseX, mouseY, button);
+        super.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        if (!this.customPresetField.keyPressed(var1, var2)) {
-            super.keyPressed(var1, var2);
+    protected void keyPressed(char id, int code) {
+        if (!this.customPresetField.keyPressed(id, code)) {
+            super.keyPressed(id, code);
         }
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0 && this.isEntrySelected()) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0 && this.isEntrySelected()) {
             this.parent.setConfigHelper(this.customPresetField.getText());
             this.client.setScreen(this.parent);
-        } else if (var1.id == 1) {
+        } else if (button.id == 1) {
             this.client.setScreen(this.parent);
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
-        this.field_5082.render(var1, var2, var3);
+        this.listWidget.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
         this.drawWithShadow(this.textRenderer, this.shareText, 50, 30, 10526880);
         this.drawWithShadow(this.textRenderer, this.listText, 50, 70, 10526880);
         this.customPresetField.render();
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
     @Override
@@ -106,38 +112,38 @@ public class SuperflatPresetScreen extends Screen {
     }
 
     public void updateSelectButton() {
-        boolean var1 = this.isEntrySelected();
-        this.selectButton.active = var1;
+        boolean bl = this.isEntrySelected();
+        this.selectButton.active = bl;
     }
 
     private boolean isEntrySelected() {
-        return this.field_5082.field_5088 > -1 && this.field_5082.field_5088 < PRESETS.size() || this.customPresetField.getText().length() > 1;
+        return this.listWidget.selectedEntryIndex > -1 && this.listWidget.selectedEntryIndex < PRESETS.size() || this.customPresetField.getText().length() > 1;
     }
 
-    private static void addRedstonePreset(String var0, Item var1, Biome var2, FlatWorldLayer... var3) {
-        addOverworldPreset(var0, var1, 0, var2, null, var3);
+    private static void addRedstonePreset(String name, Item icon, Biome iconDamage, FlatWorldLayer... layers) {
+        addOverworldPreset(name, icon, 0, iconDamage, null, layers);
     }
 
-    private static void addPreset(String var0, Item var1, Biome var2, List var3, FlatWorldLayer... var4) {
-        addOverworldPreset(var0, var1, 0, var2, var3, var4);
+    private static void addPreset(String name, Item icon, Biome biome, List<String> structures, FlatWorldLayer... layers) {
+        addOverworldPreset(name, icon, 0, biome, structures, layers);
     }
 
-    private static void addOverworldPreset(String var0, Item var1, int var2, Biome var3, List var4, FlatWorldLayer... var5) {
-        FlatWorldHelper var6 = new FlatWorldHelper();
+    private static void addOverworldPreset(String name, Item icon, int iconDamage, Biome biome, List<String> structures, FlatWorldLayer... layers) {
+        FlatWorldHelper flatWorldHelper = new FlatWorldHelper();
 
-        for (int var7 = var5.length - 1; var7 >= 0; var7--) {
-            var6.getLayers().add(var5[var7]);
+        for (int i = layers.length - 1; i >= 0; i--) {
+            flatWorldHelper.getLayers().add(layers[i]);
         }
 
-        var6.setBiomeId(var3.id);
-        var6.updateLayerLevel();
-        if (var4 != null) {
-            for (String var8 : var4) {
-                var6.getStructures().put(var8, Maps.newHashMap());
+        flatWorldHelper.setBiomeId(biome.id);
+        flatWorldHelper.updateLayerLevel();
+        if (structures != null) {
+            for (String string : structures) {
+                flatWorldHelper.getStructures().put(string, Maps.newHashMap());
             }
         }
 
-        PRESETS.add(new class_1321(var1, var2, var0, var6.toString()));
+        PRESETS.add(new SuperflatPresetScreen.PresetEntry(icon, iconDamage, name, flatWorldHelper.toString()));
     }
 
     static {
@@ -174,7 +180,7 @@ public class SuperflatPresetScreen extends Screen {
         addOverworldPreset(
             "Overworld",
             Item.fromBlock(Blocks.TALLGRASS),
-            class_2220.GRASS.method_8930(),
+            TallPlantBlock.GrassType.GRASS.getId(),
             Biome.PLAINS,
             Arrays.asList("village", "biome_1", "decoration", "stronghold", "mineshaft", "dungeon", "lake", "lava_lake"),
             new FlatWorldLayer(1, Blocks.GRASS),
@@ -220,6 +226,96 @@ public class SuperflatPresetScreen extends Screen {
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class PresetEntry {
+        public Item icon;
+        public int iconDamage;
+        public String name;
+        public String config;
+
+        public PresetEntry(Item item, int i, String string, String string2) {
+            this.icon = item;
+            this.iconDamage = i;
+            this.name = string;
+            this.config = string2;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    class SuperflatPresetsListWidget extends ListWidget {
+        public int selectedEntryIndex = -1;
+
+        public SuperflatPresetsListWidget() {
+            super(
+                SuperflatPresetScreen.this.client,
+                SuperflatPresetScreen.this.width,
+                SuperflatPresetScreen.this.height,
+                80,
+                SuperflatPresetScreen.this.height - 37,
+                24
+            );
+        }
+
+        private void renderEntry(int x, int y, Item item, int damage) {
+            this.renderIconBackground(x + 1, y + 1);
+            GlStateManager.enableRescaleNormal();
+            DiffuseLighting.enable();
+            SuperflatPresetScreen.this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, damage), x + 2, y + 2);
+            DiffuseLighting.disable();
+            GlStateManager.disableRescaleNormal();
+        }
+
+        private void renderIconBackground(int x, int y) {
+            this.renderIconBackground(x, y, 0, 0);
+        }
+
+        private void renderIconBackground(int x, int y, int u, int v) {
+            GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
+            this.client.getTextureManager().bindTexture(DrawableHelper.STATS_ICON_TEXTURE);
+            float f = 0.0078125F;
+            float g = 0.0078125F;
+            int i = 18;
+            int j = 18;
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
+            bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE);
+            bufferBuilder.vertex(x + 0, y + 18, SuperflatPresetScreen.this.zOffset).texture((u + 0) * 0.0078125F, (v + 18) * 0.0078125F).next();
+            bufferBuilder.vertex(x + 18, y + 18, SuperflatPresetScreen.this.zOffset).texture((u + 18) * 0.0078125F, (v + 18) * 0.0078125F).next();
+            bufferBuilder.vertex(x + 18, y + 0, SuperflatPresetScreen.this.zOffset).texture((u + 18) * 0.0078125F, (v + 0) * 0.0078125F).next();
+            bufferBuilder.vertex(x + 0, y + 0, SuperflatPresetScreen.this.zOffset).texture((u + 0) * 0.0078125F, (v + 0) * 0.0078125F).next();
+            tessellator.draw();
+        }
+
+        @Override
+        protected int getEntryCount() {
+            return SuperflatPresetScreen.PRESETS.size();
+        }
+
+        @Override
+        protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+            this.selectedEntryIndex = index;
+            SuperflatPresetScreen.this.updateSelectButton();
+            SuperflatPresetScreen.this.customPresetField
+                .setText(SuperflatPresetScreen.PRESETS.get(SuperflatPresetScreen.this.listWidget.selectedEntryIndex).config);
+        }
+
+        @Override
+        protected boolean isEntrySelected(int index) {
+            return index == this.selectedEntryIndex;
+        }
+
+        @Override
+        protected void renderBackground() {
+        }
+
+        @Override
+        protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+            SuperflatPresetScreen.PresetEntry presetEntry = SuperflatPresetScreen.PRESETS.get(index);
+            this.renderEntry(x, y, presetEntry.icon, presetEntry.iconDamage);
+            SuperflatPresetScreen.this.textRenderer.draw(presetEntry.name, x + 18 + 5, y + 6, 16777215);
+        }
     }
 }
 

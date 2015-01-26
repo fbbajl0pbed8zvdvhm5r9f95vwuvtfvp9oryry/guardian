@@ -10,21 +10,21 @@ public class LookAtEntityGoal extends Goal {
     protected float range;
     private int lookTime;
     private float chance;
-    protected Class targetType;
+    protected Class<? extends Entity> targetType;
 
-    public LookAtEntityGoal(MobEntity var1, Class var2, float var3) {
-        this.mob = var1;
-        this.targetType = var2;
-        this.range = var3;
+    public LookAtEntityGoal(MobEntity mobEntity, Class<? extends Entity> class_, float f) {
+        this.mob = mobEntity;
+        this.targetType = class_;
+        this.range = f;
         this.chance = 0.02F;
         this.setCategoryBits(2);
     }
 
-    public LookAtEntityGoal(MobEntity var1, Class var2, float var3, float var4) {
-        this.mob = var1;
-        this.targetType = var2;
-        this.range = var3;
-        this.chance = var4;
+    public LookAtEntityGoal(MobEntity mobEntity, Class<? extends Entity> class_, float f, float g) {
+        this.mob = mobEntity;
+        this.targetType = class_;
+        this.range = f;
+        this.chance = g;
         this.setCategoryBits(2);
     }
 

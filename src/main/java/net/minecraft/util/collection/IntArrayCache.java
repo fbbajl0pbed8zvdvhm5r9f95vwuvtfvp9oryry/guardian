@@ -5,37 +5,37 @@ import java.util.List;
 
 public class IntArrayCache {
     private static int size = 256;
-    private static List tcache = Lists.newArrayList();
-    private static List tallocated = Lists.newArrayList();
-    private static List cache = Lists.newArrayList();
-    private static List allocated = Lists.newArrayList();
+    private static List<int[]> tcache = Lists.newArrayList();
+    private static List<int[]> tallocated = Lists.newArrayList();
+    private static List<int[]> cache = Lists.newArrayList();
+    private static List<int[]> allocated = Lists.newArrayList();
 
-    public static synchronized int[] get(int var0) {
-        if (var0 <= 256) {
+    public static synchronized int[] get(int index) {
+        if (index <= 256) {
             if (tcache.isEmpty()) {
-                int[] var5 = new int[256];
-                tallocated.add(var5);
-                return var5;
+                int[] is = new int[256];
+                tallocated.add(is);
+                return is;
             } else {
-                int[] var4 = (int[])tcache.remove(tcache.size() - 1);
-                tallocated.add(var4);
-                return var4;
+                int[] js = tcache.remove(tcache.size() - 1);
+                tallocated.add(js);
+                return js;
             }
-        } else if (var0 > size) {
-            size = var0;
+        } else if (index > size) {
+            size = index;
             cache.clear();
             allocated.clear();
-            int[] var3 = new int[size];
-            allocated.add(var3);
-            return var3;
+            int[] ks = new int[size];
+            allocated.add(ks);
+            return ks;
         } else if (cache.isEmpty()) {
-            int[] var2 = new int[size];
-            allocated.add(var2);
-            return var2;
+            int[] ls = new int[size];
+            allocated.add(ls);
+            return ls;
         } else {
-            int[] var1 = (int[])cache.remove(cache.size() - 1);
-            allocated.add(var1);
-            return var1;
+            int[] ms = cache.remove(cache.size() - 1);
+            allocated.add(ms);
+            return ms;
         }
     }
 

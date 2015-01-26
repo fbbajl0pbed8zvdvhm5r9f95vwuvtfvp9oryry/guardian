@@ -8,8 +8,8 @@ public class LookAroundGoal extends Goal {
     private double deltaZ;
     private int lookTime;
 
-    public LookAroundGoal(MobEntity var1) {
-        this.mob = var1;
+    public LookAroundGoal(MobEntity mobEntity) {
+        this.mob = mobEntity;
         this.setCategoryBits(3);
     }
 
@@ -25,9 +25,9 @@ public class LookAroundGoal extends Goal {
 
     @Override
     public void start() {
-        double var1 = (Math.PI * 2) * this.mob.getRandom().nextDouble();
-        this.deltaX = Math.cos(var1);
-        this.deltaZ = Math.sin(var1);
+        double d = (Math.PI * 2) * this.mob.getRandom().nextDouble();
+        this.deltaX = Math.cos(d);
+        this.deltaZ = Math.sin(d);
         this.lookTime = 20 + this.mob.getRandom().nextInt(20);
     }
 

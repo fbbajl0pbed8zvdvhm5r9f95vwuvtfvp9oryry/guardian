@@ -25,45 +25,45 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.testfor.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 1) {
             throw new IncorrectUsageException("commands.testfor.usage");
         }
 
-        Entity var3 = getEntity(var1, var2[0]);
-        NbtCompound var4 = null;
-        if (var2.length >= 2) {
+        Entity entity = getEntity(source, args[0]);
+        NbtCompound nbtCompound = null;
+        if (args.length >= 2) {
             try {
-                var4 = StringNbtReader.parse(method_10706(var2, 1));
-            } catch (NbtException var6) {
-                throw new CommandException("commands.testfor.tagError", var6.getMessage());
+                nbtCompound = StringNbtReader.parse(method_10706(args, 1));
+            } catch (NbtException nbtException) {
+                throw new CommandException("commands.testfor.tagError", nbtException.getMessage());
             }
         }
 
-        if (var4 != null) {
-            NbtCompound var5 = new NbtCompound();
-            var3.writePlayerData(var5);
-            if (!NbtHelper.matches(var4, var5, true)) {
-                throw new CommandException("commands.testfor.failure", var3.getTranslationKey());
+        if (nbtCompound != null) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            entity.writePlayerData(nbtCompound2);
+            if (!NbtHelper.matches(nbtCompound, nbtCompound2, true)) {
+                throw new CommandException("commands.testfor.failure", entity.getTranslationKey());
             }
         }
 
-        run(var1, this, "commands.testfor.success", var3.getTranslationKey());
+        run(source, this, "commands.testfor.success", entity.getTranslationKey());
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return index == 0;
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 }
 

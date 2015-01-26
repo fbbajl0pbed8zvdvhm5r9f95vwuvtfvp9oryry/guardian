@@ -14,16 +14,16 @@ public class DefaultSkinHelper {
         return STEVE_SKIN;
     }
 
-    public static Identifier getTexture(UUID var0) {
-        return shouldUseSlimModel(var0) ? ALEX_SKIN : STEVE_SKIN;
+    public static Identifier getTexture(UUID uuid) {
+        return shouldUseSlimModel(uuid) ? ALEX_SKIN : STEVE_SKIN;
     }
 
-    public static String getModel(UUID var0) {
-        return shouldUseSlimModel(var0) ? "slim" : "default";
+    public static String getModel(UUID uuid) {
+        return shouldUseSlimModel(uuid) ? "slim" : "default";
     }
 
-    private static boolean shouldUseSlimModel(UUID var0) {
-        return (var0.hashCode() & 1) == 1;
+    private static boolean shouldUseSlimModel(UUID uuid) {
+        return (uuid.hashCode() & 1) == 1;
     }
 }
 

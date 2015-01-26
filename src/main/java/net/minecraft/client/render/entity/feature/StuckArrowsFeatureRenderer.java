@@ -8,51 +8,52 @@ import net.minecraft.client.render.DiffuseLighting;
 import net.minecraft.client.render.ModelBox;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class StuckArrowsFeatureRenderer implements FeatureRenderer {
+public class StuckArrowsFeatureRenderer implements FeatureRenderer<LivingEntity> {
     private final LivingEntityRenderer entityRenderer;
 
-    public StuckArrowsFeatureRenderer(LivingEntityRenderer var1) {
-        this.entityRenderer = var1;
+    public StuckArrowsFeatureRenderer(LivingEntityRenderer livingEntityRenderer) {
+        this.entityRenderer = livingEntityRenderer;
     }
 
     @Override
-    public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        int var9 = var1.getStuckArrows();
-        if (var9 > 0) {
-            AbstractArrowEntity var10 = new AbstractArrowEntity(var1.world, var1.x, var1.y, var1.z);
-            Random var11 = new Random(var1.getEntityId());
+    public void render(LivingEntity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headYaw, float headPitch, float scale) {
+        int i = entity.getStuckArrows();
+        if (i > 0) {
+            Entity entity2 = new AbstractArrowEntity(entity.world, entity.x, entity.y, entity.z);
+            Random random = new Random(entity.getEntityId());
             DiffuseLighting.disable();
 
-            for (int var12 = 0; var12 < var9; var12++) {
+            for (int j = 0; j < i; j++) {
                 GlStateManager.pushMatrix();
-                ModelPart var13 = this.entityRenderer.getModel().method_4273(var11);
-                ModelBox var14 = (ModelBox)var13.cuboids.get(var11.nextInt(var13.cuboids.size()));
-                var13.preRender(0.0625F);
-                float var15 = var11.nextFloat();
-                float var16 = var11.nextFloat();
-                float var17 = var11.nextFloat();
-                float var18 = (var14.minX + (var14.maxX - var14.minX) * var15) / 16.0F;
-                float var19 = (var14.minY + (var14.maxY - var14.minY) * var16) / 16.0F;
-                float var20 = (var14.minZ + (var14.maxZ - var14.minZ) * var17) / 16.0F;
-                GlStateManager.translate(var18, var19, var20);
-                var15 = var15 * 2.0F - 1.0F;
-                var16 = var16 * 2.0F - 1.0F;
-                var17 = var17 * 2.0F - 1.0F;
-                var15 *= -1.0F;
-                var16 *= -1.0F;
-                var17 *= -1.0F;
-                float var21 = MathHelper.sqrt(var15 * var15 + var17 * var17);
-                var10.prevYaw = var10.yaw = (float)(Math.atan2(var15, var17) * 180.0 / (float) Math.PI);
-                var10.prevPitch = var10.pitch = (float)(Math.atan2(var16, var21) * 180.0 / (float) Math.PI);
-                double var22 = 0.0;
-                double var24 = 0.0;
-                double var26 = 0.0;
-                this.entityRenderer.getRenderManager().render(var10, var22, var24, var26, 0.0F, var4);
+                ModelPart modelPart = this.entityRenderer.getModel().method_4273(random);
+                ModelBox modelBox = modelPart.cuboids.get(random.nextInt(modelPart.cuboids.size()));
+                modelPart.preRender(0.0625F);
+                float f = random.nextFloat();
+                float g = random.nextFloat();
+                float h = random.nextFloat();
+                float k = (modelBox.minX + (modelBox.maxX - modelBox.minX) * f) / 16.0F;
+                float l = (modelBox.minY + (modelBox.maxY - modelBox.minY) * g) / 16.0F;
+                float m = (modelBox.minZ + (modelBox.maxZ - modelBox.minZ) * h) / 16.0F;
+                GlStateManager.translate(k, l, m);
+                f = f * 2.0F - 1.0F;
+                g = g * 2.0F - 1.0F;
+                h = h * 2.0F - 1.0F;
+                f *= -1.0F;
+                g *= -1.0F;
+                h *= -1.0F;
+                float n = MathHelper.sqrt(f * f + h * h);
+                entity2.prevYaw = entity2.yaw = (float)(Math.atan2(f, h) * 180.0 / (float) Math.PI);
+                entity2.prevPitch = entity2.pitch = (float)(Math.atan2(g, n) * 180.0 / (float) Math.PI);
+                double d = 0.0;
+                double e = 0.0;
+                double o = 0.0;
+                this.entityRenderer.getRenderManager().render(entity2, d, e, o, 0.0F, tickDelta);
                 GlStateManager.popMatrix();
             }
 

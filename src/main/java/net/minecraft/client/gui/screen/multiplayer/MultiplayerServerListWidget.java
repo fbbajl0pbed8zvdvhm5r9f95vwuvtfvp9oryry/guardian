@@ -5,33 +5,33 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.LanServerEntry;
 import net.minecraft.client.gui.widget.ServerEntry;
+import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.option.ServerList;
 
 @Environment(EnvType.CLIENT)
 public class MultiplayerServerListWidget extends EntryListWidget {
     private final MultiplayerScreen parent;
-    private final List servers = Lists.newArrayList();
-    private final List lanServers = Lists.newArrayList();
-    private final class_1803 field_7843 = new LanScanWidget();
+    private final List<ServerEntry> servers = Lists.newArrayList();
+    private final List<LanServerEntry> lanServers = Lists.newArrayList();
+    private final EntryListWidget.Entry scanningWidget = new LanScanWidget();
     private int selectedEntry = -1;
 
-    public MultiplayerServerListWidget(MultiplayerScreen var1, MinecraftClient var2, int var3, int var4, int var5, int var6, int var7) {
-        super(var2, var3, var4, var5, var6, var7);
-        this.parent = var1;
+    public MultiplayerServerListWidget(MultiplayerScreen multiplayerScreen, MinecraftClient minecraftClient, int i, int j, int k, int l, int m) {
+        super(minecraftClient, i, j, k, l, m);
+        this.parent = multiplayerScreen;
     }
 
     @Override
-    public class_1803 method_6697(int var1) {
-        if (var1 < this.servers.size()) {
-            return (class_1803)this.servers.get(var1);
+    public EntryListWidget.Entry getEntry(int index) {
+        if (index < this.servers.size()) {
+            return this.servers.get(index);
         }
 
-        var1 -= this.servers.size();
-        return var1 == 0 ? this.field_7843 : (class_1803)this.lanServers.get(--var1);
+        index -= this.servers.size();
+        return index == 0 ? this.scanningWidget : this.lanServers.get(--index);
     }
 
     @Override
@@ -39,32 +39,32 @@ public class MultiplayerServerListWidget extends EntryListWidget {
         return this.servers.size() + 1 + this.lanServers.size();
     }
 
-    public void setSelected(int var1) {
-        this.selectedEntry = var1;
+    public void setSelected(int index) {
+        this.selectedEntry = index;
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return var1 == this.selectedEntry;
+    protected boolean isEntrySelected(int index) {
+        return index == this.selectedEntry;
     }
 
     public int getSelected() {
         return this.selectedEntry;
     }
 
-    public void setServers(ServerList var1) {
+    public void setServers(ServerList servers) {
         this.servers.clear();
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            this.servers.add(new ServerEntry(this.parent, var1.get(var2)));
+        for (int i = 0; i < servers.size(); i++) {
+            this.servers.add(new ServerEntry(this.parent, servers.get(i)));
         }
     }
 
-    public void addServers(List var1) {
+    public void addServers(List<LanServerQueryManager.LanServerInfo> servers) {
         this.lanServers.clear();
 
-        for (net.minecraft.client.network.ServerEntry var3 : var1) {
-            this.lanServers.add(new LanServerEntry(this.parent, var3));
+        for (LanServerQueryManager.LanServerInfo lanServerInfo : servers) {
+            this.lanServers.add(new LanServerEntry(this.parent, lanServerInfo));
         }
     }
 

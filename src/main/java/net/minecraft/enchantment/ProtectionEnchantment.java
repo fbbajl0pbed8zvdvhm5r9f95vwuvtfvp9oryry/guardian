@@ -12,22 +12,22 @@ public class ProtectionEnchantment extends Enchantment {
     private static final int[] MAXIMUM_ENCHANTABILITY = new int[]{20, 12, 10, 12, 15};
     public final int protectionTypeId;
 
-    public ProtectionEnchantment(int var1, Identifier var2, int var3, int var4) {
-        super(var1, var2, var3, EnchantmentTarget.ALL_ARMOR);
-        this.protectionTypeId = var4;
-        if (var4 == 2) {
+    public ProtectionEnchantment(int i, Identifier identifier, int j, int k) {
+        super(i, identifier, j, EnchantmentTarget.ALL_ARMOR);
+        this.protectionTypeId = k;
+        if (k == 2) {
             this.target = EnchantmentTarget.FEET;
         }
     }
 
     @Override
-    public int getMinimumPower(int var1) {
-        return MINIMUM_ENCHANTABILITY[this.protectionTypeId] + (var1 - 1) * field_4500[this.protectionTypeId];
+    public int getMinimumPower(int level) {
+        return MINIMUM_ENCHANTABILITY[this.protectionTypeId] + (level - 1) * field_4500[this.protectionTypeId];
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return this.getMinimumPower(var1) + MAXIMUM_ENCHANTABILITY[this.protectionTypeId];
+    public int getMaximumPower(int level) {
+        return this.getMinimumPower(level) + MAXIMUM_ENCHANTABILITY[this.protectionTypeId];
     }
 
     @Override
@@ -36,21 +36,21 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     @Override
-    public int getProtectionAmount(int var1, DamageSource var2) {
-        if (var2.isOutOfWorld()) {
+    public int getProtectionAmount(int level, DamageSource source) {
+        if (source.isOutOfWorld()) {
             return 0;
         } else {
-            float var3 = (6 + var1 * var1) / 3.0F;
+            float f = (6 + level * level) / 3.0F;
             if (this.protectionTypeId == 0) {
-                return MathHelper.floor(var3 * 0.75F);
-            } else if (this.protectionTypeId == 1 && var2.isFire()) {
-                return MathHelper.floor(var3 * 1.25F);
-            } else if (this.protectionTypeId == 2 && var2 == DamageSource.FALL) {
-                return MathHelper.floor(var3 * 2.5F);
-            } else if (this.protectionTypeId == 3 && var2.isExplosive()) {
-                return MathHelper.floor(var3 * 1.5F);
+                return MathHelper.floor(f * 0.75F);
+            } else if (this.protectionTypeId == 1 && source.isFire()) {
+                return MathHelper.floor(f * 1.25F);
+            } else if (this.protectionTypeId == 2 && source == DamageSource.FALL) {
+                return MathHelper.floor(f * 2.5F);
+            } else if (this.protectionTypeId == 3 && source.isExplosive()) {
+                return MathHelper.floor(f * 1.5F);
             } else {
-                return this.protectionTypeId == 4 && var2.isProjectile() ? MathHelper.floor(var3 * 1.5F) : 0;
+                return this.protectionTypeId == 4 && source.isProjectile() ? MathHelper.floor(f * 1.5F) : 0;
             }
         }
     }
@@ -61,31 +61,33 @@ public class ProtectionEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean differs(Enchantment var1) {
-        if (var1 instanceof ProtectionEnchantment) {
-            ProtectionEnchantment var2 = (ProtectionEnchantment)var1;
-            return var2.protectionTypeId == this.protectionTypeId ? false : this.protectionTypeId == 2 || var2.protectionTypeId == 2;
+    public boolean differs(Enchantment other) {
+        if (other instanceof ProtectionEnchantment) {
+            ProtectionEnchantment protectionEnchantment = (ProtectionEnchantment)other;
+            return protectionEnchantment.protectionTypeId == this.protectionTypeId
+                ? false
+                : this.protectionTypeId == 2 || protectionEnchantment.protectionTypeId == 2;
         } else {
-            return super.differs(var1);
+            return super.differs(other);
         }
     }
 
-    public static int method_4659(Entity var0, int var1) {
-        int var2 = EnchantmentHelper.getLevel(Enchantment.FIRE_PROTECTION.id, var0.getArmorStacks());
-        if (var2 > 0) {
-            var1 -= MathHelper.floor(var1 * (var2 * 0.15F));
+    public static int method_4659(Entity entity, int i) {
+        int j = EnchantmentHelper.getLevel(Enchantment.FIRE_PROTECTION.id, entity.getArmorStacks());
+        if (j > 0) {
+            i -= MathHelper.floor(i * (j * 0.15F));
         }
 
-        return var1;
+        return i;
     }
 
-    public static double method_4658(Entity var0, double var1) {
-        int var3 = EnchantmentHelper.getLevel(Enchantment.BLAST_PROTECTION.id, var0.getArmorStacks());
-        if (var3 > 0) {
-            var1 -= MathHelper.floor(var1 * (var3 * 0.15F));
+    public static double method_4658(Entity entity, double d) {
+        int i = EnchantmentHelper.getLevel(Enchantment.BLAST_PROTECTION.id, entity.getArmorStacks());
+        if (i > 0) {
+            d -= MathHelper.floor(d * (i * 0.15F));
         }
 
-        return var1;
+        return d;
     }
 }
 

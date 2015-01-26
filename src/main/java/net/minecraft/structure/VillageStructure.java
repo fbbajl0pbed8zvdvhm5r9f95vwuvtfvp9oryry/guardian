@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Map.Entry;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.gen.GeneratorConfig;
-import net.minecraft.world.gen.class_38;
 
 public class VillageStructure extends StructureFeature {
-    public static final List BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
+    public static final List<Biome> BIOMES = Arrays.asList(Biome.PLAINS, Biome.DESERT, Biome.SAVANNA);
     private int size;
     private int distance = 32;
     private int field_4973 = 8;
@@ -19,14 +20,14 @@ public class VillageStructure extends StructureFeature {
     public VillageStructure() {
     }
 
-    public VillageStructure(Map var1) {
+    public VillageStructure(Map<String, String> map) {
         this();
 
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("size")) {
-                this.size = MathHelper.parseInt((String)var3.getValue(), this.size, 0);
-            } else if (((String)var3.getKey()).equals("distance")) {
-                this.distance = MathHelper.parseInt((String)var3.getValue(), this.distance, this.field_4973 + 1);
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("size")) {
+                this.size = MathHelper.parseInt(entry.getValue(), this.size, 0);
+            } else if (entry.getKey().equals("distance")) {
+                this.distance = MathHelper.parseInt(entry.getValue(), this.distance, this.field_4973 + 1);
             }
         }
     }
@@ -37,29 +38,29 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
-    protected boolean shouldStartAt(int var1, int var2) {
-        int var3 = var1;
-        int var4 = var2;
-        if (var1 < 0) {
-            var1 -= this.distance - 1;
+    protected boolean shouldStartAt(int chunkX, int chunkZ) {
+        int i = chunkX;
+        int j = chunkZ;
+        if (chunkX < 0) {
+            chunkX -= this.distance - 1;
         }
 
-        if (var2 < 0) {
-            var2 -= this.distance - 1;
+        if (chunkZ < 0) {
+            chunkZ -= this.distance - 1;
         }
 
-        int var5 = var1 / this.distance;
-        int var6 = var2 / this.distance;
-        Random var7 = this.world.getStructureRandom(var5, var6, 10387312);
-        var5 *= this.distance;
-        var6 *= this.distance;
-        var5 += var7.nextInt(this.distance - this.field_4973);
-        var6 += var7.nextInt(this.distance - this.field_4973);
-        var1 = var3;
-        var2 = var4;
-        if (var1 == var5 && var2 == var6) {
-            boolean var8 = this.world.getBiomeSource().isValid(var1 * 16 + 8, var2 * 16 + 8, 0, BIOMES);
-            if (var8) {
+        int k = chunkX / this.distance;
+        int l = chunkZ / this.distance;
+        Random random = this.world.getStructureRandom(k, l, 10387312);
+        k *= this.distance;
+        l *= this.distance;
+        k += random.nextInt(this.distance - this.field_4973);
+        l += random.nextInt(this.distance - this.field_4973);
+        chunkX = i;
+        chunkZ = j;
+        if (chunkX == k && chunkZ == l) {
+            boolean bl = this.world.getBiomeSource().isValid(chunkX * 16 + 8, chunkZ * 16 + 8, 0, BIOMES);
+            if (bl) {
                 return true;
             }
         }
@@ -68,8 +69,65 @@ public class VillageStructure extends StructureFeature {
     }
 
     @Override
-    protected GeneratorConfig getGeneratorConfig(int var1, int var2) {
-        return new class_38(this.world, this.random, var1, var2, this.size);
+    protected GeneratorConfig getGeneratorConfig(int chunkX, int chunkZ) {
+        return new VillageStructure.VillageGeneratorConfig(this.world, this.random, chunkX, chunkZ, this.size);
+    }
+
+    public static class VillageGeneratorConfig extends GeneratorConfig {
+        private boolean valid;
+
+        public VillageGeneratorConfig() {
+        }
+
+        public VillageGeneratorConfig(World world, Random random, int i, int j, int k) {
+            super(i, j);
+            List<VillagePieces.PieceData> list = VillagePieces.getPieceData(random, k);
+            VillagePieces.StartPiece startPiece = new VillagePieces.StartPiece(world.getBiomeSource(), 0, random, (i << 4) + 2, (j << 4) + 2, list, k);
+            this.children.add(startPiece);
+            startPiece.fillOpenings(startPiece, this.children, random);
+            List<StructurePiece> list2 = startPiece.field_6247;
+            List<StructurePiece> list3 = startPiece.field_6246;
+
+            while (!list2.isEmpty() || !list3.isEmpty()) {
+                if (list2.isEmpty()) {
+                    int l = random.nextInt(list3.size());
+                    StructurePiece structurePiece = list3.remove(l);
+                    structurePiece.fillOpenings(startPiece, this.children, random);
+                } else {
+                    int m = random.nextInt(list2.size());
+                    StructurePiece structurePiece2 = list2.remove(m);
+                    structurePiece2.fillOpenings(startPiece, this.children, random);
+                }
+            }
+
+            this.setBoundingBoxFromChildren();
+            int n = 0;
+
+            for (StructurePiece structurePiece3 : this.children) {
+                if (!(structurePiece3 instanceof VillagePieces.DelegatingPiece)) {
+                    n++;
+                }
+            }
+
+            this.valid = n > 2;
+        }
+
+        @Override
+        public boolean isValid() {
+            return this.valid;
+        }
+
+        @Override
+        public void serialize(NbtCompound nbt) {
+            super.serialize(nbt);
+            nbt.putBoolean("Valid", this.valid);
+        }
+
+        @Override
+        public void deserialize(NbtCompound nbt) {
+            super.deserialize(nbt);
+            this.valid = nbt.getBoolean("Valid");
+        }
     }
 }
 

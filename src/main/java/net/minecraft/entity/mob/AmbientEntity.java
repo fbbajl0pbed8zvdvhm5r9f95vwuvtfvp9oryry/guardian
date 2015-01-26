@@ -5,8 +5,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class AmbientEntity extends MobEntity implements EntityCategoryProvider {
-    public AmbientEntity(World var1) {
-        super(var1);
+    public AmbientEntity(World world) {
+        super(world);
     }
 
     @Override
@@ -15,7 +15,7 @@ public abstract class AmbientEntity extends MobEntity implements EntityCategoryP
     }
 
     @Override
-    protected boolean method_2537(PlayerEntity var1) {
+    protected boolean method_2537(PlayerEntity playerEntity) {
         return false;
     }
 }

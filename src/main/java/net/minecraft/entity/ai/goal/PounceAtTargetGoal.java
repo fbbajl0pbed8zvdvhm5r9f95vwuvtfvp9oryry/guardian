@@ -9,9 +9,9 @@ public class PounceAtTargetGoal extends Goal {
     LivingEntity attacker;
     float speed;
 
-    public PounceAtTargetGoal(MobEntity var1, float var2) {
-        this.mob = var1;
-        this.speed = var2;
+    public PounceAtTargetGoal(MobEntity mobEntity, float f) {
+        this.mob = mobEntity;
+        this.speed = f;
         this.setCategoryBits(5);
     }
 
@@ -21,8 +21,8 @@ public class PounceAtTargetGoal extends Goal {
         if (this.attacker == null) {
             return false;
         } else {
-            double var1 = this.mob.squaredDistanceTo(this.attacker);
-            if (var1 < 4.0 || var1 > 16.0) {
+            double d = this.mob.squaredDistanceTo(this.attacker);
+            if (d < 4.0 || d > 16.0) {
                 return false;
             } else {
                 return !this.mob.onGround ? false : this.mob.getRandom().nextInt(5) == 0;
@@ -37,11 +37,11 @@ public class PounceAtTargetGoal extends Goal {
 
     @Override
     public void start() {
-        double var1 = this.attacker.x - this.mob.x;
-        double var3 = this.attacker.z - this.mob.z;
-        float var5 = MathHelper.sqrt(var1 * var1 + var3 * var3);
-        this.mob.velocityX = this.mob.velocityX + (var1 / var5 * 0.5 * 0.8F + this.mob.velocityX * 0.2F);
-        this.mob.velocityZ = this.mob.velocityZ + (var3 / var5 * 0.5 * 0.8F + this.mob.velocityZ * 0.2F);
+        double d = this.attacker.x - this.mob.x;
+        double e = this.attacker.z - this.mob.z;
+        float f = MathHelper.sqrt(d * d + e * e);
+        this.mob.velocityX = this.mob.velocityX + (d / f * 0.5 * 0.8F + this.mob.velocityX * 0.2F);
+        this.mob.velocityZ = this.mob.velocityZ + (e / f * 0.5 * 0.8F + this.mob.velocityZ * 0.2F);
         this.mob.velocityY = this.speed;
     }
 }

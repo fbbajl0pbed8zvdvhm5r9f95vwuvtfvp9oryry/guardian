@@ -12,9 +12,9 @@ public class GoToWalkTargetGoal extends Goal {
     private double z;
     private double speed;
 
-    public GoToWalkTargetGoal(PathAwareEntity var1, double var2) {
-        this.mob = var1;
-        this.speed = var2;
+    public GoToWalkTargetGoal(PathAwareEntity pathAwareEntity, double d) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
         this.setCategoryBits(1);
     }
 
@@ -24,15 +24,15 @@ public class GoToWalkTargetGoal extends Goal {
             return false;
         }
 
-        BlockPos var1 = this.mob.getPositionTarget();
-        Vec3d var2 = RandomVectorGenerator.method_2800(this.mob, 16, 7, new Vec3d(var1.getX(), var1.getY(), var1.getZ()));
-        if (var2 == null) {
+        BlockPos blockPos = this.mob.getPositionTarget();
+        Vec3d vec3d = RandomVectorGenerator.method_2800(this.mob, 16, 7, new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+        if (vec3d == null) {
             return false;
         }
 
-        this.x = var2.x;
-        this.y = var2.y;
-        this.z = var2.z;
+        this.x = vec3d.x;
+        this.y = vec3d.y;
+        this.z = vec3d.z;
         return true;
     }
 

@@ -9,42 +9,60 @@ import net.minecraft.client.render.entity.PlayerModelPart;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
-public class CapeFeatureRenderer implements FeatureRenderer {
+public class CapeFeatureRenderer implements FeatureRenderer<AbstractClientPlayerEntity> {
     private final PlayerEntityRenderer playerRenderer;
 
-    public CapeFeatureRenderer(PlayerEntityRenderer var1) {
-        this.playerRenderer = var1;
+    public CapeFeatureRenderer(PlayerEntityRenderer playerEntityRenderer) {
+        this.playerRenderer = playerEntityRenderer;
     }
 
-    public void render(AbstractClientPlayerEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        if (var1.canRenderCapeTexture() && !var1.isInvisible() && var1.isPartVisible(PlayerModelPart.CAPE) && var1.getSkinId() != null) {
+    public void render(AbstractClientPlayerEntity abstractClientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
+        if (abstractClientPlayerEntity.canRenderCapeTexture()
+            && !abstractClientPlayerEntity.isInvisible()
+            && abstractClientPlayerEntity.isPartVisible(PlayerModelPart.CAPE)
+            && abstractClientPlayerEntity.getSkinId() != null) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            this.playerRenderer.bindTexture(var1.getSkinId());
+            this.playerRenderer.bindTexture(abstractClientPlayerEntity.getSkinId());
             GlStateManager.pushMatrix();
             GlStateManager.translate(0.0F, 0.0F, 0.125F);
-            double var9 = var1.capeX + (var1.prevCapeX - var1.capeX) * var4 - (var1.prevX + (var1.x - var1.prevX) * var4);
-            double var11 = var1.capeY + (var1.prevCapeY - var1.capeY) * var4 - (var1.prevY + (var1.y - var1.prevY) * var4);
-            double var13 = var1.capeZ + (var1.prevCapeZ - var1.capeZ) * var4 - (var1.prevZ + (var1.z - var1.prevZ) * var4);
-            float var15 = var1.prevBodyYaw + (var1.bodyYaw - var1.prevBodyYaw) * var4;
-            double var16 = MathHelper.sin(var15 * (float) Math.PI / 180.0F);
-            double var18 = -MathHelper.cos(var15 * (float) Math.PI / 180.0F);
-            float var20 = (float)var11 * 10.0F;
-            var20 = MathHelper.clamp(var20, -6.0F, 32.0F);
-            float var21 = (float)(var9 * var16 + var13 * var18) * 100.0F;
-            float var22 = (float)(var9 * var18 - var13 * var16) * 100.0F;
-            if (var21 < 0.0F) {
-                var21 = 0.0F;
+            double d = abstractClientPlayerEntity.capeX
+                + (abstractClientPlayerEntity.prevCapeX - abstractClientPlayerEntity.capeX) * h
+                - (abstractClientPlayerEntity.prevX + (abstractClientPlayerEntity.x - abstractClientPlayerEntity.prevX) * h);
+            double e = abstractClientPlayerEntity.capeY
+                + (abstractClientPlayerEntity.prevCapeY - abstractClientPlayerEntity.capeY) * h
+                - (abstractClientPlayerEntity.prevY + (abstractClientPlayerEntity.y - abstractClientPlayerEntity.prevY) * h);
+            double m = abstractClientPlayerEntity.capeZ
+                + (abstractClientPlayerEntity.prevCapeZ - abstractClientPlayerEntity.capeZ) * h
+                - (abstractClientPlayerEntity.prevZ + (abstractClientPlayerEntity.z - abstractClientPlayerEntity.prevZ) * h);
+            float n = abstractClientPlayerEntity.prevBodyYaw + (abstractClientPlayerEntity.bodyYaw - abstractClientPlayerEntity.prevBodyYaw) * h;
+            double o = MathHelper.sin(n * (float) Math.PI / 180.0F);
+            double p = -MathHelper.cos(n * (float) Math.PI / 180.0F);
+            float q = (float)e * 10.0F;
+            q = MathHelper.clamp(q, -6.0F, 32.0F);
+            float r = (float)(d * o + m * p) * 100.0F;
+            float s = (float)(d * p - m * o) * 100.0F;
+            if (r < 0.0F) {
+                r = 0.0F;
             }
 
-            float var23 = var1.prevStrideDistance + (var1.strideDistance - var1.prevStrideDistance) * var4;
-            var20 += MathHelper.sin((var1.prevHorizontalSpeed + (var1.horizontalSpeed - var1.prevHorizontalSpeed) * var4) * 6.0F) * 32.0F * var23;
-            if (var1.isSneaking()) {
-                var20 += 25.0F;
+            float t = abstractClientPlayerEntity.prevStrideDistance
+                + (abstractClientPlayerEntity.strideDistance - abstractClientPlayerEntity.prevStrideDistance) * h;
+            q += MathHelper.sin(
+                    (
+                            abstractClientPlayerEntity.prevHorizontalSpeed
+                                + (abstractClientPlayerEntity.horizontalSpeed - abstractClientPlayerEntity.prevHorizontalSpeed) * h
+                        )
+                        * 6.0F
+                )
+                * 32.0F
+                * t;
+            if (abstractClientPlayerEntity.isSneaking()) {
+                q += 25.0F;
             }
 
-            GlStateManager.rotate(6.0F + var21 / 2.0F + var20, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotate(var22 / 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotate(-var22 / 2.0F, 0.0F, 1.0F, 0.0F);
+            GlStateManager.rotate(6.0F + r / 2.0F + q, 1.0F, 0.0F, 0.0F);
+            GlStateManager.rotate(s / 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate(-s / 2.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotate(180.0F, 0.0F, 1.0F, 0.0F);
             this.playerRenderer.getModel().renderCape(0.0625F);
             GlStateManager.popMatrix();

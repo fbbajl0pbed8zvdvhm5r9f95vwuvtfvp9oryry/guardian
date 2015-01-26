@@ -13,25 +13,25 @@ import net.minecraft.screen.ScreenHandlerListener;
 public class CreativeInventoryListener implements ScreenHandlerListener {
     private final MinecraftClient client;
 
-    public CreativeInventoryListener(MinecraftClient var1) {
-        this.client = var1;
+    public CreativeInventoryListener(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
     }
 
     @Override
-    public void updateScreenHandler(ScreenHandler var1, List var2) {
+    public void updateScreenHandler(ScreenHandler handler, List<ItemStack> list) {
     }
 
     @Override
-    public void onScreenHandlerSlotUpdate(ScreenHandler var1, int var2, ItemStack var3) {
-        this.client.interactionManager.clickCreativeStack(var3, var2);
+    public void onScreenHandlerSlotUpdate(ScreenHandler handler, int slotId, ItemStack stack) {
+        this.client.interactionManager.clickCreativeStack(stack, slotId);
     }
 
     @Override
-    public void onScreenHandlerPropertyUpdate(ScreenHandler var1, int var2, int var3) {
+    public void onScreenHandlerPropertyUpdate(ScreenHandler handler, int propertyId, int value) {
     }
 
     @Override
-    public void onScreenHandlerInventoryUpdate(ScreenHandler var1, Inventory var2) {
+    public void onScreenHandlerInventoryUpdate(ScreenHandler handler, Inventory inventory) {
     }
 }
 

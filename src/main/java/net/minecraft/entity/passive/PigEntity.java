@@ -26,8 +26,8 @@ import net.minecraft.world.World;
 public class PigEntity extends AnimalEntity {
     private final PlayerControlGoal playerControlGoal;
 
-    public PigEntity(World var1) {
-        super(var1);
+    public PigEntity(World world) {
+        super(world);
         this.setBounds(0.9F, 0.9F);
         ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
@@ -51,8 +51,8 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean canBeControlledByRider() {
-        ItemStack var1 = ((PlayerEntity)this.rider).getStackInHand();
-        return var1 != null && var1.getItem() == Items.CARROT_ON_A_STICK;
+        ItemStack itemStack = ((PlayerEntity)this.rider).getStackInHand();
+        return itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK;
     }
 
     @Override
@@ -62,15 +62,15 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putBoolean("Saddle", this.isSaddled());
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("Saddle", this.isSaddled());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.setSaddled(var1.getBoolean("Saddle"));
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.setSaddled(nbt.getBoolean("Saddle"));
     }
 
     @Override
@@ -89,21 +89,21 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.pig.step", 0.15F, 1.0F);
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
-        if (super.method_2537(var1)) {
+    public boolean method_2537(PlayerEntity playerEntity) {
+        if (super.method_2537(playerEntity)) {
             return true;
         }
 
-        if (!this.isSaddled() || this.world.isClient || this.rider != null && this.rider != var1) {
+        if (!this.isSaddled() || this.world.isClient || this.rider != null && this.rider != playerEntity) {
             return false;
         }
 
-        var1.startRiding(this);
+        playerEntity.startRiding(this);
         return true;
     }
 
@@ -113,10 +113,10 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3) + 1 + this.random.nextInt(1 + var2);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        int i = this.random.nextInt(3) + 1 + this.random.nextInt(1 + lootingMultiplier);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int j = 0; j < i; j++) {
             if (this.isOnFire()) {
                 this.dropItem(Items.COOKED_PORKCHOP, 1);
             } else {
@@ -133,8 +133,8 @@ public class PigEntity extends AnimalEntity {
         return (this.dataTracker.getByte(16) & 1) != 0;
     }
 
-    public void setSaddled(boolean var1) {
-        if (var1) {
+    public void setSaddled(boolean bl) {
+        if (bl) {
             this.dataTracker.setProperty(16, (byte)1);
         } else {
             this.dataTracker.setProperty(16, (byte)0);
@@ -142,37 +142,37 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public void onLightningStrike(LightningBoltEntity var1) {
+    public void onLightningStrike(LightningBoltEntity lightning) {
         if (!this.world.isClient && !this.removed) {
-            ZombiePigmanEntity var2 = new ZombiePigmanEntity(this.world);
-            var2.setArmorSlot(0, new ItemStack(Items.GOLDEN_SWORD));
-            var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            var2.setAiDisabled(this.hasNoAi());
+            ZombiePigmanEntity zombiePigmanEntity = new ZombiePigmanEntity(this.world);
+            zombiePigmanEntity.setArmorSlot(0, new ItemStack(Items.GOLDEN_SWORD));
+            zombiePigmanEntity.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+            zombiePigmanEntity.setAiDisabled(this.hasNoAi());
             if (this.hasCustomName()) {
-                var2.setCustomName(this.getCustomName());
-                var2.setCustomNameVisible(this.isCustomNameVisible());
+                zombiePigmanEntity.setCustomName(this.getCustomName());
+                zombiePigmanEntity.setCustomNameVisible(this.isCustomNameVisible());
             }
 
-            this.world.spawnEntity(var2);
+            this.world.spawnEntity(zombiePigmanEntity);
             this.remove();
         }
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
-        super.handleFallDamage(var1, var2);
-        if (var1 > 5.0F && this.rider instanceof PlayerEntity) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
+        super.handleFallDamage(fallDistance, damageMultiplier);
+        if (fallDistance > 5.0F && this.rider instanceof PlayerEntity) {
             ((PlayerEntity)this.rider).incrementStat(AchievementsAndCriterions.FLY_PIG);
         }
     }
 
-    public PigEntity breed(PassiveEntity var1) {
+    public PigEntity breed(PassiveEntity passiveEntity) {
         return new PigEntity(this.world);
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.getItem() == Items.CARROT;
+    public boolean isBreedingItem(ItemStack stack) {
+        return stack != null && stack.getItem() == Items.CARROT;
     }
 
     public PlayerControlGoal getPlayerControlGoal() {

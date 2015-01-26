@@ -6,9 +6,9 @@ import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4834;
 import net.minecraft.client.ClientTickable;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.resource.ResourceReloadListener;
@@ -22,93 +22,97 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class TextureManager implements ClientTickable, ResourceReloadListener {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map textures = Maps.newHashMap();
-    private final List tickables = Lists.newArrayList();
-    private final Map dynamicIdCounter = Maps.newHashMap();
+    private final Map<Identifier, Texture> textures = Maps.newHashMap();
+    private final List<ClientTickable> tickables = Lists.newArrayList();
+    private final Map<String, Integer> dynamicIdCounter = Maps.newHashMap();
     private ResourceManager resourceManager;
 
-    public TextureManager(ResourceManager var1) {
-        this.resourceManager = var1;
+    public TextureManager(ResourceManager resourceManager) {
+        this.resourceManager = resourceManager;
     }
 
-    public void bindTexture(Identifier var1) {
-        Texture var2 = (Texture)this.textures.get(var1);
-        if (var2 == null) {
-            var2 = new ResourceTexture(var1);
-            this.loadTexture(var1, var2);
+    public void bindTexture(Identifier id) {
+        Texture texture = this.textures.get(id);
+        if (texture == null) {
+            texture = new ResourceTexture(id);
+            this.loadTexture(id, texture);
         }
 
-        TextureUtil.bindTexture(var2.getGlId());
+        TextureUtil.bindTexture(texture.getGlId());
     }
 
-    public boolean loadTickableTexture(Identifier var1, TickableTexture var2) {
-        if (this.loadTexture(var1, var2)) {
-            this.tickables.add(var2);
+    public boolean loadTickableTexture(Identifier identifier, TickableTexture texture) {
+        if (this.loadTexture(identifier, texture)) {
+            this.tickables.add(texture);
             return true;
         } else {
             return false;
         }
     }
 
-    public boolean loadTexture(Identifier var1, Texture var2) {
-        boolean var3 = true;
+    public boolean loadTexture(Identifier identifier, Texture texture) {
+        boolean bl = true;
 
         try {
-            var2.load(this.resourceManager);
-        } catch (IOException var8) {
-            LOGGER.warn("Failed to load texture: " + var1, var8);
-            var2 = TextureUtil.MISSING_TEXTURE;
-            this.textures.put(var1, var2);
-            var3 = false;
-        } catch (Throwable var9) {
-            CrashReport var5 = CrashReport.create(var9, "Registering texture");
-            CrashReportSection var6 = var5.addElement("Resource location being registered");
-            Texture var7 = var2;
-            var6.add("Resource location", var1);
-            var6.add("Texture object class", new class_4834(this, var7));
-            throw new CrashException(var5);
+            texture.load(this.resourceManager);
+        } catch (IOException iOException) {
+            LOGGER.warn("Failed to load texture: " + identifier, iOException);
+            texture = TextureUtil.MISSING_TEXTURE;
+            this.textures.put(identifier, texture);
+            bl = false;
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.create(throwable, "Registering texture");
+            CrashReportSection crashReportSection = crashReport.addElement("Resource location being registered");
+            final Texture texture2 = texture;
+            crashReportSection.add("Resource location", identifier);
+            crashReportSection.add("Texture object class", new Callable<String>() {
+                public String call() throws Exception {
+                    return texture2.getClass().getName();
+                }
+            });
+            throw new CrashException(crashReport);
         }
 
-        this.textures.put(var1, var2);
-        return var3;
+        this.textures.put(identifier, texture);
+        return bl;
     }
 
-    public Texture getTexture(Identifier var1) {
-        return (Texture)this.textures.get(var1);
+    public Texture getTexture(Identifier id) {
+        return this.textures.get(id);
     }
 
-    public Identifier registerDynamicTexture(String var1, NativeImageBackedTexture var2) {
-        Integer var3 = (Integer)this.dynamicIdCounter.get(var1);
-        if (var3 == null) {
-            var3 = 1;
+    public Identifier registerDynamicTexture(String prefix, NativeImageBackedTexture texture) {
+        Integer integer = this.dynamicIdCounter.get(prefix);
+        if (integer == null) {
+            integer = 1;
         } else {
-            var3 = var3 + 1;
+            integer = integer + 1;
         }
 
-        this.dynamicIdCounter.put(var1, var3);
-        Identifier var4 = new Identifier(String.format("dynamic/%s_%d", var1, var3));
-        this.loadTexture(var4, var2);
-        return var4;
+        this.dynamicIdCounter.put(prefix, integer);
+        Identifier identifier = new Identifier(String.format("dynamic/%s_%d", prefix, integer));
+        this.loadTexture(identifier, texture);
+        return identifier;
     }
 
     @Override
     public void tick() {
-        for (ClientTickable var2 : this.tickables) {
-            var2.tick();
+        for (ClientTickable clientTickable : this.tickables) {
+            clientTickable.tick();
         }
     }
 
-    public void close(Identifier var1) {
-        Texture var2 = this.getTexture(var1);
-        if (var2 != null) {
-            TextureUtil.deleteTexture(var2.getGlId());
+    public void close(Identifier id) {
+        Texture texture = this.getTexture(id);
+        if (texture != null) {
+            TextureUtil.deleteTexture(texture.getGlId());
         }
     }
 
     @Override
-    public void reload(ResourceManager var1) {
-        for (Entry var3 : this.textures.entrySet()) {
-            this.loadTexture((Identifier)var3.getKey(), (Texture)var3.getValue());
+    public void reload(ResourceManager resourceManager) {
+        for (Entry<Identifier, Texture> entry : this.textures.entrySet()) {
+            this.loadTexture(entry.getKey(), entry.getValue());
         }
     }
 }

@@ -5,8 +5,8 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class ClientException extends Exception {
-    public ClientException(String var1) {
-        super(var1);
+    public ClientException(String string) {
+        super(string);
     }
 }
 

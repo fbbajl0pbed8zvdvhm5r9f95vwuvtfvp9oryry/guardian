@@ -7,8 +7,8 @@ public class SitGoal extends Goal {
     private TameableEntity tameable;
     private boolean enabledWithOwner;
 
-    public SitGoal(TameableEntity var1) {
-        this.tameable = var1;
+    public SitGoal(TameableEntity tameableEntity) {
+        this.tameable = tameableEntity;
         this.setCategoryBits(5);
     }
 
@@ -21,11 +21,11 @@ public class SitGoal extends Goal {
         } else if (!this.tameable.onGround) {
             return false;
         } else {
-            LivingEntity var1 = this.tameable.getOwner();
-            if (var1 == null) {
+            LivingEntity livingEntity = this.tameable.getOwner();
+            if (livingEntity == null) {
                 return true;
             } else {
-                return this.tameable.squaredDistanceTo(var1) < 144.0 && var1.getAttacker() != null ? false : this.enabledWithOwner;
+                return this.tameable.squaredDistanceTo(livingEntity) < 144.0 && livingEntity.getAttacker() != null ? false : this.enabledWithOwner;
             }
         }
     }
@@ -41,8 +41,8 @@ public class SitGoal extends Goal {
         this.tameable.setSitting(false);
     }
 
-    public void setEnabledWithOwner(boolean var1) {
-        this.enabledWithOwner = var1;
+    public void setEnabledWithOwner(boolean enabledWithOwner) {
+        this.enabledWithOwner = enabledWithOwner;
     }
 }
 

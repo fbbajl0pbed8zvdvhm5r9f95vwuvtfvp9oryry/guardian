@@ -12,8 +12,8 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class RainSplashParticle extends Particle {
-    protected RainSplashParticle(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected RainSplashParticle(World world, double d, double e, double f) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX *= 0.3F;
         this.velocityY = Math.random() * 0.2F + 0.1F;
         this.velocityZ *= 0.3F;
@@ -49,23 +49,31 @@ public class RainSplashParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        BlockPos var1 = new BlockPos(this);
-        BlockState var2 = this.world.getBlockState(var1);
-        Block var3 = var2.getBlock();
-        var3.setBoundingBox(this.world, var1);
-        Material var4 = var2.getBlock().getMaterial();
-        if (var4.isFluid() || var4.isSolid()) {
-            double var5 = 0.0;
-            if (var2.getBlock() instanceof AbstractFluidBlock) {
-                var5 = 1.0F - AbstractFluidBlock.getHeightPercent((Integer)var2.get(AbstractFluidBlock.LEVEL));
+        BlockPos blockPos = new BlockPos(this);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        block.setBoundingBox(this.world, blockPos);
+        Material material = blockState.getBlock().getMaterial();
+        if (material.isFluid() || material.isSolid()) {
+            double d = 0.0;
+            if (blockState.getBlock() instanceof AbstractFluidBlock) {
+                d = 1.0F - AbstractFluidBlock.getHeightPercent(blockState.get(AbstractFluidBlock.LEVEL));
             } else {
-                var5 = var3.getMaxY();
+                d = block.getMaxY();
             }
 
-            double var7 = MathHelper.floor(this.y) + var5;
-            if (this.y < var7) {
+            double e = MathHelper.floor(this.y) + d;
+            if (this.y < e) {
                 this.remove();
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new RainSplashParticle(world, x, y, z);
         }
     }
 }

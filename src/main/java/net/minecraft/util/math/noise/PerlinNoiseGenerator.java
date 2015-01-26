@@ -7,50 +7,50 @@ public class PerlinNoiseGenerator extends AbstractNoiseGenerator {
     private NoiseSampler[] samplers;
     private int samplersCount;
 
-    public PerlinNoiseGenerator(Random var1, int var2) {
-        this.samplersCount = var2;
-        this.samplers = new NoiseSampler[var2];
+    public PerlinNoiseGenerator(Random random, int i) {
+        this.samplersCount = i;
+        this.samplers = new NoiseSampler[i];
 
-        for (int var3 = 0; var3 < var2; var3++) {
-            this.samplers[var3] = new NoiseSampler(var1);
+        for (int j = 0; j < i; j++) {
+            this.samplers[j] = new NoiseSampler(random);
         }
     }
 
-    public double noise(double var1, double var3) {
-        double var5 = 0.0;
-        double var7 = 1.0;
+    public double noise(double x, double y) {
+        double d = 0.0;
+        double e = 1.0;
 
-        for (int var9 = 0; var9 < this.samplersCount; var9++) {
-            var5 += this.samplers[var9].sample(var1 * var7, var3 * var7) / var7;
-            var7 /= 2.0;
+        for (int i = 0; i < this.samplersCount; i++) {
+            d += this.samplers[i].sample(x * e, y * e) / e;
+            e /= 2.0;
         }
 
-        return var5;
+        return d;
     }
 
-    public double[] method_6580(double[] var1, double var2, double var4, int var6, int var7, double var8, double var10, double var12) {
-        return this.method_6581(var1, var2, var4, var6, var7, var8, var10, var12, 0.5);
+    public double[] method_6580(double[] ds, double d, double e, int i, int j, double f, double g, double h) {
+        return this.method_6581(ds, d, e, i, j, f, g, h, 0.5);
     }
 
-    public double[] method_6581(double[] var1, double var2, double var4, int var6, int var7, double var8, double var10, double var12, double var14) {
-        if (var1 != null && var1.length >= var6 * var7) {
-            for (int var16 = 0; var16 < var1.length; var16++) {
-                var1[var16] = 0.0;
+    public double[] method_6581(double[] ds, double d, double e, int i, int j, double f, double g, double h, double k) {
+        if (ds != null && ds.length >= i * j) {
+            for (int l = 0; l < ds.length; l++) {
+                ds[l] = 0.0;
             }
         } else {
-            var1 = new double[var6 * var7];
+            ds = new double[i * j];
         }
 
-        double var21 = 1.0;
-        double var18 = 1.0;
+        double m = 1.0;
+        double n = 1.0;
 
-        for (int var20 = 0; var20 < this.samplersCount; var20++) {
-            this.samplers[var20].method_6584(var1, var2, var4, var6, var7, var8 * var18 * var21, var10 * var18 * var21, 0.55 / var21);
-            var18 *= var12;
-            var21 *= var14;
+        for (int o = 0; o < this.samplersCount; o++) {
+            this.samplers[o].method_6584(ds, d, e, i, j, f * n * m, g * n * m, 0.55 / m);
+            n *= h;
+            m *= k;
         }
 
-        return var1;
+        return ds;
     }
 }
 

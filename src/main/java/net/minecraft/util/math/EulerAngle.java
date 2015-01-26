@@ -8,34 +8,34 @@ public class EulerAngle {
     protected final float yaw;
     protected final float roll;
 
-    public EulerAngle(float var1, float var2, float var3) {
-        this.pitch = var1;
-        this.yaw = var2;
-        this.roll = var3;
+    public EulerAngle(float f, float g, float h) {
+        this.pitch = f;
+        this.yaw = g;
+        this.roll = h;
     }
 
-    public EulerAngle(NbtList var1) {
-        this.pitch = var1.getFloat(0);
-        this.yaw = var1.getFloat(1);
-        this.roll = var1.getFloat(2);
+    public EulerAngle(NbtList nbtList) {
+        this.pitch = nbtList.getFloat(0);
+        this.yaw = nbtList.getFloat(1);
+        this.roll = nbtList.getFloat(2);
     }
 
     public NbtList serialize() {
-        NbtList var1 = new NbtList();
-        var1.add(new NbtFloat(this.pitch));
-        var1.add(new NbtFloat(this.yaw));
-        var1.add(new NbtFloat(this.roll));
-        return var1;
+        NbtList nbtList = new NbtList();
+        nbtList.add(new NbtFloat(this.pitch));
+        nbtList.add(new NbtFloat(this.yaw));
+        nbtList.add(new NbtFloat(this.roll));
+        return nbtList;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof EulerAngle)) {
+    public boolean equals(Object object) {
+        if (!(object instanceof EulerAngle)) {
             return false;
         }
 
-        EulerAngle var2 = (EulerAngle)var1;
-        return this.pitch == var2.pitch && this.yaw == var2.yaw && this.roll == var2.roll;
+        EulerAngle eulerAngle = (EulerAngle)object;
+        return this.pitch == eulerAngle.pitch && this.yaw == eulerAngle.yaw && this.roll == eulerAngle.roll;
     }
 
     public float getPitch() {

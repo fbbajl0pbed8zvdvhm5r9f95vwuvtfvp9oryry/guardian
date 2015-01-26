@@ -19,16 +19,16 @@ public class LevelGeneratorType {
     private boolean versioned;
     private boolean info;
 
-    private LevelGeneratorType(int var1, String var2) {
-        this(var1, var2, 0);
+    private LevelGeneratorType(int i, String string) {
+        this(i, string, 0);
     }
 
-    private LevelGeneratorType(int var1, String var2, int var3) {
-        this.name = var2;
-        this.version = var3;
+    private LevelGeneratorType(int i, String string, int j) {
+        this.name = string;
+        this.version = j;
         this.visible = true;
-        this.id = var1;
-        TYPES[var1] = this;
+        this.id = i;
+        TYPES[i] = this;
     }
 
     public String getName() {
@@ -49,12 +49,12 @@ public class LevelGeneratorType {
         return this.version;
     }
 
-    public LevelGeneratorType getTypeForVersion(int var1) {
-        return this == DEFAULT && var1 == 0 ? DEFAULT_1_1 : this;
+    public LevelGeneratorType getTypeForVersion(int version) {
+        return this == DEFAULT && version == 0 ? DEFAULT_1_1 : this;
     }
 
-    private LevelGeneratorType setVisible(boolean var1) {
-        this.visible = var1;
+    private LevelGeneratorType setVisible(boolean visible) {
+        this.visible = visible;
         return this;
     }
 
@@ -72,10 +72,10 @@ public class LevelGeneratorType {
         return this.versioned;
     }
 
-    public static LevelGeneratorType getTypeFromName(String var0) {
-        for (int var1 = 0; var1 < TYPES.length; var1++) {
-            if (TYPES[var1] != null && TYPES[var1].name.equalsIgnoreCase(var0)) {
-                return TYPES[var1];
+    public static LevelGeneratorType getTypeFromName(String name) {
+        for (int i = 0; i < TYPES.length; i++) {
+            if (TYPES[i] != null && TYPES[i].name.equalsIgnoreCase(name)) {
+                return TYPES[i];
             }
         }
 

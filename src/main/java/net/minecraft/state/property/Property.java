@@ -2,13 +2,13 @@ package net.minecraft.state.property;
 
 import java.util.Collection;
 
-public interface Property {
+public interface Property<T extends Comparable<T>> {
     String getName();
 
-    Collection getValues();
+    Collection<T> getValues();
 
-    Class getType();
+    Class<T> getType();
 
-    String name(Comparable value);
+    String name(T value);
 }
 

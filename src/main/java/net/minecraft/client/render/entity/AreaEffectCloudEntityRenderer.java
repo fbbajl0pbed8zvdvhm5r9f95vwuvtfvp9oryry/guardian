@@ -7,21 +7,21 @@ import net.minecraft.entity.Entity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class AreaEffectCloudEntityRenderer extends EntityRenderer {
-    public AreaEffectCloudEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1);
+public class AreaEffectCloudEntityRenderer extends EntityRenderer<Entity> {
+    public AreaEffectCloudEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher);
     }
 
     @Override
-    public void render(Entity var1, double var2, double var4, double var6, float var8, float var9) {
+    public void render(Entity entity, double x, double y, double z, float yaw, float tickDelta) {
         GlStateManager.pushMatrix();
-        method_1527(var1.getBoundingBox(), var2 - var1.prevTickX, var4 - var1.prevTickY, var6 - var1.prevTickZ);
+        method_1527(entity.getBoundingBox(), x - entity.prevTickX, y - entity.prevTickY, z - entity.prevTickZ);
         GlStateManager.popMatrix();
-        super.render(var1, var2, var4, var6, var8, var9);
+        super.render(entity, x, y, z, yaw, tickDelta);
     }
 
     @Override
-    protected Identifier getTexture(Entity var1) {
+    protected Identifier getTexture(Entity entity) {
         return null;
     }
 }

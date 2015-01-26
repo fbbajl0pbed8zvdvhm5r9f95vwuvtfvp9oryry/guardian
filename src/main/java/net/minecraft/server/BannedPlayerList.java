@@ -4,40 +4,40 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.io.File;
 
-public class BannedPlayerList extends ServerConfigList {
-    public BannedPlayerList(File var1) {
-        super(var1);
+public class BannedPlayerList extends ServerConfigList<GameProfile, BannedPlayerEntry> {
+    public BannedPlayerList(File file) {
+        super(file);
     }
 
     @Override
-    protected ServerConfigEntry fromJson(JsonObject var1) {
-        return new BannedPlayerEntry(var1);
+    protected ServerConfigEntry<GameProfile> fromJson(JsonObject jsonObject) {
+        return new BannedPlayerEntry(jsonObject);
     }
 
-    public boolean contains(GameProfile var1) {
-        return this.contains(var1);
+    public boolean contains(GameProfile profile) {
+        return this.contains(profile);
     }
 
     @Override
     public String[] getNames() {
-        String[] var1 = new String[this.values().size()];
-        int var2 = 0;
+        String[] strings = new String[this.values().size()];
+        int i = 0;
 
-        for (BannedPlayerEntry var4 : this.values().values()) {
-            var1[var2++] = ((GameProfile)var4.getKey()).getName();
+        for (BannedPlayerEntry bannedPlayerEntry : this.values().values()) {
+            strings[i++] = bannedPlayerEntry.getKey().getName();
         }
 
-        return var1;
+        return strings;
     }
 
-    protected String toString(GameProfile var1) {
-        return var1.getId().toString();
+    protected String toString(GameProfile gameProfile) {
+        return gameProfile.getId().toString();
     }
 
-    public GameProfile getBannedPlayer(String var1) {
-        for (BannedPlayerEntry var3 : this.values().values()) {
-            if (var1.equalsIgnoreCase(((GameProfile)var3.getKey()).getName())) {
-                return (GameProfile)var3.getKey();
+    public GameProfile getBannedPlayer(String playerName) {
+        for (BannedPlayerEntry bannedPlayerEntry : this.values().values()) {
+            if (playerName.equalsIgnoreCase(bannedPlayerEntry.getKey().getName())) {
+                return bannedPlayerEntry.getKey();
             }
         }
 

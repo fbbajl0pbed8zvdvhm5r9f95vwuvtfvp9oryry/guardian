@@ -8,13 +8,13 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 @Environment(EnvType.CLIENT)
-public class FlyingPotionEntityRenderer extends FlyingItemEntityRenderer {
-    public FlyingPotionEntityRenderer(EntityRenderDispatcher var1, ItemRenderer var2) {
-        super(var1, Items.POTION, var2);
+public class FlyingPotionEntityRenderer extends FlyingItemEntityRenderer<PotionEntity> {
+    public FlyingPotionEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, ItemRenderer itemRenderer) {
+        super(entityRenderDispatcher, Items.POTION, itemRenderer);
     }
 
-    public ItemStack createStack(PotionEntity var1) {
-        return new ItemStack(this.item, 1, var1.method_3237());
+    public ItemStack createStack(PotionEntity potionEntity) {
+        return new ItemStack(this.item, 1, potionEntity.method_3237());
     }
 }
 

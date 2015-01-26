@@ -4,49 +4,49 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.GameOption;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class OptionSliderWidget extends ButtonWidget {
     private float value = 1.0F;
     public boolean dragging;
-    private GameOption field_7740;
+    private GameOptions.Option option;
     private final float min;
     private final float max;
 
-    public OptionSliderWidget(int var1, int var2, int var3, GameOption var4) {
-        this(var1, var2, var3, var4, 0.0F, 1.0F);
+    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option) {
+        this(i, j, k, option, 0.0F, 1.0F);
     }
 
-    public OptionSliderWidget(int var1, int var2, int var3, GameOption var4, float var5, float var6) {
-        super(var1, var2, var3, 150, 20, "");
-        this.field_7740 = var4;
-        this.min = var5;
-        this.max = var6;
-        MinecraftClient var7 = MinecraftClient.getInstance();
-        this.value = var4.method_6660(var7.options.getFLoatOption(var4));
-        this.message = var7.options.getStringOption(var4);
+    public OptionSliderWidget(int i, int j, int k, GameOptions.Option option, float f, float g) {
+        super(i, j, k, 150, 20, "");
+        this.option = option;
+        this.min = f;
+        this.max = g;
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        this.value = option.getRatio(minecraftClient.options.getIntValue(option));
+        this.message = minecraftClient.options.getValueMessage(option);
     }
 
     @Override
-    protected int getYImage(boolean var1) {
+    protected int getYImage(boolean isHovered) {
         return 0;
     }
 
     @Override
-    protected void mouseDragged(MinecraftClient var1, int var2, int var3) {
+    protected void mouseDragged(MinecraftClient client, int mouseX, int mouseY) {
         if (this.visible) {
             if (this.dragging) {
-                this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
+                this.value = (float)(mouseX - (this.x + 4)) / (this.width - 8);
                 this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
-                float var4 = this.field_7740.method_6661(this.value);
-                var1.options.setOption(this.field_7740, var4);
-                this.value = this.field_7740.method_6660(var4);
-                this.message = var1.options.getStringOption(this.field_7740);
+                float f = this.option.getValue(this.value);
+                client.options.setValue(this.option, f);
+                this.value = this.option.getRatio(f);
+                this.message = client.options.getValueMessage(this.option);
             }
 
-            var1.getTextureManager().bindTexture(WIDGETS_LOCATION);
+            client.getTextureManager().bindTexture(WIDGETS_LOCATION);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             this.drawTexture(this.x + (int)(this.value * (this.width - 8)), this.y, 0, 66, 4, 20);
             this.drawTexture(this.x + (int)(this.value * (this.width - 8)) + 4, this.y, 196, 66, 4, 20);
@@ -54,12 +54,12 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
-        if (super.isMouseOver(var1, var2, var3)) {
-            this.value = (float)(var2 - (this.x + 4)) / (this.width - 8);
+    public boolean isMouseOver(MinecraftClient client, int mouseX, int mouseY) {
+        if (super.isMouseOver(client, mouseX, mouseY)) {
+            this.value = (float)(mouseX - (this.x + 4)) / (this.width - 8);
             this.value = MathHelper.clamp(this.value, 0.0F, 1.0F);
-            var1.options.setOption(this.field_7740, this.field_7740.method_6661(this.value));
-            this.message = var1.options.getStringOption(this.field_7740);
+            client.options.setValue(this.option, this.option.getValue(this.value));
+            this.message = client.options.getValueMessage(this.option);
             this.dragging = true;
             return true;
         } else {
@@ -68,7 +68,7 @@ public class OptionSliderWidget extends ButtonWidget {
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
+    public void mouseReleased(int mouseX, int mouseY) {
         this.dragging = false;
     }
 }

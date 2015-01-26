@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2558;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.LivingEntity;
@@ -17,7 +15,7 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LadderBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
 
     protected LadderBlock() {
         super(Material.DECORATION);
@@ -26,36 +24,36 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
-        this.setBoundingBox(var1, var2);
-        return super.getCollisionBox(var1, var2, var3);
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
+        this.setBoundingBox(world, pos);
+        return super.getCollisionBox(world, pos, state);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getSelectionBox(World var1, BlockPos var2) {
-        this.setBoundingBox(var1, var2);
-        return super.getSelectionBox(var1, var2);
+    public Box getSelectionBox(World world, BlockPos pos) {
+        this.setBoundingBox(world, pos);
+        return super.getSelectionBox(world, pos);
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        if (var3.getBlock() == this) {
-            float var4 = 0.125F;
-            switch ((Direction)var3.get(FACING)) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        BlockState blockState = view.getBlockState(pos);
+        if (blockState.getBlock() == this) {
+            float f = 0.125F;
+            switch ((Direction)blockState.get(FACING)) {
                 case NORTH:
-                    this.setBoundingBox(0.0F, 0.0F, 1.0F - var4, 1.0F, 1.0F, 1.0F);
+                    this.setBoundingBox(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
                     break;
                 case SOUTH:
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, var4);
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
                     break;
                 case WEST:
-                    this.setBoundingBox(1.0F - var4, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.setBoundingBox(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
                     break;
                 case EAST:
                 default:
-                    this.setBoundingBox(0.0F, 0.0F, 0.0F, var4, 1.0F, 1.0F);
+                    this.setBoundingBox(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
             }
         }
     }
@@ -71,25 +69,25 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2.west()).getBlock().isFullCube()) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        if (world.getBlockState(pos.west()).getBlock().isFullCube()) {
             return true;
-        } else if (var1.getBlockState(var2.east()).getBlock().isFullCube()) {
+        } else if (world.getBlockState(pos.east()).getBlock().isFullCube()) {
             return true;
         } else {
-            return var1.getBlockState(var2.north()).getBlock().isFullCube() ? true : var1.getBlockState(var2.south()).getBlock().isFullCube();
+            return world.getBlockState(pos.north()).getBlock().isFullCube() ? true : world.getBlockState(pos.south()).getBlock().isFullCube();
         }
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (var3.method_10538().method_10546() && this.isOppositeFull(var1, var2, var3)) {
-            return this.getDefaultState().with(FACING, var3);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        if (dir.getAxis().isHorizontal() && this.isOppositeFull(world, pos, dir)) {
+            return this.getDefaultState().with(FACING, dir);
         }
 
-        for (Direction var10 : class_2560.HORIZONTAL) {
-            if (this.isOppositeFull(var1, var2, var10)) {
-                return this.getDefaultState().with(FACING, var10);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (this.isOppositeFull(world, pos, direction)) {
+                return this.getDefaultState().with(FACING, direction);
             }
         }
 
@@ -97,28 +95,28 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        Direction var5 = (Direction)var3.get(FACING);
-        if (!this.isOppositeFull(var1, var2, var5)) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        Direction direction = state.get(FACING);
+        if (!this.isOppositeFull(world, pos, direction)) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
 
-        super.neighborUpdate(var1, var2, var3, var4);
+        super.neighborUpdate(world, pos, state, block);
     }
 
-    protected boolean isOppositeFull(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2.offset(var3.getOpposite())).getBlock().isFullCube();
+    protected boolean isOppositeFull(World world, BlockPos pos, Direction dir) {
+        return world.getBlockState(pos.offset(dir.getOpposite())).getBlock().isFullCube();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        Direction var2 = Direction.getById(var1);
-        if (var2.method_10538() == class_2558.Y) {
-            var2 = Direction.NORTH;
+    public BlockState stateFromData(int data) {
+        Direction direction = Direction.getById(data);
+        if (direction.getAxis() == Direction.Axis.Y) {
+            direction = Direction.NORTH;
         }
 
-        return this.getDefaultState().with(FACING, var2);
+        return this.getDefaultState().with(FACING, direction);
     }
 
     @Environment(EnvType.CLIENT)
@@ -128,8 +126,8 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((Direction)var1.get(FACING)).getId();
+    public int getData(BlockState state) {
+        return state.get(FACING).getId();
     }
 
     @Override

@@ -1,113 +1,113 @@
 package net.minecraft.network.packet.s2c.play;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.io.IOException;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
-import net.minecraft.network.class_673;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkSection;
 
-public class ChunkDataS2CPacket implements Packet {
+public class ChunkDataS2CPacket implements Packet<ClientPlayPacketListener> {
     private int chunkX;
     private int chunkZ;
-    private class_673 field_11610;
+    private ChunkDataS2CPacket.ExtraData extraData;
     private boolean isFullChunk;
 
     public ChunkDataS2CPacket() {
     }
 
-    public ChunkDataS2CPacket(Chunk var1, boolean var2, int var3) {
-        this.chunkX = var1.chunkX;
-        this.chunkZ = var1.chunkZ;
-        this.isFullChunk = var2;
-        this.field_11610 = method_10660(var1, var2, !var1.getWorld().dimension.hasNoSkylight(), var3);
+    public ChunkDataS2CPacket(Chunk chunk, boolean bl, int i) {
+        this.chunkX = chunk.chunkX;
+        this.chunkZ = chunk.chunkZ;
+        this.isFullChunk = bl;
+        this.extraData = createExtraData(chunk, bl, !chunk.getWorld().dimension.hasNoSkylight(), i);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.chunkX = var1.readInt();
-        this.chunkZ = var1.readInt();
-        this.isFullChunk = var1.readBoolean();
-        this.field_11610 = new class_673();
-        this.field_11610.field_2489 = var1.readShort();
-        this.field_11610.field_2488 = var1.readByteArray();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.chunkX = buf.readInt();
+        this.chunkZ = buf.readInt();
+        this.isFullChunk = buf.readBoolean();
+        this.extraData = new ChunkDataS2CPacket.ExtraData();
+        this.extraData.size = buf.readShort();
+        this.extraData.bytes = buf.readByteArray();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.chunkX);
-        var1.writeInt(this.chunkZ);
-        var1.writeBoolean(this.isFullChunk);
-        var1.writeShort((short)(this.field_11610.field_2489 & 65535));
-        var1.writeByteArray(this.field_11610.field_2488);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeInt(this.chunkX);
+        buf.writeInt(this.chunkZ);
+        buf.writeBoolean(this.isFullChunk);
+        buf.writeShort((short)(this.extraData.size & 65535));
+        buf.writeByteArray(this.extraData.bytes);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onChunkData(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onChunkData(this);
     }
 
     @Environment(EnvType.CLIENT)
     public byte[] method_7757() {
-        return this.field_11610.field_2488;
+        return this.extraData.bytes;
     }
 
-    protected static int method_10659(int var0, boolean var1, boolean var2) {
-        int var3 = var0 * 2 * 16 * 16 * 16;
-        int var4 = var0 * 16 * 16 * 16 / 2;
-        int var5 = var1 ? var0 * 16 * 16 * 16 / 2 : 0;
-        int var6 = var2 ? 256 : 0;
-        return var3 + var4 + var5 + var6;
+    protected static int method_10659(int i, boolean bl, boolean bl2) {
+        int j = i * 2 * 16 * 16 * 16;
+        int k = i * 16 * 16 * 16 / 2;
+        int l = bl ? i * 16 * 16 * 16 / 2 : 0;
+        int m = bl2 ? 256 : 0;
+        return j + k + l + m;
     }
 
-    public static class_673 method_10660(Chunk var0, boolean var1, boolean var2, int var3) {
-        ChunkSection[] var4 = var0.getBlockStorage();
-        class_673 var5 = new class_673();
-        ArrayList var6 = Lists.newArrayList();
+    public static ChunkDataS2CPacket.ExtraData createExtraData(Chunk chunk, boolean load, boolean notNether, int i) {
+        ChunkSection[] chunkSections = chunk.getBlockStorage();
+        ChunkDataS2CPacket.ExtraData extraData = new ChunkDataS2CPacket.ExtraData();
+        List<ChunkSection> list = Lists.newArrayList();
 
-        for (int var7 = 0; var7 < var4.length; var7++) {
-            ChunkSection var8 = var4[var7];
-            if (var8 != null && (!var1 || !var8.isEmpty()) && (var3 & 1 << var7) != 0) {
-                var5.field_2489 |= 1 << var7;
-                var6.add(var8);
+        for (int j = 0; j < chunkSections.length; j++) {
+            ChunkSection chunkSection = chunkSections[j];
+            if (chunkSection != null && (!load || !chunkSection.isEmpty()) && (i & 1 << j) != 0) {
+                extraData.size |= 1 << j;
+                list.add(chunkSection);
             }
         }
 
-        var5.field_2488 = new byte[method_10659(Integer.bitCount(var5.field_2489), var2, var1)];
-        int var15 = 0;
+        extraData.bytes = new byte[method_10659(Integer.bitCount(extraData.size), notNether, load)];
+        int k = 0;
 
-        for (ChunkSection var9 : var6) {
-            char[] var10 = var9.getBlockStates();
+        for (ChunkSection chunkSection2 : list) {
+            char[] cs = chunkSection2.getBlockStates();
 
-            for (char var14 : var10) {
-                var5.field_2488[var15++] = (byte)(var14 & 0xFF);
-                var5.field_2488[var15++] = (byte)(var14 >> '\b' & 0xFF);
+            for (char c : cs) {
+                extraData.bytes[k++] = (byte)(c & 0xFF);
+                extraData.bytes[k++] = (byte)(c >> '\b' & 0xFF);
             }
         }
 
-        for (ChunkSection var20 : var6) {
-            var15 = method_10661(var20.getBlockLight().getValue(), var5.field_2488, var15);
+        for (ChunkSection chunkSection3 : list) {
+            k = method_10661(chunkSection3.getBlockLight().getValue(), extraData.bytes, k);
         }
 
-        if (var2) {
-            for (ChunkSection var21 : var6) {
-                var15 = method_10661(var21.getSkyLight().getValue(), var5.field_2488, var15);
+        if (notNether) {
+            for (ChunkSection chunkSection4 : list) {
+                k = method_10661(chunkSection4.getSkyLight().getValue(), extraData.bytes, k);
             }
         }
 
-        if (var1) {
-            method_10661(var0.getBiomeArray(), var5.field_2488, var15);
+        if (load) {
+            method_10661(chunk.getBiomeArray(), extraData.bytes, k);
         }
 
-        return var5;
+        return extraData;
     }
 
-    private static int method_10661(byte[] var0, byte[] var1, int var2) {
-        System.arraycopy(var0, 0, var1, var2, var0.length);
-        return var2 + var0.length;
+    private static int method_10661(byte[] bs, byte[] cs, int i) {
+        System.arraycopy(bs, 0, cs, i, bs.length);
+        return i + bs.length;
     }
 
     @Environment(EnvType.CLIENT)
@@ -122,12 +122,17 @@ public class ChunkDataS2CPacket implements Packet {
 
     @Environment(EnvType.CLIENT)
     public int method_7760() {
-        return this.field_11610.field_2489;
+        return this.extraData.size;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean shouldLoad() {
         return this.isFullChunk;
+    }
+
+    public static class ExtraData {
+        public byte[] bytes;
+        public int size;
     }
 }
 

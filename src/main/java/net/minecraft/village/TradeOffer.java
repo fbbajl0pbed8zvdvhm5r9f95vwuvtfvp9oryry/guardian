@@ -14,29 +14,29 @@ public class TradeOffer {
     private int maxUses;
     private boolean rewardingPlayerExperience;
 
-    public TradeOffer(NbtCompound var1) {
-        this.readNbt(var1);
+    public TradeOffer(NbtCompound nbtCompound) {
+        this.readNbt(nbtCompound);
     }
 
-    public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3) {
-        this(var1, var2, var3, 0, 7);
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3) {
+        this(itemStack, itemStack2, itemStack3, 0, 7);
     }
 
-    public TradeOffer(ItemStack var1, ItemStack var2, ItemStack var3, int var4, int var5) {
-        this.stack1 = var1;
-        this.stack2 = var2;
-        this.result = var3;
-        this.uses = var4;
-        this.maxUses = var5;
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2, ItemStack itemStack3, int i, int j) {
+        this.stack1 = itemStack;
+        this.stack2 = itemStack2;
+        this.result = itemStack3;
+        this.uses = i;
+        this.maxUses = j;
         this.rewardingPlayerExperience = true;
     }
 
-    public TradeOffer(ItemStack var1, ItemStack var2) {
-        this(var1, null, var2);
+    public TradeOffer(ItemStack itemStack, ItemStack itemStack2) {
+        this(itemStack, null, itemStack2);
     }
 
-    public TradeOffer(ItemStack var1, Item var2) {
-        this(var1, new ItemStack(var2));
+    public TradeOffer(ItemStack itemStack, Item item) {
+        this(itemStack, new ItemStack(item));
     }
 
     public ItemStack getFirstStack() {
@@ -67,8 +67,8 @@ public class TradeOffer {
         this.uses++;
     }
 
-    public void increaseSpecialPrice(int var1) {
-        this.maxUses += var1;
+    public void increaseSpecialPrice(int uses) {
+        this.maxUses += uses;
     }
 
     public boolean isDisabled() {
@@ -84,44 +84,44 @@ public class TradeOffer {
         return this.rewardingPlayerExperience;
     }
 
-    public void readNbt(NbtCompound var1) {
-        NbtCompound var2 = var1.getCompound("buy");
-        this.stack1 = ItemStack.fromNbt(var2);
-        NbtCompound var3 = var1.getCompound("sell");
-        this.result = ItemStack.fromNbt(var3);
-        if (var1.contains("buyB", 10)) {
-            this.stack2 = ItemStack.fromNbt(var1.getCompound("buyB"));
+    public void readNbt(NbtCompound nbt) {
+        NbtCompound nbtCompound = nbt.getCompound("buy");
+        this.stack1 = ItemStack.fromNbt(nbtCompound);
+        NbtCompound nbtCompound2 = nbt.getCompound("sell");
+        this.result = ItemStack.fromNbt(nbtCompound2);
+        if (nbt.contains("buyB", 10)) {
+            this.stack2 = ItemStack.fromNbt(nbt.getCompound("buyB"));
         }
 
-        if (var1.contains("uses", 99)) {
-            this.uses = var1.getInt("uses");
+        if (nbt.contains("uses", 99)) {
+            this.uses = nbt.getInt("uses");
         }
 
-        if (var1.contains("maxUses", 99)) {
-            this.maxUses = var1.getInt("maxUses");
+        if (nbt.contains("maxUses", 99)) {
+            this.maxUses = nbt.getInt("maxUses");
         } else {
             this.maxUses = 7;
         }
 
-        if (var1.contains("rewardExp", 1)) {
-            this.rewardingPlayerExperience = var1.getBoolean("rewardExp");
+        if (nbt.contains("rewardExp", 1)) {
+            this.rewardingPlayerExperience = nbt.getBoolean("rewardExp");
         } else {
             this.rewardingPlayerExperience = true;
         }
     }
 
     public NbtCompound toNbt() {
-        NbtCompound var1 = new NbtCompound();
-        var1.put("buy", this.stack1.toNbt(new NbtCompound()));
-        var1.put("sell", this.result.toNbt(new NbtCompound()));
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.put("buy", this.stack1.toNbt(new NbtCompound()));
+        nbtCompound.put("sell", this.result.toNbt(new NbtCompound()));
         if (this.stack2 != null) {
-            var1.put("buyB", this.stack2.toNbt(new NbtCompound()));
+            nbtCompound.put("buyB", this.stack2.toNbt(new NbtCompound()));
         }
 
-        var1.putInt("uses", this.uses);
-        var1.putInt("maxUses", this.maxUses);
-        var1.putBoolean("rewardExp", this.rewardingPlayerExperience);
-        return var1;
+        nbtCompound.putInt("uses", this.uses);
+        nbtCompound.putInt("maxUses", this.maxUses);
+        nbtCompound.putBoolean("rewardExp", this.rewardingPlayerExperience);
+        return nbtCompound;
     }
 }
 

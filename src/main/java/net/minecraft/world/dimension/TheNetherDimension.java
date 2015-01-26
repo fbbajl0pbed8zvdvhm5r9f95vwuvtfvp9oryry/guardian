@@ -2,7 +2,6 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4685;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.SingletonBiomeSource;
@@ -21,17 +20,17 @@ public class TheNetherDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Vec3d getFogColor(float var1, float var2) {
+    public Vec3d getFogColor(float skyAngle, float tickDelta) {
         return new Vec3d(0.2F, 0.03F, 0.03F);
     }
 
     @Override
     protected void initializeLightLevelToBrightness() {
-        float var1 = 0.1F;
+        float f = 0.1F;
 
-        for (int var2 = 0; var2 <= 15; var2++) {
-            float var3 = 1.0F - var2 / 15.0F;
-            this.lightLevelToBrightness[var2] = (1.0F - var3) / (var3 * 3.0F + 1.0F) * (1.0F - var1) + var1;
+        for (int i = 0; i <= 15; i++) {
+            float g = 1.0F - i / 15.0F;
+            this.lightLevelToBrightness[i] = (1.0F - g) / (g * 3.0F + 1.0F) * (1.0F - f) + f;
         }
     }
 
@@ -46,12 +45,12 @@ public class TheNetherDimension extends Dimension {
     }
 
     @Override
-    public boolean isSpawnableBlock(int var1, int var2) {
+    public boolean isSpawnableBlock(int x, int z) {
         return false;
     }
 
     @Override
-    public float getSkyAngle(long var1, float var3) {
+    public float getSkyAngle(long timeOfDay, float tickDelta) {
         return 0.5F;
     }
 
@@ -62,7 +61,7 @@ public class TheNetherDimension extends Dimension {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isFogThick(int var1, int var2) {
+    public boolean isFogThick(int x, int z) {
         return true;
     }
 
@@ -78,7 +77,17 @@ public class TheNetherDimension extends Dimension {
 
     @Override
     public WorldBorder createWorldBorder() {
-        return new class_4685(this);
+        return new WorldBorder() {
+            @Override
+            public double getCenterX() {
+                return super.getCenterX() / 8.0;
+            }
+
+            @Override
+            public double getCenterZ() {
+                return super.getCenterZ() / 8.0;
+            }
+        };
     }
 }
 

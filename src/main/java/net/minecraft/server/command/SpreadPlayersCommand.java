@@ -3,26 +3,24 @@ package net.minecraft.server.command;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import net.minecraft.class_2599;
+import java.util.Set;
+import net.minecraft.block.material.Material;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.EntityNotFoundException;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.scoreboard.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.PlayerSelector;
-import net.minecraft.util.class_1598;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -39,199 +37,293 @@ public class SpreadPlayersCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.spreadplayers.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 6) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 6) {
             throw new IncorrectUsageException("commands.spreadplayers.usage");
         }
 
-        int var3 = 0;
-        BlockPos var4 = var1.getBlockPos();
-        double var5 = parseDouble(var4.getX(), var2[var3++], true);
-        double var7 = parseDouble(var4.getZ(), var2[var3++], true);
-        double var9 = parseClampedDouble(var2[var3++], 0.0);
-        double var11 = parseClampedDouble(var2[var3++], var9 + 1.0);
-        boolean var13 = parseBoolean(var2[var3++]);
-        ArrayList var14 = Lists.newArrayList();
+        int i = 0;
+        BlockPos blockPos = source.getBlockPos();
+        double d = parseDouble(blockPos.getX(), args[i++], true);
+        double e = parseDouble(blockPos.getZ(), args[i++], true);
+        double f = parseClampedDouble(args[i++], 0.0);
+        double g = parseClampedDouble(args[i++], f + 1.0);
+        boolean bl = parseBoolean(args[i++]);
+        List<Entity> list = Lists.newArrayList();
 
-        while (var3 < var2.length) {
-            String var15 = var2[var3++];
-            if (PlayerSelector.method_4091(var15)) {
-                List var16 = PlayerSelector.method_10866(var1, var15, Entity.class);
-                if (var16.size() == 0) {
+        while (i < args.length) {
+            String string = args[i++];
+            if (PlayerSelector.method_4091(string)) {
+                List<Entity> list2 = PlayerSelector.method_10866(source, string, Entity.class);
+                if (list2.size() == 0) {
                     throw new EntityNotFoundException();
                 }
 
-                var14.addAll(var16);
+                list.addAll(list2);
             } else {
-                ServerPlayerEntity var22 = MinecraftServer.getServer().getPlayerManager().getPlayer(var15);
-                if (var22 == null) {
+                PlayerEntity playerEntity = MinecraftServer.getServer().getPlayerManager().getPlayer(string);
+                if (playerEntity == null) {
                     throw new PlayerNotFoundException();
                 }
 
-                var14.add(var22);
+                list.add(playerEntity);
             }
         }
 
-        var1.method_10786(class_2599.AFFECTED_ENTITIES, var14.size());
-        if (var14.isEmpty()) {
+        source.setStat(CommandStats.Type.AFFECTED_ENTITIES, list.size());
+        if (list.isEmpty()) {
             throw new EntityNotFoundException();
         }
 
-        var1.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (var13 ? "teams" : "players"), var14.size(), var11, var5, var7, var9));
-        this.method_5549(var1, var14, new class_1598(var5, var7), var9, var11, ((Entity)var14.get(0)).world, var13);
+        source.sendMessage(new TranslatableText("commands.spreadplayers.spreading." + (bl ? "teams" : "players"), list.size(), g, d, e, f));
+        this.method_5549(source, list, new SpreadPlayersCommand.Pile(d, e), f, g, list.get(0).world, bl);
     }
 
-    private void method_5549(CommandSource var1, List var2, class_1598 var3, double var4, double var6, World var8, boolean var9) {
-        Random var10 = new Random();
-        double var11 = var3.field_6263 - var6;
-        double var13 = var3.field_6264 - var6;
-        double var15 = var3.field_6263 + var6;
-        double var17 = var3.field_6264 + var6;
-        class_1598[] var19 = this.method_5553(var10, var9 ? this.method_5551(var2) : var2.size(), var11, var13, var15, var17);
-        int var20 = this.method_5550(var3, var4, var8, var10, var11, var13, var15, var17, var19, var9);
-        double var21 = this.method_5552(var2, var8, var19, var9);
-        run(var1, this, "commands.spreadplayers.success." + (var9 ? "teams" : "players"), var19.length, var3.field_6263, var3.field_6264);
-        if (var19.length > 1) {
-            var1.sendMessage(new TranslatableText("commands.spreadplayers.info." + (var9 ? "teams" : "players"), String.format("%.2f", var21), var20));
+    private void method_5549(CommandSource commandSource, List<Entity> list, SpreadPlayersCommand.Pile pile, double d, double e, World world, boolean bl) throws CommandException {
+        Random random = new Random();
+        double f = pile.x - e;
+        double g = pile.z - e;
+        double h = pile.x + e;
+        double i = pile.z + e;
+        SpreadPlayersCommand.Pile[] piles = this.makePiles(random, bl ? this.method_5551(list) : list.size(), f, g, h, i);
+        int j = this.method_5550(pile, d, world, random, f, g, h, i, piles, bl);
+        double k = this.method_5552(list, world, piles, bl);
+        run(commandSource, this, "commands.spreadplayers.success." + (bl ? "teams" : "players"), piles.length, pile.x, pile.z);
+        if (piles.length > 1) {
+            commandSource.sendMessage(new TranslatableText("commands.spreadplayers.info." + (bl ? "teams" : "players"), String.format("%.2f", k), j));
         }
     }
 
-    private int method_5551(List var1) {
-        HashSet var2 = Sets.newHashSet();
+    private int method_5551(List<Entity> list) {
+        Set<AbstractTeam> set = Sets.newHashSet();
 
-        for (Entity var4 : var1) {
-            if (var4 instanceof PlayerEntity) {
-                var2.add(((PlayerEntity)var4).getScoreboardTeam());
+        for (Entity entity : list) {
+            if (entity instanceof PlayerEntity) {
+                set.add(((PlayerEntity)entity).getScoreboardTeam());
             } else {
-                var2.add(null);
+                set.add(null);
             }
         }
 
-        return var2.size();
+        return set.size();
     }
 
     private int method_5550(
-        class_1598 var1, double var2, World var4, Random var5, double var6, double var8, double var10, double var12, class_1598[] var14, boolean var15
-    ) {
-        boolean var16 = true;
-        double var18 = Float.MAX_VALUE;
+        SpreadPlayersCommand.Pile pile,
+        double d,
+        World world,
+        Random random,
+        double e,
+        double f,
+        double g,
+        double h,
+        SpreadPlayersCommand.Pile[] piles,
+        boolean bl
+    ) throws CommandException {
+        boolean bl2 = true;
+        double i = Float.MAX_VALUE;
 
-        int var17;
-        for (var17 = 0; var17 < 10000 && var16; var17++) {
-            var16 = false;
-            var18 = Float.MAX_VALUE;
+        int j;
+        for (j = 0; j < 10000 && bl2; j++) {
+            bl2 = false;
+            i = Float.MAX_VALUE;
 
-            for (int var20 = 0; var20 < var14.length; var20++) {
-                class_1598 var21 = var14[var20];
-                int var22 = 0;
-                class_1598 var23 = new class_1598();
+            for (int k = 0; k < piles.length; k++) {
+                SpreadPlayersCommand.Pile pile2 = piles[k];
+                int l = 0;
+                SpreadPlayersCommand.Pile pile3 = new SpreadPlayersCommand.Pile();
 
-                for (int var24 = 0; var24 < var14.length; var24++) {
-                    if (var20 != var24) {
-                        class_1598 var25 = var14[var24];
-                        double var26 = var21.method_5560(var25);
-                        var18 = Math.min(var26, var18);
-                        if (var26 < var2) {
-                            var22++;
-                            var23.field_6263 = var23.field_6263 + (var25.field_6263 - var21.field_6263);
-                            var23.field_6264 = var23.field_6264 + (var25.field_6264 - var21.field_6264);
+                for (int m = 0; m < piles.length; m++) {
+                    if (k != m) {
+                        SpreadPlayersCommand.Pile pile4 = piles[m];
+                        double n = pile2.getDistance(pile4);
+                        i = Math.min(n, i);
+                        if (n < d) {
+                            l++;
+                            pile3.x = pile3.x + (pile4.x - pile2.x);
+                            pile3.z = pile3.z + (pile4.z - pile2.z);
                         }
                     }
                 }
 
-                if (var22 > 0) {
-                    var23.field_6263 /= var22;
-                    var23.field_6264 /= var22;
-                    double var32 = var23.method_5562();
-                    if (var32 > 0.0) {
-                        var23.method_5557();
-                        var21.method_5564(var23);
+                if (l > 0) {
+                    pile3.x /= l;
+                    pile3.z /= l;
+                    double o = pile3.absolute();
+                    if (o > 0.0) {
+                        pile3.normalize();
+                        pile2.subtract(pile3);
                     } else {
-                        var21.method_5561(var5, var6, var8, var10, var12);
+                        pile2.setPileLocation(random, e, f, g, h);
                     }
 
-                    var16 = true;
+                    bl2 = true;
                 }
 
-                if (var21.method_5558(var6, var8, var10, var12)) {
-                    var16 = true;
+                if (pile2.clamp(e, f, g, h)) {
+                    bl2 = true;
                 }
             }
 
-            if (!var16) {
-                for (class_1598 var31 : var14) {
-                    if (!var31.method_5563(var4)) {
-                        var31.method_5561(var5, var6, var8, var10, var12);
-                        var16 = true;
+            if (!bl2) {
+                for (SpreadPlayersCommand.Pile pile5 : piles) {
+                    if (!pile5.method_5563(world)) {
+                        pile5.setPileLocation(random, e, f, g, h);
+                        bl2 = true;
                     }
                 }
             }
         }
 
-        if (var17 >= 10000) {
-            throw new CommandException(
-                "commands.spreadplayers.failure." + (var15 ? "teams" : "players"), var14.length, var1.field_6263, var1.field_6264, String.format("%.2f", var18)
-            );
+        if (j >= 10000) {
+            throw new CommandException("commands.spreadplayers.failure." + (bl ? "teams" : "players"), piles.length, pile.x, pile.z, String.format("%.2f", i));
         } else {
-            return var17;
+            return j;
         }
     }
 
-    private double method_5552(List var1, World var2, class_1598[] var3, boolean var4) {
-        double var5 = 0.0;
-        int var7 = 0;
-        HashMap var8 = Maps.newHashMap();
+    private double method_5552(List<Entity> list, World world, SpreadPlayersCommand.Pile[] piles, boolean bl) {
+        double d = 0.0;
+        int i = 0;
+        Map<AbstractTeam, SpreadPlayersCommand.Pile> map = Maps.newHashMap();
 
-        for (int var9 = 0; var9 < var1.size(); var9++) {
-            Entity var10 = (Entity)var1.get(var9);
-            class_1598 var11;
-            if (var4) {
-                AbstractTeam var12 = var10 instanceof PlayerEntity ? ((PlayerEntity)var10).getScoreboardTeam() : null;
-                if (!var8.containsKey(var12)) {
-                    var8.put(var12, var3[var7++]);
+        for (int j = 0; j < list.size(); j++) {
+            Entity entity = list.get(j);
+            SpreadPlayersCommand.Pile pile;
+            if (bl) {
+                AbstractTeam abstractTeam = entity instanceof PlayerEntity ? ((PlayerEntity)entity).getScoreboardTeam() : null;
+                if (!map.containsKey(abstractTeam)) {
+                    map.put(abstractTeam, piles[i++]);
                 }
 
-                var11 = (class_1598)var8.get(var12);
+                pile = map.get(abstractTeam);
             } else {
-                var11 = var3[var7++];
+                pile = piles[i++];
             }
 
-            var10.refreshPositionAfterTeleport(MathHelper.floor(var11.field_6263) + 0.5F, var11.method_5559(var2), MathHelper.floor(var11.field_6264) + 0.5);
-            double var17 = Double.MAX_VALUE;
+            entity.refreshPositionAfterTeleport(MathHelper.floor(pile.x) + 0.5F, pile.method_5559(world), MathHelper.floor(pile.z) + 0.5);
+            double e = Double.MAX_VALUE;
 
-            for (int var14 = 0; var14 < var3.length; var14++) {
-                if (var11 != var3[var14]) {
-                    double var15 = var11.method_5560(var3[var14]);
-                    var17 = Math.min(var15, var17);
+            for (int k = 0; k < piles.length; k++) {
+                if (pile != piles[k]) {
+                    double f = pile.getDistance(piles[k]);
+                    e = Math.min(f, e);
                 }
             }
 
-            var5 += var17;
+            d += e;
         }
 
-        return var5 / var1.size();
+        return d / list.size();
     }
 
-    private class_1598[] method_5553(Random var1, int var2, double var3, double var5, double var7, double var9) {
-        class_1598[] var11 = new class_1598[var2];
+    private SpreadPlayersCommand.Pile[] makePiles(Random count, int minX, double d, double e, double f, double g) {
+        SpreadPlayersCommand.Pile[] piles = new SpreadPlayersCommand.Pile[minX];
 
-        for (int var12 = 0; var12 < var11.length; var12++) {
-            class_1598 var13 = new class_1598();
-            var13.method_5561(var1, var3, var5, var7, var9);
-            var11[var12] = var13;
+        for (int i = 0; i < piles.length; i++) {
+            SpreadPlayersCommand.Pile pile = new SpreadPlayersCommand.Pile();
+            pile.setPileLocation(count, d, e, f, g);
+            piles[i] = pile;
         }
 
-        return var11;
+        return piles;
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length >= 1 && var2.length <= 2 ? method_10712(var2, 0, var3) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length >= 1 && args.length <= 2 ? method_10712(args, 0, pos) : null;
+    }
+
+    static class Pile {
+        double x;
+        double z;
+
+        Pile() {
+        }
+
+        Pile(double d, double e) {
+            this.x = d;
+            this.z = e;
+        }
+
+        double getDistance(SpreadPlayersCommand.Pile other) {
+            double d = this.x - other.x;
+            double e = this.z - other.z;
+            return Math.sqrt(d * d + e * e);
+        }
+
+        void normalize() {
+            double d = this.absolute();
+            this.x /= d;
+            this.z /= d;
+        }
+
+        float absolute() {
+            return MathHelper.sqrt(this.x * this.x + this.z * this.z);
+        }
+
+        public void subtract(SpreadPlayersCommand.Pile other) {
+            this.x = this.x - other.x;
+            this.z = this.z - other.z;
+        }
+
+        public boolean clamp(double minX, double minZ, double maxX, double maxZ) {
+            boolean bl = false;
+            if (this.x < minX) {
+                this.x = minX;
+                bl = true;
+            } else if (this.x > maxX) {
+                this.x = maxX;
+                bl = true;
+            }
+
+            if (this.z < minZ) {
+                this.z = minZ;
+                bl = true;
+            } else if (this.z > maxZ) {
+                this.z = maxZ;
+                bl = true;
+            }
+
+            return bl;
+        }
+
+        public int method_5559(World world) {
+            BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
+
+            while (blockPos.getY() > 0) {
+                blockPos = blockPos.down();
+                if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                    return blockPos.getY() + 1;
+                }
+            }
+
+            return 257;
+        }
+
+        public boolean method_5563(World world) {
+            BlockPos blockPos = new BlockPos(this.x, 256.0, this.z);
+
+            while (blockPos.getY() > 0) {
+                blockPos = blockPos.down();
+                Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+                if (material != Material.AIR) {
+                    return !material.isFluid() && material != Material.FIRE;
+                }
+            }
+
+            return false;
+        }
+
+        public void setPileLocation(Random random, double minX, double minZ, double maxX, double maxZ) {
+            this.x = MathHelper.nextDouble(random, minX, maxX);
+            this.z = MathHelper.nextDouble(random, minZ, maxZ);
+        }
     }
 }
 

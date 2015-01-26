@@ -6,23 +6,23 @@ public class ComparatorBlockEntity extends BlockEntity {
     private int outputSignal;
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putInt("OutputSignal", this.outputSignal);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putInt("OutputSignal", this.outputSignal);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.outputSignal = var1.getInt("OutputSignal");
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.outputSignal = nbt.getInt("OutputSignal");
     }
 
     public int getOutputSignal() {
         return this.outputSignal;
     }
 
-    public void setOutputSignal(int var1) {
-        this.outputSignal = var1;
+    public void setOutputSignal(int outputSignal) {
+        this.outputSignal = outputSignal;
     }
 }
 

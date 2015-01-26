@@ -12,9 +12,9 @@ public class FoliageColorResourceReloadListener implements ResourceReloadListene
     private static final Identifier FOLIAGE_TEXTURE = new Identifier("textures/colormap/foliage.png");
 
     @Override
-    public void reload(ResourceManager var1) {
+    public void reload(ResourceManager resourceManager) {
         try {
-            FoliageColors.setColorMap(TextureUtil.toPixels(var1, FOLIAGE_TEXTURE));
+            FoliageColors.setColorMap(TextureUtil.toPixels(resourceManager, FOLIAGE_TEXTURE));
         } catch (IOException var3) {
         }
     }

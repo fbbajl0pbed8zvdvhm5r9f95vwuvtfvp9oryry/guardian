@@ -5,17 +5,17 @@ public class AlphaChunkDataArray {
     private final int zOffset;
     private final int xOffset;
 
-    public AlphaChunkDataArray(byte[] var1, int var2) {
-        this.data = var1;
-        this.zOffset = var2;
-        this.xOffset = var2 + 4;
+    public AlphaChunkDataArray(byte[] bs, int i) {
+        this.data = bs;
+        this.zOffset = i;
+        this.xOffset = i + 4;
     }
 
-    public int get(int var1, int var2, int var3) {
-        int var4 = var1 << this.xOffset | var3 << this.zOffset | var2;
-        int var5 = var4 >> 1;
-        int var6 = var4 & 1;
-        return var6 == 0 ? this.data[var5] & 15 : this.data[var5] >> 4 & 15;
+    public int get(int x, int y, int z) {
+        int i = x << this.xOffset | z << this.zOffset | y;
+        int j = i >> 1;
+        int k = i & 1;
+        return k == 0 ? this.data[j] & 15 : this.data[j] >> 4 & 15;
     }
 }
 

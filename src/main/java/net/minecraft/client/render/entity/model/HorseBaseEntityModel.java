@@ -193,146 +193,146 @@ public class HorseBaseEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        HorseBaseEntity var8 = (HorseBaseEntity)var1;
-        int var9 = var8.getType();
-        float var10 = var8.method_6289(0.0F);
-        boolean var11 = var8.method_6237();
-        boolean var12 = var11 && var8.isSaddled();
-        boolean var13 = var11 && var8.hasChest();
-        boolean var14 = var9 == 1 || var9 == 2;
-        float var15 = var8.method_6256();
-        boolean var16 = var8.rider != null;
-        if (var12) {
-            this.field_6423.render(var7);
-            this.field_6404.render(var7);
-            this.field_6405.render(var7);
-            this.field_6406.render(var7);
-            this.field_6407.render(var7);
-            this.field_6408.render(var7);
-            this.field_6409.render(var7);
-            this.field_6410.render(var7);
-            this.field_6411.render(var7);
-            this.field_6412.render(var7);
-            if (var16) {
-                this.field_6413.render(var7);
-                this.field_6414.render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
+        int i = horseBaseEntity.getType();
+        float f = horseBaseEntity.method_6289(0.0F);
+        boolean bl = horseBaseEntity.method_6237();
+        boolean bl2 = bl && horseBaseEntity.isSaddled();
+        boolean bl3 = bl && horseBaseEntity.hasChest();
+        boolean bl4 = i == 1 || i == 2;
+        float g = horseBaseEntity.method_6256();
+        boolean bl5 = horseBaseEntity.rider != null;
+        if (bl2) {
+            this.field_6423.render(scale);
+            this.field_6404.render(scale);
+            this.field_6405.render(scale);
+            this.field_6406.render(scale);
+            this.field_6407.render(scale);
+            this.field_6408.render(scale);
+            this.field_6409.render(scale);
+            this.field_6410.render(scale);
+            this.field_6411.render(scale);
+            this.field_6412.render(scale);
+            if (bl5) {
+                this.field_6413.render(scale);
+                this.field_6414.render(scale);
             }
         }
 
-        if (!var11) {
+        if (!bl) {
             GlStateManager.pushMatrix();
-            GlStateManager.scale(var15, 0.5F + var15 * 0.5F, var15);
-            GlStateManager.translate(0.0F, 0.95F * (1.0F - var15), 0.0F);
+            GlStateManager.scale(g, 0.5F + g * 0.5F, g);
+            GlStateManager.translate(0.0F, 0.95F * (1.0F - g), 0.0F);
         }
 
-        this.field_6429.render(var7);
-        this.field_6430.render(var7);
-        this.field_6431.render(var7);
-        this.field_6432.render(var7);
-        this.field_6433.render(var7);
-        this.field_6434.render(var7);
-        this.field_6396.render(var7);
-        this.field_6397.render(var7);
-        this.field_6398.render(var7);
-        this.field_6399.render(var7);
-        this.field_6400.render(var7);
-        this.field_6401.render(var7);
-        if (!var11) {
+        this.field_6429.render(scale);
+        this.field_6430.render(scale);
+        this.field_6431.render(scale);
+        this.field_6432.render(scale);
+        this.field_6433.render(scale);
+        this.field_6434.render(scale);
+        this.field_6396.render(scale);
+        this.field_6397.render(scale);
+        this.field_6398.render(scale);
+        this.field_6399.render(scale);
+        this.field_6400.render(scale);
+        this.field_6401.render(scale);
+        if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scale(var15, var15, var15);
-            GlStateManager.translate(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            GlStateManager.scale(g, g, g);
+            GlStateManager.translate(0.0F, 1.35F * (1.0F - g), 0.0F);
         }
 
-        this.torso.render(var7);
-        this.head.render(var7);
-        this.field_6427.render(var7);
-        this.field_6428.render(var7);
-        this.field_6422.render(var7);
-        this.field_6424.render(var7);
-        if (!var11) {
+        this.torso.render(scale);
+        this.head.render(scale);
+        this.field_6427.render(scale);
+        this.field_6428.render(scale);
+        this.field_6422.render(scale);
+        this.field_6424.render(scale);
+        if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            float var17 = 0.5F + var15 * var15 * 0.5F;
-            GlStateManager.scale(var17, var17, var17);
-            if (var10 <= 0.0F) {
-                GlStateManager.translate(0.0F, 1.35F * (1.0F - var15), 0.0F);
+            float h = 0.5F + g * g * 0.5F;
+            GlStateManager.scale(h, h, h);
+            if (f <= 0.0F) {
+                GlStateManager.translate(0.0F, 1.35F * (1.0F - g), 0.0F);
             } else {
-                GlStateManager.translate(0.0F, 0.9F * (1.0F - var15) * var10 + 1.35F * (1.0F - var15) * (1.0F - var10), 0.15F * (1.0F - var15) * var10);
+                GlStateManager.translate(0.0F, 0.9F * (1.0F - g) * f + 1.35F * (1.0F - g) * (1.0F - f), 0.15F * (1.0F - g) * f);
             }
         }
 
-        if (var14) {
-            this.field_6420.render(var7);
-            this.field_6421.render(var7);
+        if (bl4) {
+            this.field_6420.render(scale);
+            this.field_6421.render(scale);
         } else {
-            this.field_6418.render(var7);
-            this.field_6419.render(var7);
+            this.field_6418.render(scale);
+            this.field_6419.render(scale);
         }
 
-        this.field_6415.render(var7);
-        if (!var11) {
+        this.field_6415.render(scale);
+        if (!bl) {
             GlStateManager.popMatrix();
         }
 
-        if (var13) {
-            this.field_6402.render(var7);
-            this.field_6403.render(var7);
+        if (bl3) {
+            this.field_6402.render(scale);
+            this.field_6403.render(scale);
         }
     }
 
-    private void method_5706(ModelPart var1, float var2, float var3, float var4) {
-        var1.posX = var2;
-        var1.posY = var3;
-        var1.posZ = var4;
+    private void method_5706(ModelPart modelPart, float f, float g, float h) {
+        modelPart.posX = f;
+        modelPart.posY = g;
+        modelPart.posZ = h;
     }
 
-    private float method_5705(float var1, float var2, float var3) {
-        float var4 = var2 - var1;
+    private float method_5705(float f, float g, float h) {
+        float i = g - f;
 
-        while (var4 < -180.0F) {
-            var4 += 360.0F;
+        while (i < -180.0F) {
+            i += 360.0F;
         }
 
-        while (var4 >= 180.0F) {
-            var4 -= 360.0F;
+        while (i >= 180.0F) {
+            i -= 360.0F;
         }
 
-        return var1 + var3 * var4;
+        return f + h * i;
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
-        super.animateModel(var1, var2, var3, var4);
-        float var5 = this.method_5705(var1.prevBodyYaw, var1.bodyYaw, var4);
-        float var6 = this.method_5705(var1.prevHeadYaw, var1.headYaw, var4);
-        float var7 = var1.prevPitch + (var1.pitch - var1.prevPitch) * var4;
-        float var8 = var6 - var5;
-        float var9 = var7 / (180.0F / (float)Math.PI);
-        if (var8 > 20.0F) {
-            var8 = 20.0F;
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
+        super.animateModel(entity, limbAngle, limbDistance, tickDelta);
+        float f = this.method_5705(entity.prevBodyYaw, entity.bodyYaw, tickDelta);
+        float g = this.method_5705(entity.prevHeadYaw, entity.headYaw, tickDelta);
+        float h = entity.prevPitch + (entity.pitch - entity.prevPitch) * tickDelta;
+        float i = g - f;
+        float j = h / (180.0F / (float)Math.PI);
+        if (i > 20.0F) {
+            i = 20.0F;
         }
 
-        if (var8 < -20.0F) {
-            var8 = -20.0F;
+        if (i < -20.0F) {
+            i = -20.0F;
         }
 
-        if (var3 > 0.2F) {
-            var9 += MathHelper.cos(var2 * 0.4F) * 0.15F * var3;
+        if (limbDistance > 0.2F) {
+            j += MathHelper.cos(limbAngle * 0.4F) * 0.15F * limbDistance;
         }
 
-        HorseBaseEntity var10 = (HorseBaseEntity)var1;
-        float var11 = var10.method_6289(var4);
-        float var12 = var10.getAngryAnimationProgress(var4);
-        float var13 = 1.0F - var12;
-        float var14 = var10.getEatingAnimationProgress(var4);
-        boolean var15 = var10.field_6897 != 0;
-        boolean var16 = var10.isSaddled();
-        boolean var17 = var10.rider != null;
-        float var18 = var1.ticksAlive + var4;
-        float var19 = MathHelper.cos(var2 * 0.6662F + (float) Math.PI);
-        float var20 = var19 * 0.8F * var3;
+        HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
+        float k = horseBaseEntity.method_6289(tickDelta);
+        float l = horseBaseEntity.getAngryAnimationProgress(tickDelta);
+        float m = 1.0F - l;
+        float n = horseBaseEntity.getEatingAnimationProgress(tickDelta);
+        boolean bl = horseBaseEntity.field_6897 != 0;
+        boolean bl2 = horseBaseEntity.isSaddled();
+        boolean bl3 = horseBaseEntity.rider != null;
+        float o = entity.ticksAlive + tickDelta;
+        float p = MathHelper.cos(limbAngle * 0.6662F + (float) Math.PI);
+        float q = p * 0.8F * limbDistance;
         this.field_6415.pivotY = 4.0F;
         this.field_6415.pivotZ = -10.0F;
         this.head.pivotY = 3.0F;
@@ -340,17 +340,17 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6403.pivotY = 3.0F;
         this.field_6403.pivotZ = 10.0F;
         this.torso.posX = 0.0F;
-        this.field_6415.posX = (float) (Math.PI / 6) + var9;
-        this.field_6415.posY = var8 / (180.0F / (float)Math.PI);
-        this.field_6415.posX = var12 * ((float) (Math.PI / 12) + var9) + var11 * 2.18166F + (1.0F - Math.max(var12, var11)) * this.field_6415.posX;
-        this.field_6415.posY = var12 * var8 / (180.0F / (float)Math.PI) + (1.0F - Math.max(var12, var11)) * this.field_6415.posY;
-        this.field_6415.pivotY = var12 * -6.0F + var11 * 11.0F + (1.0F - Math.max(var12, var11)) * this.field_6415.pivotY;
-        this.field_6415.pivotZ = var12 * -1.0F + var11 * -10.0F + (1.0F - Math.max(var12, var11)) * this.field_6415.pivotZ;
-        this.head.pivotY = var12 * 9.0F + var13 * this.head.pivotY;
-        this.field_6427.pivotZ = var12 * 18.0F + var13 * this.field_6427.pivotZ;
-        this.field_6403.pivotY = var12 * 5.5F + var13 * this.field_6403.pivotY;
-        this.field_6403.pivotZ = var12 * 15.0F + var13 * this.field_6403.pivotZ;
-        this.torso.posX = var12 * -45.0F / (180.0F / (float)Math.PI) + var13 * this.torso.posX;
+        this.field_6415.posX = (float) (Math.PI / 6) + j;
+        this.field_6415.posY = i / (180.0F / (float)Math.PI);
+        this.field_6415.posX = l * ((float) (Math.PI / 12) + j) + k * 2.18166F + (1.0F - Math.max(l, k)) * this.field_6415.posX;
+        this.field_6415.posY = l * i / (180.0F / (float)Math.PI) + (1.0F - Math.max(l, k)) * this.field_6415.posY;
+        this.field_6415.pivotY = l * -6.0F + k * 11.0F + (1.0F - Math.max(l, k)) * this.field_6415.pivotY;
+        this.field_6415.pivotZ = l * -1.0F + k * -10.0F + (1.0F - Math.max(l, k)) * this.field_6415.pivotZ;
+        this.head.pivotY = l * 9.0F + m * this.head.pivotY;
+        this.field_6427.pivotZ = l * 18.0F + m * this.field_6427.pivotZ;
+        this.field_6403.pivotY = l * 5.5F + m * this.field_6403.pivotY;
+        this.field_6403.pivotZ = l * 15.0F + m * this.field_6403.pivotZ;
+        this.torso.posX = l * -45.0F / (180.0F / (float)Math.PI) + m * this.torso.posX;
         this.field_6418.pivotY = this.field_6415.pivotY;
         this.field_6419.pivotY = this.field_6415.pivotY;
         this.field_6420.pivotY = this.field_6415.pivotY;
@@ -364,16 +364,16 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6420.pivotZ = this.field_6415.pivotZ;
         this.field_6421.pivotZ = this.field_6415.pivotZ;
         this.field_6422.pivotZ = this.field_6415.pivotZ;
-        this.field_6416.pivotZ = 0.02F - var14 * 1.0F;
-        this.field_6417.pivotZ = 0.0F + var14 * 1.0F;
+        this.field_6416.pivotZ = 0.02F - n * 1.0F;
+        this.field_6417.pivotZ = 0.0F + n * 1.0F;
         this.field_6424.pivotZ = this.field_6415.pivotZ;
         this.field_6418.posX = this.field_6415.posX;
         this.field_6419.posX = this.field_6415.posX;
         this.field_6420.posX = this.field_6415.posX;
         this.field_6421.posX = this.field_6415.posX;
         this.field_6422.posX = this.field_6415.posX;
-        this.field_6416.posX = 0.0F - 0.09424778F * var14;
-        this.field_6417.posX = 0.0F + (float) (Math.PI / 20) * var14;
+        this.field_6416.posX = 0.0F - 0.09424778F * n;
+        this.field_6417.posX = 0.0F + (float) (Math.PI / 20) * n;
         this.field_6424.posX = this.field_6415.posX;
         this.field_6418.posY = this.field_6415.posY;
         this.field_6419.posY = this.field_6415.posY;
@@ -383,40 +383,40 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6416.posY = 0.0F;
         this.field_6417.posY = 0.0F;
         this.field_6424.posY = this.field_6415.posY;
-        this.field_6402.posX = var20 / 5.0F;
-        this.field_6403.posX = -var20 / 5.0F;
-        float var21 = (float) (Math.PI / 2);
-        float var22 = (float) (Math.PI * 3.0 / 2.0);
-        float var23 = (float) (-Math.PI / 3);
-        float var24 = (float) (Math.PI / 12) * var12;
-        float var25 = MathHelper.cos(var18 * 0.6F + (float) Math.PI);
-        this.field_6396.pivotY = -2.0F * var12 + 9.0F * var13;
-        this.field_6396.pivotZ = -2.0F * var12 + -8.0F * var13;
+        this.field_6402.posX = q / 5.0F;
+        this.field_6403.posX = -q / 5.0F;
+        float r = (float) (Math.PI / 2);
+        float s = (float) (Math.PI * 3.0 / 2.0);
+        float t = (float) (-Math.PI / 3);
+        float u = (float) (Math.PI / 12) * l;
+        float v = MathHelper.cos(o * 0.6F + (float) Math.PI);
+        this.field_6396.pivotY = -2.0F * l + 9.0F * m;
+        this.field_6396.pivotZ = -2.0F * l + -8.0F * m;
         this.field_6399.pivotY = this.field_6396.pivotY;
         this.field_6399.pivotZ = this.field_6396.pivotZ;
-        this.field_6430.pivotY = this.field_6429.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
-        this.field_6430.pivotZ = this.field_6429.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * -var19 * 0.5F * var3) * 7.0F;
-        this.field_6433.pivotY = this.field_6432.pivotY + MathHelper.sin((float) (Math.PI / 2) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
-        this.field_6433.pivotZ = this.field_6432.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var24 + var13 * var19 * 0.5F * var3) * 7.0F;
-        float var26 = ((float) (-Math.PI / 3) + var25) * var12 + var20 * var13;
-        float var27 = ((float) (-Math.PI / 3) + -var25) * var12 + -var20 * var13;
-        this.field_6397.pivotY = this.field_6396.pivotY + MathHelper.sin((float) (Math.PI / 2) + var26) * 7.0F;
-        this.field_6397.pivotZ = this.field_6396.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var26) * 7.0F;
-        this.field_6400.pivotY = this.field_6399.pivotY + MathHelper.sin((float) (Math.PI / 2) + var27) * 7.0F;
-        this.field_6400.pivotZ = this.field_6399.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + var27) * 7.0F;
-        this.field_6429.posX = var24 + -var19 * 0.5F * var3 * var13;
-        this.field_6430.posX = -0.08726646F * var12 + (-var19 * 0.5F * var3 - Math.max(0.0F, var19 * 0.5F * var3)) * var13;
+        this.field_6430.pivotY = this.field_6429.pivotY + MathHelper.sin((float) (Math.PI / 2) + u + m * -p * 0.5F * limbDistance) * 7.0F;
+        this.field_6430.pivotZ = this.field_6429.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + u + m * -p * 0.5F * limbDistance) * 7.0F;
+        this.field_6433.pivotY = this.field_6432.pivotY + MathHelper.sin((float) (Math.PI / 2) + u + m * p * 0.5F * limbDistance) * 7.0F;
+        this.field_6433.pivotZ = this.field_6432.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + u + m * p * 0.5F * limbDistance) * 7.0F;
+        float w = ((float) (-Math.PI / 3) + v) * l + q * m;
+        float x = ((float) (-Math.PI / 3) + -v) * l + -q * m;
+        this.field_6397.pivotY = this.field_6396.pivotY + MathHelper.sin((float) (Math.PI / 2) + w) * 7.0F;
+        this.field_6397.pivotZ = this.field_6396.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + w) * 7.0F;
+        this.field_6400.pivotY = this.field_6399.pivotY + MathHelper.sin((float) (Math.PI / 2) + x) * 7.0F;
+        this.field_6400.pivotZ = this.field_6399.pivotZ + MathHelper.cos((float) (Math.PI * 3.0 / 2.0) + x) * 7.0F;
+        this.field_6429.posX = u + -p * 0.5F * limbDistance * m;
+        this.field_6430.posX = -0.08726646F * l + (-p * 0.5F * limbDistance - Math.max(0.0F, p * 0.5F * limbDistance)) * m;
         this.field_6431.posX = this.field_6430.posX;
-        this.field_6432.posX = var24 + var19 * 0.5F * var3 * var13;
-        this.field_6433.posX = -0.08726646F * var12 + (var19 * 0.5F * var3 - Math.max(0.0F, -var19 * 0.5F * var3)) * var13;
+        this.field_6432.posX = u + p * 0.5F * limbDistance * m;
+        this.field_6433.posX = -0.08726646F * l + (p * 0.5F * limbDistance - Math.max(0.0F, -p * 0.5F * limbDistance)) * m;
         this.field_6434.posX = this.field_6433.posX;
-        this.field_6396.posX = var26;
-        this.field_6397.posX = (this.field_6396.posX + (float) Math.PI * Math.max(0.0F, 0.2F + var25 * 0.2F)) * var12
-            + (var20 + Math.max(0.0F, var19 * 0.5F * var3)) * var13;
+        this.field_6396.posX = w;
+        this.field_6397.posX = (this.field_6396.posX + (float) Math.PI * Math.max(0.0F, 0.2F + v * 0.2F)) * l
+            + (q + Math.max(0.0F, p * 0.5F * limbDistance)) * m;
         this.field_6398.posX = this.field_6397.posX;
-        this.field_6399.posX = var27;
-        this.field_6400.posX = (this.field_6399.posX + (float) Math.PI * Math.max(0.0F, 0.2F - var25 * 0.2F)) * var12
-            + (-var20 + Math.max(0.0F, -var19 * 0.5F * var3)) * var13;
+        this.field_6399.posX = x;
+        this.field_6400.posX = (this.field_6399.posX + (float) Math.PI * Math.max(0.0F, 0.2F - v * 0.2F)) * l
+            + (-q + Math.max(0.0F, -p * 0.5F * limbDistance)) * m;
         this.field_6401.posX = this.field_6400.posX;
         this.field_6431.pivotY = this.field_6430.pivotY;
         this.field_6431.pivotZ = this.field_6430.pivotZ;
@@ -426,9 +426,9 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6398.pivotZ = this.field_6397.pivotZ;
         this.field_6401.pivotY = this.field_6400.pivotY;
         this.field_6401.pivotZ = this.field_6400.pivotZ;
-        if (var16) {
-            this.field_6404.pivotY = var12 * 0.5F + var13 * 2.0F;
-            this.field_6404.pivotZ = var12 * 11.0F + var13 * 2.0F;
+        if (bl2) {
+            this.field_6404.pivotY = l * 0.5F + m * 2.0F;
+            this.field_6404.pivotZ = l * 11.0F + m * 2.0F;
             this.field_6405.pivotY = this.field_6404.pivotY;
             this.field_6406.pivotY = this.field_6404.pivotY;
             this.field_6407.pivotY = this.field_6404.pivotY;
@@ -456,8 +456,8 @@ public class HorseBaseEntityModel extends EntityModel {
             this.field_6423.pivotZ = this.field_6415.pivotZ;
             this.field_6411.pivotZ = this.field_6415.pivotZ;
             this.field_6412.pivotZ = this.field_6415.pivotZ;
-            this.field_6413.posX = var9;
-            this.field_6414.posX = var9;
+            this.field_6413.posX = j;
+            this.field_6414.posX = j;
             this.field_6423.posX = this.field_6415.posX;
             this.field_6411.posX = this.field_6415.posX;
             this.field_6412.posX = this.field_6415.posX;
@@ -466,7 +466,7 @@ public class HorseBaseEntityModel extends EntityModel {
             this.field_6413.posY = this.field_6415.posY;
             this.field_6412.posY = this.field_6415.posY;
             this.field_6414.posY = this.field_6415.posY;
-            if (var17) {
+            if (bl3) {
                 this.field_6407.posX = (float) (-Math.PI / 3);
                 this.field_6408.posX = (float) (-Math.PI / 3);
                 this.field_6409.posX = (float) (-Math.PI / 3);
@@ -476,25 +476,25 @@ public class HorseBaseEntityModel extends EntityModel {
                 this.field_6409.posZ = 0.0F;
                 this.field_6410.posZ = 0.0F;
             } else {
-                this.field_6407.posX = var20 / 3.0F;
-                this.field_6408.posX = var20 / 3.0F;
-                this.field_6409.posX = var20 / 3.0F;
-                this.field_6410.posX = var20 / 3.0F;
-                this.field_6407.posZ = var20 / 5.0F;
-                this.field_6408.posZ = var20 / 5.0F;
-                this.field_6409.posZ = -var20 / 5.0F;
-                this.field_6410.posZ = -var20 / 5.0F;
+                this.field_6407.posX = q / 3.0F;
+                this.field_6408.posX = q / 3.0F;
+                this.field_6409.posX = q / 3.0F;
+                this.field_6410.posX = q / 3.0F;
+                this.field_6407.posZ = q / 5.0F;
+                this.field_6408.posZ = q / 5.0F;
+                this.field_6409.posZ = -q / 5.0F;
+                this.field_6410.posZ = -q / 5.0F;
             }
         }
 
-        var21 = -1.3089F + var3 * 1.5F;
-        if (var21 > 0.0F) {
-            var21 = 0.0F;
+        r = -1.3089F + limbDistance * 1.5F;
+        if (r > 0.0F) {
+            r = 0.0F;
         }
 
-        if (var15) {
-            this.head.posY = MathHelper.cos(var18 * 0.7F);
-            var21 = 0.0F;
+        if (bl) {
+            this.head.posY = MathHelper.cos(o * 0.7F);
+            r = 0.0F;
         } else {
             this.head.posY = 0.0F;
         }
@@ -505,9 +505,9 @@ public class HorseBaseEntityModel extends EntityModel {
         this.field_6428.pivotY = this.head.pivotY;
         this.field_6427.pivotZ = this.head.pivotZ;
         this.field_6428.pivotZ = this.head.pivotZ;
-        this.head.posX = var21;
-        this.field_6427.posX = var21;
-        this.field_6428.posX = -0.2618F + var21;
+        this.head.posX = r;
+        this.field_6427.posX = r;
+        this.field_6428.posX = -0.2618F + r;
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityVelocityUpdateS2CPacket implements Packet {
+public class EntityVelocityUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private int velocityX;
     private int velocityY;
@@ -16,60 +17,60 @@ public class EntityVelocityUpdateS2CPacket implements Packet {
     public EntityVelocityUpdateS2CPacket() {
     }
 
-    public EntityVelocityUpdateS2CPacket(Entity var1) {
-        this(var1.getEntityId(), var1.velocityX, var1.velocityY, var1.velocityZ);
+    public EntityVelocityUpdateS2CPacket(Entity entity) {
+        this(entity.getEntityId(), entity.velocityX, entity.velocityY, entity.velocityZ);
     }
 
-    public EntityVelocityUpdateS2CPacket(int var1, double var2, double var4, double var6) {
-        this.id = var1;
-        double var8 = 3.9;
-        if (var2 < -var8) {
-            var2 = -var8;
+    public EntityVelocityUpdateS2CPacket(int i, double d, double e, double f) {
+        this.id = i;
+        double g = 3.9;
+        if (d < -g) {
+            d = -g;
         }
 
-        if (var4 < -var8) {
-            var4 = -var8;
+        if (e < -g) {
+            e = -g;
         }
 
-        if (var6 < -var8) {
-            var6 = -var8;
+        if (f < -g) {
+            f = -g;
         }
 
-        if (var2 > var8) {
-            var2 = var8;
+        if (d > g) {
+            d = g;
         }
 
-        if (var4 > var8) {
-            var4 = var8;
+        if (e > g) {
+            e = g;
         }
 
-        if (var6 > var8) {
-            var6 = var8;
+        if (f > g) {
+            f = g;
         }
 
-        this.velocityX = (int)(var2 * 8000.0);
-        this.velocityY = (int)(var4 * 8000.0);
-        this.velocityZ = (int)(var6 * 8000.0);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.velocityX = var1.readShort();
-        this.velocityY = var1.readShort();
-        this.velocityZ = var1.readShort();
+        this.velocityX = (int)(d * 8000.0);
+        this.velocityY = (int)(e * 8000.0);
+        this.velocityZ = (int)(f * 8000.0);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeShort(this.velocityX);
-        var1.writeShort(this.velocityY);
-        var1.writeShort(this.velocityZ);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.velocityX = buf.readShort();
+        this.velocityY = buf.readShort();
+        this.velocityZ = buf.readShort();
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onVelocityUpdate(this);
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeShort(this.velocityX);
+        buf.writeShort(this.velocityY);
+        buf.writeShort(this.velocityZ);
+    }
+
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onVelocityUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

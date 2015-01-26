@@ -9,9 +9,9 @@ import net.minecraft.realms.RealmsScrolledSelectionList;
 public class DelegatingRealmsScrolledSelectionListWidget extends ListWidget {
     private final RealmsScrolledSelectionList list;
 
-    public DelegatingRealmsScrolledSelectionListWidget(RealmsScrolledSelectionList var1, int var2, int var3, int var4, int var5, int var6) {
-        super(MinecraftClient.getInstance(), var2, var3, var4, var5, var6);
-        this.list = var1;
+    public DelegatingRealmsScrolledSelectionListWidget(RealmsScrolledSelectionList realmsScrolledSelectionList, int i, int j, int k, int l, int m) {
+        super(MinecraftClient.getInstance(), i, j, k, l, m);
+        this.list = realmsScrolledSelectionList;
     }
 
     @Override
@@ -20,13 +20,13 @@ public class DelegatingRealmsScrolledSelectionListWidget extends ListWidget {
     }
 
     @Override
-    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
-        this.list.selectItem(var1, var2, var3, var4);
+    protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+        this.list.selectItem(index, doubleClick, lastMouseX, lastMouseY);
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return this.list.isSelectedItem(var1);
+    protected boolean isEntrySelected(int index) {
+        return this.list.isSelectedItem(index);
     }
 
     @Override
@@ -35,8 +35,8 @@ public class DelegatingRealmsScrolledSelectionListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.list.renderItem(var1, var2, var3, var4, var5, var6);
+    protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+        this.list.renderItem(index, x, y, rowHeight, mouseX, mouseY);
     }
 
     public int getWidth() {

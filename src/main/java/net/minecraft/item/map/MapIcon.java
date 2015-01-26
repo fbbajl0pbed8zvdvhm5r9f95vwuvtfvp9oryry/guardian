@@ -6,18 +6,18 @@ public class MapIcon {
     private byte y;
     private byte rot;
 
-    public MapIcon(byte var1, byte var2, byte var3, byte var4) {
-        this.typeId = var1;
-        this.x = var2;
-        this.y = var3;
-        this.rot = var4;
+    public MapIcon(byte b, byte c, byte d, byte e) {
+        this.typeId = b;
+        this.x = c;
+        this.y = d;
+        this.rot = e;
     }
 
-    public MapIcon(MapIcon var1) {
-        this.typeId = var1.typeId;
-        this.x = var1.x;
-        this.y = var1.y;
-        this.rot = var1.rot;
+    public MapIcon(MapIcon mapIcon) {
+        this.typeId = mapIcon.typeId;
+        this.x = mapIcon.x;
+        this.y = mapIcon.y;
+        this.rot = mapIcon.rot;
     }
 
     public byte getTypeId() {
@@ -37,29 +37,29 @@ public class MapIcon {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
-        } else if (!(var1 instanceof MapIcon)) {
+        } else if (!(object instanceof MapIcon)) {
             return false;
         } else {
-            MapIcon var2 = (MapIcon)var1;
-            if (this.typeId != var2.typeId) {
+            MapIcon mapIcon = (MapIcon)object;
+            if (this.typeId != mapIcon.typeId) {
                 return false;
-            } else if (this.rot != var2.rot) {
+            } else if (this.rot != mapIcon.rot) {
                 return false;
             } else {
-                return this.x != var2.x ? false : this.y == var2.y;
+                return this.x != mapIcon.x ? false : this.y == mapIcon.y;
             }
         }
     }
 
     @Override
     public int hashCode() {
-        int var1 = this.typeId;
-        var1 = 31 * var1 + this.x;
-        var1 = 31 * var1 + this.y;
-        return 31 * var1 + this.rot;
+        int i = this.typeId;
+        i = 31 * i + this.x;
+        i = 31 * i + this.y;
+        return 31 * i + this.rot;
     }
 }
 

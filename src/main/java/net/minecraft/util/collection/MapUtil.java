@@ -6,21 +6,21 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 public class MapUtil {
-    public static Map createMap(Iterable var0, Iterable var1) {
-        return createMap(var0, var1, Maps.newLinkedHashMap());
+    public static <K, V> Map<K, V> createMap(Iterable<K> keys, Iterable<V> values) {
+        return createMap(keys, values, Maps.newLinkedHashMap());
     }
 
-    public static Map createMap(Iterable var0, Iterable var1, Map var2) {
-        Iterator var3 = var1.iterator();
+    public static <K, V> Map<K, V> createMap(Iterable<K> keys, Iterable<V> values, Map<K, V> result) {
+        Iterator<V> iterator = values.iterator();
 
-        for (Object var5 : var0) {
-            var2.put(var5, var3.next());
+        for (K object : keys) {
+            result.put(object, iterator.next());
         }
 
-        if (var3.hasNext()) {
+        if (iterator.hasNext()) {
             throw new NoSuchElementException();
         } else {
-            return var2;
+            return result;
         }
     }
 }

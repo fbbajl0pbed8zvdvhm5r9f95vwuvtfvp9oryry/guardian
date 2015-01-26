@@ -7,27 +7,27 @@ import net.minecraft.block.LeavesBlock;
 public class LeavesItem extends BlockItem {
     private final LeavesBlock leavesBlock;
 
-    public LeavesItem(LeavesBlock var1) {
-        super(var1);
-        this.leavesBlock = var1;
+    public LeavesItem(LeavesBlock leavesBlock) {
+        super(leavesBlock);
+        this.leavesBlock = leavesBlock;
         this.setMaxDamage(0);
         this.setUnbreakable(true);
     }
 
     @Override
-    public int getMeta(int var1) {
-        return var1 | 4;
+    public int getMeta(int i) {
+        return i | 4;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        return this.leavesBlock.getColor(this.leavesBlock.stateFromData(var1.getData()));
+    public int getDisplayColor(ItemStack stack, int color) {
+        return this.leavesBlock.getColor(this.leavesBlock.stateFromData(stack.getData()));
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        return super.getTranslationKey() + "." + this.leavesBlock.method_8805(var1.getData()).method_8845();
+    public String getTranslationKey(ItemStack stack) {
+        return super.getTranslationKey() + "." + this.leavesBlock.getWoodType(stack.getData()).getOldName();
     }
 }
 

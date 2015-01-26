@@ -13,348 +13,399 @@ public class MathHelper {
     private static final double[] ARCSINE_TABLE;
     private static final double[] COSINE_TABLE;
 
-    public static float sin(float var0) {
-        return SINE_TABLE[(int)(var0 * 10430.378F) & 65535];
+    public static float sin(float f) {
+        return SINE_TABLE[(int)(f * 10430.378F) & 65535];
     }
 
-    public static float cos(float var0) {
-        return SINE_TABLE[(int)(var0 * 10430.378F + 16384.0F) & 65535];
+    public static float cos(float f) {
+        return SINE_TABLE[(int)(f * 10430.378F + 16384.0F) & 65535];
     }
 
-    public static float sqrt(float var0) {
-        return (float)Math.sqrt(var0);
+    public static float sqrt(float f) {
+        return (float)Math.sqrt(f);
     }
 
-    public static float sqrt(double var0) {
-        return (float)Math.sqrt(var0);
+    public static float sqrt(double d) {
+        return (float)Math.sqrt(d);
     }
 
-    public static int floor(float var0) {
-        int var1 = (int)var0;
-        return var0 < var1 ? var1 - 1 : var1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static int fastFloor(double var0) {
-        return (int)(var0 + 1024.0) - 1024;
-    }
-
-    public static int floor(double var0) {
-        int var2 = (int)var0;
-        return var0 < var2 ? var2 - 1 : var2;
-    }
-
-    public static long lfloor(double var0) {
-        long var2 = (long)var0;
-        return var0 < var2 ? var2 - 1L : var2;
+    public static int floor(float f) {
+        int i = (int)f;
+        return f < i ? i - 1 : i;
     }
 
     @Environment(EnvType.CLIENT)
-    public static int absFloor(double var0) {
-        return (int)(var0 >= 0.0 ? var0 : -var0 + 1.0);
+    public static int fastFloor(double d) {
+        return (int)(d + 1024.0) - 1024;
     }
 
-    public static float abs(float var0) {
-        return var0 >= 0.0F ? var0 : -var0;
+    public static int floor(double d) {
+        int i = (int)d;
+        return d < i ? i - 1 : i;
     }
 
-    public static int abs(int var0) {
-        return var0 >= 0 ? var0 : -var0;
+    public static long lfloor(double d) {
+        long l = (long)d;
+        return d < l ? l - 1L : l;
     }
 
-    public static int ceil(float var0) {
-        int var1 = (int)var0;
-        return var0 > var1 ? var1 + 1 : var1;
+    @Environment(EnvType.CLIENT)
+    public static int absFloor(double d) {
+        return (int)(d >= 0.0 ? d : -d + 1.0);
     }
 
-    public static int ceil(double var0) {
-        int var2 = (int)var0;
-        return var0 > var2 ? var2 + 1 : var2;
+    public static float abs(float f) {
+        return f >= 0.0F ? f : -f;
     }
 
-    public static int clamp(int var0, int var1, int var2) {
-        if (var0 < var1) {
-            return var1;
+    public static int abs(int i) {
+        return i >= 0 ? i : -i;
+    }
+
+    public static int ceil(float f) {
+        int i = (int)f;
+        return f > i ? i + 1 : i;
+    }
+
+    public static int ceil(double d) {
+        int i = (int)d;
+        return d > i ? i + 1 : i;
+    }
+
+    public static int clamp(int value, int min, int max) {
+        if (value < min) {
+            return min;
         } else {
-            return var0 > var2 ? var2 : var0;
+            return value > max ? max : value;
         }
     }
 
-    public static float clamp(float var0, float var1, float var2) {
-        if (var0 < var1) {
-            return var1;
+    public static float clamp(float value, float min, float max) {
+        if (value < min) {
+            return min;
         } else {
-            return var0 > var2 ? var2 : var0;
+            return value > max ? max : value;
         }
     }
 
-    public static double clamp(double var0, double var2, double var4) {
-        if (var0 < var2) {
-            return var2;
+    public static double clamp(double value, double min, double max) {
+        if (value < min) {
+            return min;
         } else {
-            return var0 > var4 ? var4 : var0;
+            return value > max ? max : value;
         }
     }
 
-    public static double clampedLerp(double var0, double var2, double var4) {
-        if (var4 < 0.0) {
-            return var0;
+    public static double clampedLerp(double start, double end, double delta) {
+        if (delta < 0.0) {
+            return start;
         } else {
-            return var4 > 1.0 ? var2 : var0 + (var2 - var0) * var4;
+            return delta > 1.0 ? end : start + (end - start) * delta;
         }
     }
 
-    public static double absMax(double var0, double var2) {
-        if (var0 < 0.0) {
-            var0 = -var0;
+    public static double absMax(double a, double b) {
+        if (a < 0.0) {
+            a = -a;
         }
 
-        if (var2 < 0.0) {
-            var2 = -var2;
+        if (b < 0.0) {
+            b = -b;
         }
 
-        return var0 > var2 ? var0 : var2;
+        return a > b ? a : b;
     }
 
-    public static int nextInt(Random var0, int var1, int var2) {
-        return var1 >= var2 ? var1 : var0.nextInt(var2 - var1 + 1) + var1;
+    public static int nextInt(Random random, int min, int max) {
+        return min >= max ? min : random.nextInt(max - min + 1) + min;
     }
 
     @Environment(EnvType.CLIENT)
-    public static int floorDiv(int var0, int var1) {
-        return var0 < 0 ? -((-var0 - 1) / var1) - 1 : var0 / var1;
+    public static int floorDiv(int dividend, int divisor) {
+        return dividend < 0 ? -((-dividend - 1) / divisor) - 1 : dividend / divisor;
     }
 
-    public static float nextFloat(Random var0, float var1, float var2) {
-        return var1 >= var2 ? var1 : var0.nextFloat() * (var2 - var1) + var1;
+    public static float nextFloat(Random random, float min, float max) {
+        return min >= max ? min : random.nextFloat() * (max - min) + min;
     }
 
-    public static double nextDouble(Random var0, double var1, double var3) {
-        return var1 >= var3 ? var1 : var0.nextDouble() * (var3 - var1) + var1;
+    public static double nextDouble(Random random, double min, double max) {
+        return min >= max ? min : random.nextDouble() * (max - min) + min;
     }
 
-    public static double average(long[] var0) {
-        long var1 = 0L;
+    public static double average(long[] array) {
+        long l = 0L;
 
-        for (long var6 : var0) {
-            var1 += var6;
+        for (long m : array) {
+            l += m;
         }
 
-        return (double)var1 / var0.length;
+        return (double)l / array.length;
     }
 
-    public static float wrapDegrees(float var0) {
-        var0 %= 360.0F;
-        if (var0 >= 180.0F) {
-            var0 -= 360.0F;
+    public static float wrapDegrees(float degrees) {
+        degrees %= 360.0F;
+        if (degrees >= 180.0F) {
+            degrees -= 360.0F;
         }
 
-        if (var0 < -180.0F) {
-            var0 += 360.0F;
+        if (degrees < -180.0F) {
+            degrees += 360.0F;
         }
 
-        return var0;
+        return degrees;
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean approximatelyEquals(float var0, float var1) {
-        return abs(var1 - var0) < 1.0E-5F;
+    public static boolean approximatelyEquals(float a, float b) {
+        return abs(b - a) < 1.0E-5F;
     }
 
     @Environment(EnvType.CLIENT)
-    public static int floorMod(int var0, int var1) {
-        return (var0 % var1 + var1) % var1;
+    public static int floorMod(int dividend, int divisor) {
+        return (dividend % divisor + divisor) % divisor;
     }
 
-    public static double wrapDegrees(double var0) {
-        var0 %= 360.0;
-        if (var0 >= 180.0) {
-            var0 -= 360.0;
+    public static double wrapDegrees(double degrees) {
+        degrees %= 360.0;
+        if (degrees >= 180.0) {
+            degrees -= 360.0;
         }
 
-        if (var0 < -180.0) {
-            var0 += 360.0;
+        if (degrees < -180.0) {
+            degrees += 360.0;
         }
 
-        return var0;
+        return degrees;
     }
 
-    public static int parseInt(String var0, int var1) {
+    public static int parseInt(String string, int fallback) {
         try {
-            return Integer.parseInt(var0);
-        } catch (Throwable var3) {
-            return var1;
+            return Integer.parseInt(string);
+        } catch (Throwable throwable) {
+            return fallback;
         }
     }
 
-    public static int parseInt(String var0, int var1, int var2) {
-        return Math.max(var2, parseInt(var0, var1));
+    public static int parseInt(String string, int fallback, int minimum) {
+        return Math.max(minimum, parseInt(string, fallback));
     }
 
-    public static double parseDouble(String var0, double var1) {
+    public static double parseDouble(String string, double fallback) {
         try {
-            return Double.parseDouble(var0);
-        } catch (Throwable var4) {
-            return var1;
+            return Double.parseDouble(string);
+        } catch (Throwable throwable) {
+            return fallback;
         }
     }
 
-    public static double parseDouble(String var0, double var1, double var3) {
-        return Math.max(var3, parseDouble(var0, var1));
+    public static double parseDouble(String string, double fallback, double minimum) {
+        return Math.max(minimum, parseDouble(string, fallback));
     }
 
-    public static int smallestEncompassingPowerOfTwo(int var0) {
-        int var1 = var0 - 1;
-        var1 |= var1 >> 1;
-        var1 |= var1 >> 2;
-        var1 |= var1 >> 4;
-        var1 |= var1 >> 8;
-        var1 |= var1 >> 16;
-        return var1 + 1;
+    public static int smallestEncompassingPowerOfTwo(int value) {
+        int i = value - 1;
+        i |= i >> 1;
+        i |= i >> 2;
+        i |= i >> 4;
+        i |= i >> 8;
+        i |= i >> 16;
+        return i + 1;
     }
 
-    private static boolean isPowerOfTwo(int var0) {
-        return var0 != 0 && (var0 & var0 - 1) == 0;
+    private static boolean isPowerOfTwo(int value) {
+        return value != 0 && (value & value - 1) == 0;
     }
 
-    private static int log2DeBruijn(int var0) {
-        var0 = isPowerOfTwo(var0) ? var0 : smallestEncompassingPowerOfTwo(var0);
-        return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(var0 * 125613361L >> 27) & 31];
+    private static int log2DeBruijn(int value) {
+        value = isPowerOfTwo(value) ? value : smallestEncompassingPowerOfTwo(value);
+        return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(value * 125613361L >> 27) & 31];
     }
 
-    public static int log2(int var0) {
-        return log2DeBruijn(var0) - (isPowerOfTwo(var0) ? 0 : 1);
+    public static int log2(int value) {
+        return log2DeBruijn(value) - (isPowerOfTwo(value) ? 0 : 1);
     }
 
-    public static int roundUp(int var0, int var1) {
-        if (var1 == 0) {
+    public static int roundUp(int value, int stepSize) {
+        if (stepSize == 0) {
             return 0;
         }
 
-        if (var0 == 0) {
-            return var1;
+        if (value == 0) {
+            return stepSize;
         }
 
-        if (var0 < 0) {
-            var1 *= -1;
+        if (value < 0) {
+            stepSize *= -1;
         }
 
-        int var2 = var0 % var1;
-        return var2 == 0 ? var0 : var0 + var1 - var2;
+        int i = value % stepSize;
+        return i == 0 ? value : value + stepSize - i;
     }
 
     @Environment(EnvType.CLIENT)
-    public static int packRgb(float var0, float var1, float var2) {
-        return packRgb(floor(var0 * 255.0F), floor(var1 * 255.0F), floor(var2 * 255.0F));
+    public static int packRgb(float r, float g, float b) {
+        return packRgb(floor(r * 255.0F), floor(g * 255.0F), floor(b * 255.0F));
     }
 
     @Environment(EnvType.CLIENT)
-    public static int packRgb(int var0, int var1, int var2) {
-        int var3 = var0;
-        var3 = (var3 << 8) + var1;
-        return (var3 << 8) + var2;
+    public static int packRgb(int r, int g, int b) {
+        int i = r;
+        i = (i << 8) + g;
+        return (i << 8) + b;
     }
 
     @Environment(EnvType.CLIENT)
-    public static int multiplyColors(int var0, int var1) {
-        int var2 = (var0 & 0xFF0000) >> 16;
-        int var3 = (var1 & 0xFF0000) >> 16;
-        int var4 = (var0 & 0xFF00) >> 8;
-        int var5 = (var1 & 0xFF00) >> 8;
-        int var6 = (var0 & 0xFF) >> 0;
-        int var7 = (var1 & 0xFF) >> 0;
-        int var8 = (int)((float)var2 * var3 / 255.0F);
-        int var9 = (int)((float)var4 * var5 / 255.0F);
-        int var10 = (int)((float)var6 * var7 / 255.0F);
-        return var0 & 0xFF000000 | var8 << 16 | var9 << 8 | var10;
+    public static int multiplyColors(int color1, int color2) {
+        int i = (color1 & 0xFF0000) >> 16;
+        int j = (color2 & 0xFF0000) >> 16;
+        int k = (color1 & 0xFF00) >> 8;
+        int l = (color2 & 0xFF00) >> 8;
+        int m = (color1 & 0xFF) >> 0;
+        int n = (color2 & 0xFF) >> 0;
+        int o = (int)((float)i * j / 255.0F);
+        int p = (int)((float)k * l / 255.0F);
+        int q = (int)((float)m * n / 255.0F);
+        return color1 & 0xFF000000 | o << 16 | p << 8 | q;
     }
 
     @Environment(EnvType.CLIENT)
-    public static double fractionalPart(double var0) {
-        return var0 - Math.floor(var0);
+    public static double fractionalPart(double value) {
+        return value - Math.floor(value);
     }
 
     @Environment(EnvType.CLIENT)
-    public static long hashCode(Vec3i var0) {
-        return hashCode(var0.getX(), var0.getY(), var0.getZ());
+    public static long hashCode(Vec3i vec) {
+        return hashCode(vec.getX(), vec.getY(), vec.getZ());
     }
 
     @Environment(EnvType.CLIENT)
-    public static long hashCode(int var0, int var1, int var2) {
-        long var3 = var0 * 3129871 ^ var2 * 116129781L ^ var1;
-        return var3 * var3 * 42317861L + var3 * 11L;
+    public static long hashCode(int x, int y, int z) {
+        long l = x * 3129871 ^ z * 116129781L ^ y;
+        return l * l * 42317861L + l * 11L;
     }
 
-    public static UUID randomUuid(Random var0) {
-        long var1 = var0.nextLong() & -61441L | 16384L;
-        long var3 = var0.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
-        return new UUID(var1, var3);
+    public static UUID randomUuid(Random random) {
+        long l = random.nextLong() & -61441L | 16384L;
+        long m = random.nextLong() & 4611686018427387903L | Long.MIN_VALUE;
+        return new UUID(l, m);
     }
 
-    public static double minusDiv(double var0, double var2, double var4) {
-        return (var0 - var2) / (var4 - var2);
+    public static double minusDiv(double numerator, double delta, double denominator) {
+        return (numerator - delta) / (denominator - delta);
     }
 
-    public static double atan2(double var0, double var2) {
-        double var4 = var2 * var2 + var0 * var0;
-        if (Double.isNaN(var4)) {
+    public static double atan2(double y, double x) {
+        double d = x * x + y * y;
+        if (Double.isNaN(d)) {
             return Double.NaN;
         }
 
-        boolean var6 = var0 < 0.0;
-        if (var6) {
-            var0 = -var0;
+        boolean bl = y < 0.0;
+        if (bl) {
+            y = -y;
         }
 
-        boolean var7 = var2 < 0.0;
-        if (var7) {
-            var2 = -var2;
+        boolean bl2 = x < 0.0;
+        if (bl2) {
+            x = -x;
         }
 
-        boolean var8 = var0 > var2;
-        if (var8) {
-            double var9 = var2;
-            var2 = var0;
-            var0 = var9;
+        boolean bl3 = y > x;
+        if (bl3) {
+            double e = x;
+            x = y;
+            y = e;
         }
 
-        double var28 = fastInverseSqrt(var4);
-        var2 *= var28;
-        var0 *= var28;
-        double var11 = SMALLEST_FRACTION_FREE_DOUBLE + var0;
-        int var13 = (int)Double.doubleToRawLongBits(var11);
-        double var14 = ARCSINE_TABLE[var13];
-        double var16 = COSINE_TABLE[var13];
-        double var18 = var11 - SMALLEST_FRACTION_FREE_DOUBLE;
-        double var20 = var0 * var16 - var2 * var18;
-        double var22 = (6.0 + var20 * var20) * var20 * 0.16666666666666666;
-        double var24 = var14 + var22;
-        if (var8) {
-            var24 = (Math.PI / 2) - var24;
+        double f = fastInverseSqrt(d);
+        x *= f;
+        y *= f;
+        double g = SMALLEST_FRACTION_FREE_DOUBLE + y;
+        int i = (int)Double.doubleToRawLongBits(g);
+        double h = ARCSINE_TABLE[i];
+        double j = COSINE_TABLE[i];
+        double k = g - SMALLEST_FRACTION_FREE_DOUBLE;
+        double l = y * j - x * k;
+        double m = (6.0 + l * l) * l * 0.16666666666666666;
+        double n = h + m;
+        if (bl3) {
+            n = (Math.PI / 2) - n;
         }
 
-        if (var7) {
-            var24 = Math.PI - var24;
+        if (bl2) {
+            n = Math.PI - n;
         }
 
-        if (var6) {
-            var24 = -var24;
+        if (bl) {
+            n = -n;
         }
 
-        return var24;
+        return n;
     }
 
-    public static double fastInverseSqrt(double var0) {
-        double var2 = 0.5 * var0;
-        long var4 = Double.doubleToRawLongBits(var0);
-        var4 = 6910469410427058090L - (var4 >> 1);
-        var0 = Double.longBitsToDouble(var4);
-        return var0 * (1.5 - var2 * var0 * var0);
+    public static double fastInverseSqrt(double x) {
+        double d = 0.5 * x;
+        long l = Double.doubleToRawLongBits(x);
+        l = 6910469410427058090L - (l >> 1);
+        x = Double.longBitsToDouble(l);
+        return x * (1.5 - d * x * x);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static int hsvToRgb(float hue, float saturation, float value) {
+        int i = (int)(hue * 6.0F);
+        float f = hue * 6.0F - i;
+        float g = value * (1.0F - saturation);
+        float h = value * (1.0F - f * saturation);
+        float j = value * (1.0F - (1.0F - f) * saturation);
+        float k;
+        float l;
+        float m;
+        switch (i) {
+            case 0:
+                k = value;
+                l = j;
+                m = g;
+                break;
+            case 1:
+                k = h;
+                l = value;
+                m = g;
+                break;
+            case 2:
+                k = g;
+                l = value;
+                m = j;
+                break;
+            case 3:
+                k = g;
+                l = h;
+                m = value;
+                break;
+            case 4:
+                k = j;
+                l = g;
+                m = value;
+                break;
+            case 5:
+                k = value;
+                l = g;
+                m = h;
+                break;
+            default:
+                throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + hue + ", " + saturation + ", " + value);
+        }
+
+        int n = clamp((int)(k * 255.0F), 0, 255);
+        int o = clamp((int)(l * 255.0F), 0, 255);
+        int p = clamp((int)(m * 255.0F), 0, 255);
+        return n << 16 | o << 8 | p;
     }
 
     static {
-        for (int var0 = 0; var0 < 65536; var0++) {
-            SINE_TABLE[var0] = (float)Math.sin(var0 * Math.PI * 2.0 / 65536.0);
+        for (int i = 0; i < 65536; i++) {
+            SINE_TABLE[i] = (float)Math.sin(i * Math.PI * 2.0 / 65536.0);
         }
 
         MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
@@ -364,11 +415,11 @@ public class MathHelper {
         ARCSINE_TABLE = new double[257];
         COSINE_TABLE = new double[257];
 
-        for (int var5 = 0; var5 < 257; var5++) {
-            double var1 = var5 / 256.0;
-            double var3 = Math.asin(var1);
-            COSINE_TABLE[var5] = Math.cos(var3);
-            ARCSINE_TABLE[var5] = var3;
+        for (int j = 0; j < 257; j++) {
+            double d = j / 256.0;
+            double e = Math.asin(d);
+            COSINE_TABLE[j] = Math.cos(e);
+            ARCSINE_TABLE[j] = e;
         }
     }
 }

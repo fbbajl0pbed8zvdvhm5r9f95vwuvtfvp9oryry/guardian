@@ -1,40 +1,41 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ResourcePackSendS2CPacket implements Packet {
+public class ResourcePackSendS2CPacket implements Packet<ClientPlayPacketListener> {
     private String url;
     private String hash;
 
     public ResourcePackSendS2CPacket() {
     }
 
-    public ResourcePackSendS2CPacket(String var1, String var2) {
-        this.url = var1;
-        this.hash = var2;
-        if (var2.length() > 40) {
-            throw new IllegalArgumentException("Hash is too long (max 40, was " + var2.length() + ")");
+    public ResourcePackSendS2CPacket(String string, String string2) {
+        this.url = string;
+        this.hash = string2;
+        if (string2.length() > 40) {
+            throw new IllegalArgumentException("Hash is too long (max 40, was " + string2.length() + ")");
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.url = var1.readString(32767);
-        this.hash = var1.readString(40);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.url = buf.readString(32767);
+        this.hash = buf.readString(40);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(this.url);
-        var1.writeString(this.hash);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeString(this.url);
+        buf.writeString(this.hash);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onResourcePackSend(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onResourcePackSend(this);
     }
 
     @Environment(EnvType.CLIENT)

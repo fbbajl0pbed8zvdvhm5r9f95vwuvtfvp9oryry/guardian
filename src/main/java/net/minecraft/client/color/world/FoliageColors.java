@@ -7,15 +7,15 @@ import net.fabricmc.api.Environment;
 public class FoliageColors {
     private static int[] colorMap = new int[65536];
 
-    public static void setColorMap(int[] var0) {
-        colorMap = var0;
+    public static void setColorMap(int[] pixels) {
+        colorMap = pixels;
     }
 
-    public static int getColor(double var0, double var2) {
-        var2 *= var0;
-        int var4 = (int)((1.0 - var0) * 255.0);
-        int var5 = (int)((1.0 - var2) * 255.0);
-        return colorMap[var5 << 8 | var4];
+    public static int getColor(double temperature, double humidity) {
+        humidity *= temperature;
+        int i = (int)((1.0 - temperature) * 255.0);
+        int j = (int)((1.0 - humidity) * 255.0);
+        return colorMap[j << 8 | i];
     }
 
     public static int getSpruceColor() {

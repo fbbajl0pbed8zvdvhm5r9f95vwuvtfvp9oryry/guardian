@@ -12,58 +12,58 @@ import net.minecraft.world.World;
 public class RedstoneLampBlock extends Block {
     private final boolean powered;
 
-    public RedstoneLampBlock(boolean var1) {
+    public RedstoneLampBlock(boolean bl) {
         super(Material.REDSTONE_LAMP);
-        this.powered = var1;
-        if (var1) {
+        this.powered = bl;
+        if (bl) {
             this.setLightLevel(1.0F);
         }
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.isClient) {
-            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
-                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
-            } else if (!this.powered && var1.isReceivingRedstonePower(var2)) {
-                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        if (!world.isClient) {
+            if (this.powered && !world.isReceivingRedstonePower(pos)) {
+                world.setBlockState(pos, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
+            } else if (!this.powered && world.isReceivingRedstonePower(pos)) {
+                world.setBlockState(pos, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
             }
         }
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
-                var1.createAndScheduleBlockTick(var2, this, 4);
-            } else if (!this.powered && var1.isReceivingRedstonePower(var2)) {
-                var1.setBlockState(var2, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!world.isClient) {
+            if (this.powered && !world.isReceivingRedstonePower(pos)) {
+                world.createAndScheduleBlockTick(pos, this, 4);
+            } else if (!this.powered && world.isReceivingRedstonePower(pos)) {
+                world.setBlockState(pos, Blocks.LIT_REDSTONE_LAMP.getDefaultState(), 2);
             }
         }
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if (this.powered && !var1.isReceivingRedstonePower(var2)) {
-                var1.setBlockState(var2, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            if (this.powered && !world.isReceivingRedstonePower(pos)) {
+                world.setBlockState(pos, Blocks.REDSTONE_LAMP.getDefaultState(), 2);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(Blocks.REDSTONE_LAMP);
     }
 
     @Override
-    protected ItemStack createStackFromBlock(BlockState var1) {
+    protected ItemStack createStackFromBlock(BlockState state) {
         return new ItemStack(Blocks.REDSTONE_LAMP);
     }
 }

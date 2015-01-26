@@ -1,24 +1,49 @@
 package net.minecraft.block.entity;
 
-import net.minecraft.class_4672;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
-    private final SpawnerBlockEntityBehavior behaviorHandler = new class_4672(this);
+    private final SpawnerBlockEntityBehavior behaviorHandler = new SpawnerBlockEntityBehavior() {
+        @Override
+        public void sendStatus(int status) {
+            MobSpawnerBlockEntity.this.world.addBlockAction(MobSpawnerBlockEntity.this.pos, Blocks.SPAWNER, status, 0);
+        }
+
+        @Override
+        public World getWorld() {
+            return MobSpawnerBlockEntity.this.world;
+        }
+
+        @Override
+        public BlockPos getPos() {
+            return MobSpawnerBlockEntity.this.pos;
+        }
+
+        @Override
+        public void setSpawnEntry(SpawnerBlockEntityBehavior.SpawnEntry spawnEntry) {
+            super.setSpawnEntry(spawnEntry);
+            if (this.getWorld() != null) {
+                this.getWorld().onBlockUpdate(MobSpawnerBlockEntity.this.pos);
+            }
+        }
+    };
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.behaviorHandler.deserialize(var1);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.behaviorHandler.deserialize(nbt);
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        this.behaviorHandler.serialize(var1);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        this.behaviorHandler.serialize(nbt);
     }
 
     @Override
@@ -28,15 +53,15 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
 
     @Override
     public Packet getPacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.toNbt(var1);
-        var1.remove("SpawnPotentials");
-        return new BlockEntityUpdateS2CPacket(this.pos, 1, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.toNbt(nbtCompound);
+        nbtCompound.remove("SpawnPotentials");
+        return new BlockEntityUpdateS2CPacket(this.pos, 1, nbtCompound);
     }
 
     @Override
-    public boolean onBlockAction(int var1, int var2) {
-        return this.behaviorHandler.handleStatus(var1) ? true : super.onBlockAction(var1, var2);
+    public boolean onBlockAction(int code, int data) {
+        return this.behaviorHandler.handleStatus(code) ? true : super.onBlockAction(code, data);
     }
 
     public SpawnerBlockEntityBehavior getLogic() {

@@ -22,52 +22,52 @@ public abstract class TrackTargetGoal extends Goal {
     private int checkCanNavigateCooldown;
     private int timeWithoutVisibility;
 
-    public TrackTargetGoal(PathAwareEntity var1, boolean var2) {
-        this(var1, var2, false);
+    public TrackTargetGoal(PathAwareEntity pathAwareEntity, boolean bl) {
+        this(pathAwareEntity, bl, false);
     }
 
-    public TrackTargetGoal(PathAwareEntity var1, boolean var2, boolean var3) {
-        this.mob = var1;
-        this.checkVisibility = var2;
-        this.checkNavigable = var3;
+    public TrackTargetGoal(PathAwareEntity pathAwareEntity, boolean bl, boolean bl2) {
+        this.mob = pathAwareEntity;
+        this.checkVisibility = bl;
+        this.checkNavigable = bl2;
     }
 
     @Override
     public boolean shouldContinue() {
-        LivingEntity var1 = this.mob.getTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.mob.getTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        if (!var1.isAlive()) {
+        if (!livingEntity.isAlive()) {
             return false;
         }
 
-        AbstractTeam var2 = this.mob.getScoreboardTeam();
-        AbstractTeam var3 = var1.getScoreboardTeam();
-        if (var2 != null && var3 == var2) {
+        AbstractTeam abstractTeam = this.mob.getScoreboardTeam();
+        AbstractTeam abstractTeam2 = livingEntity.getScoreboardTeam();
+        if (abstractTeam != null && abstractTeam2 == abstractTeam) {
             return false;
         }
 
-        double var4 = this.getFollowRange();
-        if (this.mob.squaredDistanceTo(var1) > var4 * var4) {
+        double d = this.getFollowRange();
+        if (this.mob.squaredDistanceTo(livingEntity) > d * d) {
             return false;
         }
 
         if (this.checkVisibility) {
-            if (this.mob.getVisibilityCache().canSee(var1)) {
+            if (this.mob.getVisibilityCache().canSee(livingEntity)) {
                 this.timeWithoutVisibility = 0;
             } else if (++this.timeWithoutVisibility > 60) {
                 return false;
             }
         }
 
-        return !(var1 instanceof PlayerEntity) || !((PlayerEntity)var1).abilities.invulnerable;
+        return !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.invulnerable;
     }
 
     protected double getFollowRange() {
-        EntityAttributeInstance var1 = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
-        return var1 == null ? 16.0 : var1.getValue();
+        EntityAttributeInstance entityAttributeInstance = this.mob.initializeAttribute(EntityAttributes.GENERIC_FOLLOW_RANGE);
+        return entityAttributeInstance == null ? 16.0 : entityAttributeInstance.getValue();
     }
 
     @Override
@@ -82,50 +82,50 @@ public abstract class TrackTargetGoal extends Goal {
         this.mob.setTarget(null);
     }
 
-    public static boolean method_11025(MobEntity var0, LivingEntity var1, boolean var2, boolean var3) {
-        if (var1 == null) {
+    public static boolean method_11025(MobEntity mob, LivingEntity target, boolean bl, boolean bl2) {
+        if (target == null) {
             return false;
         }
 
-        if (var1 == var0) {
+        if (target == mob) {
             return false;
         }
 
-        if (!var1.isAlive()) {
+        if (!target.isAlive()) {
             return false;
         }
 
-        if (!var0.canAttackEntity(var1.getClass())) {
+        if (!mob.canAttackEntity((Class<? extends LivingEntity>)target.getClass())) {
             return false;
         }
 
-        AbstractTeam var4 = var0.getScoreboardTeam();
-        AbstractTeam var5 = var1.getScoreboardTeam();
-        if (var4 != null && var5 == var4) {
+        AbstractTeam abstractTeam = mob.getScoreboardTeam();
+        AbstractTeam abstractTeam2 = target.getScoreboardTeam();
+        if (abstractTeam != null && abstractTeam2 == abstractTeam) {
             return false;
         }
 
-        if (var0 instanceof Tameable && StringUtils.isNotEmpty(((Tameable)var0).getOwnerId())) {
-            if (var1 instanceof Tameable && ((Tameable)var0).getOwnerId().equals(((Tameable)var1).getOwnerId())) {
+        if (mob instanceof Tameable && StringUtils.isNotEmpty(((Tameable)mob).getOwnerId())) {
+            if (target instanceof Tameable && ((Tameable)mob).getOwnerId().equals(((Tameable)target).getOwnerId())) {
                 return false;
             }
 
-            if (var1 == ((Tameable)var0).getOwner()) {
+            if (target == ((Tameable)mob).getOwner()) {
                 return false;
             }
-        } else if (var1 instanceof PlayerEntity && !var2 && ((PlayerEntity)var1).abilities.invulnerable) {
+        } else if (target instanceof PlayerEntity && !bl && ((PlayerEntity)target).abilities.invulnerable) {
             return false;
         }
 
-        return !var3 || var0.getVisibilityCache().canSee(var1);
+        return !bl2 || mob.getVisibilityCache().canSee(target);
     }
 
-    protected boolean canTrack(LivingEntity var1, boolean var2) {
-        if (!method_11025(this.mob, var1, var2, this.checkVisibility)) {
+    protected boolean canTrack(LivingEntity target, boolean bl) {
+        if (!method_11025(this.mob, target, bl, this.checkVisibility)) {
             return false;
         }
 
-        if (!this.mob.isInWalkTargetRange(new BlockPos(var1))) {
+        if (!this.mob.isInWalkTargetRange(new BlockPos(target))) {
             return false;
         }
 
@@ -135,7 +135,7 @@ public abstract class TrackTargetGoal extends Goal {
             }
 
             if (this.canNavigateFlag == 0) {
-                this.canNavigateFlag = this.canNavigateToEntity(var1) ? 1 : 2;
+                this.canNavigateFlag = this.canNavigateToEntity(target) ? 1 : 2;
             }
 
             if (this.canNavigateFlag == 2) {
@@ -146,21 +146,21 @@ public abstract class TrackTargetGoal extends Goal {
         return true;
     }
 
-    private boolean canNavigateToEntity(LivingEntity var1) {
+    private boolean canNavigateToEntity(LivingEntity entity) {
         this.checkCanNavigateCooldown = 10 + this.mob.getRandom().nextInt(5);
-        Path var2 = this.mob.getNavigation().findPathTo(var1);
-        if (var2 == null) {
+        Path path = this.mob.getNavigation().findPathTo(entity);
+        if (path == null) {
             return false;
         }
 
-        PathNode var3 = var2.getEnd();
-        if (var3 == null) {
+        PathNode pathNode = path.getEnd();
+        if (pathNode == null) {
             return false;
         }
 
-        int var4 = var3.posX - MathHelper.floor(var1.x);
-        int var5 = var3.posZ - MathHelper.floor(var1.z);
-        return var4 * var4 + var5 * var5 <= 2.25;
+        int i = pathNode.posX - MathHelper.floor(entity.x);
+        int j = pathNode.posZ - MathHelper.floor(entity.z);
+        return i * i + j * j <= 2.25;
     }
 }
 

@@ -5,40 +5,40 @@ import com.mojang.authlib.GameProfile;
 import java.util.Date;
 import java.util.UUID;
 
-public class BannedPlayerEntry extends BanEntry {
-    public BannedPlayerEntry(GameProfile var1) {
-        this(var1, null, null, null, null);
+public class BannedPlayerEntry extends BanEntry<GameProfile> {
+    public BannedPlayerEntry(GameProfile gameProfile) {
+        this(gameProfile, null, null, null, null);
     }
 
-    public BannedPlayerEntry(GameProfile var1, Date var2, String var3, Date var4, String var5) {
-        super(var1, var4, var3, var4, var5);
+    public BannedPlayerEntry(GameProfile gameProfile, Date date, String string, Date date2, String string2) {
+        super(gameProfile, date2, string, date2, string2);
     }
 
-    public BannedPlayerEntry(JsonObject var1) {
-        super(getProfileFromJson(var1), var1);
+    public BannedPlayerEntry(JsonObject jsonObject) {
+        super(getProfileFromJson(jsonObject), jsonObject);
     }
 
     @Override
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
         if (this.getKey() != null) {
-            var1.addProperty("uuid", ((GameProfile)this.getKey()).getId() == null ? "" : ((GameProfile)this.getKey()).getId().toString());
-            var1.addProperty("name", ((GameProfile)this.getKey()).getName());
-            super.serialize(var1);
+            jsonObject.addProperty("uuid", this.getKey().getId() == null ? "" : this.getKey().getId().toString());
+            jsonObject.addProperty("name", this.getKey().getName());
+            super.serialize(jsonObject);
         }
     }
 
-    private static GameProfile getProfileFromJson(JsonObject var0) {
-        if (var0.has("uuid") && var0.has("name")) {
-            String var1 = var0.get("uuid").getAsString();
+    private static GameProfile getProfileFromJson(JsonObject json) {
+        if (json.has("uuid") && json.has("name")) {
+            String string = json.get("uuid").getAsString();
 
-            UUID var2;
+            UUID uUID;
             try {
-                var2 = UUID.fromString(var1);
-            } catch (Throwable var4) {
+                uUID = UUID.fromString(string);
+            } catch (Throwable throwable) {
                 return null;
             }
 
-            return new GameProfile(var2, var0.get("name").getAsString());
+            return new GameProfile(uUID, json.get("name").getAsString());
         } else {
             return null;
         }

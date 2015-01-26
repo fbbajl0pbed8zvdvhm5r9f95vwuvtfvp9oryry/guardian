@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityAttachS2CPacket implements Packet {
+public class EntityAttachS2CPacket implements Packet<ClientPlayPacketListener> {
     private int attachedId;
     private int id;
     private int holdingId;
@@ -15,28 +16,28 @@ public class EntityAttachS2CPacket implements Packet {
     public EntityAttachS2CPacket() {
     }
 
-    public EntityAttachS2CPacket(int var1, Entity var2, Entity var3) {
-        this.attachedId = var1;
-        this.id = var2.getEntityId();
-        this.holdingId = var3 != null ? var3.getEntityId() : -1;
+    public EntityAttachS2CPacket(int i, Entity entity, Entity entity2) {
+        this.attachedId = i;
+        this.id = entity.getEntityId();
+        this.holdingId = entity2 != null ? entity2.getEntityId() : -1;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readInt();
-        this.holdingId = var1.readInt();
-        this.attachedId = var1.readUnsignedByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readInt();
+        this.holdingId = buf.readInt();
+        this.attachedId = buf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeInt(this.id);
-        var1.writeInt(this.holdingId);
-        var1.writeByte(this.attachedId);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeInt(this.id);
+        buf.writeInt(this.holdingId);
+        buf.writeByte(this.attachedId);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEntityAttach(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEntityAttach(this);
     }
 
     @Environment(EnvType.CLIENT)

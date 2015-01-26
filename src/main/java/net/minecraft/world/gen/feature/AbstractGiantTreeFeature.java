@@ -14,100 +14,97 @@ public abstract class AbstractGiantTreeFeature extends FoliageFeature {
     protected final BlockState treeLeafState;
     protected int extraHeight;
 
-    public AbstractGiantTreeFeature(boolean var1, int var2, int var3, BlockState var4, BlockState var5) {
-        super(var1);
-        this.baseHeight = var2;
-        this.extraHeight = var3;
-        this.treeLogState = var4;
-        this.treeLeafState = var5;
+    public AbstractGiantTreeFeature(boolean bl, int i, int j, BlockState blockState, BlockState blockState2) {
+        super(bl);
+        this.baseHeight = i;
+        this.extraHeight = j;
+        this.treeLogState = blockState;
+        this.treeLeafState = blockState2;
     }
 
-    protected int calculateMaxHeight(Random var1) {
-        int var2 = var1.nextInt(3) + this.baseHeight;
+    protected int calculateMaxHeight(Random random) {
+        int i = random.nextInt(3) + this.baseHeight;
         if (this.extraHeight > 1) {
-            var2 += var1.nextInt(this.extraHeight);
+            i += random.nextInt(this.extraHeight);
         }
 
-        return var2;
+        return i;
     }
 
-    private boolean canGenerate(World var1, BlockPos var2, int var3) {
-        boolean var4 = true;
-        if (var2.getY() >= 1 && var2.getY() + var3 + 1 <= 256) {
-            for (int var5 = 0; var5 <= 1 + var3; var5++) {
-                byte var6 = 2;
-                if (var5 == 0) {
-                    var6 = 1;
-                } else if (var5 >= 1 + var3 - 2) {
-                    var6 = 2;
+    private boolean canGenerate(World world, BlockPos blockPos, int maxHeight) {
+        boolean bl = true;
+        if (blockPos.getY() >= 1 && blockPos.getY() + maxHeight + 1 <= 256) {
+            for (int i = 0; i <= 1 + maxHeight; i++) {
+                int j = 2;
+                if (i == 0) {
+                    j = 1;
+                } else if (i >= 1 + maxHeight - 2) {
+                    j = 2;
                 }
 
-                for (int var7 = -var6; var7 <= var6 && var4; var7++) {
-                    for (int var8 = -var6; var8 <= var6 && var4; var8++) {
-                        if (var2.getY() + var5 < 0
-                            || var2.getY() + var5 >= 256
-                            || !this.isBlockReplaceable(var1.getBlockState(var2.add(var7, var5, var8)).getBlock())) {
-                            var4 = false;
+                for (int k = -j; k <= j && bl; k++) {
+                    for (int l = -j; l <= j && bl; l++) {
+                        if (blockPos.getY() + i < 0
+                            || blockPos.getY() + i >= 256
+                            || !this.isBlockReplaceable(world.getBlockState(blockPos.add(k, i, l)).getBlock())) {
+                            bl = false;
                         }
                     }
                 }
             }
 
-            return var4;
+            return bl;
         } else {
             return false;
         }
     }
 
-    private boolean checkAndSetDirt(BlockPos var1, World var2) {
-        BlockPos var3 = var1.down();
-        Block var4 = var2.getBlockState(var3).getBlock();
-        if ((var4 == Blocks.GRASS || var4 == Blocks.DIRT) && var1.getY() >= 2) {
-            this.setDirt(var2, var3);
-            this.setDirt(var2, var3.east());
-            this.setDirt(var2, var3.south());
-            this.setDirt(var2, var3.south().east());
+    private boolean checkAndSetDirt(BlockPos blockPos, World world) {
+        BlockPos blockPos2 = blockPos.down();
+        Block block = world.getBlockState(blockPos2).getBlock();
+        if ((block == Blocks.GRASS || block == Blocks.DIRT) && blockPos.getY() >= 2) {
+            this.setDirt(world, blockPos2);
+            this.setDirt(world, blockPos2.east());
+            this.setDirt(world, blockPos2.south());
+            this.setDirt(world, blockPos2.south().east());
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean canGenerate(World var1, Random var2, BlockPos var3, int var4) {
-        return this.canGenerate(var1, var3, var4) && this.checkAndSetDirt(var3, var1);
+    protected boolean canGenerate(World world, Random random, BlockPos blockPos, int maxHeight) {
+        return this.canGenerate(world, blockPos, maxHeight) && this.checkAndSetDirt(blockPos, world);
     }
 
-    protected void generateLeavesLimited(World var1, BlockPos var2, int var3) {
-        int var4 = var3 * var3;
+    protected void generateLeavesLimited(World world, BlockPos blockPos, int radius) {
+        int i = radius * radius;
 
-        for (int var5 = -var3; var5 <= var3 + 1; var5++) {
-            for (int var6 = -var3; var6 <= var3 + 1; var6++) {
-                int var7 = var5 - 1;
-                int var8 = var6 - 1;
-                if (var5 * var5 + var6 * var6 <= var4
-                    || var7 * var7 + var8 * var8 <= var4
-                    || var5 * var5 + var8 * var8 <= var4
-                    || var7 * var7 + var6 * var6 <= var4) {
-                    BlockPos var9 = var2.add(var5, 0, var6);
-                    Material var10 = var1.getBlockState(var9).getBlock().getMaterial();
-                    if (var10 == Material.AIR || var10 == Material.FOLIAGE) {
-                        this.setBlockStateWithoutUpdatingNeighbors(var1, var9, this.treeLeafState);
+        for (int j = -radius; j <= radius + 1; j++) {
+            for (int k = -radius; k <= radius + 1; k++) {
+                int l = j - 1;
+                int m = k - 1;
+                if (j * j + k * k <= i || l * l + m * m <= i || j * j + m * m <= i || l * l + k * k <= i) {
+                    BlockPos blockPos2 = blockPos.add(j, 0, k);
+                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    if (material == Material.AIR || material == Material.FOLIAGE) {
+                        this.setBlockStateWithoutUpdatingNeighbors(world, blockPos2, this.treeLeafState);
                     }
                 }
             }
         }
     }
 
-    protected void generateLeaves(World var1, BlockPos var2, int var3) {
-        int var4 = var3 * var3;
+    protected void generateLeaves(World world, BlockPos blockPos, int radius) {
+        int i = radius * radius;
 
-        for (int var5 = -var3; var5 <= var3; var5++) {
-            for (int var6 = -var3; var6 <= var3; var6++) {
-                if (var5 * var5 + var6 * var6 <= var4) {
-                    BlockPos var7 = var2.add(var5, 0, var6);
-                    Material var8 = var1.getBlockState(var7).getBlock().getMaterial();
-                    if (var8 == Material.AIR || var8 == Material.FOLIAGE) {
-                        this.setBlockStateWithoutUpdatingNeighbors(var1, var7, this.treeLeafState);
+        for (int j = -radius; j <= radius; j++) {
+            for (int k = -radius; k <= radius; k++) {
+                if (j * j + k * k <= i) {
+                    BlockPos blockPos2 = blockPos.add(j, 0, k);
+                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    if (material == Material.AIR || material == Material.FOLIAGE) {
+                        this.setBlockStateWithoutUpdatingNeighbors(world, blockPos2, this.treeLeafState);
                     }
                 }
             }

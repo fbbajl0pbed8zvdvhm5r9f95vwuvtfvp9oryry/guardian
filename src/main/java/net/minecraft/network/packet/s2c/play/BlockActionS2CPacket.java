@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -8,7 +9,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.BlockPos;
 
-public class BlockActionS2CPacket implements Packet {
+public class BlockActionS2CPacket implements Packet<ClientPlayPacketListener> {
     private BlockPos pos;
     private int type;
     private int data;
@@ -17,31 +18,31 @@ public class BlockActionS2CPacket implements Packet {
     public BlockActionS2CPacket() {
     }
 
-    public BlockActionS2CPacket(BlockPos var1, Block var2, int var3, int var4) {
-        this.pos = var1;
-        this.type = var3;
-        this.data = var4;
-        this.block = var2;
+    public BlockActionS2CPacket(BlockPos blockPos, Block block, int i, int j) {
+        this.pos = blockPos;
+        this.type = i;
+        this.data = j;
+        this.block = block;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.pos = var1.readBlockPos();
-        this.type = var1.readUnsignedByte();
-        this.data = var1.readUnsignedByte();
-        this.block = Block.getById(var1.readVarInt() & 4095);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.pos = buf.readBlockPos();
+        this.type = buf.readUnsignedByte();
+        this.data = buf.readUnsignedByte();
+        this.block = Block.getById(buf.readVarInt() & 4095);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.type);
-        var1.writeByte(this.data);
-        var1.writeVarInt(Block.getIdByBlock(this.block) & 4095);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeBlockPos(this.pos);
+        buf.writeByte(this.type);
+        buf.writeByte(this.data);
+        buf.writeVarInt(Block.getIdByBlock(this.block) & 4095);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onBlockAction(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onBlockAction(this);
     }
 
     @Environment(EnvType.CLIENT)

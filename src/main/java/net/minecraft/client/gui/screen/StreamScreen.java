@@ -5,24 +5,25 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
-import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Formatting;
 
 @Environment(EnvType.CLIENT)
 public class StreamScreen extends Screen {
-    private static final GameOption[] field_7863 = new GameOption[]{
-        GameOption.STREAM_BYTES_PER_PIXEL,
-        GameOption.STREAM_FPS,
-        GameOption.STREAM_KBPS,
-        GameOption.STREAM_SEND_METADATA,
-        GameOption.STREAM_VOLUME_MIC,
-        GameOption.STREAM_VOLUME_SYSTEM,
-        GameOption.STREAM_MIC_TOGGLE_BEHAVIOR,
-        GameOption.STREAM_COMPRESSION
+    private static final GameOptions.Option[] STREAM_NUMERICAL_VALUES = new GameOptions.Option[]{
+        GameOptions.Option.STREAM_BYTES_PER_PIXEL,
+        GameOptions.Option.STREAM_FPS,
+        GameOptions.Option.STREAM_KBPS,
+        GameOptions.Option.STREAM_SEND_METADATA,
+        GameOptions.Option.STREAM_VOLUME_MIC,
+        GameOptions.Option.STREAM_VOLUME_SYSTEM,
+        GameOptions.Option.STREAM_MIC_TOGGLE_BEHAVIOR,
+        GameOptions.Option.STREAM_COMPRESSION
     };
-    private static final GameOption[] field_7864 = new GameOption[]{GameOption.STREAM_CHAT_ENABLED, GameOption.STREAM_CHAT_USER_FILTER};
+    private static final GameOptions.Option[] STREAM_BOOLEAN_VALUES = new GameOptions.Option[]{
+        GameOptions.Option.STREAM_CHAT_ENABLED, GameOptions.Option.STREAM_CHAT_USER_FILTER
+    };
     private final Screen parent;
     private final GameOptions options;
     private String title;
@@ -30,93 +31,95 @@ public class StreamScreen extends Screen {
     private int chatTitleY;
     private boolean modified = false;
 
-    public StreamScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public StreamScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
     public void init() {
-        int var1 = 0;
+        int i = 0;
         this.title = I18n.translate("options.stream.title");
         this.chatTitle = I18n.translate("options.stream.chat.title");
 
-        for (GameOption var5 : field_7863) {
-            if (var5.method_879()) {
-                this.buttons.add(new OptionSliderWidget(var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var5));
+        for (GameOptions.Option option : STREAM_NUMERICAL_VALUES) {
+            if (option.isNumeric()) {
+                this.buttons.add(new OptionSliderWidget(option.getOrdinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option));
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var5.method_882(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            this.height / 6 + 24 * (var1 >> 1),
-                            var5,
-                            this.options.getStringOption(var5)
+                            option.getOrdinal(),
+                            this.width / 2 - 155 + i % 2 * 160,
+                            this.height / 6 + 24 * (i >> 1),
+                            option,
+                            this.options.getValueMessage(option)
                         )
                     );
             }
 
-            var1++;
+            i++;
         }
 
-        if (var1 % 2 == 1) {
-            var1++;
+        if (i % 2 == 1) {
+            i++;
         }
 
-        this.chatTitleY = this.height / 6 + 24 * (var1 >> 1) + 6;
-        var1 += 2;
+        this.chatTitleY = this.height / 6 + 24 * (i >> 1) + 6;
+        i += 2;
 
-        for (GameOption var11 : field_7864) {
-            if (var11.method_879()) {
-                this.buttons.add(new OptionSliderWidget(var11.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), var11));
+        for (GameOptions.Option option2 : STREAM_BOOLEAN_VALUES) {
+            if (option2.isNumeric()) {
+                this.buttons.add(new OptionSliderWidget(option2.getOrdinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), option2));
             } else {
                 this.buttons
                     .add(
                         new OptionButtonWidget(
-                            var11.method_882(),
-                            this.width / 2 - 155 + var1 % 2 * 160,
-                            this.height / 6 + 24 * (var1 >> 1),
-                            var11,
-                            this.options.getStringOption(var11)
+                            option2.getOrdinal(),
+                            this.width / 2 - 155 + i % 2 * 160,
+                            this.height / 6 + 24 * (i >> 1),
+                            option2,
+                            this.options.getValueMessage(option2)
                         )
                     );
             }
 
-            var1++;
+            i++;
         }
 
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 155, this.height / 6 + 168, 150, 20, I18n.translate("gui.done")));
-        ButtonWidget var8 = new ButtonWidget(201, this.width / 2 + 5, this.height / 6 + 168, 150, 20, I18n.translate("options.stream.ingestSelection"));
-        var8.active = this.client.getTwitchStreamProvider().isReady() && this.client.getTwitchStreamProvider().getIngestServers().length > 0
+        ButtonWidget buttonWidget = new ButtonWidget(201, this.width / 2 + 5, this.height / 6 + 168, 150, 20, I18n.translate("options.stream.ingestSelection"));
+        buttonWidget.active = this.client.getTwitchStreamProvider().isReady() && this.client.getTwitchStreamProvider().getIngestServers().length > 0
             || this.client.getTwitchStreamProvider().isTesting();
-        this.buttons.add(var8);
+        this.buttons.add(buttonWidget);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-                GameOption var2 = ((OptionButtonWidget)var1).method_1088();
-                this.options.setOption(var2, 1);
-                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
-                if (this.client.getTwitchStreamProvider().isLive() && var2 != GameOption.STREAM_CHAT_ENABLED && var2 != GameOption.STREAM_CHAT_USER_FILTER) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id < 100 && button instanceof OptionButtonWidget) {
+                GameOptions.Option option = ((OptionButtonWidget)button).getOption();
+                this.options.getBooleanValue(option, 1);
+                button.message = this.options.getValueMessage(GameOptions.Option.byOrdinal(button.id));
+                if (this.client.getTwitchStreamProvider().isLive()
+                    && option != GameOptions.Option.STREAM_CHAT_ENABLED
+                    && option != GameOptions.Option.STREAM_CHAT_USER_FILTER) {
                     this.modified = true;
                 }
-            } else if (var1 instanceof OptionSliderWidget) {
-                if (var1.id == GameOption.STREAM_VOLUME_MIC.method_882()) {
+            } else if (button instanceof OptionSliderWidget) {
+                if (button.id == GameOptions.Option.STREAM_VOLUME_MIC.getOrdinal()) {
                     this.client.getTwitchStreamProvider().setStreamVolume();
-                } else if (var1.id == GameOption.STREAM_VOLUME_SYSTEM.method_882()) {
+                } else if (button.id == GameOptions.Option.STREAM_VOLUME_SYSTEM.getOrdinal()) {
                     this.client.getTwitchStreamProvider().setStreamVolume();
                 } else if (this.client.getTwitchStreamProvider().isLive()) {
                     this.modified = true;
                 }
             }
 
-            if (var1.id == 200) {
+            if (button.id == 200) {
                 this.client.options.save();
                 this.client.setScreen(this.parent);
-            } else if (var1.id == 201) {
+            } else if (button.id == 201) {
                 this.client.options.save();
                 this.client.setScreen(new StreamIngestScreen(this));
             }
@@ -124,7 +127,7 @@ public class StreamScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
         this.drawCenteredString(this.textRenderer, this.chatTitle, this.width / 2, this.chatTitleY, 16777215);
@@ -134,7 +137,7 @@ public class StreamScreen extends Screen {
             );
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

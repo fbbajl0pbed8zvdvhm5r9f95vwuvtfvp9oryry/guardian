@@ -8,9 +8,9 @@ public class TextureOffset {
     public final int x;
     public final int y;
 
-    public TextureOffset(int var1, int var2) {
-        this.x = var1;
-        this.y = var2;
+    public TextureOffset(int i, int j) {
+        this.x = i;
+        this.y = j;
     }
 }
 

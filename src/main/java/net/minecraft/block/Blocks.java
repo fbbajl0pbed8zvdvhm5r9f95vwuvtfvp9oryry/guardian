@@ -203,8 +203,8 @@ public class Blocks {
     public static final SlabBlock DOUBLE_STONE_SLAB2;
     public static final SlabBlock STONE_SLAB2;
 
-    private static Block getById(String var0) {
-        return (Block)Block.REGISTRY.get(new Identifier(var0));
+    private static Block getById(String id) {
+        return Block.REGISTRY.get(new Identifier(id));
     }
 
     static {

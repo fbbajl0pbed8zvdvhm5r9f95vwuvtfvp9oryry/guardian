@@ -31,52 +31,52 @@ public class Camera {
     private static float rotationYZ;
     private static float rotationXY;
 
-    public static void update(PlayerEntity var0, boolean var1) {
+    public static void update(PlayerEntity player, boolean thirdPerson) {
         GlStateManager.getFloat(2982, MODEL_MATRIX);
         GlStateManager.getFloat(2983, PROJECTION_MATRIX);
         GL11.glGetInteger(2978, VIEWPORT);
-        float var2 = (VIEWPORT.get(0) + VIEWPORT.get(2)) / 2;
-        float var3 = (VIEWPORT.get(1) + VIEWPORT.get(3)) / 2;
-        GLU.gluUnProject(var2, var3, 0.0F, MODEL_MATRIX, PROJECTION_MATRIX, VIEWPORT, OBJECT_POS);
+        float f = (VIEWPORT.get(0) + VIEWPORT.get(2)) / 2;
+        float g = (VIEWPORT.get(1) + VIEWPORT.get(3)) / 2;
+        GLU.gluUnProject(f, g, 0.0F, MODEL_MATRIX, PROJECTION_MATRIX, VIEWPORT, OBJECT_POS);
         position = new Vec3d(OBJECT_POS.get(0), OBJECT_POS.get(1), OBJECT_POS.get(2));
-        int var4 = var1 ? 1 : 0;
-        float var5 = var0.pitch;
-        float var6 = var0.yaw;
-        rotationX = MathHelper.cos(var6 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        rotationZ = MathHelper.sin(var6 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        rotationYZ = -rotationZ * MathHelper.sin(var5 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        rotationXY = rotationX * MathHelper.sin(var5 * (float) Math.PI / 180.0F) * (1 - var4 * 2);
-        rotationXZ = MathHelper.cos(var5 * (float) Math.PI / 180.0F);
+        int i = thirdPerson ? 1 : 0;
+        float h = player.pitch;
+        float j = player.yaw;
+        rotationX = MathHelper.cos(j * (float) Math.PI / 180.0F) * (1 - i * 2);
+        rotationZ = MathHelper.sin(j * (float) Math.PI / 180.0F) * (1 - i * 2);
+        rotationYZ = -rotationZ * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
+        rotationXY = rotationX * MathHelper.sin(h * (float) Math.PI / 180.0F) * (1 - i * 2);
+        rotationXZ = MathHelper.cos(h * (float) Math.PI / 180.0F);
     }
 
-    public static Vec3d getEntityPos(Entity var0, double var1) {
-        double var3 = var0.prevX + (var0.x - var0.prevX) * var1;
-        double var5 = var0.prevY + (var0.y - var0.prevY) * var1;
-        double var7 = var0.prevZ + (var0.z - var0.prevZ) * var1;
-        double var9 = var3 + position.x;
-        double var11 = var5 + position.y;
-        double var13 = var7 + position.z;
-        return new Vec3d(var9, var11, var13);
+    public static Vec3d getEntityPos(Entity entity, double delta) {
+        double d = entity.prevX + (entity.x - entity.prevX) * delta;
+        double e = entity.prevY + (entity.y - entity.prevY) * delta;
+        double f = entity.prevZ + (entity.z - entity.prevZ) * delta;
+        double g = d + position.x;
+        double h = e + position.y;
+        double i = f + position.z;
+        return new Vec3d(g, h, i);
     }
 
-    public static Block getSubmergedBlock(World var0, Entity var1, float var2) {
-        Vec3d var3 = getEntityPos(var1, var2);
-        BlockPos var4 = new BlockPos(var3);
-        BlockState var5 = var0.getBlockState(var4);
-        Block var6 = var5.getBlock();
-        if (var6.getMaterial().isFluid()) {
-            float var7 = 0.0F;
-            if (var5.getBlock() instanceof AbstractFluidBlock) {
-                var7 = AbstractFluidBlock.getHeightPercent((Integer)var5.get(AbstractFluidBlock.LEVEL)) - 0.11111111F;
+    public static Block getSubmergedBlock(World world, Entity entity, float delta) {
+        Vec3d vec3d = getEntityPos(entity, delta);
+        BlockPos blockPos = new BlockPos(vec3d);
+        BlockState blockState = world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getMaterial().isFluid()) {
+            float f = 0.0F;
+            if (blockState.getBlock() instanceof AbstractFluidBlock) {
+                f = AbstractFluidBlock.getHeightPercent(blockState.get(AbstractFluidBlock.LEVEL)) - 0.11111111F;
             }
 
-            float var8 = var4.getY() + 1 - var7;
-            if (var3.y >= var8) {
-                var6 = var0.getBlockState(var4.up()).getBlock();
+            float g = blockPos.getY() + 1 - f;
+            if (vec3d.y >= g) {
+                block = world.getBlockState(blockPos.up()).getBlock();
             }
         }
 
-        return var6;
+        return block;
     }
 
     public static Vec3d getPosition() {

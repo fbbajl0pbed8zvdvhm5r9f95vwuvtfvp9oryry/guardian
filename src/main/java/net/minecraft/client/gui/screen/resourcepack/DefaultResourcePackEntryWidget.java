@@ -20,30 +20,30 @@ public class DefaultResourcePackEntryWidget extends ResourcePackWidget {
     private final ResourcePack pack = this.client.getResourcePackLoader().defaultResourcePack;
     private final Identifier identifier;
 
-    public DefaultResourcePackEntryWidget(ResourcePackScreen var1) {
-        super(var1);
+    public DefaultResourcePackEntryWidget(ResourcePackScreen resourcePackScreen) {
+        super(resourcePackScreen);
 
-        NativeImageBackedTexture var2;
+        NativeImageBackedTexture nativeImageBackedTexture;
         try {
-            var2 = new NativeImageBackedTexture(this.pack.getIcon());
-        } catch (IOException var4) {
-            var2 = TextureUtil.MISSING_TEXTURE;
+            nativeImageBackedTexture = new NativeImageBackedTexture(this.pack.getIcon());
+        } catch (IOException iOException) {
+            nativeImageBackedTexture = TextureUtil.MISSING_TEXTURE;
         }
 
-        this.identifier = this.client.getTextureManager().registerDynamicTexture("texturepackicon", var2);
+        this.identifier = this.client.getTextureManager().registerDynamicTexture("texturepackicon", nativeImageBackedTexture);
     }
 
     @Override
     protected String getDescription() {
         try {
-            ResourcePackMetadata var1 = (ResourcePackMetadata)this.pack.parseMetadata(this.client.getResourcePackLoader().metadataSerializer, "pack");
-            if (var1 != null) {
-                return var1.getDescription().asFormattedString();
+            ResourcePackMetadata resourcePackMetadata = this.pack.parseMetadata(this.client.getResourcePackLoader().metadataSerializer, "pack");
+            if (resourcePackMetadata != null) {
+                return resourcePackMetadata.getDescription().asFormattedString();
             }
-        } catch (JsonParseException var2) {
-            LOGGER.error("Couldn't load metadata info", var2);
-        } catch (IOException var3) {
-            LOGGER.error("Couldn't load metadata info", var3);
+        } catch (JsonParseException jsonParseException) {
+            LOGGER.error("Couldn't load metadata info", jsonParseException);
+        } catch (IOException iOException) {
+            LOGGER.error("Couldn't load metadata info", iOException);
         }
 
         return Formatting.RED + "Missing " + "pack.mcmeta" + " :(";

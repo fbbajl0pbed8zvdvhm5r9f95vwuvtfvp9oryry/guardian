@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ScreenHandlerSlotUpdateS2CPacket implements Packet {
+public class ScreenHandlerSlotUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private int syncId;
     private int slot;
     private ItemStack stack;
@@ -15,28 +16,28 @@ public class ScreenHandlerSlotUpdateS2CPacket implements Packet {
     public ScreenHandlerSlotUpdateS2CPacket() {
     }
 
-    public ScreenHandlerSlotUpdateS2CPacket(int var1, int var2, ItemStack var3) {
-        this.syncId = var1;
-        this.slot = var2;
-        this.stack = var3 == null ? null : var3.copy();
+    public ScreenHandlerSlotUpdateS2CPacket(int i, int j, ItemStack itemStack) {
+        this.syncId = i;
+        this.slot = j;
+        this.stack = itemStack == null ? null : itemStack.copy();
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onScreenHandlerSlotUpdate(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.syncId = var1.readByte();
-        this.slot = var1.readShort();
-        this.stack = var1.readItemStack();
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onScreenHandlerSlotUpdate(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.syncId);
-        var1.writeShort(this.slot);
-        var1.writeItemStack(this.stack);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.syncId = buf.readByte();
+        this.slot = buf.readShort();
+        this.stack = buf.readItemStack();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.syncId);
+        buf.writeShort(this.slot);
+        buf.writeItemStack(this.stack);
     }
 
     @Environment(EnvType.CLIENT)

@@ -2,28 +2,28 @@ package net.minecraft.world.level.storage;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.world.GameMode;
+import net.minecraft.world.level.LevelInfo;
 
 @Environment(EnvType.CLIENT)
-public class LevelSummary implements Comparable {
+public class LevelSummary implements Comparable<LevelSummary> {
     private final String fileName;
     private final String displayName;
     private final long lastPlayed;
     private final long sizeOnDisk;
     private final boolean requiresConversion;
-    private final GameMode field_259;
+    private final LevelInfo.GameMode gameMode;
     private final boolean hardcore;
     private final boolean cheats;
 
-    public LevelSummary(String var1, String var2, long var3, long var5, GameMode var7, boolean var8, boolean var9, boolean var10) {
-        this.fileName = var1;
-        this.displayName = var2;
-        this.lastPlayed = var3;
-        this.sizeOnDisk = var5;
-        this.field_259 = var7;
-        this.requiresConversion = var8;
-        this.hardcore = var9;
-        this.cheats = var10;
+    public LevelSummary(String string, String string2, long l, long m, LevelInfo.GameMode gameMode, boolean bl, boolean bl2, boolean bl3) {
+        this.fileName = string;
+        this.displayName = string2;
+        this.lastPlayed = l;
+        this.sizeOnDisk = m;
+        this.gameMode = gameMode;
+        this.requiresConversion = bl;
+        this.hardcore = bl2;
+        this.cheats = bl3;
     }
 
     public String getFileName() {
@@ -46,16 +46,16 @@ public class LevelSummary implements Comparable {
         return this.lastPlayed;
     }
 
-    public int compareTo(LevelSummary var1) {
-        if (this.lastPlayed < var1.lastPlayed) {
+    public int compareTo(LevelSummary levelSummary) {
+        if (this.lastPlayed < levelSummary.lastPlayed) {
             return 1;
         } else {
-            return this.lastPlayed > var1.lastPlayed ? -1 : this.fileName.compareTo(var1.fileName);
+            return this.lastPlayed > levelSummary.lastPlayed ? -1 : this.fileName.compareTo(levelSummary.fileName);
         }
     }
 
-    public GameMode method_261() {
-        return this.field_259;
+    public LevelInfo.GameMode getGameMode() {
+        return this.gameMode;
     }
 
     public boolean isHardcore() {

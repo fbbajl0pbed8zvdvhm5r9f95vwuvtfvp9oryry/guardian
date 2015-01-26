@@ -12,26 +12,26 @@ public class EmptyMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        ItemStack var4 = new ItemStack(Items.FILLED_MAP, 1, var2.getIntState("map"));
-        String var5 = "map_" + var4.getData();
-        MapState var6 = new MapState(var5);
-        var2.replaceState(var5, var6);
-        var6.scale = 0;
-        var6.method_9308(var3.x, var3.z, var6.scale);
-        var6.dimensionId = (byte)var2.dimension.getType();
-        var6.markDirty();
-        var1.count--;
-        if (var1.count <= 0) {
-            return var4;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        ItemStack itemStack = new ItemStack(Items.FILLED_MAP, 1, world.getIntState("map"));
+        String string = "map_" + itemStack.getData();
+        MapState mapState = new MapState(string);
+        world.replaceState(string, mapState);
+        mapState.scale = 0;
+        mapState.method_9308(player.x, player.z, mapState.scale);
+        mapState.dimensionId = (byte)world.dimension.getType();
+        mapState.markDirty();
+        stack.count--;
+        if (stack.count <= 0) {
+            return itemStack;
         }
 
-        if (!var3.inventory.insertStack(var4.copy())) {
-            var3.dropItem(var4, false);
+        if (!player.inventory.insertStack(itemStack.copy())) {
+            player.dropItem(itemStack, false);
         }
 
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1;
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack;
     }
 }
 

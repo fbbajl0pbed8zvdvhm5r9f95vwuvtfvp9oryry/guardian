@@ -1,39 +1,44 @@
 package net.minecraft.client.gui.hud.spectator;
 
+import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Ordering;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4751;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawableHelper;
 import net.minecraft.client.gui.hud.SpectatorHud;
 import net.minecraft.client.network.PlayerListEntry;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
-import net.minecraft.world.GameMode;
+import net.minecraft.world.level.LevelInfo;
 
 @Environment(EnvType.CLIENT)
 public class TeleportSpectatorMenu implements SpectatorMenuCommandGroup, SpectatorMenuCommand {
-    private static final Ordering ORDERING = Ordering.from(new class_4751());
-    private final List elements = Lists.newArrayList();
+    private static final Ordering<PlayerListEntry> ORDERING = Ordering.from(new Comparator<PlayerListEntry>() {
+        public int compare(PlayerListEntry playerListEntry, PlayerListEntry playerListEntry2) {
+            return ComparisonChain.start().compare(playerListEntry.getProfile().getId(), playerListEntry2.getProfile().getId()).result();
+        }
+    });
+    private final List<SpectatorMenuCommand> elements = Lists.newArrayList();
 
     public TeleportSpectatorMenu() {
         this(ORDERING.sortedCopy(MinecraftClient.getInstance().getNetworkHandler().getPlayerList()));
     }
 
-    public TeleportSpectatorMenu(Collection var1) {
-        for (PlayerListEntry var3 : ORDERING.sortedCopy(var1)) {
-            if (var3.getGameMode() != GameMode.SPECTATOR) {
-                this.elements.add(new TeleportToSpecificPlayerSpectatorCommand(var3.getProfile()));
+    public TeleportSpectatorMenu(Collection<PlayerListEntry> collection) {
+        for (PlayerListEntry playerListEntry : ORDERING.sortedCopy(collection)) {
+            if (playerListEntry.getGameMode() != LevelInfo.GameMode.SPECTATOR) {
+                this.elements.add(new TeleportToSpecificPlayerSpectatorCommand(playerListEntry.getProfile()));
             }
         }
     }
 
     @Override
-    public List getCommands() {
+    public List<SpectatorMenuCommand> getCommands() {
         return this.elements;
     }
 
@@ -43,8 +48,8 @@ public class TeleportSpectatorMenu implements SpectatorMenuCommandGroup, Spectat
     }
 
     @Override
-    public void use(SpectatorMenu var1) {
-        var1.selectElement(this);
+    public void use(SpectatorMenu menu) {
+        menu.selectElement(this);
     }
 
     @Override
@@ -53,7 +58,7 @@ public class TeleportSpectatorMenu implements SpectatorMenuCommandGroup, Spectat
     }
 
     @Override
-    public void renderIcon(float var1, int var2) {
+    public void renderIcon(float brightness, int alpha) {
         MinecraftClient.getInstance().getTextureManager().bindTexture(SpectatorHud.SPECTATOR_TEXTURE);
         DrawableHelper.drawTexture(0, 0, 0.0F, 0.0F, 16, 16, 256.0F, 256.0F);
     }

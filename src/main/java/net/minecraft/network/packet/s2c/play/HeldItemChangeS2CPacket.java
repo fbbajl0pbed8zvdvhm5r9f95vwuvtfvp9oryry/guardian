@@ -1,33 +1,34 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class HeldItemChangeS2CPacket implements Packet {
+public class HeldItemChangeS2CPacket implements Packet<ClientPlayPacketListener> {
     private int slot;
 
     public HeldItemChangeS2CPacket() {
     }
 
-    public HeldItemChangeS2CPacket(int var1) {
-        this.slot = var1;
+    public HeldItemChangeS2CPacket(int i) {
+        this.slot = i;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.slot = var1.readByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.slot = buf.readByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.slot);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.slot);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onHeldItemChange(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onHeldItemChange(this);
     }
 
     @Environment(EnvType.CLIENT)

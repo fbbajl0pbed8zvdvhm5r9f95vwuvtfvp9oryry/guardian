@@ -17,54 +17,54 @@ import net.minecraft.world.World;
 public class BlockItem extends Item {
     protected final Block block;
 
-    public BlockItem(Block var1) {
-        this.block = var1;
+    public BlockItem(Block block) {
+        this.block = block;
     }
 
-    public BlockItem setTranslationKey(String var1) {
-        super.setTranslationKey(var1);
+    public BlockItem setTranslationKey(String string) {
+        super.setTranslationKey(string);
         return this;
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        BlockState var9 = var3.getBlockState(var4);
-        Block var10 = var9.getBlock();
-        if (!var10.isReplaceable(var3, var4)) {
-            var4 = var4.offset(var5);
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        BlockState blockState = world.getBlockState(pos);
+        Block block = blockState.getBlock();
+        if (!block.isReplaceable(world, pos)) {
+            pos = pos.offset(direction);
         }
 
-        if (var1.count == 0) {
+        if (itemStack.count == 0) {
             return false;
         }
 
-        if (!var2.canModify(var4, var5, var1)) {
+        if (!player.canModify(pos, direction, itemStack)) {
             return false;
         }
 
-        if (var4.getY() == 255 && this.block.getMaterial().isSolid()) {
+        if (pos.getY() == 255 && this.block.getMaterial().isSolid()) {
             return false;
         }
 
-        if (var3.canBlockBePlaced(this.block, var4, false, var5, null, var1)) {
-            int var11 = this.getMeta(var1.getData());
-            BlockState var12 = this.block.getStateFromData(var3, var4, var5, var6, var7, var8, var11, var2);
-            if (var3.setBlockState(var4, var12, 3)) {
-                var12 = var3.getBlockState(var4);
-                if (var12.getBlock() == this.block) {
-                    method_11270(var3, var4, var1);
-                    this.block.onPlaced(var3, var4, var12, var2, var1);
+        if (world.canBlockBePlaced(this.block, pos, false, direction, null, itemStack)) {
+            int i = this.getMeta(itemStack.getData());
+            BlockState blockState2 = this.block.getStateFromData(world, pos, direction, facingX, facingY, facingZ, i, player);
+            if (world.setBlockState(pos, blockState2, 3)) {
+                blockState2 = world.getBlockState(pos);
+                if (blockState2.getBlock() == this.block) {
+                    method_11270(world, pos, itemStack);
+                    this.block.onPlaced(world, pos, blockState2, player, itemStack);
                 }
 
-                var3.playSound(
-                    var4.getX() + 0.5F,
-                    var4.getY() + 0.5F,
-                    var4.getZ() + 0.5F,
-                    this.block.soundGroup.getPlaceId(),
-                    (this.block.soundGroup.getVolume() + 1.0F) / 2.0F,
-                    this.block.soundGroup.getPitch() * 0.8F
+                world.playSound(
+                    pos.getX() + 0.5F,
+                    pos.getY() + 0.5F,
+                    pos.getZ() + 0.5F,
+                    this.block.sound.getSound(),
+                    (this.block.sound.getVolume() + 1.0F) / 2.0F,
+                    this.block.sound.getPitch() * 0.8F
                 );
-                var1.count--;
+                itemStack.count--;
             }
 
             return true;
@@ -73,21 +73,21 @@ public class BlockItem extends Item {
         }
     }
 
-    public static boolean method_11270(World var0, BlockPos var1, ItemStack var2) {
-        if (var2.hasNbt() && var2.getNbt().contains("BlockEntityTag", 10)) {
-            BlockEntity var3 = var0.getBlockEntity(var1);
-            if (var3 != null) {
-                NbtCompound var4 = new NbtCompound();
-                NbtCompound var5 = (NbtCompound)var4.copy();
-                var3.toNbt(var4);
-                NbtCompound var6 = (NbtCompound)var2.getNbt().get("BlockEntityTag");
-                var4.copyFrom(var6);
-                var4.putInt("x", var1.getX());
-                var4.putInt("y", var1.getY());
-                var4.putInt("z", var1.getZ());
-                if (!var4.equals(var5)) {
-                    var3.fromNbt(var4);
-                    var3.markDirty();
+    public static boolean method_11270(World world, BlockPos blockPos, ItemStack itemStack) {
+        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity != null) {
+                NbtCompound nbtCompound = new NbtCompound();
+                NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
+                blockEntity.toNbt(nbtCompound);
+                NbtCompound nbtCompound3 = (NbtCompound)itemStack.getNbt().get("BlockEntityTag");
+                nbtCompound.copyFrom(nbtCompound3);
+                nbtCompound.putInt("x", blockPos.getX());
+                nbtCompound.putInt("y", blockPos.getY());
+                nbtCompound.putInt("z", blockPos.getZ());
+                if (!nbtCompound.equals(nbtCompound2)) {
+                    blockEntity.fromNbt(nbtCompound);
+                    blockEntity.markDirty();
                     return true;
                 }
             }
@@ -97,19 +97,19 @@ public class BlockItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean canPlaceItemBlock(World var1, BlockPos var2, Direction var3, PlayerEntity var4, ItemStack var5) {
-        Block var6 = var1.getBlockState(var2).getBlock();
-        if (var6 == Blocks.SNOW_LAYER) {
-            var3 = Direction.UP;
-        } else if (!var6.isReplaceable(var1, var2)) {
-            var2 = var2.offset(var3);
+    public boolean canPlaceItemBlock(World world, BlockPos pos, Direction dir, PlayerEntity player, ItemStack stack) {
+        Block block = world.getBlockState(pos).getBlock();
+        if (block == Blocks.SNOW_LAYER) {
+            dir = Direction.UP;
+        } else if (!block.isReplaceable(world, pos)) {
+            pos = pos.offset(dir);
         }
 
-        return var1.canBlockBePlaced(this.block, var2, false, var3, null, var5);
+        return world.canBlockBePlaced(this.block, pos, false, dir, null, stack);
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
+    public String getTranslationKey(ItemStack stack) {
         return this.block.getTranslationKey();
     }
 
@@ -126,8 +126,8 @@ public class BlockItem extends Item {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        this.block.appendItemStacks(var1, var2, var3);
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> list) {
+        this.block.appendItemStacks(item, group, list);
     }
 
     public Block getBlock() {

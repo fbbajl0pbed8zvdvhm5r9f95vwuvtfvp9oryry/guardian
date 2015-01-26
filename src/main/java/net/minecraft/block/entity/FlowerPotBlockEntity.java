@@ -13,43 +13,43 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public FlowerPotBlockEntity() {
     }
 
-    public FlowerPotBlockEntity(Item var1, int var2) {
-        this.item = var1;
-        this.data = var2;
+    public FlowerPotBlockEntity(Item item, int i) {
+        this.item = item;
+        this.data = i;
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        Identifier var2 = (Identifier)Item.REGISTRY.getIdentifier(this.item);
-        var1.putString("Item", var2 == null ? "" : var2.toString());
-        var1.putInt("Data", this.data);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        Identifier identifier = Item.REGISTRY.getIdentifier(this.item);
+        nbt.putString("Item", identifier == null ? "" : identifier.toString());
+        nbt.putInt("Data", this.data);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        if (var1.contains("Item", 8)) {
-            this.item = Item.getFromId(var1.getString("Item"));
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        if (nbt.contains("Item", 8)) {
+            this.item = Item.getFromId(nbt.getString("Item"));
         } else {
-            this.item = Item.byRawId(var1.getInt("Item"));
+            this.item = Item.byRawId(nbt.getInt("Item"));
         }
 
-        this.data = var1.getInt("Data");
+        this.data = nbt.getInt("Data");
     }
 
     @Override
     public Packet getPacket() {
-        NbtCompound var1 = new NbtCompound();
-        this.toNbt(var1);
-        var1.remove("Item");
-        var1.putInt("Item", Item.getRawId(this.item));
-        return new BlockEntityUpdateS2CPacket(this.pos, 5, var1);
+        NbtCompound nbtCompound = new NbtCompound();
+        this.toNbt(nbtCompound);
+        nbtCompound.remove("Item");
+        nbtCompound.putInt("Item", Item.getRawId(this.item));
+        return new BlockEntityUpdateS2CPacket(this.pos, 5, nbtCompound);
     }
 
-    public void setFlower(Item var1, int var2) {
-        this.item = var1;
-        this.data = var2;
+    public void setFlower(Item item, int data) {
+        this.item = item;
+        this.data = data;
     }
 
     public Item getItem() {

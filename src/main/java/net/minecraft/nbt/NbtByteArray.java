@@ -2,6 +2,7 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 import java.util.Arrays;
 
 public class NbtByteArray extends NbtElement {
@@ -10,22 +11,22 @@ public class NbtByteArray extends NbtElement {
     NbtByteArray() {
     }
 
-    public NbtByteArray(byte[] var1) {
-        this.value = var1;
+    public NbtByteArray(byte[] bs) {
+        this.value = bs;
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeInt(this.value.length);
-        var1.write(this.value);
+    void write(DataOutput output) throws IOException {
+        output.writeInt(this.value.length);
+        output.write(this.value);
     }
 
     @Override
-    void read(DataInput var1, int var2, PositionTracker var3) {
-        int var4 = var1.readInt();
-        var3.add(8 * var4);
-        this.value = new byte[var4];
-        var1.readFully(this.value);
+    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        int i = input.readInt();
+        tracker.add(8 * i);
+        this.value = new byte[i];
+        input.readFully(this.value);
     }
 
     @Override
@@ -40,14 +41,14 @@ public class NbtByteArray extends NbtElement {
 
     @Override
     public NbtElement copy() {
-        byte[] var1 = new byte[this.value.length];
-        System.arraycopy(this.value, 0, var1, 0, this.value.length);
-        return new NbtByteArray(var1);
+        byte[] bs = new byte[this.value.length];
+        System.arraycopy(this.value, 0, bs, 0, this.value.length);
+        return new NbtByteArray(bs);
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return super.equals(var1) ? Arrays.equals(this.value, ((NbtByteArray)var1).value) : false;
+    public boolean equals(Object other) {
+        return super.equals(other) ? Arrays.equals(this.value, ((NbtByteArray)other).value) : false;
     }
 
     @Override

@@ -9,40 +9,40 @@ import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class MutableRegistry implements Registry {
+public class MutableRegistry<K, V> implements Registry<K, V> {
     private static final Logger LOGGER = LogManager.getLogger();
-    protected final Map map = this.createMap();
+    protected final Map<K, V> map = this.createMap();
 
-    protected Map createMap() {
+    protected Map<K, V> createMap() {
         return Maps.newHashMap();
     }
 
     @Override
-    public Object get(Object var1) {
-        return this.map.get(var1);
+    public V get(K key) {
+        return this.map.get(key);
     }
 
     @Override
-    public void put(Object var1, Object var2) {
-        Validate.notNull(var1);
-        Validate.notNull(var2);
-        if (this.map.containsKey(var1)) {
-            LOGGER.debug("Adding duplicate key '" + var1 + "' to registry");
+    public void put(K key, V value) {
+        Validate.notNull(key);
+        Validate.notNull(value);
+        if (this.map.containsKey(key)) {
+            LOGGER.debug("Adding duplicate key '" + key + "' to registry");
         }
 
-        this.map.put(var1, var2);
+        this.map.put(key, value);
     }
 
-    public Set keySet() {
+    public Set<K> keySet() {
         return Collections.unmodifiableSet(this.map.keySet());
     }
 
-    public boolean containsKey(Object var1) {
-        return this.map.containsKey(var1);
+    public boolean containsKey(K key) {
+        return this.map.containsKey(key);
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<V> iterator() {
         return this.map.values().iterator();
     }
 }

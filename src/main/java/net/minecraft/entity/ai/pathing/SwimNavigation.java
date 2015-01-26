@@ -2,13 +2,12 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResultType;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class SwimNavigation extends EntityNavigation {
-    public SwimNavigation(MobEntity var1, World var2) {
-        super(var1, var2);
+    public SwimNavigation(MobEntity mobEntity, World world) {
+        super(mobEntity, world);
     }
 
     @Override
@@ -28,25 +27,22 @@ public class SwimNavigation extends EntityNavigation {
 
     @Override
     protected void continueFollowingPath() {
-        Vec3d var1 = this.getPos();
-        float var2 = this.mob.width * this.mob.width;
-        byte var3 = 6;
-        if (var1.squaredDistanceTo(this.currentPath.getNodePosition(this.mob, this.currentPath.getCurrentNode())) < var2) {
+        Vec3d vec3d = this.getPos();
+        float f = this.mob.width * this.mob.width;
+        int i = 6;
+        if (vec3d.squaredDistanceTo(this.currentPath.getNodePosition(this.mob, this.currentPath.getCurrentNode())) < f) {
             this.currentPath.next();
         }
 
-        for (int var4 = Math.min(this.currentPath.getCurrentNode() + var3, this.currentPath.getNodeCount() - 1);
-            var4 > this.currentPath.getCurrentNode();
-            var4--
-        ) {
-            Vec3d var5 = this.currentPath.getNodePosition(this.mob, var4);
-            if (!(var5.squaredDistanceTo(var1) > 36.0) && this.canPathDirectlyThrough(var1, var5, 0, 0, 0)) {
-                this.currentPath.setCurrentNode(var4);
+        for (int j = Math.min(this.currentPath.getCurrentNode() + i, this.currentPath.getNodeCount() - 1); j > this.currentPath.getCurrentNode(); j--) {
+            Vec3d vec3d2 = this.currentPath.getNodePosition(this.mob, j);
+            if (!(vec3d2.squaredDistanceTo(vec3d) > 36.0) && this.canPathDirectlyThrough(vec3d, vec3d2, 0, 0, 0)) {
+                this.currentPath.setCurrentNode(j);
                 break;
             }
         }
 
-        this.checkTimeouts(var1);
+        this.checkTimeouts(vec3d);
     }
 
     @Override
@@ -55,9 +51,9 @@ public class SwimNavigation extends EntityNavigation {
     }
 
     @Override
-    protected boolean canPathDirectlyThrough(Vec3d var1, Vec3d var2, int var3, int var4, int var5) {
-        BlockHitResult var6 = this.world.rayTrace(var1, new Vec3d(var2.x, var2.y + this.mob.height * 0.5, var2.z), false, true, false);
-        return var6 == null || var6.hitResult == HitResultType.MISS;
+    protected boolean canPathDirectlyThrough(Vec3d origin, Vec3d target, int sizeX, int sizeY, int sizeZ) {
+        BlockHitResult blockHitResult = this.world.rayTrace(origin, new Vec3d(target.x, target.y + this.mob.height * 0.5, target.z), false, true, false);
+        return blockHitResult == null || blockHitResult.type == BlockHitResult.Type.MISS;
     }
 }
 

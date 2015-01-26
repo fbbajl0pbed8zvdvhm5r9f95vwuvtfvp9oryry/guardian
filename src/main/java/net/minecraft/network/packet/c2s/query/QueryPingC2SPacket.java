@@ -1,34 +1,35 @@
 package net.minecraft.network.packet.c2s.query;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerQueryPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class QueryPingC2SPacket implements Packet {
+public class QueryPingC2SPacket implements Packet<ServerQueryPacketListener> {
     private long startTime;
 
     public QueryPingC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public QueryPingC2SPacket(long var1) {
-        this.startTime = var1;
+    public QueryPingC2SPacket(long l) {
+        this.startTime = l;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.startTime = var1.readLong();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.startTime = buf.readLong();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeLong(this.startTime);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeLong(this.startTime);
     }
 
-    public void apply(ServerQueryPacketListener var1) {
-        var1.onPing(this);
+    public void apply(ServerQueryPacketListener serverQueryPacketListener) {
+        serverQueryPacketListener.onPing(this);
     }
 
     public long getStartTime() {

@@ -12,21 +12,21 @@ public enum EntityCategory {
     AMBIENT(AmbientEntity.class, 15, Material.AIR, true, false),
     AQUATIC(WaterCreatureEntity.class, 5, Material.WATER, true, false);
 
-    private final Class clazz;
+    private final Class<? extends EntityCategoryProvider> clazz;
     private final int spawnCap;
     private final Material material;
     private final boolean hostile;
     private final boolean breedable;
 
-    EntityCategory(Class var3, int var4, Material var5, boolean var6, boolean var7) {
-        this.clazz = var3;
-        this.spawnCap = var4;
-        this.material = var5;
-        this.hostile = var6;
-        this.breedable = var7;
+    EntityCategory(Class<? extends EntityCategoryProvider> class_, int i, Material material, boolean bl, boolean bl2) {
+        this.clazz = class_;
+        this.spawnCap = i;
+        this.material = material;
+        this.hostile = bl;
+        this.breedable = bl2;
     }
 
-    public Class getCategoryClass() {
+    public Class<? extends EntityCategoryProvider> getCategoryClass() {
         return this.clazz;
     }
 

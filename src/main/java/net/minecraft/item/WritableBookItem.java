@@ -12,30 +12,30 @@ public class WritableBookItem extends Item {
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        var3.openBookEditScreen(var1);
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        player.openBookEditScreen(stack);
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack;
     }
 
-    public static boolean isValid(NbtCompound var0) {
-        if (var0 == null) {
+    public static boolean isValid(NbtCompound nbt) {
+        if (nbt == null) {
             return false;
         }
 
-        if (!var0.contains("pages", 9)) {
+        if (!nbt.contains("pages", 9)) {
             return false;
         }
 
-        NbtList var1 = var0.getList("pages", 8);
+        NbtList nbtList = nbt.getList("pages", 8);
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            String var3 = var1.getString(var2);
-            if (var3 == null) {
+        for (int i = 0; i < nbtList.size(); i++) {
+            String string = nbtList.getString(i);
+            if (string == null) {
                 return false;
             }
 
-            if (var3.length() > 32767) {
+            if (string.length() > 32767) {
                 return false;
             }
         }

@@ -21,114 +21,114 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportSection;
 
 public class NbtIo {
-    public static NbtCompound readCompressed(InputStream var0) {
-        DataInputStream var1 = new DataInputStream(new BufferedInputStream(new GZIPInputStream(var0)));
+    public static NbtCompound readCompressed(InputStream stream) throws IOException {
+        DataInputStream dataInputStream = new DataInputStream(new BufferedInputStream(new GZIPInputStream(stream)));
 
         try {
-            return read(var1, PositionTracker.DEFAULT);
+            return read(dataInputStream, PositionTracker.DEFAULT);
         } finally {
-            var1.close();
+            dataInputStream.close();
         }
     }
 
-    public static void writeCompressed(NbtCompound var0, OutputStream var1) {
-        DataOutputStream var2 = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(var1)));
+    public static void writeCompressed(NbtCompound nbt, OutputStream stream) throws IOException {
+        DataOutputStream dataOutputStream = new DataOutputStream(new BufferedOutputStream(new GZIPOutputStream(stream)));
 
         try {
-            write(var0, var2);
+            write(nbt, dataOutputStream);
         } finally {
-            var2.close();
+            dataOutputStream.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static void safeWrite(NbtCompound var0, File var1) {
-        File var2 = new File(var1.getAbsolutePath() + "_tmp");
-        if (var2.exists()) {
-            var2.delete();
+    public static void safeWrite(NbtCompound nbt, File file) throws IOException {
+        File file2 = new File(file.getAbsolutePath() + "_tmp");
+        if (file2.exists()) {
+            file2.delete();
         }
 
-        write(var0, var2);
-        if (var1.exists()) {
-            var1.delete();
+        write(nbt, file2);
+        if (file.exists()) {
+            file.delete();
         }
 
-        if (var1.exists()) {
-            throw new IOException("Failed to delete " + var1);
+        if (file.exists()) {
+            throw new IOException("Failed to delete " + file);
         }
 
-        var2.renameTo(var1);
+        file2.renameTo(file);
     }
 
     @Environment(EnvType.CLIENT)
-    public static void write(NbtCompound var0, File var1) {
-        DataOutputStream var2 = new DataOutputStream(new FileOutputStream(var1));
+    public static void write(NbtCompound nbt, File file) throws IOException {
+        DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));
 
         try {
-            write(var0, var2);
+            write(nbt, dataOutputStream);
         } finally {
-            var2.close();
+            dataOutputStream.close();
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static NbtCompound read(File var0) {
-        if (!var0.exists()) {
+    public static NbtCompound read(File file) throws IOException {
+        if (!file.exists()) {
             return null;
         }
 
-        DataInputStream var1 = new DataInputStream(new FileInputStream(var0));
+        DataInputStream dataInputStream = new DataInputStream(new FileInputStream(file));
 
         try {
-            return read(var1, PositionTracker.DEFAULT);
+            return read(dataInputStream, PositionTracker.DEFAULT);
         } finally {
-            var1.close();
+            dataInputStream.close();
         }
     }
 
-    public static NbtCompound read(DataInputStream var0) {
-        return read(var0, PositionTracker.DEFAULT);
+    public static NbtCompound read(DataInputStream stream) throws IOException {
+        return read(stream, PositionTracker.DEFAULT);
     }
 
-    public static NbtCompound read(DataInput var0, PositionTracker var1) {
-        NbtElement var2 = read(var0, 0, var1);
-        if (var2 instanceof NbtCompound) {
-            return (NbtCompound)var2;
+    public static NbtCompound read(DataInput input, PositionTracker tracker) throws IOException {
+        NbtElement nbtElement = read(input, 0, tracker);
+        if (nbtElement instanceof NbtCompound) {
+            return (NbtCompound)nbtElement;
         } else {
             throw new IOException("Root tag must be a named compound tag");
         }
     }
 
-    public static void write(NbtCompound var0, DataOutput var1) {
-        write((NbtElement)var0, var1);
+    public static void write(NbtCompound nbt, DataOutput output) throws IOException {
+        write((NbtElement)nbt, output);
     }
 
-    private static void write(NbtElement var0, DataOutput var1) {
-        var1.writeByte(var0.getType());
-        if (var0.getType() != 0) {
-            var1.writeUTF("");
-            var0.write(var1);
+    private static void write(NbtElement nbt, DataOutput output) throws IOException {
+        output.writeByte(nbt.getType());
+        if (nbt.getType() != 0) {
+            output.writeUTF("");
+            nbt.write(output);
         }
     }
 
-    private static NbtElement read(DataInput var0, int var1, PositionTracker var2) {
-        byte var3 = var0.readByte();
-        if (var3 == 0) {
+    private static NbtElement read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        byte b = input.readByte();
+        if (b == 0) {
             return new NbtEnd();
         }
 
-        var0.readUTF();
-        NbtElement var4 = NbtElement.createFromType(var3);
+        input.readUTF();
+        NbtElement nbtElement = NbtElement.createFromType(b);
 
         try {
-            var4.read(var0, var1, var2);
-            return var4;
-        } catch (IOException var8) {
-            CrashReport var6 = CrashReport.create(var8, "Loading NBT data");
-            CrashReportSection var7 = var6.addElement("NBT Tag");
-            var7.add("Tag name", "[UNNAMED TAG]");
-            var7.add("Tag type", var3);
-            throw new CrashException(var6);
+            nbtElement.read(input, depth, tracker);
+            return nbtElement;
+        } catch (IOException iOException) {
+            CrashReport crashReport = CrashReport.create(iOException, "Loading NBT data");
+            CrashReportSection crashReportSection = crashReport.addElement("NBT Tag");
+            crashReportSection.add("Tag name", "[UNNAMED TAG]");
+            crashReportSection.add("Tag type", b);
+            throw new CrashException(crashReport);
         }
     }
 }

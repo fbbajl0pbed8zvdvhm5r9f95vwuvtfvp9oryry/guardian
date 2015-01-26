@@ -2,16 +2,28 @@ package net.minecraft.client.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockParticle extends BlockDustParticle {
-    protected BlockParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, BlockState var14) {
-        super(var1, var2, var4, var6, var8, var10, var12, var14);
-        this.velocityX = var8;
-        this.velocityY = var10;
-        this.velocityZ = var12;
+    protected BlockParticle(World world, double d, double e, double f, double g, double h, double i, BlockState blockState) {
+        super(world, d, e, f, g, h, i, blockState);
+        this.velocityX = g;
+        this.velocityY = h;
+        this.velocityZ = i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            BlockState blockState = Block.getStateFromRawId(arr[0]);
+            return blockState.getBlock().getBlockType() == -1
+                ? null
+                : new BlockParticle(world, x, y, z, velocityX, velocityY, velocityZ, blockState).setBlockPosFromPosition();
+        }
     }
 }
 

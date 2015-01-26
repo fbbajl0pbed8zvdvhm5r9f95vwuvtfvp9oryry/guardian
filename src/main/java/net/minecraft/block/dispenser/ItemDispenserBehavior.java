@@ -1,6 +1,5 @@
 package net.minecraft.block.dispenser;
 
-import net.minecraft.class_2558;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
@@ -11,52 +10,52 @@ import net.minecraft.world.World;
 
 public class ItemDispenserBehavior implements DispenserBehavior {
     @Override
-    public final ItemStack dispense(BlockPointer var1, ItemStack var2) {
-        ItemStack var3 = this.dispenseSilently(var1, var2);
-        this.playSound(var1);
-        this.spawnParticles(var1, DispenserBlock.getDirection(var1.getBlockStateData()));
-        return var3;
+    public final ItemStack dispense(BlockPointer pointer, ItemStack stack) {
+        ItemStack itemStack = this.dispenseSilently(pointer, stack);
+        this.playSound(pointer);
+        this.spawnParticles(pointer, DispenserBlock.getDirection(pointer.getBlockStateData()));
+        return itemStack;
     }
 
-    protected ItemStack dispenseSilently(BlockPointer var1, ItemStack var2) {
-        Direction var3 = DispenserBlock.getDirection(var1.getBlockStateData());
-        Position var4 = DispenserBlock.getPosition(var1);
-        ItemStack var5 = var2.split(1);
-        spawnItem(var1.getWorld(), var5, 6, var3, var4);
-        return var2;
+    protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
+        Direction direction = DispenserBlock.getDirection(pointer.getBlockStateData());
+        Position position = DispenserBlock.getPosition(pointer);
+        ItemStack itemStack = stack.split(1);
+        spawnItem(pointer.getWorld(), itemStack, 6, direction, position);
+        return stack;
     }
 
-    public static void spawnItem(World var0, ItemStack var1, int var2, Direction var3, Position var4) {
-        double var5 = var4.getX();
-        double var7 = var4.getY();
-        double var9 = var4.getZ();
-        if (var3.method_10538() == class_2558.Y) {
-            var7 -= 0.125;
+    public static void spawnItem(World world, ItemStack stack, int offset, Direction side, Position pos) {
+        double d = pos.getX();
+        double e = pos.getY();
+        double f = pos.getZ();
+        if (side.getAxis() == Direction.Axis.Y) {
+            e -= 0.125;
         } else {
-            var7 -= 0.15625;
+            e -= 0.15625;
         }
 
-        ItemEntity var11 = new ItemEntity(var0, var5, var7, var9, var1);
-        double var12 = var0.random.nextDouble() * 0.1 + 0.2;
-        var11.velocityX = var3.getOffsetX() * var12;
-        var11.velocityY = 0.2F;
-        var11.velocityZ = var3.getOffsetZ() * var12;
-        var11.velocityX = var11.velocityX + var0.random.nextGaussian() * 0.0075F * var2;
-        var11.velocityY = var11.velocityY + var0.random.nextGaussian() * 0.0075F * var2;
-        var11.velocityZ = var11.velocityZ + var0.random.nextGaussian() * 0.0075F * var2;
-        var0.spawnEntity(var11);
+        ItemEntity itemEntity = new ItemEntity(world, d, e, f, stack);
+        double g = world.random.nextDouble() * 0.1 + 0.2;
+        itemEntity.velocityX = side.getOffsetX() * g;
+        itemEntity.velocityY = 0.2F;
+        itemEntity.velocityZ = side.getOffsetZ() * g;
+        itemEntity.velocityX = itemEntity.velocityX + world.random.nextGaussian() * 0.0075F * offset;
+        itemEntity.velocityY = itemEntity.velocityY + world.random.nextGaussian() * 0.0075F * offset;
+        itemEntity.velocityZ = itemEntity.velocityZ + world.random.nextGaussian() * 0.0075F * offset;
+        world.spawnEntity(itemEntity);
     }
 
-    protected void playSound(BlockPointer var1) {
-        var1.getWorld().syncGlobalEvent(1000, var1.getBlockPos(), 0);
+    protected void playSound(BlockPointer pointer) {
+        pointer.getWorld().syncGlobalEvent(1000, pointer.getBlockPos(), 0);
     }
 
-    protected void spawnParticles(BlockPointer var1, Direction var2) {
-        var1.getWorld().syncGlobalEvent(2000, var1.getBlockPos(), this.getDataFromDirection(var2));
+    protected void spawnParticles(BlockPointer pointer, Direction side) {
+        pointer.getWorld().syncGlobalEvent(2000, pointer.getBlockPos(), this.getDataFromDirection(side));
     }
 
-    private int getDataFromDirection(Direction var1) {
-        return var1.getOffsetX() + 1 + (var1.getOffsetZ() + 1) * 3;
+    private int getDataFromDirection(Direction dir) {
+        return dir.getOffsetX() + 1 + (dir.getOffsetZ() + 1) * 3;
     }
 }
 

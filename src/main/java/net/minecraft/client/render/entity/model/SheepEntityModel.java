@@ -22,15 +22,15 @@ public class SheepEntityModel extends QuadruPedEntityModel {
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
-        super.animateModel(var1, var2, var3, var4);
-        this.head.pivotY = 6.0F + ((SheepEntity)var1).method_2864(var4) * 9.0F;
-        this.field_1517 = ((SheepEntity)var1).method_2865(var4);
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
+        super.animateModel(entity, limbAngle, limbDistance, tickDelta);
+        this.head.pivotY = 6.0F + ((SheepEntity)entity).method_2864(tickDelta) * 9.0F;
+        this.field_1517 = ((SheepEntity)entity).method_2865(tickDelta);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        super.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         this.head.posX = this.field_1517;
     }
 }

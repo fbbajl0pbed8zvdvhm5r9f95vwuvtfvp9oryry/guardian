@@ -13,8 +13,8 @@ import net.minecraft.screen.ScreenHandler;
 public abstract class InventoryScreen extends HandledScreen {
     private boolean offsetGuiForEffects;
 
-    public InventoryScreen(ScreenHandler var1) {
-        super(var1);
+    public InventoryScreen(ScreenHandler screenHandler) {
+        super(screenHandler);
     }
 
     @Override
@@ -34,49 +34,49 @@ public abstract class InventoryScreen extends HandledScreen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        super.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        super.render(mouseX, mouseY, tickDelta);
         if (this.offsetGuiForEffects) {
             this.drawStatusEffects();
         }
     }
 
     private void drawStatusEffects() {
-        int var1 = this.x - 124;
-        int var2 = this.y;
-        short var3 = 166;
-        Collection var4 = this.client.player.getStatusEffectInstances();
-        if (!var4.isEmpty()) {
+        int i = this.x - 124;
+        int j = this.y;
+        int k = 166;
+        Collection<StatusEffectInstance> collection = this.client.player.getStatusEffectInstances();
+        if (!collection.isEmpty()) {
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.disableLighting();
-            int var5 = 33;
-            if (var4.size() > 5) {
-                var5 = 132 / (var4.size() - 1);
+            int l = 33;
+            if (collection.size() > 5) {
+                l = 132 / (collection.size() - 1);
             }
 
-            for (StatusEffectInstance var7 : this.client.player.getStatusEffectInstances()) {
-                StatusEffect var8 = StatusEffect.STATUS_EFFECTS[var7.getEffectId()];
+            for (StatusEffectInstance statusEffectInstance : this.client.player.getStatusEffectInstances()) {
+                StatusEffect statusEffect = StatusEffect.STATUS_EFFECTS[statusEffectInstance.getEffectId()];
                 GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
                 this.client.getTextureManager().bindTexture(INVENTORY_TEXTURE);
-                this.drawTexture(var1, var2, 0, 166, 140, 32);
-                if (var8.hasIcon()) {
-                    int var9 = var8.getIconLevel();
-                    this.drawTexture(var1 + 6, var2 + 7, 0 + var9 % 8 * 18, 198 + var9 / 8 * 18, 18, 18);
+                this.drawTexture(i, j, 0, 166, 140, 32);
+                if (statusEffect.hasIcon()) {
+                    int m = statusEffect.getIconLevel();
+                    this.drawTexture(i + 6, j + 7, 0 + m % 8 * 18, 198 + m / 8 * 18, 18, 18);
                 }
 
-                String var11 = I18n.translate(var8.getTranslationKey());
-                if (var7.getAmplifier() == 1) {
-                    var11 = var11 + " " + I18n.translate("enchantment.level.2");
-                } else if (var7.getAmplifier() == 2) {
-                    var11 = var11 + " " + I18n.translate("enchantment.level.3");
-                } else if (var7.getAmplifier() == 3) {
-                    var11 = var11 + " " + I18n.translate("enchantment.level.4");
+                String string = I18n.translate(statusEffect.getTranslationKey());
+                if (statusEffectInstance.getAmplifier() == 1) {
+                    string = string + " " + I18n.translate("enchantment.level.2");
+                } else if (statusEffectInstance.getAmplifier() == 2) {
+                    string = string + " " + I18n.translate("enchantment.level.3");
+                } else if (statusEffectInstance.getAmplifier() == 3) {
+                    string = string + " " + I18n.translate("enchantment.level.4");
                 }
 
-                this.textRenderer.drawWithShadow(var11, var1 + 10 + 18, var2 + 6, 16777215);
-                String var10 = StatusEffect.getFormattedDuration(var7);
-                this.textRenderer.drawWithShadow(var10, var1 + 10 + 18, var2 + 6 + 10, 8355711);
-                var2 += var5;
+                this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);
+                String string2 = StatusEffect.getFormattedDuration(statusEffectInstance);
+                this.textRenderer.drawWithShadow(string2, i + 10 + 18, j + 6 + 10, 8355711);
+                j += l;
             }
         }
     }

@@ -7,16 +7,16 @@ import net.fabricmc.api.Environment;
 public class GrassColors {
     private static int[] colorMap = new int[65536];
 
-    public static void setColorMap(int[] var0) {
-        colorMap = var0;
+    public static void setColorMap(int[] map) {
+        colorMap = map;
     }
 
-    public static int getColor(double var0, double var2) {
-        var2 *= var0;
-        int var4 = (int)((1.0 - var0) * 255.0);
-        int var5 = (int)((1.0 - var2) * 255.0);
-        int var6 = var5 << 8 | var4;
-        return var6 > colorMap.length ? -65281 : colorMap[var6];
+    public static int getColor(double temperature, double humidity) {
+        humidity *= temperature;
+        int i = (int)((1.0 - temperature) * 255.0);
+        int j = (int)((1.0 - humidity) * 255.0);
+        int k = j << 8 | i;
+        return k > colorMap.length ? -65281 : colorMap[k];
     }
 }
 

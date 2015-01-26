@@ -12,45 +12,45 @@ import net.minecraft.world.World;
 public class ItemScatterer {
     private static final Random RANDOM = new Random();
 
-    public static void spawn(World var0, BlockPos var1, Inventory var2) {
-        spawn(var0, var1.getX(), var1.getY(), var1.getZ(), var2);
+    public static void spawn(World world, BlockPos pos, Inventory inventory) {
+        spawn(world, pos.getX(), pos.getY(), pos.getZ(), inventory);
     }
 
-    public static void spawn(World var0, Entity var1, Inventory var2) {
-        spawn(var0, var1.x, var1.y, var1.z, var2);
+    public static void spawn(World world, Entity entity, Inventory inventory) {
+        spawn(world, entity.x, entity.y, entity.z, inventory);
     }
 
-    private static void spawn(World var0, double var1, double var3, double var5, Inventory var7) {
-        for (int var8 = 0; var8 < var7.getInvSize(); var8++) {
-            ItemStack var9 = var7.getInvStack(var8);
-            if (var9 != null) {
-                spawnItemStack(var0, var1, var3, var5, var9);
+    private static void spawn(World world, double x, double y, double z, Inventory inventory) {
+        for (int i = 0; i < inventory.getInvSize(); i++) {
+            ItemStack itemStack = inventory.getInvStack(i);
+            if (itemStack != null) {
+                spawnItemStack(world, x, y, z, itemStack);
             }
         }
     }
 
-    private static void spawnItemStack(World var0, double var1, double var3, double var5, ItemStack var7) {
-        float var8 = RANDOM.nextFloat() * 0.8F + 0.1F;
-        float var9 = RANDOM.nextFloat() * 0.8F + 0.1F;
-        float var10 = RANDOM.nextFloat() * 0.8F + 0.1F;
+    private static void spawnItemStack(World world, double x, double y, double z, ItemStack itemStack) {
+        float f = RANDOM.nextFloat() * 0.8F + 0.1F;
+        float g = RANDOM.nextFloat() * 0.8F + 0.1F;
+        float h = RANDOM.nextFloat() * 0.8F + 0.1F;
 
-        while (var7.count > 0) {
-            int var11 = RANDOM.nextInt(21) + 10;
-            if (var11 > var7.count) {
-                var11 = var7.count;
+        while (itemStack.count > 0) {
+            int i = RANDOM.nextInt(21) + 10;
+            if (i > itemStack.count) {
+                i = itemStack.count;
             }
 
-            var7.count -= var11;
-            ItemEntity var12 = new ItemEntity(var0, var1 + var8, var3 + var9, var5 + var10, new ItemStack(var7.getItem(), var11, var7.getData()));
-            if (var7.hasNbt()) {
-                var12.getItemStack().setNbt((NbtCompound)var7.getNbt().copy());
+            itemStack.count -= i;
+            ItemEntity itemEntity = new ItemEntity(world, x + f, y + g, z + h, new ItemStack(itemStack.getItem(), i, itemStack.getData()));
+            if (itemStack.hasNbt()) {
+                itemEntity.getItemStack().setNbt((NbtCompound)itemStack.getNbt().copy());
             }
 
-            float var13 = 0.05F;
-            var12.velocityX = RANDOM.nextGaussian() * var13;
-            var12.velocityY = RANDOM.nextGaussian() * var13 + 0.2F;
-            var12.velocityZ = RANDOM.nextGaussian() * var13;
-            var0.spawnEntity(var12);
+            float j = 0.05F;
+            itemEntity.velocityX = RANDOM.nextGaussian() * j;
+            itemEntity.velocityY = RANDOM.nextGaussian() * j + 0.2F;
+            itemEntity.velocityZ = RANDOM.nextGaussian() * j;
+            world.spawnEntity(itemEntity);
         }
     }
 }

@@ -12,15 +12,15 @@ public class NoteBlockBlockEntity extends BlockEntity {
     public boolean powered;
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putByte("note", this.note);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putByte("note", this.note);
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.note = var1.getByte("note");
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.note = nbt.getByte("note");
         this.note = (byte)MathHelper.clamp(this.note, 0, 24);
     }
 
@@ -29,27 +29,27 @@ public class NoteBlockBlockEntity extends BlockEntity {
         this.markDirty();
     }
 
-    public void playNote(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2.up()).getBlock().getMaterial() == Material.AIR) {
-            Material var3 = var1.getBlockState(var2.down()).getBlock().getMaterial();
-            byte var4 = 0;
-            if (var3 == Material.STONE) {
-                var4 = 1;
+    public void playNote(World world, BlockPos blockPos) {
+        if (world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR) {
+            Material material = world.getBlockState(blockPos.down()).getBlock().getMaterial();
+            int i = 0;
+            if (material == Material.STONE) {
+                i = 1;
             }
 
-            if (var3 == Material.SAND) {
-                var4 = 2;
+            if (material == Material.SAND) {
+                i = 2;
             }
 
-            if (var3 == Material.GLASS) {
-                var4 = 3;
+            if (material == Material.GLASS) {
+                i = 3;
             }
 
-            if (var3 == Material.WOOD) {
-                var4 = 4;
+            if (material == Material.WOOD) {
+                i = 4;
             }
 
-            var1.addBlockAction(var2, Blocks.NOTEBLOCK, var4, this.note);
+            world.addBlockAction(blockPos, Blocks.NOTEBLOCK, i, this.note);
         }
     }
 }

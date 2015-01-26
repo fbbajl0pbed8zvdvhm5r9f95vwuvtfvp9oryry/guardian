@@ -5,28 +5,26 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2474;
-import net.minecraft.class_2475;
 import net.minecraft.client.render.BlockBufferBuilderStorage;
 
 @Environment(EnvType.CLIENT)
 public class ChunkBuilder {
     private final BuiltChunk builtChunk;
     private final ReentrantLock lock = new ReentrantLock();
-    private final List tasks = Lists.newArrayList();
-    private final class_2475 field_11022;
+    private final List<Runnable> tasks = Lists.newArrayList();
+    private final ChunkBuilder.FunctionType functionType;
     private BlockBufferBuilderStorage renderLaterBuffers;
     private ChunkAssemblyHelper chunkAssemblyHelper;
-    private class_2474 field_11025 = class_2474.PENDING;
+    private ChunkBuilder.RenderStatus renderStatus = ChunkBuilder.RenderStatus.PENDING;
     private boolean field_11026;
 
-    public ChunkBuilder(BuiltChunk var1, class_2475 var2) {
-        this.builtChunk = var1;
-        this.field_11022 = var2;
+    public ChunkBuilder(BuiltChunk builtChunk, ChunkBuilder.FunctionType functionType) {
+        this.builtChunk = builtChunk;
+        this.functionType = functionType;
     }
 
-    public class_2474 method_10110() {
-        return this.field_11025;
+    public ChunkBuilder.RenderStatus getRenderStatus() {
+        return this.renderStatus;
     }
 
     public BuiltChunk getBuiltChunk() {
@@ -37,23 +35,23 @@ public class ChunkBuilder {
         return this.chunkAssemblyHelper;
     }
 
-    public void setChunkAssemblyHelper(ChunkAssemblyHelper var1) {
-        this.chunkAssemblyHelper = var1;
+    public void setChunkAssemblyHelper(ChunkAssemblyHelper chunkAssemblyHelper) {
+        this.chunkAssemblyHelper = chunkAssemblyHelper;
     }
 
     public BlockBufferBuilderStorage getRenderLaterBuffers() {
         return this.renderLaterBuffers;
     }
 
-    public void setRenderLayerBuffers(BlockBufferBuilderStorage var1) {
-        this.renderLaterBuffers = var1;
+    public void setRenderLayerBuffers(BlockBufferBuilderStorage renderLaterBuffers) {
+        this.renderLaterBuffers = renderLaterBuffers;
     }
 
-    public void method_10112(class_2474 var1) {
+    public void setRenderStatus(ChunkBuilder.RenderStatus renderStatus) {
         this.lock.lock();
 
         try {
-            this.field_11025 = var1;
+            this.renderStatus = renderStatus;
         } finally {
             this.lock.unlock();
         }
@@ -63,28 +61,28 @@ public class ChunkBuilder {
         this.lock.lock();
 
         try {
-            if (this.field_11022 == class_2475.REBUILD_CHUNK && this.field_11025 != class_2474.DONE) {
+            if (this.functionType == ChunkBuilder.FunctionType.REBUILD_CHUNK && this.renderStatus != ChunkBuilder.RenderStatus.DONE) {
                 this.builtChunk.method_10162(true);
             }
 
             this.field_11026 = true;
-            this.field_11025 = class_2474.DONE;
+            this.renderStatus = ChunkBuilder.RenderStatus.DONE;
 
-            for (Runnable var2 : this.tasks) {
-                var2.run();
+            for (Runnable runnable : this.tasks) {
+                runnable.run();
             }
         } finally {
             this.lock.unlock();
         }
     }
 
-    public void method_10114(Runnable var1) {
+    public void method_10114(Runnable runnable) {
         this.lock.lock();
 
         try {
-            this.tasks.add(var1);
+            this.tasks.add(runnable);
             if (this.field_11026) {
-                var1.run();
+                runnable.run();
             }
         } finally {
             this.lock.unlock();
@@ -95,12 +93,26 @@ public class ChunkBuilder {
         return this.lock;
     }
 
-    public class_2475 method_10120() {
-        return this.field_11022;
+    public ChunkBuilder.FunctionType method_10120() {
+        return this.functionType;
     }
 
     public boolean method_10121() {
         return this.field_11026;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum FunctionType {
+        REBUILD_CHUNK,
+        RESORT_TRANSPARENCY;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum RenderStatus {
+        PENDING,
+        COMPILING,
+        UPLOADING,
+        DONE;
     }
 }
 

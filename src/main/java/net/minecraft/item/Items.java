@@ -192,8 +192,8 @@ public class Items {
     public static final Item PRISMARINE_CRYSTALS;
     public static final Item BANNER;
 
-    private static Item getById(String var0) {
-        return (Item)Item.REGISTRY.get(new Identifier(var0));
+    private static Item getById(String id) {
+        return Item.REGISTRY.get(new Identifier(id));
     }
 
     static {

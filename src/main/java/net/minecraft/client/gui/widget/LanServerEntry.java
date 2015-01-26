@@ -3,37 +3,37 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
+import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.resource.language.I18n;
 
 @Environment(EnvType.CLIENT)
-public class LanServerEntry implements class_1803 {
+public class LanServerEntry implements EntryListWidget.Entry {
     private final MultiplayerScreen parent;
     protected final MinecraftClient client;
-    protected final net.minecraft.client.network.ServerEntry field_7827;
+    protected final LanServerQueryManager.LanServerInfo serverInfo;
     private long time = 0L;
 
-    protected LanServerEntry(MultiplayerScreen var1, net.minecraft.client.network.ServerEntry var2) {
-        this.parent = var1;
-        this.field_7827 = var2;
+    protected LanServerEntry(MultiplayerScreen multiplayerScreen, LanServerQueryManager.LanServerInfo lanServerInfo) {
+        this.parent = multiplayerScreen;
+        this.serverInfo = lanServerInfo;
         this.client = MinecraftClient.getInstance();
     }
 
     @Override
-    public void method_6700(int var1, int var2, int var3, int var4, int var5, int var6, int var7, boolean var8) {
-        this.client.textRenderer.draw(I18n.translate("lanServer.title"), var2 + 32 + 3, var3 + 1, 16777215);
-        this.client.textRenderer.draw(this.field_7827.getName(), var2 + 32 + 3, var3 + 12, 8421504);
+    public void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered) {
+        this.client.textRenderer.draw(I18n.translate("lanServer.title"), x + 32 + 3, y + 1, 16777215);
+        this.client.textRenderer.draw(this.serverInfo.getMotd(), x + 32 + 3, y + 12, 8421504);
         if (this.client.options.hideServerAddress) {
-            this.client.textRenderer.draw(I18n.translate("selectServer.hiddenAddress"), var2 + 32 + 3, var3 + 12 + 11, 3158064);
+            this.client.textRenderer.draw(I18n.translate("selectServer.hiddenAddress"), x + 32 + 3, y + 12 + 11, 3158064);
         } else {
-            this.client.textRenderer.draw(this.field_7827.getAddress(), var2 + 32 + 3, var3 + 12 + 11, 3158064);
+            this.client.textRenderer.draw(this.serverInfo.getAddressPort(), x + 32 + 3, y + 12 + 11, 3158064);
         }
     }
 
     @Override
-    public boolean method_6699(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.parent.selectEntry(var1);
+    public boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y) {
+        this.parent.selectEntry(index);
         if (MinecraftClient.getTime() - this.time < 250L) {
             this.parent.connect();
         }
@@ -43,15 +43,15 @@ public class LanServerEntry implements class_1803 {
     }
 
     @Override
-    public void method_9473(int var1, int var2, int var3) {
+    public void updatePosition(int index, int x, int y) {
     }
 
     @Override
-    public void method_6701(int var1, int var2, int var3, int var4, int var5, int var6) {
+    public void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y) {
     }
 
-    public net.minecraft.client.network.ServerEntry method_6786() {
-        return this.field_7827;
+    public LanServerQueryManager.LanServerInfo getServer() {
+        return this.serverInfo;
     }
 }
 

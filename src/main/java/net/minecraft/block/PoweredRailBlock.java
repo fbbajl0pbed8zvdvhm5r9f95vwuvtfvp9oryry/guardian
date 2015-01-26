@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
-import net.minecraft.class_4652;
-import net.minecraft.block.enums.RailShape;
+import com.google.common.base.Predicate;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
@@ -10,102 +9,119 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class PoweredRailBlock extends AbstractRailBlock {
-    public static final EnumProperty SHAPE = EnumProperty.of("shape", RailShape.class, new class_4652());
+    public static final EnumProperty<AbstractRailBlock.RailShapeType> SHAPE = EnumProperty.of(
+        "shape",
+        AbstractRailBlock.RailShapeType.class,
+        new Predicate<AbstractRailBlock.RailShapeType>() {
+            public boolean apply(AbstractRailBlock.RailShapeType railShapeType) {
+                return railShapeType != AbstractRailBlock.RailShapeType.NORTH_EAST
+                    && railShapeType != AbstractRailBlock.RailShapeType.NORTH_WEST
+                    && railShapeType != AbstractRailBlock.RailShapeType.SOUTH_EAST
+                    && railShapeType != AbstractRailBlock.RailShapeType.SOUTH_WEST;
+            }
+        }
+    );
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected PoweredRailBlock() {
         super(true);
-        this.setDefaultState(this.stateManager.getDefaultState().with(SHAPE, RailShape.NORTH_SOUTH).with(POWERED, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(SHAPE, AbstractRailBlock.RailShapeType.NORTH_SOUTH).with(POWERED, false));
     }
 
-    protected boolean isPoweredByOtherRails(World var1, BlockPos var2, BlockState var3, boolean var4, int var5) {
-        if (var5 >= 8) {
+    protected boolean isPoweredByOtherRails(World world, BlockPos pos, BlockState state, boolean checkSouthOrWest, int distance) {
+        if (distance >= 8) {
             return false;
         }
 
-        int var6 = var2.getX();
-        int var7 = var2.getY();
-        int var8 = var2.getZ();
-        boolean var9 = true;
-        RailShape var10 = (RailShape)var3.get(SHAPE);
-        switch (var10) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
+        boolean bl = true;
+        AbstractRailBlock.RailShapeType railShapeType = state.get(SHAPE);
+        switch (railShapeType) {
             case NORTH_SOUTH:
-                if (var4) {
-                    var8++;
+                if (checkSouthOrWest) {
+                    k++;
                 } else {
-                    var8--;
+                    k--;
                 }
                 break;
             case EAST_WEST:
-                if (var4) {
-                    var6--;
+                if (checkSouthOrWest) {
+                    i--;
                 } else {
-                    var6++;
+                    i++;
                 }
                 break;
             case ASCENDING_EAST:
-                if (var4) {
-                    var6--;
+                if (checkSouthOrWest) {
+                    i--;
                 } else {
-                    var6++;
-                    var7++;
-                    var9 = false;
+                    i++;
+                    j++;
+                    bl = false;
                 }
 
-                var10 = RailShape.EAST_WEST;
+                railShapeType = AbstractRailBlock.RailShapeType.EAST_WEST;
                 break;
             case ASCENDING_WEST:
-                if (var4) {
-                    var6--;
-                    var7++;
-                    var9 = false;
+                if (checkSouthOrWest) {
+                    i--;
+                    j++;
+                    bl = false;
                 } else {
-                    var6++;
+                    i++;
                 }
 
-                var10 = RailShape.EAST_WEST;
+                railShapeType = AbstractRailBlock.RailShapeType.EAST_WEST;
                 break;
             case ASCENDING_NORTH:
-                if (var4) {
-                    var8++;
+                if (checkSouthOrWest) {
+                    k++;
                 } else {
-                    var8--;
-                    var7++;
-                    var9 = false;
+                    k--;
+                    j++;
+                    bl = false;
                 }
 
-                var10 = RailShape.NORTH_SOUTH;
+                railShapeType = AbstractRailBlock.RailShapeType.NORTH_SOUTH;
                 break;
             case ASCENDING_SOUTH:
-                if (var4) {
-                    var8++;
-                    var7++;
-                    var9 = false;
+                if (checkSouthOrWest) {
+                    k++;
+                    j++;
+                    bl = false;
                 } else {
-                    var8--;
+                    k--;
                 }
 
-                var10 = RailShape.NORTH_SOUTH;
+                railShapeType = AbstractRailBlock.RailShapeType.NORTH_SOUTH;
         }
 
-        return this.method_8855(var1, new BlockPos(var6, var7, var8), var4, var5, var10)
+        return this.canBePowered(world, new BlockPos(i, j, k), checkSouthOrWest, distance, railShapeType)
             ? true
-            : var9 && this.method_8855(var1, new BlockPos(var6, var7 - 1, var8), var4, var5, var10);
+            : bl && this.canBePowered(world, new BlockPos(i, j - 1, k), checkSouthOrWest, distance, railShapeType);
     }
 
-    protected boolean method_8855(World var1, BlockPos var2, boolean var3, int var4, RailShape var5) {
-        BlockState var6 = var1.getBlockState(var2);
-        if (var6.getBlock() != this) {
+    protected boolean canBePowered(World world, BlockPos pos, boolean checkSouthOrWest, int distance, AbstractRailBlock.RailShapeType type) {
+        BlockState blockState = world.getBlockState(pos);
+        if (blockState.getBlock() != this) {
             return false;
         }
 
-        RailShape var7 = (RailShape)var6.get(SHAPE);
-        if (var5 != RailShape.EAST_WEST || var7 != RailShape.NORTH_SOUTH && var7 != RailShape.ASCENDING_NORTH && var7 != RailShape.ASCENDING_SOUTH) {
-            if (var5 != RailShape.NORTH_SOUTH || var7 != RailShape.EAST_WEST && var7 != RailShape.ASCENDING_EAST && var7 != RailShape.ASCENDING_WEST) {
-                if (!(Boolean)var6.get(POWERED)) {
+        AbstractRailBlock.RailShapeType railShapeType = blockState.get(SHAPE);
+        if (type != AbstractRailBlock.RailShapeType.EAST_WEST
+            || railShapeType != AbstractRailBlock.RailShapeType.NORTH_SOUTH
+                && railShapeType != AbstractRailBlock.RailShapeType.ASCENDING_NORTH
+                && railShapeType != AbstractRailBlock.RailShapeType.ASCENDING_SOUTH) {
+            if (type != AbstractRailBlock.RailShapeType.NORTH_SOUTH
+                || railShapeType != AbstractRailBlock.RailShapeType.EAST_WEST
+                    && railShapeType != AbstractRailBlock.RailShapeType.ASCENDING_EAST
+                    && railShapeType != AbstractRailBlock.RailShapeType.ASCENDING_WEST) {
+                if (!blockState.get(POWERED)) {
                     return false;
                 } else {
-                    return var1.isReceivingRedstonePower(var2) ? true : this.isPoweredByOtherRails(var1, var2, var6, var3, var4 + 1);
+                    return world.isReceivingRedstonePower(pos) ? true : this.isPoweredByOtherRails(world, pos, blockState, checkSouthOrWest, distance + 1);
                 }
             } else {
                 return false;
@@ -116,39 +132,39 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    protected void updateBlockState(World var1, BlockPos var2, BlockState var3, Block var4) {
-        boolean var5 = (Boolean)var3.get(POWERED);
-        boolean var6 = var1.isReceivingRedstonePower(var2)
-            || this.isPoweredByOtherRails(var1, var2, var3, true, 0)
-            || this.isPoweredByOtherRails(var1, var2, var3, false, 0);
-        if (var6 != var5) {
-            var1.setBlockState(var2, var3.with(POWERED, var6), 3);
-            var1.updateNeighborsAlways(var2.down(), this);
-            if (((RailShape)var3.get(SHAPE)).isAscending()) {
-                var1.updateNeighborsAlways(var2.up(), this);
+    protected void updateBlockState(World world, BlockPos pos, BlockState state, Block block) {
+        boolean bl = state.get(POWERED);
+        boolean bl2 = world.isReceivingRedstonePower(pos)
+            || this.isPoweredByOtherRails(world, pos, state, true, 0)
+            || this.isPoweredByOtherRails(world, pos, state, false, 0);
+        if (bl2 != bl) {
+            world.setBlockState(pos, state.with(POWERED, bl2), 3);
+            world.updateNeighborsAlways(pos.down(), this);
+            if (state.get(SHAPE).isAscending()) {
+                world.updateNeighborsAlways(pos.up(), this);
             }
         }
     }
 
     @Override
-    public Property getShapeProperty() {
+    public Property<AbstractRailBlock.RailShapeType> getShapeProperty() {
         return SHAPE;
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(SHAPE, RailShape.method_8626(var1 & 7)).with(POWERED, (var1 & 8) > 0);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(SHAPE, AbstractRailBlock.RailShapeType.getById(data & 7)).with(POWERED, (data & 8) > 0);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((RailShape)var1.get(SHAPE)).getId();
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(SHAPE).getData();
+        if (state.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

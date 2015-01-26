@@ -28,22 +28,22 @@ public class CarrotOnAStickItem extends Item {
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (var3.hasVehicle() && var3.vehicle instanceof PigEntity) {
-            PigEntity var4 = (PigEntity)var3.vehicle;
-            if (var4.getPlayerControlGoal().method_4495() && var1.getMaxDamage() - var1.getData() >= 7) {
-                var4.getPlayerControlGoal().method_4494();
-                var1.damage(7, var3);
-                if (var1.count == 0) {
-                    ItemStack var5 = new ItemStack(Items.FISHING_ROD);
-                    var5.setNbt(var1.getNbt());
-                    return var5;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        if (player.hasVehicle() && player.vehicle instanceof PigEntity) {
+            PigEntity pigEntity = (PigEntity)player.vehicle;
+            if (pigEntity.getPlayerControlGoal().method_4495() && stack.getMaxDamage() - stack.getData() >= 7) {
+                pigEntity.getPlayerControlGoal().method_4494();
+                stack.damage(7, player);
+                if (stack.count == 0) {
+                    ItemStack itemStack = new ItemStack(Items.FISHING_ROD);
+                    itemStack.setNbt(stack.getNbt());
+                    return itemStack;
                 }
             }
         }
 
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1;
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack;
     }
 }
 

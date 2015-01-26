@@ -24,7 +24,7 @@ public class EnderDragonModel extends EntityModel {
     private ModelPart wingTip;
     private float tickDelta;
 
-    public EnderDragonModel(float var1) {
+    public EnderDragonModel(float f) {
         this.textureWidth = 256;
         this.textureHeight = 256;
         this.putTexture("body.body", 0, 0);
@@ -46,18 +46,18 @@ public class EnderDragonModel extends EntityModel {
         this.putTexture("head.scale", 0, 0);
         this.putTexture("neck.scale", 48, 0);
         this.putTexture("head.nostril", 112, 0);
-        float var2 = -16.0F;
+        float g = -16.0F;
         this.head = new ModelPart(this, "head");
-        this.head.addCuboid("upperlip", -6.0F, -1.0F, -8.0F + var2, 12, 5, 16);
-        this.head.addCuboid("upperhead", -8.0F, -8.0F, 6.0F + var2, 16, 16, 16);
+        this.head.addCuboid("upperlip", -6.0F, -1.0F, -8.0F + g, 12, 5, 16);
+        this.head.addCuboid("upperhead", -8.0F, -8.0F, 6.0F + g, 16, 16, 16);
         this.head.mirror = true;
-        this.head.addCuboid("scale", -5.0F, -12.0F, 12.0F + var2, 2, 4, 6);
-        this.head.addCuboid("nostril", -5.0F, -3.0F, -6.0F + var2, 2, 2, 4);
+        this.head.addCuboid("scale", -5.0F, -12.0F, 12.0F + g, 2, 4, 6);
+        this.head.addCuboid("nostril", -5.0F, -3.0F, -6.0F + g, 2, 2, 4);
         this.head.mirror = false;
-        this.head.addCuboid("scale", 3.0F, -12.0F, 12.0F + var2, 2, 4, 6);
-        this.head.addCuboid("nostril", 3.0F, -3.0F, -6.0F + var2, 2, 2, 4);
+        this.head.addCuboid("scale", 3.0F, -12.0F, 12.0F + g, 2, 4, 6);
+        this.head.addCuboid("nostril", 3.0F, -3.0F, -6.0F + g, 2, 2, 4);
         this.jaw = new ModelPart(this, "jaw");
-        this.jaw.setPivot(0.0F, 4.0F, 8.0F + var2);
+        this.jaw.setPivot(0.0F, 4.0F, 8.0F + g);
         this.jaw.addCuboid("jaw", -6.0F, 0.0F, -16.0F, 12, 4, 16);
         this.head.add(this.jaw);
         this.neck = new ModelPart(this, "neck");
@@ -103,78 +103,78 @@ public class EnderDragonModel extends EntityModel {
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
-        this.tickDelta = var4;
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
+        this.tickDelta = tickDelta;
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
         GlStateManager.pushMatrix();
-        EnderDragonEntity var8 = (EnderDragonEntity)var1;
-        float var9 = var8.prevWingPosition + (var8.wingPosition - var8.prevWingPosition) * this.tickDelta;
-        this.jaw.posX = (float)(Math.sin(var9 * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
-        float var10 = (float)(Math.sin(var9 * (float) Math.PI * 2.0F - 1.0F) + 1.0);
-        var10 = (var10 * var10 * 1.0F + var10 * 2.0F) * 0.05F;
-        GlStateManager.translate(0.0F, var10 - 2.0F, -3.0F);
-        GlStateManager.rotate(var10 * 2.0F, 1.0F, 0.0F, 0.0F);
-        float var11 = -30.0F;
-        float var13 = 0.0F;
-        float var14 = 1.5F;
-        double[] var15 = var8.getSegmentProperties(6, this.tickDelta);
-        float var16 = this.clampAngle(var8.getSegmentProperties(5, this.tickDelta)[0] - var8.getSegmentProperties(10, this.tickDelta)[0]);
-        float var17 = this.clampAngle(var8.getSegmentProperties(5, this.tickDelta)[0] + var16 / 2.0F);
-        var11 += 2.0F;
-        float var18 = var9 * (float) Math.PI * 2.0F;
-        var11 = 20.0F;
-        float var12 = -12.0F;
+        EnderDragonEntity enderDragonEntity = (EnderDragonEntity)entity;
+        float f = enderDragonEntity.prevWingPosition + (enderDragonEntity.wingPosition - enderDragonEntity.prevWingPosition) * this.tickDelta;
+        this.jaw.posX = (float)(Math.sin(f * (float) Math.PI * 2.0F) + 1.0) * 0.2F;
+        float g = (float)(Math.sin(f * (float) Math.PI * 2.0F - 1.0F) + 1.0);
+        g = (g * g * 1.0F + g * 2.0F) * 0.05F;
+        GlStateManager.translate(0.0F, g - 2.0F, -3.0F);
+        GlStateManager.rotate(g * 2.0F, 1.0F, 0.0F, 0.0F);
+        float h = -30.0F;
+        float i = 0.0F;
+        float j = 1.5F;
+        double[] ds = enderDragonEntity.getSegmentProperties(6, this.tickDelta);
+        float k = this.clampAngle(enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] - enderDragonEntity.getSegmentProperties(10, this.tickDelta)[0]);
+        float l = this.clampAngle(enderDragonEntity.getSegmentProperties(5, this.tickDelta)[0] + k / 2.0F);
+        h += 2.0F;
+        float m = f * (float) Math.PI * 2.0F;
+        h = 20.0F;
+        float n = -12.0F;
 
-        for (int var19 = 0; var19 < 5; var19++) {
-            double[] var20 = var8.getSegmentProperties(5 - var19, this.tickDelta);
-            float var21 = (float)Math.cos(var19 * 0.45F + var18) * 0.15F;
-            this.neck.posY = this.clampAngle(var20[0] - var15[0]) * (float) Math.PI / 180.0F * var14;
-            this.neck.posX = var21 + (float)(var20[1] - var15[1]) * (float) Math.PI / 180.0F * var14 * 5.0F;
-            this.neck.posZ = -this.clampAngle(var20[0] - var17) * (float) Math.PI / 180.0F * var14;
-            this.neck.pivotY = var11;
-            this.neck.pivotZ = var12;
-            this.neck.pivotX = var13;
-            var11 = (float)(var11 + Math.sin(this.neck.posX) * 10.0);
-            var12 = (float)(var12 - Math.cos(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
-            var13 = (float)(var13 - Math.sin(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
-            this.neck.render(var7);
+        for (int o = 0; o < 5; o++) {
+            double[] es = enderDragonEntity.getSegmentProperties(5 - o, this.tickDelta);
+            float p = (float)Math.cos(o * 0.45F + m) * 0.15F;
+            this.neck.posY = this.clampAngle(es[0] - ds[0]) * (float) Math.PI / 180.0F * j;
+            this.neck.posX = p + (float)(es[1] - ds[1]) * (float) Math.PI / 180.0F * j * 5.0F;
+            this.neck.posZ = -this.clampAngle(es[0] - l) * (float) Math.PI / 180.0F * j;
+            this.neck.pivotY = h;
+            this.neck.pivotZ = n;
+            this.neck.pivotX = i;
+            h = (float)(h + Math.sin(this.neck.posX) * 10.0);
+            n = (float)(n - Math.cos(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
+            i = (float)(i - Math.sin(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
+            this.neck.render(scale);
         }
 
-        this.head.pivotY = var11;
-        this.head.pivotZ = var12;
-        this.head.pivotX = var13;
-        double[] var30 = var8.getSegmentProperties(0, this.tickDelta);
-        this.head.posY = this.clampAngle(var30[0] - var15[0]) * (float) Math.PI / 180.0F * 1.0F;
-        this.head.posZ = -this.clampAngle(var30[0] - var17) * (float) Math.PI / 180.0F * 1.0F;
-        this.head.render(var7);
+        this.head.pivotY = h;
+        this.head.pivotZ = n;
+        this.head.pivotX = i;
+        double[] fs = enderDragonEntity.getSegmentProperties(0, this.tickDelta);
+        this.head.posY = this.clampAngle(fs[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
+        this.head.posZ = -this.clampAngle(fs[0] - l) * (float) Math.PI / 180.0F * 1.0F;
+        this.head.render(scale);
         GlStateManager.pushMatrix();
         GlStateManager.translate(0.0F, 1.0F, 0.0F);
-        GlStateManager.rotate(-var16 * var14 * 1.0F, 0.0F, 0.0F, 1.0F);
+        GlStateManager.rotate(-k * j * 1.0F, 0.0F, 0.0F, 1.0F);
         GlStateManager.translate(0.0F, -1.0F, 0.0F);
         this.body.posZ = 0.0F;
-        this.body.render(var7);
+        this.body.render(scale);
 
-        for (int var32 = 0; var32 < 2; var32++) {
+        for (int q = 0; q < 2; q++) {
             GlStateManager.enableCull();
-            float var34 = var9 * (float) Math.PI * 2.0F;
-            this.wing.posX = 0.125F - (float)Math.cos(var34) * 0.2F;
+            float r = f * (float) Math.PI * 2.0F;
+            this.wing.posX = 0.125F - (float)Math.cos(r) * 0.2F;
             this.wing.posY = 0.25F;
-            this.wing.posZ = (float)(Math.sin(var34) + 0.125) * 0.8F;
-            this.wingTip.posZ = -((float)(Math.sin(var34 + 2.0F) + 0.5)) * 0.75F;
-            this.rearLeg.posX = 1.0F + var10 * 0.1F;
-            this.rearLegTip.posX = 0.5F + var10 * 0.1F;
-            this.rearFoot.posX = 0.75F + var10 * 0.1F;
-            this.frontLeg.posX = 1.3F + var10 * 0.1F;
-            this.frontLegTip.posX = -0.5F - var10 * 0.1F;
-            this.frontFoot.posX = 0.75F + var10 * 0.1F;
-            this.wing.render(var7);
-            this.frontLeg.render(var7);
-            this.rearLeg.render(var7);
+            this.wing.posZ = (float)(Math.sin(r) + 0.125) * 0.8F;
+            this.wingTip.posZ = -((float)(Math.sin(r + 2.0F) + 0.5)) * 0.75F;
+            this.rearLeg.posX = 1.0F + g * 0.1F;
+            this.rearLegTip.posX = 0.5F + g * 0.1F;
+            this.rearFoot.posX = 0.75F + g * 0.1F;
+            this.frontLeg.posX = 1.3F + g * 0.1F;
+            this.frontLegTip.posX = -0.5F - g * 0.1F;
+            this.frontFoot.posX = 0.75F + g * 0.1F;
+            this.wing.render(scale);
+            this.frontLeg.render(scale);
+            this.rearLeg.render(scale);
             GlStateManager.scale(-1.0F, 1.0F, 1.0F);
-            if (var32 == 0) {
+            if (q == 0) {
                 GlStateManager.cullFace(1028);
             }
         }
@@ -182,41 +182,41 @@ public class EnderDragonModel extends EntityModel {
         GlStateManager.popMatrix();
         GlStateManager.cullFace(1029);
         GlStateManager.disableCull();
-        float var33 = -((float)Math.sin(var9 * (float) Math.PI * 2.0F)) * 0.0F;
-        var18 = var9 * (float) Math.PI * 2.0F;
-        var11 = 10.0F;
-        var12 = 60.0F;
-        var13 = 0.0F;
-        var15 = var8.getSegmentProperties(11, this.tickDelta);
+        float s = -((float)Math.sin(f * (float) Math.PI * 2.0F)) * 0.0F;
+        m = f * (float) Math.PI * 2.0F;
+        h = 10.0F;
+        n = 60.0F;
+        i = 0.0F;
+        ds = enderDragonEntity.getSegmentProperties(11, this.tickDelta);
 
-        for (int var35 = 0; var35 < 12; var35++) {
-            var30 = var8.getSegmentProperties(12 + var35, this.tickDelta);
-            var33 = (float)(var33 + Math.sin(var35 * 0.45F + var18) * 0.05F);
-            this.neck.posY = (this.clampAngle(var30[0] - var15[0]) * var14 + 180.0F) * (float) Math.PI / 180.0F;
-            this.neck.posX = var33 + (float)(var30[1] - var15[1]) * (float) Math.PI / 180.0F * var14 * 5.0F;
-            this.neck.posZ = this.clampAngle(var30[0] - var17) * (float) Math.PI / 180.0F * var14;
-            this.neck.pivotY = var11;
-            this.neck.pivotZ = var12;
-            this.neck.pivotX = var13;
-            var11 = (float)(var11 + Math.sin(this.neck.posX) * 10.0);
-            var12 = (float)(var12 - Math.cos(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
-            var13 = (float)(var13 - Math.sin(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
-            this.neck.render(var7);
+        for (int t = 0; t < 12; t++) {
+            fs = enderDragonEntity.getSegmentProperties(12 + t, this.tickDelta);
+            s = (float)(s + Math.sin(t * 0.45F + m) * 0.05F);
+            this.neck.posY = (this.clampAngle(fs[0] - ds[0]) * j + 180.0F) * (float) Math.PI / 180.0F;
+            this.neck.posX = s + (float)(fs[1] - ds[1]) * (float) Math.PI / 180.0F * j * 5.0F;
+            this.neck.posZ = this.clampAngle(fs[0] - l) * (float) Math.PI / 180.0F * j;
+            this.neck.pivotY = h;
+            this.neck.pivotZ = n;
+            this.neck.pivotX = i;
+            h = (float)(h + Math.sin(this.neck.posX) * 10.0);
+            n = (float)(n - Math.cos(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
+            i = (float)(i - Math.sin(this.neck.posY) * Math.cos(this.neck.posX) * 10.0);
+            this.neck.render(scale);
         }
 
         GlStateManager.popMatrix();
     }
 
-    private float clampAngle(double var1) {
-        while (var1 >= 180.0) {
-            var1 -= 360.0;
+    private float clampAngle(double angle) {
+        while (angle >= 180.0) {
+            angle -= 360.0;
         }
 
-        while (var1 < -180.0) {
-            var1 += 360.0;
+        while (angle < -180.0) {
+            angle += 360.0;
         }
 
-        return (float)var1;
+        return (float)angle;
     }
 }
 

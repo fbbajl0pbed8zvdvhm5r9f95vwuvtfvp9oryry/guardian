@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2192;
-import net.minecraft.class_2202;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
@@ -18,79 +16,79 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class WoodSlabBlock extends SlabBlock {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2202.class);
+    public static final EnumProperty<PlanksBlock.WoodType> VARIANT = EnumProperty.of("variant", PlanksBlock.WoodType.class);
 
     public WoodSlabBlock() {
         super(Material.WOOD);
-        BlockState var1 = this.stateManager.getDefaultState();
+        BlockState blockState = this.stateManager.getDefaultState();
         if (!this.isDoubleSlab()) {
-            var1 = var1.with(HALF, class_2192.BOTTOM);
+            blockState = blockState.with(HALF, SlabBlock.SlabType.BOTTOM);
         }
 
-        this.setDefaultState(var1.with(VARIANT, class_2202.OAK));
+        this.setDefaultState(blockState.with(VARIANT, PlanksBlock.WoodType.OAK));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((class_2202)var1.get(VARIANT)).method_8844();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(VARIANT).getMaterialColor();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.WOODEN_SLAB);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(Blocks.WOODEN_SLAB);
     }
 
     @Override
-    public String getVariantTranslationKey(int var1) {
-        return super.getTranslationKey() + "." + class_2202.method_8843(var1).method_8845();
+    public String getVariantTranslationKey(int slabType) {
+        return super.getTranslationKey() + "." + PlanksBlock.WoodType.getById(slabType).getOldName();
     }
 
     @Override
-    public Property getSlabProperty() {
+    public Property<?> getSlabProperty() {
         return VARIANT;
     }
 
     @Override
-    public Object getSlabType(ItemStack var1) {
-        return class_2202.method_8843(var1.getData() & 7);
+    public Object getSlabType(ItemStack stack) {
+        return PlanksBlock.WoodType.getById(stack.getData() & 7);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        BlockState var2 = this.getDefaultState().with(VARIANT, class_2202.method_8843(var1 & 7));
+    public BlockState stateFromData(int data) {
+        BlockState blockState = this.getDefaultState().with(VARIANT, PlanksBlock.WoodType.getById(data & 7));
         if (!this.isDoubleSlab()) {
-            var2 = var2.with(HALF, (var1 & 8) == 0 ? class_2192.BOTTOM : class_2192.TOP);
+            blockState = blockState.with(HALF, (data & 8) == 0 ? SlabBlock.SlabType.BOTTOM : SlabBlock.SlabType.TOP);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        if (var1 != Item.fromBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
-            for (class_2202 var7 : class_2202.values()) {
-                var3.add(new ItemStack(var1, 1, var7.method_8842()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        if (item != Item.fromBlock(Blocks.DOUBLE_WOODEN_SLAB)) {
+            for (PlanksBlock.WoodType woodType : PlanksBlock.WoodType.values()) {
+                stacks.add(new ItemStack(item, 1, woodType.getId()));
             }
         }
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((class_2202)var1.get(VARIANT)).method_8842();
-        if (!this.isDoubleSlab() && var1.get(HALF) == class_2192.TOP) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(VARIANT).getId();
+        if (!this.isDoubleSlab() && state.get(HALF) == SlabBlock.SlabType.TOP) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -99,8 +97,8 @@ public abstract class WoodSlabBlock extends SlabBlock {
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((class_2202)var1.get(VARIANT)).method_8842();
+    public int getMeta(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 }
 

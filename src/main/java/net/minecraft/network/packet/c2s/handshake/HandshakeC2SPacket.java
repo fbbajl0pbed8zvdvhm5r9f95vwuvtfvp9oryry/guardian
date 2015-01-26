@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.handshake;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.NetworkState;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerHandshakePacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class HandshakeC2SPacket implements Packet {
+public class HandshakeC2SPacket implements Packet<ServerHandshakePacketListener> {
     private int protocolVersion;
     private String address;
     private int port;
@@ -17,31 +18,31 @@ public class HandshakeC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public HandshakeC2SPacket(int var1, String var2, int var3, NetworkState var4) {
-        this.protocolVersion = var1;
-        this.address = var2;
-        this.port = var3;
-        this.state = var4;
+    public HandshakeC2SPacket(int i, String string, int j, NetworkState networkState) {
+        this.protocolVersion = i;
+        this.address = string;
+        this.port = j;
+        this.state = networkState;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.protocolVersion = var1.readVarInt();
-        this.address = var1.readString(255);
-        this.port = var1.readUnsignedShort();
-        this.state = NetworkState.byId(var1.readVarInt());
+    public void read(PacketByteBuf buf) throws IOException {
+        this.protocolVersion = buf.readVarInt();
+        this.address = buf.readString(255);
+        this.port = buf.readUnsignedShort();
+        this.state = NetworkState.byId(buf.readVarInt());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.protocolVersion);
-        var1.writeString(this.address);
-        var1.writeShort(this.port);
-        var1.writeVarInt(this.state.getId());
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.protocolVersion);
+        buf.writeString(this.address);
+        buf.writeShort(this.port);
+        buf.writeVarInt(this.state.getId());
     }
 
-    public void apply(ServerHandshakePacketListener var1) {
-        var1.onHandshake(this);
+    public void apply(ServerHandshakePacketListener serverHandshakePacketListener) {
+        serverHandshakePacketListener.onHandshake(this);
     }
 
     public NetworkState getIntendedState() {

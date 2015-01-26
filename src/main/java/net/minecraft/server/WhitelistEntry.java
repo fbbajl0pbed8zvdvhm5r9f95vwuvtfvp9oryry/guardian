@@ -4,36 +4,36 @@ import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.util.UUID;
 
-public class WhitelistEntry extends ServerConfigEntry {
-    public WhitelistEntry(GameProfile var1) {
-        super(var1);
+public class WhitelistEntry extends ServerConfigEntry<GameProfile> {
+    public WhitelistEntry(GameProfile gameProfile) {
+        super(gameProfile);
     }
 
-    public WhitelistEntry(JsonObject var1) {
-        super(deserializeProfile(var1), var1);
+    public WhitelistEntry(JsonObject jsonObject) {
+        super(deserializeProfile(jsonObject), jsonObject);
     }
 
     @Override
-    protected void serialize(JsonObject var1) {
+    protected void serialize(JsonObject jsonObject) {
         if (this.getKey() != null) {
-            var1.addProperty("uuid", ((GameProfile)this.getKey()).getId() == null ? "" : ((GameProfile)this.getKey()).getId().toString());
-            var1.addProperty("name", ((GameProfile)this.getKey()).getName());
-            super.serialize(var1);
+            jsonObject.addProperty("uuid", this.getKey().getId() == null ? "" : this.getKey().getId().toString());
+            jsonObject.addProperty("name", this.getKey().getName());
+            super.serialize(jsonObject);
         }
     }
 
-    private static GameProfile deserializeProfile(JsonObject var0) {
-        if (var0.has("uuid") && var0.has("name")) {
-            String var1 = var0.get("uuid").getAsString();
+    private static GameProfile deserializeProfile(JsonObject json) {
+        if (json.has("uuid") && json.has("name")) {
+            String string = json.get("uuid").getAsString();
 
-            UUID var2;
+            UUID uUID;
             try {
-                var2 = UUID.fromString(var1);
-            } catch (Throwable var4) {
+                uUID = UUID.fromString(string);
+            } catch (Throwable throwable) {
                 return null;
             }
 
-            return new GameProfile(var2, var0.get("name").getAsString());
+            return new GameProfile(uUID, json.get("name").getAsString());
         } else {
             return null;
         }

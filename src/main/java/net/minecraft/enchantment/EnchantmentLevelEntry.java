@@ -1,6 +1,6 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.util.collection.Weight;
+import net.minecraft.util.collection.Weighting;
 
 /**
  * Represents an entry in an enchantments array, i.e. a pair between
@@ -13,14 +13,14 @@ import net.minecraft.util.collection.Weight;
  * 
  * <p>This class is immutable. It does not override hashCode or equals.
  */
-public class EnchantmentLevelEntry extends Weight {
+public class EnchantmentLevelEntry extends Weighting.Weight {
     public final Enchantment enchantment;
     public final int level;
 
-    public EnchantmentLevelEntry(Enchantment var1, int var2) {
-        super(var1.getEnchantmentType());
-        this.enchantment = var1;
-        this.level = var2;
+    public EnchantmentLevelEntry(Enchantment enchantment, int i) {
+        super(enchantment.getEnchantmentType());
+        this.enchantment = enchantment;
+        this.level = i;
     }
 }
 

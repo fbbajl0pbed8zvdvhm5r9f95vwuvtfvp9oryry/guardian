@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -7,28 +8,28 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 
-public class DisconnectS2CPacket implements Packet {
+public class DisconnectS2CPacket implements Packet<ClientPlayPacketListener> {
     private Text reason;
 
     public DisconnectS2CPacket() {
     }
 
-    public DisconnectS2CPacket(Text var1) {
-        this.reason = var1;
+    public DisconnectS2CPacket(Text text) {
+        this.reason = text;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.reason = var1.readText();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.reason = buf.readText();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeText(this.reason);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeText(this.reason);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onDisconnect(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onDisconnect(this);
     }
 
     @Environment(EnvType.CLIENT)

@@ -9,27 +9,27 @@ public class TrackIronGolemTargetGoal extends TrackTargetGoal {
     IronGolemEntity field_3622;
     LivingEntity field_6866;
 
-    public TrackIronGolemTargetGoal(IronGolemEntity var1) {
-        super(var1, false, true);
-        this.field_3622 = var1;
+    public TrackIronGolemTargetGoal(IronGolemEntity ironGolemEntity) {
+        super(ironGolemEntity, false, true);
+        this.field_3622 = ironGolemEntity;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        Village var1 = this.field_3622.method_2870();
-        if (var1 == null) {
+        Village village = this.field_3622.method_2870();
+        if (village == null) {
             return false;
         }
 
-        this.field_6866 = var1.getClosestAttacker(this.field_3622);
+        this.field_6866 = village.getClosestAttacker(this.field_3622);
         if (this.field_6866 instanceof CreeperEntity) {
             return false;
         }
 
         if (!this.canTrack(this.field_6866, false)) {
             if (this.mob.getRandom().nextInt(20) == 0) {
-                this.field_6866 = var1.method_6229(this.field_3622);
+                this.field_6866 = village.method_6229(this.field_3622);
                 return this.canTrack(this.field_6866, false);
             } else {
                 return false;

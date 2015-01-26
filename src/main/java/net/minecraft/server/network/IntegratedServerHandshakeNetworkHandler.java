@@ -13,19 +13,19 @@ public class IntegratedServerHandshakeNetworkHandler implements ServerHandshakeP
     private final MinecraftServer server;
     private final ClientConnection connection;
 
-    public IntegratedServerHandshakeNetworkHandler(MinecraftServer var1, ClientConnection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public IntegratedServerHandshakeNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection) {
+        this.server = minecraftServer;
+        this.connection = clientConnection;
     }
 
     @Override
-    public void onHandshake(HandshakeC2SPacket var1) {
-        this.connection.setState(var1.getIntendedState());
+    public void onHandshake(HandshakeC2SPacket packet) {
+        this.connection.setState(packet.getIntendedState());
         this.connection.setPacketListener(new ServerLoginNetworkHandler(this.server, this.connection));
     }
 
     @Override
-    public void onDisconnected(Text var1) {
+    public void onDisconnected(Text reason) {
     }
 }
 

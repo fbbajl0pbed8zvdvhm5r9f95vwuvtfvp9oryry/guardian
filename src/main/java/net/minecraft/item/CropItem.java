@@ -10,21 +10,21 @@ public class CropItem extends FoodItem {
     private Block crop;
     private Block soil;
 
-    public CropItem(int var1, float var2, Block var3, Block var4) {
-        super(var1, var2, false);
-        this.crop = var3;
-        this.soil = var4;
+    public CropItem(int i, float f, Block block, Block block2) {
+        super(i, f, false);
+        this.crop = block;
+        this.soil = block2;
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        if (var5 != Direction.UP) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        if (direction != Direction.UP) {
             return false;
-        } else if (!var2.canModify(var4.offset(var5), var5, var1)) {
+        } else if (!player.canModify(pos.offset(direction), direction, itemStack)) {
             return false;
-        } else if (var3.getBlockState(var4).getBlock() == this.soil && var3.isAir(var4.up())) {
-            var3.setBlockState(var4.up(), this.crop.getDefaultState());
-            var1.count--;
+        } else if (world.getBlockState(pos).getBlock() == this.soil && world.isAir(pos.up())) {
+            world.setBlockState(pos.up(), this.crop.getDefaultState());
+            itemStack.count--;
             return true;
         } else {
             return false;

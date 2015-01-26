@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
@@ -21,30 +22,30 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.kick.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length > 0 && var2[0].length() > 1) {
-            ServerPlayerEntity var3 = MinecraftServer.getServer().getPlayerManager().getPlayer(var2[0]);
-            String var4 = "Kicked by an operator.";
-            boolean var5 = false;
-            if (var3 == null) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length > 0 && args[0].length() > 1) {
+            ServerPlayerEntity serverPlayerEntity = MinecraftServer.getServer().getPlayerManager().getPlayer(args[0]);
+            String string = "Kicked by an operator.";
+            boolean bl = false;
+            if (serverPlayerEntity == null) {
                 throw new PlayerNotFoundException();
             }
 
-            if (var2.length >= 2) {
-                var4 = method_4635(var1, var2, 1).asUnformattedString();
-                var5 = true;
+            if (args.length >= 2) {
+                string = method_4635(source, args, 1).asUnformattedString();
+                bl = true;
             }
 
-            var3.networkHandler.disconnect(var4);
-            if (var5) {
-                run(var1, this, "commands.kick.success.reason", var3.getTranslationKey(), var4);
+            serverPlayerEntity.networkHandler.disconnect(string);
+            if (bl) {
+                run(source, this, "commands.kick.success.reason", serverPlayerEntity.getTranslationKey(), string);
             } else {
-                run(var1, this, "commands.kick.success", var3.getTranslationKey());
+                run(source, this, "commands.kick.success", serverPlayerEntity.getTranslationKey());
             }
         } else {
             throw new IncorrectUsageException("commands.kick.usage");
@@ -52,8 +53,8 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length >= 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length >= 1 ? method_2894(args, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 }
 

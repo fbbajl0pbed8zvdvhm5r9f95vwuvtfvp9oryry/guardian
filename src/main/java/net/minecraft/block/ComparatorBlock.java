@@ -1,14 +1,14 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4627;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ComparatorBlockEntity;
-import net.minecraft.block.enums.ComparatorMode;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -18,6 +18,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -26,11 +27,13 @@ import net.minecraft.world.World;
 
 public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockEntityProvider {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final EnumProperty MODE = EnumProperty.of("mode", ComparatorMode.class);
+    public static final EnumProperty<ComparatorBlock.ComparatorType> MODE = EnumProperty.of("mode", ComparatorBlock.ComparatorType.class);
 
-    public ComparatorBlock(boolean var1) {
-        super(var1);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false).with(MODE, ComparatorMode.COMPARE));
+    public ComparatorBlock(boolean bl) {
+        super(bl);
+        this.setDefaultState(
+            this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(POWERED, false).with(MODE, ComparatorBlock.ComparatorType.COMPARE)
+        );
         this.blockEntity = true;
     }
 
@@ -40,209 +43,218 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.COMPARATOR;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Items.COMPARATOR;
     }
 
     @Override
-    protected int getUpdateDelayInternal(BlockState var1) {
+    protected int getUpdateDelayInternal(BlockState state) {
         return 2;
     }
 
     @Override
-    protected BlockState getPoweredState(BlockState var1) {
-        Boolean var2 = (Boolean)var1.get(POWERED);
-        ComparatorMode var3 = (ComparatorMode)var1.get(MODE);
-        Direction var4 = (Direction)var1.get(FACING);
-        return Blocks.POWERED_COMPARATOR.getDefaultState().with(FACING, var4).with(POWERED, var2).with(MODE, var3);
+    protected BlockState getPoweredState(BlockState state) {
+        Boolean boolean_ = state.get(POWERED);
+        ComparatorBlock.ComparatorType comparatorType = state.get(MODE);
+        Direction direction = state.get(FACING);
+        return Blocks.POWERED_COMPARATOR.getDefaultState().with(FACING, direction).with(POWERED, boolean_).with(MODE, comparatorType);
     }
 
     @Override
-    protected BlockState getUnpoweredState(BlockState var1) {
-        Boolean var2 = (Boolean)var1.get(POWERED);
-        ComparatorMode var3 = (ComparatorMode)var1.get(MODE);
-        Direction var4 = (Direction)var1.get(FACING);
-        return Blocks.UNPOWERED_COMPARATOR.getDefaultState().with(FACING, var4).with(POWERED, var2).with(MODE, var3);
+    protected BlockState getUnpoweredState(BlockState state) {
+        Boolean boolean_ = state.get(POWERED);
+        ComparatorBlock.ComparatorType comparatorType = state.get(MODE);
+        Direction direction = state.get(FACING);
+        return Blocks.UNPOWERED_COMPARATOR.getDefaultState().with(FACING, direction).with(POWERED, boolean_).with(MODE, comparatorType);
     }
 
     @Override
-    protected boolean isPowered(BlockState var1) {
-        return this.powered || (Boolean)var1.get(POWERED);
+    protected boolean isPowered(BlockState state) {
+        return this.powered || state.get(POWERED);
     }
 
     @Override
-    protected int getOutputLevel(BlockView var1, BlockPos var2, BlockState var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        return var4 instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)var4).getOutputSignal() : 0;
+    protected int getOutputLevel(BlockView world, BlockPos pos, BlockState state) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        return blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
     }
 
-    private int calculateOutputSignal(World var1, BlockPos var2, BlockState var3) {
-        return var3.get(MODE) == ComparatorMode.SUBTRACT
-            ? Math.max(this.getPower(var1, var2, var3) - this.getMaxInputLevelSides(var1, var2, var3), 0)
-            : this.getPower(var1, var2, var3);
+    private int calculateOutputSignal(World world, BlockPos pos, BlockState state) {
+        return state.get(MODE) == ComparatorBlock.ComparatorType.SUBTRACT
+            ? Math.max(this.getPower(world, pos, state) - this.getMaxInputLevelSides(world, pos, state), 0)
+            : this.getPower(world, pos, state);
     }
 
     @Override
-    protected boolean hasPower(World var1, BlockPos var2, BlockState var3) {
-        int var4 = this.getPower(var1, var2, var3);
-        if (var4 >= 15) {
+    protected boolean hasPower(World world, BlockPos pos, BlockState state) {
+        int i = this.getPower(world, pos, state);
+        if (i >= 15) {
             return true;
         }
 
-        if (var4 == 0) {
+        if (i == 0) {
             return false;
         }
 
-        int var5 = this.getMaxInputLevelSides(var1, var2, var3);
-        return var5 == 0 ? true : var4 >= var5;
+        int j = this.getMaxInputLevelSides(world, pos, state);
+        return j == 0 ? true : i >= j;
     }
 
     @Override
-    protected int getPower(World var1, BlockPos var2, BlockState var3) {
-        int var4 = super.getPower(var1, var2, var3);
-        Direction var5 = (Direction)var3.get(FACING);
-        BlockPos var6 = var2.offset(var5);
-        Block var7 = var1.getBlockState(var6).getBlock();
-        if (var7.hasComparatorOutput()) {
-            var4 = var7.getComparatorOutput(var1, var6);
-        } else if (var4 < 15 && var7.isFullCube()) {
-            var6 = var6.offset(var5);
-            var7 = var1.getBlockState(var6).getBlock();
-            if (var7.hasComparatorOutput()) {
-                var4 = var7.getComparatorOutput(var1, var6);
-            } else if (var7.getMaterial() == Material.AIR) {
-                ItemFrameEntity var8 = this.getAttachedItemFrame(var1, var5, var6);
-                if (var8 != null) {
-                    var4 = var8.getComparatorPower();
+    protected int getPower(World world, BlockPos pos, BlockState state) {
+        int i = super.getPower(world, pos, state);
+        Direction direction = state.get(FACING);
+        BlockPos blockPos = pos.offset(direction);
+        Block block = world.getBlockState(blockPos).getBlock();
+        if (block.hasComparatorOutput()) {
+            i = block.getComparatorOutput(world, blockPos);
+        } else if (i < 15 && block.isFullCube()) {
+            blockPos = blockPos.offset(direction);
+            block = world.getBlockState(blockPos).getBlock();
+            if (block.hasComparatorOutput()) {
+                i = block.getComparatorOutput(world, blockPos);
+            } else if (block.getMaterial() == Material.AIR) {
+                ItemFrameEntity itemFrameEntity = this.getAttachedItemFrame(world, direction, blockPos);
+                if (itemFrameEntity != null) {
+                    i = itemFrameEntity.getComparatorPower();
                 }
             }
         }
 
-        return var4;
+        return i;
     }
 
-    private ItemFrameEntity getAttachedItemFrame(World var1, Direction var2, BlockPos var3) {
-        List var4 = var1.getEntitiesInBox(
-            ItemFrameEntity.class,
-            new Box(var3.getX(), var3.getY(), var3.getZ(), var3.getX() + 1, var3.getY() + 1, var3.getZ() + 1),
-            new class_4627(this, var2)
+    private ItemFrameEntity getAttachedItemFrame(World world, final Direction facing, BlockPos pos) {
+        List<ItemFrameEntity> list = world.getEntitiesInBox(
+            ItemFrameEntity.class, new Box(pos.getX(), pos.getY(), pos.getZ(), pos.getX() + 1, pos.getY() + 1, pos.getZ() + 1), new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return entity != null && entity.getHorizontalDirection() == facing;
+                }
+            }
         );
-        return var4.size() == 1 ? (ItemFrameEntity)var4.get(0) : null;
+        return list.size() == 1 ? list.get(0) : null;
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (!var4.abilities.allowModifyWorld) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (!player.abilities.allowModifyWorld) {
             return false;
         }
 
-        var3 = var3.withDefaultValue(MODE);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var3.get(MODE) == ComparatorMode.SUBTRACT ? 0.55F : 0.5F);
-        var1.setBlockState(var2, var3, 2);
-        this.update(var1, var2, var3);
+        state = state.withDefaultValue(MODE);
+        world.playSound(
+            pos.getX() + 0.5,
+            pos.getY() + 0.5,
+            pos.getZ() + 0.5,
+            "random.click",
+            0.3F,
+            state.get(MODE) == ComparatorBlock.ComparatorType.SUBTRACT ? 0.55F : 0.5F
+        );
+        world.setBlockState(pos, state, 2);
+        this.update(world, pos, state);
         return true;
     }
 
     @Override
-    protected void updatePowered(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.hasScheduledTick(var2, this)) {
-            int var4 = this.calculateOutputSignal(var1, var2, var3);
-            BlockEntity var5 = var1.getBlockEntity(var2);
-            int var6 = var5 instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)var5).getOutputSignal() : 0;
-            if (var4 != var6 || this.isPowered(var3) != this.hasPower(var1, var2, var3)) {
-                if (this.isTargetNotAligned(var1, var2, var3)) {
-                    var1.createAndScheduleBlockTick(var2, this, 2, -1);
+    protected void updatePowered(World world, BlockPos pos, BlockState state) {
+        if (!world.hasScheduledTick(pos, this)) {
+            int i = this.calculateOutputSignal(world, pos, state);
+            BlockEntity blockEntity = world.getBlockEntity(pos);
+            int j = blockEntity instanceof ComparatorBlockEntity ? ((ComparatorBlockEntity)blockEntity).getOutputSignal() : 0;
+            if (i != j || this.isPowered(state) != this.hasPower(world, pos, state)) {
+                if (this.isTargetNotAligned(world, pos, state)) {
+                    world.createAndScheduleBlockTick(pos, this, 2, -1);
                 } else {
-                    var1.createAndScheduleBlockTick(var2, this, 2, 0);
+                    world.createAndScheduleBlockTick(pos, this, 2, 0);
                 }
             }
         }
     }
 
-    private void update(World var1, BlockPos var2, BlockState var3) {
-        int var4 = this.calculateOutputSignal(var1, var2, var3);
-        BlockEntity var5 = var1.getBlockEntity(var2);
-        int var6 = 0;
-        if (var5 instanceof ComparatorBlockEntity) {
-            ComparatorBlockEntity var7 = (ComparatorBlockEntity)var5;
-            var6 = var7.getOutputSignal();
-            var7.setOutputSignal(var4);
+    private void update(World world, BlockPos pos, BlockState state) {
+        int i = this.calculateOutputSignal(world, pos, state);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        int j = 0;
+        if (blockEntity instanceof ComparatorBlockEntity) {
+            ComparatorBlockEntity comparatorBlockEntity = (ComparatorBlockEntity)blockEntity;
+            j = comparatorBlockEntity.getOutputSignal();
+            comparatorBlockEntity.setOutputSignal(i);
         }
 
-        if (var6 != var4 || var3.get(MODE) == ComparatorMode.COMPARE) {
-            boolean var9 = this.hasPower(var1, var2, var3);
-            boolean var8 = this.isPowered(var3);
-            if (var8 && !var9) {
-                var1.setBlockState(var2, var3.with(POWERED, false), 2);
-            } else if (!var8 && var9) {
-                var1.setBlockState(var2, var3.with(POWERED, true), 2);
+        if (j != i || state.get(MODE) == ComparatorBlock.ComparatorType.COMPARE) {
+            boolean bl = this.hasPower(world, pos, state);
+            boolean bl2 = this.isPowered(state);
+            if (bl2 && !bl) {
+                world.setBlockState(pos, state.with(POWERED, false), 2);
+            } else if (!bl2 && bl) {
+                world.setBlockState(pos, state.with(POWERED, true), 2);
             }
 
-            this.updateTarget(var1, var2, var3);
+            this.updateTarget(world, pos, state);
         }
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
         if (this.powered) {
-            var1.setBlockState(var2, this.getUnpoweredState(var3).with(POWERED, true), 4);
+            world.setBlockState(pos, this.getUnpoweredState(state).with(POWERED, true), 4);
         }
 
-        this.update(var1, var2, var3);
+        this.update(world, pos, state);
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        super.onCreation(var1, var2, var3);
-        var1.setBlockEntity(var2, this.createBlockEntity(var1, 0));
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        super.onCreation(world, pos, state);
+        world.setBlockEntity(pos, this.createBlockEntity(world, 0));
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        super.onBreaking(var1, var2, var3);
-        var1.removeBlockEntity(var2);
-        this.updateTarget(var1, var2, var3);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        super.onBreaking(world, pos, state);
+        world.removeBlockEntity(pos);
+        this.updateTarget(world, pos, state);
     }
 
     @Override
-    public boolean onEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
-        super.onEvent(var1, var2, var3, var4, var5);
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        return var6 == null ? false : var6.onBlockAction(var4, var5);
+    public boolean onEvent(World world, BlockPos pos, BlockState state, int id, int data) {
+        super.onEvent(world, pos, state, id, data);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        return blockEntity == null ? false : blockEntity.onBlockAction(id, data);
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new ComparatorBlockEntity();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
+    public BlockState stateFromData(int data) {
         return this.getDefaultState()
-            .with(FACING, Direction.fromHorizontal(var1))
-            .with(POWERED, (var1 & 8) > 0)
-            .with(MODE, (var1 & 4) > 0 ? ComparatorMode.SUBTRACT : ComparatorMode.COMPARE);
+            .with(FACING, Direction.fromHorizontal(data))
+            .with(POWERED, (data & 8) > 0)
+            .with(MODE, (data & 4) > 0 ? ComparatorBlock.ComparatorType.SUBTRACT : ComparatorBlock.ComparatorType.COMPARE);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getHorizontal();
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(FACING).getHorizontal();
+        if (state.get(POWERED)) {
+            i |= 8;
         }
 
-        if (var1.get(MODE) == ComparatorMode.SUBTRACT) {
-            var2 |= 4;
+        if (state.get(MODE) == ComparatorBlock.ComparatorType.SUBTRACT) {
+            i |= 4;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -251,8 +263,32 @@ public class ComparatorBlock extends AbstractRedstoneGateBlock implements BlockE
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite()).with(POWERED, false).with(MODE, ComparatorMode.COMPARE);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return this.getDefaultState()
+            .with(FACING, entity.getHorizontalDirection().getOpposite())
+            .with(POWERED, false)
+            .with(MODE, ComparatorBlock.ComparatorType.COMPARE);
+    }
+
+    public enum ComparatorType implements StringIdentifiable {
+        COMPARE("compare"),
+        SUBTRACT("subtract");
+
+        private final String name;
+
+        ComparatorType(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

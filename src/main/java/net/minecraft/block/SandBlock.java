@@ -3,52 +3,106 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2210;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 
 public class SandBlock extends FallingBlock {
-    public static final EnumProperty sandType = EnumProperty.of("variant", class_2210.class);
+    public static final EnumProperty<SandBlock.SandType> sandType = EnumProperty.of("variant", SandBlock.SandType.class);
 
     public SandBlock() {
-        this.setDefaultState(this.stateManager.getDefaultState().with(sandType, class_2210.SAND));
+        this.setDefaultState(this.stateManager.getDefaultState().with(sandType, SandBlock.SandType.SAND));
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((class_2210)var1.get(sandType)).method_8888();
+    public int getMeta(BlockState state) {
+        return state.get(sandType).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (class_2210 var7 : class_2210.values()) {
-            var3.add(new ItemStack(var1, 1, var7.method_8888()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        for (SandBlock.SandType sandType : SandBlock.SandType.values()) {
+            stacks.add(new ItemStack(item, 1, sandType.getId()));
         }
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((class_2210)var1.get(sandType)).method_8890();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(sandType).getColor();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(sandType, class_2210.method_8889(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(sandType, SandBlock.SandType.getById(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2210)var1.get(sandType)).method_8888();
+    public int getData(BlockState state) {
+        return state.get(sandType).getId();
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, sandType);
+    }
+
+    public enum SandType implements StringIdentifiable {
+        SAND(0, "sand", "default", MaterialColor.SAND),
+        RED_SAND(1, "red_sand", "red", MaterialColor.ORANGE);
+
+        private static final SandBlock.SandType[] TYPES = new SandBlock.SandType[values().length];
+        private final int id;
+        private final String name;
+        private final MaterialColor color;
+        private final String translationKey;
+
+        SandType(int i, String string, String string2, MaterialColor materialColor) {
+            this.id = i;
+            this.name = string;
+            this.color = materialColor;
+            this.translationKey = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public MaterialColor getColor() {
+            return this.color;
+        }
+
+        public static SandBlock.SandType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        public String getTranslationKey() {
+            return this.translationKey;
+        }
+
+        static {
+            for (SandBlock.SandType sandType : values()) {
+                TYPES[sandType.getId()] = sandType;
+            }
+        }
     }
 }
 

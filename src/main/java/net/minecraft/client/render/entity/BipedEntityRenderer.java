@@ -10,24 +10,24 @@ import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class BipedEntityRenderer extends MobEntityRenderer {
+public class BipedEntityRenderer<T extends MobEntity> extends MobEntityRenderer<T> {
     private static final Identifier STEVE_TEXTURE = new Identifier("textures/entity/steve.png");
     protected BiPedModel bipedModel;
     protected float field_2122;
 
-    public BipedEntityRenderer(EntityRenderDispatcher var1, BiPedModel var2, float var3) {
-        this(var1, var2, var3, 1.0F);
+    public BipedEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, BiPedModel biPedModel, float f) {
+        this(entityRenderDispatcher, biPedModel, f, 1.0F);
         this.addFeature(new HeldItemRenderer(this));
     }
 
-    public BipedEntityRenderer(EntityRenderDispatcher var1, BiPedModel var2, float var3, float var4) {
-        super(var1, var2, var3);
-        this.bipedModel = var2;
-        this.field_2122 = var4;
-        this.addFeature(new HeadFeatureRenderer(var2.head));
+    public BipedEntityRenderer(EntityRenderDispatcher entityRenderDispatcher, BiPedModel biPedModel, float f, float g) {
+        super(entityRenderDispatcher, biPedModel, f);
+        this.bipedModel = biPedModel;
+        this.field_2122 = g;
+        this.addFeature(new HeadFeatureRenderer(biPedModel.head));
     }
 
-    protected Identifier getTexture(MobEntity var1) {
+    protected Identifier getTexture(T mobEntity) {
         return STEVE_TEXTURE;
     }
 

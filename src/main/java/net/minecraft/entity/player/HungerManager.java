@@ -19,39 +19,39 @@ public class HungerManager {
         this.foodSaturationLevel = 5.0F;
     }
 
-    public void add(int var1, float var2) {
-        this.foodLevel = Math.min(var1 + this.foodLevel, 20);
-        this.foodSaturationLevel = Math.min(this.foodSaturationLevel + var1 * var2 * 2.0F, this.foodLevel);
+    public void add(int food, float saturationModifier) {
+        this.foodLevel = Math.min(food + this.foodLevel, 20);
+        this.foodSaturationLevel = Math.min(this.foodSaturationLevel + food * saturationModifier * 2.0F, this.foodLevel);
     }
 
-    public void incrementStat(FoodItem var1, ItemStack var2) {
-        this.add(var1.getHungerPoints(var2), var1.getSaturation(var2));
+    public void incrementStat(FoodItem food, ItemStack stack) {
+        this.add(food.getHungerPoints(stack), food.getSaturation(stack));
     }
 
-    public void update(PlayerEntity var1) {
-        Difficulty var2 = var1.world.getGlobalDifficulty();
+    public void update(PlayerEntity player) {
+        Difficulty difficulty = player.world.getGlobalDifficulty();
         this.prevFoodLevel = this.foodLevel;
         if (this.exhaustion > 4.0F) {
             this.exhaustion -= 4.0F;
             if (this.foodSaturationLevel > 0.0F) {
                 this.foodSaturationLevel = Math.max(this.foodSaturationLevel - 1.0F, 0.0F);
-            } else if (var2 != Difficulty.PEACEFUL) {
+            } else if (difficulty != Difficulty.PEACEFUL) {
                 this.foodLevel = Math.max(this.foodLevel - 1, 0);
             }
         }
 
-        if (var1.world.getGameRules().getBoolean("naturalRegeneration") && this.foodLevel >= 18 && var1.canFoodHeal()) {
+        if (player.world.getGameRules().getBoolean("naturalRegeneration") && this.foodLevel >= 18 && player.canFoodHeal()) {
             this.foodStarvationTimer++;
             if (this.foodStarvationTimer >= 80) {
-                var1.heal(1.0F);
+                player.heal(1.0F);
                 this.addExhaustion(3.0F);
                 this.foodStarvationTimer = 0;
             }
         } else if (this.foodLevel <= 0) {
             this.foodStarvationTimer++;
             if (this.foodStarvationTimer >= 80) {
-                if (var1.getHealth() > 10.0F || var2 == Difficulty.HARD || var1.getHealth() > 1.0F && var2 == Difficulty.NORMAL) {
-                    var1.damage(DamageSource.STARVE, 1.0F);
+                if (player.getHealth() > 10.0F || difficulty == Difficulty.HARD || player.getHealth() > 1.0F && difficulty == Difficulty.NORMAL) {
+                    player.damage(DamageSource.STARVE, 1.0F);
                 }
 
                 this.foodStarvationTimer = 0;
@@ -61,20 +61,20 @@ public class HungerManager {
         }
     }
 
-    public void deserialize(NbtCompound var1) {
-        if (var1.contains("foodLevel", 99)) {
-            this.foodLevel = var1.getInt("foodLevel");
-            this.foodStarvationTimer = var1.getInt("foodTickTimer");
-            this.foodSaturationLevel = var1.getFloat("foodSaturationLevel");
-            this.exhaustion = var1.getFloat("foodExhaustionLevel");
+    public void deserialize(NbtCompound nbt) {
+        if (nbt.contains("foodLevel", 99)) {
+            this.foodLevel = nbt.getInt("foodLevel");
+            this.foodStarvationTimer = nbt.getInt("foodTickTimer");
+            this.foodSaturationLevel = nbt.getFloat("foodSaturationLevel");
+            this.exhaustion = nbt.getFloat("foodExhaustionLevel");
         }
     }
 
-    public void serialize(NbtCompound var1) {
-        var1.putInt("foodLevel", this.foodLevel);
-        var1.putInt("foodTickTimer", this.foodStarvationTimer);
-        var1.putFloat("foodSaturationLevel", this.foodSaturationLevel);
-        var1.putFloat("foodExhaustionLevel", this.exhaustion);
+    public void serialize(NbtCompound nbt) {
+        nbt.putInt("foodLevel", this.foodLevel);
+        nbt.putInt("foodTickTimer", this.foodStarvationTimer);
+        nbt.putFloat("foodSaturationLevel", this.foodSaturationLevel);
+        nbt.putFloat("foodExhaustionLevel", this.exhaustion);
     }
 
     public int getFoodLevel() {
@@ -90,21 +90,21 @@ public class HungerManager {
         return this.foodLevel < 20;
     }
 
-    public void addExhaustion(float var1) {
-        this.exhaustion = Math.min(this.exhaustion + var1, 40.0F);
+    public void addExhaustion(float exhaustion) {
+        this.exhaustion = Math.min(this.exhaustion + exhaustion, 40.0F);
     }
 
     public float getSaturationLevel() {
         return this.foodSaturationLevel;
     }
 
-    public void setFoodLevel(int var1) {
-        this.foodLevel = var1;
+    public void setFoodLevel(int foodLevel) {
+        this.foodLevel = foodLevel;
     }
 
     @Environment(EnvType.CLIENT)
-    public void setSaturationLevelClient(float var1) {
-        this.foodSaturationLevel = var1;
+    public void setSaturationLevelClient(float saturationLevel) {
+        this.foodSaturationLevel = saturationLevel;
     }
 }
 

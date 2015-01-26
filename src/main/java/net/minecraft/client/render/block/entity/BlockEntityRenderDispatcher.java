@@ -28,7 +28,7 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class BlockEntityRenderDispatcher {
-    private Map renderers = Maps.newHashMap();
+    private Map<Class<? extends BlockEntity>, BlockEntityRenderer<? extends BlockEntity>> renderers = Maps.newHashMap();
     public static BlockEntityRenderDispatcher INSTANCE = new BlockEntityRenderDispatcher();
     private TextRenderer textRenderer;
     public static double CAMERA_X;
@@ -55,72 +55,72 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(SkullBlockEntity.class, new SkullBlockEntityRenderer());
         this.renderers.put(BannerBlockEntity.class, new BannerBlockEntityRenderer());
 
-        for (BlockEntityRenderer var2 : this.renderers.values()) {
-            var2.setDispatcher(this);
+        for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
+            blockEntityRenderer.setDispatcher(this);
         }
     }
 
-    public BlockEntityRenderer render(Class var1) {
-        BlockEntityRenderer var2 = (BlockEntityRenderer)this.renderers.get(var1);
-        if (var2 == null && var1 != BlockEntity.class) {
-            var2 = this.render(var1.getSuperclass());
-            this.renderers.put(var1, var2);
+    public <T extends BlockEntity> BlockEntityRenderer<T> render(Class<? extends BlockEntity> clazz) {
+        BlockEntityRenderer<? extends BlockEntity> blockEntityRenderer = this.renderers.get(clazz);
+        if (blockEntityRenderer == null && clazz != BlockEntity.class) {
+            blockEntityRenderer = this.render((Class<? extends BlockEntity>)clazz.getSuperclass());
+            this.renderers.put(clazz, blockEntityRenderer);
         }
 
-        return var2;
+        return (BlockEntityRenderer<T>)blockEntityRenderer;
     }
 
-    public BlockEntityRenderer getRenderer(BlockEntity var1) {
-        return var1 == null ? null : this.render(var1.getClass());
+    public <T extends BlockEntity> BlockEntityRenderer<T> getRenderer(BlockEntity entity) {
+        return entity == null ? null : this.render((Class<? extends BlockEntity>)entity.getClass());
     }
 
-    public void updateCamera(World var1, TextureManager var2, TextRenderer var3, Entity var4, float var5) {
-        if (this.world != var1) {
-            this.setWorld(var1);
+    public void updateCamera(World world, TextureManager textureManager, TextRenderer textRenderer, Entity camera, float tickDelta) {
+        if (this.world != world) {
+            this.setWorld(world);
         }
 
-        this.textureManager = var2;
-        this.entity = var4;
-        this.textRenderer = var3;
-        this.cameraYaw = var4.prevYaw + (var4.yaw - var4.prevYaw) * var5;
-        this.cameraPitch = var4.prevPitch + (var4.pitch - var4.prevPitch) * var5;
-        this.cameraX = var4.prevTickX + (var4.x - var4.prevTickX) * var5;
-        this.cameraY = var4.prevTickY + (var4.y - var4.prevTickY) * var5;
-        this.cameraZ = var4.prevTickZ + (var4.z - var4.prevTickZ) * var5;
+        this.textureManager = textureManager;
+        this.entity = camera;
+        this.textRenderer = textRenderer;
+        this.cameraYaw = camera.prevYaw + (camera.yaw - camera.prevYaw) * tickDelta;
+        this.cameraPitch = camera.prevPitch + (camera.pitch - camera.prevPitch) * tickDelta;
+        this.cameraX = camera.prevTickX + (camera.x - camera.prevTickX) * tickDelta;
+        this.cameraY = camera.prevTickY + (camera.y - camera.prevTickY) * tickDelta;
+        this.cameraZ = camera.prevTickZ + (camera.z - camera.prevTickZ) * tickDelta;
     }
 
-    public void renderEntity(BlockEntity var1, float var2, int var3) {
-        if (var1.getSquaredDistance(this.cameraX, this.cameraY, this.cameraZ) < var1.getSquaredRenderDistance()) {
-            int var4 = this.world.getLight(var1.getPos(), 0);
-            int var5 = var4 % 65536;
-            int var6 = var4 / 65536;
-            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var5 / 1.0F, var6 / 1.0F);
+    public void renderEntity(BlockEntity blockEntity, float tickDelta, int destroyProgress) {
+        if (blockEntity.getSquaredDistance(this.cameraX, this.cameraY, this.cameraZ) < blockEntity.getSquaredRenderDistance()) {
+            int i = this.world.getLight(blockEntity.getPos(), 0);
+            int j = i % 65536;
+            int k = i / 65536;
+            GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, j / 1.0F, k / 1.0F);
             GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-            BlockPos var7 = var1.getPos();
-            this.renderEntity(var1, var7.getX() - CAMERA_X, var7.getY() - CAMERA_Y, var7.getZ() - CAMERA_Z, var2, var3);
+            BlockPos blockPos = blockEntity.getPos();
+            this.renderEntity(blockEntity, blockPos.getX() - CAMERA_X, blockPos.getY() - CAMERA_Y, blockPos.getZ() - CAMERA_Z, tickDelta, destroyProgress);
         }
     }
 
-    public void renderBlockEntity(BlockEntity var1, double var2, double var4, double var6, float var8) {
-        this.renderEntity(var1, var2, var4, var6, var8, -1);
+    public void renderBlockEntity(BlockEntity blockEntity, double x, double y, double z, float tickDelta) {
+        this.renderEntity(blockEntity, x, y, z, tickDelta, -1);
     }
 
-    public void renderEntity(BlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        BlockEntityRenderer var10 = this.getRenderer(var1);
-        if (var10 != null) {
+    public void renderEntity(BlockEntity entity, double x, double y, double z, float tickDelta, int destroyProgress) {
+        BlockEntityRenderer<BlockEntity> blockEntityRenderer = this.getRenderer(entity);
+        if (blockEntityRenderer != null) {
             try {
-                var10.render(var1, var2, var4, var6, var8, var9);
-            } catch (Throwable var14) {
-                CrashReport var12 = CrashReport.create(var14, "Rendering Block Entity");
-                CrashReportSection var13 = var12.addElement("Block Entity Details");
-                var1.populateCrashReport(var13);
-                throw new CrashException(var12);
+                blockEntityRenderer.render(entity, x, y, z, tickDelta, destroyProgress);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Rendering Block Entity");
+                CrashReportSection crashReportSection = crashReport.addElement("Block Entity Details");
+                entity.populateCrashReport(crashReportSection);
+                throw new CrashException(crashReport);
             }
         }
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
     public TextRenderer getTextRenderer() {

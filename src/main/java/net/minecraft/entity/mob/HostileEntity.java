@@ -13,16 +13,16 @@ import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
 public abstract class HostileEntity extends PathAwareEntity implements Monster {
-    public HostileEntity(World var1) {
-        super(var1);
+    public HostileEntity(World world) {
+        super(world);
         this.experiencePoints = 5;
     }
 
     @Override
     public void tickMovement() {
         this.tickHandSwing();
-        float var1 = this.getBrightnessAtEyes(1.0F);
-        if (var1 > 0.5F) {
+        float f = this.getBrightnessAtEyes(1.0F);
+        if (f > 0.5F) {
             this.despawnCounter += 2;
         }
 
@@ -48,12 +48,12 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
-        } else if (super.damage(var1, var2)) {
-            Entity var3 = var1.getAttacker();
-            return this.rider != var3 && this.vehicle != var3 ? true : true;
+        } else if (super.damage(source, amount)) {
+            Entity entity = source.getAttacker();
+            return this.rider != entity && this.vehicle != entity ? true : true;
         } else {
             return false;
         }
@@ -70,60 +70,60 @@ public abstract class HostileEntity extends PathAwareEntity implements Monster {
     }
 
     @Override
-    protected String getFallSound(int var1) {
-        return var1 > 4 ? "game.hostile.hurt.fall.big" : "game.hostile.hurt.fall.small";
+    protected String getFallSound(int distance) {
+        return distance > 4 ? "game.hostile.hurt.fall.big" : "game.hostile.hurt.fall.small";
     }
 
     @Override
-    public boolean tryAttack(Entity var1) {
-        float var2 = (float)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue();
-        int var3 = 0;
-        if (var1 instanceof LivingEntity) {
-            var2 += EnchantmentHelper.getAttackDamage(this.getStackInHand(), ((LivingEntity)var1).getGroup());
-            var3 += EnchantmentHelper.getKnockback(this);
+    public boolean tryAttack(Entity target) {
+        float f = (float)this.initializeAttribute(EntityAttributes.GENERIC_ATTACK_DAMAGE).getValue();
+        int i = 0;
+        if (target instanceof LivingEntity) {
+            f += EnchantmentHelper.getAttackDamage(this.getStackInHand(), ((LivingEntity)target).getGroup());
+            i += EnchantmentHelper.getKnockback(this);
         }
 
-        boolean var4 = var1.damage(DamageSource.mob(this), var2);
-        if (var4) {
-            if (var3 > 0) {
-                var1.addVelocity(
-                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F, 0.1, MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * var3 * 0.5F
+        boolean bl = target.damage(DamageSource.mob(this), f);
+        if (bl) {
+            if (i > 0) {
+                target.addVelocity(
+                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F, 0.1, MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F
                 );
                 this.velocityX *= 0.6;
                 this.velocityZ *= 0.6;
             }
 
-            int var5 = EnchantmentHelper.getFireAspect(this);
-            if (var5 > 0) {
-                var1.setOnFireFor(var5 * 4);
+            int j = EnchantmentHelper.getFireAspect(this);
+            if (j > 0) {
+                target.setOnFireFor(j * 4);
             }
 
-            this.dealDamage(this, var1);
+            this.dealDamage(this, target);
         }
 
-        return var4;
+        return bl;
     }
 
     @Override
-    public float getPathfindingFavor(BlockPos var1) {
-        return 0.5F - this.world.getBrightness(var1);
+    public float getPathfindingFavor(BlockPos pos) {
+        return 0.5F - this.world.getBrightness(pos);
     }
 
     protected boolean method_3087() {
-        BlockPos var1 = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
-        if (this.world.getLightAtPos(LightType.SKY, var1) > this.random.nextInt(32)) {
+        BlockPos blockPos = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
+        if (this.world.getLightAtPos(LightType.SKY, blockPos) > this.random.nextInt(32)) {
             return false;
         }
 
-        int var2 = this.world.getLightLevelWithNeighbours(var1);
+        int i = this.world.getLightLevelWithNeighbours(blockPos);
         if (this.world.isThundering()) {
-            int var3 = this.world.getAmbientDarkness();
+            int j = this.world.getAmbientDarkness();
             this.world.setAmbientDarkness(10);
-            var2 = this.world.getLightLevelWithNeighbours(var1);
-            this.world.setAmbientDarkness(var3);
+            i = this.world.getLightLevelWithNeighbours(blockPos);
+            this.world.setAmbientDarkness(j);
         }
 
-        return var2 <= this.random.nextInt(8);
+        return i <= this.random.nextInt(8);
     }
 
     @Override

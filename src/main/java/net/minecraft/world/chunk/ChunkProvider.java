@@ -5,6 +5,7 @@ import net.minecraft.entity.EntityCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
 
 public interface ChunkProvider {
     boolean chunkExists(int x, int z);
@@ -25,7 +26,7 @@ public interface ChunkProvider {
 
     String getChunkProviderName();
 
-    List getSpawnEntries(EntityCategory category, BlockPos pos);
+    List<Biome.SpawnEntry> getSpawnEntries(EntityCategory category, BlockPos pos);
 
     BlockPos getNearestStructurePos(World world, String structureName, BlockPos pos);
 

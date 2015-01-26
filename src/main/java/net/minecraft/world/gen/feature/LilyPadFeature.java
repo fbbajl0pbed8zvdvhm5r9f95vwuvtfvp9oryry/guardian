@@ -7,13 +7,13 @@ import net.minecraft.world.World;
 
 public class LilyPadFeature extends Feature {
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 10; var4++) {
-            int var5 = var3.getX() + var2.nextInt(8) - var2.nextInt(8);
-            int var6 = var3.getY() + var2.nextInt(4) - var2.nextInt(4);
-            int var7 = var3.getZ() + var2.nextInt(8) - var2.nextInt(8);
-            if (var1.isAir(new BlockPos(var5, var6, var7)) && Blocks.LILY_PAD.canBePlacedAtPos(var1, new BlockPos(var5, var6, var7))) {
-                var1.setBlockState(new BlockPos(var5, var6, var7), Blocks.LILY_PAD.getDefaultState(), 2);
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 10; i++) {
+            int j = blockPos.getX() + random.nextInt(8) - random.nextInt(8);
+            int k = blockPos.getY() + random.nextInt(4) - random.nextInt(4);
+            int l = blockPos.getZ() + random.nextInt(8) - random.nextInt(8);
+            if (world.isAir(new BlockPos(j, k, l)) && Blocks.LILY_PAD.canBePlacedAtPos(world, new BlockPos(j, k, l))) {
+                world.setBlockState(new BlockPos(j, k, l), Blocks.LILY_PAD.getDefaultState(), 2);
             }
         }
 

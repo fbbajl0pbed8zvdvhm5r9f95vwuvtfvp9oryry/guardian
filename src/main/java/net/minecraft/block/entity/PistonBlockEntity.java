@@ -20,16 +20,16 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     private boolean source;
     private float progress;
     private float lastProgress;
-    private List affectedEntities = Lists.newArrayList();
+    private List<Entity> affectedEntities = Lists.newArrayList();
 
     public PistonBlockEntity() {
     }
 
-    public PistonBlockEntity(BlockState var1, Direction var2, boolean var3, boolean var4) {
-        this.pushedBlock = var1;
-        this.direction = var2;
-        this.extending = var3;
-        this.source = var4;
+    public PistonBlockEntity(BlockState blockState, Direction direction, boolean bl, boolean bl2) {
+        this.pushedBlock = blockState;
+        this.direction = direction;
+        this.extending = bl;
+        this.source = bl2;
     }
 
     public BlockState getPushedBlock() {
@@ -54,41 +54,41 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
         return this.source;
     }
 
-    public float getAmountExtended(float var1) {
-        if (var1 > 1.0F) {
-            var1 = 1.0F;
+    public float getAmountExtended(float progress) {
+        if (progress > 1.0F) {
+            progress = 1.0F;
         }
 
-        return this.lastProgress + (this.progress - this.lastProgress) * var1;
+        return this.lastProgress + (this.progress - this.lastProgress) * progress;
     }
 
-    private void pushEntities(float var1, float var2) {
+    private void pushEntities(float progress, float distance) {
         if (this.extending) {
-            var1 = 1.0F - var1;
+            progress = 1.0F - progress;
         } else {
-            var1--;
+            progress--;
         }
 
-        Box var3 = Blocks.PISTON_EXTENSION.getCollisionBox(this.world, this.pos, this.pushedBlock, var1, this.direction);
-        if (var3 != null) {
-            List var4 = this.world.getEntitiesIn(null, var3);
-            if (!var4.isEmpty()) {
-                this.affectedEntities.addAll(var4);
+        Box box = Blocks.PISTON_EXTENSION.getCollisionBox(this.world, this.pos, this.pushedBlock, progress, this.direction);
+        if (box != null) {
+            List<Entity> list = this.world.getEntitiesIn(null, box);
+            if (!list.isEmpty()) {
+                this.affectedEntities.addAll(list);
 
-                for (Entity var6 : this.affectedEntities) {
+                for (Entity entity : this.affectedEntities) {
                     if (this.pushedBlock.getBlock() == Blocks.SLIME_BLOCK && this.extending) {
-                        switch (this.direction.method_10538()) {
+                        switch (this.direction.getAxis()) {
                             case X:
-                                var6.velocityX = this.direction.getOffsetX();
+                                entity.velocityX = this.direction.getOffsetX();
                                 break;
                             case Y:
-                                var6.velocityY = this.direction.getOffsetY();
+                                entity.velocityY = this.direction.getOffsetY();
                                 break;
                             case Z:
-                                var6.velocityZ = this.direction.getOffsetZ();
+                                entity.velocityZ = this.direction.getOffsetZ();
                         }
                     } else {
-                        var6.move(var2 * this.direction.getOffsetX(), var2 * this.direction.getOffsetY(), var2 * this.direction.getOffsetZ());
+                        entity.move(distance * this.direction.getOffsetX(), distance * this.direction.getOffsetY(), distance * this.direction.getOffsetZ());
                     }
                 }
 
@@ -98,24 +98,24 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetX(float var1) {
+    public float getRenderOffsetX(float progress) {
         return this.extending
-            ? (this.getAmountExtended(var1) - 1.0F) * this.direction.getOffsetX()
-            : (1.0F - this.getAmountExtended(var1)) * this.direction.getOffsetX();
+            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetX()
+            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetX();
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetY(float var1) {
+    public float getRenderOffsetY(float progress) {
         return this.extending
-            ? (this.getAmountExtended(var1) - 1.0F) * this.direction.getOffsetY()
-            : (1.0F - this.getAmountExtended(var1)) * this.direction.getOffsetY();
+            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetY()
+            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetY();
     }
 
     @Environment(EnvType.CLIENT)
-    public float getRenderOffsetZ(float var1) {
+    public float getRenderOffsetZ(float progress) {
         return this.extending
-            ? (this.getAmountExtended(var1) - 1.0F) * this.direction.getOffsetZ()
-            : (1.0F - this.getAmountExtended(var1)) * this.direction.getOffsetZ();
+            ? (this.getAmountExtended(progress) - 1.0F) * this.direction.getOffsetZ()
+            : (1.0F - this.getAmountExtended(progress)) * this.direction.getOffsetZ();
     }
 
     public void finish() {
@@ -154,22 +154,22 @@ public class PistonBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.pushedBlock = Block.getById(var1.getInt("blockId")).stateFromData(var1.getInt("blockData"));
-        this.direction = Direction.getById(var1.getInt("facing"));
-        this.lastProgress = this.progress = var1.getFloat("progress");
-        this.extending = var1.getBoolean("extending");
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.pushedBlock = Block.getById(nbt.getInt("blockId")).stateFromData(nbt.getInt("blockData"));
+        this.direction = Direction.getById(nbt.getInt("facing"));
+        this.lastProgress = this.progress = nbt.getFloat("progress");
+        this.extending = nbt.getBoolean("extending");
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
-        var1.putInt("blockId", Block.getIdByBlock(this.pushedBlock.getBlock()));
-        var1.putInt("blockData", this.pushedBlock.getBlock().getData(this.pushedBlock));
-        var1.putInt("facing", this.direction.getId());
-        var1.putFloat("progress", this.lastProgress);
-        var1.putBoolean("extending", this.extending);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
+        nbt.putInt("blockId", Block.getIdByBlock(this.pushedBlock.getBlock()));
+        nbt.putInt("blockData", this.pushedBlock.getBlock().getData(this.pushedBlock));
+        nbt.putInt("facing", this.direction.getId());
+        nbt.putFloat("progress", this.lastProgress);
+        nbt.putBoolean("extending", this.extending);
     }
 }
 

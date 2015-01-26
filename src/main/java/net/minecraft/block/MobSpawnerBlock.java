@@ -17,25 +17,25 @@ public class MobSpawnerBlock extends BlockWithEntity {
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new MobSpawnerBlockEntity();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return null;
     }
 
     @Override
-    public int getDropCount(Random var1) {
+    public int getDropCount(Random rand) {
         return 0;
     }
 
     @Override
-    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.randomDropAsItem(var1, var2, var3, var4, var5);
-        int var6 = 15 + var1.random.nextInt(15) + var1.random.nextInt(15);
-        this.dropExperience(var1, var2, var6);
+    public void randomDropAsItem(World world, BlockPos pos, BlockState state, float chance, int id) {
+        super.randomDropAsItem(world, pos, state, chance, id);
+        int i = 15 + world.random.nextInt(15) + world.random.nextInt(15);
+        this.dropExperience(world, pos, i);
     }
 
     @Override
@@ -56,7 +56,7 @@ public class MobSpawnerBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return null;
     }
 }

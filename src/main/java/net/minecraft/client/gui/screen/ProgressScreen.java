@@ -12,25 +12,25 @@ public class ProgressScreen extends Screen implements ProgressListener {
     private boolean done;
 
     @Override
-    public void setTitle(String var1) {
-        this.setTitleAndTask(var1);
+    public void setTitle(String title) {
+        this.setTitleAndTask(title);
     }
 
     @Override
-    public void setTitleAndTask(String var1) {
-        this.title = var1;
+    public void setTitleAndTask(String title) {
+        this.title = title;
         this.setTask("Working...");
     }
 
     @Override
-    public void setTask(String var1) {
-        this.task = var1;
+    public void setTask(String task) {
+        this.task = task;
         this.setProgressPercentage(0);
     }
 
     @Override
-    public void setProgressPercentage(int var1) {
-        this.progress = var1;
+    public void setProgressPercentage(int percentage) {
+        this.progress = percentage;
     }
 
     @Override
@@ -39,14 +39,14 @@ public class ProgressScreen extends Screen implements ProgressListener {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         if (this.done) {
             this.client.setScreen(null);
         } else {
             this.renderBackground();
             this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);
             this.drawCenteredString(this.textRenderer, this.task + " " + this.progress + "%", this.width / 2, 90, 16777215);
-            super.render(var1, var2, var3);
+            super.render(mouseX, mouseY, tickDelta);
         }
     }
 }

@@ -11,56 +11,56 @@ public class DummyGlUniform extends GlUniform {
     }
 
     @Override
-    public void set(float var1) {
+    public void set(float value1) {
     }
 
     @Override
-    public void set(float var1, float var2) {
+    public void set(float value1, float value2) {
     }
 
     @Override
-    public void set(float var1, float var2, float var3) {
+    public void set(float value1, float value2, float value3) {
     }
 
     @Override
-    public void set(float var1, float var2, float var3, float var4) {
+    public void set(float value1, float value2, float value3, float value4) {
     }
 
     @Override
-    public void setForDataType(float var1, float var2, float var3, float var4) {
+    public void setForDataType(float value1, float value2, float value3, float value4) {
     }
 
     @Override
-    public void set(int var1, int var2, int var3, int var4) {
+    public void set(int value1, int value2, int value3, int value4) {
     }
 
     @Override
-    public void set(float[] var1) {
+    public void set(float[] values) {
     }
 
     @Override
     public void set(
-        float var1,
-        float var2,
-        float var3,
-        float var4,
-        float var5,
-        float var6,
-        float var7,
-        float var8,
-        float var9,
-        float var10,
-        float var11,
-        float var12,
-        float var13,
-        float var14,
-        float var15,
-        float var16
+        float value1,
+        float value2,
+        float value3,
+        float value4,
+        float value5,
+        float value6,
+        float value7,
+        float value8,
+        float value9,
+        float value10,
+        float value11,
+        float value12,
+        float value13,
+        float value14,
+        float value15,
+        float value16
     ) {
     }
 
     @Override
-    public void set(Matrix4f var1) {
+    public void set(Matrix4f values) {
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.world.chunk;
 import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
@@ -20,26 +21,26 @@ public class RegionFileFormat {
     private RandomAccessFile fileBuffer;
     private final int[] sectorData = new int[1024];
     private final int[] saveTimes = new int[1024];
-    private List field_9956;
+    private List<Boolean> field_9956;
     private int field_4773;
     private long lastModified;
 
-    public RegionFileFormat(File var1) {
-        this.file = var1;
+    public RegionFileFormat(File file) {
+        this.file = file;
         this.field_4773 = 0;
 
         try {
-            if (var1.exists()) {
-                this.lastModified = var1.lastModified();
+            if (file.exists()) {
+                this.lastModified = file.lastModified();
             }
 
-            this.fileBuffer = new RandomAccessFile(var1, "rw");
+            this.fileBuffer = new RandomAccessFile(file, "rw");
             if (this.fileBuffer.length() < 4096L) {
-                for (int var2 = 0; var2 < 1024; var2++) {
+                for (int i = 0; i < 1024; i++) {
                     this.fileBuffer.writeInt(0);
                 }
 
-                for (int var7 = 0; var7 < 1024; var7++) {
+                for (int j = 0; j < 1024; j++) {
                     this.fileBuffer.writeInt(0);
                 }
 
@@ -47,15 +48,15 @@ public class RegionFileFormat {
             }
 
             if ((this.fileBuffer.length() & 4095L) != 0L) {
-                for (int var8 = 0; var8 < (this.fileBuffer.length() & 4095L); var8++) {
+                for (int k = 0; k < (this.fileBuffer.length() & 4095L); k++) {
                     this.fileBuffer.write(0);
                 }
             }
 
-            int var9 = (int)this.fileBuffer.length() / 4096;
-            this.field_9956 = Lists.newArrayListWithCapacity(var9);
+            int l = (int)this.fileBuffer.length() / 4096;
+            this.field_9956 = Lists.newArrayListWithCapacity(l);
 
-            for (int var3 = 0; var3 < var9; var3++) {
+            for (int m = 0; m < l; m++) {
                 this.field_9956.add(true);
             }
 
@@ -63,173 +64,189 @@ public class RegionFileFormat {
             this.field_9956.set(1, false);
             this.fileBuffer.seek(0L);
 
-            for (int var10 = 0; var10 < 1024; var10++) {
-                int var4 = this.fileBuffer.readInt();
-                this.sectorData[var10] = var4;
-                if (var4 != 0 && (var4 >> 8) + (var4 & 0xFF) <= this.field_9956.size()) {
-                    for (int var5 = 0; var5 < (var4 & 0xFF); var5++) {
-                        this.field_9956.set((var4 >> 8) + var5, false);
+            for (int n = 0; n < 1024; n++) {
+                int o = this.fileBuffer.readInt();
+                this.sectorData[n] = o;
+                if (o != 0 && (o >> 8) + (o & 0xFF) <= this.field_9956.size()) {
+                    for (int p = 0; p < (o & 0xFF); p++) {
+                        this.field_9956.set((o >> 8) + p, false);
                     }
                 }
             }
 
-            for (int var11 = 0; var11 < 1024; var11++) {
-                int var12 = this.fileBuffer.readInt();
-                this.saveTimes[var11] = var12;
+            for (int q = 0; q < 1024; q++) {
+                int r = this.fileBuffer.readInt();
+                this.saveTimes[q] = r;
             }
-        } catch (IOException var6) {
-            var6.printStackTrace();
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
         }
     }
 
-    public synchronized DataInputStream getChunkInputStream(int var1, int var2) {
-        if (this.isOutsideRange(var1, var2)) {
+    public synchronized DataInputStream getChunkInputStream(int chunkX, int chunkZ) {
+        if (this.isOutsideRange(chunkX, chunkZ)) {
             return null;
         }
 
         try {
-            int var3 = this.getSectorData(var1, var2);
-            if (var3 == 0) {
+            int i = this.getSectorData(chunkX, chunkZ);
+            if (i == 0) {
                 return null;
             } else {
-                int var4 = var3 >> 8;
-                int var5 = var3 & 0xFF;
-                if (var4 + var5 > this.field_9956.size()) {
+                int j = i >> 8;
+                int k = i & 0xFF;
+                if (j + k > this.field_9956.size()) {
                     return null;
                 } else {
-                    this.fileBuffer.seek(var4 * 4096);
-                    int var6 = this.fileBuffer.readInt();
-                    if (var6 > 4096 * var5) {
+                    this.fileBuffer.seek(j * 4096);
+                    int l = this.fileBuffer.readInt();
+                    if (l > 4096 * k) {
                         return null;
-                    } else if (var6 <= 0) {
+                    } else if (l <= 0) {
                         return null;
                     } else {
-                        byte var7 = this.fileBuffer.readByte();
-                        if (var7 == 1) {
-                            byte[] var10 = new byte[var6 - 1];
-                            this.fileBuffer.read(var10);
-                            return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(var10))));
-                        } else if (var7 == 2) {
-                            byte[] var8 = new byte[var6 - 1];
-                            this.fileBuffer.read(var8);
-                            return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(var8))));
+                        byte b = this.fileBuffer.readByte();
+                        if (b == 1) {
+                            byte[] bs = new byte[l - 1];
+                            this.fileBuffer.read(bs);
+                            return new DataInputStream(new BufferedInputStream(new GZIPInputStream(new ByteArrayInputStream(bs))));
+                        } else if (b == 2) {
+                            byte[] cs = new byte[l - 1];
+                            this.fileBuffer.read(cs);
+                            return new DataInputStream(new BufferedInputStream(new InflaterInputStream(new ByteArrayInputStream(cs))));
                         } else {
                             return null;
                         }
                     }
                 }
             }
-        } catch (IOException var9) {
+        } catch (IOException iOException) {
             return null;
         }
     }
 
-    public DataOutputStream getChunkOutputStream(int var1, int var2) {
-        return this.isOutsideRange(var1, var2) ? null : new DataOutputStream(new DeflaterOutputStream(new class_1203(this, var1, var2)));
+    public DataOutputStream getChunkOutputStream(int chunkX, int chunkZ) {
+        return this.isOutsideRange(chunkX, chunkZ) ? null : new DataOutputStream(new DeflaterOutputStream(new RegionFileFormat.OutputStream(chunkX, chunkZ)));
     }
 
-    protected synchronized void writeChunk(int var1, int var2, byte[] var3, int var4) {
+    protected synchronized void writeChunk(int chunkX, int chunkZ, byte[] bs, int i) {
         try {
-            int var5 = this.getSectorData(var1, var2);
-            int var6 = var5 >> 8;
-            int var7 = var5 & 0xFF;
-            int var8 = (var4 + 5) / 4096 + 1;
-            if (var8 >= 256) {
+            int j = this.getSectorData(chunkX, chunkZ);
+            int k = j >> 8;
+            int l = j & 0xFF;
+            int m = (i + 5) / 4096 + 1;
+            if (m >= 256) {
                 return;
             }
 
-            if (var6 != 0 && var7 == var8) {
-                this.writeChunk(var6, var3, var4);
+            if (k != 0 && l == m) {
+                this.writeChunk(k, bs, i);
             } else {
-                for (int var9 = 0; var9 < var7; var9++) {
-                    this.field_9956.set(var6 + var9, true);
+                for (int n = 0; n < l; n++) {
+                    this.field_9956.set(k + n, true);
                 }
 
-                int var15 = this.field_9956.indexOf(true);
-                int var10 = 0;
-                if (var15 != -1) {
-                    for (int var11 = var15; var11 < this.field_9956.size(); var11++) {
-                        if (var10 != 0) {
-                            if ((Boolean)this.field_9956.get(var11)) {
-                                var10++;
+                int o = this.field_9956.indexOf(true);
+                int p = 0;
+                if (o != -1) {
+                    for (int q = o; q < this.field_9956.size(); q++) {
+                        if (p != 0) {
+                            if (this.field_9956.get(q)) {
+                                p++;
                             } else {
-                                var10 = 0;
+                                p = 0;
                             }
-                        } else if ((Boolean)this.field_9956.get(var11)) {
-                            var15 = var11;
-                            var10 = 1;
+                        } else if (this.field_9956.get(q)) {
+                            o = q;
+                            p = 1;
                         }
 
-                        if (var10 >= var8) {
+                        if (p >= m) {
                             break;
                         }
                     }
                 }
 
-                if (var10 >= var8) {
-                    var6 = var15;
-                    this.writeSectorData(var1, var2, var6 << 8 | var8);
+                if (p >= m) {
+                    k = o;
+                    this.writeSectorData(chunkX, chunkZ, k << 8 | m);
 
-                    for (int var17 = 0; var17 < var8; var17++) {
-                        this.field_9956.set(var6 + var17, false);
+                    for (int r = 0; r < m; r++) {
+                        this.field_9956.set(k + r, false);
                     }
 
-                    this.writeChunk(var6, var3, var4);
+                    this.writeChunk(k, bs, i);
                 } else {
                     this.fileBuffer.seek(this.fileBuffer.length());
-                    var6 = this.field_9956.size();
+                    k = this.field_9956.size();
 
-                    for (int var16 = 0; var16 < var8; var16++) {
+                    for (int s = 0; s < m; s++) {
                         this.fileBuffer.write(BYTES);
                         this.field_9956.add(false);
                     }
 
-                    this.field_4773 += 4096 * var8;
-                    this.writeChunk(var6, var3, var4);
-                    this.writeSectorData(var1, var2, var6 << 8 | var8);
+                    this.field_4773 += 4096 * m;
+                    this.writeChunk(k, bs, i);
+                    this.writeSectorData(chunkX, chunkZ, k << 8 | m);
                 }
             }
 
-            this.writeSaveTime(var1, var2, (int)(MinecraftServer.getTimeMillis() / 1000L));
-        } catch (IOException var12) {
-            var12.printStackTrace();
+            this.writeSaveTime(chunkX, chunkZ, (int)(MinecraftServer.getTimeMillis() / 1000L));
+        } catch (IOException iOException) {
+            iOException.printStackTrace();
         }
     }
 
-    private void writeChunk(int var1, byte[] var2, int var3) {
-        this.fileBuffer.seek(var1 * 4096);
-        this.fileBuffer.writeInt(var3 + 1);
+    private void writeChunk(int sectorData, byte[] data, int dataLength) throws IOException {
+        this.fileBuffer.seek(sectorData * 4096);
+        this.fileBuffer.writeInt(dataLength + 1);
         this.fileBuffer.writeByte(2);
-        this.fileBuffer.write(var2, 0, var3);
+        this.fileBuffer.write(data, 0, dataLength);
     }
 
-    private boolean isOutsideRange(int var1, int var2) {
-        return var1 < 0 || var1 >= 32 || var2 < 0 || var2 >= 32;
+    private boolean isOutsideRange(int chunkX, int chunkZ) {
+        return chunkX < 0 || chunkX >= 32 || chunkZ < 0 || chunkZ >= 32;
     }
 
-    private int getSectorData(int var1, int var2) {
-        return this.sectorData[var1 + var2 * 32];
+    private int getSectorData(int chunkX, int chunkZ) {
+        return this.sectorData[chunkX + chunkZ * 32];
     }
 
-    public boolean chunkExists(int var1, int var2) {
-        return this.getSectorData(var1, var2) != 0;
+    public boolean chunkExists(int chunkX, int chunkZ) {
+        return this.getSectorData(chunkX, chunkZ) != 0;
     }
 
-    private void writeSectorData(int var1, int var2, int var3) {
-        this.sectorData[var1 + var2 * 32] = var3;
-        this.fileBuffer.seek((var1 + var2 * 32) * 4);
-        this.fileBuffer.writeInt(var3);
+    private void writeSectorData(int chunkX, int chunkZ, int length) throws IOException {
+        this.sectorData[chunkX + chunkZ * 32] = length;
+        this.fileBuffer.seek((chunkX + chunkZ * 32) * 4);
+        this.fileBuffer.writeInt(length);
     }
 
-    private void writeSaveTime(int var1, int var2, int var3) {
-        this.saveTimes[var1 + var2 * 32] = var3;
-        this.fileBuffer.seek(4096 + (var1 + var2 * 32) * 4);
-        this.fileBuffer.writeInt(var3);
+    private void writeSaveTime(int chunkX, int chunkZ, int timestamp) throws IOException {
+        this.saveTimes[chunkX + chunkZ * 32] = timestamp;
+        this.fileBuffer.seek(4096 + (chunkX + chunkZ * 32) * 4);
+        this.fileBuffer.writeInt(timestamp);
     }
 
-    public void close() {
+    public void close() throws IOException {
         if (this.fileBuffer != null) {
             this.fileBuffer.close();
+        }
+    }
+
+    class OutputStream extends ByteArrayOutputStream {
+        private int chunkX;
+        private int chunkZ;
+
+        public OutputStream(int i, int j) {
+            super(8096);
+            this.chunkX = i;
+            this.chunkZ = j;
+        }
+
+        @Override
+        public void close() {
+            RegionFileFormat.this.writeChunk(this.chunkX, this.chunkZ, this.buf, this.count);
         }
     }
 }

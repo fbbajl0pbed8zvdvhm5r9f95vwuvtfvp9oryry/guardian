@@ -16,7 +16,7 @@ import org.apache.commons.io.IOUtils;
 
 @Environment(EnvType.CLIENT)
 public class ResourceImpl implements Resource {
-    private final Map metaProviders = Maps.newHashMap();
+    private final Map<String, ResourceMetadataProvider> metaProviders = Maps.newHashMap();
     private final String packName;
     private final Identifier id;
     private final InputStream inputStream;
@@ -25,12 +25,12 @@ public class ResourceImpl implements Resource {
     private boolean readMetadata;
     private JsonObject metadata;
 
-    public ResourceImpl(String var1, Identifier var2, InputStream var3, InputStream var4, MetadataSerializer var5) {
-        this.packName = var1;
-        this.id = var2;
-        this.inputStream = var3;
-        this.metaInputStream = var4;
-        this.metaSerializer = var5;
+    public ResourceImpl(String string, Identifier identifier, InputStream inputStream, InputStream inputStream2, MetadataSerializer metadataSerializer) {
+        this.packName = string;
+        this.id = identifier;
+        this.inputStream = inputStream;
+        this.metaInputStream = inputStream2;
+        this.metaSerializer = metadataSerializer;
     }
 
     @Override
@@ -49,29 +49,29 @@ public class ResourceImpl implements Resource {
     }
 
     @Override
-    public ResourceMetadataProvider getMetadata(String var1) {
+    public <T extends ResourceMetadataProvider> T getMetadata(String key) {
         if (!this.hasMetadata()) {
             return null;
         }
 
         if (this.metadata == null && !this.readMetadata) {
             this.readMetadata = true;
-            BufferedReader var2 = null;
+            BufferedReader bufferedReader = null;
 
             try {
-                var2 = new BufferedReader(new InputStreamReader(this.metaInputStream));
-                this.metadata = new JsonParser().parse(var2).getAsJsonObject();
+                bufferedReader = new BufferedReader(new InputStreamReader(this.metaInputStream));
+                this.metadata = new JsonParser().parse(bufferedReader).getAsJsonObject();
             } finally {
-                IOUtils.closeQuietly(var2);
+                IOUtils.closeQuietly(bufferedReader);
             }
         }
 
-        ResourceMetadataProvider var6 = (ResourceMetadataProvider)this.metaProviders.get(var1);
-        if (var6 == null) {
-            var6 = this.metaSerializer.fromJson(var1, this.metadata);
+        T resourceMetadataProvider = (T)this.metaProviders.get(key);
+        if (resourceMetadataProvider == null) {
+            resourceMetadataProvider = this.metaSerializer.fromJson(key, this.metadata);
         }
 
-        return var6;
+        return resourceMetadataProvider;
     }
 
     @Override
@@ -80,15 +80,15 @@ public class ResourceImpl implements Resource {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
-        } else if (!(var1 instanceof ResourceImpl)) {
+        } else if (!(o instanceof ResourceImpl)) {
             return false;
         } else {
-            ResourceImpl var2 = (ResourceImpl)var1;
-            if (this.id != null ? this.id.equals(var2.id) : var2.id == null) {
-                return this.packName != null ? this.packName.equals(var2.packName) : var2.packName == null;
+            ResourceImpl resourceImpl = (ResourceImpl)o;
+            if (this.id != null ? this.id.equals(resourceImpl.id) : resourceImpl.id == null) {
+                return this.packName != null ? this.packName.equals(resourceImpl.packName) : resourceImpl.packName == null;
             } else {
                 return false;
             }
@@ -97,8 +97,8 @@ public class ResourceImpl implements Resource {
 
     @Override
     public int hashCode() {
-        int var1 = this.packName != null ? this.packName.hashCode() : 0;
-        return 31 * var1 + (this.id != null ? this.id.hashCode() : 0);
+        int i = this.packName != null ? this.packName.hashCode() : 0;
+        return 31 * i + (this.id != null ? this.id.hashCode() : 0);
     }
 }
 

@@ -2,22 +2,19 @@ package net.minecraft.client.render;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1527;
-import net.minecraft.client.class_1531;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class TextureStitcher {
     private final int mipLevel;
-    private final Set holders = Sets.newHashSetWithExpectedSize(256);
-    private final List slots = Lists.newArrayListWithCapacity(256);
+    private final Set<TextureStitcher.Holder> holders = Sets.newHashSetWithExpectedSize(256);
+    private final List<TextureStitcher.Slot> slots = Lists.newArrayListWithCapacity(256);
     private int width;
     private int height;
     private final int maxWidth;
@@ -25,12 +22,12 @@ public class TextureStitcher {
     private final boolean powerOf2;
     private final int maxSize;
 
-    public TextureStitcher(int var1, int var2, boolean var3, int var4, int var5) {
-        this.mipLevel = var5;
-        this.maxWidth = var1;
-        this.maxHeight = var2;
-        this.powerOf2 = var3;
-        this.maxSize = var4;
+    public TextureStitcher(int i, int j, boolean bl, int k, int l) {
+        this.mipLevel = l;
+        this.maxWidth = i;
+        this.maxHeight = j;
+        this.powerOf2 = bl;
+        this.maxSize = k;
     }
 
     public int getWidth() {
@@ -41,28 +38,28 @@ public class TextureStitcher {
         return this.height;
     }
 
-    public void add(Sprite var1) {
-        class_1531 var2 = new class_1531(var1, this.mipLevel);
+    public void add(Sprite sprite) {
+        TextureStitcher.Holder holder = new TextureStitcher.Holder(sprite, this.mipLevel);
         if (this.maxSize > 0) {
-            var2.method_5219(this.maxSize);
+            holder.fit(this.maxSize);
         }
 
-        this.holders.add(var2);
+        this.holders.add(holder);
     }
 
     public void stitch() {
-        class_1531[] var1 = this.holders.toArray(new class_1531[this.holders.size()]);
-        Arrays.sort(var1);
+        TextureStitcher.Holder[] holders = this.holders.toArray(new TextureStitcher.Holder[this.holders.size()]);
+        Arrays.sort(holders);
 
-        for (class_1531 var5 : var1) {
-            if (!this.method_5199(var5)) {
-                String var6 = String.format(
+        for (TextureStitcher.Holder holder : holders) {
+            if (!this.fit(holder)) {
+                String string = String.format(
                     "Unable to fit: %s - size: %dx%d - Maybe try a lowerresolution resourcepack?",
-                    var5.method_5218().getName(),
-                    var5.method_5218().getWidth(),
-                    var5.method_5218().getHeight()
+                    holder.getSprite().getName(),
+                    holder.getSprite().getWidth(),
+                    holder.getSprite().getHeight()
                 );
-                throw new TextureStitchException(var5, var6);
+                throw new TextureStitchException(holder, string);
             }
         }
 
@@ -72,103 +69,278 @@ public class TextureStitcher {
         }
     }
 
-    public List getStitchedSprites() {
-        ArrayList var1 = Lists.newArrayList();
+    public List<Sprite> getStitchedSprites() {
+        List<TextureStitcher.Slot> list = Lists.newArrayList();
 
-        for (class_1527 var3 : this.slots) {
-            var3.method_5189(var1);
+        for (TextureStitcher.Slot slot : this.slots) {
+            slot.addAllFilledSlots(list);
         }
 
-        ArrayList var7 = Lists.newArrayList();
+        List<Sprite> list2 = Lists.newArrayList();
 
-        for (class_1527 var4 : var1) {
-            class_1531 var5 = var4.method_5187();
-            Sprite var6 = var5.method_5218();
-            var6.reInitialize(this.width, this.height, var4.method_5190(), var4.method_5191(), var5.method_5225());
-            var7.add(var6);
+        for (TextureStitcher.Slot slot2 : list) {
+            TextureStitcher.Holder holder = slot2.getTexture();
+            Sprite sprite = holder.getSprite();
+            sprite.reInitialize(this.width, this.height, slot2.getOriginX(), slot2.getOriginY(), holder.isRotated());
+            list2.add(sprite);
         }
 
-        return var7;
+        return list2;
     }
 
-    private static int applyMipLevel(int var0, int var1) {
-        return (var0 >> var1) + ((var0 & (1 << var1) - 1) == 0 ? 0 : 1) << var1;
+    private static int applyMipLevel(int size, int mipLevel) {
+        return (size >> mipLevel) + ((size & (1 << mipLevel) - 1) == 0 ? 0 : 1) << mipLevel;
     }
 
-    private boolean method_5199(class_1531 var1) {
-        for (int var2 = 0; var2 < this.slots.size(); var2++) {
-            if (((class_1527)this.slots.get(var2)).method_5188(var1)) {
+    private boolean fit(TextureStitcher.Holder holder) {
+        for (int i = 0; i < this.slots.size(); i++) {
+            if (this.slots.get(i).add(holder)) {
                 return true;
             }
 
-            var1.method_5224();
-            if (((class_1527)this.slots.get(var2)).method_5188(var1)) {
+            holder.rotate();
+            if (this.slots.get(i).add(holder)) {
                 return true;
             }
 
-            var1.method_5224();
+            holder.rotate();
         }
 
-        return this.method_5201(var1);
+        return this.growAndFit(holder);
     }
 
-    private boolean method_5201(class_1531 var1) {
-        int var2 = Math.min(var1.method_7000(), var1.method_7001());
-        boolean var3 = this.width == 0 && this.height == 0;
-        boolean var4;
+    private boolean growAndFit(TextureStitcher.Holder holder) {
+        int i = Math.min(holder.getWidth(), holder.getHeight());
+        boolean bl = this.width == 0 && this.height == 0;
+        boolean bl6;
         if (this.powerOf2) {
-            int var5 = MathHelper.smallestEncompassingPowerOfTwo(this.width);
-            int var6 = MathHelper.smallestEncompassingPowerOfTwo(this.height);
-            int var7 = MathHelper.smallestEncompassingPowerOfTwo(this.width + var2);
-            int var8 = MathHelper.smallestEncompassingPowerOfTwo(this.height + var2);
-            boolean var9 = var7 <= this.maxWidth;
-            boolean var10 = var8 <= this.maxHeight;
-            if (!var9 && !var10) {
+            int j = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+            int k = MathHelper.smallestEncompassingPowerOfTwo(this.height);
+            int l = MathHelper.smallestEncompassingPowerOfTwo(this.width + i);
+            int m = MathHelper.smallestEncompassingPowerOfTwo(this.height + i);
+            boolean bl2 = l <= this.maxWidth;
+            boolean bl3 = m <= this.maxHeight;
+            if (!bl2 && !bl3) {
                 return false;
             }
 
-            boolean var11 = var5 != var7;
-            boolean var12 = var6 != var8;
-            if (var11 ^ var12) {
-                var4 = !var11;
+            boolean bl4 = j != l;
+            boolean bl5 = k != m;
+            if (bl4 ^ bl5) {
+                bl6 = !bl4;
             } else {
-                var4 = var9 && var5 <= var6;
+                bl6 = bl2 && j <= k;
             }
         } else {
-            boolean var13 = this.width + var2 <= this.maxWidth;
-            boolean var15 = this.height + var2 <= this.maxHeight;
-            if (!var13 && !var15) {
+            boolean bl8 = this.width + i <= this.maxWidth;
+            boolean bl9 = this.height + i <= this.maxHeight;
+            if (!bl8 && !bl9) {
                 return false;
             }
 
-            var4 = var13 && (var3 || this.width <= this.height);
+            bl6 = bl8 && (bl || this.width <= this.height);
         }
 
-        int var14 = Math.max(var1.method_7000(), var1.method_7001());
-        if (MathHelper.smallestEncompassingPowerOfTwo((var4 ? this.height : this.width) + var14) > (var4 ? this.maxHeight : this.maxWidth)) {
+        int n = Math.max(holder.getWidth(), holder.getHeight());
+        if (MathHelper.smallestEncompassingPowerOfTwo((bl6 ? this.height : this.width) + n) > (bl6 ? this.maxHeight : this.maxWidth)) {
             return false;
         }
 
-        class_1527 var16;
-        if (var4) {
-            if (var1.method_7000() > var1.method_7001()) {
-                var1.method_5224();
+        TextureStitcher.Slot slot;
+        if (bl6) {
+            if (holder.getWidth() > holder.getHeight()) {
+                holder.rotate();
             }
 
             if (this.height == 0) {
-                this.height = var1.method_7001();
+                this.height = holder.getHeight();
             }
 
-            var16 = new class_1527(this.width, 0, var1.method_7000(), this.height);
-            this.width = this.width + var1.method_7000();
+            slot = new TextureStitcher.Slot(this.width, 0, holder.getWidth(), this.height);
+            this.width = this.width + holder.getWidth();
         } else {
-            var16 = new class_1527(0, this.height, this.width, var1.method_7001());
-            this.height = this.height + var1.method_7001();
+            slot = new TextureStitcher.Slot(0, this.height, this.width, holder.getHeight());
+            this.height = this.height + holder.getHeight();
         }
 
-        var16.method_5188(var1);
-        this.slots.add(var16);
+        slot.add(holder);
+        this.slots.add(slot);
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Holder implements Comparable<TextureStitcher.Holder> {
+        private final Sprite sprite;
+        private final int width;
+        private final int height;
+        private final int mipLevel;
+        private boolean rotated;
+        private float scale = 1.0F;
+
+        public Holder(Sprite sprite, int i) {
+            this.sprite = sprite;
+            this.width = sprite.getWidth();
+            this.height = sprite.getHeight();
+            this.mipLevel = i;
+            this.rotated = TextureStitcher.applyMipLevel(this.height, i) > TextureStitcher.applyMipLevel(this.width, i);
+        }
+
+        public Sprite getSprite() {
+            return this.sprite;
+        }
+
+        public int getWidth() {
+            return this.rotated
+                ? TextureStitcher.applyMipLevel((int)(this.height * this.scale), this.mipLevel)
+                : TextureStitcher.applyMipLevel((int)(this.width * this.scale), this.mipLevel);
+        }
+
+        public int getHeight() {
+            return this.rotated
+                ? TextureStitcher.applyMipLevel((int)(this.width * this.scale), this.mipLevel)
+                : TextureStitcher.applyMipLevel((int)(this.height * this.scale), this.mipLevel);
+        }
+
+        public void rotate() {
+            this.rotated = !this.rotated;
+        }
+
+        public boolean isRotated() {
+            return this.rotated;
+        }
+
+        public void fit(int maxSize) {
+            if (this.width > maxSize && this.height > maxSize) {
+                this.scale = (float)maxSize / Math.min(this.width, this.height);
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "Holder{width=" + this.width + ", height=" + this.height + '}';
+        }
+
+        public int compareTo(TextureStitcher.Holder holder) {
+            int i;
+            if (this.getHeight() == holder.getHeight()) {
+                if (this.getWidth() == holder.getWidth()) {
+                    if (this.sprite.getName() == null) {
+                        return holder.sprite.getName() == null ? 0 : -1;
+                    }
+
+                    return this.sprite.getName().compareTo(holder.sprite.getName());
+                }
+
+                i = this.getWidth() < holder.getWidth() ? 1 : -1;
+            } else {
+                i = this.getHeight() < holder.getHeight() ? 1 : -1;
+            }
+
+            return i;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Slot {
+        private final int originX;
+        private final int originY;
+        private final int width;
+        private final int height;
+        private List<TextureStitcher.Slot> subSlots;
+        private TextureStitcher.Holder texture;
+
+        public Slot(int i, int j, int k, int l) {
+            this.originX = i;
+            this.originY = j;
+            this.width = k;
+            this.height = l;
+        }
+
+        public TextureStitcher.Holder getTexture() {
+            return this.texture;
+        }
+
+        public int getOriginX() {
+            return this.originX;
+        }
+
+        public int getOriginY() {
+            return this.originY;
+        }
+
+        public boolean add(TextureStitcher.Holder texture) {
+            if (this.texture != null) {
+                return false;
+            }
+
+            int i = texture.getWidth();
+            int j = texture.getHeight();
+            if (i <= this.width && j <= this.height) {
+                if (i == this.width && j == this.height) {
+                    this.texture = texture;
+                    return true;
+                }
+
+                if (this.subSlots == null) {
+                    this.subSlots = Lists.newArrayListWithCapacity(1);
+                    this.subSlots.add(new TextureStitcher.Slot(this.originX, this.originY, i, j));
+                    int k = this.width - i;
+                    int l = this.height - j;
+                    if (l > 0 && k > 0) {
+                        int m = Math.max(this.height, k);
+                        int n = Math.max(this.width, l);
+                        if (m >= n) {
+                            this.subSlots.add(new TextureStitcher.Slot(this.originX, this.originY + j, i, l));
+                            this.subSlots.add(new TextureStitcher.Slot(this.originX + i, this.originY, k, this.height));
+                        } else {
+                            this.subSlots.add(new TextureStitcher.Slot(this.originX + i, this.originY, k, j));
+                            this.subSlots.add(new TextureStitcher.Slot(this.originX, this.originY + j, this.width, l));
+                        }
+                    } else if (k == 0) {
+                        this.subSlots.add(new TextureStitcher.Slot(this.originX, this.originY + j, i, l));
+                    } else if (l == 0) {
+                        this.subSlots.add(new TextureStitcher.Slot(this.originX + i, this.originY, k, j));
+                    }
+                }
+
+                for (TextureStitcher.Slot slot : this.subSlots) {
+                    if (slot.add(texture)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            } else {
+                return false;
+            }
+        }
+
+        public void addAllFilledSlots(List<TextureStitcher.Slot> list) {
+            if (this.texture != null) {
+                list.add(this);
+            } else if (this.subSlots != null) {
+                for (TextureStitcher.Slot slot : this.subSlots) {
+                    slot.addAllFilledSlots(list);
+                }
+            }
+        }
+
+        @Override
+        public String toString() {
+            return "Slot{originX="
+                + this.originX
+                + ", originY="
+                + this.originY
+                + ", width="
+                + this.width
+                + ", height="
+                + this.height
+                + ", texture="
+                + this.texture
+                + ", subSlots="
+                + this.subSlots
+                + '}';
+        }
     }
 }
 

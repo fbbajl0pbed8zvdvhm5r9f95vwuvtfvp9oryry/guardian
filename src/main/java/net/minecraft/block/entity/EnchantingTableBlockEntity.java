@@ -28,18 +28,18 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     private String customName;
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
         if (this.hasCustomName()) {
-            var1.putString("CustomName", this.customName);
+            nbt.putString("CustomName", this.customName);
         }
     }
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        if (var1.contains("CustomName", 8)) {
-            this.customName = var1.getString("CustomName");
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        if (nbt.contains("CustomName", 8)) {
+            this.customName = nbt.getString("CustomName");
         }
     }
 
@@ -47,18 +47,18 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     public void tick() {
         this.pageTurningSpeed = this.nextPageTurningSpeed;
         this.openBookAnglePrev = this.openBookAngle;
-        PlayerEntity var1 = this.world.getClosestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0);
-        if (var1 != null) {
-            double var2 = var1.x - (this.pos.getX() + 0.5F);
-            double var4 = var1.z - (this.pos.getZ() + 0.5F);
-            this.closedBookAngle = (float)MathHelper.atan2(var4, var2);
+        PlayerEntity playerEntity = this.world.getClosestPlayer(this.pos.getX() + 0.5F, this.pos.getY() + 0.5F, this.pos.getZ() + 0.5F, 3.0);
+        if (playerEntity != null) {
+            double d = playerEntity.x - (this.pos.getX() + 0.5F);
+            double e = playerEntity.z - (this.pos.getZ() + 0.5F);
+            this.closedBookAngle = (float)MathHelper.atan2(e, d);
             this.nextPageTurningSpeed += 0.1F;
             if (this.nextPageTurningSpeed < 0.5F || RANDOM.nextInt(40) == 0) {
-                float var6 = this.nextPageTurningVelocity;
+                float f = this.nextPageTurningVelocity;
 
                 do {
                     this.nextPageTurningVelocity = this.nextPageTurningVelocity + (RANDOM.nextInt(4) - RANDOM.nextInt(4));
-                } while (var6 == this.nextPageTurningVelocity);
+                } while (f == this.nextPageTurningVelocity);
             }
         } else {
             this.closedBookAngle += 0.02F;
@@ -81,24 +81,24 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
             this.closedBookAngle += (float) (Math.PI * 2);
         }
 
-        float var7 = this.closedBookAngle - this.openBookAngle;
+        float g = this.closedBookAngle - this.openBookAngle;
 
-        while (var7 >= (float) Math.PI) {
-            var7 -= (float) (Math.PI * 2);
+        while (g >= (float) Math.PI) {
+            g -= (float) (Math.PI * 2);
         }
 
-        while (var7 < (float) -Math.PI) {
-            var7 += (float) (Math.PI * 2);
+        while (g < (float) -Math.PI) {
+            g += (float) (Math.PI * 2);
         }
 
-        this.openBookAngle += var7 * 0.4F;
+        this.openBookAngle += g * 0.4F;
         this.nextPageTurningSpeed = MathHelper.clamp(this.nextPageTurningSpeed, 0.0F, 1.0F);
         this.ticks++;
         this.pageAngle = this.nextPageAngle;
-        float var3 = (this.nextPageTurningVelocity - this.nextPageAngle) * 0.4F;
-        float var9 = 0.2F;
-        var3 = MathHelper.clamp(var3, -var9, var9);
-        this.pageTurningVelocity = this.pageTurningVelocity + (var3 - this.pageTurningVelocity) * 0.9F;
+        float h = (this.nextPageTurningVelocity - this.nextPageAngle) * 0.4F;
+        float i = 0.2F;
+        h = MathHelper.clamp(h, -i, i);
+        this.pageTurningVelocity = this.pageTurningVelocity + (h - this.pageTurningVelocity) * 0.9F;
         this.nextPageAngle = this.nextPageAngle + this.pageTurningVelocity;
     }
 
@@ -112,8 +112,8 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
         return this.customName != null && this.customName.length() > 0;
     }
 
-    public void setCustomName(String var1) {
-        this.customName = var1;
+    public void setCustomName(String customName) {
+        this.customName = customName;
     }
 
     @Override
@@ -122,8 +122,8 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new EnchantingScreenHandler(var1, this.world, this.pos);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new EnchantingScreenHandler(inventory, this.world, this.pos);
     }
 
     @Override

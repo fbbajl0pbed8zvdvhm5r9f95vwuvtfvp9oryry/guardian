@@ -4,16 +4,17 @@ import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.ResourceMetadataProvider;
+import net.minecraft.client.resource.language.LanguageDefinition;
 
 @Environment(EnvType.CLIENT)
 public class LanguageResourceMetadata implements ResourceMetadataProvider {
-    private final Collection definitions;
+    private final Collection<LanguageDefinition> definitions;
 
-    public LanguageResourceMetadata(Collection var1) {
-        this.definitions = var1;
+    public LanguageResourceMetadata(Collection<LanguageDefinition> collection) {
+        this.definitions = collection;
     }
 
-    public Collection getLanguageDefinitions() {
+    public Collection<LanguageDefinition> getLanguageDefinitions() {
         return this.definitions;
     }
 }

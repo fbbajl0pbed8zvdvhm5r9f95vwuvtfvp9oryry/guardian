@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2221;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.LivingEntity;
@@ -13,6 +11,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -22,15 +21,15 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class TrapdoorBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
-    public static final EnumProperty HALF = EnumProperty.of("half", class_2221.class);
+    public static final EnumProperty<TrapdoorBlock.TrapdoorType> HALF = EnumProperty.of("half", TrapdoorBlock.TrapdoorType.class);
 
-    protected TrapdoorBlock(Material var1) {
-        super(var1);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false).with(HALF, class_2221.BOTTOM));
-        float var2 = 0.5F;
-        float var3 = 1.0F;
+    protected TrapdoorBlock(Material material) {
+        super(material);
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false).with(HALF, TrapdoorBlock.TrapdoorType.BOTTOM));
+        float f = 0.5F;
+        float g = 1.0F;
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         this.setItemGroup(ItemGroup.REDSTONE);
     }
@@ -46,60 +45,60 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public boolean blocksMovement(BlockView var1, BlockPos var2) {
-        return !(Boolean)var1.getBlockState(var2).get(OPEN);
+    public boolean blocksMovement(BlockView view, BlockPos pos) {
+        return !view.getBlockState(pos).get(OPEN);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getSelectionBox(World var1, BlockPos var2) {
-        this.setBoundingBox(var1, var2);
-        return super.getSelectionBox(var1, var2);
+    public Box getSelectionBox(World world, BlockPos pos) {
+        this.setBoundingBox(world, pos);
+        return super.getSelectionBox(world, pos);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
-        this.setBoundingBox(var1, var2);
-        return super.getCollisionBox(var1, var2, var3);
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
+        this.setBoundingBox(world, pos);
+        return super.getCollisionBox(world, pos, state);
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        this.setTrapdoorBoundingBox(var1.getBlockState(var2));
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        this.setTrapdoorBoundingBox(view.getBlockState(pos));
     }
 
     @Override
     public void setBlockItemBounds() {
-        float var1 = 0.1875F;
+        float f = 0.1875F;
         this.setBoundingBox(0.0F, 0.40625F, 0.0F, 1.0F, 0.59375F, 1.0F);
     }
 
-    public void setTrapdoorBoundingBox(BlockState var1) {
-        if (var1.getBlock() == this) {
-            boolean var2 = var1.get(HALF) == class_2221.TOP;
-            Boolean var3 = (Boolean)var1.get(OPEN);
-            Direction var4 = (Direction)var1.get(FACING);
-            float var5 = 0.1875F;
-            if (var2) {
+    public void setTrapdoorBoundingBox(BlockState state) {
+        if (state.getBlock() == this) {
+            boolean bl = state.get(HALF) == TrapdoorBlock.TrapdoorType.TOP;
+            Boolean boolean_ = state.get(OPEN);
+            Direction direction = state.get(FACING);
+            float f = 0.1875F;
+            if (bl) {
                 this.setBoundingBox(0.0F, 0.8125F, 0.0F, 1.0F, 1.0F, 1.0F);
             } else {
                 this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
             }
 
-            if (var3) {
-                if (var4 == Direction.NORTH) {
+            if (boolean_) {
+                if (direction == Direction.NORTH) {
                     this.setBoundingBox(0.0F, 0.0F, 0.8125F, 1.0F, 1.0F, 1.0F);
                 }
 
-                if (var4 == Direction.SOUTH) {
+                if (direction == Direction.SOUTH) {
                     this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.1875F);
                 }
 
-                if (var4 == Direction.WEST) {
+                if (direction == Direction.WEST) {
                     this.setBoundingBox(0.8125F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
                 }
 
-                if (var4 == Direction.EAST) {
+                if (direction == Direction.EAST) {
                     this.setBoundingBox(0.0F, 0.0F, 0.0F, 0.1875F, 1.0F, 1.0F);
                 }
             }
@@ -107,31 +106,31 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
         if (this.material == Material.IRON) {
             return true;
         }
 
-        var3 = var3.withDefaultValue(OPEN);
-        var1.setBlockState(var2, var3, 2);
-        var1.syncWorldEvent(var4, var3.get(OPEN) ? 1003 : 1006, var2, 0);
+        state = state.withDefaultValue(OPEN);
+        world.setBlockState(pos, state, 2);
+        world.syncWorldEvent(player, state.get(OPEN) ? 1003 : 1006, pos, 0);
         return true;
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            BlockPos var5 = var2.offset(((Direction)var3.get(FACING)).getOpposite());
-            if (!canBePlacedAdjacent(var1.getBlockState(var5).getBlock())) {
-                var1.setAir(var2);
-                this.dropAsItem(var1, var2, var3, 0);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!world.isClient) {
+            BlockPos blockPos = pos.offset(state.get(FACING).getOpposite());
+            if (!canBePlacedAdjacent(world.getBlockState(blockPos).getBlock())) {
+                world.setAir(pos);
+                this.dropAsItem(world, pos, state, 0);
             } else {
-                boolean var6 = var1.isReceivingRedstonePower(var2);
-                if (var6 || var4.emitsRedstonePower()) {
-                    boolean var7 = (Boolean)var3.get(OPEN);
-                    if (var7 != var6) {
-                        var1.setBlockState(var2, var3.with(OPEN, var6), 2);
-                        var1.syncWorldEvent(null, var6 ? 1003 : 1006, var2, 0);
+                boolean bl = world.isReceivingRedstonePower(pos);
+                if (bl || block.emitsRedstonePower()) {
+                    boolean bl2 = state.get(OPEN);
+                    if (bl2 != bl) {
+                        world.setBlockState(pos, state.with(OPEN, bl), 2);
+                        world.syncWorldEvent(null, bl ? 1003 : 1006, pos, 0);
                     }
                 }
             }
@@ -139,29 +138,29 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public BlockHitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
-        this.setBoundingBox(var1, var2);
-        return super.rayTrace(var1, var2, var3, var4);
+    public BlockHitResult rayTrace(World world, BlockPos pos, Vec3d start, Vec3d end) {
+        this.setBoundingBox(world, pos);
+        return super.rayTrace(world, pos, start, end);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = this.getDefaultState();
-        if (var3.method_10538().method_10546()) {
-            var9 = var9.with(FACING, var3).with(OPEN, false);
-            var9 = var9.with(HALF, var5 > 0.5F ? class_2221.TOP : class_2221.BOTTOM);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        BlockState blockState = this.getDefaultState();
+        if (dir.getAxis().isHorizontal()) {
+            blockState = blockState.with(FACING, dir).with(OPEN, false);
+            blockState = blockState.with(HALF, y > 0.5F ? TrapdoorBlock.TrapdoorType.TOP : TrapdoorBlock.TrapdoorType.BOTTOM);
         }
 
-        return var9;
+        return blockState;
     }
 
     @Override
-    public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        return !var3.method_10538().method_10545() && canBePlacedAdjacent(var1.getBlockState(var2.offset(var3.getOpposite())).getBlock());
+    public boolean canBePlacedAdjacent(World world, BlockPos pos, Direction direction) {
+        return !direction.getAxis().isVertical() && canBePlacedAdjacent(world.getBlockState(pos.offset(direction.getOpposite())).getBlock());
     }
 
-    protected static Direction getDirection(int var0) {
-        switch (var0 & 3) {
+    protected static Direction getDirection(int data) {
+        switch (data & 3) {
             case 0:
                 return Direction.NORTH;
             case 1:
@@ -174,8 +173,8 @@ public class TrapdoorBlock extends Block {
         }
     }
 
-    protected static int getDirectionData(Direction var0) {
-        switch (var0) {
+    protected static int getDirectionData(Direction dir) {
+        switch (dir) {
             case NORTH:
                 return 0;
             case SOUTH:
@@ -188,8 +187,11 @@ public class TrapdoorBlock extends Block {
         }
     }
 
-    private static boolean canBePlacedAdjacent(Block var0) {
-        return var0.material.isOpaque() && var0.renderAsNormalBlock() || var0 == Blocks.GLOWSTONE || var0 instanceof SlabBlock || var0 instanceof StairsBlock;
+    private static boolean canBePlacedAdjacent(Block block) {
+        return block.material.isOpaque() && block.renderAsNormalBlock()
+            || block == Blocks.GLOWSTONE
+            || block instanceof SlabBlock
+            || block instanceof StairsBlock;
     }
 
     @Environment(EnvType.CLIENT)
@@ -199,31 +201,52 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
+    public BlockState stateFromData(int data) {
         return this.getDefaultState()
-            .with(FACING, getDirection(var1))
-            .with(OPEN, (var1 & 4) != 0)
-            .with(HALF, (var1 & 8) == 0 ? class_2221.BOTTOM : class_2221.TOP);
+            .with(FACING, getDirection(data))
+            .with(OPEN, (data & 4) != 0)
+            .with(HALF, (data & 8) == 0 ? TrapdoorBlock.TrapdoorType.BOTTOM : TrapdoorBlock.TrapdoorType.TOP);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= getDirectionData((Direction)var1.get(FACING));
-        if ((Boolean)var1.get(OPEN)) {
-            var2 |= 4;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= getDirectionData(state.get(FACING));
+        if (state.get(OPEN)) {
+            i |= 4;
         }
 
-        if (var1.get(HALF) == class_2221.TOP) {
-            var2 |= 8;
+        if (state.get(HALF) == TrapdoorBlock.TrapdoorType.TOP) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, FACING, OPEN, HALF);
+    }
+
+    public enum TrapdoorType implements StringIdentifiable {
+        TOP("top"),
+        BOTTOM("bottom");
+
+        private final String name;
+
+        TrapdoorType(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

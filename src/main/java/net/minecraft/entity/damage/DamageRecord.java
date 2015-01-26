@@ -11,13 +11,13 @@ public class DamageRecord {
     private final String fallDeathSuffix;
     private final float fallDistance;
 
-    public DamageRecord(DamageSource var1, int var2, float var3, float var4, String var5, float var6) {
-        this.damageSource = var1;
-        this.entityAge = var2;
-        this.damage = var4;
-        this.entityHealth = var3;
-        this.fallDeathSuffix = var5;
-        this.fallDistance = var6;
+    public DamageRecord(DamageSource damageSource, int i, float f, float g, String string, float h) {
+        this.damageSource = damageSource;
+        this.entityAge = i;
+        this.damage = g;
+        this.entityHealth = f;
+        this.fallDeathSuffix = string;
+        this.fallDistance = h;
     }
 
     public DamageSource getDamageSource() {

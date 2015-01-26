@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2180;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
@@ -12,57 +11,58 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class DirtBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2180.class);
+    public static final EnumProperty<DirtBlock.DirtType> VARIANT = EnumProperty.of("variant", DirtBlock.DirtType.class);
     public static final BooleanProperty SNOWY = BooleanProperty.of("snowy");
 
     protected DirtBlock() {
         super(Material.DIRT);
-        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2180.DIRT).with(SNOWY, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, DirtBlock.DirtType.DIRT).with(SNOWY, false));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((class_2180)var1.get(VARIANT)).method_8739();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(VARIANT).getColor();
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        if (var1.get(VARIANT) == class_2180.PODZOL) {
-            Block var4 = var2.getBlockState(var3.up()).getBlock();
-            var1 = var1.with(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        if (state.get(VARIANT) == DirtBlock.DirtType.PODZOL) {
+            Block block = view.getBlockState(pos.up()).getBlock();
+            state = state.with(SNOWY, block == Blocks.SNOW || block == Blocks.SNOW_LAYER);
         }
 
-        return var1;
+        return state;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        var3.add(new ItemStack(this, 1, class_2180.DIRT.method_8736()));
-        var3.add(new ItemStack(this, 1, class_2180.COARSE_DIRT.method_8736()));
-        var3.add(new ItemStack(this, 1, class_2180.PODZOL.method_8736()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        stacks.add(new ItemStack(this, 1, DirtBlock.DirtType.DIRT.getId()));
+        stacks.add(new ItemStack(this, 1, DirtBlock.DirtType.COARSE_DIRT.getId()));
+        stacks.add(new ItemStack(this, 1, DirtBlock.DirtType.PODZOL.getId()));
     }
 
     @Override
-    public int getMeta(World var1, BlockPos var2) {
-        BlockState var3 = var1.getBlockState(var2);
-        return var3.getBlock() != this ? 0 : ((class_2180)var3.get(VARIANT)).method_8736();
+    public int getMeta(World world, BlockPos pos) {
+        BlockState blockState = world.getBlockState(pos);
+        return blockState.getBlock() != this ? 0 : blockState.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(VARIANT, class_2180.method_8737(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(VARIANT, DirtBlock.DirtType.getById(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2180)var1.get(VARIANT)).method_8736();
+    public int getData(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 
     @Override
@@ -71,13 +71,72 @@ public class DirtBlock extends Block {
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        class_2180 var2 = (class_2180)var1.get(VARIANT);
-        if (var2 == class_2180.PODZOL) {
-            var2 = class_2180.DIRT;
+    public int getMeta(BlockState state) {
+        DirtBlock.DirtType dirtType = state.get(VARIANT);
+        if (dirtType == DirtBlock.DirtType.PODZOL) {
+            dirtType = DirtBlock.DirtType.DIRT;
         }
 
-        return var2.method_8736();
+        return dirtType.getId();
+    }
+
+    public enum DirtType implements StringIdentifiable {
+        DIRT(0, "dirt", "default", MaterialColor.DIRT),
+        COARSE_DIRT(1, "coarse_dirt", "coarse", MaterialColor.DIRT),
+        PODZOL(2, "podzol", MaterialColor.SPRUCE);
+
+        private static final DirtBlock.DirtType[] VARIANTS = new DirtBlock.DirtType[values().length];
+        private final int id;
+        private final String name;
+        private final String stateName;
+        private final MaterialColor color;
+
+        DirtType(int i, String string, MaterialColor materialColor) {
+            this(i, string, string, materialColor);
+        }
+
+        DirtType(int i, String string, String string2, MaterialColor materialColor) {
+            this.id = i;
+            this.name = string;
+            this.stateName = string2;
+            this.color = materialColor;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getStateName() {
+            return this.stateName;
+        }
+
+        public MaterialColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static DirtBlock.DirtType getById(int id) {
+            if (id < 0 || id >= VARIANTS.length) {
+                id = 0;
+            }
+
+            return VARIANTS[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        static {
+            for (DirtBlock.DirtType dirtType : values()) {
+                VARIANTS[dirtType.getId()] = dirtType;
+            }
+        }
     }
 }
 

@@ -2,42 +2,40 @@ package net.minecraft.client.render;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2524;
-import net.minecraft.class_2525;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class VertexFormatElement {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final class_2524 field_11232;
-    private final class_2525 field_11233;
+    private final VertexFormatElement.Format format;
+    private final VertexFormatElement.Type type;
     private int index;
     private int count;
 
-    public VertexFormatElement(int var1, class_2524 var2, class_2525 var3, int var4) {
-        if (!this.method_10348(var1, var3)) {
+    public VertexFormatElement(int i, VertexFormatElement.Format format, VertexFormatElement.Type type, int j) {
+        if (!this.isValidType(i, type)) {
             LOGGER.warn("Multiple vertex elements of the same type other than UVs are not supported. Forcing type to UV.");
-            this.field_11233 = class_2525.UV;
+            this.type = VertexFormatElement.Type.UV;
         } else {
-            this.field_11233 = var3;
+            this.type = type;
         }
 
-        this.field_11232 = var2;
-        this.index = var1;
-        this.count = var4;
+        this.format = format;
+        this.index = i;
+        this.count = j;
     }
 
-    private final boolean method_10348(int var1, class_2525 var2) {
-        return var1 == 0 || var2 == class_2525.UV;
+    private final boolean isValidType(int index, VertexFormatElement.Type type) {
+        return index == 0 || type == VertexFormatElement.Type.UV;
     }
 
-    public final class_2524 method_10347() {
-        return this.field_11232;
+    public final VertexFormatElement.Format getFormat() {
+        return this.format;
     }
 
-    public final class_2525 method_10349() {
-        return this.field_11233;
+    public final VertexFormatElement.Type getType() {
+        return this.type;
     }
 
     public final int getCount() {
@@ -50,31 +48,31 @@ public class VertexFormatElement {
 
     @Override
     public String toString() {
-        return this.count + "," + this.field_11233.method_10357() + "," + this.field_11232.method_10355();
+        return this.count + "," + this.type.getName() + "," + this.format.getName();
     }
 
     public final int getSize() {
-        return this.field_11232.method_10354() * this.count;
+        return this.format.getSize() * this.count;
     }
 
     public final boolean isPosition() {
-        return this.field_11233 == class_2525.POSITION;
+        return this.type == VertexFormatElement.Type.POSITION;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object o) {
+        if (this == o) {
             return true;
         }
 
-        if (var1 != null && this.getClass() == var1.getClass()) {
-            VertexFormatElement var2 = (VertexFormatElement)var1;
-            if (this.count != var2.count) {
+        if (o != null && this.getClass() == o.getClass()) {
+            VertexFormatElement vertexFormatElement = (VertexFormatElement)o;
+            if (this.count != vertexFormatElement.count) {
                 return false;
-            } else if (this.index != var2.index) {
+            } else if (this.index != vertexFormatElement.index) {
                 return false;
             } else {
-                return this.field_11232 != var2.field_11232 ? false : this.field_11233 == var2.field_11233;
+                return this.format != vertexFormatElement.format ? false : this.type == vertexFormatElement.type;
             }
         } else {
             return false;
@@ -83,10 +81,64 @@ public class VertexFormatElement {
 
     @Override
     public int hashCode() {
-        int var1 = this.field_11232.hashCode();
-        var1 = 31 * var1 + this.field_11233.hashCode();
-        var1 = 31 * var1 + this.index;
-        return 31 * var1 + this.count;
+        int i = this.format.hashCode();
+        i = 31 * i + this.type.hashCode();
+        i = 31 * i + this.index;
+        return 31 * i + this.count;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Format {
+        FLOAT(4, "Float", 5126),
+        UNSIGNED_BYTE(1, "Unsigned Byte", 5121),
+        BYTE(1, "Byte", 5120),
+        UNSIGNED_SHORT(2, "Unsigned Short", 5123),
+        SHORT(2, "Short", 5122),
+        UNSIGNED_INT(4, "Unsigned Int", 5125),
+        INT(4, "Int", 5124);
+
+        private final int size;
+        private final String name;
+        private final int glId;
+
+        Format(int i, String string, int j) {
+            this.size = i;
+            this.name = string;
+            this.glId = j;
+        }
+
+        public int getSize() {
+            return this.size;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public int getGlId() {
+            return this.glId;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        POSITION("Position"),
+        NORMAL("Normal"),
+        COLOR("Vertex Color"),
+        UV("UV"),
+        MATRIX("Bone Matrix"),
+        BLEND_WEIGHT("Blend Weight"),
+        PADDING("Padding");
+
+        private final String name;
+
+        Type(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
     }
 }
 

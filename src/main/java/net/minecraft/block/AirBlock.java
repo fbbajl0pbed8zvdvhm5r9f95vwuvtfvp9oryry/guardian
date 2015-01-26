@@ -16,7 +16,7 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -26,16 +26,16 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public boolean canCollide(BlockState var1, boolean var2) {
+    public boolean canCollide(BlockState state, boolean bl) {
         return false;
     }
 
     @Override
-    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
+    public void randomDropAsItem(World world, BlockPos pos, BlockState state, float chance, int id) {
     }
 
     @Override
-    public boolean isReplaceable(World var1, BlockPos var2) {
+    public boolean isReplaceable(World world, BlockPos pos) {
         return true;
     }
 }

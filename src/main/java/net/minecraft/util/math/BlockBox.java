@@ -14,14 +14,14 @@ public class BlockBox {
     public BlockBox() {
     }
 
-    public BlockBox(int[] var1) {
-        if (var1.length == 6) {
-            this.minX = var1[0];
-            this.minY = var1[1];
-            this.minZ = var1[2];
-            this.maxX = var1[3];
-            this.maxY = var1[4];
-            this.maxZ = var1[5];
+    public BlockBox(int[] is) {
+        if (is.length == 6) {
+            this.minX = is[0];
+            this.minY = is[1];
+            this.minZ = is[2];
+            this.maxX = is[3];
+            this.maxY = is[4];
+            this.maxZ = is[5];
         }
     }
 
@@ -29,99 +29,99 @@ public class BlockBox {
         return new BlockBox(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     }
 
-    public static BlockBox rotated(int var0, int var1, int var2, int var3, int var4, int var5, int var6, int var7, int var8, Direction var9) {
-        switch (var9) {
+    public static BlockBox rotated(int x, int y, int z, int offsetX, int offsetY, int offsetZ, int sizeX, int sizeY, int sizeZ, Direction facing) {
+        switch (facing) {
             case NORTH:
-                return new BlockBox(var0 + var3, var1 + var4, var2 - var8 + 1 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var5);
+                return new BlockBox(x + offsetX, y + offsetY, z - sizeZ + 1 + offsetZ, x + sizeX - 1 + offsetX, y + sizeY - 1 + offsetY, z + offsetZ);
             case SOUTH:
-                return new BlockBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+                return new BlockBox(x + offsetX, y + offsetY, z + offsetZ, x + sizeX - 1 + offsetX, y + sizeY - 1 + offsetY, z + sizeZ - 1 + offsetZ);
             case WEST:
-                return new BlockBox(var0 - var8 + 1 + var5, var1 + var4, var2 + var3, var0 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+                return new BlockBox(x - sizeZ + 1 + offsetZ, y + offsetY, z + offsetX, x + offsetZ, y + sizeY - 1 + offsetY, z + sizeX - 1 + offsetX);
             case EAST:
-                return new BlockBox(var0 + var5, var1 + var4, var2 + var3, var0 + var8 - 1 + var5, var1 + var7 - 1 + var4, var2 + var6 - 1 + var3);
+                return new BlockBox(x + offsetZ, y + offsetY, z + offsetX, x + sizeZ - 1 + offsetZ, y + sizeY - 1 + offsetY, z + sizeX - 1 + offsetX);
             default:
-                return new BlockBox(var0 + var3, var1 + var4, var2 + var5, var0 + var6 - 1 + var3, var1 + var7 - 1 + var4, var2 + var8 - 1 + var5);
+                return new BlockBox(x + offsetX, y + offsetY, z + offsetZ, x + sizeX - 1 + offsetX, y + sizeY - 1 + offsetY, z + sizeZ - 1 + offsetZ);
         }
     }
 
-    public static BlockBox create(int var0, int var1, int var2, int var3, int var4, int var5) {
-        return new BlockBox(Math.min(var0, var3), Math.min(var1, var4), Math.min(var2, var5), Math.max(var0, var3), Math.max(var1, var4), Math.max(var2, var5));
+    public static BlockBox create(int x1, int y1, int z1, int x2, int y2, int z2) {
+        return new BlockBox(Math.min(x1, x2), Math.min(y1, y2), Math.min(z1, z2), Math.max(x1, x2), Math.max(y1, y2), Math.max(z1, z2));
     }
 
-    public BlockBox(BlockBox var1) {
-        this.minX = var1.minX;
-        this.minY = var1.minY;
-        this.minZ = var1.minZ;
-        this.maxX = var1.maxX;
-        this.maxY = var1.maxY;
-        this.maxZ = var1.maxZ;
+    public BlockBox(BlockBox blockBox) {
+        this.minX = blockBox.minX;
+        this.minY = blockBox.minY;
+        this.minZ = blockBox.minZ;
+        this.maxX = blockBox.maxX;
+        this.maxY = blockBox.maxY;
+        this.maxZ = blockBox.maxZ;
     }
 
-    public BlockBox(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.minX = var1;
-        this.minY = var2;
-        this.minZ = var3;
-        this.maxX = var4;
-        this.maxY = var5;
-        this.maxZ = var6;
+    public BlockBox(int i, int j, int k, int l, int m, int n) {
+        this.minX = i;
+        this.minY = j;
+        this.minZ = k;
+        this.maxX = l;
+        this.maxY = m;
+        this.maxZ = n;
     }
 
-    public BlockBox(Vec3i var1, Vec3i var2) {
-        this.minX = Math.min(var1.getX(), var2.getX());
-        this.minY = Math.min(var1.getY(), var2.getY());
-        this.minZ = Math.min(var1.getZ(), var2.getZ());
-        this.maxX = Math.max(var1.getX(), var2.getX());
-        this.maxY = Math.max(var1.getY(), var2.getY());
-        this.maxZ = Math.max(var1.getZ(), var2.getZ());
+    public BlockBox(Vec3i vec3i, Vec3i vec3i2) {
+        this.minX = Math.min(vec3i.getX(), vec3i2.getX());
+        this.minY = Math.min(vec3i.getY(), vec3i2.getY());
+        this.minZ = Math.min(vec3i.getZ(), vec3i2.getZ());
+        this.maxX = Math.max(vec3i.getX(), vec3i2.getX());
+        this.maxY = Math.max(vec3i.getY(), vec3i2.getY());
+        this.maxZ = Math.max(vec3i.getZ(), vec3i2.getZ());
     }
 
-    public BlockBox(int var1, int var2, int var3, int var4) {
-        this.minX = var1;
-        this.minZ = var2;
-        this.maxX = var3;
-        this.maxZ = var4;
+    public BlockBox(int i, int j, int k, int l) {
+        this.minX = i;
+        this.minZ = j;
+        this.maxX = k;
+        this.maxZ = l;
         this.minY = 1;
         this.maxY = 512;
     }
 
-    public boolean intersects(BlockBox var1) {
-        return this.maxX >= var1.minX
-            && this.minX <= var1.maxX
-            && this.maxZ >= var1.minZ
-            && this.minZ <= var1.maxZ
-            && this.maxY >= var1.minY
-            && this.minY <= var1.maxY;
+    public boolean intersects(BlockBox other) {
+        return this.maxX >= other.minX
+            && this.minX <= other.maxX
+            && this.maxZ >= other.minZ
+            && this.minZ <= other.maxZ
+            && this.maxY >= other.minY
+            && this.minY <= other.maxY;
     }
 
-    public boolean intersectsXZ(int var1, int var2, int var3, int var4) {
-        return this.maxX >= var1 && this.minX <= var3 && this.maxZ >= var2 && this.minZ <= var4;
+    public boolean intersectsXZ(int minX, int minZ, int maxX, int maxZ) {
+        return this.maxX >= minX && this.minX <= maxX && this.maxZ >= minZ && this.minZ <= maxZ;
     }
 
-    public void encompass(BlockBox var1) {
-        this.minX = Math.min(this.minX, var1.minX);
-        this.minY = Math.min(this.minY, var1.minY);
-        this.minZ = Math.min(this.minZ, var1.minZ);
-        this.maxX = Math.max(this.maxX, var1.maxX);
-        this.maxY = Math.max(this.maxY, var1.maxY);
-        this.maxZ = Math.max(this.maxZ, var1.maxZ);
+    public void encompass(BlockBox region) {
+        this.minX = Math.min(this.minX, region.minX);
+        this.minY = Math.min(this.minY, region.minY);
+        this.minZ = Math.min(this.minZ, region.minZ);
+        this.maxX = Math.max(this.maxX, region.maxX);
+        this.maxY = Math.max(this.maxY, region.maxY);
+        this.maxZ = Math.max(this.maxZ, region.maxZ);
     }
 
-    public void move(int var1, int var2, int var3) {
-        this.minX += var1;
-        this.minY += var2;
-        this.minZ += var3;
-        this.maxX += var1;
-        this.maxY += var2;
-        this.maxZ += var3;
+    public void move(int dx, int dy, int dz) {
+        this.minX += dx;
+        this.minY += dy;
+        this.minZ += dz;
+        this.maxX += dx;
+        this.maxY += dy;
+        this.maxZ += dz;
     }
 
-    public boolean contains(Vec3i var1) {
-        return var1.getX() >= this.minX
-            && var1.getX() <= this.maxX
-            && var1.getZ() >= this.minZ
-            && var1.getZ() <= this.maxZ
-            && var1.getY() >= this.minY
-            && var1.getY() <= this.maxY;
+    public boolean contains(Vec3i vec) {
+        return vec.getX() >= this.minX
+            && vec.getX() <= this.maxX
+            && vec.getZ() >= this.minZ
+            && vec.getZ() <= this.maxZ
+            && vec.getY() >= this.minY
+            && vec.getY() <= this.maxY;
     }
 
     public Vec3i getDimensions() {

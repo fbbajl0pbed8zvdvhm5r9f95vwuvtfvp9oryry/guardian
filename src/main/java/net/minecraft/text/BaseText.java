@@ -1,42 +1,41 @@
 package net.minecraft.text;
 
+import com.google.common.base.Function;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
 import java.util.Iterator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4894;
-import net.minecraft.class_4895;
 import net.minecraft.util.Formatting;
 
 public abstract class BaseText implements Text {
-    protected List siblings = Lists.newArrayList();
+    protected List<Text> siblings = Lists.newArrayList();
     private Style style;
 
     @Override
-    public Text append(Text var1) {
-        var1.getStyle().setParent(this.getStyle());
-        this.siblings.add(var1);
+    public Text append(Text text) {
+        text.getStyle().setParent(this.getStyle());
+        this.siblings.add(text);
         return this;
     }
 
     @Override
-    public List getSiblings() {
+    public List<Text> getSiblings() {
         return this.siblings;
     }
 
     @Override
-    public Text append(String var1) {
-        return this.append(new LiteralText(var1));
+    public Text append(String text) {
+        return this.append(new LiteralText(text));
     }
 
     @Override
-    public Text setStyle(Style var1) {
-        this.style = var1;
+    public Text setStyle(Style style) {
+        this.style = style;
 
-        for (Text var3 : this.siblings) {
-            var3.getStyle().setParent(this.getStyle());
+        for (Text text : this.siblings) {
+            text.getStyle().setParent(this.getStyle());
         }
 
         return this;
@@ -47,8 +46,8 @@ public abstract class BaseText implements Text {
         if (this.style == null) {
             this.style = new Style();
 
-            for (Text var2 : this.siblings) {
-                var2.getStyle().setParent(this.style);
+            for (Text text : this.siblings) {
+                text.getStyle().setParent(this.style);
             }
         }
 
@@ -56,52 +55,62 @@ public abstract class BaseText implements Text {
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<Text> iterator() {
         return Iterators.concat(Iterators.forArray(this), method_7458(this.siblings));
     }
 
     @Override
     public final String asUnformattedString() {
-        StringBuilder var1 = new StringBuilder();
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (Text var3 : this) {
-            var1.append(var3.computeValue());
+        for (Text text : this) {
+            stringBuilder.append(text.computeValue());
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public final String asFormattedString() {
-        StringBuilder var1 = new StringBuilder();
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (Text var3 : this) {
-            var1.append(var3.getStyle().asString());
-            var1.append(var3.computeValue());
-            var1.append(Formatting.RESET);
+        for (Text text : this) {
+            stringBuilder.append(text.getStyle().asString());
+            stringBuilder.append(text.computeValue());
+            stringBuilder.append(Formatting.RESET);
         }
 
-        return var1.toString();
+        return stringBuilder.toString();
     }
 
-    public static Iterator method_7458(Iterable var0) {
-        Iterator var1 = Iterators.concat(Iterators.transform(var0.iterator(), new class_4894()));
-        return Iterators.transform(var1, new class_4895());
+    public static Iterator<Text> method_7458(Iterable<Text> iterable) {
+        Iterator<Text> iterator = Iterators.concat(Iterators.transform(iterable.iterator(), new Function<Text, Iterator<Text>>() {
+            public Iterator<Text> apply(Text text) {
+                return text.iterator();
+            }
+        }));
+        return Iterators.transform(iterator, new Function<Text, Text>() {
+            public Text apply(Text text) {
+                Text text2 = text.copy();
+                text2.setStyle(text2.getStyle().copy());
+                return text2;
+            }
+        });
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (!(var1 instanceof BaseText)) {
+        if (!(object instanceof BaseText)) {
             return false;
         }
 
-        BaseText var2 = (BaseText)var1;
-        return this.siblings.equals(var2.siblings) && this.getStyle().equals(var2.getStyle());
+        BaseText baseText = (BaseText)object;
+        return this.siblings.equals(baseText.siblings) && this.getStyle().equals(baseText.getStyle());
     }
 
     @Override

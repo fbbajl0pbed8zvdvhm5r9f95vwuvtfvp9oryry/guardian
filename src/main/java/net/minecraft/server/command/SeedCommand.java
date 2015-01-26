@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -9,8 +10,8 @@ import net.minecraft.world.World;
 
 public class SeedCommand extends AbstractCommand {
     @Override
-    public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().isSinglePlayer() || super.isAccessible(var1);
+    public boolean isAccessible(CommandSource source) {
+        return MinecraftServer.getServer().isSinglePlayer() || super.isAccessible(source);
     }
 
     @Override
@@ -24,14 +25,14 @@ public class SeedCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.seed.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        World var3 = var1 instanceof PlayerEntity ? ((PlayerEntity)var1).world : MinecraftServer.getServer().getWorld(0);
-        var1.sendMessage(new TranslatableText("commands.seed.success", var3.getSeed()));
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        World world = source instanceof PlayerEntity ? ((PlayerEntity)source).world : MinecraftServer.getServer().getWorld(0);
+        source.sendMessage(new TranslatableText("commands.seed.success", world.getSeed()));
     }
 }
 

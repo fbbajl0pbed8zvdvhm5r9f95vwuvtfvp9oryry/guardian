@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -8,7 +9,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-public class EntityPositionS2CPacket implements Packet {
+public class EntityPositionS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private int x;
     private int y;
@@ -20,50 +21,50 @@ public class EntityPositionS2CPacket implements Packet {
     public EntityPositionS2CPacket() {
     }
 
-    public EntityPositionS2CPacket(Entity var1) {
-        this.id = var1.getEntityId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
-        this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
-        this.onGround = var1.onGround;
+    public EntityPositionS2CPacket(Entity entity) {
+        this.id = entity.getEntityId();
+        this.x = MathHelper.floor(entity.x * 32.0);
+        this.y = MathHelper.floor(entity.y * 32.0);
+        this.z = MathHelper.floor(entity.z * 32.0);
+        this.yaw = (byte)(entity.yaw * 256.0F / 360.0F);
+        this.pitch = (byte)(entity.pitch * 256.0F / 360.0F);
+        this.onGround = entity.onGround;
     }
 
-    public EntityPositionS2CPacket(int var1, int var2, int var3, int var4, byte var5, byte var6, boolean var7) {
-        this.id = var1;
-        this.x = var2;
-        this.y = var3;
-        this.z = var4;
-        this.yaw = var5;
-        this.pitch = var6;
-        this.onGround = var7;
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.yaw = var1.readByte();
-        this.pitch = var1.readByte();
-        this.onGround = var1.readBoolean();
+    public EntityPositionS2CPacket(int i, int j, int k, int l, byte b, byte c, boolean bl) {
+        this.id = i;
+        this.x = j;
+        this.y = k;
+        this.z = l;
+        this.yaw = b;
+        this.pitch = c;
+        this.onGround = bl;
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeByte(this.yaw);
-        var1.writeByte(this.pitch);
-        var1.writeBoolean(this.onGround);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.x = buf.readInt();
+        this.y = buf.readInt();
+        this.z = buf.readInt();
+        this.yaw = buf.readByte();
+        this.pitch = buf.readByte();
+        this.onGround = buf.readBoolean();
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEntityPosition(this);
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeInt(this.x);
+        buf.writeInt(this.y);
+        buf.writeInt(this.z);
+        buf.writeByte(this.yaw);
+        buf.writeByte(this.pitch);
+        buf.writeBoolean(this.onGround);
+    }
+
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEntityPosition(this);
     }
 
     @Environment(EnvType.CLIENT)

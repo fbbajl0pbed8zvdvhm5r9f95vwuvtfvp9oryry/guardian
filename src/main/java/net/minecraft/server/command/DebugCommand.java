@@ -11,7 +11,7 @@ import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.profiler.class_840;
+import net.minecraft.util.profiler.Profiler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -31,31 +31,31 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.debug.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 1) {
             throw new IncorrectUsageException("commands.debug.usage");
         }
 
-        if (var2[0].equals("start")) {
-            if (var2.length != 1) {
+        if (args[0].equals("start")) {
+            if (args.length != 1) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
 
-            run(var1, this, "commands.debug.start");
+            run(source, this, "commands.debug.start");
             MinecraftServer.getServer().enableProfiler();
             this.field_2727 = MinecraftServer.getTimeMillis();
             this.field_2728 = MinecraftServer.getServer().getTicks();
         } else {
-            if (!var2[0].equals("stop")) {
+            if (!args[0].equals("stop")) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
 
-            if (var2.length != 1) {
+            if (args.length != 1) {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
 
@@ -63,72 +63,72 @@ public class DebugCommand extends AbstractCommand {
                 throw new CommandException("commands.debug.notStarted");
             }
 
-            long var3 = MinecraftServer.getTimeMillis();
-            int var5 = MinecraftServer.getServer().getTicks();
-            long var6 = var3 - this.field_2727;
-            int var8 = var5 - this.field_2728;
-            this.method_2057(var6, var8);
+            long l = MinecraftServer.getTimeMillis();
+            int i = MinecraftServer.getServer().getTicks();
+            long m = l - this.field_2727;
+            int j = i - this.field_2728;
+            this.method_2057(m, j);
             MinecraftServer.getServer().profiler.enabled = false;
-            run(var1, this, "commands.debug.stop", (float)var6 / 1000.0F, var8);
+            run(source, this, "commands.debug.stop", (float)m / 1000.0F, j);
         }
     }
 
-    private void method_2057(long var1, int var3) {
-        File var4 = new File(
+    private void method_2057(long l, int i) {
+        File file = new File(
             MinecraftServer.getServer().getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt"
         );
-        var4.getParentFile().mkdirs();
+        file.getParentFile().mkdirs();
 
         try {
-            FileWriter var5 = new FileWriter(var4);
-            var5.write(this.method_2058(var1, var3));
-            var5.close();
-        } catch (Throwable var6) {
-            field_7445.error("Could not save profiler results to " + var4, var6);
+            FileWriter fileWriter = new FileWriter(file);
+            fileWriter.write(this.method_2058(l, i));
+            fileWriter.close();
+        } catch (Throwable throwable) {
+            field_7445.error("Could not save profiler results to " + file, throwable);
         }
     }
 
-    private String method_2058(long var1, int var3) {
-        StringBuilder var4 = new StringBuilder();
-        var4.append("---- Minecraft Profiler Results ----\n");
-        var4.append("// ");
-        var4.append(method_2059());
-        var4.append("\n\n");
-        var4.append("Time span: ").append(var1).append(" ms\n");
-        var4.append("Tick span: ").append(var3).append(" ticks\n");
-        var4.append("// This is approximately ")
-            .append(String.format("%.2f", var3 / ((float)var1 / 1000.0F)))
+    private String method_2058(long l, int i) {
+        StringBuilder stringBuilder = new StringBuilder();
+        stringBuilder.append("---- Minecraft Profiler Results ----\n");
+        stringBuilder.append("// ");
+        stringBuilder.append(method_2059());
+        stringBuilder.append("\n\n");
+        stringBuilder.append("Time span: ").append(l).append(" ms\n");
+        stringBuilder.append("Tick span: ").append(i).append(" ticks\n");
+        stringBuilder.append("// This is approximately ")
+            .append(String.format("%.2f", i / ((float)l / 1000.0F)))
             .append(" ticks per second. It should be ")
             .append(20)
             .append(" ticks per second\n\n");
-        var4.append("--- BEGIN PROFILE DUMP ---\n\n");
-        this.method_2056(0, "root", var4);
-        var4.append("--- END PROFILE DUMP ---\n\n");
-        return var4.toString();
+        stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
+        this.method_2056(0, "root", stringBuilder);
+        stringBuilder.append("--- END PROFILE DUMP ---\n\n");
+        return stringBuilder.toString();
     }
 
-    private void method_2056(int var1, String var2, StringBuilder var3) {
-        List var4 = MinecraftServer.getServer().profiler.getData(var2);
-        if (var4 != null && var4.size() >= 3) {
-            for (int var5 = 1; var5 < var4.size(); var5++) {
-                class_840 var6 = (class_840)var4.get(var5);
-                var3.append(String.format("[%02d] ", var1));
+    private void method_2056(int i, String string, StringBuilder stringBuilder) {
+        List<Profiler.Section> list = MinecraftServer.getServer().profiler.getData(string);
+        if (list != null && list.size() >= 3) {
+            for (int j = 1; j < list.size(); j++) {
+                Profiler.Section section = list.get(j);
+                stringBuilder.append(String.format("[%02d] ", i));
 
-                for (int var7 = 0; var7 < var1; var7++) {
-                    var3.append(" ");
+                for (int k = 0; k < i; k++) {
+                    stringBuilder.append(" ");
                 }
 
-                var3.append(var6.field_3097)
+                stringBuilder.append(section.name)
                     .append(" - ")
-                    .append(String.format("%.2f", var6.field_3095))
+                    .append(String.format("%.2f", section.relativePercentage))
                     .append("%/")
-                    .append(String.format("%.2f", var6.field_3096))
+                    .append(String.format("%.2f", section.absolutePercentage))
                     .append("%\n");
-                if (!var6.field_3097.equals("unspecified")) {
+                if (!section.name.equals("unspecified")) {
                     try {
-                        this.method_2056(var1 + 1, var2 + "." + var6.field_3097, var3);
-                    } catch (Exception var8) {
-                        var3.append("[[ EXCEPTION ").append(var8).append(" ]]");
+                        this.method_2056(i + 1, string + "." + section.name, stringBuilder);
+                    } catch (Exception exception) {
+                        stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }
                 }
             }
@@ -136,7 +136,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     private static String method_2059() {
-        String[] var0 = new String[]{
+        String[] strings = new String[]{
             "Shiny numbers!",
             "Am I not running fast enough? :(",
             "I'm working as hard as I can!",
@@ -154,15 +154,15 @@ public class DebugCommand extends AbstractCommand {
         };
 
         try {
-            return var0[(int)(System.nanoTime() % var0.length)];
-        } catch (Throwable var2) {
+            return strings[(int)(System.nanoTime() % strings.length)];
+        } catch (Throwable throwable) {
             return "Witty comment unavailable :(";
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, "start", "stop") : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, "start", "stop") : null;
     }
 }
 

@@ -11,16 +11,16 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     private ScreenHandlerLock lock = ScreenHandlerLock.NONE;
 
     @Override
-    public void fromNbt(NbtCompound var1) {
-        super.fromNbt(var1);
-        this.lock = ScreenHandlerLock.fromNbt(var1);
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.lock = ScreenHandlerLock.fromNbt(nbt);
     }
 
     @Override
-    public void toNbt(NbtCompound var1) {
-        super.toNbt(var1);
+    public void toNbt(NbtCompound nbt) {
+        super.toNbt(nbt);
         if (this.lock != null) {
-            this.lock.toNbt(var1);
+            this.lock.toNbt(nbt);
         }
     }
 
@@ -35,8 +35,8 @@ public abstract class LockableContainerBlockEntity extends BlockEntity implement
     }
 
     @Override
-    public void setLock(ScreenHandlerLock var1) {
-        this.lock = var1;
+    public void setLock(ScreenHandlerLock lock) {
+        this.lock = lock;
     }
 
     @Override

@@ -3,9 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2180;
-import net.minecraft.class_2185;
-import net.minecraft.class_2220;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.color.world.GrassColors;
@@ -29,9 +26,9 @@ public class GrassBlock extends Block implements Growable {
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        Block var4 = var2.getBlockState(var3.up()).getBlock();
-        return var1.with(SNOWY, var4 == Blocks.SNOW || var4 == Blocks.SNOW_LAYER);
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        Block block = view.getBlockState(pos.up()).getBlock();
+        return state.with(SNOWY, block == Blocks.SNOW || block == Blocks.SNOW_LAYER);
     }
 
     @Environment(EnvType.CLIENT)
@@ -42,32 +39,32 @@ public class GrassBlock extends Block implements Growable {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
+    public int getColor(BlockState state) {
         return this.getColor();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
-        return BiomeColors.getGrassColor(var1, var2);
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
+        return BiomeColors.getGrassColor(view, pos);
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if (var1.getLightLevelWithNeighbours(var2.up()) < 4 && var1.getBlockState(var2.up()).getBlock().getOpacity() > 2) {
-                var1.setBlockState(var2, Blocks.DIRT.getDefaultState());
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            if (world.getLightLevelWithNeighbours(pos.up()) < 4 && world.getBlockState(pos.up()).getBlock().getOpacity() > 2) {
+                world.setBlockState(pos, Blocks.DIRT.getDefaultState());
             } else {
-                if (var1.getLightLevelWithNeighbours(var2.up()) >= 9) {
-                    for (int var5 = 0; var5 < 4; var5++) {
-                        BlockPos var6 = var2.add(var4.nextInt(3) - 1, var4.nextInt(5) - 3, var4.nextInt(3) - 1);
-                        Block var7 = var1.getBlockState(var6.up()).getBlock();
-                        BlockState var8 = var1.getBlockState(var6);
-                        if (var8.getBlock() == Blocks.DIRT
-                            && var8.get(DirtBlock.VARIANT) == class_2180.DIRT
-                            && var1.getLightLevelWithNeighbours(var6.up()) >= 4
-                            && var7.getOpacity() <= 2) {
-                            var1.setBlockState(var6, Blocks.GRASS.getDefaultState());
+                if (world.getLightLevelWithNeighbours(pos.up()) >= 9) {
+                    for (int i = 0; i < 4; i++) {
+                        BlockPos blockPos = pos.add(rand.nextInt(3) - 1, rand.nextInt(5) - 3, rand.nextInt(3) - 1);
+                        Block block = world.getBlockState(blockPos.up()).getBlock();
+                        BlockState blockState = world.getBlockState(blockPos);
+                        if (blockState.getBlock() == Blocks.DIRT
+                            && blockState.get(DirtBlock.VARIANT) == DirtBlock.DirtType.DIRT
+                            && world.getLightLevelWithNeighbours(blockPos.up()) >= 4
+                            && block.getOpacity() <= 2) {
+                            world.setBlockState(blockPos, Blocks.GRASS.getDefaultState());
                         }
                     }
                 }
@@ -76,47 +73,47 @@ public class GrassBlock extends Block implements Growable {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return Blocks.DIRT.getDropItem(Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, class_2180.DIRT), var2, var3);
+    public Item getDropItem(BlockState state, Random random, int id) {
+        return Blocks.DIRT.getDropItem(Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.DIRT), random, id);
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
+    public boolean canGrow(World world, BlockPos pos, BlockState state, boolean bl) {
         return true;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        BlockPos var5 = var3.up();
+    public void grow(World world, Random random, BlockPos pos, BlockState state) {
+        BlockPos blockPos = pos.up();
 
         label38:
-        for (int var6 = 0; var6 < 128; var6++) {
-            BlockPos var7 = var5;
+        for (int i = 0; i < 128; i++) {
+            BlockPos blockPos2 = blockPos;
 
-            for (int var8 = 0; var8 < var6 / 16; var8++) {
-                var7 = var7.add(var2.nextInt(3) - 1, (var2.nextInt(3) - 1) * var2.nextInt(3) / 2, var2.nextInt(3) - 1);
-                if (var1.getBlockState(var7.down()).getBlock() != Blocks.GRASS || var1.getBlockState(var7).getBlock().isFullCube()) {
+            for (int j = 0; j < i / 16; j++) {
+                blockPos2 = blockPos2.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
+                if (world.getBlockState(blockPos2.down()).getBlock() != Blocks.GRASS || world.getBlockState(blockPos2).getBlock().isFullCube()) {
                     continue label38;
                 }
             }
 
-            if (var1.getBlockState(var7).getBlock().material == Material.AIR) {
-                if (var2.nextInt(8) == 0) {
-                    class_2185 var11 = var1.getBiome(var7).method_8589(var2, var7);
-                    FlowerBlock var9 = var11.method_8783().method_8789();
-                    BlockState var10 = var9.getDefaultState().with(var9.getFlowerProperties(), var11);
-                    if (var9.canPlantAt(var1, var7, var10)) {
-                        var1.setBlockState(var7, var10, 3);
+            if (world.getBlockState(blockPos2).getBlock().material == Material.AIR) {
+                if (random.nextInt(8) == 0) {
+                    FlowerBlock.FlowerType flowerType = world.getBiome(blockPos2).pickFlower(random, blockPos2);
+                    FlowerBlock flowerBlock = flowerType.getColor().getBlock();
+                    BlockState blockState = flowerBlock.getDefaultState().with(flowerBlock.getFlowerProperties(), flowerType);
+                    if (flowerBlock.canPlantAt(world, blockPos2, blockState)) {
+                        world.setBlockState(blockPos2, blockState, 3);
                     }
                 } else {
-                    BlockState var12 = Blocks.TALLGRASS.getDefaultState().with(TallPlantBlock.TYPE, class_2220.GRASS);
-                    if (Blocks.TALLGRASS.canPlantAt(var1, var7, var12)) {
-                        var1.setBlockState(var7, var12, 3);
+                    BlockState blockState2 = Blocks.TALLGRASS.getDefaultState().with(TallPlantBlock.TYPE, TallPlantBlock.GrassType.GRASS);
+                    if (Blocks.TALLGRASS.canPlantAt(world, blockPos2, blockState2)) {
+                        world.setBlockState(blockPos2, blockState2, 3);
                     }
                 }
             }
@@ -124,7 +121,7 @@ public class GrassBlock extends Block implements Growable {
     }
 
     @Override
-    public int getData(BlockState var1) {
+    public int getData(BlockState state) {
         return 0;
     }
 

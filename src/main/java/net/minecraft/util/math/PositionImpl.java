@@ -5,10 +5,10 @@ public class PositionImpl implements Position {
     protected final double y;
     protected final double z;
 
-    public PositionImpl(double var1, double var3, double var5) {
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
+    public PositionImpl(double d, double e, double f) {
+        this.x = d;
+        this.y = e;
+        this.z = f;
     }
 
     @Override

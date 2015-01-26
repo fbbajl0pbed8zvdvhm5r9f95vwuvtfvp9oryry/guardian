@@ -15,64 +15,64 @@ public class FallingBlock extends Block {
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
-    public FallingBlock(Material var1) {
-        super(var1);
+    public FallingBlock(Material material) {
+        super(material);
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        var1.createAndScheduleBlockTick(var2, this, this.getTickRate(var1));
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        world.createAndScheduleBlockTick(pos, this, this.getTickRate(world));
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            this.scheduledTick(var1, var2);
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            this.scheduledTick(world, pos);
         }
     }
 
-    private void scheduledTick(World var1, BlockPos var2) {
-        if (canFallThrough(var1, var2.down()) && var2.getY() >= 0) {
-            byte var3 = 32;
-            if (instantFall || !var1.isRegionLoaded(var2.add(-var3, -var3, -var3), var2.add(var3, var3, var3))) {
-                var1.setAir(var2);
-                BlockPos var5 = var2.down();
+    private void scheduledTick(World world, BlockPos pos) {
+        if (canFallThrough(world, pos.down()) && pos.getY() >= 0) {
+            int i = 32;
+            if (instantFall || !world.isRegionLoaded(pos.add(-i, -i, -i), pos.add(i, i, i))) {
+                world.setAir(pos);
+                BlockPos blockPos = pos.down();
 
-                while (canFallThrough(var1, var5) && var5.getY() > 0) {
-                    var5 = var5.down();
+                while (canFallThrough(world, blockPos) && blockPos.getY() > 0) {
+                    blockPos = blockPos.down();
                 }
 
-                if (var5.getY() > 0) {
-                    var1.setBlockState(var5.up(), this.getDefaultState());
+                if (blockPos.getY() > 0) {
+                    world.setBlockState(blockPos.up(), this.getDefaultState());
                 }
-            } else if (!var1.isClient) {
-                FallingBlockEntity var4 = new FallingBlockEntity(var1, var2.getX() + 0.5, var2.getY(), var2.getZ() + 0.5, var1.getBlockState(var2));
-                this.configureFallingBlockEntity(var4);
-                var1.spawnEntity(var4);
+            } else if (!world.isClient) {
+                FallingBlockEntity fallingBlockEntity = new FallingBlockEntity(world, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, world.getBlockState(pos));
+                this.configureFallingBlockEntity(fallingBlockEntity);
+                world.spawnEntity(fallingBlockEntity);
             }
         }
     }
 
-    protected void configureFallingBlockEntity(FallingBlockEntity var1) {
+    protected void configureFallingBlockEntity(FallingBlockEntity entity) {
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 2;
     }
 
-    public static boolean canFallThrough(World var0, BlockPos var1) {
-        Block var2 = var0.getBlockState(var1).getBlock();
-        Material var3 = var2.material;
-        return var2 == Blocks.FIRE || var3 == Material.AIR || var3 == Material.WATER || var3 == Material.LAVA;
+    public static boolean canFallThrough(World world, BlockPos pos) {
+        Block block = world.getBlockState(pos).getBlock();
+        Material material = block.material;
+        return block == Blocks.FIRE || material == Material.AIR || material == Material.WATER || material == Material.LAVA;
     }
 
-    public void onDestroyedOnLanding(World var1, BlockPos var2) {
+    public void onDestroyedOnLanding(World world, BlockPos pos) {
     }
 }
 

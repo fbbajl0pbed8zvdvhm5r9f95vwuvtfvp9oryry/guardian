@@ -4,7 +4,6 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
-import net.minecraft.class_2612;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.mob.MobEntity;
@@ -20,30 +19,30 @@ import net.minecraft.world.chunk.Chunk;
 
 public final class MobSpawnerHelper {
     private static final int field_9221 = (int)Math.pow(17.0, 2.0);
-    private final Set field_9222 = Sets.newHashSet();
+    private final Set<ChunkPos> field_9222 = Sets.newHashSet();
 
-    public int tickSpawners(ServerWorld var1, boolean var2, boolean var3, boolean var4) {
-        if (!var2 && !var3) {
+    public int tickSpawners(ServerWorld world, boolean spawnAnimals, boolean spawnMonsters, boolean bl) {
+        if (!spawnAnimals && !spawnMonsters) {
             return 0;
         }
 
         this.field_9222.clear();
-        int var5 = 0;
+        int i = 0;
 
-        for (PlayerEntity var7 : var1.playerEntities) {
-            if (!var7.isSpectator()) {
-                int var8 = MathHelper.floor(var7.x / 16.0);
-                int var9 = MathHelper.floor(var7.z / 16.0);
-                byte var10 = 8;
+        for (PlayerEntity playerEntity : world.playerEntities) {
+            if (!playerEntity.isSpectator()) {
+                int j = MathHelper.floor(playerEntity.x / 16.0);
+                int k = MathHelper.floor(playerEntity.z / 16.0);
+                int l = 8;
 
-                for (int var11 = -var10; var11 <= var10; var11++) {
-                    for (int var12 = -var10; var12 <= var10; var12++) {
-                        boolean var13 = var11 == -var10 || var11 == var10 || var12 == -var10 || var12 == var10;
-                        ChunkPos var14 = new ChunkPos(var11 + var8, var12 + var9);
-                        if (!this.field_9222.contains(var14)) {
-                            var5++;
-                            if (!var13 && var1.getWorldBorder().contains(var14)) {
-                                this.field_9222.add(var14);
+                for (int m = -l; m <= l; m++) {
+                    for (int n = -l; n <= l; n++) {
+                        boolean bl2 = m == -l || m == l || n == -l || n == l;
+                        ChunkPos chunkPos = new ChunkPos(m + j, n + k);
+                        if (!this.field_9222.contains(chunkPos)) {
+                            i++;
+                            if (!bl2 && world.getWorldBorder().contains(chunkPos)) {
+                                this.field_9222.add(chunkPos);
                             }
                         }
                     }
@@ -51,70 +50,71 @@ public final class MobSpawnerHelper {
             }
         }
 
-        int var36 = 0;
-        BlockPos var37 = var1.getSpawnPos();
+        int o = 0;
+        BlockPos blockPos = world.getSpawnPos();
 
-        for (EntityCategory var41 : EntityCategory.values()) {
-            if ((!var41.isHostile() || var3) && (var41.isHostile() || var2) && (!var41.isBreedable() || var4)) {
-                int var42 = var1.getPersistentEntityCount(var41.getCategoryClass());
-                int var43 = var41.getSpawnCap() * var5 / field_9221;
-                if (var42 <= var43) {
+        for (EntityCategory entityCategory : EntityCategory.values()) {
+            if ((!entityCategory.isHostile() || spawnMonsters) && (entityCategory.isHostile() || spawnAnimals) && (!entityCategory.isBreedable() || bl)) {
+                int r = world.getPersistentEntityCount(entityCategory.getCategoryClass());
+                int s = entityCategory.getSpawnCap() * i / field_9221;
+                if (r <= s) {
                     label129:
-                    for (ChunkPos var15 : this.field_9222) {
-                        BlockPos var16 = findSpawnLocation(var1, var15.x, var15.z);
-                        int var17 = var16.getX();
-                        int var18 = var16.getY();
-                        int var19 = var16.getZ();
-                        Block var20 = var1.getBlockState(var16).getBlock();
-                        if (!var20.isFullCube()) {
-                            int var21 = 0;
+                    for (ChunkPos chunkPos2 : this.field_9222) {
+                        BlockPos blockPos2 = findSpawnLocation(world, chunkPos2.x, chunkPos2.z);
+                        int t = blockPos2.getX();
+                        int u = blockPos2.getY();
+                        int v = blockPos2.getZ();
+                        Block block = world.getBlockState(blockPos2).getBlock();
+                        if (!block.isFullCube()) {
+                            int w = 0;
 
-                            for (int var22 = 0; var22 < 3; var22++) {
-                                int var23 = var17;
-                                int var24 = var18;
-                                int var25 = var19;
-                                byte var26 = 6;
-                                SpawnEntry var27 = null;
-                                EntityData var28 = null;
+                            for (int x = 0; x < 3; x++) {
+                                int y = t;
+                                int z = u;
+                                int ab = v;
+                                int bb = 6;
+                                Biome.SpawnEntry spawnEntry = null;
+                                EntityData entityData = null;
 
-                                for (int var29 = 0; var29 < 4; var29++) {
-                                    var23 += var1.random.nextInt(var26) - var1.random.nextInt(var26);
-                                    var24 += var1.random.nextInt(1) - var1.random.nextInt(1);
-                                    var25 += var1.random.nextInt(var26) - var1.random.nextInt(var26);
-                                    BlockPos var30 = new BlockPos(var23, var24, var25);
-                                    float var31 = var23 + 0.5F;
-                                    float var32 = var25 + 0.5F;
-                                    if (!var1.isPlayerInRange(var31, var24, var32, 24.0) && !(var37.squaredDistanceTo(var31, var24, var32) < 576.0)) {
-                                        if (var27 == null) {
-                                            var27 = var1.method_10754(var41, var30);
-                                            if (var27 == null) {
+                                for (int cb = 0; cb < 4; cb++) {
+                                    y += world.random.nextInt(bb) - world.random.nextInt(bb);
+                                    z += world.random.nextInt(1) - world.random.nextInt(1);
+                                    ab += world.random.nextInt(bb) - world.random.nextInt(bb);
+                                    BlockPos blockPos3 = new BlockPos(y, z, ab);
+                                    float f = y + 0.5F;
+                                    float g = ab + 0.5F;
+                                    if (!world.isPlayerInRange(f, z, g, 24.0) && !(blockPos.squaredDistanceTo(f, z, g) < 576.0)) {
+                                        if (spawnEntry == null) {
+                                            spawnEntry = world.method_10754(entityCategory, blockPos3);
+                                            if (spawnEntry == null) {
                                                 break;
                                             }
                                         }
 
-                                        if (var1.method_10753(var41, var27, var30) && method_8582(EntityLocations.method_10988(var27.type), var1, var30)) {
-                                            MobEntity var33;
+                                        if (world.method_10753(entityCategory, spawnEntry, blockPos3)
+                                            && isSpawnable(EntityLocations.getLocation(spawnEntry.entity), world, blockPos3)) {
+                                            MobEntity mobEntity;
                                             try {
-                                                var33 = (MobEntity)var27.type.getConstructor(World.class).newInstance(var1);
-                                            } catch (Exception var35) {
-                                                var35.printStackTrace();
-                                                return var36;
+                                                mobEntity = spawnEntry.entity.getConstructor(World.class).newInstance(world);
+                                            } catch (Exception exception) {
+                                                exception.printStackTrace();
+                                                return o;
                                             }
 
-                                            var33.refreshPositionAndAngles(var31, var24, var32, var1.random.nextFloat() * 360.0F, 0.0F);
-                                            if (var33.canSpawn() && var33.hasNoSpawnCollisions()) {
-                                                var28 = var33.initialize(var1.getLocalDifficulty(new BlockPos(var33)), var28);
-                                                if (var33.hasNoSpawnCollisions()) {
-                                                    var21++;
-                                                    var1.spawnEntity(var33);
+                                            mobEntity.refreshPositionAndAngles(f, z, g, world.random.nextFloat() * 360.0F, 0.0F);
+                                            if (mobEntity.canSpawn() && mobEntity.hasNoSpawnCollisions()) {
+                                                entityData = mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
+                                                if (mobEntity.hasNoSpawnCollisions()) {
+                                                    w++;
+                                                    world.spawnEntity(mobEntity);
                                                 }
 
-                                                if (var21 >= var33.getLimitPerChunk()) {
+                                                if (w >= mobEntity.getLimitPerChunk()) {
                                                     continue label129;
                                                 }
                                             }
 
-                                            var36 += var21;
+                                            o += w;
                                         }
                                     }
                                 }
@@ -125,79 +125,79 @@ public final class MobSpawnerHelper {
             }
         }
 
-        return var36;
+        return o;
     }
 
-    protected static BlockPos findSpawnLocation(World var0, int var1, int var2) {
-        Chunk var3 = var0.getChunk(var1, var2);
-        int var4 = var1 * 16 + var0.random.nextInt(16);
-        int var5 = var2 * 16 + var0.random.nextInt(16);
-        int var6 = MathHelper.roundUp(var3.getHighestBlockY(new BlockPos(var4, 0, var5)) + 1, 16);
-        int var7 = var0.random.nextInt(var6 > 0 ? var6 : var3.getHighestNonEmptySectionYOffset() + 16 - 1);
-        return new BlockPos(var4, var7, var5);
+    protected static BlockPos findSpawnLocation(World world, int chunkX, int chunkZ) {
+        Chunk chunk = world.getChunk(chunkX, chunkZ);
+        int i = chunkX * 16 + world.random.nextInt(16);
+        int j = chunkZ * 16 + world.random.nextInt(16);
+        int k = MathHelper.roundUp(chunk.getHighestBlockY(new BlockPos(i, 0, j)) + 1, 16);
+        int l = world.random.nextInt(k > 0 ? k : chunk.getHighestNonEmptySectionYOffset() + 16 - 1);
+        return new BlockPos(i, l, j);
     }
 
-    public static boolean method_8582(class_2612 var0, World var1, BlockPos var2) {
-        if (!var1.getWorldBorder().contains(var2)) {
+    public static boolean isSpawnable(MobEntity.Location location, World world, BlockPos pos) {
+        if (!world.getWorldBorder().contains(pos)) {
             return false;
         }
 
-        Block var3 = var1.getBlockState(var2).getBlock();
-        if (var0 == class_2612.IN_WATER) {
-            return var3.getMaterial().isFluid()
-                && var1.getBlockState(var2.down()).getBlock().getMaterial().isFluid()
-                && !var1.getBlockState(var2.up()).getBlock().isFullCube();
+        Block block = world.getBlockState(pos).getBlock();
+        if (location == MobEntity.Location.IN_WATER) {
+            return block.getMaterial().isFluid()
+                && world.getBlockState(pos.down()).getBlock().getMaterial().isFluid()
+                && !world.getBlockState(pos.up()).getBlock().isFullCube();
         }
 
-        BlockPos var4 = var2.down();
-        if (!World.isOpaque(var1, var4)) {
+        BlockPos blockPos = pos.down();
+        if (!World.isOpaque(world, blockPos)) {
             return false;
         }
 
-        Block var5 = var1.getBlockState(var4).getBlock();
-        boolean var6 = var5 != Blocks.BEDROCK && var5 != Blocks.BARRIER;
-        return var6 && !var3.isFullCube() && !var3.getMaterial().isFluid() && !var1.getBlockState(var2.up()).getBlock().isFullCube();
+        Block block2 = world.getBlockState(blockPos).getBlock();
+        boolean bl = block2 != Blocks.BEDROCK && block2 != Blocks.BARRIER;
+        return bl && !block.isFullCube() && !block.getMaterial().isFluid() && !world.getBlockState(pos.up()).getBlock().isFullCube();
     }
 
-    public static void spawnMobs(World var0, Biome var1, int var2, int var3, int var4, int var5, Random var6) {
-        List var7 = var1.getSpawnEntries(EntityCategory.PASSIVE);
-        if (!var7.isEmpty()) {
-            while (var6.nextFloat() < var1.getMaxSpawnLimit()) {
-                SpawnEntry var8 = (SpawnEntry)Weighting.method_10887(var0.random, var7);
-                int var9 = var8.minGroupSize + var6.nextInt(1 + var8.maxGroupSize - var8.minGroupSize);
-                EntityData var10 = null;
-                int var11 = var2 + var6.nextInt(var4);
-                int var12 = var3 + var6.nextInt(var5);
-                int var13 = var11;
-                int var14 = var12;
+    public static void spawnMobs(World world, Biome biome, int x, int z, int randomX, int randomZ, Random random) {
+        List<Biome.SpawnEntry> list = biome.getSpawnEntries(EntityCategory.PASSIVE);
+        if (!list.isEmpty()) {
+            while (random.nextFloat() < biome.getMaxSpawnLimit()) {
+                Biome.SpawnEntry spawnEntry = Weighting.rand(world.random, list);
+                int i = spawnEntry.minGroupSize + random.nextInt(1 + spawnEntry.maxGroupSize - spawnEntry.minGroupSize);
+                EntityData entityData = null;
+                int j = x + random.nextInt(randomX);
+                int k = z + random.nextInt(randomZ);
+                int l = j;
+                int m = k;
 
-                for (int var15 = 0; var15 < var9; var15++) {
-                    boolean var16 = false;
+                for (int n = 0; n < i; n++) {
+                    boolean bl = false;
 
-                    for (int var17 = 0; !var16 && var17 < 4; var17++) {
-                        BlockPos var18 = var0.getTopPosition(new BlockPos(var11, 0, var12));
-                        if (method_8582(class_2612.ON_GROUND, var0, var18)) {
-                            MobEntity var19;
+                    for (int o = 0; !bl && o < 4; o++) {
+                        BlockPos blockPos = world.getTopPosition(new BlockPos(j, 0, k));
+                        if (isSpawnable(MobEntity.Location.ON_GROUND, world, blockPos)) {
+                            MobEntity mobEntity;
                             try {
-                                var19 = (MobEntity)var8.type.getConstructor(World.class).newInstance(var0);
-                            } catch (Exception var21) {
-                                var21.printStackTrace();
+                                mobEntity = spawnEntry.entity.getConstructor(World.class).newInstance(world);
+                            } catch (Exception exception) {
+                                exception.printStackTrace();
                                 continue;
                             }
 
-                            var19.refreshPositionAndAngles(var11 + 0.5F, var18.getY(), var12 + 0.5F, var6.nextFloat() * 360.0F, 0.0F);
-                            var0.spawnEntity(var19);
-                            var10 = var19.initialize(var0.getLocalDifficulty(new BlockPos(var19)), var10);
-                            var16 = true;
+                            mobEntity.refreshPositionAndAngles(j + 0.5F, blockPos.getY(), k + 0.5F, random.nextFloat() * 360.0F, 0.0F);
+                            world.spawnEntity(mobEntity);
+                            entityData = mobEntity.initialize(world.getLocalDifficulty(new BlockPos(mobEntity)), entityData);
+                            bl = true;
                         }
 
-                        var11 += var6.nextInt(5) - var6.nextInt(5);
+                        j += random.nextInt(5) - random.nextInt(5);
 
-                        for (var12 += var6.nextInt(5) - var6.nextInt(5);
-                            var11 < var2 || var11 >= var2 + var4 || var12 < var3 || var12 >= var3 + var4;
-                            var12 = var14 + var6.nextInt(5) - var6.nextInt(5)
+                        for (k += random.nextInt(5) - random.nextInt(5);
+                            j < x || j >= x + randomX || k < z || k >= z + randomX;
+                            k = m + random.nextInt(5) - random.nextInt(5)
                         ) {
-                            var11 = var13 + var6.nextInt(5) - var6.nextInt(5);
+                            j = l + random.nextInt(5) - random.nextInt(5);
                         }
                     }
                 }

@@ -1,12 +1,14 @@
 package net.minecraft.client.gl;
 
+import com.google.common.collect.Maps;
 import com.mojang.blaze3d.platform.GLX;
 import java.io.BufferedInputStream;
+import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.ByteBuffer;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1875;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import org.apache.commons.io.IOUtils;
@@ -15,27 +17,27 @@ import org.lwjgl.BufferUtils;
 
 @Environment(EnvType.CLIENT)
 public class GlShader {
-    private final class_1875 field_8057;
+    private final GlShader.Type type;
     private final String name;
     private int shaderRef;
     private int refCount = 0;
 
-    private GlShader(class_1875 var1, int var2, String var3) {
-        this.field_8057 = var1;
-        this.shaderRef = var2;
-        this.name = var3;
+    private GlShader(GlShader.Type type, int i, String string) {
+        this.type = type;
+        this.shaderRef = i;
+        this.name = string;
     }
 
-    public void attachShader(JsonGlProgram var1) {
+    public void attachShader(JsonGlProgram program) {
         this.refCount++;
-        GLX.gl20GetAttachShader(var1.getProgramRef(), this.shaderRef);
+        GLX.gl20GetAttachShader(program.getProgramRef(), this.shaderRef);
     }
 
-    public void deleteShader(JsonGlProgram var1) {
+    public void deleteShader(JsonGlProgram program) {
         this.refCount--;
         if (this.refCount <= 0) {
             GLX.gl20DeleteShader(this.shaderRef);
-            this.field_8057.method_6969().remove(this.name);
+            this.type.getLoadedShaders().remove(this.name);
         }
     }
 
@@ -43,37 +45,70 @@ public class GlShader {
         return this.name;
     }
 
-    public static GlShader method_6964(ResourceManager var0, class_1875 var1, String var2) {
-        GlShader var3 = (GlShader)var1.method_6969().get(var2);
-        if (var3 == null) {
-            Identifier var4 = new Identifier("shaders/program/" + var2 + var1.method_6967());
-            BufferedInputStream var5 = new BufferedInputStream(var0.getResource(var4).getInputStream());
-            byte[] var6 = readInputStream(var5);
-            ByteBuffer var7 = BufferUtils.createByteBuffer(var6.length);
-            var7.put(var6);
-            ((Buffer)var7).position(0);
-            int var8 = GLX.gl20CreateShader(var1.method_6968());
-            GLX.gl20ShaderSource(var8, var7);
-            GLX.gl20CompileShader(var8);
-            if (GLX.gl20GetShaderi(var8, GLX.compileStatus) == 0) {
-                String var9 = StringUtils.trim(GLX.gl20GetShaderInfoLog(var8, 32768));
-                ShaderParseException var10 = new ShaderParseException("Couldn't compile " + var1.method_6966() + " program: " + var9);
-                var10.addFaultyFile(var4.getPath());
-                throw var10;
+    public static GlShader createShader(ResourceManager manager, GlShader.Type type, String name) throws IOException {
+        GlShader glShader = type.getLoadedShaders().get(name);
+        if (glShader == null) {
+            Identifier identifier = new Identifier("shaders/program/" + name + type.getFileExtension());
+            BufferedInputStream bufferedInputStream = new BufferedInputStream(manager.getResource(identifier).getInputStream());
+            byte[] bs = readInputStream(bufferedInputStream);
+            ByteBuffer byteBuffer = BufferUtils.createByteBuffer(bs.length);
+            byteBuffer.put(bs);
+            ((Buffer)byteBuffer).position(0);
+            int i = GLX.gl20CreateShader(type.getGlType());
+            GLX.gl20ShaderSource(i, byteBuffer);
+            GLX.gl20CompileShader(i);
+            if (GLX.gl20GetShaderi(i, GLX.compileStatus) == 0) {
+                String string = StringUtils.trim(GLX.gl20GetShaderInfoLog(i, 32768));
+                ShaderParseException shaderParseException = new ShaderParseException("Couldn't compile " + type.getName() + " program: " + string);
+                shaderParseException.addFaultyFile(identifier.getPath());
+                throw shaderParseException;
             }
 
-            var3 = new GlShader(var1, var8, var2);
-            var1.method_6969().put(var2, var3);
+            glShader = new GlShader(type, i, name);
+            type.getLoadedShaders().put(name, glShader);
         }
 
-        return var3;
+        return glShader;
     }
 
-    protected static byte[] readInputStream(BufferedInputStream var0) {
+    protected static byte[] readInputStream(BufferedInputStream stream) throws IOException {
         try {
-            return IOUtils.toByteArray(var0);
+            return IOUtils.toByteArray(stream);
         } finally {
-            var0.close();
+            stream.close();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Type {
+        VERTEX("vertex", ".vsh", GLX.vertexShader),
+        FRAGMENT("fragment", ".fsh", GLX.fragmentShader);
+
+        private final String name;
+        private final String fileExtension;
+        private final int glType;
+        private final Map<String, GlShader> loadedShaders = Maps.newHashMap();
+
+        Type(String string, String string2, int i) {
+            this.name = string;
+            this.fileExtension = string2;
+            this.glType = i;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        protected String getFileExtension() {
+            return this.fileExtension;
+        }
+
+        protected int getGlType() {
+            return this.glType;
+        }
+
+        protected Map<String, GlShader> getLoadedShaders() {
+            return this.loadedShaders;
         }
     }
 }

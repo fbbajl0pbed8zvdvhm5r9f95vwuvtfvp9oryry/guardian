@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketAddress;
 import java.net.SocketTimeoutException;
 import java.util.Iterator;
 import java.util.Map;
@@ -20,23 +21,23 @@ public class RconServer extends RconBase {
     private String hostname;
     private ServerSocket listener;
     private String password;
-    private Map clients;
+    private Map<SocketAddress, RconClient> clients;
 
-    public RconServer(DedicatedServer var1) {
-        super(var1, "RCON Listener");
-        this.port = var1.getIntOrDefault("rcon.port", 0);
-        this.password = var1.getOrDefault("rcon.password", "");
-        this.hostname = var1.getHostname();
-        this.defaultPort = var1.getPort();
+    public RconServer(DedicatedServer dedicatedServer) {
+        super(dedicatedServer, "RCON Listener");
+        this.port = dedicatedServer.getIntOrDefault("rcon.port", 0);
+        this.password = dedicatedServer.getOrDefault("rcon.password", "");
+        this.hostname = dedicatedServer.getHostname();
+        this.defaultPort = dedicatedServer.getPort();
         if (0 == this.port) {
             this.port = this.defaultPort + 10;
             this.info("Setting default rcon port to " + this.port);
-            var1.setProperty("rcon.port", this.port);
+            dedicatedServer.setProperty("rcon.port", this.port);
             if (0 == this.password.length()) {
-                var1.setProperty("rcon.password", "");
+                dedicatedServer.setProperty("rcon.password", "");
             }
 
-            var1.saveAbstractPropertiesHandler();
+            dedicatedServer.saveAbstractPropertiesHandler();
         }
 
         if (0 == this.hostname.length()) {
@@ -52,12 +53,12 @@ public class RconServer extends RconBase {
     }
 
     private void removeStoppedClients() {
-        Iterator var1 = this.clients.entrySet().iterator();
+        Iterator<Entry<SocketAddress, RconClient>> iterator = this.clients.entrySet().iterator();
 
-        while (var1.hasNext()) {
-            Entry var2 = (Entry)var1.next();
-            if (!((RconClient)var2.getValue()).isRunning()) {
-                var1.remove();
+        while (iterator.hasNext()) {
+            Entry<SocketAddress, RconClient> entry = iterator.next();
+            if (!entry.getValue().isRunning()) {
+                iterator.remove();
             }
         }
     }
@@ -69,17 +70,17 @@ public class RconServer extends RconBase {
         try {
             while (this.running) {
                 try {
-                    Socket var1 = this.listener.accept();
-                    var1.setSoTimeout(500);
-                    RconClient var2 = new RconClient(this.server, var1);
-                    var2.start();
-                    this.clients.put(var1.getRemoteSocketAddress(), var2);
+                    Socket socket = this.listener.accept();
+                    socket.setSoTimeout(500);
+                    RconClient rconClient = new RconClient(this.server, socket);
+                    rconClient.start();
+                    this.clients.put(socket.getRemoteSocketAddress(), rconClient);
                     this.removeStoppedClients();
-                } catch (SocketTimeoutException var7) {
+                } catch (SocketTimeoutException socketTimeoutException) {
                     this.removeStoppedClients();
-                } catch (IOException var8) {
+                } catch (IOException iOException) {
                     if (this.running) {
-                        this.info("IO: " + var8.getMessage());
+                        this.info("IO: " + iOException.getMessage());
                     }
                 }
             }
@@ -99,8 +100,8 @@ public class RconServer extends RconBase {
                 this.listener = new ServerSocket(this.port, 0, InetAddress.getByName(this.hostname));
                 this.listener.setSoTimeout(500);
                 super.start();
-            } catch (IOException var2) {
-                this.warn("Unable to initialise rcon on " + this.hostname + ":" + this.port + " : " + var2.getMessage());
+            } catch (IOException iOException) {
+                this.warn("Unable to initialise rcon on " + this.hostname + ":" + this.port + " : " + iOException.getMessage());
             }
         }
     }

@@ -4,34 +4,34 @@ public class ChunkPos {
     public final int x;
     public final int z;
 
-    public ChunkPos(int var1, int var2) {
-        this.x = var1;
-        this.z = var2;
+    public ChunkPos(int i, int j) {
+        this.x = i;
+        this.z = j;
     }
 
-    public static long getIdFromCoords(int var0, int var1) {
-        return var0 & 4294967295L | (var1 & 4294967295L) << 32;
+    public static long getIdFromCoords(int x, int z) {
+        return x & 4294967295L | (z & 4294967295L) << 32;
     }
 
     @Override
     public int hashCode() {
-        int var1 = 1664525 * this.x + 1013904223;
-        int var2 = 1664525 * (this.z ^ -559038737) + 1013904223;
-        return var1 ^ var2;
+        int i = 1664525 * this.x + 1013904223;
+        int j = 1664525 * (this.z ^ -559038737) + 1013904223;
+        return i ^ j;
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object obj) {
+        if (this == obj) {
             return true;
         }
 
-        if (!(var1 instanceof ChunkPos)) {
+        if (!(obj instanceof ChunkPos)) {
             return false;
         }
 
-        ChunkPos var2 = (ChunkPos)var1;
-        return this.x == var2.x && this.z == var2.z;
+        ChunkPos chunkPos = (ChunkPos)obj;
+        return this.x == chunkPos.x && this.z == chunkPos.z;
     }
 
     public int getCenterX() {
@@ -58,12 +58,12 @@ public class ChunkPos {
         return (this.z << 4) + 15;
     }
 
-    public BlockPos toBlockPos(int var1, int var2, int var3) {
-        return new BlockPos((this.x << 4) + var1, var2, (this.z << 4) + var3);
+    public BlockPos toBlockPos(int offsetX, int y, int offsetZ) {
+        return new BlockPos((this.x << 4) + offsetX, y, (this.z << 4) + offsetZ);
     }
 
-    public BlockPos toBlockPos(int var1) {
-        return new BlockPos(this.getCenterX(), var1, this.getCenterZ());
+    public BlockPos toBlockPos(int y) {
+        return new BlockPos(this.getCenterX(), y, this.getCenterZ());
     }
 
     @Override

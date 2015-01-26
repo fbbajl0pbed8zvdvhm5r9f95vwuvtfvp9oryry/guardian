@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ClickWindowC2SPacket implements Packet {
+public class ClickWindowC2SPacket implements Packet<ServerPlayPacketListener> {
     private int syncId;
     private int slot;
     private int button;
@@ -19,37 +20,37 @@ public class ClickWindowC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public ClickWindowC2SPacket(int var1, int var2, int var3, int var4, ItemStack var5, short var6) {
-        this.syncId = var1;
-        this.slot = var2;
-        this.button = var3;
-        this.selectedStack = var5 != null ? var5.copy() : null;
-        this.transactionId = var6;
-        this.actionType = var4;
+    public ClickWindowC2SPacket(int i, int j, int k, int l, ItemStack itemStack, short s) {
+        this.syncId = i;
+        this.slot = j;
+        this.button = k;
+        this.selectedStack = itemStack != null ? itemStack.copy() : null;
+        this.transactionId = s;
+        this.actionType = l;
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onClickWindow(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.syncId = var1.readByte();
-        this.slot = var1.readShort();
-        this.button = var1.readByte();
-        this.transactionId = var1.readShort();
-        this.actionType = var1.readByte();
-        this.selectedStack = var1.readItemStack();
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onClickWindow(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByte(this.syncId);
-        var1.writeShort(this.slot);
-        var1.writeByte(this.button);
-        var1.writeShort(this.transactionId);
-        var1.writeByte(this.actionType);
-        var1.writeItemStack(this.selectedStack);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.syncId = buf.readByte();
+        this.slot = buf.readShort();
+        this.button = buf.readByte();
+        this.transactionId = buf.readShort();
+        this.actionType = buf.readByte();
+        this.selectedStack = buf.readItemStack();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByte(this.syncId);
+        buf.writeShort(this.slot);
+        buf.writeByte(this.button);
+        buf.writeShort(this.transactionId);
+        buf.writeByte(this.actionType);
+        buf.writeItemStack(this.selectedStack);
     }
 
     public int getSyncId() {

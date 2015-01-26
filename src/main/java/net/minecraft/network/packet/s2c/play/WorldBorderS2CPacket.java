@@ -1,15 +1,15 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2582;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.border.WorldBorder;
 
-public class WorldBorderS2CPacket implements Packet {
-    private class_2582 field_11652;
+public class WorldBorderS2CPacket implements Packet<ClientPlayPacketListener> {
+    private WorldBorderS2CPacket.Type type;
     private int portalTeleportPosLimit;
     private double centerX;
     private double centerZ;
@@ -22,120 +22,129 @@ public class WorldBorderS2CPacket implements Packet {
     public WorldBorderS2CPacket() {
     }
 
-    public WorldBorderS2CPacket(WorldBorder var1, class_2582 var2) {
-        this.field_11652 = var2;
-        this.centerX = var1.getCenterX();
-        this.centerZ = var1.getCenterZ();
-        this.oldSize = var1.getOldSize();
-        this.size = var1.getTargetSize();
-        this.interpolationDuration = var1.getInterpolationDuration();
-        this.portalTeleportPosLimit = var1.getMaxWorldBorderRadius();
-        this.warningBlocks = var1.getWarningBlocks();
-        this.warningTime = var1.getWarningTime();
+    public WorldBorderS2CPacket(WorldBorder worldBorder, WorldBorderS2CPacket.Type type) {
+        this.type = type;
+        this.centerX = worldBorder.getCenterX();
+        this.centerZ = worldBorder.getCenterZ();
+        this.oldSize = worldBorder.getOldSize();
+        this.size = worldBorder.getTargetSize();
+        this.interpolationDuration = worldBorder.getInterpolationDuration();
+        this.portalTeleportPosLimit = worldBorder.getMaxWorldBorderRadius();
+        this.warningBlocks = worldBorder.getWarningBlocks();
+        this.warningTime = worldBorder.getWarningTime();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.field_11652 = (class_2582)var1.readEnumConstant(class_2582.class);
-        switch (this.field_11652) {
+    public void read(PacketByteBuf buf) throws IOException {
+        this.type = buf.readEnumConstant(WorldBorderS2CPacket.Type.class);
+        switch (this.type) {
             case SET_SIZE:
-                this.size = var1.readDouble();
+                this.size = buf.readDouble();
                 break;
             case LERP_SIZE:
-                this.oldSize = var1.readDouble();
-                this.size = var1.readDouble();
-                this.interpolationDuration = var1.readVarLong();
+                this.oldSize = buf.readDouble();
+                this.size = buf.readDouble();
+                this.interpolationDuration = buf.readVarLong();
                 break;
             case SET_CENTER:
-                this.centerX = var1.readDouble();
-                this.centerZ = var1.readDouble();
+                this.centerX = buf.readDouble();
+                this.centerZ = buf.readDouble();
                 break;
             case SET_WARNING_BLOCKS:
-                this.warningBlocks = var1.readVarInt();
+                this.warningBlocks = buf.readVarInt();
                 break;
             case SET_WARNING_TIME:
-                this.warningTime = var1.readVarInt();
+                this.warningTime = buf.readVarInt();
                 break;
             case INITIALIZE:
-                this.centerX = var1.readDouble();
-                this.centerZ = var1.readDouble();
-                this.oldSize = var1.readDouble();
-                this.size = var1.readDouble();
-                this.interpolationDuration = var1.readVarLong();
-                this.portalTeleportPosLimit = var1.readVarInt();
-                this.warningBlocks = var1.readVarInt();
-                this.warningTime = var1.readVarInt();
+                this.centerX = buf.readDouble();
+                this.centerZ = buf.readDouble();
+                this.oldSize = buf.readDouble();
+                this.size = buf.readDouble();
+                this.interpolationDuration = buf.readVarLong();
+                this.portalTeleportPosLimit = buf.readVarInt();
+                this.warningBlocks = buf.readVarInt();
+                this.warningTime = buf.readVarInt();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.field_11652);
-        switch (this.field_11652) {
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeEnum(this.type);
+        switch (this.type) {
             case SET_SIZE:
-                var1.writeDouble(this.size);
+                buf.writeDouble(this.size);
                 break;
             case LERP_SIZE:
-                var1.writeDouble(this.oldSize);
-                var1.writeDouble(this.size);
-                var1.writeVarLong(this.interpolationDuration);
+                buf.writeDouble(this.oldSize);
+                buf.writeDouble(this.size);
+                buf.writeVarLong(this.interpolationDuration);
                 break;
             case SET_CENTER:
-                var1.writeDouble(this.centerX);
-                var1.writeDouble(this.centerZ);
+                buf.writeDouble(this.centerX);
+                buf.writeDouble(this.centerZ);
                 break;
             case SET_WARNING_BLOCKS:
-                var1.writeVarInt(this.warningBlocks);
+                buf.writeVarInt(this.warningBlocks);
                 break;
             case SET_WARNING_TIME:
-                var1.writeVarInt(this.warningTime);
+                buf.writeVarInt(this.warningTime);
                 break;
             case INITIALIZE:
-                var1.writeDouble(this.centerX);
-                var1.writeDouble(this.centerZ);
-                var1.writeDouble(this.oldSize);
-                var1.writeDouble(this.size);
-                var1.writeVarLong(this.interpolationDuration);
-                var1.writeVarInt(this.portalTeleportPosLimit);
-                var1.writeVarInt(this.warningBlocks);
-                var1.writeVarInt(this.warningTime);
+                buf.writeDouble(this.centerX);
+                buf.writeDouble(this.centerZ);
+                buf.writeDouble(this.oldSize);
+                buf.writeDouble(this.size);
+                buf.writeVarLong(this.interpolationDuration);
+                buf.writeVarInt(this.portalTeleportPosLimit);
+                buf.writeVarInt(this.warningBlocks);
+                buf.writeVarInt(this.warningTime);
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onWorldBorder(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onWorldBorder(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public void apply(WorldBorder var1) {
-        switch (this.field_11652) {
+    public void apply(WorldBorder border) {
+        switch (this.type) {
             case SET_SIZE:
-                var1.setSize(this.size);
+                border.setSize(this.size);
                 break;
             case LERP_SIZE:
-                var1.interpolateSize(this.oldSize, this.size, this.interpolationDuration);
+                border.interpolateSize(this.oldSize, this.size, this.interpolationDuration);
                 break;
             case SET_CENTER:
-                var1.setCenter(this.centerX, this.centerZ);
+                border.setCenter(this.centerX, this.centerZ);
                 break;
             case SET_WARNING_BLOCKS:
-                var1.setWarningBlocks(this.warningBlocks);
+                border.setWarningBlocks(this.warningBlocks);
                 break;
             case SET_WARNING_TIME:
-                var1.setWarningTime(this.warningTime);
+                border.setWarningTime(this.warningTime);
                 break;
             case INITIALIZE:
-                var1.setCenter(this.centerX, this.centerZ);
+                border.setCenter(this.centerX, this.centerZ);
                 if (this.interpolationDuration > 0L) {
-                    var1.interpolateSize(this.oldSize, this.size, this.interpolationDuration);
+                    border.interpolateSize(this.oldSize, this.size, this.interpolationDuration);
                 } else {
-                    var1.setSize(this.size);
+                    border.setSize(this.size);
                 }
 
-                var1.setMaxWorldBorderRadius(this.portalTeleportPosLimit);
-                var1.setWarningBlocks(this.warningBlocks);
-                var1.setWarningTime(this.warningTime);
+                border.setMaxWorldBorderRadius(this.portalTeleportPosLimit);
+                border.setWarningBlocks(this.warningBlocks);
+                border.setWarningTime(this.warningTime);
         }
+    }
+
+    public enum Type {
+        SET_SIZE,
+        LERP_SIZE,
+        SET_CENTER,
+        INITIALIZE,
+        SET_WARNING_TIME,
+        SET_WARNING_BLOCKS;
     }
 }
 

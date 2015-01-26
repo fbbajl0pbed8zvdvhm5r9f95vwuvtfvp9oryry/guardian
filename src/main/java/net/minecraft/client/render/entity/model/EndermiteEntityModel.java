@@ -14,33 +14,32 @@ public class EndermiteEntityModel extends EntityModel {
     private final ModelPart[] field_10550 = new ModelPart[field_10549];
 
     public EndermiteEntityModel() {
-        float var1 = -3.5F;
+        float f = -3.5F;
 
-        for (int var2 = 0; var2 < this.field_10550.length; var2++) {
-            this.field_10550[var2] = new ModelPart(this, field_10548[var2][0], field_10548[var2][1]);
-            this.field_10550[var2]
-                .addCuboid(field_10547[var2][0] * -0.5F, 0.0F, field_10547[var2][2] * -0.5F, field_10547[var2][0], field_10547[var2][1], field_10547[var2][2]);
-            this.field_10550[var2].setPivot(0.0F, 24 - field_10547[var2][1], var1);
-            if (var2 < this.field_10550.length - 1) {
-                var1 += (field_10547[var2][2] + field_10547[var2 + 1][2]) * 0.5F;
+        for (int i = 0; i < this.field_10550.length; i++) {
+            this.field_10550[i] = new ModelPart(this, field_10548[i][0], field_10548[i][1]);
+            this.field_10550[i].addCuboid(field_10547[i][0] * -0.5F, 0.0F, field_10547[i][2] * -0.5F, field_10547[i][0], field_10547[i][1], field_10547[i][2]);
+            this.field_10550[i].setPivot(0.0F, 24 - field_10547[i][1], f);
+            if (i < this.field_10550.length - 1) {
+                f += (field_10547[i][2] + field_10547[i + 1][2]) * 0.5F;
             }
         }
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
 
-        for (int var8 = 0; var8 < this.field_10550.length; var8++) {
-            this.field_10550[var8].render(var7);
+        for (int i = 0; i < this.field_10550.length; i++) {
+            this.field_10550[i].render(scale);
         }
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        for (int var8 = 0; var8 < this.field_10550.length; var8++) {
-            this.field_10550[var8].posY = MathHelper.cos(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.01F * (1 + Math.abs(var8 - 2));
-            this.field_10550[var8].pivotX = MathHelper.sin(var3 * 0.9F + var8 * 0.15F * (float) Math.PI) * (float) Math.PI * 0.1F * Math.abs(var8 - 2);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        for (int i = 0; i < this.field_10550.length; i++) {
+            this.field_10550[i].posY = MathHelper.cos(tickDelta * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.01F * (1 + Math.abs(i - 2));
+            this.field_10550[i].pivotX = MathHelper.sin(tickDelta * 0.9F + i * 0.15F * (float) Math.PI) * (float) Math.PI * 0.1F * Math.abs(i - 2);
         }
     }
 }

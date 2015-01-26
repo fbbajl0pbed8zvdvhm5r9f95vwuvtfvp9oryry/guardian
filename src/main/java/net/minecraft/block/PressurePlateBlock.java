@@ -6,49 +6,48 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.util.class_171;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PressurePlateBlock extends AbstractPressurePlateBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    private final class_171 field_298;
+    private final PressurePlateBlock.ActivationRule rule;
 
-    protected PressurePlateBlock(Material var1, class_171 var2) {
-        super(var1);
+    protected PressurePlateBlock(Material material, PressurePlateBlock.ActivationRule activationRule) {
+        super(material);
         this.setDefaultState(this.stateManager.getDefaultState().with(POWERED, false));
-        this.field_298 = var2;
+        this.rule = activationRule;
     }
 
     @Override
-    protected int getRedstoneOutput(BlockState var1) {
-        return var1.get(POWERED) ? 15 : 0;
+    protected int getRedstoneOutput(BlockState state) {
+        return state.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    protected BlockState setRedstoneOutput(BlockState var1, int var2) {
-        return var1.with(POWERED, var2 > 0);
+    protected BlockState setRedstoneOutput(BlockState state, int value) {
+        return state.with(POWERED, value > 0);
     }
 
     @Override
-    protected int getRedstoneOutput(World var1, BlockPos var2) {
-        Box var3 = this.getPlateHitBox(var2);
-        List var4;
-        switch (this.field_298) {
-            case EVERYTHING:
-                var4 = var1.getEntitiesIn(null, var3);
+    protected int getRedstoneOutput(World world, BlockPos pos) {
+        Box box = this.getPlateHitBox(pos);
+        List<? extends Entity> list;
+        switch (this.rule) {
+            case ALL:
+                list = world.getEntitiesIn(null, box);
                 break;
             case MOBS:
-                var4 = var1.getEntitiesInBox(LivingEntity.class, var3);
+                list = world.getEntitiesInBox(LivingEntity.class, box);
                 break;
             default:
                 return 0;
         }
 
-        if (!var4.isEmpty()) {
-            for (Entity var6 : var4) {
-                if (!var6.canAvoidTraps()) {
+        if (!list.isEmpty()) {
+            for (Entity entity : list) {
+                if (!entity.canAvoidTraps()) {
                     return 15;
                 }
             }
@@ -58,18 +57,23 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(POWERED, var1 == 1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(POWERED, data == 1);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return var1.get(POWERED) ? 1 : 0;
+    public int getData(BlockState state) {
+        return state.get(POWERED) ? 1 : 0;
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, POWERED);
+    }
+
+    public enum ActivationRule {
+        ALL,
+        MOBS;
     }
 }
 

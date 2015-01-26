@@ -5,11 +5,12 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.chunk.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.level.LevelProperties;
+import net.minecraft.world.level.storage.WorldSaveException;
 
 public interface SaveHandler {
     LevelProperties getLevelProperties();
 
-    void readSessionLock();
+    void readSessionLock() throws WorldSaveException;
 
     ChunkStorage getChunkWriter(Dimension dim);
 

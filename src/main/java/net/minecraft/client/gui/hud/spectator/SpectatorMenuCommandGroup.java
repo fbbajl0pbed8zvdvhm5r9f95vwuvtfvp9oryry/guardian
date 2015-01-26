@@ -7,7 +7,7 @@ import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public interface SpectatorMenuCommandGroup {
-    List getCommands();
+    List<SpectatorMenuCommand> getCommands();
 
     Text getPrompt();
 }

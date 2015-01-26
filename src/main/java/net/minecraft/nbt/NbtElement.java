@@ -2,15 +2,16 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 
 public abstract class NbtElement {
     public static final String[] TYPES = new String[]{
         "END", "BYTE", "SHORT", "INT", "LONG", "FLOAT", "DOUBLE", "BYTE[]", "STRING", "LIST", "COMPOUND", "INT[]"
     };
 
-    abstract void write(DataOutput output);
+    abstract void write(DataOutput output) throws IOException;
 
-    abstract void read(DataInput input, int depth, PositionTracker tracker);
+    abstract void read(DataInput input, int depth, PositionTracker tracker) throws IOException;
 
     @Override
     public abstract String toString();
@@ -20,8 +21,8 @@ public abstract class NbtElement {
     protected NbtElement() {
     }
 
-    protected static NbtElement createFromType(byte var0) {
-        switch (var0) {
+    protected static NbtElement createFromType(byte id) {
+        switch (id) {
             case 0:
                 return new NbtEnd();
             case 1:
@@ -58,13 +59,13 @@ public abstract class NbtElement {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (!(var1 instanceof NbtElement)) {
+    public boolean equals(Object other) {
+        if (!(other instanceof NbtElement)) {
             return false;
         }
 
-        NbtElement var2 = (NbtElement)var1;
-        return this.getType() == var2.getType();
+        NbtElement nbtElement = (NbtElement)other;
+        return this.getType() == nbtElement.getType();
     }
 
     @Override
@@ -74,6 +75,23 @@ public abstract class NbtElement {
 
     protected String asString() {
         return this.toString();
+    }
+
+    public abstract static class AbstractNbtNumber extends NbtElement {
+        protected AbstractNbtNumber() {
+        }
+
+        public abstract long longValue();
+
+        public abstract int intValue();
+
+        public abstract short shortValue();
+
+        public abstract byte byteValue();
+
+        public abstract double doubleValue();
+
+        public abstract float floatValue();
     }
 }
 

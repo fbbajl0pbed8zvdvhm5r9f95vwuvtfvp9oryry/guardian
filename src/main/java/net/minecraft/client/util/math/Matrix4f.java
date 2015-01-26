@@ -5,23 +5,23 @@ import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
 public class Matrix4f extends org.lwjgl.util.vector.Matrix4f {
-    public Matrix4f(float[] var1) {
-        this.m00 = var1[0];
-        this.m01 = var1[1];
-        this.m02 = var1[2];
-        this.m03 = var1[3];
-        this.m10 = var1[4];
-        this.m11 = var1[5];
-        this.m12 = var1[6];
-        this.m13 = var1[7];
-        this.m20 = var1[8];
-        this.m21 = var1[9];
-        this.m22 = var1[10];
-        this.m23 = var1[11];
-        this.m30 = var1[12];
-        this.m31 = var1[13];
-        this.m32 = var1[14];
-        this.m33 = var1[15];
+    public Matrix4f(float[] fs) {
+        this.m00 = fs[0];
+        this.m01 = fs[1];
+        this.m02 = fs[2];
+        this.m03 = fs[3];
+        this.m10 = fs[4];
+        this.m11 = fs[5];
+        this.m12 = fs[6];
+        this.m13 = fs[7];
+        this.m20 = fs[8];
+        this.m21 = fs[9];
+        this.m22 = fs[10];
+        this.m23 = fs[11];
+        this.m30 = fs[12];
+        this.m31 = fs[13];
+        this.m32 = fs[14];
+        this.m33 = fs[15];
     }
 
     public Matrix4f() {

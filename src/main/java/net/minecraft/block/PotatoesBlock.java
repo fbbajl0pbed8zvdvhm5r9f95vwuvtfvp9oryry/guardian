@@ -18,11 +18,11 @@ public class PotatoesBlock extends CropBlock {
     }
 
     @Override
-    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.randomDropAsItem(var1, var2, var3, var4, var5);
-        if (!var1.isClient) {
-            if ((Integer)var3.get(AGE) >= 7 && var1.random.nextInt(50) == 0) {
-                onBlockBreak(var1, var2, new ItemStack(Items.POISONOUS_POTATO));
+    public void randomDropAsItem(World world, BlockPos pos, BlockState state, float chance, int id) {
+        super.randomDropAsItem(world, pos, state, chance, id);
+        if (!world.isClient) {
+            if (state.get(AGE) >= 7 && world.random.nextInt(50) == 0) {
+                onBlockBreak(world, pos, new ItemStack(Items.POISONOUS_POTATO));
             }
         }
     }

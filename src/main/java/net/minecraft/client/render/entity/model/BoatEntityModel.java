@@ -15,20 +15,20 @@ public class BoatEntityModel extends EntityModel {
         this.boatParts[2] = new ModelPart(this, 0, 0);
         this.boatParts[3] = new ModelPart(this, 0, 0);
         this.boatParts[4] = new ModelPart(this, 0, 0);
-        byte var1 = 24;
-        byte var2 = 6;
-        byte var3 = 20;
-        byte var4 = 4;
-        this.boatParts[0].addCuboid(-var1 / 2, -var3 / 2 + 2, -3.0F, var1, var3 - 4, 4, 0.0F);
-        this.boatParts[0].setPivot(0.0F, var4, 0.0F);
-        this.boatParts[1].addCuboid(-var1 / 2 + 2, -var2 - 1, -1.0F, var1 - 4, var2, 2, 0.0F);
-        this.boatParts[1].setPivot(-var1 / 2 + 1, var4, 0.0F);
-        this.boatParts[2].addCuboid(-var1 / 2 + 2, -var2 - 1, -1.0F, var1 - 4, var2, 2, 0.0F);
-        this.boatParts[2].setPivot(var1 / 2 - 1, var4, 0.0F);
-        this.boatParts[3].addCuboid(-var1 / 2 + 2, -var2 - 1, -1.0F, var1 - 4, var2, 2, 0.0F);
-        this.boatParts[3].setPivot(0.0F, var4, -var3 / 2 + 1);
-        this.boatParts[4].addCuboid(-var1 / 2 + 2, -var2 - 1, -1.0F, var1 - 4, var2, 2, 0.0F);
-        this.boatParts[4].setPivot(0.0F, var4, var3 / 2 - 1);
+        int i = 24;
+        int j = 6;
+        int k = 20;
+        int l = 4;
+        this.boatParts[0].addCuboid(-i / 2, -k / 2 + 2, -3.0F, i, k - 4, 4, 0.0F);
+        this.boatParts[0].setPivot(0.0F, l, 0.0F);
+        this.boatParts[1].addCuboid(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
+        this.boatParts[1].setPivot(-i / 2 + 1, l, 0.0F);
+        this.boatParts[2].addCuboid(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
+        this.boatParts[2].setPivot(i / 2 - 1, l, 0.0F);
+        this.boatParts[3].addCuboid(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
+        this.boatParts[3].setPivot(0.0F, l, -k / 2 + 1);
+        this.boatParts[4].addCuboid(-i / 2 + 2, -j - 1, -1.0F, i - 4, j, 2, 0.0F);
+        this.boatParts[4].setPivot(0.0F, l, k / 2 - 1);
         this.boatParts[0].posX = (float) (Math.PI / 2);
         this.boatParts[1].posY = (float) (Math.PI * 3.0 / 2.0);
         this.boatParts[2].posY = (float) (Math.PI / 2);
@@ -36,9 +36,9 @@ public class BoatEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        for (int var8 = 0; var8 < 5; var8++) {
-            this.boatParts[var8].render(var7);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        for (int i = 0; i < 5; i++) {
+            this.boatParts[i].render(scale);
         }
     }
 }

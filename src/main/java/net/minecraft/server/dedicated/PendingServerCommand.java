@@ -9,9 +9,9 @@ public class PendingServerCommand {
     public final String command;
     public final CommandSource source;
 
-    public PendingServerCommand(String var1, CommandSource var2) {
-        this.command = var1;
-        this.source = var2;
+    public PendingServerCommand(String string, CommandSource commandSource) {
+        this.command = string;
+        this.source = commandSource;
     }
 }
 

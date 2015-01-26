@@ -21,13 +21,13 @@ public class TemptGoal extends Goal {
     private boolean canBeScared;
     private boolean field_3620;
 
-    public TemptGoal(PathAwareEntity var1, double var2, Item var4, boolean var5) {
-        this.mob = var1;
-        this.speed = var2;
-        this.food = var4;
-        this.canBeScared = var5;
+    public TemptGoal(PathAwareEntity pathAwareEntity, double d, Item item, boolean bl) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
+        this.food = item;
+        this.canBeScared = bl;
         this.setCategoryBits(3);
-        if (!(var1.getNavigation() instanceof MobNavigation)) {
+        if (!(pathAwareEntity.getNavigation() instanceof MobNavigation)) {
             throw new IllegalArgumentException("Unsupported mob type for TemptGoal");
         }
     }
@@ -44,8 +44,8 @@ public class TemptGoal extends Goal {
             return false;
         }
 
-        ItemStack var1 = this.closestPlayer.getMainHandStack();
-        return var1 == null ? false : var1.getItem() == this.food;
+        ItemStack itemStack = this.closestPlayer.getMainHandStack();
+        return itemStack == null ? false : itemStack.getItem() == this.food;
     }
 
     @Override

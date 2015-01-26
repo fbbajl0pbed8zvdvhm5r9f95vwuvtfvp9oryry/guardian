@@ -5,15 +5,15 @@ import io.netty.channel.ChannelHandlerContext;
 import io.netty.handler.codec.MessageToByteEncoder;
 import javax.crypto.Cipher;
 
-public class PacketEncryptor extends MessageToByteEncoder {
+public class PacketEncryptor extends MessageToByteEncoder<ByteBuf> {
     private final PacketEncryptionManager manager;
 
-    public PacketEncryptor(Cipher var1) {
-        this.manager = new PacketEncryptionManager(var1);
+    public PacketEncryptor(Cipher cipher) {
+        this.manager = new PacketEncryptionManager(cipher);
     }
 
-    protected void encode(ChannelHandlerContext var1, ByteBuf var2, ByteBuf var3) {
-        this.manager.encrypt(var2, var3);
+    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) throws Exception {
+        this.manager.encrypt(byteBuf, byteBuf2);
     }
 }
 

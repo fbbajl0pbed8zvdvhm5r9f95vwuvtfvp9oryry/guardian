@@ -6,9 +6,9 @@ import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.BiPedModel;
 
 @Environment(EnvType.CLIENT)
-public class ArmorRenderer extends ArmorFeatureRenderer {
-    public ArmorRenderer(LivingEntityRenderer var1) {
-        super(var1);
+public class ArmorRenderer extends ArmorFeatureRenderer<BiPedModel> {
+    public ArmorRenderer(LivingEntityRenderer<?> livingEntityRenderer) {
+        super(livingEntityRenderer);
     }
 
     @Override
@@ -17,31 +17,31 @@ public class ArmorRenderer extends ArmorFeatureRenderer {
         this.firstLayer = new BiPedModel(1.0F);
     }
 
-    protected void setVisible(BiPedModel var1, int var2) {
-        this.setVisible(var1);
-        switch (var2) {
+    protected void setVisible(BiPedModel biPedModel, int i) {
+        this.setVisible(biPedModel);
+        switch (i) {
             case 1:
-                var1.rightLeg.visible = true;
-                var1.leftLeg.visible = true;
+                biPedModel.rightLeg.visible = true;
+                biPedModel.leftLeg.visible = true;
                 break;
             case 2:
-                var1.body.visible = true;
-                var1.rightLeg.visible = true;
-                var1.leftLeg.visible = true;
+                biPedModel.body.visible = true;
+                biPedModel.rightLeg.visible = true;
+                biPedModel.leftLeg.visible = true;
                 break;
             case 3:
-                var1.body.visible = true;
-                var1.rightArm.visible = true;
-                var1.leftArm.visible = true;
+                biPedModel.body.visible = true;
+                biPedModel.rightArm.visible = true;
+                biPedModel.leftArm.visible = true;
                 break;
             case 4:
-                var1.head.visible = true;
-                var1.hat.visible = true;
+                biPedModel.head.visible = true;
+                biPedModel.hat.visible = true;
         }
     }
 
-    protected void setVisible(BiPedModel var1) {
-        var1.setVisible(false);
+    protected void setVisible(BiPedModel bipedModel) {
+        bipedModel.setVisible(false);
     }
 }
 

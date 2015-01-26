@@ -1,7 +1,5 @@
 package net.minecraft.block;
 
-import net.minecraft.class_2196;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -9,6 +7,7 @@ import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -16,17 +15,17 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class LeverBlock extends Block {
-    public static final EnumProperty FACING = EnumProperty.of("facing", class_2196.class);
+    public static final EnumProperty<LeverBlock.LeverType> FACING = EnumProperty.of("facing", LeverBlock.LeverType.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
 
     protected LeverBlock() {
         super(Material.DECORATION);
-        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, class_2196.NORTH).with(POWERED, false));
+        this.setDefaultState(this.stateManager.getDefaultState().with(FACING, LeverBlock.LeverType.NORTH).with(POWERED, false));
         this.setItemGroup(ItemGroup.REDSTONE);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -41,14 +40,14 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        return canHoldLever(var1, var2, var3.getOpposite());
+    public boolean canBePlacedAdjacent(World world, BlockPos pos, Direction direction) {
+        return canHoldLever(world, pos, direction.getOpposite());
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        for (Direction var6 : Direction.values()) {
-            if (canHoldLever(var1, var2, var6)) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (canHoldLever(world, pos, direction)) {
                 return true;
             }
         }
@@ -56,28 +55,30 @@ public class LeverBlock extends Block {
         return false;
     }
 
-    protected static boolean canHoldLever(World var0, BlockPos var1, Direction var2) {
-        return AbstractButtonBlock.canHoldButton(var0, var1, var2);
+    protected static boolean canHoldLever(World world, BlockPos pos, Direction dir) {
+        return AbstractButtonBlock.canHoldButton(world, pos, dir);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = this.getDefaultState().with(POWERED, false);
-        if (canHoldLever(var1, var2, var3.getOpposite())) {
-            return var9.with(FACING, class_2196.method_8813(var3, var8.getHorizontalDirection()));
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        BlockState blockState = this.getDefaultState().with(POWERED, false);
+        if (canHoldLever(world, pos, dir.getOpposite())) {
+            return blockState.with(FACING, LeverBlock.LeverType.getByDirection(dir, entity.getHorizontalDirection()));
         }
 
-        for (Direction var11 : class_2560.HORIZONTAL) {
-            if (var11 != var3 && canHoldLever(var1, var2, var11.getOpposite())) {
-                return var9.with(FACING, class_2196.method_8813(var11, var8.getHorizontalDirection()));
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (direction != dir && canHoldLever(world, pos, direction.getOpposite())) {
+                return blockState.with(FACING, LeverBlock.LeverType.getByDirection(direction, entity.getHorizontalDirection()));
             }
         }
 
-        return World.isOpaque(var1, var2.down()) ? var9.with(FACING, class_2196.method_8813(Direction.UP, var8.getHorizontalDirection())) : var9;
+        return World.isOpaque(world, pos.down())
+            ? blockState.with(FACING, LeverBlock.LeverType.getByDirection(Direction.UP, entity.getHorizontalDirection()))
+            : blockState;
     }
 
-    public static int getDataFromDirection(Direction var0) {
-        switch (var0) {
+    public static int getDataFromDirection(Direction dir) {
+        switch (dir) {
             case DOWN:
                 return 0;
             case UP:
@@ -96,88 +97,88 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (this.placeLever(var1, var2, var3) && !canHoldLever(var1, var2, ((class_2196)var3.get(FACING)).method_8814().getOpposite())) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (this.placeLever(world, pos, state) && !canHoldLever(world, pos, state.get(FACING).getDirection().getOpposite())) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
     }
 
-    private boolean placeLever(World var1, BlockPos var2, BlockState var3) {
-        if (this.canBePlacedAtPos(var1, var2)) {
+    private boolean placeLever(World world, BlockPos pos, BlockState state) {
+        if (this.canBePlacedAtPos(world, pos)) {
             return true;
         }
 
-        this.dropAsItem(var1, var2, var3, 0);
-        var1.setAir(var2);
+        this.dropAsItem(world, pos, state, 0);
+        world.setAir(pos);
         return false;
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        float var3 = 0.1875F;
-        switch ((class_2196)var1.getBlockState(var2).get(FACING)) {
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        float f = 0.1875F;
+        switch ((LeverBlock.LeverType)view.getBlockState(pos).get(FACING)) {
             case EAST:
-                this.setBoundingBox(0.0F, 0.2F, 0.5F - var3, var3 * 2.0F, 0.8F, 0.5F + var3);
+                this.setBoundingBox(0.0F, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f);
                 break;
             case WEST:
-                this.setBoundingBox(1.0F - var3 * 2.0F, 0.2F, 0.5F - var3, 1.0F, 0.8F, 0.5F + var3);
+                this.setBoundingBox(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0F, 0.8F, 0.5F + f);
                 break;
             case SOUTH:
-                this.setBoundingBox(0.5F - var3, 0.2F, 0.0F, 0.5F + var3, 0.8F, var3 * 2.0F);
+                this.setBoundingBox(0.5F - f, 0.2F, 0.0F, 0.5F + f, 0.8F, f * 2.0F);
                 break;
             case NORTH:
-                this.setBoundingBox(0.5F - var3, 0.2F, 1.0F - var3 * 2.0F, 0.5F + var3, 0.8F, 1.0F);
+                this.setBoundingBox(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0F);
                 break;
             case UP_Z:
             case UP_X:
-                var3 = 0.25F;
-                this.setBoundingBox(0.5F - var3, 0.0F, 0.5F - var3, 0.5F + var3, 0.6F, 0.5F + var3);
+                f = 0.25F;
+                this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f);
                 break;
             case DOWN_X:
             case DOWN_Z:
-                var3 = 0.25F;
-                this.setBoundingBox(0.5F - var3, 0.4F, 0.5F - var3, 0.5F + var3, 1.0F, 0.5F + var3);
+                f = 0.25F;
+                this.setBoundingBox(0.5F - f, 0.4F, 0.5F - f, 0.5F + f, 1.0F, 0.5F + f);
         }
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (world.isClient) {
             return true;
         }
 
-        var3 = var3.withDefaultValue(POWERED);
-        var1.setBlockState(var2, var3, 3);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "random.click", 0.3F, var3.get(POWERED) ? 0.6F : 0.5F);
-        var1.updateNeighborsAlways(var2, this);
-        Direction var9 = ((class_2196)var3.get(FACING)).method_8814();
-        var1.updateNeighborsAlways(var2.offset(var9.getOpposite()), this);
+        state = state.withDefaultValue(POWERED);
+        world.setBlockState(pos, state, 3);
+        world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "random.click", 0.3F, state.get(POWERED) ? 0.6F : 0.5F);
+        world.updateNeighborsAlways(pos, this);
+        Direction direction2 = state.get(FACING).getDirection();
+        world.updateNeighborsAlways(pos.offset(direction2.getOpposite()), this);
         return true;
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        if ((Boolean)var3.get(POWERED)) {
-            var1.updateNeighborsAlways(var2, this);
-            Direction var4 = ((class_2196)var3.get(FACING)).method_8814();
-            var1.updateNeighborsAlways(var2.offset(var4.getOpposite()), this);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        if (state.get(POWERED)) {
+            world.updateNeighborsAlways(pos, this);
+            Direction direction = state.get(FACING).getDirection();
+            world.updateNeighborsAlways(pos.offset(direction.getOpposite()), this);
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return var3.get(POWERED) ? 15 : 0;
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return state.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        if (!(Boolean)var3.get(POWERED)) {
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        if (!state.get(POWERED)) {
             return 0;
         } else {
-            return ((class_2196)var3.get(FACING)).method_8814() == var4 ? 15 : 0;
+            return state.get(FACING).getDirection() == facing ? 15 : 0;
         }
     }
 
@@ -187,24 +188,111 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(FACING, class_2196.method_8812(var1 & 7)).with(POWERED, (var1 & 8) > 0);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(FACING, LeverBlock.LeverType.getById(data & 7)).with(POWERED, (data & 8) > 0);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((class_2196)var1.get(FACING)).method_8811();
-        if ((Boolean)var1.get(POWERED)) {
-            var2 |= 8;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(FACING).getId();
+        if (state.get(POWERED)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, FACING, POWERED);
+    }
+
+    public enum LeverType implements StringIdentifiable {
+        DOWN_X(0, "down_x", Direction.DOWN),
+        EAST(1, "east", Direction.EAST),
+        WEST(2, "west", Direction.WEST),
+        SOUTH(3, "south", Direction.SOUTH),
+        NORTH(4, "north", Direction.NORTH),
+        UP_Z(5, "up_z", Direction.UP),
+        UP_X(6, "up_x", Direction.UP),
+        DOWN_Z(7, "down_z", Direction.DOWN);
+
+        private static final LeverBlock.LeverType[] TYPES = new LeverBlock.LeverType[values().length];
+        private final int id;
+        private final String name;
+        private final Direction direction;
+
+        LeverType(int i, String string, Direction direction) {
+            this.id = i;
+            this.name = string;
+            this.direction = direction;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public Direction getDirection() {
+            return this.direction;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static LeverBlock.LeverType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        public static LeverBlock.LeverType getByDirection(Direction dir1, Direction dir2) {
+            switch (dir1) {
+                case DOWN:
+                    switch (dir2.getAxis()) {
+                        case X:
+                            return DOWN_X;
+                        case Z:
+                            return DOWN_Z;
+                        default:
+                            throw new IllegalArgumentException("Invalid entityFacing " + dir2 + " for facing " + dir1);
+                    }
+                case UP:
+                    switch (dir2.getAxis()) {
+                        case X:
+                            return UP_X;
+                        case Z:
+                            return UP_Z;
+                        default:
+                            throw new IllegalArgumentException("Invalid entityFacing " + dir2 + " for facing " + dir1);
+                    }
+                case NORTH:
+                    return NORTH;
+                case SOUTH:
+                    return SOUTH;
+                case WEST:
+                    return WEST;
+                case EAST:
+                    return EAST;
+                default:
+                    throw new IllegalArgumentException("Invalid facing: " + dir1);
+            }
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        static {
+            for (LeverBlock.LeverType leverType : values()) {
+                TYPES[leverType.getId()] = leverType;
+            }
+        }
     }
 }
 

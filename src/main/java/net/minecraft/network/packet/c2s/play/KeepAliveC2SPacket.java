@@ -1,34 +1,35 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class KeepAliveC2SPacket implements Packet {
+public class KeepAliveC2SPacket implements Packet<ServerPlayPacketListener> {
     private int time;
 
     public KeepAliveC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public KeepAliveC2SPacket(int var1) {
-        this.time = var1;
+    public KeepAliveC2SPacket(int i) {
+        this.time = i;
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onKeepAlive(this);
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.time = var1.readVarInt();
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onKeepAlive(this);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.time);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.time = buf.readVarInt();
+    }
+
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.time);
     }
 
     public int getTime() {

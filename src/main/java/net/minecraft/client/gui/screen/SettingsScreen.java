@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4742;
 import net.minecraft.client.gui.screen.options.ChatOptionsScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.gui.screen.options.LanguageOptionsScreen;
@@ -12,51 +11,54 @@ import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.LockButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
-import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.sound.SoundManager;
+import net.minecraft.client.sound.WeightedSoundSet;
 import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
 public class SettingsScreen extends Screen implements IdentifiableBooleanConsumer {
-    private static final GameOption[] field_1216 = new GameOption[]{GameOption.FOV};
+    private static final GameOptions.Option[] OPTIONS = new GameOptions.Option[]{GameOptions.Option.FIELD_OF_VIEW};
     private final Screen parent;
     private final GameOptions options;
     private ButtonWidget difficultyButton;
     private LockButtonWidget lockDifficultyButton;
     protected String title = "Options";
 
-    public SettingsScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public SettingsScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
     public void init() {
-        int var1 = 0;
+        int i = 0;
         this.title = I18n.translate("options.title");
 
-        for (GameOption var5 : field_1216) {
-            if (var5.method_879()) {
-                this.buttons
-                    .add(new OptionSliderWidget(var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5));
+        for (GameOptions.Option option : OPTIONS) {
+            if (option.isNumeric()) {
+                this.buttons.add(new OptionSliderWidget(option.getOrdinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), option));
             } else {
-                OptionButtonWidget var6 = new OptionButtonWidget(
-                    var5.method_882(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), var5, this.options.getStringOption(var5)
+                OptionButtonWidget optionButtonWidget = new OptionButtonWidget(
+                    option.getOrdinal(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), option, this.options.getValueMessage(option)
                 );
-                this.buttons.add(var6);
+                this.buttons.add(optionButtonWidget);
             }
 
-            var1++;
+            i++;
         }
 
         if (this.client.world != null) {
-            Difficulty var7 = this.client.world.getGlobalDifficulty();
+            Difficulty difficulty = this.client.world.getGlobalDifficulty();
             this.difficultyButton = new ButtonWidget(
-                108, this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 - 12 + 24 * (var1 >> 1), 150, 20, this.getDifficultyButtonText(var7)
+                108, this.width / 2 - 155 + i % 2 * 160, this.height / 6 - 12 + 24 * (i >> 1), 150, 20, this.getDifficultyButtonText(difficulty)
             );
             this.buttons.add(this.difficultyButton);
             if (this.client.isInSingleplayer() && !this.client.world.getLevelProperties().isHardcore()) {
@@ -72,7 +74,20 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
         }
 
         this.buttons.add(new ButtonWidget(110, this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")));
-        this.buttons.add(new class_4742(this, 8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings..."));
+        this.buttons
+            .add(
+                new ButtonWidget(8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings...") {
+                    @Override
+                    public void playDownSound(SoundManager soundManager) {
+                        WeightedSoundSet weightedSoundSet = soundManager.getSoundSet(
+                            SoundCategory.ANIMALS, SoundCategory.BLOCKS, SoundCategory.MOBS, SoundCategory.PLAYERS, SoundCategory.WEATHER
+                        );
+                        if (weightedSoundSet != null) {
+                            soundManager.play(PositionedSoundInstance.master(weightedSoundSet.getIdentifier(), 0.5F));
+                        }
+                    }
+                }
+            );
         this.buttons.add(new ButtonWidget(106, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
         this.buttons.add(new ButtonWidget(107, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
         this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
@@ -84,18 +99,18 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
-    public String getDifficultyButtonText(Difficulty var1) {
-        LiteralText var2 = new LiteralText("");
-        var2.append(new TranslatableText("options.difficulty"));
-        var2.append(": ");
-        var2.append(new TranslatableText(var1.getName()));
-        return var2.asFormattedString();
+    public String getDifficultyButtonText(Difficulty difficulty) {
+        Text text = new LiteralText("");
+        text.append(new TranslatableText("options.difficulty"));
+        text.append(": ");
+        text.append(new TranslatableText(difficulty.getName()));
+        return text.asFormattedString();
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
+    public void confirmResult(boolean confirmed, int id) {
         this.client.setScreen(this);
-        if (var2 == 109 && var1 && this.client.world != null) {
+        if (id == 109 && confirmed && this.client.world != null) {
             this.client.world.getLevelProperties().setDifficultyLocked(true);
             this.lockDifficultyButton.setLocked(true);
             this.lockDifficultyButton.active = false;
@@ -104,20 +119,20 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id < 100 && var1 instanceof OptionButtonWidget) {
-                GameOption var2 = ((OptionButtonWidget)var1).method_1088();
-                this.options.setOption(var2, 1);
-                var1.message = this.options.getStringOption(GameOption.method_880(var1.id));
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id < 100 && button instanceof OptionButtonWidget) {
+                GameOptions.Option option = ((OptionButtonWidget)button).getOption();
+                this.options.getBooleanValue(option, 1);
+                button.message = this.options.getValueMessage(GameOptions.Option.byOrdinal(button.id));
             }
 
-            if (var1.id == 108) {
+            if (button.id == 108) {
                 this.client.world.getLevelProperties().setDifficulty(Difficulty.byOrdinal(this.client.world.getGlobalDifficulty().getId() + 1));
                 this.difficultyButton.message = this.getDifficultyButtonText(this.client.world.getGlobalDifficulty());
             }
 
-            if (var1.id == 109) {
+            if (button.id == 109) {
                 this.client
                     .setScreen(
                         new ConfirmScreen(
@@ -132,59 +147,59 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
                     );
             }
 
-            if (var1.id == 110) {
+            if (button.id == 110) {
                 this.client.options.save();
                 this.client.setScreen(new SkinOptionsScreen(this));
             }
 
-            if (var1.id == 8675309) {
+            if (button.id == 8675309) {
                 this.client.gameRenderer.superSecretSettings();
             }
 
-            if (var1.id == 101) {
+            if (button.id == 101) {
                 this.client.options.save();
                 this.client.setScreen(new VideoOptionsScreen(this, this.options));
             }
 
-            if (var1.id == 100) {
+            if (button.id == 100) {
                 this.client.options.save();
                 this.client.setScreen(new ControlsOptionsScreen(this, this.options));
             }
 
-            if (var1.id == 102) {
+            if (button.id == 102) {
                 this.client.options.save();
                 this.client.setScreen(new LanguageOptionsScreen(this, this.options, this.client.getLanguageManager()));
             }
 
-            if (var1.id == 103) {
+            if (button.id == 103) {
                 this.client.options.save();
                 this.client.setScreen(new ChatOptionsScreen(this, this.options));
             }
 
-            if (var1.id == 104) {
+            if (button.id == 104) {
                 this.client.options.save();
                 this.client.setScreen(new SnooperScreen(this, this.options));
             }
 
-            if (var1.id == 200) {
+            if (button.id == 200) {
                 this.client.options.save();
                 this.client.setScreen(this.parent);
             }
 
-            if (var1.id == 105) {
+            if (button.id == 105) {
                 this.client.options.save();
                 this.client.setScreen(new ResourcePackScreen(this));
             }
 
-            if (var1.id == 106) {
+            if (button.id == 106) {
                 this.client.options.save();
                 this.client.setScreen(new SoundsScreen(this, this.options));
             }
 
-            if (var1.id == 107) {
+            if (button.id == 107) {
                 this.client.options.save();
-                TwitchStreamProvider var3 = this.client.getTwitchStreamProvider();
-                if (var3.isLoginSuccessful() && var3.isRunning()) {
+                TwitchStreamProvider twitchStreamProvider = this.client.getTwitchStreamProvider();
+                if (twitchStreamProvider.isLoginSuccessful() && twitchStreamProvider.isRunning()) {
                     this.client.setScreen(new StreamScreen(this, this.options));
                 } else {
                     TwitchErrorScreen.openNew(this);
@@ -194,10 +209,10 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 15, 16777215);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

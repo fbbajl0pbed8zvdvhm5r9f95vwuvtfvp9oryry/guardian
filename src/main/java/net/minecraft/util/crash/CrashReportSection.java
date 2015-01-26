@@ -3,11 +3,6 @@ package net.minecraft.util.crash;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.concurrent.Callable;
-import net.minecraft.class_4899;
-import net.minecraft.class_4903;
-import net.minecraft.class_4904;
-import net.minecraft.class_4924;
-import net.minecraft.class_4936;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -15,127 +10,113 @@ import net.minecraft.util.math.BlockPos;
 public class CrashReportSection {
     private final CrashReport report;
     private final String title;
-    private final List elements = Lists.newArrayList();
+    private final List<CrashReportSection.Element> elements = Lists.newArrayList();
     private StackTraceElement[] stackTrace = new StackTraceElement[0];
 
-    public CrashReportSection(CrashReport var1, String var2) {
-        this.report = var1;
-        this.title = var2;
+    public CrashReportSection(CrashReport crashReport, String string) {
+        this.report = crashReport;
+        this.title = string;
     }
 
-    public static String createPositionString(double var0, double var2, double var4) {
-        return String.format("%.2f,%.2f,%.2f - %s", var0, var2, var4, addBlockData(new BlockPos(var0, var2, var4)));
+    public static String createPositionString(double x, double y, double z) {
+        return String.format("%.2f,%.2f,%.2f - %s", x, y, z, addBlockData(new BlockPos(x, y, z)));
     }
 
-    public static String addBlockData(BlockPos var0) {
-        int var1 = var0.getX();
-        int var2 = var0.getY();
-        int var3 = var0.getZ();
-        StringBuilder var4 = new StringBuilder();
+    public static String addBlockData(BlockPos pos) {
+        int i = pos.getX();
+        int j = pos.getY();
+        int k = pos.getZ();
+        StringBuilder stringBuilder = new StringBuilder();
 
         try {
-            var4.append(String.format("World: (%d,%d,%d)", var1, var2, var3));
-        } catch (Throwable var17) {
-            var4.append("(Error finding world loc)");
+            stringBuilder.append(String.format("World: (%d,%d,%d)", i, j, k));
+        } catch (Throwable throwable) {
+            stringBuilder.append("(Error finding world loc)");
         }
 
-        var4.append(", ");
+        stringBuilder.append(", ");
 
         try {
-            int var5 = var1 >> 4;
-            int var6 = var3 >> 4;
-            int var7 = var1 & 15;
-            int var8 = var2 >> 4;
-            int var9 = var3 & 15;
-            int var10 = var5 << 4;
-            int var11 = var6 << 4;
-            int var12 = (var5 + 1 << 4) - 1;
-            int var13 = (var6 + 1 << 4) - 1;
-            var4.append(
-                String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", var7, var8, var9, var5, var6, var10, var11, var12, var13)
+            int l = i >> 4;
+            int m = k >> 4;
+            int n = i & 15;
+            int o = j >> 4;
+            int p = k & 15;
+            int q = l << 4;
+            int r = m << 4;
+            int s = (l + 1 << 4) - 1;
+            int t = (m + 1 << 4) - 1;
+            stringBuilder.append(String.format("Chunk: (at %d,%d,%d in %d,%d; contains blocks %d,0,%d to %d,255,%d)", n, o, p, l, m, q, r, s, t));
+        } catch (Throwable throwable2) {
+            stringBuilder.append("(Error finding chunk loc)");
+        }
+
+        stringBuilder.append(", ");
+
+        try {
+            int u = i >> 9;
+            int v = k >> 9;
+            int w = u << 5;
+            int x = v << 5;
+            int y = (u + 1 << 5) - 1;
+            int z = (v + 1 << 5) - 1;
+            int ab = u << 9;
+            int bb = v << 9;
+            int cb = (u + 1 << 9) - 1;
+            int db = (v + 1 << 9) - 1;
+            stringBuilder.append(
+                String.format("Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)", u, v, w, x, y, z, ab, bb, cb, db)
             );
-        } catch (Throwable var16) {
-            var4.append("(Error finding chunk loc)");
+        } catch (Throwable throwable3) {
+            stringBuilder.append("(Error finding world loc)");
         }
 
-        var4.append(", ");
+        return stringBuilder.toString();
+    }
 
+    public void add(String name, Callable<String> value) {
         try {
-            int var18 = var1 >> 9;
-            int var19 = var3 >> 9;
-            int var20 = var18 << 5;
-            int var21 = var19 << 5;
-            int var22 = (var18 + 1 << 5) - 1;
-            int var23 = (var19 + 1 << 5) - 1;
-            int var24 = var18 << 9;
-            int var25 = var19 << 9;
-            int var26 = (var18 + 1 << 9) - 1;
-            int var14 = (var19 + 1 << 9) - 1;
-            var4.append(
-                String.format(
-                    "Region: (%d,%d; contains chunks %d,%d to %d,%d, blocks %d,0,%d to %d,255,%d)",
-                    var18,
-                    var19,
-                    var20,
-                    var21,
-                    var22,
-                    var23,
-                    var24,
-                    var25,
-                    var26,
-                    var14
-                )
-            );
-        } catch (Throwable var15) {
-            var4.append("(Error finding world loc)");
-        }
-
-        return var4.toString();
-    }
-
-    public void add(String var1, Callable var2) {
-        try {
-            this.add(var1, var2.call());
-        } catch (Throwable var4) {
-            this.add(var1, var4);
+            this.add(name, value.call());
+        } catch (Throwable throwable) {
+            this.add(name, throwable);
         }
     }
 
-    public void add(String var1, Object var2) {
-        this.elements.add(new class_1403(var1, var2));
+    public void add(String name, Object detail) {
+        this.elements.add(new CrashReportSection.Element(name, detail));
     }
 
-    public void add(String var1, Throwable var2) {
-        this.add(var1, (Object)var2);
+    public void add(String name, Throwable throwable) {
+        this.add(name, (Object)throwable);
     }
 
-    public int initStackTrace(int var1) {
-        StackTraceElement[] var2 = Thread.currentThread().getStackTrace();
-        if (var2.length <= 0) {
+    public int initStackTrace(int ignoredCallCount) {
+        StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
+        if (stackTraceElements.length <= 0) {
             return 0;
         }
 
-        this.stackTrace = new StackTraceElement[var2.length - 3 - var1];
-        System.arraycopy(var2, 3 + var1, this.stackTrace, 0, this.stackTrace.length);
+        this.stackTrace = new StackTraceElement[stackTraceElements.length - 3 - ignoredCallCount];
+        System.arraycopy(stackTraceElements, 3 + ignoredCallCount, this.stackTrace, 0, this.stackTrace.length);
         return this.stackTrace.length;
     }
 
-    public boolean method_4426(StackTraceElement var1, StackTraceElement var2) {
-        if (this.stackTrace.length != 0 && var1 != null) {
-            StackTraceElement var3 = this.stackTrace[0];
-            if (var3.isNativeMethod() == var1.isNativeMethod()
-                && var3.getClassName().equals(var1.getClassName())
-                && var3.getFileName().equals(var1.getFileName())
-                && var3.getMethodName().equals(var1.getMethodName())) {
-                if (var2 != null != this.stackTrace.length > 1) {
+    public boolean method_4426(StackTraceElement stackTraceElement, StackTraceElement stackTraceElement2) {
+        if (this.stackTrace.length != 0 && stackTraceElement != null) {
+            StackTraceElement stackTraceElement3 = this.stackTrace[0];
+            if (stackTraceElement3.isNativeMethod() == stackTraceElement.isNativeMethod()
+                && stackTraceElement3.getClassName().equals(stackTraceElement.getClassName())
+                && stackTraceElement3.getFileName().equals(stackTraceElement.getFileName())
+                && stackTraceElement3.getMethodName().equals(stackTraceElement.getMethodName())) {
+                if (stackTraceElement2 != null != this.stackTrace.length > 1) {
                     return false;
                 }
 
-                if (var2 != null && !this.stackTrace[1].equals(var2)) {
+                if (stackTraceElement2 != null && !this.stackTrace[1].equals(stackTraceElement2)) {
                     return false;
                 }
 
-                this.stackTrace[0] = var1;
+                this.stackTrace[0] = stackTraceElement;
                 return true;
             } else {
                 return false;
@@ -145,29 +126,29 @@ public class CrashReportSection {
         }
     }
 
-    public void trimStackTraceEnd(int var1) {
-        StackTraceElement[] var2 = new StackTraceElement[this.stackTrace.length - var1];
-        System.arraycopy(this.stackTrace, 0, var2, 0, var2.length);
-        this.stackTrace = var2;
+    public void trimStackTraceEnd(int callCount) {
+        StackTraceElement[] stackTraceElements = new StackTraceElement[this.stackTrace.length - callCount];
+        System.arraycopy(this.stackTrace, 0, stackTraceElements, 0, stackTraceElements.length);
+        this.stackTrace = stackTraceElements;
     }
 
-    public void addStackTrace(StringBuilder var1) {
-        var1.append("-- ").append(this.title).append(" --\n");
-        var1.append("Details:");
+    public void addStackTrace(StringBuilder stringBuilder) {
+        stringBuilder.append("-- ").append(this.title).append(" --\n");
+        stringBuilder.append("Details:");
 
-        for (class_1403 var3 : this.elements) {
-            var1.append("\n\t");
-            var1.append(var3.method_4518());
-            var1.append(": ");
-            var1.append(var3.method_4519());
+        for (CrashReportSection.Element element : this.elements) {
+            stringBuilder.append("\n\t");
+            stringBuilder.append(element.getName());
+            stringBuilder.append(": ");
+            stringBuilder.append(element.getDetail());
         }
 
         if (this.stackTrace != null && this.stackTrace.length > 0) {
-            var1.append("\nStacktrace:");
+            stringBuilder.append("\nStacktrace:");
 
-            for (StackTraceElement var5 : this.stackTrace) {
-                var1.append("\n\tat ");
-                var1.append(var5.toString());
+            for (StackTraceElement stackTraceElement : this.stackTrace) {
+                stringBuilder.append("\n\tat ");
+                stringBuilder.append(stackTraceElement.toString());
             }
         }
     }
@@ -176,16 +157,70 @@ public class CrashReportSection {
         return this.stackTrace;
     }
 
-    public static void addBlockData(CrashReportSection var0, BlockPos var1, Block var2, int var3) {
-        int var4 = Block.getIdByBlock(var2);
-        var0.add("Block type", new class_4899(var4, var2));
-        var0.add("Block data value", new class_4903(var3));
-        var0.add("Block location", new class_4904(var1));
+    public static void addBlockData(CrashReportSection section, final BlockPos pos, final Block block, final int i) {
+        final int j = Block.getIdByBlock(block);
+        section.add("Block type", new Callable<String>() {
+            public String call() throws Exception {
+                try {
+                    return String.format("ID #%d (%s // %s)", j, block.getTranslationKey(), block.getClass().getCanonicalName());
+                } catch (Throwable throwable) {
+                    return "ID #" + j;
+                }
+            }
+        });
+        section.add("Block data value", new Callable<String>() {
+            public String call() throws Exception {
+                if (i < 0) {
+                    return "Unknown? (Got " + i + ")";
+                }
+
+                String string = String.format("%4s", Integer.toBinaryString(i)).replace(" ", "0");
+                return String.format("%1$d / 0x%1$X / 0b%2$s", i, string);
+            }
+        });
+        section.add("Block location", new Callable<String>() {
+            public String call() throws Exception {
+                return CrashReportSection.addBlockData(pos);
+            }
+        });
     }
 
-    public static void addBlockInfo(CrashReportSection var0, BlockPos var1, BlockState var2) {
-        var0.add("Block", new class_4924(var2));
-        var0.add("Block location", new class_4936(var1));
+    public static void addBlockInfo(CrashReportSection element, final BlockPos pos, final BlockState state) {
+        element.add("Block", new Callable<String>() {
+            public String call() throws Exception {
+                return state.toString();
+            }
+        });
+        element.add("Block location", new Callable<String>() {
+            public String call() throws Exception {
+                return CrashReportSection.addBlockData(pos);
+            }
+        });
+    }
+
+    static class Element {
+        private final String name;
+        private final String detail;
+
+        public Element(String string, Object object) {
+            this.name = string;
+            if (object == null) {
+                this.detail = "~~NULL~~";
+            } else if (object instanceof Throwable) {
+                Throwable throwable = (Throwable)object;
+                this.detail = "~~ERROR~~ " + throwable.getClass().getSimpleName() + ": " + throwable.getMessage();
+            } else {
+                this.detail = object.toString();
+            }
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public String getDetail() {
+            return this.detail;
+        }
     }
 }
 

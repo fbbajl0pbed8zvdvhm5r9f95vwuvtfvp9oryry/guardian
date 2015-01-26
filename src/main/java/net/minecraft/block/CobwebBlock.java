@@ -20,8 +20,8 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public void onEntityCollision(World var1, BlockPos var2, BlockState var3, Entity var4) {
-        var4.setInWeb();
+    public void onEntityCollision(World world, BlockPos pos, BlockState state, Entity entity) {
+        entity.setInWeb();
     }
 
     @Override
@@ -30,7 +30,7 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -40,7 +40,7 @@ public class CobwebBlock extends Block {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.STRING;
     }
 

@@ -13,13 +13,13 @@ public class BlockCommunicationNameable implements NamedScreenHandlerFactory {
     private String id;
     private Text text;
 
-    public BlockCommunicationNameable(String var1, Text var2) {
-        this.id = var1;
-        this.text = var2;
+    public BlockCommunicationNameable(String string, Text text) {
+        this.id = string;
+        this.text = text;
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
         throw new UnsupportedOperationException();
     }
 

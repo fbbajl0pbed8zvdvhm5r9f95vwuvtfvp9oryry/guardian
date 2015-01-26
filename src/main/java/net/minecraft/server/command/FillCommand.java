@@ -1,9 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.class_2599;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -11,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.nbt.NbtCompound;
@@ -31,121 +30,125 @@ public class FillCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.fill.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 7) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 7) {
             throw new IncorrectUsageException("commands.fill.usage");
         }
 
-        var1.method_10786(class_2599.AFFECTED_BLOCKS, 0);
-        BlockPos var3 = getBlockPos(var1, var2, 0, false);
-        BlockPos var4 = getBlockPos(var1, var2, 3, false);
-        Block var5 = AbstractCommand.getBlock(var1, var2[6]);
-        int var6 = 0;
-        if (var2.length >= 8) {
-            var6 = parseClampedInt(var2[7], 0, 15);
+        source.setStat(CommandStats.Type.AFFECTED_BLOCKS, 0);
+        BlockPos blockPos = getBlockPos(source, args, 0, false);
+        BlockPos blockPos2 = getBlockPos(source, args, 3, false);
+        Block block = AbstractCommand.getBlock(source, args[6]);
+        int i = 0;
+        if (args.length >= 8) {
+            i = parseClampedInt(args[7], 0, 15);
         }
 
-        BlockPos var7 = new BlockPos(Math.min(var3.getX(), var4.getX()), Math.min(var3.getY(), var4.getY()), Math.min(var3.getZ(), var4.getZ()));
-        BlockPos var8 = new BlockPos(Math.max(var3.getX(), var4.getX()), Math.max(var3.getY(), var4.getY()), Math.max(var3.getZ(), var4.getZ()));
-        int var9 = (var8.getX() - var7.getX() + 1) * (var8.getY() - var7.getY() + 1) * (var8.getZ() - var7.getZ() + 1);
-        if (var9 > 32768) {
-            throw new CommandException("commands.fill.tooManyBlocks", var9, 32768);
+        BlockPos blockPos3 = new BlockPos(
+            Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
+        );
+        BlockPos blockPos4 = new BlockPos(
+            Math.max(blockPos.getX(), blockPos2.getX()), Math.max(blockPos.getY(), blockPos2.getY()), Math.max(blockPos.getZ(), blockPos2.getZ())
+        );
+        int j = (blockPos4.getX() - blockPos3.getX() + 1) * (blockPos4.getY() - blockPos3.getY() + 1) * (blockPos4.getZ() - blockPos3.getZ() + 1);
+        if (j > 32768) {
+            throw new CommandException("commands.fill.tooManyBlocks", j, 32768);
         }
 
-        if (var7.getY() >= 0 && var8.getY() < 256) {
-            World var10 = var1.getWorld();
+        if (blockPos3.getY() >= 0 && blockPos4.getY() < 256) {
+            World world = source.getWorld();
 
-            for (int var11 = var7.getZ(); var11 < var8.getZ() + 16; var11 += 16) {
-                for (int var12 = var7.getX(); var12 < var8.getX() + 16; var12 += 16) {
-                    if (!var10.blockExists(new BlockPos(var12, var8.getY() - var7.getY(), var11))) {
+            for (int k = blockPos3.getZ(); k < blockPos4.getZ() + 16; k += 16) {
+                for (int l = blockPos3.getX(); l < blockPos4.getX() + 16; l += 16) {
+                    if (!world.blockExists(new BlockPos(l, blockPos4.getY() - blockPos3.getY(), k))) {
                         throw new CommandException("commands.fill.outOfWorld");
                     }
                 }
             }
 
-            NbtCompound var23 = new NbtCompound();
-            boolean var24 = false;
-            if (var2.length >= 10 && var5.hasBlockEntity()) {
-                String var13 = method_4635(var1, var2, 9).asUnformattedString();
+            NbtCompound nbtCompound = new NbtCompound();
+            boolean bl = false;
+            if (args.length >= 10 && block.hasBlockEntity()) {
+                String string = method_4635(source, args, 9).asUnformattedString();
 
                 try {
-                    var23 = StringNbtReader.parse(var13);
-                    var24 = true;
-                } catch (NbtException var21) {
-                    throw new CommandException("commands.fill.tagError", var21.getMessage());
+                    nbtCompound = StringNbtReader.parse(string);
+                    bl = true;
+                } catch (NbtException nbtException) {
+                    throw new CommandException("commands.fill.tagError", nbtException.getMessage());
                 }
             }
 
-            ArrayList var25 = Lists.newArrayList();
-            var9 = 0;
+            List<BlockPos> list = Lists.newArrayList();
+            j = 0;
 
-            for (int var14 = var7.getZ(); var14 <= var8.getZ(); var14++) {
-                for (int var15 = var7.getY(); var15 <= var8.getY(); var15++) {
-                    for (int var16 = var7.getX(); var16 <= var8.getX(); var16++) {
-                        BlockPos var17 = new BlockPos(var16, var15, var14);
-                        if (var2.length >= 9) {
-                            if (!var2[8].equals("outline") && !var2[8].equals("hollow")) {
-                                if (var2[8].equals("destroy")) {
-                                    var10.removeBlock(var17, true);
-                                } else if (var2[8].equals("keep")) {
-                                    if (!var10.isAir(var17)) {
+            for (int m = blockPos3.getZ(); m <= blockPos4.getZ(); m++) {
+                for (int n = blockPos3.getY(); n <= blockPos4.getY(); n++) {
+                    for (int o = blockPos3.getX(); o <= blockPos4.getX(); o++) {
+                        BlockPos blockPos5 = new BlockPos(o, n, m);
+                        if (args.length >= 9) {
+                            if (!args[8].equals("outline") && !args[8].equals("hollow")) {
+                                if (args[8].equals("destroy")) {
+                                    world.removeBlock(blockPos5, true);
+                                } else if (args[8].equals("keep")) {
+                                    if (!world.isAir(blockPos5)) {
                                         continue;
                                     }
-                                } else if (var2[8].equals("replace") && !var5.hasBlockEntity()) {
-                                    if (var2.length > 9) {
-                                        Block var18 = AbstractCommand.getBlock(var1, var2[9]);
-                                        if (var10.getBlockState(var17).getBlock() != var18) {
+                                } else if (args[8].equals("replace") && !block.hasBlockEntity()) {
+                                    if (args.length > 9) {
+                                        Block block2 = AbstractCommand.getBlock(source, args[9]);
+                                        if (world.getBlockState(blockPos5).getBlock() != block2) {
                                             continue;
                                         }
                                     }
 
-                                    if (var2.length > 10) {
-                                        int var29 = AbstractCommand.parseInt(var2[10]);
-                                        BlockState var19 = var10.getBlockState(var17);
-                                        if (var19.getBlock().getData(var19) != var29) {
+                                    if (args.length > 10) {
+                                        int p = AbstractCommand.parseInt(args[10]);
+                                        BlockState blockState = world.getBlockState(blockPos5);
+                                        if (blockState.getBlock().getData(blockState) != p) {
                                             continue;
                                         }
                                     }
                                 }
-                            } else if (var16 != var7.getX()
-                                && var16 != var8.getX()
-                                && var15 != var7.getY()
-                                && var15 != var8.getY()
-                                && var14 != var7.getZ()
-                                && var14 != var8.getZ()) {
-                                if (var2[8].equals("hollow")) {
-                                    var10.setBlockState(var17, Blocks.AIR.getDefaultState(), 2);
-                                    var25.add(var17);
+                            } else if (o != blockPos3.getX()
+                                && o != blockPos4.getX()
+                                && n != blockPos3.getY()
+                                && n != blockPos4.getY()
+                                && m != blockPos3.getZ()
+                                && m != blockPos4.getZ()) {
+                                if (args[8].equals("hollow")) {
+                                    world.setBlockState(blockPos5, Blocks.AIR.getDefaultState(), 2);
+                                    list.add(blockPos5);
                                 }
                                 continue;
                             }
                         }
 
-                        BlockEntity var30 = var10.getBlockEntity(var17);
-                        if (var30 != null) {
-                            if (var30 instanceof Inventory) {
-                                ((Inventory)var30).clear();
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos5);
+                        if (blockEntity != null) {
+                            if (blockEntity instanceof Inventory) {
+                                ((Inventory)blockEntity).clear();
                             }
 
-                            var10.setBlockState(var17, Blocks.BARRIER.getDefaultState(), var5 == Blocks.BARRIER ? 2 : 4);
+                            world.setBlockState(blockPos5, Blocks.BARRIER.getDefaultState(), block == Blocks.BARRIER ? 2 : 4);
                         }
 
-                        BlockState var31 = var5.stateFromData(var6);
-                        if (var10.setBlockState(var17, var31, 2)) {
-                            var25.add(var17);
-                            var9++;
-                            if (var24) {
-                                BlockEntity var20 = var10.getBlockEntity(var17);
-                                if (var20 != null) {
-                                    var23.putInt("x", var17.getX());
-                                    var23.putInt("y", var17.getY());
-                                    var23.putInt("z", var17.getZ());
-                                    var20.fromNbt(var23);
+                        BlockState blockState2 = block.stateFromData(i);
+                        if (world.setBlockState(blockPos5, blockState2, 2)) {
+                            list.add(blockPos5);
+                            j++;
+                            if (bl) {
+                                BlockEntity blockEntity2 = world.getBlockEntity(blockPos5);
+                                if (blockEntity2 != null) {
+                                    nbtCompound.putInt("x", blockPos5.getX());
+                                    nbtCompound.putInt("y", blockPos5.getY());
+                                    nbtCompound.putInt("z", blockPos5.getZ());
+                                    blockEntity2.fromNbt(nbtCompound);
                                 }
                             }
                         }
@@ -153,34 +156,34 @@ public class FillCommand extends AbstractCommand {
                 }
             }
 
-            for (BlockPos var27 : var25) {
-                Block var28 = var10.getBlockState(var27).getBlock();
-                var10.updateNeighbors(var27, var28);
+            for (BlockPos blockPos6 : list) {
+                Block block3 = world.getBlockState(blockPos6).getBlock();
+                world.updateNeighbors(blockPos6, block3);
             }
 
-            if (var9 <= 0) {
+            if (j <= 0) {
                 throw new CommandException("commands.fill.failed");
             }
 
-            var1.method_10786(class_2599.AFFECTED_BLOCKS, var9);
-            run(var1, this, "commands.fill.success", var9);
+            source.setStat(CommandStats.Type.AFFECTED_BLOCKS, j);
+            run(source, this, "commands.fill.success", j);
         } else {
             throw new CommandException("commands.fill.outOfWorld");
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length > 0 && var2.length <= 3) {
-            return method_10707(var2, 0, var3);
-        } else if (var2.length > 3 && var2.length <= 6) {
-            return method_10707(var2, 3, var3);
-        } else if (var2.length == 7) {
-            return method_10708(var2, Block.REGISTRY.keySet());
-        } else if (var2.length == 9) {
-            return method_2894(var2, "replace", "destroy", "keep", "hollow", "outline");
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length > 0 && args.length <= 3) {
+            return method_10707(args, 0, pos);
+        } else if (args.length > 3 && args.length <= 6) {
+            return method_10707(args, 3, pos);
+        } else if (args.length == 7) {
+            return method_10708(args, Block.REGISTRY.keySet());
+        } else if (args.length == 9) {
+            return method_2894(args, "replace", "destroy", "keep", "hollow", "outline");
         } else {
-            return var2.length == 10 && "replace".equals(var2[8]) ? method_10708(var2, Block.REGISTRY.keySet()) : null;
+            return args.length == 10 && "replace".equals(args[8]) ? method_10708(args, Block.REGISTRY.keySet()) : null;
         }
     }
 }

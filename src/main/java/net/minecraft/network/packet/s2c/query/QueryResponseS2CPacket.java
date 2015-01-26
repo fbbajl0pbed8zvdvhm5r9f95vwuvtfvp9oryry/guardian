@@ -2,15 +2,9 @@ package net.minecraft.network.packet.s2c.query;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1983;
-import net.minecraft.class_1988;
-import net.minecraft.class_2082;
-import net.minecraft.class_2083;
-import net.minecraft.class_2084;
-import net.minecraft.class_2085;
-import net.minecraft.class_2086;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientQueryPacketListener;
 import net.minecraft.server.ServerMetadata;
@@ -19,13 +13,13 @@ import net.minecraft.text.Text;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 import net.minecraft.util.PacketByteBuf;
 
-public class QueryResponseS2CPacket implements Packet {
+public class QueryResponseS2CPacket implements Packet<ClientQueryPacketListener> {
     private static final Gson GSON = new GsonBuilder()
-        .registerTypeAdapter(class_2085.class, new class_2086())
-        .registerTypeAdapter(class_2082.class, new class_2083())
-        .registerTypeAdapter(ServerMetadata.class, new class_2084())
-        .registerTypeHierarchyAdapter(Text.class, new class_1983())
-        .registerTypeHierarchyAdapter(Style.class, new class_1988())
+        .registerTypeAdapter(ServerMetadata.Version.class, new ServerMetadata.Version.Serializer())
+        .registerTypeAdapter(ServerMetadata.Players.class, new ServerMetadata.Players.Deserializer())
+        .registerTypeAdapter(ServerMetadata.class, new ServerMetadata.Deserializer())
+        .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
+        .registerTypeHierarchyAdapter(Style.class, new Style.Serializer())
         .registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory())
         .create();
     private ServerMetadata metadata;
@@ -33,22 +27,22 @@ public class QueryResponseS2CPacket implements Packet {
     public QueryResponseS2CPacket() {
     }
 
-    public QueryResponseS2CPacket(ServerMetadata var1) {
-        this.metadata = var1;
+    public QueryResponseS2CPacket(ServerMetadata serverMetadata) {
+        this.metadata = serverMetadata;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.metadata = GSON.fromJson(var1.readString(32767), ServerMetadata.class);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.metadata = GSON.fromJson(buf.readString(32767), ServerMetadata.class);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeString(GSON.toJson(this.metadata));
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeString(GSON.toJson(this.metadata));
     }
 
-    public void apply(ClientQueryPacketListener var1) {
-        var1.onResponse(this);
+    public void apply(ClientQueryPacketListener clientQueryPacketListener) {
+        clientQueryPacketListener.onResponse(this);
     }
 
     @Environment(EnvType.CLIENT)

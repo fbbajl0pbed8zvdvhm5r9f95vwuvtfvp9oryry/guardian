@@ -3,8 +3,8 @@ package net.minecraft.screen;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4550;
-import net.minecraft.class_4551;
+import net.minecraft.block.AnvilBlock;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -12,6 +12,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -24,7 +25,13 @@ import org.apache.logging.log4j.Logger;
 public class AnvilScreenHandler extends ScreenHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     private Inventory resultInventory = new CraftingResultInventory();
-    private Inventory inventory = new class_4550(this, "Repair", true, 2);
+    private Inventory inventory = new SimpleInventory("Repair", true, 2) {
+        @Override
+        public void markDirty() {
+            super.markDirty();
+            AnvilScreenHandler.this.onContentChanged(this);
+        }
+    };
     private World world;
     private BlockPos blockPos;
     public int repairCost;
@@ -33,135 +40,184 @@ public class AnvilScreenHandler extends ScreenHandler {
     private final PlayerEntity player;
 
     @Environment(EnvType.CLIENT)
-    public AnvilScreenHandler(PlayerInventory var1, World var2, PlayerEntity var3) {
-        this(var1, var2, BlockPos.ORIGIN, var3);
+    public AnvilScreenHandler(PlayerInventory playerInventory, World world, PlayerEntity playerEntity) {
+        this(playerInventory, world, BlockPos.ORIGIN, playerEntity);
     }
 
-    public AnvilScreenHandler(PlayerInventory var1, World var2, BlockPos var3, PlayerEntity var4) {
-        this.blockPos = var3;
-        this.world = var2;
-        this.player = var4;
+    public AnvilScreenHandler(PlayerInventory playerInventory, final World world, final BlockPos blockPos, PlayerEntity playerEntity) {
+        this.blockPos = blockPos;
+        this.world = world;
+        this.player = playerEntity;
         this.addSlot(new Slot(this.inventory, 0, 27, 47));
         this.addSlot(new Slot(this.inventory, 1, 76, 47));
-        this.addSlot(new class_4551(this, this.resultInventory, 2, 134, 47, var2, var3));
+        this.addSlot(
+            new Slot(this.resultInventory, 2, 134, 47) {
+                @Override
+                public boolean canInsert(ItemStack stack) {
+                    return false;
+                }
 
-        for (int var5 = 0; var5 < 3; var5++) {
-            for (int var6 = 0; var6 < 9; var6++) {
-                this.addSlot(new Slot(var1, var6 + var5 * 9 + 9, 8 + var6 * 18, 84 + var5 * 18));
+                @Override
+                public boolean canTakeItems(PlayerEntity playerEntity) {
+                    return (playerEntity.abilities.creativeMode || playerEntity.experienceLevel >= AnvilScreenHandler.this.repairCost)
+                        && AnvilScreenHandler.this.repairCost > 0
+                        && this.hasStack();
+                }
+
+                @Override
+                public void onTakeItem(PlayerEntity player, ItemStack stack) {
+                    if (!player.abilities.creativeMode) {
+                        player.incrementXp(-AnvilScreenHandler.this.repairCost);
+                    }
+
+                    AnvilScreenHandler.this.inventory.setInvStack(0, null);
+                    if (AnvilScreenHandler.this.field_5420 > 0) {
+                        ItemStack itemStack = AnvilScreenHandler.this.inventory.getInvStack(1);
+                        if (itemStack != null && itemStack.count > AnvilScreenHandler.this.field_5420) {
+                            itemStack.count = itemStack.count - AnvilScreenHandler.this.field_5420;
+                            AnvilScreenHandler.this.inventory.setInvStack(1, itemStack);
+                        } else {
+                            AnvilScreenHandler.this.inventory.setInvStack(1, null);
+                        }
+                    } else {
+                        AnvilScreenHandler.this.inventory.setInvStack(1, null);
+                    }
+
+                    AnvilScreenHandler.this.repairCost = 0;
+                    BlockState blockState = world.getBlockState(blockPos);
+                    if (!player.abilities.creativeMode && !world.isClient && blockState.getBlock() == Blocks.ANVIL && player.getRandom().nextFloat() < 0.12F) {
+                        int i = blockState.get(AnvilBlock.DAMAGE);
+                        if (++i > 2) {
+                            world.setAir(blockPos);
+                            world.syncGlobalEvent(1020, blockPos, 0);
+                        } else {
+                            world.setBlockState(blockPos, blockState.with(AnvilBlock.DAMAGE, i), 2);
+                            world.syncGlobalEvent(1021, blockPos, 0);
+                        }
+                    } else if (!world.isClient) {
+                        world.syncGlobalEvent(1021, blockPos, 0);
+                    }
+                }
+            }
+        );
+
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int var7 = 0; var7 < 9; var7++) {
-            this.addSlot(new Slot(var1, var7, 8 + var7 * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
     @Override
-    public void onContentChanged(Inventory var1) {
-        super.onContentChanged(var1);
-        if (var1 == this.inventory) {
+    public void onContentChanged(Inventory inventory) {
+        super.onContentChanged(inventory);
+        if (inventory == this.inventory) {
             this.updateResult();
         }
     }
 
     public void updateResult() {
-        boolean var1 = false;
-        boolean var2 = true;
-        boolean var3 = true;
-        boolean var4 = true;
-        byte var5 = 2;
-        boolean var6 = true;
-        boolean var7 = true;
-        ItemStack var8 = this.inventory.getInvStack(0);
+        int i = 0;
+        int j = 1;
+        int k = 1;
+        int l = 1;
+        int m = 2;
+        int n = 1;
+        int o = 1;
+        ItemStack itemStack = this.inventory.getInvStack(0);
         this.repairCost = 1;
-        int var9 = 0;
-        int var10 = 0;
-        byte var11 = 0;
-        if (var8 == null) {
+        int p = 0;
+        int q = 0;
+        int r = 0;
+        if (itemStack == null) {
             this.resultInventory.setInvStack(0, null);
             this.repairCost = 0;
         } else {
-            ItemStack var12 = var8.copy();
-            ItemStack var13 = this.inventory.getInvStack(1);
-            Map var14 = EnchantmentHelper.get(var12);
-            boolean var15 = false;
-            var10 += var8.getRepairCost() + (var13 == null ? 0 : var13.getRepairCost());
+            ItemStack itemStack2 = itemStack.copy();
+            ItemStack itemStack3 = this.inventory.getInvStack(1);
+            Map<Integer, Integer> map = EnchantmentHelper.get(itemStack2);
+            boolean bl = false;
+            q += itemStack.getRepairCost() + (itemStack3 == null ? 0 : itemStack3.getRepairCost());
             this.field_5420 = 0;
-            if (var13 != null) {
-                var15 = var13.getItem() == Items.ENCHANTED_BOOK && Items.ENCHANTED_BOOK.getEnchantmentNbt(var13).size() > 0;
-                if (var12.isDamageable() && var12.getItem().canRepair(var8, var13)) {
-                    int var28 = Math.min(var12.getDamage(), var12.getMaxDamage() / 4);
-                    if (var28 <= 0) {
+            if (itemStack3 != null) {
+                bl = itemStack3.getItem() == Items.ENCHANTED_BOOK && Items.ENCHANTED_BOOK.getEnchantmentNbt(itemStack3).size() > 0;
+                if (itemStack2.isDamageable() && itemStack2.getItem().canRepair(itemStack, itemStack3)) {
+                    int s = Math.min(itemStack2.getDamage(), itemStack2.getMaxDamage() / 4);
+                    if (s <= 0) {
                         this.resultInventory.setInvStack(0, null);
                         this.repairCost = 0;
                         return;
                     }
 
-                    int var32;
-                    for (var32 = 0; var28 > 0 && var32 < var13.count; var32++) {
-                        int var34 = var12.getDamage() - var28;
-                        var12.setDamage(var34);
-                        var9++;
-                        var28 = Math.min(var12.getDamage(), var12.getMaxDamage() / 4);
+                    int t;
+                    for (t = 0; s > 0 && t < itemStack3.count; t++) {
+                        int u = itemStack2.getDamage() - s;
+                        itemStack2.setDamage(u);
+                        p++;
+                        s = Math.min(itemStack2.getDamage(), itemStack2.getMaxDamage() / 4);
                     }
 
-                    this.field_5420 = var32;
+                    this.field_5420 = t;
                 } else {
-                    if (!var15 && (var12.getItem() != var13.getItem() || !var12.isDamageable())) {
+                    if (!bl && (itemStack2.getItem() != itemStack3.getItem() || !itemStack2.isDamageable())) {
                         this.resultInventory.setInvStack(0, null);
                         this.repairCost = 0;
                         return;
                     }
 
-                    if (var12.isDamageable() && !var15) {
-                        int var16 = var8.getMaxDamage() - var8.getDamage();
-                        int var17 = var13.getMaxDamage() - var13.getDamage();
-                        int var18 = var17 + var12.getMaxDamage() * 12 / 100;
-                        int var19 = var16 + var18;
-                        int var20 = var12.getMaxDamage() - var19;
-                        if (var20 < 0) {
-                            var20 = 0;
+                    if (itemStack2.isDamageable() && !bl) {
+                        int v = itemStack.getMaxDamage() - itemStack.getDamage();
+                        int w = itemStack3.getMaxDamage() - itemStack3.getDamage();
+                        int x = w + itemStack2.getMaxDamage() * 12 / 100;
+                        int y = v + x;
+                        int z = itemStack2.getMaxDamage() - y;
+                        if (z < 0) {
+                            z = 0;
                         }
 
-                        if (var20 < var12.getData()) {
-                            var12.setDamage(var20);
-                            var9 += 2;
+                        if (z < itemStack2.getData()) {
+                            itemStack2.setDamage(z);
+                            p += 2;
                         }
                     }
 
-                    Map var27 = EnchantmentHelper.get(var13);
+                    Map<Integer, Integer> map2 = EnchantmentHelper.get(itemStack3);
 
-                    for (int var33 : var27.keySet()) {
-                        Enchantment var35 = Enchantment.byRawId(var33);
-                        if (var35 != null) {
-                            int var36 = var14.containsKey(var33) ? (Integer)var14.get(var33) : 0;
-                            int var21 = (Integer)var27.get(var33);
-                            var21 = var36 == var21 ? ++var21 : Math.max(var21, var36);
-                            boolean var22 = var35.isAcceptableItem(var8);
-                            if (this.player.abilities.creativeMode || var8.getItem() == Items.ENCHANTED_BOOK) {
-                                var22 = true;
+                    for (int ab : map2.keySet()) {
+                        Enchantment enchantment = Enchantment.byRawId(ab);
+                        if (enchantment != null) {
+                            int bb = map.containsKey(ab) ? map.get(ab) : 0;
+                            int cb = map2.get(ab);
+                            cb = bb == cb ? ++cb : Math.max(cb, bb);
+                            boolean bl2 = enchantment.isAcceptableItem(itemStack);
+                            if (this.player.abilities.creativeMode || itemStack.getItem() == Items.ENCHANTED_BOOK) {
+                                bl2 = true;
                             }
 
-                            for (int var24 : var14.keySet()) {
-                                if (var24 != var33 && !var35.differs(Enchantment.byRawId(var24))) {
-                                    var22 = false;
-                                    var9++;
+                            for (int db : map.keySet()) {
+                                if (db != ab && !enchantment.differs(Enchantment.byRawId(db))) {
+                                    bl2 = false;
+                                    p++;
                                 }
                             }
 
-                            if (var22) {
-                                if (var21 > var35.getMaximumLevel()) {
-                                    var21 = var35.getMaximumLevel();
+                            if (bl2) {
+                                if (cb > enchantment.getMaximumLevel()) {
+                                    cb = enchantment.getMaximumLevel();
                                 }
 
-                                var14.put(var33, var21);
-                                int var39 = 0;
-                                switch (var35.getEnchantmentType()) {
+                                map.put(ab, cb);
+                                int eb = 0;
+                                switch (enchantment.getEnchantmentType()) {
                                     case 1:
-                                        var39 = 8;
+                                        eb = 8;
                                         break;
                                     case 2:
-                                        var39 = 4;
+                                        eb = 4;
                                     case 3:
                                     case 4:
                                     case 6:
@@ -171,17 +227,17 @@ public class AnvilScreenHandler extends ScreenHandler {
                                     default:
                                         break;
                                     case 5:
-                                        var39 = 2;
+                                        eb = 2;
                                         break;
                                     case 10:
-                                        var39 = 1;
+                                        eb = 1;
                                 }
 
-                                if (var15) {
-                                    var39 = Math.max(1, var39 / 2);
+                                if (bl) {
+                                    eb = Math.max(1, eb / 2);
                                 }
 
-                                var9 += var39 * var21;
+                                p += eb * cb;
                             }
                         }
                     }
@@ -189,125 +245,125 @@ public class AnvilScreenHandler extends ScreenHandler {
             }
 
             if (StringUtils.isBlank(this.field_5421)) {
-                if (var8.hasCustomName()) {
-                    var11 = 1;
-                    var9 += var11;
-                    var12.removeCustomName();
+                if (itemStack.hasCustomName()) {
+                    r = 1;
+                    p += r;
+                    itemStack2.removeCustomName();
                 }
-            } else if (!this.field_5421.equals(var8.getCustomName())) {
-                var11 = 1;
-                var9 += var11;
-                var12.setCustomName(this.field_5421);
+            } else if (!this.field_5421.equals(itemStack.getCustomName())) {
+                r = 1;
+                p += r;
+                itemStack2.setCustomName(this.field_5421);
             }
 
-            this.repairCost = var10 + var9;
-            if (var9 <= 0) {
-                var12 = null;
+            this.repairCost = q + p;
+            if (p <= 0) {
+                itemStack2 = null;
             }
 
-            if (var11 == var9 && var11 > 0 && this.repairCost >= 40) {
+            if (r == p && r > 0 && this.repairCost >= 40) {
                 this.repairCost = 39;
             }
 
             if (this.repairCost >= 40 && !this.player.abilities.creativeMode) {
-                var12 = null;
+                itemStack2 = null;
             }
 
-            if (var12 != null) {
-                int var29 = var12.getRepairCost();
-                if (var13 != null && var29 < var13.getRepairCost()) {
-                    var29 = var13.getRepairCost();
+            if (itemStack2 != null) {
+                int fb = itemStack2.getRepairCost();
+                if (itemStack3 != null && fb < itemStack3.getRepairCost()) {
+                    fb = itemStack3.getRepairCost();
                 }
 
-                var29 = var29 * 2 + 1;
-                var12.setRepairCost(var29);
-                EnchantmentHelper.set(var14, var12);
+                fb = fb * 2 + 1;
+                itemStack2.setRepairCost(fb);
+                EnchantmentHelper.set(map, itemStack2);
             }
 
-            this.resultInventory.setInvStack(0, var12);
+            this.resultInventory.setInvStack(0, itemStack2);
             this.sendContentUpdates();
         }
     }
 
     @Override
-    public void addListener(ScreenHandlerListener var1) {
-        super.addListener(var1);
-        var1.onScreenHandlerPropertyUpdate(this, 0, this.repairCost);
+    public void addListener(ScreenHandlerListener listener) {
+        super.addListener(listener);
+        listener.onScreenHandlerPropertyUpdate(this, 0, this.repairCost);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setProperty(int var1, int var2) {
-        if (var1 == 0) {
-            this.repairCost = var2;
+    public void setProperty(int id, int value) {
+        if (id == 0) {
+            this.repairCost = value;
         }
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
+    public void close(PlayerEntity player) {
+        super.close(player);
         if (!this.world.isClient) {
-            for (int var2 = 0; var2 < this.inventory.getInvSize(); var2++) {
-                ItemStack var3 = this.inventory.removeInvStack(var2);
-                if (var3 != null) {
-                    var1.dropItem(var3, false);
+            for (int i = 0; i < this.inventory.getInvSize(); i++) {
+                ItemStack itemStack = this.inventory.removeInvStack(i);
+                if (itemStack != null) {
+                    player.dropItem(itemStack, false);
                 }
             }
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
+    public boolean canUse(PlayerEntity player) {
         return this.world.getBlockState(this.blockPos).getBlock() != Blocks.ANVIL
             ? false
-            : !(var1.squaredDistanceTo(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.5, this.blockPos.getZ() + 0.5) > 64.0);
+            : !(player.squaredDistanceTo(this.blockPos.getX() + 0.5, this.blockPos.getY() + 0.5, this.blockPos.getZ() + 0.5) > 64.0);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if (var2 == 2) {
-                if (!this.insertItem(var5, 3, 39, true)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if (invSlot == 2) {
+                if (!this.insertItem(itemStack2, 3, 39, true)) {
                     return null;
                 }
 
-                var4.onStackChanged(var5, var3);
-            } else if (var2 != 0 && var2 != 1) {
-                if (var2 >= 3 && var2 < 39 && !this.insertItem(var5, 0, 2, false)) {
+                slot.onStackChanged(itemStack2, itemStack);
+            } else if (invSlot != 0 && invSlot != 1) {
+                if (invSlot >= 3 && invSlot < 39 && !this.insertItem(itemStack2, 0, 2, false)) {
                     return null;
                 }
-            } else if (!this.insertItem(var5, 3, 39, false)) {
+            } else if (!this.insertItem(itemStack2, 3, 39, false)) {
                 return null;
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
 
-            if (var5.count == var3.count) {
+            if (itemStack2.count == itemStack.count) {
                 return null;
             }
 
-            var4.onTakeItem(var1, var5);
+            slot.onTakeItem(player, itemStack2);
         }
 
-        return var3;
+        return itemStack;
     }
 
-    public void rename(String var1) {
-        this.field_5421 = var1;
+    public void rename(String customName) {
+        this.field_5421 = customName;
         if (this.getSlot(2).hasStack()) {
-            ItemStack var2 = this.getSlot(2).getStack();
-            if (StringUtils.isBlank(var1)) {
-                var2.removeCustomName();
+            ItemStack itemStack = this.getSlot(2).getStack();
+            if (StringUtils.isBlank(customName)) {
+                itemStack.removeCustomName();
             } else {
-                var2.setCustomName(this.field_5421);
+                itemStack.setCustomName(this.field_5421);
             }
         }
 

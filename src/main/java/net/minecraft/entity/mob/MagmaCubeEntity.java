@@ -10,8 +10,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class MagmaCubeEntity extends SlimeEntity {
-    public MagmaCubeEntity(World var1) {
-        super(var1);
+    public MagmaCubeEntity(World world) {
+        super(world);
         this.isFireImmune = true;
     }
 
@@ -40,12 +40,12 @@ public class MagmaCubeEntity extends SlimeEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightmapCoordinates(float var1) {
+    public int getLightmapCoordinates(float f) {
         return 15728880;
     }
 
     @Override
-    public float getBrightnessAtEyes(float var1) {
+    public float getBrightnessAtEyes(float f) {
         return 1.0F;
     }
 
@@ -65,16 +65,16 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        Item var3 = this.getDefaultDrop();
-        if (var3 != null && this.getSize() > 1) {
-            int var4 = this.random.nextInt(4) - 2;
-            if (var2 > 0) {
-                var4 += this.random.nextInt(var2 + 1);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        Item item = this.getDefaultDrop();
+        if (item != null && this.getSize() > 1) {
+            int i = this.random.nextInt(4) - 2;
+            if (lootingMultiplier > 0) {
+                i += this.random.nextInt(lootingMultiplier + 1);
             }
 
-            for (int var5 = 0; var5 < var4; var5++) {
-                this.dropItem(var3, 1);
+            for (int j = 0; j < i; j++) {
+                this.dropItem(item, 1);
             }
         }
     }
@@ -107,7 +107,7 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
     }
 
     @Override

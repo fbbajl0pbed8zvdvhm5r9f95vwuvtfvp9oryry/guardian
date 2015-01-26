@@ -1,26 +1,27 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ChunkLoadDistanceS2CPacket implements Packet {
+public class ChunkLoadDistanceS2CPacket implements Packet<ClientPlayPacketListener> {
     private int distance;
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.distance = var1.readVarInt();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.distance = buf.readVarInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.distance);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.distance);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onChunkLoadDistance(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onChunkLoadDistance(this);
     }
 
     @Environment(EnvType.CLIENT)

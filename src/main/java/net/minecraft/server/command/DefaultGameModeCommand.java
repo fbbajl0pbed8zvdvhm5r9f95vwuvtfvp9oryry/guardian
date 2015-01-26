@@ -1,11 +1,12 @@
 package net.minecraft.server.command;
 
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.world.GameMode;
+import net.minecraft.world.level.LevelInfo;
 
 public class DefaultGameModeCommand extends GameModeCommand {
     @Override
@@ -14,28 +15,28 @@ public class DefaultGameModeCommand extends GameModeCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.defaultgamemode.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length <= 0) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length <= 0) {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }
 
-        GameMode var3 = this.method_3540(var1, var2[0]);
-        this.method_3461(var3);
-        run(var1, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + var3.getGameModeName()));
+        LevelInfo.GameMode gameMode = this.method_3540(source, args[0]);
+        this.method_3461(gameMode);
+        run(source, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + gameMode.getName()));
     }
 
-    protected void method_3461(GameMode var1) {
-        MinecraftServer var2 = MinecraftServer.getServer();
-        var2.method_2999(var1);
-        if (var2.shouldForceGameMode()) {
-            for (ServerPlayerEntity var4 : MinecraftServer.getServer().getPlayerManager().getPlayers()) {
-                var4.method_3170(var1);
-                var4.fallDistance = 0.0F;
+    protected void method_3461(LevelInfo.GameMode gameMode) {
+        MinecraftServer minecraftServer = MinecraftServer.getServer();
+        minecraftServer.setDefaultGameMode(gameMode);
+        if (minecraftServer.shouldForceGameMode()) {
+            for (ServerPlayerEntity serverPlayerEntity : MinecraftServer.getServer().getPlayerManager().getPlayers()) {
+                serverPlayerEntity.setGameMode(gameMode);
+                serverPlayerEntity.fallDistance = 0.0F;
             }
         }
     }

@@ -15,22 +15,22 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
     private LockableScreenHandlerFactory mainInventory;
     private LockableScreenHandlerFactory secondaryInventory;
 
-    public DoubleInventory(String var1, LockableScreenHandlerFactory var2, LockableScreenHandlerFactory var3) {
-        this.translationKey = var1;
-        if (var2 == null) {
-            var2 = var3;
+    public DoubleInventory(String string, LockableScreenHandlerFactory lockableScreenHandlerFactory, LockableScreenHandlerFactory lockableScreenHandlerFactory2) {
+        this.translationKey = string;
+        if (lockableScreenHandlerFactory == null) {
+            lockableScreenHandlerFactory = lockableScreenHandlerFactory2;
         }
 
-        if (var3 == null) {
-            var3 = var2;
+        if (lockableScreenHandlerFactory2 == null) {
+            lockableScreenHandlerFactory2 = lockableScreenHandlerFactory;
         }
 
-        this.mainInventory = var2;
-        this.secondaryInventory = var3;
-        if (var2.hasLock()) {
-            var3.setLock(var2.getLock());
-        } else if (var3.hasLock()) {
-            var2.setLock(var3.getLock());
+        this.mainInventory = lockableScreenHandlerFactory;
+        this.secondaryInventory = lockableScreenHandlerFactory2;
+        if (lockableScreenHandlerFactory.hasLock()) {
+            lockableScreenHandlerFactory2.setLock(lockableScreenHandlerFactory.getLock());
+        } else if (lockableScreenHandlerFactory2.hasLock()) {
+            lockableScreenHandlerFactory.setLock(lockableScreenHandlerFactory2.getLock());
         }
     }
 
@@ -39,8 +39,8 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
         return this.mainInventory.getInvSize() + this.secondaryInventory.getInvSize();
     }
 
-    public boolean isPart(Inventory var1) {
-        return this.mainInventory == var1 || this.secondaryInventory == var1;
+    public boolean isPart(Inventory inventory) {
+        return this.mainInventory == inventory || this.secondaryInventory == inventory;
     }
 
     @Override
@@ -63,32 +63,32 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
-        return var1 >= this.mainInventory.getInvSize()
-            ? this.secondaryInventory.getInvStack(var1 - this.mainInventory.getInvSize())
-            : this.mainInventory.getInvStack(var1);
+    public ItemStack getInvStack(int slot) {
+        return slot >= this.mainInventory.getInvSize()
+            ? this.secondaryInventory.getInvStack(slot - this.mainInventory.getInvSize())
+            : this.mainInventory.getInvStack(slot);
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
-        return var1 >= this.mainInventory.getInvSize()
-            ? this.secondaryInventory.takeInvStack(var1 - this.mainInventory.getInvSize(), var2)
-            : this.mainInventory.takeInvStack(var1, var2);
+    public ItemStack takeInvStack(int slot, int amount) {
+        return slot >= this.mainInventory.getInvSize()
+            ? this.secondaryInventory.takeInvStack(slot - this.mainInventory.getInvSize(), amount)
+            : this.mainInventory.takeInvStack(slot, amount);
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
-        return var1 >= this.mainInventory.getInvSize()
-            ? this.secondaryInventory.removeInvStack(var1 - this.mainInventory.getInvSize())
-            : this.mainInventory.removeInvStack(var1);
+    public ItemStack removeInvStack(int slot) {
+        return slot >= this.mainInventory.getInvSize()
+            ? this.secondaryInventory.removeInvStack(slot - this.mainInventory.getInvSize())
+            : this.mainInventory.removeInvStack(slot);
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        if (var1 >= this.mainInventory.getInvSize()) {
-            this.secondaryInventory.setInvStack(var1 - this.mainInventory.getInvSize(), var2);
+    public void setInvStack(int slot, ItemStack stack) {
+        if (slot >= this.mainInventory.getInvSize()) {
+            this.secondaryInventory.setInvStack(slot - this.mainInventory.getInvSize(), stack);
         } else {
-            this.mainInventory.setInvStack(var1, var2);
+            this.mainInventory.setInvStack(slot, stack);
         }
     }
 
@@ -104,34 +104,34 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
-        return this.mainInventory.canPlayerUseInv(var1) && this.secondaryInventory.canPlayerUseInv(var1);
+    public boolean canPlayerUseInv(PlayerEntity player) {
+        return this.mainInventory.canPlayerUseInv(player) && this.secondaryInventory.canPlayerUseInv(player);
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
-        this.mainInventory.onInvOpen(var1);
-        this.secondaryInventory.onInvOpen(var1);
+    public void onInvOpen(PlayerEntity player) {
+        this.mainInventory.onInvOpen(player);
+        this.secondaryInventory.onInvOpen(player);
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
-        this.mainInventory.onInvClose(var1);
-        this.secondaryInventory.onInvClose(var1);
+    public void onInvClose(PlayerEntity player) {
+        this.mainInventory.onInvClose(player);
+        this.secondaryInventory.onInvClose(player);
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
         return true;
     }
 
     @Override
-    public int getProperty(int var1) {
+    public int getProperty(int key) {
         return 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
+    public void setProperty(int id, int value) {
     }
 
     @Override
@@ -145,9 +145,9 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
     }
 
     @Override
-    public void setLock(ScreenHandlerLock var1) {
-        this.mainInventory.setLock(var1);
-        this.secondaryInventory.setLock(var1);
+    public void setLock(ScreenHandlerLock lock) {
+        this.mainInventory.setLock(lock);
+        this.secondaryInventory.setLock(lock);
     }
 
     @Override
@@ -161,8 +161,8 @@ public class DoubleInventory implements LockableScreenHandlerFactory {
     }
 
     @Override
-    public ScreenHandler createScreenHandler(PlayerInventory var1, PlayerEntity var2) {
-        return new ChestScreenHandler(var1, this, var2);
+    public ScreenHandler createScreenHandler(PlayerInventory inventory, PlayerEntity player) {
+        return new ChestScreenHandler(inventory, this, player);
     }
 
     @Override

@@ -17,22 +17,22 @@ public class MineshaftStructure extends StructureFeature {
         return "Mineshaft";
     }
 
-    public MineshaftStructure(Map var1) {
-        for (Entry var3 : var1.entrySet()) {
-            if (((String)var3.getKey()).equals("chance")) {
-                this.chance = MathHelper.parseDouble((String)var3.getValue(), this.chance);
+    public MineshaftStructure(Map<String, String> map) {
+        for (Entry<String, String> entry : map.entrySet()) {
+            if (entry.getKey().equals("chance")) {
+                this.chance = MathHelper.parseDouble(entry.getValue(), this.chance);
             }
         }
     }
 
     @Override
-    protected boolean shouldStartAt(int var1, int var2) {
-        return this.random.nextDouble() < this.chance && this.random.nextInt(80) < Math.max(Math.abs(var1), Math.abs(var2));
+    protected boolean shouldStartAt(int chunkX, int chunkZ) {
+        return this.random.nextDouble() < this.chance && this.random.nextInt(80) < Math.max(Math.abs(chunkX), Math.abs(chunkZ));
     }
 
     @Override
-    protected GeneratorConfig getGeneratorConfig(int var1, int var2) {
-        return new MineshaftGeneratorConfig(this.world, this.random, var1, var2);
+    protected GeneratorConfig getGeneratorConfig(int chunkX, int chunkZ) {
+        return new MineshaftGeneratorConfig(this.world, this.random, chunkX, chunkZ);
     }
 }
 

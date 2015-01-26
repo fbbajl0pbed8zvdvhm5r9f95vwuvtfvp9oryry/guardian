@@ -1,15 +1,13 @@
 package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.TreeMap;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_397;
 import net.minecraft.client.gui.widget.ButtonWidget;
-import net.minecraft.client.option.GameOption;
+import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
 
@@ -17,90 +15,133 @@ import net.minecraft.client.resource.language.I18n;
 public class SnooperScreen extends Screen {
     private final Screen parent;
     private final GameOptions options;
-    private final List entryNames = Lists.newArrayList();
-    private final List entryValues = Lists.newArrayList();
+    private final List<String> entryNames = Lists.newArrayList();
+    private final List<String> entryValues = Lists.newArrayList();
     private String title;
     private String[] description;
-    private class_397 field_1291;
+    private SnooperScreen.SnooperEntryListWidget entryList;
     private ButtonWidget enableButton;
 
-    public SnooperScreen(Screen var1, GameOptions var2) {
-        this.parent = var1;
-        this.options = var2;
+    public SnooperScreen(Screen screen, GameOptions gameOptions) {
+        this.parent = screen;
+        this.options = gameOptions;
     }
 
     @Override
     public void init() {
         this.title = I18n.translate("options.snooper.title");
-        String var1 = I18n.translate("options.snooper.desc");
-        ArrayList var2 = Lists.newArrayList();
+        String string = I18n.translate("options.snooper.desc");
+        List<String> list = Lists.newArrayList();
 
-        for (String var4 : this.textRenderer.wrapLines(var1, this.width - 30)) {
-            var2.add(var4);
+        for (String string2 : this.textRenderer.wrapLines(string, this.width - 30)) {
+            list.add(string2);
         }
 
-        this.description = var2.toArray(new String[var2.size()]);
+        this.description = list.toArray(new String[list.size()]);
         this.entryNames.clear();
         this.entryValues.clear();
         this.buttons
             .add(
                 this.enableButton = new ButtonWidget(
-                    1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getStringOption(GameOption.SNOOPER_ENABLED)
+                    1, this.width / 2 - 152, this.height - 30, 150, 20, this.options.getValueMessage(GameOptions.Option.SNOOPER_ENABLED)
                 )
             );
         this.buttons.add(new ButtonWidget(2, this.width / 2 + 2, this.height - 30, 150, 20, I18n.translate("gui.done")));
-        boolean var6 = this.client.getServer() != null && this.client.getServer().getSnooper() != null;
+        boolean bl = this.client.getServer() != null && this.client.getServer().getSnooper() != null;
 
-        for (Entry var5 : new TreeMap(this.client.getSnooper().getAllInfo()).entrySet()) {
-            this.entryNames.add((var6 ? "C " : "") + (String)var5.getKey());
-            this.entryValues.add(this.textRenderer.trimToWidth((String)var5.getValue(), this.width - 220));
+        for (Entry<String, String> entry : new TreeMap<>(this.client.getSnooper().getAllInfo()).entrySet()) {
+            this.entryNames.add((bl ? "C " : "") + entry.getKey());
+            this.entryValues.add(this.textRenderer.trimToWidth(entry.getValue(), this.width - 220));
         }
 
-        if (var6) {
-            for (Entry var9 : new TreeMap(this.client.getServer().getSnooper().getAllInfo()).entrySet()) {
-                this.entryNames.add("S " + (String)var9.getKey());
-                this.entryValues.add(this.textRenderer.trimToWidth((String)var9.getValue(), this.width - 220));
+        if (bl) {
+            for (Entry<String, String> entry2 : new TreeMap<>(this.client.getServer().getSnooper().getAllInfo()).entrySet()) {
+                this.entryNames.add("S " + entry2.getKey());
+                this.entryValues.add(this.textRenderer.trimToWidth(entry2.getValue(), this.width - 220));
             }
         }
 
-        this.field_1291 = new class_397(this);
+        this.entryList = new SnooperScreen.SnooperEntryListWidget();
     }
 
     @Override
     public void handleMouse() {
         super.handleMouse();
-        this.field_1291.handleMouse();
+        this.entryList.handleMouse();
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 2) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 2) {
                 this.options.save();
                 this.options.save();
                 this.client.setScreen(this.parent);
             }
 
-            if (var1.id == 1) {
-                this.options.setOption(GameOption.SNOOPER_ENABLED, 1);
-                this.enableButton.message = this.options.getStringOption(GameOption.SNOOPER_ENABLED);
+            if (button.id == 1) {
+                this.options.getBooleanValue(GameOptions.Option.SNOOPER_ENABLED, 1);
+                this.enableButton.message = this.options.getValueMessage(GameOptions.Option.SNOOPER_ENABLED);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
-        this.field_1291.render(var1, var2, var3);
+        this.entryList.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 8, 16777215);
-        int var4 = 22;
+        int i = 22;
 
-        for (String var8 : this.description) {
-            this.drawCenteredString(this.textRenderer, var8, this.width / 2, var4, 8421504);
-            var4 += this.textRenderer.fontHeight;
+        for (String string : this.description) {
+            this.drawCenteredString(this.textRenderer, string, this.width / 2, i, 8421504);
+            i += this.textRenderer.fontHeight;
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
+    }
+
+    @Environment(EnvType.CLIENT)
+    class SnooperEntryListWidget extends ListWidget {
+        public SnooperEntryListWidget() {
+            super(
+                SnooperScreen.this.client,
+                SnooperScreen.this.width,
+                SnooperScreen.this.height,
+                80,
+                SnooperScreen.this.height - 40,
+                SnooperScreen.this.textRenderer.fontHeight + 1
+            );
+        }
+
+        @Override
+        protected int getEntryCount() {
+            return SnooperScreen.this.entryNames.size();
+        }
+
+        @Override
+        protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+        }
+
+        @Override
+        protected boolean isEntrySelected(int index) {
+            return false;
+        }
+
+        @Override
+        protected void renderBackground() {
+        }
+
+        @Override
+        protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+            SnooperScreen.this.textRenderer.draw(SnooperScreen.this.entryNames.get(index), 10, y, 16777215);
+            SnooperScreen.this.textRenderer.draw(SnooperScreen.this.entryValues.get(index), 230, y, 16777215);
+        }
+
+        @Override
+        protected int getScrollbarPosition() {
+            return this.width - 10;
+        }
     }
 }
 

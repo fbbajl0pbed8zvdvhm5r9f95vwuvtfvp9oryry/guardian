@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated.command;
 
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
@@ -14,50 +15,50 @@ public class SaveAllCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.save.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        MinecraftServer var3 = MinecraftServer.getServer();
-        var1.sendMessage(new TranslatableText("commands.save.start"));
-        if (var3.getPlayerManager() != null) {
-            var3.getPlayerManager().saveAllPlayerData();
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        MinecraftServer minecraftServer = MinecraftServer.getServer();
+        source.sendMessage(new TranslatableText("commands.save.start"));
+        if (minecraftServer.getPlayerManager() != null) {
+            minecraftServer.getPlayerManager().saveAllPlayerData();
         }
 
         try {
-            for (int var4 = 0; var4 < var3.worlds.length; var4++) {
-                if (var3.worlds[var4] != null) {
-                    ServerWorld var5 = var3.worlds[var4];
-                    boolean var6 = var5.savingDisabled;
-                    var5.savingDisabled = false;
-                    var5.save(true, null);
-                    var5.savingDisabled = var6;
+            for (int i = 0; i < minecraftServer.worlds.length; i++) {
+                if (minecraftServer.worlds[i] != null) {
+                    ServerWorld serverWorld = minecraftServer.worlds[i];
+                    boolean bl = serverWorld.savingDisabled;
+                    serverWorld.savingDisabled = false;
+                    serverWorld.save(true, null);
+                    serverWorld.savingDisabled = bl;
                 }
             }
 
-            if (var2.length > 0 && "flush".equals(var2[0])) {
-                var1.sendMessage(new TranslatableText("commands.save.flushStart"));
+            if (args.length > 0 && "flush".equals(args[0])) {
+                source.sendMessage(new TranslatableText("commands.save.flushStart"));
 
-                for (int var8 = 0; var8 < var3.worlds.length; var8++) {
-                    if (var3.worlds[var8] != null) {
-                        ServerWorld var9 = var3.worlds[var8];
-                        boolean var10 = var9.savingDisabled;
-                        var9.savingDisabled = false;
-                        var9.method_5323();
-                        var9.savingDisabled = var10;
+                for (int j = 0; j < minecraftServer.worlds.length; j++) {
+                    if (minecraftServer.worlds[j] != null) {
+                        ServerWorld serverWorld2 = minecraftServer.worlds[j];
+                        boolean bl2 = serverWorld2.savingDisabled;
+                        serverWorld2.savingDisabled = false;
+                        serverWorld2.method_5323();
+                        serverWorld2.savingDisabled = bl2;
                     }
                 }
 
-                var1.sendMessage(new TranslatableText("commands.save.flushEnd"));
+                source.sendMessage(new TranslatableText("commands.save.flushEnd"));
             }
-        } catch (WorldSaveException var7) {
-            run(var1, this, "commands.save.failed", var7.getMessage());
+        } catch (WorldSaveException worldSaveException) {
+            run(source, this, "commands.save.failed", worldSaveException.getMessage());
             return;
         }
 
-        run(var1, this, "commands.save.success");
+        run(source, this, "commands.save.success");
     }
 }
 

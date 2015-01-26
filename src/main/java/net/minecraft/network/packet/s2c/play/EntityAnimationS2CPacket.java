@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -7,32 +8,32 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityAnimationS2CPacket implements Packet {
+public class EntityAnimationS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private int animationId;
 
     public EntityAnimationS2CPacket() {
     }
 
-    public EntityAnimationS2CPacket(Entity var1, int var2) {
-        this.id = var1.getEntityId();
-        this.animationId = var2;
+    public EntityAnimationS2CPacket(Entity entity, int i) {
+        this.id = entity.getEntityId();
+        this.animationId = i;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.animationId = var1.readUnsignedByte();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.animationId = buf.readUnsignedByte();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeByte(this.animationId);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeByte(this.animationId);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEntityAnimation(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEntityAnimation(this);
     }
 
     @Environment(EnvType.CLIENT)

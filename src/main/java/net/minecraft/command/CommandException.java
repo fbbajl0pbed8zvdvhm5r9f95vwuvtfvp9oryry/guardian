@@ -3,9 +3,9 @@ package net.minecraft.command;
 public class CommandException extends Exception {
     private final Object[] args;
 
-    public CommandException(String var1, Object... var2) {
-        super(var1);
-        this.args = var2;
+    public CommandException(String string, Object... objects) {
+        super(string);
+        this.args = objects;
     }
 
     public Object[] getArgs() {

@@ -2,71 +2,92 @@ package net.minecraft.client.render.model;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2401;
-import net.minecraft.class_2402;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public enum CubeFace {
     DOWN(
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10686, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH)
     ),
     UP(
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10689, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
     ),
     NORTH(
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10689, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
     ),
     SOUTH(
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10686, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH)
     ),
     WEST(
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10690, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10691, class_2401.field_10687, class_2401.field_10686, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.WEST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH)
     ),
     EAST(
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10686, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10690, class_2401.field_10689, null),
-        new class_2402(class_2401.field_10688, class_2401.field_10687, class_2401.field_10689, null)
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.SOUTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.DOWN, CubeFace.DirectionIds.NORTH),
+        new CubeFace.Corner(CubeFace.DirectionIds.EAST, CubeFace.DirectionIds.UP, CubeFace.DirectionIds.NORTH)
     );
 
     private static final CubeFace[] ALL = new CubeFace[6];
-    private final class_2402[] field_10684;
+    private final CubeFace.Corner[] corners;
 
-    public static CubeFace getFace(Direction var0) {
-        return ALL[var0.getId()];
+    public static CubeFace getFace(Direction direction) {
+        return ALL[direction.getId()];
     }
 
-    CubeFace(class_2402... var3) {
-        this.field_10684 = var3;
+    CubeFace(CubeFace.Corner... corners) {
+        this.corners = corners;
     }
 
-    public class_2402 method_9773(int var1) {
-        return this.field_10684[var1];
+    public CubeFace.Corner getCorner(int corner) {
+        return this.corners[corner];
     }
 
     static {
-        ALL[class_2401.field_10690] = DOWN;
-        ALL[class_2401.field_10687] = UP;
-        ALL[class_2401.field_10689] = NORTH;
-        ALL[class_2401.field_10686] = SOUTH;
-        ALL[class_2401.field_10691] = WEST;
-        ALL[class_2401.field_10688] = EAST;
+        ALL[CubeFace.DirectionIds.DOWN] = DOWN;
+        ALL[CubeFace.DirectionIds.UP] = UP;
+        ALL[CubeFace.DirectionIds.NORTH] = NORTH;
+        ALL[CubeFace.DirectionIds.SOUTH] = SOUTH;
+        ALL[CubeFace.DirectionIds.WEST] = WEST;
+        ALL[CubeFace.DirectionIds.EAST] = EAST;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Corner {
+        public final int sideX;
+        public final int sideY;
+        public final int sideZ;
+
+        private Corner(int i, int j, int k) {
+            this.sideX = i;
+            this.sideY = j;
+            this.sideZ = k;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static final class DirectionIds {
+        public static final int SOUTH = Direction.SOUTH.getId();
+        public static final int UP = Direction.UP.getId();
+        public static final int EAST = Direction.EAST.getId();
+        public static final int NORTH = Direction.NORTH.getId();
+        public static final int DOWN = Direction.DOWN.getId();
+        public static final int WEST = Direction.WEST.getId();
     }
 }
 

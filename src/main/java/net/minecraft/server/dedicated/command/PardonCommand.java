@@ -21,34 +21,34 @@ public class PardonCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.unban.usage";
     }
 
     @Override
-    public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().getUserBanList().isEnabled() && super.isAccessible(var1);
+    public boolean isAccessible(CommandSource source) {
+        return MinecraftServer.getServer().getPlayerManager().getUserBanList().isEnabled() && super.isAccessible(source);
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getServer();
-            GameProfile var4 = var3.getPlayerManager().getUserBanList().getBannedPlayer(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.unban.failed", var2[0]);
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getServer();
+            GameProfile gameProfile = minecraftServer.getPlayerManager().getUserBanList().getBannedPlayer(args[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.unban.failed", args[0]);
             }
 
-            var3.getPlayerManager().getUserBanList().remove(var4);
-            run(var1, this, "commands.unban.success", var2[0]);
+            minecraftServer.getPlayerManager().getUserBanList().remove(gameProfile);
+            run(source, this, "commands.unban.success", args[0]);
         } else {
             throw new IncorrectUsageException("commands.unban.usage");
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames()) : null;
     }
 }
 

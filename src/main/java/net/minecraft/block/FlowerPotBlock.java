@@ -3,11 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2185;
-import net.minecraft.class_2186;
-import net.minecraft.class_2187;
-import net.minecraft.class_2202;
-import net.minecraft.class_2220;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.material.Material;
@@ -22,6 +17,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
@@ -29,11 +25,11 @@ import net.minecraft.world.World;
 
 public class FlowerPotBlock extends BlockWithEntity {
     public static final IntProperty LEGACY_DATA = IntProperty.of("legacy_data", 0, 15);
-    public static final EnumProperty CONTENTS = EnumProperty.of("contents", class_2187.class);
+    public static final EnumProperty<FlowerPotBlock.PottablePlantType> CONTENTS = EnumProperty.of("contents", FlowerPotBlock.PottablePlantType.class);
 
     public FlowerPotBlock() {
         super(Material.DECORATION);
-        this.setDefaultState(this.stateManager.getDefaultState().with(CONTENTS, class_2187.EMPTY).with(LEGACY_DATA, 0));
+        this.setDefaultState(this.stateManager.getDefaultState().with(CONTENTS, FlowerPotBlock.PottablePlantType.EMPTY).with(LEGACY_DATA, 0));
         this.setBlockItemBounds();
     }
 
@@ -44,9 +40,9 @@ public class FlowerPotBlock extends BlockWithEntity {
 
     @Override
     public void setBlockItemBounds() {
-        float var1 = 0.375F;
-        float var2 = var1 / 2.0F;
-        this.setBoundingBox(0.5F - var2, 0.0F, 0.5F - var2, 0.5F + var2, var1, 0.5F + var2);
+        float f = 0.375F;
+        float g = f / 2.0F;
+        this.setBoundingBox(0.5F - g, 0.0F, 0.5F - g, 0.5F + g, f, 0.5F + g);
     }
 
     @Override
@@ -66,12 +62,12 @@ public class FlowerPotBlock extends BlockWithEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
-        BlockEntity var4 = var1.getBlockEntity(var2);
-        if (var4 instanceof FlowerPotBlockEntity) {
-            Item var5 = ((FlowerPotBlockEntity)var4).getItem();
-            if (var5 instanceof BlockItem) {
-                return Block.getBlockFromItem(var5).getBlockColor(var1, var2, var3);
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
+        BlockEntity blockEntity = view.getBlockEntity(pos);
+        if (blockEntity instanceof FlowerPotBlockEntity) {
+            Item item = ((FlowerPotBlockEntity)blockEntity).getItem();
+            if (item instanceof BlockItem) {
+                return Block.getBlockFromItem(item).getBlockColor(view, pos, id);
             }
         }
 
@@ -79,29 +75,29 @@ public class FlowerPotBlock extends BlockWithEntity {
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        ItemStack var9 = var4.inventory.getMainHandStack();
-        if (var9 != null && var9.getItem() instanceof BlockItem) {
-            FlowerPotBlockEntity var10 = this.getPotEntity(var1, var2);
-            if (var10 == null) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        ItemStack itemStack = player.inventory.getMainHandStack();
+        if (itemStack != null && itemStack.getItem() instanceof BlockItem) {
+            FlowerPotBlockEntity flowerPotBlockEntity = this.getPotEntity(world, pos);
+            if (flowerPotBlockEntity == null) {
                 return false;
             }
 
-            if (var10.getItem() != null) {
+            if (flowerPotBlockEntity.getItem() != null) {
                 return false;
             }
 
-            Block var11 = Block.getBlockFromItem(var9.getItem());
-            if (!this.isPottable(var11, var9.getData())) {
+            Block block = Block.getBlockFromItem(itemStack.getItem());
+            if (!this.isPottable(block, itemStack.getData())) {
                 return false;
             }
 
-            var10.setFlower(var9.getItem(), var9.getData());
-            var10.markDirty();
-            var1.onBlockUpdate(var2);
-            var4.incrementStat(Stats.FLOWER_POTTED);
-            if (!var4.abilities.creativeMode && --var9.count <= 0) {
-                var4.inventory.setInvStack(var4.inventory.selectedSlot, null);
+            flowerPotBlockEntity.setFlower(itemStack.getItem(), itemStack.getData());
+            flowerPotBlockEntity.markDirty();
+            world.onBlockUpdate(pos);
+            player.incrementStat(Stats.FLOWER_POTTED);
+            if (!player.abilities.creativeMode && --itemStack.count <= 0) {
+                player.inventory.setInvStack(player.inventory.selectedSlot, null);
             }
 
             return true;
@@ -110,34 +106,34 @@ public class FlowerPotBlock extends BlockWithEntity {
         }
     }
 
-    private boolean isPottable(Block var1, int var2) {
-        return var1 == Blocks.YELLOW_FLOWER
-                || var1 == Blocks.RED_FLOWER
-                || var1 == Blocks.CACTUS
-                || var1 == Blocks.BROWN_MUSHROOM
-                || var1 == Blocks.RED_MUSHROOM
-                || var1 == Blocks.SAPLING
-                || var1 == Blocks.DEADBUSH
+    private boolean isPottable(Block block, int grassType) {
+        return block == Blocks.YELLOW_FLOWER
+                || block == Blocks.RED_FLOWER
+                || block == Blocks.CACTUS
+                || block == Blocks.BROWN_MUSHROOM
+                || block == Blocks.RED_MUSHROOM
+                || block == Blocks.SAPLING
+                || block == Blocks.DEADBUSH
             ? true
-            : var1 == Blocks.TALLGRASS && var2 == class_2220.FERN.method_8930();
+            : block == Blocks.TALLGRASS && grassType == TallPlantBlock.GrassType.FERN.getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
-        FlowerPotBlockEntity var3 = this.getPotEntity(var1, var2);
-        return var3 != null && var3.getItem() != null ? var3.getItem() : Items.FLOWER_POT;
+    public Item getPickItem(World world, BlockPos pos) {
+        FlowerPotBlockEntity flowerPotBlockEntity = this.getPotEntity(world, pos);
+        return flowerPotBlockEntity != null && flowerPotBlockEntity.getItem() != null ? flowerPotBlockEntity.getItem() : Items.FLOWER_POT;
     }
 
     @Override
-    public int getMeta(World var1, BlockPos var2) {
-        FlowerPotBlockEntity var3 = this.getPotEntity(var1, var2);
-        return var3 != null && var3.getItem() != null ? var3.getData() : 0;
+    public int getMeta(World world, BlockPos pos) {
+        FlowerPotBlockEntity flowerPotBlockEntity = this.getPotEntity(world, pos);
+        return flowerPotBlockEntity != null && flowerPotBlockEntity.getItem() != null ? flowerPotBlockEntity.getData() : 0;
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return super.canBePlacedAtPos(var1, var2) && World.isOpaque(var1, var2.down());
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return super.canBePlacedAtPos(world, pos) && World.isOpaque(world, pos.down());
     }
 
     @Environment(EnvType.CLIENT)
@@ -147,98 +143,98 @@ public class FlowerPotBlock extends BlockWithEntity {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!World.isOpaque(var1, var2.down())) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!World.isOpaque(world, pos.down())) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        FlowerPotBlockEntity var4 = this.getPotEntity(var1, var2);
-        if (var4 != null && var4.getItem() != null) {
-            onBlockBreak(var1, var2, new ItemStack(var4.getItem(), 1, var4.getData()));
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        FlowerPotBlockEntity flowerPotBlockEntity = this.getPotEntity(world, pos);
+        if (flowerPotBlockEntity != null && flowerPotBlockEntity.getItem() != null) {
+            onBlockBreak(world, pos, new ItemStack(flowerPotBlockEntity.getItem(), 1, flowerPotBlockEntity.getData()));
         }
 
-        super.onBreaking(var1, var2, var3);
+        super.onBreaking(world, pos, state);
     }
 
     @Override
-    public void onBreakByPlayer(World var1, BlockPos var2, BlockState var3, PlayerEntity var4) {
-        super.onBreakByPlayer(var1, var2, var3, var4);
-        if (var4.abilities.creativeMode) {
-            FlowerPotBlockEntity var5 = this.getPotEntity(var1, var2);
-            if (var5 != null) {
-                var5.setFlower(null, 0);
+    public void onBreakByPlayer(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+        super.onBreakByPlayer(world, pos, state, player);
+        if (player.abilities.creativeMode) {
+            FlowerPotBlockEntity flowerPotBlockEntity = this.getPotEntity(world, pos);
+            if (flowerPotBlockEntity != null) {
+                flowerPotBlockEntity.setFlower(null, 0);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.FLOWER_POT;
     }
 
-    private FlowerPotBlockEntity getPotEntity(World var1, BlockPos var2) {
-        BlockEntity var3 = var1.getBlockEntity(var2);
-        return var3 instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)var3 : null;
+    private FlowerPotBlockEntity getPotEntity(World world, BlockPos pos) {
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        return blockEntity instanceof FlowerPotBlockEntity ? (FlowerPotBlockEntity)blockEntity : null;
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
-        Block var3 = null;
-        int var4 = 0;
-        switch (var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
+        Block block = null;
+        int i = 0;
+        switch (id) {
             case 1:
-                var3 = Blocks.RED_FLOWER;
-                var4 = class_2185.POPPY.method_8786();
+                block = Blocks.RED_FLOWER;
+                i = FlowerBlock.FlowerType.POPPY.getDataIndex();
                 break;
             case 2:
-                var3 = Blocks.YELLOW_FLOWER;
+                block = Blocks.YELLOW_FLOWER;
                 break;
             case 3:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.OAK.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.OAK.getId();
                 break;
             case 4:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.SPRUCE.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.SPRUCE.getId();
                 break;
             case 5:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.BIRCH.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.BIRCH.getId();
                 break;
             case 6:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.JUNGLE.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.JUNGLE.getId();
                 break;
             case 7:
-                var3 = Blocks.RED_MUSHROOM;
+                block = Blocks.RED_MUSHROOM;
                 break;
             case 8:
-                var3 = Blocks.BROWN_MUSHROOM;
+                block = Blocks.BROWN_MUSHROOM;
                 break;
             case 9:
-                var3 = Blocks.CACTUS;
+                block = Blocks.CACTUS;
                 break;
             case 10:
-                var3 = Blocks.DEADBUSH;
+                block = Blocks.DEADBUSH;
                 break;
             case 11:
-                var3 = Blocks.TALLGRASS;
-                var4 = class_2220.FERN.method_8930();
+                block = Blocks.TALLGRASS;
+                i = TallPlantBlock.GrassType.FERN.getId();
                 break;
             case 12:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.ACACIA.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.ACACIA.getId();
                 break;
             case 13:
-                var3 = Blocks.SAPLING;
-                var4 = class_2202.DARK_OAK.method_8842();
+                block = Blocks.SAPLING;
+                i = PlanksBlock.WoodType.DARK_OAK.getId();
         }
 
-        return new FlowerPotBlockEntity(Item.fromBlock(var3), var4);
+        return new FlowerPotBlockEntity(Item.fromBlock(block), i);
     }
 
     @Override
@@ -247,107 +243,148 @@ public class FlowerPotBlock extends BlockWithEntity {
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(LEGACY_DATA);
+    public int getData(BlockState state) {
+        return state.get(LEGACY_DATA);
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        class_2187 var4 = class_2187.EMPTY;
-        BlockEntity var5 = var2.getBlockEntity(var3);
-        if (var5 instanceof FlowerPotBlockEntity) {
-            FlowerPotBlockEntity var6 = (FlowerPotBlockEntity)var5;
-            Item var7 = var6.getItem();
-            if (var7 instanceof BlockItem) {
-                int var8 = var6.getData();
-                Block var9 = Block.getBlockFromItem(var7);
-                if (var9 == Blocks.SAPLING) {
-                    switch (class_2202.method_8843(var8)) {
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        FlowerPotBlock.PottablePlantType pottablePlantType = FlowerPotBlock.PottablePlantType.EMPTY;
+        BlockEntity blockEntity = view.getBlockEntity(pos);
+        if (blockEntity instanceof FlowerPotBlockEntity) {
+            FlowerPotBlockEntity flowerPotBlockEntity = (FlowerPotBlockEntity)blockEntity;
+            Item item = flowerPotBlockEntity.getItem();
+            if (item instanceof BlockItem) {
+                int i = flowerPotBlockEntity.getData();
+                Block block = Block.getBlockFromItem(item);
+                if (block == Blocks.SAPLING) {
+                    switch (PlanksBlock.WoodType.getById(i)) {
                         case OAK:
-                            var4 = class_2187.OAK_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.OAK_SAPLING;
                             break;
                         case SPRUCE:
-                            var4 = class_2187.SPRUCE_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.SPRUCE_SAPLING;
                             break;
                         case BIRCH:
-                            var4 = class_2187.BIRCH_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.BIRCH_SAPLING;
                             break;
                         case JUNGLE:
-                            var4 = class_2187.JUNGLE_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.JUNGLE_SAPLING;
                             break;
                         case ACACIA:
-                            var4 = class_2187.ACACIA_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.ACACIA_SAPLING;
                             break;
                         case DARK_OAK:
-                            var4 = class_2187.DARK_OAK_SAPLING;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.DARK_OAK_SAPLING;
                             break;
                         default:
-                            var4 = class_2187.EMPTY;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.EMPTY;
                     }
-                } else if (var9 == Blocks.TALLGRASS) {
-                    switch (var8) {
+                } else if (block == Blocks.TALLGRASS) {
+                    switch (i) {
                         case 0:
-                            var4 = class_2187.DEAD_BUSH;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.DEAD_BUSH;
                             break;
                         case 2:
-                            var4 = class_2187.FERN;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.FERN;
                             break;
                         default:
-                            var4 = class_2187.EMPTY;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.EMPTY;
                     }
-                } else if (var9 == Blocks.YELLOW_FLOWER) {
-                    var4 = class_2187.DANDELION;
-                } else if (var9 == Blocks.RED_FLOWER) {
-                    switch (class_2185.method_8785(class_2186.RED, var8)) {
+                } else if (block == Blocks.YELLOW_FLOWER) {
+                    pottablePlantType = FlowerPotBlock.PottablePlantType.DANDELION;
+                } else if (block == Blocks.RED_FLOWER) {
+                    switch (FlowerBlock.FlowerType.getType(FlowerBlock.Color.RED, i)) {
                         case POPPY:
-                            var4 = class_2187.POPPY;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.POPPY;
                             break;
                         case BLUE_ORCHID:
-                            var4 = class_2187.BLUE_ORCHID;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.BLUE_ORCHID;
                             break;
                         case ALLIUM:
-                            var4 = class_2187.ALLIUM;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.ALLIUM;
                             break;
                         case HOUSTONIA:
-                            var4 = class_2187.HOUSTONIA;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.HOUSTONIA;
                             break;
                         case RED_TULIP:
-                            var4 = class_2187.RED_TULIP;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.RED_TULIP;
                             break;
                         case ORANGE_TULIP:
-                            var4 = class_2187.ORANGE_TULIP;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.ORANGE_TULIP;
                             break;
                         case WHITE_TULIP:
-                            var4 = class_2187.WHITE_TULIP;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.WHITE_TULIP;
                             break;
                         case PINK_TULIP:
-                            var4 = class_2187.PINK_TULIP;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.PINK_TULIP;
                             break;
                         case OXEYE_DAISY:
-                            var4 = class_2187.OXEYE_DAISY;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.OXEYE_DAISY;
                             break;
                         default:
-                            var4 = class_2187.EMPTY;
+                            pottablePlantType = FlowerPotBlock.PottablePlantType.EMPTY;
                     }
-                } else if (var9 == Blocks.RED_MUSHROOM) {
-                    var4 = class_2187.MUSHROOM_RED;
-                } else if (var9 == Blocks.BROWN_MUSHROOM) {
-                    var4 = class_2187.MUSHROOM_BROWN;
-                } else if (var9 == Blocks.DEADBUSH) {
-                    var4 = class_2187.DEAD_BUSH;
-                } else if (var9 == Blocks.CACTUS) {
-                    var4 = class_2187.CACTUS;
+                } else if (block == Blocks.RED_MUSHROOM) {
+                    pottablePlantType = FlowerPotBlock.PottablePlantType.RED_MUSHROOM;
+                } else if (block == Blocks.BROWN_MUSHROOM) {
+                    pottablePlantType = FlowerPotBlock.PottablePlantType.BROWN_MUSHROOM;
+                } else if (block == Blocks.DEADBUSH) {
+                    pottablePlantType = FlowerPotBlock.PottablePlantType.DEAD_BUSH;
+                } else if (block == Blocks.CACTUS) {
+                    pottablePlantType = FlowerPotBlock.PottablePlantType.CACTUS;
                 }
             }
         }
 
-        return var1.with(CONTENTS, var4);
+        return state.with(CONTENTS, pottablePlantType);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public RenderLayer getRenderLayerType() {
         return RenderLayer.CUTOUT;
+    }
+
+    public enum PottablePlantType implements StringIdentifiable {
+        EMPTY("empty"),
+        POPPY("rose"),
+        BLUE_ORCHID("blue_orchid"),
+        ALLIUM("allium"),
+        HOUSTONIA("houstonia"),
+        RED_TULIP("red_tulip"),
+        ORANGE_TULIP("orange_tulip"),
+        WHITE_TULIP("white_tulip"),
+        PINK_TULIP("pink_tulip"),
+        OXEYE_DAISY("oxeye_daisy"),
+        DANDELION("dandelion"),
+        OAK_SAPLING("oak_sapling"),
+        SPRUCE_SAPLING("spruce_sapling"),
+        BIRCH_SAPLING("birch_sapling"),
+        JUNGLE_SAPLING("jungle_sapling"),
+        ACACIA_SAPLING("acacia_sapling"),
+        DARK_OAK_SAPLING("dark_oak_sapling"),
+        RED_MUSHROOM("mushroom_red"),
+        BROWN_MUSHROOM("mushroom_brown"),
+        DEAD_BUSH("dead_bush"),
+        FERN("fern"),
+        CACTUS("cactus");
+
+        private final String name;
+
+        PottablePlantType(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

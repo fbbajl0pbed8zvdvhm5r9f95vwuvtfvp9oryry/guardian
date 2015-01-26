@@ -12,16 +12,16 @@ import org.lwjgl.opengl.GL11;
 @Environment(EnvType.CLIENT)
 public class VboChunkRenderManager extends AbstractChunkRenderManager {
     @Override
-    public void render(RenderLayer var1) {
+    public void render(RenderLayer layer) {
         if (this.field_10667) {
-            for (BuiltChunk var3 : this.helpers) {
-                VertexBuffer var4 = var3.method_10165(var1.ordinal());
+            for (BuiltChunk builtChunk : this.helpers) {
+                VertexBuffer vertexBuffer = builtChunk.method_10165(layer.ordinal());
                 GlStateManager.pushMatrix();
-                this.method_9770(var3);
-                var3.method_10169();
-                var4.bind();
+                this.method_9770(builtChunk);
+                builtChunk.method_10169();
+                vertexBuffer.bind();
                 this.method_9929();
-                var4.draw(7);
+                vertexBuffer.draw(7);
                 GlStateManager.popMatrix();
             }
 

@@ -5,15 +5,15 @@ import java.util.Collection;
 import net.minecraft.state.property.Property;
 
 public interface BlockState {
-    Collection getProperties();
+    Collection<Property> getProperties();
 
-    Comparable get(Property property);
+    <T extends Comparable<T>> T get(Property<T> property);
 
-    BlockState with(Property property, Comparable comparable);
+    <T extends Comparable<T>, V extends T> BlockState with(Property<T> property, V comparable);
 
-    BlockState withDefaultValue(Property property);
+    <T extends Comparable<T>> BlockState withDefaultValue(Property<T> property);
 
-    ImmutableMap getPropertyMap();
+    ImmutableMap<Property, Comparable> getPropertyMap();
 
     Block getBlock();
 }

@@ -18,13 +18,13 @@ import net.minecraft.world.World;
 public class ItemFrameEntity extends AbstractDecorationEntity {
     private float setDropChance = 1.0F;
 
-    public ItemFrameEntity(World var1) {
-        super(var1);
+    public ItemFrameEntity(World world) {
+        super(world);
     }
 
-    public ItemFrameEntity(World var1, BlockPos var2, Direction var3) {
-        super(var1, var2);
-        this.setDirection(var3);
+    public ItemFrameEntity(World world, BlockPos blockPos, Direction direction) {
+        super(world, blockPos);
+        this.setDirection(direction);
     }
 
     @Override
@@ -39,20 +39,20 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
-        if (!var1.isExplosive() && this.getHeldItemStack() != null) {
+        if (!source.isExplosive() && this.getHeldItemStack() != null) {
             if (!this.world.isClient) {
-                this.dropHeldStack(var1.getAttacker(), false);
+                this.dropHeldStack(source.getAttacker(), false);
                 this.setHeldItemStack(null);
             }
 
             return true;
         } else {
-            return super.damage(var1, var2);
+            return super.damage(source, amount);
         }
     }
 
@@ -68,48 +68,48 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        double var3 = 16.0;
-        var3 *= 64.0 * this.renderDistanceMultiplier;
-        return var1 < var3 * var3;
+    public boolean shouldRender(double distance) {
+        double d = 16.0;
+        d *= 64.0 * this.renderDistanceMultiplier;
+        return distance < d * d;
     }
 
     @Override
-    public void onBreak(Entity var1) {
-        this.dropHeldStack(var1, true);
+    public void onBreak(Entity entity) {
+        this.dropHeldStack(entity, true);
     }
 
-    public void dropHeldStack(Entity var1, boolean var2) {
+    public void dropHeldStack(Entity entity, boolean alwaysDrop) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
-            ItemStack var3 = this.getHeldItemStack();
-            if (var1 instanceof PlayerEntity) {
-                PlayerEntity var4 = (PlayerEntity)var1;
-                if (var4.abilities.creativeMode) {
-                    this.removeFromFrame(var3);
+            ItemStack itemStack = this.getHeldItemStack();
+            if (entity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                if (playerEntity.abilities.creativeMode) {
+                    this.removeFromFrame(itemStack);
                     return;
                 }
             }
 
-            if (var2) {
+            if (alwaysDrop) {
                 this.dropItem(new ItemStack(Items.ITEM_FRAME), 0.0F);
             }
 
-            if (var3 != null && this.random.nextFloat() < this.setDropChance) {
-                var3 = var3.copy();
-                this.removeFromFrame(var3);
-                this.dropItem(var3, 0.0F);
+            if (itemStack != null && this.random.nextFloat() < this.setDropChance) {
+                itemStack = itemStack.copy();
+                this.removeFromFrame(itemStack);
+                this.dropItem(itemStack, 0.0F);
             }
         }
     }
 
-    private void removeFromFrame(ItemStack var1) {
-        if (var1 != null) {
-            if (var1.getItem() == Items.FILLED_MAP) {
-                MapState var2 = ((FilledMapItem)var1.getItem()).getMapState(var1, this.world);
-                var2.icons.remove("frame-" + this.getEntityId());
+    private void removeFromFrame(ItemStack map) {
+        if (map != null) {
+            if (map.getItem() == Items.FILLED_MAP) {
+                MapState mapState = ((FilledMapItem)map.getItem()).getMapState(map, this.world);
+                mapState.icons.remove("frame-" + this.getEntityId());
             }
 
-            var1.setInItemFrame(null);
+            map.setInItemFrame(null);
         }
     }
 
@@ -117,20 +117,20 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         return this.getDataTracker().getStack(8);
     }
 
-    public void setHeldItemStack(ItemStack var1) {
-        this.setHeldItemStack(var1, true);
+    public void setHeldItemStack(ItemStack stack) {
+        this.setHeldItemStack(stack, true);
     }
 
-    private void setHeldItemStack(ItemStack var1, boolean var2) {
-        if (var1 != null) {
-            var1 = var1.copy();
-            var1.count = 1;
-            var1.setInItemFrame(this);
+    private void setHeldItemStack(ItemStack stack, boolean update) {
+        if (stack != null) {
+            stack = stack.copy();
+            stack.count = 1;
+            stack.setInItemFrame(this);
         }
 
-        this.getDataTracker().setProperty(8, var1);
+        this.getDataTracker().setProperty(8, stack);
         this.getDataTracker().markDirty(8);
-        if (var2 && this.pos != null) {
+        if (update && this.pos != null) {
             this.world.updateHorizontalAdjacent(this.pos, Blocks.AIR);
         }
     }
@@ -139,54 +139,54 @@ public class ItemFrameEntity extends AbstractDecorationEntity {
         return this.getDataTracker().getByte(9);
     }
 
-    public void setRotation(int var1) {
-        this.setRotation(var1, true);
+    public void setRotation(int value) {
+        this.setRotation(value, true);
     }
 
-    private void setRotation(int var1, boolean var2) {
-        this.getDataTracker().setProperty(9, (byte)(var1 % 8));
-        if (var2 && this.pos != null) {
+    private void setRotation(int value, boolean update) {
+        this.getDataTracker().setProperty(9, (byte)(value % 8));
+        if (update && this.pos != null) {
             this.world.updateHorizontalAdjacent(this.pos, Blocks.AIR);
         }
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
+    public void writeCustomDataToNbt(NbtCompound nbt) {
         if (this.getHeldItemStack() != null) {
-            var1.put("Item", this.getHeldItemStack().toNbt(new NbtCompound()));
-            var1.putByte("ItemRotation", (byte)this.rotation());
-            var1.putFloat("ItemDropChance", this.setDropChance);
+            nbt.put("Item", this.getHeldItemStack().toNbt(new NbtCompound()));
+            nbt.putByte("ItemRotation", (byte)this.rotation());
+            nbt.putFloat("ItemDropChance", this.setDropChance);
         }
 
-        super.writeCustomDataToNbt(var1);
+        super.writeCustomDataToNbt(nbt);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        NbtCompound var2 = var1.getCompound("Item");
-        if (var2 != null && !var2.isEmpty()) {
-            this.setHeldItemStack(ItemStack.fromNbt(var2), false);
-            this.setRotation(var1.getByte("ItemRotation"), false);
-            if (var1.contains("ItemDropChance", 99)) {
-                this.setDropChance = var1.getFloat("ItemDropChance");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        NbtCompound nbtCompound = nbt.getCompound("Item");
+        if (nbtCompound != null && !nbtCompound.isEmpty()) {
+            this.setHeldItemStack(ItemStack.fromNbt(nbtCompound), false);
+            this.setRotation(nbt.getByte("ItemRotation"), false);
+            if (nbt.contains("ItemDropChance", 99)) {
+                this.setDropChance = nbt.getFloat("ItemDropChance");
             }
 
-            if (var1.contains("Direction")) {
+            if (nbt.contains("Direction")) {
                 this.setRotation(this.rotation() * 2, false);
             }
         }
 
-        super.readCustomDataFromNbt(var1);
+        super.readCustomDataFromNbt(nbt);
     }
 
     @Override
-    public boolean openInventory(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity player) {
         if (this.getHeldItemStack() == null) {
-            ItemStack var2 = var1.getStackInHand();
-            if (var2 != null && !this.world.isClient) {
-                this.setHeldItemStack(var2);
-                if (!var1.abilities.creativeMode && --var2.count <= 0) {
-                    var1.inventory.setInvStack(var1.inventory.selectedSlot, null);
+            ItemStack itemStack = player.getStackInHand();
+            if (itemStack != null && !this.world.isClient) {
+                this.setHeldItemStack(itemStack);
+                if (!player.abilities.creativeMode && --itemStack.count <= 0) {
+                    player.inventory.setInvStack(player.inventory.selectedSlot, null);
                 }
             }
         } else if (!this.world.isClient) {

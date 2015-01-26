@@ -3,17 +3,9 @@ package net.minecraft.entity;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
+import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2238;
-import net.minecraft.class_2553;
-import net.minecraft.class_2558;
-import net.minecraft.class_2559;
-import net.minecraft.class_2599;
-import net.minecraft.class_4976;
-import net.minecraft.class_4977;
-import net.minecraft.class_4978;
-import net.minecraft.class_4979;
 import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -22,6 +14,7 @@ import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.CommandStats;
@@ -39,9 +32,7 @@ import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.text.HoverEvent;
-import net.minecraft.text.HoverEventAction;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.CommonI18n;
@@ -140,15 +131,15 @@ public abstract class Entity implements CommandSource {
         return this.entityId;
     }
 
-    public void setEntityId(int var1) {
-        this.entityId = var1;
+    public void setEntityId(int id) {
+        this.entityId = id;
     }
 
     public void kill() {
         this.remove();
     }
 
-    public Entity(World var1) {
+    public Entity(World world) {
         this.entityId = entityCount++;
         this.renderDistanceMultiplier = 1.0;
         this.boundingBox = HITBOX;
@@ -160,10 +151,10 @@ public abstract class Entity implements CommandSource {
         this.firstUpdate = true;
         this.playerUuid = MathHelper.randomUuid(this.random);
         this.commandStats = new CommandStats();
-        this.world = var1;
+        this.world = world;
         this.updatePosition(0.0, 0.0, 0.0);
-        if (var1 != null) {
-            this.dimension = var1.dimension.getType();
+        if (world != null) {
+            this.dimension = world.dimension.getType();
         }
 
         this.dataTracker = new DataTracker(this);
@@ -182,8 +173,8 @@ public abstract class Entity implements CommandSource {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return var1 instanceof Entity ? ((Entity)var1).entityId == this.entityId : false;
+    public boolean equals(Object object) {
+        return object instanceof Entity ? ((Entity)object).entityId == this.entityId : false;
     }
 
     @Override
@@ -212,11 +203,11 @@ public abstract class Entity implements CommandSource {
         this.removed = true;
     }
 
-    protected void setBounds(float var1, float var2) {
-        if (var1 != this.width || var2 != this.height) {
-            float var3 = this.width;
-            this.width = var1;
-            this.height = var2;
+    protected void setBounds(float width, float height) {
+        if (width != this.width || height != this.height) {
+            float f = this.width;
+            this.width = width;
+            this.height = height;
             this.setBoundingBox(
                 new Box(
                     this.getBoundingBox().minX,
@@ -227,35 +218,35 @@ public abstract class Entity implements CommandSource {
                     this.getBoundingBox().minZ + this.width
                 )
             );
-            if (this.width > var3 && !this.firstUpdate && !this.world.isClient) {
-                this.move(var3 - this.width, 0.0, var3 - this.width);
+            if (this.width > f && !this.firstUpdate && !this.world.isClient) {
+                this.move(f - this.width, 0.0, f - this.width);
             }
         }
     }
 
-    protected void setRotation(float var1, float var2) {
-        this.yaw = var1 % 360.0F;
-        this.pitch = var2 % 360.0F;
+    protected void setRotation(float yaw, float pitch) {
+        this.yaw = yaw % 360.0F;
+        this.pitch = pitch % 360.0F;
     }
 
-    public void updatePosition(double var1, double var3, double var5) {
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
-        float var7 = this.width / 2.0F;
-        float var8 = this.height;
-        this.setBoundingBox(new Box(var1 - var7, var3, var5 - var7, var1 + var7, var3 + var8, var5 + var7));
+    public void updatePosition(double x, double y, double z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        float f = this.width / 2.0F;
+        float g = this.height;
+        this.setBoundingBox(new Box(x - f, y, z - f, x + f, y + g, z + f));
     }
 
     @Environment(EnvType.CLIENT)
-    public void increaseTransforms(float var1, float var2) {
-        float var3 = this.pitch;
-        float var4 = this.yaw;
-        this.yaw = (float)(this.yaw + var1 * 0.15);
-        this.pitch = (float)(this.pitch - var2 * 0.15);
+    public void increaseTransforms(float yaw, float pitch) {
+        float f = this.pitch;
+        float g = this.yaw;
+        this.yaw = (float)(this.yaw + yaw * 0.15);
+        this.pitch = (float)(this.pitch - pitch * 0.15);
         this.pitch = MathHelper.clamp(this.pitch, -90.0F, 90.0F);
-        this.prevPitch = this.prevPitch + (this.pitch - var3);
-        this.prevYaw = this.prevYaw + (this.yaw - var4);
+        this.prevPitch = this.prevPitch + (this.pitch - f);
+        this.prevYaw = this.prevYaw + (this.yaw - g);
     }
 
     public void tick() {
@@ -276,21 +267,21 @@ public abstract class Entity implements CommandSource {
         this.prevYaw = this.yaw;
         if (!this.world.isClient && this.world instanceof ServerWorld) {
             this.world.profiler.push("portal");
-            MinecraftServer var1 = ((ServerWorld)this.world).getServer();
-            int var2 = this.getMaxNetherPortalTime();
+            MinecraftServer minecraftServer = ((ServerWorld)this.world).getServer();
+            int i = this.getMaxNetherPortalTime();
             if (this.changingDimension) {
-                if (var1.isNetherAllowed()) {
-                    if (this.vehicle == null && this.netherPortalTime++ >= var2) {
-                        this.netherPortalTime = var2;
+                if (minecraftServer.isNetherAllowed()) {
+                    if (this.vehicle == null && this.netherPortalTime++ >= i) {
+                        this.netherPortalTime = i;
                         this.netherPortalCooldown = this.getDefaultNetherPortalCooldown();
-                        byte var3;
+                        int j;
                         if (this.world.dimension.getType() == -1) {
-                            var3 = 0;
+                            j = 0;
                         } else {
-                            var3 = -1;
+                            j = -1;
                         }
 
-                        this.teleportToDimension(var3);
+                        this.teleportToDimension(j);
                     }
 
                     this.changingDimension = false;
@@ -359,11 +350,11 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public void setOnFireFor(int var1) {
-        int var2 = var1 * 20;
-        var2 = ProtectionEnchantment.method_4659(this, var2);
-        if (this.fireTicks < var2) {
-            this.fireTicks = var2;
+    public void setOnFireFor(int seconds) {
+        int i = seconds * 20;
+        i = ProtectionEnchantment.method_4659(this, i);
+        if (this.fireTicks < i) {
+            this.fireTicks = i;
         }
     }
 
@@ -375,264 +366,267 @@ public abstract class Entity implements CommandSource {
         this.remove();
     }
 
-    public boolean doesNotCollide(double var1, double var3, double var5) {
-        Box var7 = this.getBoundingBox().offset(var1, var3, var5);
-        return this.doesNotCollide(var7);
+    public boolean doesNotCollide(double offsetX, double offsetY, double offsetZ) {
+        Box box = this.getBoundingBox().offset(offsetX, offsetY, offsetZ);
+        return this.doesNotCollide(box);
     }
 
-    private boolean doesNotCollide(Box var1) {
-        return this.world.doesBoxCollide(this, var1).isEmpty() && !this.world.containsFluid(var1);
+    private boolean doesNotCollide(Box box) {
+        return this.world.doesBoxCollide(this, box).isEmpty() && !this.world.containsFluid(box);
     }
 
-    public void move(double var1, double var3, double var5) {
+    public void move(double velocityX, double velocityY, double velocityZ) {
         if (this.noClip) {
-            this.setBoundingBox(this.getBoundingBox().offset(var1, var3, var5));
+            this.setBoundingBox(this.getBoundingBox().offset(velocityX, velocityY, velocityZ));
             this.updateSubmergedInWaterState();
         } else {
             this.world.profiler.push("move");
-            double var7 = this.x;
-            double var9 = this.y;
-            double var11 = this.z;
+            double d = this.x;
+            double e = this.y;
+            double f = this.z;
             if (this.inWeb) {
                 this.inWeb = false;
-                var1 *= 0.25;
-                var3 *= 0.05F;
-                var5 *= 0.25;
+                velocityX *= 0.25;
+                velocityY *= 0.05F;
+                velocityZ *= 0.25;
                 this.velocityX = 0.0;
                 this.velocityY = 0.0;
                 this.velocityZ = 0.0;
             }
 
-            double var13 = var1;
-            double var15 = var3;
-            double var17 = var5;
-            boolean var19 = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
-            if (var19) {
-                double var20 = 0.05;
+            double g = velocityX;
+            double h = velocityY;
+            double i = velocityZ;
+            boolean bl = this.onGround && this.isSneaking() && this instanceof PlayerEntity;
+            if (bl) {
+                double j = 0.05;
 
-                while (var1 != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(var1, -1.0, 0.0)).isEmpty()) {
-                    if (var1 < var20 && var1 >= -var20) {
-                        var1 = 0.0;
-                    } else if (var1 > 0.0) {
-                        var1 -= var20;
+                while (velocityX != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(velocityX, -1.0, 0.0)).isEmpty()) {
+                    if (velocityX < j && velocityX >= -j) {
+                        velocityX = 0.0;
+                    } else if (velocityX > 0.0) {
+                        velocityX -= j;
                     } else {
-                        var1 += var20;
+                        velocityX += j;
                     }
 
-                    var13 = var1;
+                    g = velocityX;
                 }
 
-                for (; var5 != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(0.0, -1.0, var5)).isEmpty(); var17 = var5) {
-                    if (var5 < var20 && var5 >= -var20) {
-                        var5 = 0.0;
-                    } else if (var5 > 0.0) {
-                        var5 -= var20;
+                for (; velocityZ != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(0.0, -1.0, velocityZ)).isEmpty(); i = velocityZ) {
+                    if (velocityZ < j && velocityZ >= -j) {
+                        velocityZ = 0.0;
+                    } else if (velocityZ > 0.0) {
+                        velocityZ -= j;
                     } else {
-                        var5 += var20;
+                        velocityZ += j;
                     }
                 }
 
-                for (; var1 != 0.0 && var5 != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(var1, -1.0, var5)).isEmpty(); var17 = var5) {
-                    if (var1 < var20 && var1 >= -var20) {
-                        var1 = 0.0;
-                    } else if (var1 > 0.0) {
-                        var1 -= var20;
+                for (;
+                    velocityX != 0.0 && velocityZ != 0.0 && this.world.doesBoxCollide(this, this.getBoundingBox().offset(velocityX, -1.0, velocityZ)).isEmpty();
+                    i = velocityZ
+                ) {
+                    if (velocityX < j && velocityX >= -j) {
+                        velocityX = 0.0;
+                    } else if (velocityX > 0.0) {
+                        velocityX -= j;
                     } else {
-                        var1 += var20;
+                        velocityX += j;
                     }
 
-                    var13 = var1;
-                    if (var5 < var20 && var5 >= -var20) {
-                        var5 = 0.0;
-                    } else if (var5 > 0.0) {
-                        var5 -= var20;
+                    g = velocityX;
+                    if (velocityZ < j && velocityZ >= -j) {
+                        velocityZ = 0.0;
+                    } else if (velocityZ > 0.0) {
+                        velocityZ -= j;
                     } else {
-                        var5 += var20;
+                        velocityZ += j;
                     }
                 }
             }
 
-            List var56 = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(var1, var3, var5));
-            Box var21 = this.getBoundingBox();
+            List<Box> list = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(velocityX, velocityY, velocityZ));
+            Box box = this.getBoundingBox();
 
-            for (Box var23 : var56) {
-                var3 = var23.method_589(this.getBoundingBox(), var3);
+            for (Box box2 : list) {
+                velocityY = box2.method_589(this.getBoundingBox(), velocityY);
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(0.0, var3, 0.0));
-            boolean var57 = this.onGround || var15 != var3 && var15 < 0.0;
+            this.setBoundingBox(this.getBoundingBox().offset(0.0, velocityY, 0.0));
+            boolean bl2 = this.onGround || h != velocityY && h < 0.0;
 
-            for (Box var24 : var56) {
-                var1 = var24.method_583(this.getBoundingBox(), var1);
+            for (Box box3 : list) {
+                velocityX = box3.method_583(this.getBoundingBox(), velocityX);
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(var1, 0.0, 0.0));
+            this.setBoundingBox(this.getBoundingBox().offset(velocityX, 0.0, 0.0));
 
-            for (Box var62 : var56) {
-                var5 = var62.method_594(this.getBoundingBox(), var5);
+            for (Box box4 : list) {
+                velocityZ = box4.method_594(this.getBoundingBox(), velocityZ);
             }
 
-            this.setBoundingBox(this.getBoundingBox().offset(0.0, 0.0, var5));
-            if (this.stepHeight > 0.0F && var57 && (var13 != var1 || var17 != var5)) {
-                double var60 = var1;
-                double var25 = var3;
-                double var27 = var5;
-                Box var29 = this.getBoundingBox();
-                this.setBoundingBox(var21);
-                var1 = var13;
-                var3 = this.stepHeight;
-                var5 = var17;
-                List var30 = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(var1, var3, var5));
-                Box var31 = this.getBoundingBox();
-                Box var32 = var31.stretch(var1, 0.0, var5);
-                double var33 = var3;
+            this.setBoundingBox(this.getBoundingBox().offset(0.0, 0.0, velocityZ));
+            if (this.stepHeight > 0.0F && bl2 && (g != velocityX || i != velocityZ)) {
+                double k = velocityX;
+                double l = velocityY;
+                double m = velocityZ;
+                Box box5 = this.getBoundingBox();
+                this.setBoundingBox(box);
+                velocityX = g;
+                velocityY = this.stepHeight;
+                velocityZ = i;
+                List<Box> list2 = this.world.doesBoxCollide(this, this.getBoundingBox().stretch(velocityX, velocityY, velocityZ));
+                Box box6 = this.getBoundingBox();
+                Box box7 = box6.stretch(velocityX, 0.0, velocityZ);
+                double n = velocityY;
 
-                for (Box var36 : var30) {
-                    var33 = var36.method_589(var32, var33);
+                for (Box box8 : list2) {
+                    n = box8.method_589(box7, n);
                 }
 
-                var31 = var31.offset(0.0, var33, 0.0);
-                double var75 = var1;
+                box6 = box6.offset(0.0, n, 0.0);
+                double o = velocityX;
 
-                for (Box var38 : var30) {
-                    var75 = var38.method_583(var31, var75);
+                for (Box box9 : list2) {
+                    o = box9.method_583(box6, o);
                 }
 
-                var31 = var31.offset(var75, 0.0, 0.0);
-                double var76 = var5;
+                box6 = box6.offset(o, 0.0, 0.0);
+                double p = velocityZ;
 
-                for (Box var40 : var30) {
-                    var76 = var40.method_594(var31, var76);
+                for (Box box10 : list2) {
+                    p = box10.method_594(box6, p);
                 }
 
-                var31 = var31.offset(0.0, 0.0, var76);
-                Box var77 = this.getBoundingBox();
-                double var81 = var3;
+                box6 = box6.offset(0.0, 0.0, p);
+                Box box11 = this.getBoundingBox();
+                double q = velocityY;
 
-                for (Box var43 : var30) {
-                    var81 = var43.method_589(var77, var81);
+                for (Box box12 : list2) {
+                    q = box12.method_589(box11, q);
                 }
 
-                var77 = var77.offset(0.0, var81, 0.0);
-                double var82 = var1;
+                box11 = box11.offset(0.0, q, 0.0);
+                double r = velocityX;
 
-                for (Box var45 : var30) {
-                    var82 = var45.method_583(var77, var82);
+                for (Box box13 : list2) {
+                    r = box13.method_583(box11, r);
                 }
 
-                var77 = var77.offset(var82, 0.0, 0.0);
-                double var83 = var5;
+                box11 = box11.offset(r, 0.0, 0.0);
+                double s = velocityZ;
 
-                for (Box var47 : var30) {
-                    var83 = var47.method_594(var77, var83);
+                for (Box box14 : list2) {
+                    s = box14.method_594(box11, s);
                 }
 
-                var77 = var77.offset(0.0, 0.0, var83);
-                double var84 = var75 * var75 + var76 * var76;
-                double var48 = var82 * var82 + var83 * var83;
-                if (var84 > var48) {
-                    var1 = var75;
-                    var5 = var76;
-                    var3 = -var33;
-                    this.setBoundingBox(var31);
+                box11 = box11.offset(0.0, 0.0, s);
+                double t = o * o + p * p;
+                double u = r * r + s * s;
+                if (t > u) {
+                    velocityX = o;
+                    velocityZ = p;
+                    velocityY = -n;
+                    this.setBoundingBox(box6);
                 } else {
-                    var1 = var82;
-                    var5 = var83;
-                    var3 = -var81;
-                    this.setBoundingBox(var77);
+                    velocityX = r;
+                    velocityZ = s;
+                    velocityY = -q;
+                    this.setBoundingBox(box11);
                 }
 
-                for (Box var51 : var30) {
-                    var3 = var51.method_589(this.getBoundingBox(), var3);
+                for (Box box15 : list2) {
+                    velocityY = box15.method_589(this.getBoundingBox(), velocityY);
                 }
 
-                this.setBoundingBox(this.getBoundingBox().offset(0.0, var3, 0.0));
-                if (var60 * var60 + var27 * var27 >= var1 * var1 + var5 * var5) {
-                    var1 = var60;
-                    var3 = var25;
-                    var5 = var27;
-                    this.setBoundingBox(var29);
+                this.setBoundingBox(this.getBoundingBox().offset(0.0, velocityY, 0.0));
+                if (k * k + m * m >= velocityX * velocityX + velocityZ * velocityZ) {
+                    velocityX = k;
+                    velocityY = l;
+                    velocityZ = m;
+                    this.setBoundingBox(box5);
                 }
             }
 
             this.world.profiler.pop();
             this.world.profiler.push("rest");
             this.updateSubmergedInWaterState();
-            this.horizontalCollision = var13 != var1 || var17 != var5;
-            this.verticalCollision = var15 != var3;
-            this.onGround = this.verticalCollision && var15 < 0.0;
+            this.horizontalCollision = g != velocityX || i != velocityZ;
+            this.verticalCollision = h != velocityY;
+            this.onGround = this.verticalCollision && h < 0.0;
             this.colliding = this.horizontalCollision || this.verticalCollision;
-            int var61 = MathHelper.floor(this.x);
-            int var63 = MathHelper.floor(this.y - 0.2F);
-            int var64 = MathHelper.floor(this.z);
-            BlockPos var26 = new BlockPos(var61, var63, var64);
-            Block var65 = this.world.getBlockState(var26).getBlock();
-            if (var65.getMaterial() == Material.AIR) {
-                Block var28 = this.world.getBlockState(var26.down()).getBlock();
-                if (var28 instanceof FenceBlock || var28 instanceof WallBlock || var28 instanceof FenceGateBlock) {
-                    var65 = var28;
-                    var26 = var26.down();
+            int v = MathHelper.floor(this.x);
+            int w = MathHelper.floor(this.y - 0.2F);
+            int x = MathHelper.floor(this.z);
+            BlockPos blockPos = new BlockPos(v, w, x);
+            Block block = this.world.getBlockState(blockPos).getBlock();
+            if (block.getMaterial() == Material.AIR) {
+                Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
+                if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
+                    block = block2;
+                    blockPos = blockPos.down();
                 }
             }
 
-            this.fall(var3, this.onGround, var65, var26);
-            if (var13 != var1) {
+            this.fall(velocityY, this.onGround, block, blockPos);
+            if (g != velocityX) {
                 this.velocityX = 0.0;
             }
 
-            if (var17 != var5) {
+            if (i != velocityZ) {
                 this.velocityZ = 0.0;
             }
 
-            if (var15 != var3) {
-                var65.setEntityVelocity(this.world, this);
+            if (h != velocityY) {
+                block.setEntityVelocity(this.world, this);
             }
 
-            if (this.canClimb() && !var19 && this.vehicle == null) {
-                double var66 = this.x - var7;
-                double var69 = this.y - var9;
-                double var74 = this.z - var11;
-                if (var65 != Blocks.LADDER) {
-                    var69 = 0.0;
+            if (this.canClimb() && !bl && this.vehicle == null) {
+                double y = this.x - d;
+                double z = this.y - e;
+                double ab = this.z - f;
+                if (block != Blocks.LADDER) {
+                    z = 0.0;
                 }
 
-                if (var65 != null && this.onGround) {
-                    var65.onSteppedOn(this.world, var26, this);
+                if (block != null && this.onGround) {
+                    block.onSteppedOn(this.world, blockPos, this);
                 }
 
-                this.horizontalSpeed = (float)(this.horizontalSpeed + MathHelper.sqrt(var66 * var66 + var74 * var74) * 0.6);
-                this.distanceTraveled = (float)(this.distanceTraveled + MathHelper.sqrt(var66 * var66 + var69 * var69 + var74 * var74) * 0.6);
-                if (this.distanceTraveled > this.field_3233 && var65.getMaterial() != Material.AIR) {
+                this.horizontalSpeed = (float)(this.horizontalSpeed + MathHelper.sqrt(y * y + ab * ab) * 0.6);
+                this.distanceTraveled = (float)(this.distanceTraveled + MathHelper.sqrt(y * y + z * z + ab * ab) * 0.6);
+                if (this.distanceTraveled > this.field_3233 && block.getMaterial() != Material.AIR) {
                     this.field_3233 = (int)this.distanceTraveled + 1;
                     if (this.isTouchingWater()) {
-                        float var34 = MathHelper.sqrt(
+                        float bb = MathHelper.sqrt(
                                 this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F
                             )
                             * 0.35F;
-                        if (var34 > 1.0F) {
-                            var34 = 1.0F;
+                        if (bb > 1.0F) {
+                            bb = 1.0F;
                         }
 
-                        this.playSound(this.getSwimSound(), var34, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                        this.playSound(this.getSwimSound(), bb, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
-                    this.playStepSound(var26, var65);
+                    this.playStepSound(blockPos, block);
                 }
             }
 
             try {
                 this.checkBlockCollision();
-            } catch (Throwable var52) {
-                CrashReport var68 = CrashReport.create(var52, "Checking entity block collision");
-                CrashReportSection var70 = var68.addElement("Entity being checked for collision");
-                this.populateCrashReport(var70);
-                throw new CrashException(var68);
+            } catch (Throwable throwable) {
+                CrashReport crashReport = CrashReport.create(throwable, "Checking entity block collision");
+                CrashReportSection crashReportSection = crashReport.addElement("Entity being checked for collision");
+                this.populateCrashReport(crashReportSection);
+                throw new CrashException(crashReport);
             }
 
-            boolean var67 = this.tickFire();
+            boolean bl3 = this.tickFire();
             if (this.world.containsFireSource(this.getBoundingBox().increment(0.001, 0.001, 0.001))) {
                 this.burn(1);
-                if (!var67) {
+                if (!bl3) {
                     this.fireTicks++;
                     if (this.fireTicks == 0) {
                         this.setOnFireFor(8);
@@ -642,7 +636,7 @@ public abstract class Entity implements CommandSource {
                 this.fireTicks = -this.fireResistance;
             }
 
-            if (var67 && this.fireTicks > 0) {
+            if (bl3 && this.fireTicks > 0) {
                 this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.fireTicks = -this.fireResistance;
             }
@@ -662,22 +656,22 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void checkBlockCollision() {
-        BlockPos var1 = new BlockPos(this.getBoundingBox().minX + 0.001, this.getBoundingBox().minY + 0.001, this.getBoundingBox().minZ + 0.001);
-        BlockPos var2 = new BlockPos(this.getBoundingBox().maxX - 0.001, this.getBoundingBox().maxY - 0.001, this.getBoundingBox().maxZ - 0.001);
-        if (this.world.isRegionLoaded(var1, var2)) {
-            for (int var3 = var1.getX(); var3 <= var2.getX(); var3++) {
-                for (int var4 = var1.getY(); var4 <= var2.getY(); var4++) {
-                    for (int var5 = var1.getZ(); var5 <= var2.getZ(); var5++) {
-                        BlockPos var6 = new BlockPos(var3, var4, var5);
-                        BlockState var7 = this.world.getBlockState(var6);
+        BlockPos blockPos = new BlockPos(this.getBoundingBox().minX + 0.001, this.getBoundingBox().minY + 0.001, this.getBoundingBox().minZ + 0.001);
+        BlockPos blockPos2 = new BlockPos(this.getBoundingBox().maxX - 0.001, this.getBoundingBox().maxY - 0.001, this.getBoundingBox().maxZ - 0.001);
+        if (this.world.isRegionLoaded(blockPos, blockPos2)) {
+            for (int i = blockPos.getX(); i <= blockPos2.getX(); i++) {
+                for (int j = blockPos.getY(); j <= blockPos2.getY(); j++) {
+                    for (int k = blockPos.getZ(); k <= blockPos2.getZ(); k++) {
+                        BlockPos blockPos3 = new BlockPos(i, j, k);
+                        BlockState blockState = this.world.getBlockState(blockPos3);
 
                         try {
-                            var7.getBlock().onEntityCollision(this.world, var6, var7, this);
-                        } catch (Throwable var11) {
-                            CrashReport var9 = CrashReport.create(var11, "Colliding entity with block");
-                            CrashReportSection var10 = var9.addElement("Block being collided with");
-                            CrashReportSection.addBlockInfo(var10, var6, var7);
-                            throw new CrashException(var9);
+                            blockState.getBlock().onEntityCollision(this.world, blockPos3, blockState, this);
+                        } catch (Throwable throwable) {
+                            CrashReport crashReport = CrashReport.create(throwable, "Colliding entity with block");
+                            CrashReportSection crashReportSection = crashReport.addElement("Block being collided with");
+                            CrashReportSection.addBlockInfo(crashReportSection, blockPos3, blockState);
+                            throw new CrashException(crashReport);
                         }
                     }
                 }
@@ -685,19 +679,19 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    protected void playStepSound(BlockPos var1, Block var2) {
-        BlockSoundGroup var3 = var2.soundGroup;
-        if (this.world.getBlockState(var1.up()).getBlock() == Blocks.SNOW_LAYER) {
-            var3 = Blocks.SNOW_LAYER.soundGroup;
-            this.playSound(var3.getStepId(), var3.getVolume() * 0.15F, var3.getPitch());
-        } else if (!var2.getMaterial().isFluid()) {
-            this.playSound(var3.getStepId(), var3.getVolume() * 0.15F, var3.getPitch());
+    protected void playStepSound(BlockPos pos, Block block) {
+        Block.Sound sound = block.sound;
+        if (this.world.getBlockState(pos.up()).getBlock() == Blocks.SNOW_LAYER) {
+            sound = Blocks.SNOW_LAYER.sound;
+            this.playSound(sound.getStepSound(), sound.getVolume() * 0.15F, sound.getPitch());
+        } else if (!block.getMaterial().isFluid()) {
+            this.playSound(sound.getStepSound(), sound.getVolume() * 0.15F, sound.getPitch());
         }
     }
 
-    public void playSound(String var1, float var2, float var3) {
+    public void playSound(String id, float volume, float pitch) {
         if (!this.isSilent()) {
-            this.world.playSound(this, var1, var2, var3);
+            this.world.playSound(this, id, volume, pitch);
         }
     }
 
@@ -705,27 +699,27 @@ public abstract class Entity implements CommandSource {
         return this.dataTracker.getByte(4) == 1;
     }
 
-    public void setSilent(boolean var1) {
-        this.dataTracker.setProperty(4, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    public void setSilent(boolean silent) {
+        this.dataTracker.setProperty(4, Byte.valueOf((byte)(silent ? 1 : 0)));
     }
 
     protected boolean canClimb() {
         return true;
     }
 
-    protected void fall(double var1, boolean var3, Block var4, BlockPos var5) {
-        if (var3) {
+    protected void fall(double heightDifference, boolean onGround, Block landedBlock, BlockPos landedPosition) {
+        if (onGround) {
             if (this.fallDistance > 0.0F) {
-                if (var4 != null) {
-                    var4.onLandedUpon(this.world, var5, this, this.fallDistance);
+                if (landedBlock != null) {
+                    landedBlock.onLandedUpon(this.world, landedPosition, this, this.fallDistance);
                 } else {
                     this.handleFallDamage(this.fallDistance, 1.0F);
                 }
 
                 this.fallDistance = 0.0F;
             }
-        } else if (var1 < 0.0) {
-            this.fallDistance = (float)(this.fallDistance - var1);
+        } else if (heightDifference < 0.0) {
+            this.fallDistance = (float)(this.fallDistance - heightDifference);
         }
     }
 
@@ -733,9 +727,9 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    protected void burn(int var1) {
+    protected void burn(int time) {
         if (!this.isFireImmune) {
-            this.damage(DamageSource.FIRE, var1);
+            this.damage(DamageSource.FIRE, time);
         }
     }
 
@@ -743,9 +737,9 @@ public abstract class Entity implements CommandSource {
         return this.isFireImmune;
     }
 
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
         if (this.rider != null) {
-            this.rider.handleFallDamage(var1, var2);
+            this.rider.handleFallDamage(fallDistance, damageMultiplier);
         }
     }
 
@@ -779,33 +773,27 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void onSwimmingStart() {
-        float var1 = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F) * 0.2F;
-        if (var1 > 1.0F) {
-            var1 = 1.0F;
+        float f = MathHelper.sqrt(this.velocityX * this.velocityX * 0.2F + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ * 0.2F) * 0.2F;
+        if (f > 1.0F) {
+            f = 1.0F;
         }
 
-        this.playSound(this.getSplashSound(), var1, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-        float var2 = MathHelper.floor(this.getBoundingBox().minY);
+        this.playSound(this.getSplashSound(), f, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+        float g = MathHelper.floor(this.getBoundingBox().minY);
 
-        for (int var3 = 0; var3 < 1.0F + this.width * 20.0F; var3++) {
-            float var4 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            float var5 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+        for (int i = 0; i < 1.0F + this.width * 20.0F; i++) {
+            float h = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            float j = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
             this.world
                 .addParticle(
-                    ParticleType.BUBBLE,
-                    this.x + var4,
-                    var2 + 1.0F,
-                    this.z + var5,
-                    this.velocityX,
-                    this.velocityY - this.random.nextFloat() * 0.2F,
-                    this.velocityZ
+                    ParticleType.BUBBLE, this.x + h, g + 1.0F, this.z + j, this.velocityX, this.velocityY - this.random.nextFloat() * 0.2F, this.velocityZ
                 );
         }
 
-        for (int var6 = 0; var6 < 1.0F + this.width * 20.0F; var6++) {
-            float var7 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            float var8 = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
-            this.world.addParticle(ParticleType.WATER, this.x + var7, var2 + 1.0F, this.z + var8, this.velocityX, this.velocityY, this.velocityZ);
+        for (int k = 0; k < 1.0F + this.width * 20.0F; k++) {
+            float l = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            float m = (this.random.nextFloat() * 2.0F - 1.0F) * this.width;
+            this.world.addParticle(ParticleType.WATER, this.x + l, g + 1.0F, this.z + m, this.velocityX, this.velocityY, this.velocityZ);
         }
     }
 
@@ -816,13 +804,13 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void spawnSprintingParticles() {
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.y - 0.2F);
-        int var3 = MathHelper.floor(this.z);
-        BlockPos var4 = new BlockPos(var1, var2, var3);
-        BlockState var5 = this.world.getBlockState(var4);
-        Block var6 = var5.getBlock();
-        if (var6.getBlockType() != -1) {
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.y - 0.2F);
+        int k = MathHelper.floor(this.z);
+        BlockPos blockPos = new BlockPos(i, j, k);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getBlockType() != -1) {
             this.world
                 .addParticle(
                     ParticleType.BLOCK_CRACK,
@@ -832,7 +820,7 @@ public abstract class Entity implements CommandSource {
                     -this.velocityX * 4.0,
                     1.5,
                     -this.velocityZ * 4.0,
-                    Block.getByBlockState(var5)
+                    Block.getByBlockState(blockState)
                 );
         }
     }
@@ -841,16 +829,16 @@ public abstract class Entity implements CommandSource {
         return "game.neutral.swim.splash";
     }
 
-    public boolean isSubmergedIn(Material var1) {
-        double var2 = this.y + this.getEyeHeight();
-        BlockPos var4 = new BlockPos(this.x, var2, this.z);
-        BlockState var5 = this.world.getBlockState(var4);
-        Block var6 = var5.getBlock();
-        if (var6.getMaterial() == var1) {
-            float var7 = AbstractFluidBlock.getHeightPercent(var5.getBlock().getData(var5)) - 0.11111111F;
-            float var8 = var4.getY() + 1 - var7;
-            boolean var9 = var2 < var8;
-            return !var9 && this instanceof PlayerEntity ? false : var9;
+    public boolean isSubmergedIn(Material material) {
+        double d = this.y + this.getEyeHeight();
+        BlockPos blockPos = new BlockPos(this.x, d, this.z);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (block.getMaterial() == material) {
+            float f = AbstractFluidBlock.getHeightPercent(blockState.getBlock().getData(blockState)) - 0.11111111F;
+            float g = blockPos.getY() + 1 - f;
+            boolean bl = d < g;
+            return !bl && this instanceof PlayerEntity ? false : bl;
         } else {
             return false;
         }
@@ -860,147 +848,147 @@ public abstract class Entity implements CommandSource {
         return this.world.containsMaterial(this.getBoundingBox().expand(-0.1F, -0.4F, -0.1F), Material.LAVA);
     }
 
-    public void updateVelocity(float var1, float var2, float var3) {
-        float var4 = var1 * var1 + var2 * var2;
-        if (!(var4 < 1.0E-4F)) {
-            var4 = MathHelper.sqrt(var4);
-            if (var4 < 1.0F) {
-                var4 = 1.0F;
+    public void updateVelocity(float f, float g, float h) {
+        float i = f * f + g * g;
+        if (!(i < 1.0E-4F)) {
+            i = MathHelper.sqrt(i);
+            if (i < 1.0F) {
+                i = 1.0F;
             }
 
-            var4 = var3 / var4;
-            var1 *= var4;
-            var2 *= var4;
-            float var5 = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
-            float var6 = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
-            this.velocityX += var1 * var6 - var2 * var5;
-            this.velocityZ += var2 * var6 + var1 * var5;
+            i = h / i;
+            f *= i;
+            g *= i;
+            float j = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
+            float k = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
+            this.velocityX += f * k - g * j;
+            this.velocityZ += g * k + f * j;
         }
     }
 
-    public float getBrightnessAtEyes(float var1) {
-        BlockPos var2 = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.blockExists(var2) ? this.world.getBrightness(var2) : 0.0F;
+    public float getBrightnessAtEyes(float f) {
+        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.blockExists(blockPos) ? this.world.getBrightness(blockPos) : 0.0F;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLightmapCoordinates(float var1) {
-        BlockPos var2 = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.blockExists(var2) ? this.world.getLight(var2, 0) : 0;
+    public int getLightmapCoordinates(float f) {
+        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.blockExists(blockPos) ? this.world.getLight(blockPos, 0) : 0;
     }
 
-    public void setWorld(World var1) {
-        this.world = var1;
+    public void setWorld(World world) {
+        this.world = world;
     }
 
-    public void updatePositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
-        this.prevX = this.x = var1;
-        this.prevY = this.y = var3;
-        this.prevZ = this.z = var5;
-        this.prevYaw = this.yaw = var7;
-        this.prevPitch = this.pitch = var8;
-        double var9 = this.prevYaw - var7;
-        if (var9 < -180.0) {
+    public void updatePositionAndAngles(double x, double y, double z, float yaw, float pitch) {
+        this.prevX = this.x = x;
+        this.prevY = this.y = y;
+        this.prevZ = this.z = z;
+        this.prevYaw = this.yaw = yaw;
+        this.prevPitch = this.pitch = pitch;
+        double d = this.prevYaw - yaw;
+        if (d < -180.0) {
             this.prevYaw += 360.0F;
         }
 
-        if (var9 >= 180.0) {
+        if (d >= 180.0) {
             this.prevYaw -= 360.0F;
         }
 
         this.updatePosition(this.x, this.y, this.z);
-        this.setRotation(var7, var8);
+        this.setRotation(yaw, pitch);
     }
 
-    public void refreshPositionAndAngles(BlockPos var1, float var2, float var3) {
-        this.refreshPositionAndAngles(var1.getX() + 0.5, var1.getY(), var1.getZ() + 0.5, var2, var3);
+    public void refreshPositionAndAngles(BlockPos pos, float yaw, float pitch) {
+        this.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yaw, pitch);
     }
 
-    public void refreshPositionAndAngles(double var1, double var3, double var5, float var7, float var8) {
-        this.prevTickX = this.prevX = this.x = var1;
-        this.prevTickY = this.prevY = this.y = var3;
-        this.prevTickZ = this.prevZ = this.z = var5;
-        this.yaw = var7;
-        this.pitch = var8;
+    public void refreshPositionAndAngles(double x, double y, double z, float yaw, float pitch) {
+        this.prevTickX = this.prevX = this.x = x;
+        this.prevTickY = this.prevY = this.y = y;
+        this.prevTickZ = this.prevZ = this.z = z;
+        this.yaw = yaw;
+        this.pitch = pitch;
         this.updatePosition(this.x, this.y, this.z);
     }
 
-    public float distanceTo(Entity var1) {
-        float var2 = (float)(this.x - var1.x);
-        float var3 = (float)(this.y - var1.y);
-        float var4 = (float)(this.z - var1.z);
-        return MathHelper.sqrt(var2 * var2 + var3 * var3 + var4 * var4);
+    public float distanceTo(Entity entity) {
+        float f = (float)(this.x - entity.x);
+        float g = (float)(this.y - entity.y);
+        float h = (float)(this.z - entity.z);
+        return MathHelper.sqrt(f * f + g * g + h * h);
     }
 
-    public double squaredDistanceTo(double var1, double var3, double var5) {
-        double var7 = this.x - var1;
-        double var9 = this.y - var3;
-        double var11 = this.z - var5;
-        return var7 * var7 + var9 * var9 + var11 * var11;
+    public double squaredDistanceTo(double x, double y, double z) {
+        double d = this.x - x;
+        double e = this.y - y;
+        double f = this.z - z;
+        return d * d + e * e + f * f;
     }
 
-    public double squaredDistanceTo(BlockPos var1) {
-        return var1.squaredDistanceTo(this.x, this.y, this.z);
+    public double squaredDistanceTo(BlockPos pos) {
+        return pos.squaredDistanceTo(this.x, this.y, this.z);
     }
 
-    public double squaredDistanceToCenter(BlockPos var1) {
-        return var1.squaredDistanceToCenter(this.x, this.y, this.z);
+    public double squaredDistanceToCenter(BlockPos pos) {
+        return pos.squaredDistanceToCenter(this.x, this.y, this.z);
     }
 
-    public double distanceTo(double var1, double var3, double var5) {
-        double var7 = this.x - var1;
-        double var9 = this.y - var3;
-        double var11 = this.z - var5;
-        return MathHelper.sqrt(var7 * var7 + var9 * var9 + var11 * var11);
+    public double distanceTo(double x, double y, double z) {
+        double d = this.x - x;
+        double e = this.y - y;
+        double f = this.z - z;
+        return MathHelper.sqrt(d * d + e * e + f * f);
     }
 
-    public double squaredDistanceTo(Entity var1) {
-        double var2 = this.x - var1.x;
-        double var4 = this.y - var1.y;
-        double var6 = this.z - var1.z;
-        return var2 * var2 + var4 * var4 + var6 * var6;
+    public double squaredDistanceTo(Entity entity) {
+        double d = this.x - entity.x;
+        double e = this.y - entity.y;
+        double f = this.z - entity.z;
+        return d * d + e * e + f * f;
     }
 
-    public void onPlayerCollision(PlayerEntity var1) {
+    public void onPlayerCollision(PlayerEntity player) {
     }
 
-    public void pushAwayFrom(Entity var1) {
-        if (var1.rider != this && var1.vehicle != this) {
-            if (!var1.noClip && !this.noClip) {
-                double var2 = var1.x - this.x;
-                double var4 = var1.z - this.z;
-                double var6 = MathHelper.absMax(var2, var4);
-                if (var6 >= 0.01F) {
-                    var6 = MathHelper.sqrt(var6);
-                    var2 /= var6;
-                    var4 /= var6;
-                    double var8 = 1.0 / var6;
-                    if (var8 > 1.0) {
-                        var8 = 1.0;
+    public void pushAwayFrom(Entity entity) {
+        if (entity.rider != this && entity.vehicle != this) {
+            if (!entity.noClip && !this.noClip) {
+                double d = entity.x - this.x;
+                double e = entity.z - this.z;
+                double f = MathHelper.absMax(d, e);
+                if (f >= 0.01F) {
+                    f = MathHelper.sqrt(f);
+                    d /= f;
+                    e /= f;
+                    double g = 1.0 / f;
+                    if (g > 1.0) {
+                        g = 1.0;
                     }
 
-                    var2 *= var8;
-                    var4 *= var8;
-                    var2 *= 0.05F;
-                    var4 *= 0.05F;
-                    var2 *= 1.0F - this.pushSpeedReduction;
-                    var4 *= 1.0F - this.pushSpeedReduction;
+                    d *= g;
+                    e *= g;
+                    d *= 0.05F;
+                    e *= 0.05F;
+                    d *= 1.0F - this.pushSpeedReduction;
+                    e *= 1.0F - this.pushSpeedReduction;
                     if (this.rider == null) {
-                        this.addVelocity(-var2, 0.0, -var4);
+                        this.addVelocity(-d, 0.0, -e);
                     }
 
-                    if (var1.rider == null) {
-                        var1.addVelocity(var2, 0.0, var4);
+                    if (entity.rider == null) {
+                        entity.addVelocity(d, 0.0, e);
                     }
                 }
             }
         }
     }
 
-    public void addVelocity(double var1, double var3, double var5) {
-        this.velocityX += var1;
-        this.velocityY += var3;
-        this.velocityZ += var5;
+    public void addVelocity(double x, double y, double z) {
+        this.velocityX += x;
+        this.velocityY += y;
+        this.velocityZ += z;
         this.velocityDirty = true;
     }
 
@@ -1008,8 +996,8 @@ public abstract class Entity implements CommandSource {
         this.velocityModified = true;
     }
 
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 
@@ -1017,22 +1005,22 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public Vec3d getRotationVector(float var1) {
-        if (var1 == 1.0F) {
+    public Vec3d getRotationVector(float vector) {
+        if (vector == 1.0F) {
             return this.getRotationVector(this.pitch, this.yaw);
         }
 
-        float var2 = this.prevPitch + (this.pitch - this.prevPitch) * var1;
-        float var3 = this.prevYaw + (this.yaw - this.prevYaw) * var1;
-        return this.getRotationVector(var2, var3);
+        float f = this.prevPitch + (this.pitch - this.prevPitch) * vector;
+        float g = this.prevYaw + (this.yaw - this.prevYaw) * vector;
+        return this.getRotationVector(f, g);
     }
 
-    protected final Vec3d getRotationVector(float var1, float var2) {
-        float var3 = MathHelper.cos(-var2 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var4 = MathHelper.sin(-var2 * (float) (Math.PI / 180.0) - (float) Math.PI);
-        float var5 = -MathHelper.cos(-var1 * (float) (Math.PI / 180.0));
-        float var6 = MathHelper.sin(-var1 * (float) (Math.PI / 180.0));
-        return new Vec3d(var4 * var5, var6, var3 * var5);
+    protected final Vec3d getRotationVector(float pitch, float yaw) {
+        float f = MathHelper.cos(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float g = MathHelper.sin(-yaw * (float) (Math.PI / 180.0) - (float) Math.PI);
+        float h = -MathHelper.cos(-pitch * (float) (Math.PI / 180.0));
+        float i = MathHelper.sin(-pitch * (float) (Math.PI / 180.0));
+        return new Vec3d(g * h, i, f * h);
     }
 
     public boolean collides() {
@@ -1040,121 +1028,121 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getCameraPosVec(float var1) {
-        if (var1 == 1.0F) {
+    public Vec3d getCameraPosVec(float tickDelta) {
+        if (tickDelta == 1.0F) {
             return new Vec3d(this.x, this.y + this.getEyeHeight(), this.z);
         }
 
-        double var2 = this.prevX + (this.x - this.prevX) * var1;
-        double var4 = this.prevY + (this.y - this.prevY) * var1 + this.getEyeHeight();
-        double var6 = this.prevZ + (this.z - this.prevZ) * var1;
-        return new Vec3d(var2, var4, var6);
+        double d = this.prevX + (this.x - this.prevX) * tickDelta;
+        double e = this.prevY + (this.y - this.prevY) * tickDelta + this.getEyeHeight();
+        double f = this.prevZ + (this.z - this.prevZ) * tickDelta;
+        return new Vec3d(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)
-    public BlockHitResult rayTrace(double var1, float var3) {
-        Vec3d var4 = this.getCameraPosVec(var3);
-        Vec3d var5 = this.getRotationVector(var3);
-        Vec3d var6 = var4.add(var5.x * var1, var5.y * var1, var5.z * var1);
-        return this.world.rayTrace(var4, var6, false, false, true);
+    public BlockHitResult rayTrace(double maxDistance, float tickDelta) {
+        Vec3d vec3d = this.getCameraPosVec(tickDelta);
+        Vec3d vec3d2 = this.getRotationVector(tickDelta);
+        Vec3d vec3d3 = vec3d.add(vec3d2.x * maxDistance, vec3d2.y * maxDistance, vec3d2.z * maxDistance);
+        return this.world.rayTrace(vec3d, vec3d3, false, false, true);
     }
 
     public boolean isPushable() {
         return false;
     }
 
-    public void updateKilledAdvancementCriterion(Entity var1, int var2) {
+    public void updateKilledAdvancementCriterion(Entity entity, int score) {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRender(double var1, double var3, double var5) {
-        double var7 = this.x - var1;
-        double var9 = this.y - var3;
-        double var11 = this.z - var5;
-        double var13 = var7 * var7 + var9 * var9 + var11 * var11;
-        return this.shouldRender(var13);
+    public boolean shouldRender(double x, double y, double z) {
+        double d = this.x - x;
+        double e = this.y - y;
+        double f = this.z - z;
+        double g = d * d + e * e + f * f;
+        return this.shouldRender(g);
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRender(double var1) {
-        double var3 = this.getBoundingBox().getAverage();
-        if (Double.isNaN(var3)) {
-            var3 = 1.0;
+    public boolean shouldRender(double distance) {
+        double d = this.getBoundingBox().getAverage();
+        if (Double.isNaN(d)) {
+            d = 1.0;
         }
 
-        var3 *= 64.0 * this.renderDistanceMultiplier;
-        return var1 < var3 * var3;
+        d *= 64.0 * this.renderDistanceMultiplier;
+        return distance < d * d;
     }
 
-    public boolean saveSelfToNbt(NbtCompound var1) {
-        String var2 = this.getSavedEntityId();
-        if (!this.removed && var2 != null) {
-            var1.putString("id", var2);
-            this.writePlayerData(var1);
+    public boolean saveSelfToNbt(NbtCompound nbt) {
+        String string = this.getSavedEntityId();
+        if (!this.removed && string != null) {
+            nbt.putString("id", string);
+            this.writePlayerData(nbt);
             return true;
         } else {
             return false;
         }
     }
 
-    public boolean saveToNbt(NbtCompound var1) {
-        String var2 = this.getSavedEntityId();
-        if (!this.removed && var2 != null && this.rider == null) {
-            var1.putString("id", var2);
-            this.writePlayerData(var1);
+    public boolean saveToNbt(NbtCompound nbt) {
+        String string = this.getSavedEntityId();
+        if (!this.removed && string != null && this.rider == null) {
+            nbt.putString("id", string);
+            this.writePlayerData(nbt);
             return true;
         } else {
             return false;
         }
     }
 
-    public void writePlayerData(NbtCompound var1) {
+    public void writePlayerData(NbtCompound nbt) {
         try {
-            var1.put("Pos", this.toListNbt(this.x, this.y, this.z));
-            var1.put("Motion", this.toListNbt(this.velocityX, this.velocityY, this.velocityZ));
-            var1.put("Rotation", this.toListNbt(this.yaw, this.pitch));
-            var1.putFloat("FallDistance", this.fallDistance);
-            var1.putShort("Fire", (short)this.fireTicks);
-            var1.putShort("Air", (short)this.getAir());
-            var1.putBoolean("OnGround", this.onGround);
-            var1.putInt("Dimension", this.dimension);
-            var1.putBoolean("Invulnerable", this.invulnerable);
-            var1.putInt("PortalCooldown", this.netherPortalCooldown);
-            var1.putLong("UUIDMost", this.getUuid().getMostSignificantBits());
-            var1.putLong("UUIDLeast", this.getUuid().getLeastSignificantBits());
+            nbt.put("Pos", this.toListNbt(this.x, this.y, this.z));
+            nbt.put("Motion", this.toListNbt(this.velocityX, this.velocityY, this.velocityZ));
+            nbt.put("Rotation", this.toListNbt(this.yaw, this.pitch));
+            nbt.putFloat("FallDistance", this.fallDistance);
+            nbt.putShort("Fire", (short)this.fireTicks);
+            nbt.putShort("Air", (short)this.getAir());
+            nbt.putBoolean("OnGround", this.onGround);
+            nbt.putInt("Dimension", this.dimension);
+            nbt.putBoolean("Invulnerable", this.invulnerable);
+            nbt.putInt("PortalCooldown", this.netherPortalCooldown);
+            nbt.putLong("UUIDMost", this.getUuid().getMostSignificantBits());
+            nbt.putLong("UUIDLeast", this.getUuid().getLeastSignificantBits());
             if (this.getCustomName() != null && this.getCustomName().length() > 0) {
-                var1.putString("CustomName", this.getCustomName());
-                var1.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+                nbt.putString("CustomName", this.getCustomName());
+                nbt.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
-            this.commandStats.toNbt(var1);
+            this.commandStats.toNbt(nbt);
             if (this.isSilent()) {
-                var1.putBoolean("Silent", this.isSilent());
+                nbt.putBoolean("Silent", this.isSilent());
             }
 
-            this.writeCustomDataToNbt(var1);
+            this.writeCustomDataToNbt(nbt);
             if (this.vehicle != null) {
-                NbtCompound var2 = new NbtCompound();
-                if (this.vehicle.saveSelfToNbt(var2)) {
-                    var1.put("Riding", var2);
+                NbtCompound nbtCompound = new NbtCompound();
+                if (this.vehicle.saveSelfToNbt(nbtCompound)) {
+                    nbt.put("Riding", nbtCompound);
                 }
             }
-        } catch (Throwable var5) {
-            CrashReport var3 = CrashReport.create(var5, "Saving entity NBT");
-            CrashReportSection var4 = var3.addElement("Entity being saved");
-            this.populateCrashReport(var4);
-            throw new CrashException(var3);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.create(throwable, "Saving entity NBT");
+            CrashReportSection crashReportSection = crashReport.addElement("Entity being saved");
+            this.populateCrashReport(crashReportSection);
+            throw new CrashException(crashReport);
         }
     }
 
-    public void fromNbt(NbtCompound var1) {
+    public void fromNbt(NbtCompound nbt) {
         try {
-            NbtList var2 = var1.getList("Pos", 6);
-            NbtList var6 = var1.getList("Motion", 6);
-            NbtList var7 = var1.getList("Rotation", 5);
-            this.velocityX = var6.getDouble(0);
-            this.velocityY = var6.getDouble(1);
-            this.velocityZ = var6.getDouble(2);
+            NbtList nbtList = nbt.getList("Pos", 6);
+            NbtList nbtList2 = nbt.getList("Motion", 6);
+            NbtList nbtList3 = nbt.getList("Rotation", 5);
+            this.velocityX = nbtList2.getDouble(0);
+            this.velocityY = nbtList2.getDouble(1);
+            this.velocityZ = nbtList2.getDouble(2);
             if (Math.abs(this.velocityX) > 10.0) {
                 this.velocityX = 0.0;
             }
@@ -1167,44 +1155,44 @@ public abstract class Entity implements CommandSource {
                 this.velocityZ = 0.0;
             }
 
-            this.prevX = this.prevTickX = this.x = var2.getDouble(0);
-            this.prevY = this.prevTickY = this.y = var2.getDouble(1);
-            this.prevZ = this.prevTickZ = this.z = var2.getDouble(2);
-            this.prevYaw = this.yaw = var7.getFloat(0);
-            this.prevPitch = this.pitch = var7.getFloat(1);
+            this.prevX = this.prevTickX = this.x = nbtList.getDouble(0);
+            this.prevY = this.prevTickY = this.y = nbtList.getDouble(1);
+            this.prevZ = this.prevTickZ = this.z = nbtList.getDouble(2);
+            this.prevYaw = this.yaw = nbtList3.getFloat(0);
+            this.prevPitch = this.pitch = nbtList3.getFloat(1);
             this.setHeadYaw(this.yaw);
             this.setYaw(this.yaw);
-            this.fallDistance = var1.getFloat("FallDistance");
-            this.fireTicks = var1.getShort("Fire");
-            this.setAir(var1.getShort("Air"));
-            this.onGround = var1.getBoolean("OnGround");
-            this.dimension = var1.getInt("Dimension");
-            this.invulnerable = var1.getBoolean("Invulnerable");
-            this.netherPortalCooldown = var1.getInt("PortalCooldown");
-            if (var1.contains("UUIDMost", 4) && var1.contains("UUIDLeast", 4)) {
-                this.playerUuid = new UUID(var1.getLong("UUIDMost"), var1.getLong("UUIDLeast"));
-            } else if (var1.contains("UUID", 8)) {
-                this.playerUuid = UUID.fromString(var1.getString("UUID"));
+            this.fallDistance = nbt.getFloat("FallDistance");
+            this.fireTicks = nbt.getShort("Fire");
+            this.setAir(nbt.getShort("Air"));
+            this.onGround = nbt.getBoolean("OnGround");
+            this.dimension = nbt.getInt("Dimension");
+            this.invulnerable = nbt.getBoolean("Invulnerable");
+            this.netherPortalCooldown = nbt.getInt("PortalCooldown");
+            if (nbt.contains("UUIDMost", 4) && nbt.contains("UUIDLeast", 4)) {
+                this.playerUuid = new UUID(nbt.getLong("UUIDMost"), nbt.getLong("UUIDLeast"));
+            } else if (nbt.contains("UUID", 8)) {
+                this.playerUuid = UUID.fromString(nbt.getString("UUID"));
             }
 
             this.updatePosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
-            if (var1.contains("CustomName", 8) && var1.getString("CustomName").length() > 0) {
-                this.setCustomName(var1.getString("CustomName"));
+            if (nbt.contains("CustomName", 8) && nbt.getString("CustomName").length() > 0) {
+                this.setCustomName(nbt.getString("CustomName"));
             }
 
-            this.setCustomNameVisible(var1.getBoolean("CustomNameVisible"));
-            this.commandStats.fromNbt(var1);
-            this.setSilent(var1.getBoolean("Silent"));
-            this.readCustomDataFromNbt(var1);
+            this.setCustomNameVisible(nbt.getBoolean("CustomNameVisible"));
+            this.commandStats.fromNbt(nbt);
+            this.setSilent(nbt.getBoolean("Silent"));
+            this.readCustomDataFromNbt(nbt);
             if (this.shouldSetPositionOnLoad()) {
                 this.updatePosition(this.x, this.y, this.z);
             }
-        } catch (Throwable var5) {
-            CrashReport var3 = CrashReport.create(var5, "Loading entity NBT");
-            CrashReportSection var4 = var3.addElement("Entity being loaded");
-            this.populateCrashReport(var4);
-            throw new CrashException(var3);
+        } catch (Throwable throwable) {
+            CrashReport crashReport = CrashReport.create(throwable, "Loading entity NBT");
+            CrashReportSection crashReportSection = crashReport.addElement("Entity being loaded");
+            this.populateCrashReport(crashReportSection);
+            throw new CrashException(crashReport);
         }
     }
 
@@ -1223,40 +1211,40 @@ public abstract class Entity implements CommandSource {
     public void method_6097() {
     }
 
-    protected NbtList toListNbt(double... var1) {
-        NbtList var2 = new NbtList();
+    protected NbtList toListNbt(double... values) {
+        NbtList nbtList = new NbtList();
 
-        for (double var6 : var1) {
-            var2.add(new NbtDouble(var6));
+        for (double d : values) {
+            nbtList.add(new NbtDouble(d));
         }
 
-        return var2;
+        return nbtList;
     }
 
-    protected NbtList toListNbt(float... var1) {
-        NbtList var2 = new NbtList();
+    protected NbtList toListNbt(float... values) {
+        NbtList nbtList = new NbtList();
 
-        for (float var6 : var1) {
-            var2.add(new NbtFloat(var6));
+        for (float f : values) {
+            nbtList.add(new NbtFloat(f));
         }
 
-        return var2;
+        return nbtList;
     }
 
-    public ItemEntity dropItem(Item var1, int var2) {
-        return this.dropItem(var1, var2, 0.0F);
+    public ItemEntity dropItem(Item item, int yOffset) {
+        return this.dropItem(item, yOffset, 0.0F);
     }
 
-    public ItemEntity dropItem(Item var1, int var2, float var3) {
-        return this.dropItem(new ItemStack(var1, var2, 0), var3);
+    public ItemEntity dropItem(Item item, int count, float yOffset) {
+        return this.dropItem(new ItemStack(item, count, 0), yOffset);
     }
 
-    public ItemEntity dropItem(ItemStack var1, float var2) {
-        if (var1.count != 0 && var1.getItem() != null) {
-            ItemEntity var3 = new ItemEntity(this.world, this.x, this.y + var2, this.z, var1);
-            var3.setToDefaultPickupDelay();
-            this.world.spawnEntity(var3);
-            return var3;
+    public ItemEntity dropItem(ItemStack stack, float yOffset) {
+        if (stack.count != 0 && stack.getItem() != null) {
+            ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y + yOffset, this.z, stack);
+            itemEntity.setToDefaultPickupDelay();
+            this.world.spawnEntity(itemEntity);
+            return itemEntity;
         } else {
             return null;
         }
@@ -1271,15 +1259,15 @@ public abstract class Entity implements CommandSource {
             return false;
         }
 
-        class_2553 var1 = new class_2553(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
+        BlockPos.Mutable mutable = new BlockPos.Mutable(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
 
-        for (int var2 = 0; var2 < 8; var2++) {
-            int var3 = MathHelper.floor(this.y + ((var2 >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
-            int var4 = MathHelper.floor(this.x + ((var2 >> 1) % 2 - 0.5F) * this.width * 0.8F);
-            int var5 = MathHelper.floor(this.z + ((var2 >> 2) % 2 - 0.5F) * this.width * 0.8F);
-            if (var1.getX() != var4 || var1.getY() != var3 || var1.getZ() != var5) {
-                var1.method_10512(var4, var3, var5);
-                if (this.world.getBlockState(var1).getBlock().isLeafBlock()) {
+        for (int i = 0; i < 8; i++) {
+            int j = MathHelper.floor(this.y + ((i >> 0) % 2 - 0.5F) * 0.1F + this.getEyeHeight());
+            int k = MathHelper.floor(this.x + ((i >> 1) % 2 - 0.5F) * this.width * 0.8F);
+            int l = MathHelper.floor(this.z + ((i >> 2) % 2 - 0.5F) * this.width * 0.8F);
+            if (mutable.getX() != k || mutable.getY() != j || mutable.getZ() != l) {
+                mutable.setPosition(k, j, l);
+                if (this.world.getBlockState(mutable).getBlock().isLeafBlock()) {
                     return true;
                 }
             }
@@ -1288,11 +1276,11 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public boolean openInventory(PlayerEntity var1) {
+    public boolean openInventory(PlayerEntity player) {
         return false;
     }
 
-    public Box getHardCollisionBox(Entity var1) {
+    public Box getHardCollisionBox(Entity collidingEntity) {
         return null;
     }
 
@@ -1325,27 +1313,27 @@ public abstract class Entity implements CommandSource {
                     this.vehiclePitch += 360.0;
                 }
 
-                double var1 = this.vehicleYaw * 0.5;
-                double var3 = this.vehiclePitch * 0.5;
-                float var5 = 10.0F;
-                if (var1 > var5) {
-                    var1 = var5;
+                double d = this.vehicleYaw * 0.5;
+                double e = this.vehiclePitch * 0.5;
+                float f = 10.0F;
+                if (d > f) {
+                    d = f;
                 }
 
-                if (var1 < -var5) {
-                    var1 = -var5;
+                if (d < -f) {
+                    d = -f;
                 }
 
-                if (var3 > var5) {
-                    var3 = var5;
+                if (e > f) {
+                    e = f;
                 }
 
-                if (var3 < -var5) {
-                    var3 = -var5;
+                if (e < -f) {
+                    e = -f;
                 }
 
-                this.vehicleYaw -= var1;
-                this.vehiclePitch -= var3;
+                this.vehicleYaw -= d;
+                this.vehiclePitch -= e;
             }
         }
     }
@@ -1364,10 +1352,10 @@ public abstract class Entity implements CommandSource {
         return this.height * 0.75;
     }
 
-    public void startRiding(Entity var1) {
+    public void startRiding(Entity entity) {
         this.vehiclePitch = 0.0;
         this.vehicleYaw = 0.0;
-        if (var1 == null) {
+        if (entity == null) {
             if (this.vehicle != null) {
                 this.refreshPositionAndAngles(this.vehicle.x, this.vehicle.getBoundingBox().minY + this.vehicle.height, this.vehicle.z, this.yaw, this.pitch);
                 this.vehicle.rider = null;
@@ -1379,16 +1367,16 @@ public abstract class Entity implements CommandSource {
                 this.vehicle.rider = null;
             }
 
-            if (var1 != null) {
-                for (Entity var2 = var1.vehicle; var2 != null; var2 = var2.vehicle) {
-                    if (var2 == this) {
+            if (entity != null) {
+                for (Entity entity2 = entity.vehicle; entity2 != null; entity2 = entity2.vehicle) {
+                    if (entity2 == this) {
                         return;
                     }
                 }
             }
 
-            this.vehicle = var1;
-            var1.rider = this;
+            this.vehicle = entity;
+            entity.rider = this;
         }
     }
 
@@ -1397,21 +1385,21 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public void updateTrackedPositionAndAngles(double var1, double var3, double var5, float var7, float var8, int var9, boolean var10) {
-        this.updatePosition(var1, var3, var5);
-        this.setRotation(var7, var8);
-        List var11 = this.world.doesBoxCollide(this, this.getBoundingBox().increment(0.03125, 0.0, 0.03125));
-        if (!var11.isEmpty()) {
-            double var12 = 0.0;
+    public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int interpolationSteps, boolean interpolate) {
+        this.updatePosition(x, y, z);
+        this.setRotation(yaw, pitch);
+        List<Box> list = this.world.doesBoxCollide(this, this.getBoundingBox().increment(0.03125, 0.0, 0.03125));
+        if (!list.isEmpty()) {
+            double d = 0.0;
 
-            for (Box var15 : var11) {
-                if (var15.maxY > var12) {
-                    var12 = var15.maxY;
+            for (Box box : list) {
+                if (box.maxY > d) {
+                    d = box.maxY;
                 }
             }
 
-            var3 += var12 - this.getBoundingBox().minY;
-            this.updatePosition(var1, var3, var5);
+            y += d - this.getBoundingBox().minY;
+            this.updatePosition(x, y, z);
         }
     }
 
@@ -1419,23 +1407,23 @@ public abstract class Entity implements CommandSource {
         return null;
     }
 
-    public void setInNetherPortal(BlockPos var1) {
+    public void setInNetherPortal(BlockPos pos) {
         if (this.netherPortalCooldown > 0) {
             this.netherPortalCooldown = this.getDefaultNetherPortalCooldown();
         } else {
-            if (!this.world.isClient && !var1.equals(this.lastPortalBlockPos)) {
-                this.lastPortalBlockPos = var1;
-                class_2238 var2 = Blocks.NETHER_PORTAL.method_8848(this.world, var1);
-                double var3 = var2.method_9052().method_10538() == class_2558.X ? var2.method_9050().getZ() : var2.method_9050().getX();
-                double var5 = var2.method_9052().method_10538() == class_2558.X ? this.z : this.x;
-                var5 = Math.abs(
+            if (!this.world.isClient && !pos.equals(this.lastPortalBlockPos)) {
+                this.lastPortalBlockPos = pos;
+                BlockPattern.Result result = Blocks.NETHER_PORTAL.findPortal(this.world, pos);
+                double d = result.getForwards().getAxis() == Direction.Axis.X ? result.getFrontTopLeft().getZ() : result.getFrontTopLeft().getX();
+                double e = result.getForwards().getAxis() == Direction.Axis.X ? this.z : this.x;
+                e = Math.abs(
                     MathHelper.minusDiv(
-                        var5 - (var2.method_9052().rotateYClockwise().method_10533() == class_2559.NEGATIVE ? 1 : 0), var3, var3 - var2.method_9054()
+                        e - (result.getForwards().rotateYClockwise().getAxisDirection() == Direction.AxisDirection.NEGATIVE ? 1 : 0), d, d - result.getWidth()
                     )
                 );
-                double var7 = MathHelper.minusDiv(this.y - 1.0, var2.method_9050().getY(), var2.method_9050().getY() - var2.method_9055());
-                this.lastPortalVec3d = new Vec3d(var5, var7, 0.0);
-                this.teleportDirection = var2.method_9052();
+                double f = MathHelper.minusDiv(this.y - 1.0, result.getFrontTopLeft().getY(), result.getFrontTopLeft().getY() - result.getHeight());
+                this.lastPortalVec3d = new Vec3d(e, f, 0.0);
+                this.teleportDirection = result.getForwards();
             }
 
             this.changingDimension = true;
@@ -1451,26 +1439,26 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setVelocityClient(double var1, double var3, double var5) {
-        this.velocityX = var1;
-        this.velocityY = var3;
-        this.velocityZ = var5;
+    public void setVelocityClient(double x, double y, double z) {
+        this.velocityX = x;
+        this.velocityY = y;
+        this.velocityZ = z;
     }
 
     @Environment(EnvType.CLIENT)
-    public void handleStatus(byte var1) {
+    public void handleStatus(byte status) {
     }
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
     }
 
-    public void setArmorSlot(int var1, ItemStack var2) {
+    public void setArmorSlot(int armorSlot, ItemStack item) {
     }
 
     public boolean isOnFire() {
-        boolean var1 = this.world != null && this.world.isClient;
-        return !this.isFireImmune && (this.fireTicks > 0 || var1 && this.getFlag(0));
+        boolean bl = this.world != null && this.world.isClient;
+        return !this.isFireImmune && (this.fireTicks > 0 || bl && this.getFlag(0));
     }
 
     public boolean hasVehicle() {
@@ -1481,16 +1469,16 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(1);
     }
 
-    public void setSneaking(boolean var1) {
-        this.setFlag(1, var1);
+    public void setSneaking(boolean sneaking) {
+        this.setFlag(1, sneaking);
     }
 
     public boolean isSprinting() {
         return this.getFlag(3);
     }
 
-    public void setSprinting(boolean var1) {
-        this.setFlag(3, var1);
+    public void setSprinting(boolean sprinting) {
+        this.setFlag(3, sprinting);
     }
 
     public boolean isInvisible() {
@@ -1498,16 +1486,16 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isInvisibleTo(PlayerEntity var1) {
-        return var1.isSpectator() ? false : this.isInvisible();
+    public boolean isInvisibleTo(PlayerEntity player) {
+        return player.isSpectator() ? false : this.isInvisible();
     }
 
-    public void setInvisible(boolean var1) {
-        this.setFlag(5, var1);
+    public void setInvisible(boolean invisible) {
+        this.setFlag(5, invisible);
     }
 
-    public void setSwimming(boolean var1) {
-        this.setFlag(4, var1);
+    public void setSwimming(boolean swimming) {
+        this.setFlag(4, swimming);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1515,16 +1503,16 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(4);
     }
 
-    protected boolean getFlag(int var1) {
-        return (this.dataTracker.getByte(0) & 1 << var1) != 0;
+    protected boolean getFlag(int index) {
+        return (this.dataTracker.getByte(0) & 1 << index) != 0;
     }
 
-    protected void setFlag(int var1, boolean var2) {
-        byte var3 = this.dataTracker.getByte(0);
-        if (var2) {
-            this.dataTracker.setProperty(0, (byte)(var3 | 1 << var1));
+    protected void setFlag(int index, boolean value) {
+        byte b = this.dataTracker.getByte(0);
+        if (value) {
+            this.dataTracker.setProperty(0, (byte)(b | 1 << index));
         } else {
-            this.dataTracker.setProperty(0, (byte)(var3 & ~(1 << var1)));
+            this.dataTracker.setProperty(0, (byte)(b & ~(1 << index)));
         }
     }
 
@@ -1532,11 +1520,11 @@ public abstract class Entity implements CommandSource {
         return this.dataTracker.getShort(1);
     }
 
-    public void setAir(int var1) {
-        this.dataTracker.setProperty(1, (short)var1);
+    public void setAir(int air) {
+        this.dataTracker.setProperty(1, (short)air);
     }
 
-    public void onLightningStrike(LightningBoltEntity var1) {
+    public void onLightningStrike(LightningBoltEntity lightning) {
         this.damage(DamageSource.LIGHTNING_BOLT, 5.0F);
         this.fireTicks++;
         if (this.fireTicks == 0) {
@@ -1544,65 +1532,65 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public void onKilledOther(LivingEntity var1) {
+    public void onKilledOther(LivingEntity other) {
     }
 
-    protected boolean pushOutOfBlocks(double var1, double var3, double var5) {
-        BlockPos var7 = new BlockPos(var1, var3, var5);
-        double var8 = var1 - var7.getX();
-        double var10 = var3 - var7.getY();
-        double var12 = var5 - var7.getZ();
-        List var14 = this.world.method_3608(this.getBoundingBox());
-        if (var14.isEmpty() && !this.world.method_8565(var7)) {
+    protected boolean pushOutOfBlocks(double x, double y, double z) {
+        BlockPos blockPos = new BlockPos(x, y, z);
+        double d = x - blockPos.getX();
+        double e = y - blockPos.getY();
+        double f = z - blockPos.getZ();
+        List<Box> list = this.world.method_3608(this.getBoundingBox());
+        if (list.isEmpty() && !this.world.method_8565(blockPos)) {
             return false;
         }
 
-        byte var15 = 3;
-        double var16 = 9999.0;
-        if (!this.world.method_8565(var7.west()) && var8 < var16) {
-            var16 = var8;
-            var15 = 0;
+        int i = 3;
+        double g = 9999.0;
+        if (!this.world.method_8565(blockPos.west()) && d < g) {
+            g = d;
+            i = 0;
         }
 
-        if (!this.world.method_8565(var7.east()) && 1.0 - var8 < var16) {
-            var16 = 1.0 - var8;
-            var15 = 1;
+        if (!this.world.method_8565(blockPos.east()) && 1.0 - d < g) {
+            g = 1.0 - d;
+            i = 1;
         }
 
-        if (!this.world.method_8565(var7.up()) && 1.0 - var10 < var16) {
-            var16 = 1.0 - var10;
-            var15 = 3;
+        if (!this.world.method_8565(blockPos.up()) && 1.0 - e < g) {
+            g = 1.0 - e;
+            i = 3;
         }
 
-        if (!this.world.method_8565(var7.north()) && var12 < var16) {
-            var16 = var12;
-            var15 = 4;
+        if (!this.world.method_8565(blockPos.north()) && f < g) {
+            g = f;
+            i = 4;
         }
 
-        if (!this.world.method_8565(var7.south()) && 1.0 - var12 < var16) {
-            var16 = 1.0 - var12;
-            var15 = 5;
+        if (!this.world.method_8565(blockPos.south()) && 1.0 - f < g) {
+            g = 1.0 - f;
+            i = 5;
         }
 
-        float var18 = this.random.nextFloat() * 0.2F + 0.1F;
-        if (var15 == 0) {
-            this.velocityX = -var18;
+        float h = this.random.nextFloat() * 0.2F + 0.1F;
+        if (i == 0) {
+            this.velocityX = -h;
         }
 
-        if (var15 == 1) {
-            this.velocityX = var18;
+        if (i == 1) {
+            this.velocityX = h;
         }
 
-        if (var15 == 3) {
-            this.velocityY = var18;
+        if (i == 3) {
+            this.velocityY = h;
         }
 
-        if (var15 == 4) {
-            this.velocityZ = -var18;
+        if (i == 4) {
+            this.velocityZ = -h;
         }
 
-        if (var15 == 5) {
-            this.velocityZ = var18;
+        if (i == 5) {
+            this.velocityZ = h;
         }
 
         return true;
@@ -1619,37 +1607,37 @@ public abstract class Entity implements CommandSource {
             return this.getCustomName();
         }
 
-        String var1 = EntityType.getEntityName(this);
-        if (var1 == null) {
-            var1 = "generic";
+        String string = EntityType.getEntityName(this);
+        if (string == null) {
+            string = "generic";
         }
 
-        return CommonI18n.translate("entity." + var1 + ".name");
+        return CommonI18n.translate("entity." + string + ".name");
     }
 
     public Entity[] getParts() {
         return null;
     }
 
-    public boolean isPartOf(Entity var1) {
-        return this == var1;
+    public boolean isPartOf(Entity entity) {
+        return this == entity;
     }
 
     public float getHeadRotation() {
         return 0.0F;
     }
 
-    public void setHeadYaw(float var1) {
+    public void setHeadYaw(float headYaw) {
     }
 
-    public void setYaw(float var1) {
+    public void setYaw(float yaw) {
     }
 
     public boolean isAttackable() {
         return true;
     }
 
-    public boolean handleAttack(Entity var1) {
+    public boolean handleAttack(Entity attacker) {
         return false;
     }
 
@@ -1667,66 +1655,66 @@ public abstract class Entity implements CommandSource {
         );
     }
 
-    public boolean isInvulnerableTo(DamageSource var1) {
-        return this.invulnerable && var1 != DamageSource.OUT_OF_WORLD && !var1.isSourceCreativePlayer();
+    public boolean isInvulnerableTo(DamageSource damageSource) {
+        return this.invulnerable && damageSource != DamageSource.OUT_OF_WORLD && !damageSource.isSourceCreativePlayer();
     }
 
-    public void copyPosition(Entity var1) {
-        this.refreshPositionAndAngles(var1.x, var1.y, var1.z, var1.yaw, var1.pitch);
+    public void copyPosition(Entity original) {
+        this.refreshPositionAndAngles(original.x, original.y, original.z, original.yaw, original.pitch);
     }
 
-    public void copyPortalInfo(Entity var1) {
-        NbtCompound var2 = new NbtCompound();
-        var1.writePlayerData(var2);
-        this.fromNbt(var2);
-        this.netherPortalCooldown = var1.netherPortalCooldown;
-        this.lastPortalBlockPos = var1.lastPortalBlockPos;
-        this.lastPortalVec3d = var1.lastPortalVec3d;
-        this.teleportDirection = var1.teleportDirection;
+    public void copyPortalInfo(Entity original) {
+        NbtCompound nbtCompound = new NbtCompound();
+        original.writePlayerData(nbtCompound);
+        this.fromNbt(nbtCompound);
+        this.netherPortalCooldown = original.netherPortalCooldown;
+        this.lastPortalBlockPos = original.lastPortalBlockPos;
+        this.lastPortalVec3d = original.lastPortalVec3d;
+        this.teleportDirection = original.teleportDirection;
     }
 
-    public void teleportToDimension(int var1) {
+    public void teleportToDimension(int dimensionId) {
         if (!this.world.isClient && !this.removed) {
             this.world.profiler.push("changeDimension");
-            MinecraftServer var2 = MinecraftServer.getServer();
-            int var3 = this.dimension;
-            ServerWorld var4 = var2.getWorld(var3);
-            ServerWorld var5 = var2.getWorld(var1);
-            this.dimension = var1;
-            if (var3 == 1 && var1 == 1) {
-                var5 = var2.getWorld(0);
+            MinecraftServer minecraftServer = MinecraftServer.getServer();
+            int i = this.dimension;
+            ServerWorld serverWorld = minecraftServer.getWorld(i);
+            ServerWorld serverWorld2 = minecraftServer.getWorld(dimensionId);
+            this.dimension = dimensionId;
+            if (i == 1 && dimensionId == 1) {
+                serverWorld2 = minecraftServer.getWorld(0);
                 this.dimension = 0;
             }
 
             this.world.removeEntity(this);
             this.removed = false;
             this.world.profiler.push("reposition");
-            var2.getPlayerManager().method_4399(this, var3, var4, var5);
+            minecraftServer.getPlayerManager().method_4399(this, i, serverWorld, serverWorld2);
             this.world.profiler.swap("reloading");
-            Entity var6 = EntityType.createInstanceFromName(EntityType.getEntityName(this), var5);
-            if (var6 != null) {
-                var6.copyPortalInfo(this);
-                if (var3 == 1 && var1 == 1) {
-                    BlockPos var7 = this.world.getTopPosition(var5.getSpawnPos());
-                    var6.refreshPositionAndAngles(var7, var6.yaw, var6.pitch);
+            Entity entity = EntityType.createInstanceFromName(EntityType.getEntityName(this), serverWorld2);
+            if (entity != null) {
+                entity.copyPortalInfo(this);
+                if (i == 1 && dimensionId == 1) {
+                    BlockPos blockPos = this.world.getTopPosition(serverWorld2.getSpawnPos());
+                    entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
                 }
 
-                var5.spawnEntity(var6);
+                serverWorld2.spawnEntity(entity);
             }
 
             this.removed = true;
             this.world.profiler.pop();
-            var4.resetIdleTimeout();
-            var5.resetIdleTimeout();
+            serverWorld.resetIdleTimeout();
+            serverWorld2.resetIdleTimeout();
             this.world.profiler.pop();
         }
     }
 
-    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
-        return var4.getBlock().getBlastResistance(this);
+    public float getBlastResistance(Explosion explosion, World world, BlockPos pos, BlockState state) {
+        return state.getBlock().getBlastResistance(this);
     }
 
-    public boolean canExplosionDestroyBlock(Explosion var1, World var2, BlockPos var3, BlockState var4, float var5) {
+    public boolean canExplosionDestroyBlock(Explosion explosion, World world, BlockPos pos, BlockState state, float explosionPower) {
         return true;
     }
 
@@ -1746,17 +1734,33 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public void populateCrashReport(CrashReportSection var1) {
-        var1.add("Entity Type", new class_4976(this));
-        var1.add("Entity ID", this.entityId);
-        var1.add("Entity Name", new class_4977(this));
-        var1.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
-        var1.add(
+    public void populateCrashReport(CrashReportSection section) {
+        section.add("Entity Type", new Callable<String>() {
+            public String call() throws Exception {
+                return EntityType.getEntityName(Entity.this) + " (" + Entity.this.getClass().getCanonicalName() + ")";
+            }
+        });
+        section.add("Entity ID", this.entityId);
+        section.add("Entity Name", new Callable<String>() {
+            public String call() throws Exception {
+                return Entity.this.getTranslationKey();
+            }
+        });
+        section.add("Entity's Exact location", String.format("%.2f, %.2f, %.2f", this.x, this.y, this.z));
+        section.add(
             "Entity's Block location", CrashReportSection.createPositionString(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
-        var1.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
-        var1.add("Entity's Rider", new class_4978(this));
-        var1.add("Entity's Vehicle", new class_4979(this));
+        section.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
+        section.add("Entity's Rider", new Callable<String>() {
+            public String call() throws Exception {
+                return Entity.this.rider.toString();
+            }
+        });
+        section.add("Entity's Vehicle", new Callable<String>() {
+            public String call() throws Exception {
+                return Entity.this.vehicle.toString();
+            }
+        });
     }
 
     @Environment(EnvType.CLIENT)
@@ -1774,14 +1778,14 @@ public abstract class Entity implements CommandSource {
 
     @Override
     public Text getName() {
-        LiteralText var1 = new LiteralText(this.getTranslationKey());
-        var1.getStyle().setHoverEvent(this.getHoverEvent());
-        var1.getStyle().setInsertion(this.getUuid().toString());
-        return var1;
+        LiteralText literalText = new LiteralText(this.getTranslationKey());
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuid().toString());
+        return literalText;
     }
 
-    public void setCustomName(String var1) {
-        this.dataTracker.setProperty(2, var1);
+    public void setCustomName(String name) {
+        this.dataTracker.setProperty(2, name);
     }
 
     public String getCustomName() {
@@ -1792,19 +1796,19 @@ public abstract class Entity implements CommandSource {
         return this.dataTracker.getString(2).length() > 0;
     }
 
-    public void setCustomNameVisible(boolean var1) {
-        this.dataTracker.setProperty(3, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    public void setCustomNameVisible(boolean visible) {
+        this.dataTracker.setProperty(3, Byte.valueOf((byte)(visible ? 1 : 0)));
     }
 
     public boolean isCustomNameVisible() {
         return this.dataTracker.getByte(3) == 1;
     }
 
-    public void refreshPositionAfterTeleport(double var1, double var3, double var5) {
-        this.refreshPositionAndAngles(var1, var3, var5, this.yaw, this.pitch);
+    public void refreshPositionAfterTeleport(double x, double y, double z) {
+        this.refreshPositionAndAngles(x, y, z, this.yaw, this.pitch);
     }
 
-    public void method_8364(int var1) {
+    public void method_8364(int i) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -1817,18 +1821,18 @@ public abstract class Entity implements CommandSource {
     }
 
     protected HoverEvent getHoverEvent() {
-        NbtCompound var1 = new NbtCompound();
-        String var2 = EntityType.getEntityName(this);
-        var1.putString("id", this.getUuid().toString());
-        if (var2 != null) {
-            var1.putString("type", var2);
+        NbtCompound nbtCompound = new NbtCompound();
+        String string = EntityType.getEntityName(this);
+        nbtCompound.putString("id", this.getUuid().toString());
+        if (string != null) {
+            nbtCompound.putString("type", string);
         }
 
-        var1.putString("name", this.getTranslationKey());
-        return new HoverEvent(HoverEventAction.SHOW_ENTITY, new LiteralText(var1.toString()));
+        nbtCompound.putString("name", this.getTranslationKey());
+        return new HoverEvent(HoverEvent.Action.SHOW_ENTITY, new LiteralText(nbtCompound.toString()));
     }
 
-    public boolean isSpectatedBy(ServerPlayerEntity var1) {
+    public boolean isSpectatedBy(ServerPlayerEntity player) {
         return true;
     }
 
@@ -1836,8 +1840,8 @@ public abstract class Entity implements CommandSource {
         return this.boundingBox;
     }
 
-    public void setBoundingBox(Box var1) {
-        this.boundingBox = var1;
+    public void setBoundingBox(Box boundingBox) {
+        this.boundingBox = boundingBox;
     }
 
     public float getEyeHeight() {
@@ -1848,20 +1852,20 @@ public abstract class Entity implements CommandSource {
         return this.outsideWorldBorder;
     }
 
-    public void setOutsideWorldBorder(boolean var1) {
-        this.outsideWorldBorder = var1;
+    public void setOutsideWorldBorder(boolean value) {
+        this.outsideWorldBorder = value;
     }
 
-    public boolean equip(int var1, ItemStack var2) {
+    public boolean equip(int slot, ItemStack item) {
         return false;
     }
 
     @Override
-    public void sendMessage(Text var1) {
+    public void sendMessage(Text text) {
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
         return true;
     }
 
@@ -1891,16 +1895,16 @@ public abstract class Entity implements CommandSource {
     }
 
     @Override
-    public void method_10786(class_2599 var1, int var2) {
-        this.commandStats.method_10792(this, var1, var2);
+    public void setStat(CommandStats.Type statsType, int value) {
+        this.commandStats.execute(this, statsType, value);
     }
 
     public CommandStats getCommandStats() {
         return this.commandStats;
     }
 
-    public void method_10965(Entity var1) {
-        this.commandStats.setAllStats(var1.getCommandStats());
+    public void method_10965(Entity entity) {
+        this.commandStats.setAllStats(entity.getCommandStats());
     }
 
     public NbtCompound method_10948() {
@@ -1908,10 +1912,10 @@ public abstract class Entity implements CommandSource {
     }
 
     @Environment(EnvType.CLIENT)
-    public void fromClientNbt(NbtCompound var1) {
+    public void fromClientNbt(NbtCompound nbt) {
     }
 
-    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+    public boolean interactAt(PlayerEntity player, Vec3d hitPos) {
         return false;
     }
 
@@ -1919,12 +1923,12 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    protected void dealDamage(LivingEntity var1, Entity var2) {
-        if (var2 instanceof LivingEntity) {
-            EnchantmentHelper.onUserDamaged((LivingEntity)var2, var1);
+    protected void dealDamage(LivingEntity attacker, Entity target) {
+        if (target instanceof LivingEntity) {
+            EnchantmentHelper.onUserDamaged((LivingEntity)target, attacker);
         }
 
-        EnchantmentHelper.onTargetDamaged(var1, var2);
+        EnchantmentHelper.onTargetDamaged(attacker, target);
     }
 }
 

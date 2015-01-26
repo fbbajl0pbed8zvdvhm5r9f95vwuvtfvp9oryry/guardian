@@ -2,51 +2,51 @@ package net.minecraft.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.advancement.AchievementsAndCriterions;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
-import net.minecraft.inventory.slot.class_1004;
-import net.minecraft.inventory.slot.class_1005;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 
 public class BrewingScreenHandler extends ScreenHandler {
     private Inventory inventory;
     private final Slot ingredientSlot;
     private int field_4094;
 
-    public BrewingScreenHandler(PlayerInventory var1, Inventory var2) {
-        this.inventory = var2;
-        this.addSlot(new class_1005(var1.player, var2, 0, 56, 46));
-        this.addSlot(new class_1005(var1.player, var2, 1, 79, 53));
-        this.addSlot(new class_1005(var1.player, var2, 2, 102, 46));
-        this.ingredientSlot = this.addSlot(new class_1004(this, var2, 3, 79, 17));
+    public BrewingScreenHandler(PlayerInventory playerInventory, Inventory inventory) {
+        this.inventory = inventory;
+        this.addSlot(new BrewingScreenHandler.PotionSlot(playerInventory.player, inventory, 0, 56, 46));
+        this.addSlot(new BrewingScreenHandler.PotionSlot(playerInventory.player, inventory, 1, 79, 53));
+        this.addSlot(new BrewingScreenHandler.PotionSlot(playerInventory.player, inventory, 2, 102, 46));
+        this.ingredientSlot = this.addSlot(new BrewingScreenHandler.FuelSlot(inventory, 3, 79, 17));
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            for (int var4 = 0; var4 < 9; var4++) {
-                this.addSlot(new Slot(var1, var4 + var3 * 9 + 9, 8 + var4 * 18, 84 + var3 * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 9; j++) {
+                this.addSlot(new Slot(playerInventory, j + i * 9 + 9, 8 + j * 18, 84 + i * 18));
             }
         }
 
-        for (int var5 = 0; var5 < 9; var5++) {
-            this.addSlot(new Slot(var1, var5, 8 + var5 * 18, 142));
+        for (int k = 0; k < 9; k++) {
+            this.addSlot(new Slot(playerInventory, k, 8 + k * 18, 142));
         }
     }
 
     @Override
-    public void addListener(ScreenHandlerListener var1) {
-        super.addListener(var1);
-        var1.onScreenHandlerInventoryUpdate(this, this.inventory);
+    public void addListener(ScreenHandlerListener listener) {
+        super.addListener(listener);
+        listener.onScreenHandlerInventoryUpdate(this, this.inventory);
     }
 
     @Override
     public void sendContentUpdates() {
         super.sendContentUpdates();
 
-        for (int var1 = 0; var1 < this.listeners.size(); var1++) {
-            ScreenHandlerListener var2 = (ScreenHandlerListener)this.listeners.get(var1);
+        for (int i = 0; i < this.listeners.size(); i++) {
+            ScreenHandlerListener screenHandlerListener = this.listeners.get(i);
             if (this.field_4094 != this.inventory.getProperty(0)) {
-                var2.onScreenHandlerPropertyUpdate(this, 0, this.inventory.getProperty(0));
+                screenHandlerListener.onScreenHandlerPropertyUpdate(this, 0, this.inventory.getProperty(0));
             }
         }
 
@@ -55,64 +55,112 @@ public class BrewingScreenHandler extends ScreenHandler {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setProperty(int var1, int var2) {
-        this.inventory.setProperty(var1, var2);
+    public void setProperty(int id, int value) {
+        this.inventory.setProperty(id, value);
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
-        return this.inventory.canPlayerUseInv(var1);
+    public boolean canUse(PlayerEntity player) {
+        return this.inventory.canPlayerUseInv(player);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if ((var2 < 0 || var2 > 2) && var2 != 3) {
-                if (!this.ingredientSlot.hasStack() && this.ingredientSlot.canInsert(var5)) {
-                    if (!this.insertItem(var5, 3, 4, false)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if ((invSlot < 0 || invSlot > 2) && invSlot != 3) {
+                if (!this.ingredientSlot.hasStack() && this.ingredientSlot.canInsert(itemStack2)) {
+                    if (!this.insertItem(itemStack2, 3, 4, false)) {
                         return null;
                     }
-                } else if (class_1005.method_6338(var3)) {
-                    if (!this.insertItem(var5, 0, 3, false)) {
+                } else if (BrewingScreenHandler.PotionSlot.matches(itemStack)) {
+                    if (!this.insertItem(itemStack2, 0, 3, false)) {
                         return null;
                     }
-                } else if (var2 >= 4 && var2 < 31) {
-                    if (!this.insertItem(var5, 31, 40, false)) {
+                } else if (invSlot >= 4 && invSlot < 31) {
+                    if (!this.insertItem(itemStack2, 31, 40, false)) {
                         return null;
                     }
-                } else if (var2 >= 31 && var2 < 40) {
-                    if (!this.insertItem(var5, 4, 31, false)) {
+                } else if (invSlot >= 31 && invSlot < 40) {
+                    if (!this.insertItem(itemStack2, 4, 31, false)) {
                         return null;
                     }
-                } else if (!this.insertItem(var5, 4, 40, false)) {
+                } else if (!this.insertItem(itemStack2, 4, 40, false)) {
                     return null;
                 }
             } else {
-                if (!this.insertItem(var5, 4, 40, true)) {
+                if (!this.insertItem(itemStack2, 4, 40, true)) {
                     return null;
                 }
 
-                var4.onStackChanged(var5, var3);
+                slot.onStackChanged(itemStack2, itemStack);
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
 
-            if (var5.count == var3.count) {
+            if (itemStack2.count == itemStack.count) {
                 return null;
             }
 
-            var4.onTakeItem(var1, var5);
+            slot.onTakeItem(player, itemStack2);
         }
 
-        return var3;
+        return itemStack;
+    }
+
+    class FuelSlot extends Slot {
+        public FuelSlot(Inventory inventory, int i, int j, int k) {
+            super(inventory, i, j, k);
+        }
+
+        @Override
+        public boolean canInsert(ItemStack stack) {
+            return stack != null ? stack.getItem().hasStatusEffectString(stack) : false;
+        }
+
+        @Override
+        public int getMaxStackAmount() {
+            return 64;
+        }
+    }
+
+    static class PotionSlot extends Slot {
+        private PlayerEntity player;
+
+        public PotionSlot(PlayerEntity playerEntity, Inventory inventory, int i, int j, int k) {
+            super(inventory, i, j, k);
+            this.player = playerEntity;
+        }
+
+        @Override
+        public boolean canInsert(ItemStack stack) {
+            return matches(stack);
+        }
+
+        @Override
+        public int getMaxStackAmount() {
+            return 1;
+        }
+
+        @Override
+        public void onTakeItem(PlayerEntity player, ItemStack stack) {
+            if (stack.getItem() == Items.POTION && stack.getData() > 0) {
+                this.player.incrementStat(AchievementsAndCriterions.POTION);
+            }
+
+            super.onTakeItem(player, stack);
+        }
+
+        public static boolean matches(ItemStack stack) {
+            return stack != null && (stack.getItem() == Items.POTION || stack.getItem() == Items.GLASS_BOTTLE);
+        }
     }
 }
 

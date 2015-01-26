@@ -1,28 +1,28 @@
 package net.minecraft.block.pattern;
 
+import com.google.common.base.Objects;
 import com.google.common.base.Predicate;
 import com.google.common.cache.CacheBuilder;
+import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
-import net.minecraft.class_2237;
-import net.minecraft.class_2238;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
 public class BlockPattern {
-    private final Predicate[][][] resultPredicates;
+    private final Predicate<CachedBlockPosition>[][][] resultPredicates;
     private final int depth;
     private final int height;
     private final int width;
 
-    public BlockPattern(Predicate[][][] var1) {
-        this.resultPredicates = var1;
-        this.depth = var1.length;
+    public BlockPattern(Predicate<CachedBlockPosition>[][][] predicates) {
+        this.resultPredicates = predicates;
+        this.depth = predicates.length;
         if (this.depth > 0) {
-            this.height = var1[0].length;
+            this.height = predicates[0].length;
             if (this.height > 0) {
-                this.width = var1[0][0].length;
+                this.width = predicates[0][0].length;
             } else {
                 this.width = 0;
             }
@@ -40,31 +40,31 @@ public class BlockPattern {
         return this.width;
     }
 
-    private class_2238 method_9046(BlockPos var1, Direction var2, Direction var3, LoadingCache var4) {
-        for (int var5 = 0; var5 < this.width; var5++) {
-            for (int var6 = 0; var6 < this.height; var6++) {
-                for (int var7 = 0; var7 < this.depth; var7++) {
-                    if (!this.resultPredicates[var7][var6][var5].apply(var4.getUnchecked(translate(var1, var2, var3, var5, var6, var7)))) {
+    private BlockPattern.Result testTransform(BlockPos pos, Direction forwards, Direction up, LoadingCache<BlockPos, CachedBlockPosition> cache) {
+        for (int i = 0; i < this.width; i++) {
+            for (int j = 0; j < this.height; j++) {
+                for (int k = 0; k < this.depth; k++) {
+                    if (!this.resultPredicates[k][j][i].apply(cache.getUnchecked(translate(pos, forwards, up, i, j, k)))) {
                         return null;
                     }
                 }
             }
         }
 
-        return new class_2238(var1, var2, var3, var4, this.width, this.height, this.depth);
+        return new BlockPattern.Result(pos, forwards, up, cache, this.width, this.height, this.depth);
     }
 
-    public class_2238 method_9043(World var1, BlockPos var2) {
-        LoadingCache var3 = createLoadingCache(var1, false);
-        int var4 = Math.max(Math.max(this.width, this.height), this.depth);
+    public BlockPattern.Result searchAround(World world, BlockPos pos) {
+        LoadingCache<BlockPos, CachedBlockPosition> loadingCache = createLoadingCache(world, false);
+        int i = Math.max(Math.max(this.width, this.height), this.depth);
 
-        for (BlockPos var6 : BlockPos.iterate(var2, var2.add(var4 - 1, var4 - 1, var4 - 1))) {
-            for (Direction var10 : Direction.values()) {
-                for (Direction var14 : Direction.values()) {
-                    if (var14 != var10 && var14 != var10.getOpposite()) {
-                        class_2238 var15 = this.method_9046(var6, var10, var14, var3);
-                        if (var15 != null) {
-                            return var15;
+        for (BlockPos blockPos : BlockPos.iterate(pos, pos.add(i - 1, i - 1, i - 1))) {
+            for (Direction direction : Direction.values()) {
+                for (Direction direction2 : Direction.values()) {
+                    if (direction2 != direction && direction2 != direction.getOpposite()) {
+                        BlockPattern.Result result = this.testTransform(blockPos, direction, direction2, loadingCache);
+                        if (result != null) {
+                            return result;
                         }
                     }
                 }
@@ -74,22 +74,87 @@ public class BlockPattern {
         return null;
     }
 
-    public static LoadingCache createLoadingCache(World var0, boolean var1) {
-        return CacheBuilder.newBuilder().build(new class_2237(var0, var1));
+    public static LoadingCache<BlockPos, CachedBlockPosition> createLoadingCache(World world, boolean forceLoad) {
+        return CacheBuilder.newBuilder().build(new BlockPattern.BlockStateCacheLoader(world, forceLoad));
     }
 
-    protected static BlockPos translate(BlockPos var0, Direction var1, Direction var2, int var3, int var4, int var5) {
-        if (var1 != var2 && var1 != var2.getOpposite()) {
-            Vec3i var6 = new Vec3i(var1.getOffsetX(), var1.getOffsetY(), var1.getOffsetZ());
-            Vec3i var7 = new Vec3i(var2.getOffsetX(), var2.getOffsetY(), var2.getOffsetZ());
-            Vec3i var8 = var6.crossProduct(var7);
-            return var0.add(
-                var7.getX() * -var4 + var8.getX() * var3 + var6.getX() * var5,
-                var7.getY() * -var4 + var8.getY() * var3 + var6.getY() * var5,
-                var7.getZ() * -var4 + var8.getZ() * var3 + var6.getZ() * var5
+    protected static BlockPos translate(BlockPos pos, Direction forwards, Direction up, int offsetLeft, int offsetDown, int offsetForwards) {
+        if (forwards != up && forwards != up.getOpposite()) {
+            Vec3i vec3i = new Vec3i(forwards.getOffsetX(), forwards.getOffsetY(), forwards.getOffsetZ());
+            Vec3i vec3i2 = new Vec3i(up.getOffsetX(), up.getOffsetY(), up.getOffsetZ());
+            Vec3i vec3i3 = vec3i.crossProduct(vec3i2);
+            return pos.add(
+                vec3i2.getX() * -offsetDown + vec3i3.getX() * offsetLeft + vec3i.getX() * offsetForwards,
+                vec3i2.getY() * -offsetDown + vec3i3.getY() * offsetLeft + vec3i.getY() * offsetForwards,
+                vec3i2.getZ() * -offsetDown + vec3i3.getZ() * offsetLeft + vec3i.getZ() * offsetForwards
             );
         } else {
             throw new IllegalArgumentException("Invalid forwards & up combination");
+        }
+    }
+
+    static class BlockStateCacheLoader extends CacheLoader<BlockPos, CachedBlockPosition> {
+        private final World world;
+        private final boolean forceLoad;
+
+        public BlockStateCacheLoader(World world, boolean bl) {
+            this.world = world;
+            this.forceLoad = bl;
+        }
+
+        public CachedBlockPosition load(BlockPos blockPos) throws Exception {
+            return new CachedBlockPosition(this.world, blockPos, this.forceLoad);
+        }
+    }
+
+    public static class Result {
+        private final BlockPos frontTopLeft;
+        private final Direction forward;
+        private final Direction up;
+        private final LoadingCache<BlockPos, CachedBlockPosition> cache;
+        private final int width;
+        private final int height;
+        private final int depth;
+
+        public Result(
+            BlockPos blockPos, Direction direction, Direction direction2, LoadingCache<BlockPos, CachedBlockPosition> loadingCache, int i, int j, int k
+        ) {
+            this.frontTopLeft = blockPos;
+            this.forward = direction;
+            this.up = direction2;
+            this.cache = loadingCache;
+            this.width = i;
+            this.height = j;
+            this.depth = k;
+        }
+
+        public BlockPos getFrontTopLeft() {
+            return this.frontTopLeft;
+        }
+
+        public Direction getForwards() {
+            return this.forward;
+        }
+
+        public Direction getUp() {
+            return this.up;
+        }
+
+        public int getWidth() {
+            return this.width;
+        }
+
+        public int getHeight() {
+            return this.height;
+        }
+
+        public CachedBlockPosition translate(int offsetLeft, int offsetDown, int offsetForwards) {
+            return this.cache.getUnchecked(BlockPattern.translate(this.frontTopLeft, this.getForwards(), this.getUp(), offsetLeft, offsetDown, offsetForwards));
+        }
+
+        @Override
+        public String toString() {
+            return Objects.toStringHelper(this).add("up", this.up).add("forwards", this.forward).add("frontTopLeft", this.frontTopLeft).toString();
         }
     }
 }

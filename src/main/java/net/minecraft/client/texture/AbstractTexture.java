@@ -12,28 +12,29 @@ public abstract class AbstractTexture implements Texture {
     protected boolean lastBilinear;
     protected boolean lastMipmap;
 
-    public void setFilter(boolean var1, boolean var2) {
-        this.bilinear = var1;
-        this.mipmap = var2;
-        int var3 = -1;
-        short var4 = -1;
-        if (var1) {
-            var3 = var2 ? 9987 : 9729;
-            var4 = 9729;
+    public void setFilter(boolean bl, boolean bl2) {
+        this.bilinear = bl;
+        this.mipmap = bl2;
+        int i = -1;
+        int j = -1;
+        short var6;
+        if (bl) {
+            i = bl2 ? 9987 : 9729;
+            var6 = 9729;
         } else {
-            var3 = var2 ? 9986 : 9728;
-            var4 = 9728;
+            i = bl2 ? 9986 : 9728;
+            var6 = 9728;
         }
 
-        GL11.glTexParameteri(3553, 10241, var3);
-        GL11.glTexParameteri(3553, 10240, var4);
+        GL11.glTexParameteri(3553, 10241, i);
+        GL11.glTexParameteri(3553, 10240, var6);
     }
 
     @Override
-    public void pushFilter(boolean var1, boolean var2) {
+    public void pushFilter(boolean bilinear, boolean mipmap) {
         this.lastBilinear = this.bilinear;
         this.lastMipmap = this.mipmap;
-        this.setFilter(var1, var2);
+        this.setFilter(bilinear, mipmap);
     }
 
     @Override

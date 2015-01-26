@@ -12,34 +12,34 @@ import net.minecraft.state.property.Property;
 
 @Environment(EnvType.CLIENT)
 public abstract class BlockStateIdentifierMap implements BlockStateIdentifierMapAccess {
-    protected Map map = Maps.newLinkedHashMap();
+    protected Map<BlockState, ModelIdentifier> map = Maps.newLinkedHashMap();
 
-    public String getPropertyStateString(Map var1) {
-        StringBuilder var2 = new StringBuilder();
+    public String getPropertyStateString(Map<Property, Comparable> map) {
+        StringBuilder stringBuilder = new StringBuilder();
 
-        for (Entry var4 : var1.entrySet()) {
-            if (var2.length() != 0) {
-                var2.append(",");
+        for (Entry<Property, Comparable> entry : map.entrySet()) {
+            if (stringBuilder.length() != 0) {
+                stringBuilder.append(",");
             }
 
-            Property var5 = (Property)var4.getKey();
-            Comparable var6 = (Comparable)var4.getValue();
-            var2.append(var5.getName());
-            var2.append("=");
-            var2.append(var5.name(var6));
+            Property property = entry.getKey();
+            Comparable comparable = entry.getValue();
+            stringBuilder.append(property.getName());
+            stringBuilder.append("=");
+            stringBuilder.append(property.name(comparable));
         }
 
-        if (var2.length() == 0) {
-            var2.append("normal");
+        if (stringBuilder.length() == 0) {
+            stringBuilder.append("normal");
         }
 
-        return var2.toString();
+        return stringBuilder.toString();
     }
 
     @Override
-    public Map addBlock(Block var1) {
-        for (BlockState var3 : var1.getStateManager().getBlockStates()) {
-            this.map.put(var3, this.getBlockStateIdentifier(var3));
+    public Map<BlockState, ModelIdentifier> addBlock(Block block) {
+        for (BlockState blockState : block.getStateManager().getBlockStates()) {
+            this.map.put(blockState, this.getBlockStateIdentifier(blockState));
         }
 
         return this.map;

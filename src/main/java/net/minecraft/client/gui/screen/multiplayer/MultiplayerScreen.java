@@ -5,18 +5,17 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1803;
-import net.minecraft.client.class_607;
-import net.minecraft.client.class_608;
 import net.minecraft.client.gui.screen.AddServerScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DirectConnectScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.LanServerEntry;
 import net.minecraft.client.gui.widget.ServerEntry;
+import net.minecraft.client.network.LanServerQueryManager;
 import net.minecraft.client.network.MultiplayerServerListPinger;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.option.ServerList;
@@ -41,12 +40,12 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     private boolean directSelected;
     private String tooltipText;
     private ServerInfo selectedEntry;
-    private class_608 field_1197;
-    private class_607 field_1198;
+    private LanServerQueryManager.LanServerEntryList lanServers;
+    private LanServerQueryManager.LanServerDetector lanServerDetector;
     private boolean initialized;
 
-    public MultiplayerScreen(Screen var1) {
-        this.parent = var1;
+    public MultiplayerScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
@@ -57,13 +56,13 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
             this.initialized = true;
             this.serverList = new ServerList(this.client);
             this.serverList.loadFile();
-            this.field_1197 = new class_608();
+            this.lanServers = new LanServerQueryManager.LanServerEntryList();
 
             try {
-                this.field_1198 = new class_607(this.field_1197);
-                this.field_1198.start();
-            } catch (Exception var2) {
-                LOGGER.warn("Unable to start LAN server detection: " + var2.getMessage());
+                this.lanServerDetector = new LanServerQueryManager.LanServerDetector(this.lanServers);
+                this.lanServerDetector.start();
+            } catch (Exception exception) {
+                LOGGER.warn("Unable to start LAN server detection: " + exception.getMessage());
             }
 
             this.serverListWidget = new MultiplayerServerListWidget(this, this.client, this.width, this.height, 32, this.height - 64, 36);
@@ -95,10 +94,10 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     @Override
     public void tick() {
         super.tick();
-        if (this.field_1197.method_1658()) {
-            List var1 = this.field_1197.method_1661();
-            this.field_1197.method_1660();
-            this.serverListWidget.addServers(var1);
+        if (this.lanServers.needsUpdate()) {
+            List<LanServerQueryManager.LanServerInfo> list = this.lanServers.getServers();
+            this.lanServers.markClean();
+            this.serverListWidget.addServers(list);
         }
 
         this.pinger.tick();
@@ -107,47 +106,47 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     @Override
     public void removed() {
         Keyboard.enableRepeatEvents(false);
-        if (this.field_1198 != null) {
-            this.field_1198.interrupt();
-            this.field_1198 = null;
+        if (this.lanServerDetector != null) {
+            this.lanServerDetector.interrupt();
+            this.lanServerDetector = null;
         }
 
         this.pinger.cancel();
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            class_1803 var2 = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.method_6697(this.serverListWidget.getSelected());
-            if (var1.id == 2 && var2 instanceof ServerEntry) {
-                String var9 = ((ServerEntry)var2).getServer().name;
-                if (var9 != null) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            EntryListWidget.Entry entry = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.getEntry(this.serverListWidget.getSelected());
+            if (button.id == 2 && entry instanceof ServerEntry) {
+                String string = ((ServerEntry)entry).getServer().name;
+                if (string != null) {
                     this.deleteSelected = true;
-                    String var4 = I18n.translate("selectServer.deleteQuestion");
-                    String var5 = "'" + var9 + "' " + I18n.translate("selectServer.deleteWarning");
-                    String var6 = I18n.translate("selectServer.deleteButton");
-                    String var7 = I18n.translate("gui.cancel");
-                    ConfirmScreen var8 = new ConfirmScreen(this, var4, var5, var6, var7, this.serverListWidget.getSelected());
-                    this.client.setScreen(var8);
+                    String string2 = I18n.translate("selectServer.deleteQuestion");
+                    String string3 = "'" + string + "' " + I18n.translate("selectServer.deleteWarning");
+                    String string4 = I18n.translate("selectServer.deleteButton");
+                    String string5 = I18n.translate("gui.cancel");
+                    ConfirmScreen confirmScreen = new ConfirmScreen(this, string2, string3, string4, string5, this.serverListWidget.getSelected());
+                    this.client.setScreen(confirmScreen);
                 }
-            } else if (var1.id == 1) {
+            } else if (button.id == 1) {
                 this.connect();
-            } else if (var1.id == 4) {
+            } else if (button.id == 4) {
                 this.directSelected = true;
                 this.client
                     .setScreen(new DirectConnectScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", false)));
-            } else if (var1.id == 3) {
+            } else if (button.id == 3) {
                 this.addSelected = true;
                 this.client.setScreen(new AddServerScreen(this, this.selectedEntry = new ServerInfo(I18n.translate("selectServer.defaultName"), "", false)));
-            } else if (var1.id == 7 && var2 instanceof ServerEntry) {
+            } else if (button.id == 7 && entry instanceof ServerEntry) {
                 this.editSelected = true;
-                ServerInfo var3 = ((ServerEntry)var2).getServer();
-                this.selectedEntry = new ServerInfo(var3.name, var3.address, false);
-                this.selectedEntry.copyFrom(var3);
+                ServerInfo serverInfo = ((ServerEntry)entry).getServer();
+                this.selectedEntry = new ServerInfo(serverInfo.name, serverInfo.address, false);
+                this.selectedEntry.copyFrom(serverInfo);
                 this.client.setScreen(new AddServerScreen(this, this.selectedEntry));
-            } else if (var1.id == 0) {
+            } else if (button.id == 0) {
                 this.client.setScreen(this.parent);
-            } else if (var1.id == 8) {
+            } else if (button.id == 8) {
                 this.refresh();
             }
         }
@@ -158,11 +157,11 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        class_1803 var3 = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.method_6697(this.serverListWidget.getSelected());
+    public void confirmResult(boolean confirmed, int id) {
+        EntryListWidget.Entry entry = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.getEntry(this.serverListWidget.getSelected());
         if (this.deleteSelected) {
             this.deleteSelected = false;
-            if (var1 && var3 instanceof ServerEntry) {
+            if (confirmed && entry instanceof ServerEntry) {
                 this.serverList.remove(this.serverListWidget.getSelected());
                 this.serverList.saveFile();
                 this.serverListWidget.setSelected(-1);
@@ -172,14 +171,14 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
             this.client.setScreen(this);
         } else if (this.directSelected) {
             this.directSelected = false;
-            if (var1) {
+            if (confirmed) {
                 this.connect(this.selectedEntry);
             } else {
                 this.client.setScreen(this);
             }
         } else if (this.addSelected) {
             this.addSelected = false;
-            if (var1) {
+            if (confirmed) {
                 this.serverList.add(this.selectedEntry);
                 this.serverList.saveFile();
                 this.serverListWidget.setSelected(-1);
@@ -189,11 +188,11 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
             this.client.setScreen(this);
         } else if (this.editSelected) {
             this.editSelected = false;
-            if (var1 && var3 instanceof ServerEntry) {
-                ServerInfo var4 = ((ServerEntry)var3).getServer();
-                var4.name = this.selectedEntry.name;
-                var4.address = this.selectedEntry.address;
-                var4.copyFrom(this.selectedEntry);
+            if (confirmed && entry instanceof ServerEntry) {
+                ServerInfo serverInfo = ((ServerEntry)entry).getServer();
+                serverInfo.name = this.selectedEntry.name;
+                serverInfo.address = this.selectedEntry.address;
+                serverInfo.copyFrom(this.selectedEntry);
                 this.serverList.saveFile();
                 this.serverListWidget.setServers(this.serverList);
             }
@@ -203,25 +202,25 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
-        int var3 = this.serverListWidget.getSelected();
-        class_1803 var4 = var3 < 0 ? null : this.serverListWidget.method_6697(var3);
-        if (var2 == 63) {
+    protected void keyPressed(char id, int code) {
+        int i = this.serverListWidget.getSelected();
+        EntryListWidget.Entry entry = i < 0 ? null : this.serverListWidget.getEntry(i);
+        if (code == 63) {
             this.refresh();
         } else {
-            if (var3 >= 0) {
-                if (var2 == 200) {
+            if (i >= 0) {
+                if (code == 200) {
                     if (hasShiftDown()) {
-                        if (var3 > 0 && var4 instanceof ServerEntry) {
-                            this.serverList.swapEntries(var3, var3 - 1);
+                        if (i > 0 && entry instanceof ServerEntry) {
+                            this.serverList.swapEntries(i, i - 1);
                             this.selectEntry(this.serverListWidget.getSelected() - 1);
                             this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
                             this.serverListWidget.setServers(this.serverList);
                         }
-                    } else if (var3 > 0) {
+                    } else if (i > 0) {
                         this.selectEntry(this.serverListWidget.getSelected() - 1);
                         this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
-                        if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
+                        if (this.serverListWidget.getEntry(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
                             if (this.serverListWidget.getSelected() > 0) {
                                 this.selectEntry(this.serverListWidget.getEntryCount() - 1);
                                 this.serverListWidget.scroll(-this.serverListWidget.getItemHeight());
@@ -232,18 +231,18 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                     } else {
                         this.selectEntry(-1);
                     }
-                } else if (var2 == 208) {
+                } else if (code == 208) {
                     if (hasShiftDown()) {
-                        if (var3 < this.serverList.size() - 1) {
-                            this.serverList.swapEntries(var3, var3 + 1);
-                            this.selectEntry(var3 + 1);
+                        if (i < this.serverList.size() - 1) {
+                            this.serverList.swapEntries(i, i + 1);
+                            this.selectEntry(i + 1);
                             this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
                             this.serverListWidget.setServers(this.serverList);
                         }
-                    } else if (var3 < this.serverListWidget.getEntryCount()) {
+                    } else if (i < this.serverListWidget.getEntryCount()) {
                         this.selectEntry(this.serverListWidget.getSelected() + 1);
                         this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
-                        if (this.serverListWidget.method_6697(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
+                        if (this.serverListWidget.getEntry(this.serverListWidget.getSelected()) instanceof LanScanWidget) {
                             if (this.serverListWidget.getSelected() < this.serverListWidget.getEntryCount() - 1) {
                                 this.selectEntry(this.serverListWidget.getEntryCount() + 1);
                                 this.serverListWidget.scroll(this.serverListWidget.getItemHeight());
@@ -254,52 +253,52 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
                     } else {
                         this.selectEntry(-1);
                     }
-                } else if (var2 != 28 && var2 != 156) {
-                    super.keyPressed(var1, var2);
+                } else if (code != 28 && code != 156) {
+                    super.keyPressed(id, code);
                 } else {
-                    this.buttonClicked((ButtonWidget)this.buttons.get(2));
+                    this.buttonClicked(this.buttons.get(2));
                 }
             } else {
-                super.keyPressed(var1, var2);
+                super.keyPressed(id, code);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.tooltipText = null;
         this.renderBackground();
-        this.serverListWidget.render(var1, var2, var3);
+        this.serverListWidget.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, I18n.translate("multiplayer.title"), this.width / 2, 20, 16777215);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
         if (this.tooltipText != null) {
-            this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltipText)), var1, var2);
+            this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltipText)), mouseX, mouseY);
         }
     }
 
     public void connect() {
-        class_1803 var1 = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.method_6697(this.serverListWidget.getSelected());
-        if (var1 instanceof ServerEntry) {
-            this.connect(((ServerEntry)var1).getServer());
-        } else if (var1 instanceof LanServerEntry) {
-            net.minecraft.client.network.ServerEntry var2 = ((LanServerEntry)var1).method_6786();
-            this.connect(new ServerInfo(var2.getName(), var2.getAddress(), true));
+        EntryListWidget.Entry entry = this.serverListWidget.getSelected() < 0 ? null : this.serverListWidget.getEntry(this.serverListWidget.getSelected());
+        if (entry instanceof ServerEntry) {
+            this.connect(((ServerEntry)entry).getServer());
+        } else if (entry instanceof LanServerEntry) {
+            LanServerQueryManager.LanServerInfo lanServerInfo = ((LanServerEntry)entry).getServer();
+            this.connect(new ServerInfo(lanServerInfo.getMotd(), lanServerInfo.getAddressPort(), true));
         }
     }
 
-    private void connect(ServerInfo var1) {
-        this.client.setScreen(new ConnectScreen(this, this.client, var1));
+    private void connect(ServerInfo entry) {
+        this.client.setScreen(new ConnectScreen(this, this.client, entry));
     }
 
-    public void selectEntry(int var1) {
-        this.serverListWidget.setSelected(var1);
-        class_1803 var2 = var1 < 0 ? null : this.serverListWidget.method_6697(var1);
+    public void selectEntry(int index) {
+        this.serverListWidget.setSelected(index);
+        EntryListWidget.Entry entry = index < 0 ? null : this.serverListWidget.getEntry(index);
         this.joinButton.active = false;
         this.editButton.active = false;
         this.deleteButton.active = false;
-        if (var2 != null && !(var2 instanceof LanScanWidget)) {
+        if (entry != null && !(entry instanceof LanScanWidget)) {
             this.joinButton.active = true;
-            if (var2 instanceof ServerEntry) {
+            if (entry instanceof ServerEntry) {
                 this.editButton.active = true;
                 this.deleteButton.active = true;
             }
@@ -310,49 +309,49 @@ public class MultiplayerScreen extends Screen implements IdentifiableBooleanCons
         return this.pinger;
     }
 
-    public void setTooltip(String var1) {
-        this.tooltipText = var1;
+    public void setTooltip(String text) {
+        this.tooltipText = text;
     }
 
     @Override
-    protected void mouseClicked(int var1, int var2, int var3) {
-        super.mouseClicked(var1, var2, var3);
-        this.serverListWidget.mouseClicked(var1, var2, var3);
+    protected void mouseClicked(int mouseX, int mouseY, int button) {
+        super.mouseClicked(mouseX, mouseY, button);
+        this.serverListWidget.mouseClicked(mouseX, mouseY, button);
     }
 
     @Override
-    protected void mouseReleased(int var1, int var2, int var3) {
-        super.mouseReleased(var1, var2, var3);
-        this.serverListWidget.mouseReleased(var1, var2, var3);
+    protected void mouseReleased(int mouseX, int mouseY, int button) {
+        super.mouseReleased(mouseX, mouseY, button);
+        this.serverListWidget.mouseReleased(mouseX, mouseY, button);
     }
 
     public ServerList getServerList() {
         return this.serverList;
     }
 
-    public boolean canSortUp(ServerEntry var1, int var2) {
-        return var2 > 0;
+    public boolean canSortUp(ServerEntry entry, int index) {
+        return index > 0;
     }
 
-    public boolean canSortDown(ServerEntry var1, int var2) {
-        return var2 < this.serverList.size() - 1;
+    public boolean canSortDown(ServerEntry entry, int index) {
+        return index < this.serverList.size() - 1;
     }
 
-    public void sortUp(ServerEntry var1, int var2, boolean var3) {
-        int var4 = var3 ? 0 : var2 - 1;
-        this.serverList.swapEntries(var2, var4);
-        if (this.serverListWidget.getSelected() == var2) {
-            this.selectEntry(var4);
+    public void sortUp(ServerEntry entry, int index, boolean shiftPressed) {
+        int i = shiftPressed ? 0 : index - 1;
+        this.serverList.swapEntries(index, i);
+        if (this.serverListWidget.getSelected() == index) {
+            this.selectEntry(i);
         }
 
         this.serverListWidget.setServers(this.serverList);
     }
 
-    public void sortDown(ServerEntry var1, int var2, boolean var3) {
-        int var4 = var3 ? this.serverList.size() - 1 : var2 + 1;
-        this.serverList.swapEntries(var2, var4);
-        if (this.serverListWidget.getSelected() == var2) {
-            this.selectEntry(var4);
+    public void sortDown(ServerEntry entry, int index, boolean shiftPressed) {
+        int i = shiftPressed ? this.serverList.size() - 1 : index + 1;
+        this.serverList.swapEntries(index, i);
+        if (this.serverListWidget.getSelected() == index) {
+            this.selectEntry(i);
         }
 
         this.serverListWidget.setServers(this.serverList);

@@ -8,9 +8,9 @@ public class LocalDifficulty {
     private final Difficulty difficulty;
     private final float localDifficulty;
 
-    public LocalDifficulty(Difficulty var1, long var2, long var4, float var6) {
-        this.difficulty = var1;
-        this.localDifficulty = this.calculateLocalDifficulty(var1, var2, var4, var6);
+    public LocalDifficulty(Difficulty difficulty, long l, long m, float f) {
+        this.difficulty = difficulty;
+        this.localDifficulty = this.calculateLocalDifficulty(difficulty, l, m, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -26,24 +26,24 @@ public class LocalDifficulty {
         }
     }
 
-    private float calculateLocalDifficulty(Difficulty var1, long var2, long var4, float var6) {
-        if (var1 == Difficulty.PEACEFUL) {
+    private float calculateLocalDifficulty(Difficulty difficulty, long daytimeTicks, long chunkInhibitedTimeTicks, float moonPhase) {
+        if (difficulty == Difficulty.PEACEFUL) {
             return 0.0F;
         }
 
-        boolean var7 = var1 == Difficulty.HARD;
-        float var8 = 0.75F;
-        float var9 = MathHelper.clamp(((float)var2 + -72000.0F) / 1440000.0F, 0.0F, 1.0F) * 0.25F;
-        var8 += var9;
-        float var10 = 0.0F;
-        var10 += MathHelper.clamp((float)var4 / 3600000.0F, 0.0F, 1.0F) * (var7 ? 1.0F : 0.75F);
-        var10 += MathHelper.clamp(var6 * 0.25F, 0.0F, var9);
-        if (var1 == Difficulty.EASY) {
-            var10 *= 0.5F;
+        boolean bl = difficulty == Difficulty.HARD;
+        float f = 0.75F;
+        float g = MathHelper.clamp(((float)daytimeTicks + -72000.0F) / 1440000.0F, 0.0F, 1.0F) * 0.25F;
+        f += g;
+        float h = 0.0F;
+        h += MathHelper.clamp((float)chunkInhibitedTimeTicks / 3600000.0F, 0.0F, 1.0F) * (bl ? 1.0F : 0.75F);
+        h += MathHelper.clamp(moonPhase * 0.25F, 0.0F, g);
+        if (difficulty == Difficulty.EASY) {
+            h *= 0.5F;
         }
 
-        var8 += var10;
-        return var1.getId() * var8;
+        f += h;
+        return difficulty.getId() * f;
     }
 }
 

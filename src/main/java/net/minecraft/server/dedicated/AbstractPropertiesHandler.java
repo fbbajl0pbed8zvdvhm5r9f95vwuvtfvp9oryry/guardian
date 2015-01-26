@@ -16,27 +16,27 @@ public class AbstractPropertiesHandler {
     private final Properties properties = new Properties();
     private final File propertyFile;
 
-    public AbstractPropertiesHandler(File var1) {
-        this.propertyFile = var1;
-        if (var1.exists()) {
-            FileInputStream var2 = null;
+    public AbstractPropertiesHandler(File file) {
+        this.propertyFile = file;
+        if (file.exists()) {
+            FileInputStream fileInputStream = null;
 
             try {
-                var2 = new FileInputStream(var1);
-                this.properties.load(var2);
-            } catch (Exception var12) {
-                LOGGER.warn("Failed to load " + var1, var12);
+                fileInputStream = new FileInputStream(file);
+                this.properties.load(fileInputStream);
+            } catch (Exception exception) {
+                LOGGER.warn("Failed to load " + file, exception);
                 this.generate();
             } finally {
-                if (var2 != null) {
+                if (fileInputStream != null) {
                     try {
-                        var2.close();
+                        fileInputStream.close();
                     } catch (IOException var11) {
                     }
                 }
             }
         } else {
-            LOGGER.warn(var1 + " does not exist");
+            LOGGER.warn(file + " does not exist");
             this.generate();
         }
     }
@@ -47,18 +47,18 @@ public class AbstractPropertiesHandler {
     }
 
     public void save() {
-        FileOutputStream var1 = null;
+        FileOutputStream fileOutputStream = null;
 
         try {
-            var1 = new FileOutputStream(this.propertyFile);
-            this.properties.store(var1, "Minecraft server properties");
-        } catch (Exception var11) {
-            LOGGER.warn("Failed to save " + this.propertyFile, var11);
+            fileOutputStream = new FileOutputStream(this.propertyFile);
+            this.properties.store(fileOutputStream, "Minecraft server properties");
+        } catch (Exception exception) {
+            LOGGER.warn("Failed to save " + this.propertyFile, exception);
             this.generate();
         } finally {
-            if (var1 != null) {
+            if (fileOutputStream != null) {
                 try {
-                    var1.close();
+                    fileOutputStream.close();
                 } catch (IOException var10) {
                 }
             }
@@ -69,48 +69,48 @@ public class AbstractPropertiesHandler {
         return this.propertyFile;
     }
 
-    public String getOrDefault(String var1, String var2) {
-        if (!this.properties.containsKey(var1)) {
-            this.properties.setProperty(var1, var2);
+    public String getOrDefault(String key, String value) {
+        if (!this.properties.containsKey(key)) {
+            this.properties.setProperty(key, value);
             this.save();
             this.save();
         }
 
-        return this.properties.getProperty(var1, var2);
+        return this.properties.getProperty(key, value);
     }
 
-    public int getIntOrDefault(String var1, int var2) {
+    public int getIntOrDefault(String key, int value) {
         try {
-            return Integer.parseInt(this.getOrDefault(var1, "" + var2));
-        } catch (Exception var4) {
-            this.properties.setProperty(var1, "" + var2);
+            return Integer.parseInt(this.getOrDefault(key, "" + value));
+        } catch (Exception exception) {
+            this.properties.setProperty(key, "" + value);
             this.save();
-            return var2;
+            return value;
         }
     }
 
-    public long getLongOrDefault(String var1, long var2) {
+    public long getLongOrDefault(String key, long value) {
         try {
-            return Long.parseLong(this.getOrDefault(var1, "" + var2));
-        } catch (Exception var5) {
-            this.properties.setProperty(var1, "" + var2);
+            return Long.parseLong(this.getOrDefault(key, "" + value));
+        } catch (Exception exception) {
+            this.properties.setProperty(key, "" + value);
             this.save();
-            return var2;
+            return value;
         }
     }
 
-    public boolean getBooleanOrDefault(String var1, boolean var2) {
+    public boolean getBooleanOrDefault(String key, boolean value) {
         try {
-            return Boolean.parseBoolean(this.getOrDefault(var1, "" + var2));
-        } catch (Exception var4) {
-            this.properties.setProperty(var1, "" + var2);
+            return Boolean.parseBoolean(this.getOrDefault(key, "" + value));
+        } catch (Exception exception) {
+            this.properties.setProperty(key, "" + value);
             this.save();
-            return var2;
+            return value;
         }
     }
 
-    public void set(String var1, Object var2) {
-        this.properties.setProperty(var1, "" + var2);
+    public void set(String key, Object value) {
+        this.properties.setProperty(key, "" + value);
     }
 }
 

@@ -16,106 +16,108 @@ public class LegacyQueryHandler extends ChannelInboundHandlerAdapter {
     private static final Logger LOGGER = LogManager.getLogger();
     private ServerNetworkIo field_8898;
 
-    public LegacyQueryHandler(ServerNetworkIo var1) {
-        this.field_8898 = var1;
+    public LegacyQueryHandler(ServerNetworkIo serverNetworkIo) {
+        this.field_8898 = serverNetworkIo;
     }
 
     @Override
-    public void channelRead(ChannelHandlerContext var1, Object var2) {
-        ByteBuf var3 = (ByteBuf)var2;
-        var3.markReaderIndex();
-        boolean var4 = true;
+    public void channelRead(ChannelHandlerContext channelHandlerContext, Object object) throws Exception {
+        ByteBuf byteBuf = (ByteBuf)object;
+        byteBuf.markReaderIndex();
+        boolean bl = true;
 
         try {
             try {
-                if (var3.readUnsignedByte() != 254) {
+                if (byteBuf.readUnsignedByte() != 254) {
                     return;
                 }
 
-                InetSocketAddress var5 = (InetSocketAddress)var1.channel().remoteAddress();
-                MinecraftServer var6 = this.field_8898.getServer();
-                int var7 = var3.readableBytes();
-                switch (var7) {
+                InetSocketAddress inetSocketAddress = (InetSocketAddress)channelHandlerContext.channel().remoteAddress();
+                MinecraftServer minecraftServer = this.field_8898.getServer();
+                int i = byteBuf.readableBytes();
+                switch (i) {
                     case 0:
-                        LOGGER.debug("Ping: (<1.3.x) from {}:{}", var5.getAddress(), var5.getPort());
-                        String var30 = String.format("%s§%d§%d", var6.getServerMotd(), var6.getCurrentPlayerCount(), var6.getMaxPlayerCount());
-                        this.reply(var1, this.toBuffer(var30));
+                        LOGGER.debug("Ping: (<1.3.x) from {}:{}", inetSocketAddress.getAddress(), inetSocketAddress.getPort());
+                        String string = String.format(
+                            "%s§%d§%d", minecraftServer.getServerMotd(), minecraftServer.getCurrentPlayerCount(), minecraftServer.getMaxPlayerCount()
+                        );
+                        this.reply(channelHandlerContext, this.toBuffer(string));
                         break;
                     case 1:
-                        if (var3.readUnsignedByte() != 1) {
+                        if (byteBuf.readUnsignedByte() != 1) {
                             return;
                         }
 
-                        LOGGER.debug("Ping: (1.4-1.5.x) from {}:{}", var5.getAddress(), var5.getPort());
-                        String var29 = String.format(
+                        LOGGER.debug("Ping: (1.4-1.5.x) from {}:{}", inetSocketAddress.getAddress(), inetSocketAddress.getPort());
+                        String string2 = String.format(
                             "§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d",
                             127,
-                            var6.getVersion(),
-                            var6.getServerMotd(),
-                            var6.getCurrentPlayerCount(),
-                            var6.getMaxPlayerCount()
+                            minecraftServer.getVersion(),
+                            minecraftServer.getServerMotd(),
+                            minecraftServer.getCurrentPlayerCount(),
+                            minecraftServer.getMaxPlayerCount()
                         );
-                        this.reply(var1, this.toBuffer(var29));
+                        this.reply(channelHandlerContext, this.toBuffer(string2));
                         break;
                     default:
-                        boolean var8 = var3.readUnsignedByte() == 1;
-                        var8 &= var3.readUnsignedByte() == 250;
-                        var8 &= "MC|PingHost".equals(new String(var3.readBytes(var3.readShort() * 2).array(), Charsets.UTF_16BE));
-                        int var9 = var3.readUnsignedShort();
-                        var8 &= var3.readUnsignedByte() >= 73;
-                        var8 &= 3 + var3.readBytes(var3.readShort() * 2).array().length + 4 == var9;
-                        var8 &= var3.readInt() <= 65535;
-                        var8 &= var3.readableBytes() == 0;
-                        if (!var8) {
+                        boolean bl2 = byteBuf.readUnsignedByte() == 1;
+                        bl2 &= byteBuf.readUnsignedByte() == 250;
+                        bl2 &= "MC|PingHost".equals(new String(byteBuf.readBytes(byteBuf.readShort() * 2).array(), Charsets.UTF_16BE));
+                        int j = byteBuf.readUnsignedShort();
+                        bl2 &= byteBuf.readUnsignedByte() >= 73;
+                        bl2 &= 3 + byteBuf.readBytes(byteBuf.readShort() * 2).array().length + 4 == j;
+                        bl2 &= byteBuf.readInt() <= 65535;
+                        bl2 &= byteBuf.readableBytes() == 0;
+                        if (!bl2) {
                             return;
                         }
 
-                        LOGGER.debug("Ping: (1.6) from {}:{}", var5.getAddress(), var5.getPort());
-                        String var10 = String.format(
+                        LOGGER.debug("Ping: (1.6) from {}:{}", inetSocketAddress.getAddress(), inetSocketAddress.getPort());
+                        String string3 = String.format(
                             "§1\u0000%d\u0000%s\u0000%s\u0000%d\u0000%d",
                             127,
-                            var6.getVersion(),
-                            var6.getServerMotd(),
-                            var6.getCurrentPlayerCount(),
-                            var6.getMaxPlayerCount()
+                            minecraftServer.getVersion(),
+                            minecraftServer.getServerMotd(),
+                            minecraftServer.getCurrentPlayerCount(),
+                            minecraftServer.getMaxPlayerCount()
                         );
-                        ByteBuf var11 = this.toBuffer(var10);
+                        ByteBuf byteBuf2 = this.toBuffer(string3);
 
                         try {
-                            this.reply(var1, var11);
+                            this.reply(channelHandlerContext, byteBuf2);
                         } finally {
-                            var11.release();
+                            byteBuf2.release();
                         }
                 }
 
-                var3.release();
-                var4 = false;
+                byteBuf.release();
+                bl = false;
             } catch (RuntimeException var21) {
             }
         } finally {
-            if (var4) {
-                var3.resetReaderIndex();
-                var1.channel().pipeline().remove("legacy_query");
-                var1.fireChannelRead(var2);
+            if (bl) {
+                byteBuf.resetReaderIndex();
+                channelHandlerContext.channel().pipeline().remove("legacy_query");
+                channelHandlerContext.fireChannelRead(object);
             }
         }
     }
 
-    private void reply(ChannelHandlerContext var1, ByteBuf var2) {
-        var1.pipeline().firstContext().writeAndFlush(var2).addListener(ChannelFutureListener.CLOSE);
+    private void reply(ChannelHandlerContext ctx, ByteBuf buf) {
+        ctx.pipeline().firstContext().writeAndFlush(buf).addListener(ChannelFutureListener.CLOSE);
     }
 
-    private ByteBuf toBuffer(String var1) {
-        ByteBuf var2 = Unpooled.buffer();
-        var2.writeByte(255);
-        char[] var3 = var1.toCharArray();
-        var2.writeShort(var3.length);
+    private ByteBuf toBuffer(String s) {
+        ByteBuf byteBuf = Unpooled.buffer();
+        byteBuf.writeByte(255);
+        char[] cs = s.toCharArray();
+        byteBuf.writeShort(cs.length);
 
-        for (char var7 : var3) {
-            var2.writeChar(var7);
+        for (char c : cs) {
+            byteBuf.writeChar(c);
         }
 
-        return var2;
+        return byteBuf;
     }
 }
 

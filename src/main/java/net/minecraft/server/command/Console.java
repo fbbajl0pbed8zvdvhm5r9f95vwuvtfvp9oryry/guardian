@@ -2,8 +2,8 @@ package net.minecraft.server.command;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2599;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.entity.Entity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
@@ -42,13 +42,13 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public boolean canUseCommand(int var1, String var2) {
+    public boolean canUseCommand(int permissionLevel, String commandLiteral) {
         return true;
     }
 
     @Override
-    public void sendMessage(Text var1) {
-        this.text.append(var1.asUnformattedString());
+    public void sendMessage(Text text) {
+        this.text.append(text.asUnformattedString());
     }
 
     @Override
@@ -72,7 +72,7 @@ public class Console implements CommandSource {
     }
 
     @Override
-    public void method_10786(class_2599 var1, int var2) {
+    public void setStat(CommandStats.Type statsType, int value) {
     }
 
     @Override

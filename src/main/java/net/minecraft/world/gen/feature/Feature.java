@@ -12,8 +12,8 @@ public abstract class Feature {
         this(false);
     }
 
-    public Feature(boolean var1) {
-        this.emitNeighborBlockUpdates = var1;
+    public Feature(boolean bl) {
+        this.emitNeighborBlockUpdates = bl;
     }
 
     public abstract boolean generate(World world, Random random, BlockPos blockPos);
@@ -21,11 +21,11 @@ public abstract class Feature {
     public void setLeafRadius() {
     }
 
-    protected void setBlockStateWithoutUpdatingNeighbors(World var1, BlockPos var2, BlockState var3) {
+    protected void setBlockStateWithoutUpdatingNeighbors(World world, BlockPos pos, BlockState state) {
         if (this.emitNeighborBlockUpdates) {
-            var1.setBlockState(var2, var3, 3);
+            world.setBlockState(pos, state, 3);
         } else {
-            var1.setBlockState(var2, var3, 2);
+            world.setBlockState(pos, state, 2);
         }
     }
 }

@@ -2,7 +2,6 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.class_2560;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.Entity;
@@ -17,7 +16,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class EndPortalFrameBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", class_2560.HORIZONTAL);
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.DirectionType.HORIZONTAL);
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
 
     public EndPortalFrameBlock() {
@@ -36,25 +35,25 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
+    public void appendCollisionBoxes(World world, BlockPos pos, BlockState state, Box box, List<Box> list, Entity entity) {
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
-        super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
-        if ((Boolean)var1.getBlockState(var2).get(EYE)) {
+        super.appendCollisionBoxes(world, pos, state, box, list, entity);
+        if (world.getBlockState(pos).get(EYE)) {
             this.setBoundingBox(0.3125F, 0.8125F, 0.3125F, 0.6875F, 1.0F, 0.6875F);
-            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+            super.appendCollisionBoxes(world, pos, state, box, list, entity);
         }
 
         this.setBlockItemBounds();
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return null;
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        return this.getDefaultState().with(FACING, var8.getHorizontalDirection().getOpposite()).with(EYE, false);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        return this.getDefaultState().with(FACING, entity.getHorizontalDirection().getOpposite()).with(EYE, false);
     }
 
     @Override
@@ -63,24 +62,24 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public int getComparatorOutput(World var1, BlockPos var2) {
-        return var1.getBlockState(var2).get(EYE) ? 15 : 0;
+    public int getComparatorOutput(World world, BlockPos pos) {
+        return world.getBlockState(pos).get(EYE) ? 15 : 0;
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(EYE, (var1 & 4) != 0).with(FACING, Direction.fromHorizontal(var1 & 3));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(EYE, (data & 4) != 0).with(FACING, Direction.fromHorizontal(data & 3));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((Direction)var1.get(FACING)).getHorizontal();
-        if ((Boolean)var1.get(EYE)) {
-            var2 |= 4;
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(FACING).getHorizontal();
+        if (state.get(EYE)) {
+            i |= 4;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

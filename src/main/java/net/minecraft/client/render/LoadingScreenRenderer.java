@@ -21,27 +21,27 @@ public class LoadingScreenRenderer implements ProgressListener {
     private Window window;
     private Framebuffer framebuffer;
 
-    public LoadingScreenRenderer(MinecraftClient var1) {
-        this.client = var1;
-        this.window = new Window(var1);
-        this.framebuffer = new Framebuffer(var1.width, var1.height, false);
+    public LoadingScreenRenderer(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
+        this.window = new Window(minecraftClient);
+        this.framebuffer = new Framebuffer(minecraftClient.width, minecraftClient.height, false);
         this.framebuffer.setTexFilter(9728);
     }
 
     @Override
-    public void setTitleAndTask(String var1) {
+    public void setTitleAndTask(String title) {
         this.field_1032 = false;
-        this.method_884(var1);
+        this.method_884(title);
     }
 
     @Override
-    public void setTitle(String var1) {
+    public void setTitle(String title) {
         this.field_1032 = true;
-        this.method_884(var1);
+        this.method_884(title);
     }
 
-    private void method_884(String var1) {
-        this.title = var1;
+    private void method_884(String title) {
+        this.title = title;
         if (!this.client.running) {
             if (!this.field_1032) {
                 throw new AnError();
@@ -51,11 +51,11 @@ public class LoadingScreenRenderer implements ProgressListener {
             GlStateManager.matrixMode(5889);
             GlStateManager.loadIdentity();
             if (GLX.supportsFbo()) {
-                int var2 = this.window.getScaleFactor();
-                GlStateManager.ortho(0.0, this.window.getWidth() * var2, this.window.getHeight() * var2, 0.0, 100.0, 300.0);
+                int i = this.window.getScaleFactor();
+                GlStateManager.ortho(0.0, this.window.getWidth() * i, this.window.getHeight() * i, 0.0, 100.0, 300.0);
             } else {
-                Window var3 = new Window(this.client);
-                GlStateManager.ortho(0.0, var3.getScaledWidth(), var3.getScaledHeight(), 0.0, 100.0, 300.0);
+                Window window = new Window(this.client);
+                GlStateManager.ortho(0.0, window.getScaledWidth(), window.getScaledHeight(), 0.0, 100.0, 300.0);
             }
 
             GlStateManager.matrixMode(5888);
@@ -65,33 +65,33 @@ public class LoadingScreenRenderer implements ProgressListener {
     }
 
     @Override
-    public void setTask(String var1) {
+    public void setTask(String task) {
         if (!this.client.running) {
             if (!this.field_1032) {
                 throw new AnError();
             }
         } else {
             this.field_1031 = 0L;
-            this.field_1028 = var1;
+            this.field_1028 = task;
             this.setProgressPercentage(-1);
             this.field_1031 = 0L;
         }
     }
 
     @Override
-    public void setProgressPercentage(int var1) {
+    public void setProgressPercentage(int percentage) {
         if (!this.client.running) {
             if (!this.field_1032) {
                 throw new AnError();
             }
         } else {
-            long var2 = MinecraftClient.getTime();
-            if (var2 - this.field_1031 >= 100L) {
-                this.field_1031 = var2;
-                Window var4 = new Window(this.client);
-                int var5 = var4.getScaleFactor();
-                int var6 = var4.getWidth();
-                int var7 = var4.getHeight();
+            long l = MinecraftClient.getTime();
+            if (l - this.field_1031 >= 100L) {
+                this.field_1031 = l;
+                Window window = new Window(this.client);
+                int i = window.getScaleFactor();
+                int j = window.getWidth();
+                int k = window.getHeight();
                 if (GLX.supportsFbo()) {
                     this.framebuffer.clear();
                 } else {
@@ -101,7 +101,7 @@ public class LoadingScreenRenderer implements ProgressListener {
                 this.framebuffer.bind(false);
                 GlStateManager.matrixMode(5889);
                 GlStateManager.loadIdentity();
-                GlStateManager.ortho(0.0, var4.getScaledWidth(), var4.getScaledHeight(), 0.0, 100.0, 300.0);
+                GlStateManager.ortho(0.0, window.getScaledWidth(), window.getScaledHeight(), 0.0, 100.0, 300.0);
                 GlStateManager.matrixMode(5888);
                 GlStateManager.loadIdentity();
                 GlStateManager.translate(0.0F, 0.0F, -200.0F);
@@ -109,49 +109,44 @@ public class LoadingScreenRenderer implements ProgressListener {
                     GlStateManager.clear(16640);
                 }
 
-                Tessellator var8 = Tessellator.getInstance();
-                BufferBuilder var9 = var8.getBuffer();
+                Tessellator tessellator = Tessellator.getInstance();
+                BufferBuilder bufferBuilder = tessellator.getBuffer();
                 this.client.getTextureManager().bindTexture(DrawableHelper.OPTIONS_BACKGROUND_TEXTURE);
-                float var10 = 32.0F;
-                var9.method_21806();
-                var9.method_21807(4210752);
-                var9.method_9728(0.0, var7, 0.0, 0.0, var7 / var10);
-                var9.method_9728(var6, var7, 0.0, var6 / var10, var7 / var10);
-                var9.method_9728(var6, 0.0, 0.0, var6 / var10, 0.0);
-                var9.method_9728(0.0, 0.0, 0.0, 0.0, 0.0);
-                var8.draw();
-                if (var1 >= 0) {
-                    byte var11 = 100;
-                    byte var12 = 2;
-                    int var13 = var6 / 2 - var11 / 2;
-                    int var14 = var7 / 2 + 16;
+                float f = 32.0F;
+                bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+                bufferBuilder.vertex(0.0, k, 0.0).texture(0.0, k / f).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(j, k, 0.0).texture(j / f, k / f).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(j, 0.0, 0.0).texture(j / f, 0.0).color(64, 64, 64, 255).next();
+                bufferBuilder.vertex(0.0, 0.0, 0.0).texture(0.0, 0.0).color(64, 64, 64, 255).next();
+                tessellator.draw();
+                if (percentage >= 0) {
+                    int m = 100;
+                    int n = 2;
+                    int o = j / 2 - m / 2;
+                    int p = k / 2 + 16;
                     GlStateManager.disableTexture();
-                    var9.method_21806();
-                    var9.method_21807(8421504);
-                    var9.method_9742(var13, var14, 0.0);
-                    var9.method_9742(var13, var14 + var12, 0.0);
-                    var9.method_9742(var13 + var11, var14 + var12, 0.0);
-                    var9.method_9742(var13 + var11, var14, 0.0);
-                    var9.method_21807(8454016);
-                    var9.method_9742(var13, var14, 0.0);
-                    var9.method_9742(var13, var14 + var12, 0.0);
-                    var9.method_9742(var13 + var1, var14 + var12, 0.0);
-                    var9.method_9742(var13 + var1, var14, 0.0);
-                    var8.draw();
+                    bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+                    bufferBuilder.vertex(o, p, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o, p + n, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o + m, p + n, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o + m, p, 0.0).color(128, 128, 128, 255).next();
+                    bufferBuilder.vertex(o, p, 0.0).color(128, 255, 128, 255).next();
+                    bufferBuilder.vertex(o, p + n, 0.0).color(128, 255, 128, 255).next();
+                    bufferBuilder.vertex(o + percentage, p + n, 0.0).color(128, 255, 128, 255).next();
+                    bufferBuilder.vertex(o + percentage, p, 0.0).color(128, 255, 128, 255).next();
+                    tessellator.draw();
                     GlStateManager.enableTexture();
                 }
 
                 GlStateManager.enableBlend();
                 GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+                this.client.textRenderer.drawWithShadow(this.title, (j - this.client.textRenderer.getStringWidth(this.title)) / 2, k / 2 - 4 - 16, 16777215);
                 this.client
                     .textRenderer
-                    .drawWithShadow(this.title, (var6 - this.client.textRenderer.getStringWidth(this.title)) / 2, var7 / 2 - 4 - 16, 16777215);
-                this.client
-                    .textRenderer
-                    .drawWithShadow(this.field_1028, (var6 - this.client.textRenderer.getStringWidth(this.field_1028)) / 2, var7 / 2 - 4 + 8, 16777215);
+                    .drawWithShadow(this.field_1028, (j - this.client.textRenderer.getStringWidth(this.field_1028)) / 2, k / 2 - 4 + 8, 16777215);
                 this.framebuffer.unbind();
                 if (GLX.supportsFbo()) {
-                    this.framebuffer.draw(var6 * var5, var7 * var5);
+                    this.framebuffer.draw(j * i, k * i);
                 }
 
                 this.client.updateDisplay();

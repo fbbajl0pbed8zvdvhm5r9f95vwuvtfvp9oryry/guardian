@@ -1,6 +1,8 @@
 package net.minecraft.item;
 
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.effect.StatusEffect;
@@ -8,60 +10,138 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffectStrings;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.util.FishType;
 import net.minecraft.world.World;
 
 public class FishItem extends FoodItem {
     private final boolean cooked;
 
-    public FishItem(boolean var1) {
+    public FishItem(boolean bl) {
         super(0, 0.0F, false);
-        this.cooked = var1;
+        this.cooked = bl;
     }
 
     @Override
-    public int getHungerPoints(ItemStack var1) {
-        FishType var2 = FishType.get(var1);
-        return this.cooked && var2.method_6359() ? var2.method_6355() : var2.method_6353();
+    public int getHungerPoints(ItemStack stack) {
+        FishItem.FishType fishType = FishItem.FishType.getByItemStack(stack);
+        return this.cooked && fishType.canBeCooked() ? fishType.getCookedHungerPoints() : fishType.getUncookedHungerPoints();
     }
 
     @Override
-    public float getSaturation(ItemStack var1) {
-        FishType var2 = FishType.get(var1);
-        return this.cooked && var2.method_6359() ? var2.method_6356() : var2.method_6354();
+    public float getSaturation(ItemStack stack) {
+        FishItem.FishType fishType = FishItem.FishType.getByItemStack(stack);
+        return this.cooked && fishType.canBeCooked() ? fishType.getCookedSaturation() : fishType.getUncookedSaturation();
     }
 
     @Override
-    public String getStatusEffectString(ItemStack var1) {
-        return FishType.get(var1) == FishType.PUFFERFISH ? StatusEffectStrings.WATER_BREATHING : null;
+    public String getStatusEffectString(ItemStack stack) {
+        return FishItem.FishType.getByItemStack(stack) == FishItem.FishType.PUFFERFISH ? StatusEffectStrings.WATER_BREATHING : null;
     }
 
     @Override
-    protected void eat(ItemStack var1, World var2, PlayerEntity var3) {
-        FishType var4 = FishType.get(var1);
-        if (var4 == FishType.PUFFERFISH) {
-            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, 1200, 3));
-            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.HUNGER.id, 300, 2));
-            var3.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 300, 1));
+    protected void eat(ItemStack stack, World world, PlayerEntity player) {
+        FishItem.FishType fishType = FishItem.FishType.getByItemStack(stack);
+        if (fishType == FishItem.FishType.PUFFERFISH) {
+            player.addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, 1200, 3));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffect.HUNGER.id, 300, 2));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 300, 1));
         }
 
-        super.eat(var1, var2, var3);
+        super.eat(stack, world, player);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (FishType var7 : FishType.values()) {
-            if (!this.cooked || var7.method_6359()) {
-                var3.add(new ItemStack(this, 1, var7.getMeta()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> list) {
+        for (FishItem.FishType fishType : FishItem.FishType.values()) {
+            if (!this.cooked || fishType.canBeCooked()) {
+                list.add(new ItemStack(this, 1, fishType.getId()));
             }
         }
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
-        FishType var2 = FishType.get(var1);
-        return this.getTranslationKey() + "." + var2.getName() + "." + (this.cooked && var2.method_6359() ? "cooked" : "raw");
+    public String getTranslationKey(ItemStack stack) {
+        FishItem.FishType fishType = FishItem.FishType.getByItemStack(stack);
+        return this.getTranslationKey() + "." + fishType.getName() + "." + (this.cooked && fishType.canBeCooked() ? "cooked" : "raw");
+    }
+
+    public enum FishType {
+        COD(0, "cod", 2, 0.1F, 5, 0.6F),
+        SALMON(1, "salmon", 2, 0.1F, 6, 0.8F),
+        CLOWNFISH(2, "clownfish", 1, 0.1F),
+        PUFFERFISH(3, "pufferfish", 1, 0.1F);
+
+        private static final Map<Integer, FishItem.FishType> FISH_TYPES = Maps.newHashMap();
+        private final int id;
+        private final String name;
+        private final int uncookedHungerPoints;
+        private final float uncookedSaturation;
+        private final int cookedHungerPoints;
+        private final float cookedSaturation;
+        private boolean canBeCooked = false;
+
+        FishType(int i, String string, int j, float f, int k, float g) {
+            this.id = i;
+            this.name = string;
+            this.uncookedHungerPoints = j;
+            this.uncookedSaturation = f;
+            this.cookedHungerPoints = k;
+            this.cookedSaturation = g;
+            this.canBeCooked = true;
+        }
+
+        FishType(int i, String string, int j, float f) {
+            this.id = i;
+            this.name = string;
+            this.uncookedHungerPoints = j;
+            this.uncookedSaturation = f;
+            this.cookedHungerPoints = 0;
+            this.cookedSaturation = 0.0F;
+            this.canBeCooked = false;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public int getUncookedHungerPoints() {
+            return this.uncookedHungerPoints;
+        }
+
+        public float getUncookedSaturation() {
+            return this.uncookedSaturation;
+        }
+
+        public int getCookedHungerPoints() {
+            return this.cookedHungerPoints;
+        }
+
+        public float getCookedSaturation() {
+            return this.cookedSaturation;
+        }
+
+        public boolean canBeCooked() {
+            return this.canBeCooked;
+        }
+
+        public static FishItem.FishType getById(int id) {
+            FishItem.FishType fishType = FISH_TYPES.get(id);
+            return fishType == null ? COD : fishType;
+        }
+
+        public static FishItem.FishType getByItemStack(ItemStack itemStack) {
+            return itemStack.getItem() instanceof FishItem ? getById(itemStack.getData()) : COD;
+        }
+
+        static {
+            for (FishItem.FishType fishType : values()) {
+                FISH_TYPES.put(fishType.getId(), fishType);
+            }
+        }
     }
 }
 

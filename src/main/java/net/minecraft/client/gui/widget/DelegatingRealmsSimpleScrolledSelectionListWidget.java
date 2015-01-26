@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.realms.RealmsSimpleScrolledSelectionList;
 import net.minecraft.util.math.MathHelper;
 
@@ -13,9 +14,11 @@ import net.minecraft.util.math.MathHelper;
 public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidget {
     private final RealmsSimpleScrolledSelectionList list;
 
-    public DelegatingRealmsSimpleScrolledSelectionListWidget(RealmsSimpleScrolledSelectionList var1, int var2, int var3, int var4, int var5, int var6) {
-        super(MinecraftClient.getInstance(), var2, var3, var4, var5, var6);
-        this.list = var1;
+    public DelegatingRealmsSimpleScrolledSelectionListWidget(
+        RealmsSimpleScrolledSelectionList realmsSimpleScrolledSelectionList, int i, int j, int k, int l, int m
+    ) {
+        super(MinecraftClient.getInstance(), i, j, k, l, m);
+        this.list = realmsSimpleScrolledSelectionList;
     }
 
     @Override
@@ -24,13 +27,13 @@ public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidge
     }
 
     @Override
-    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
-        this.list.selectItem(var1, var2, var3, var4);
+    protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+        this.list.selectItem(index, doubleClick, lastMouseX, lastMouseY);
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return this.list.isSelectedItem(var1);
+    protected boolean isEntrySelected(int index) {
+        return this.list.isSelectedItem(index);
     }
 
     @Override
@@ -39,8 +42,8 @@ public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidge
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.list.renderItem(var1, var2, var3, var4, var5, var6);
+    protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+        this.list.renderItem(index, x, y, rowHeight, mouseX, mouseY);
     }
 
     public int getWidth() {
@@ -71,27 +74,27 @@ public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidge
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         if (this.visible) {
-            this.lastMouseX = var1;
-            this.lastMouseY = var2;
+            this.lastMouseX = mouseX;
+            this.lastMouseY = mouseY;
             this.renderBackground();
-            int var4 = this.getScrollbarPosition();
-            int var5 = var4 + 6;
+            int i = this.getScrollbarPosition();
+            int j = i + 6;
             this.capYPosition();
             GlStateManager.disableLighting();
             GlStateManager.disableFog();
-            Tessellator var6 = Tessellator.getInstance();
-            BufferBuilder var7 = var6.getBuffer();
-            int var8 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var9 = this.yStart + 4 - (int)this.scrollAmount;
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
+            int k = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int l = this.yStart + 4 - (int)this.scrollAmount;
             if (this.renderHeader) {
-                this.renderHeader(var8, var9, var6);
+                this.renderHeader(k, l, tessellator);
             }
 
-            this.renderList(var8, var9, var1, var2);
+            this.renderList(k, l, mouseX, mouseY);
             GlStateManager.disableDepthTest();
-            byte var10 = 4;
+            int m = 4;
             this.renderHoleBackground(0, this.yStart, 255, 255);
             this.renderHoleBackground(this.yEnd, this.height, 255, 255);
             GlStateManager.enableBlend();
@@ -99,39 +102,36 @@ public class DelegatingRealmsSimpleScrolledSelectionListWidget extends ListWidge
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();
-            int var11 = this.getMaxScroll();
-            if (var11 > 0) {
-                int var12 = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getMaxPosition();
-                var12 = MathHelper.clamp(var12, 32, this.yEnd - this.yStart - 8);
-                int var13 = (int)this.scrollAmount * (this.yEnd - this.yStart - var12) / var11 + this.yStart;
-                if (var13 < this.yStart) {
-                    var13 = this.yStart;
+            int n = this.getMaxScroll();
+            if (n > 0) {
+                int o = (this.yEnd - this.yStart) * (this.yEnd - this.yStart) / this.getMaxPosition();
+                o = MathHelper.clamp(o, 32, this.yEnd - this.yStart - 8);
+                int p = (int)this.scrollAmount * (this.yEnd - this.yStart - o) / n + this.yStart;
+                if (p < this.yStart) {
+                    p = this.yStart;
                 }
 
-                var7.method_21806();
-                var7.method_21800(0, 255);
-                var7.method_9728(var4, this.yEnd, 0.0, 0.0, 1.0);
-                var7.method_9728(var5, this.yEnd, 0.0, 1.0, 1.0);
-                var7.method_9728(var5, this.yStart, 0.0, 1.0, 0.0);
-                var7.method_9728(var4, this.yStart, 0.0, 0.0, 0.0);
-                var6.draw();
-                var7.method_21806();
-                var7.method_21800(8421504, 255);
-                var7.method_9728(var4, var13 + var12, 0.0, 0.0, 1.0);
-                var7.method_9728(var5, var13 + var12, 0.0, 1.0, 1.0);
-                var7.method_9728(var5, var13, 0.0, 1.0, 0.0);
-                var7.method_9728(var4, var13, 0.0, 0.0, 0.0);
-                var6.draw();
-                var7.method_21806();
-                var7.method_21800(12632256, 255);
-                var7.method_9728(var4, var13 + var12 - 1, 0.0, 0.0, 1.0);
-                var7.method_9728(var5 - 1, var13 + var12 - 1, 0.0, 1.0, 1.0);
-                var7.method_9728(var5 - 1, var13, 0.0, 1.0, 0.0);
-                var7.method_9728(var4, var13, 0.0, 0.0, 0.0);
-                var6.draw();
+                bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+                bufferBuilder.vertex(i, this.yEnd, 0.0).texture(0.0, 1.0).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(j, this.yEnd, 0.0).texture(1.0, 1.0).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(j, this.yStart, 0.0).texture(1.0, 0.0).color(0, 0, 0, 255).next();
+                bufferBuilder.vertex(i, this.yStart, 0.0).texture(0.0, 0.0).color(0, 0, 0, 255).next();
+                tessellator.draw();
+                bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+                bufferBuilder.vertex(i, p + o, 0.0).texture(0.0, 1.0).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(j, p + o, 0.0).texture(1.0, 1.0).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(j, p, 0.0).texture(1.0, 0.0).color(128, 128, 128, 255).next();
+                bufferBuilder.vertex(i, p, 0.0).texture(0.0, 0.0).color(128, 128, 128, 255).next();
+                tessellator.draw();
+                bufferBuilder.begin(7, VertexFormats.POSITION_TEXTURE_COLOR);
+                bufferBuilder.vertex(i, p + o - 1, 0.0).texture(0.0, 1.0).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(j - 1, p + o - 1, 0.0).texture(1.0, 1.0).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(j - 1, p, 0.0).texture(1.0, 0.0).color(192, 192, 192, 255).next();
+                bufferBuilder.vertex(i, p, 0.0).texture(0.0, 0.0).color(192, 192, 192, 255).next();
+                tessellator.draw();
             }
 
-            this.renderDecorations(var1, var2);
+            this.renderDecorations(mouseX, mouseY);
             GlStateManager.enableTexture();
             GlStateManager.shadeModel(7424);
             GlStateManager.enableAlphaTest();

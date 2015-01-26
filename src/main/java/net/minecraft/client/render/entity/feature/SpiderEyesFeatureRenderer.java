@@ -9,36 +9,36 @@ import net.minecraft.entity.mob.SpiderEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SpiderEyesFeatureRenderer implements FeatureRenderer {
+public class SpiderEyesFeatureRenderer implements FeatureRenderer<SpiderEntity> {
     private static final Identifier TEXTURE = new Identifier("textures/entity/spider_eyes.png");
     private final SpiderEntityRenderer spiderRenderer;
 
-    public SpiderEyesFeatureRenderer(SpiderEntityRenderer var1) {
-        this.spiderRenderer = var1;
+    public SpiderEyesFeatureRenderer(SpiderEntityRenderer spiderEntityRenderer) {
+        this.spiderRenderer = spiderEntityRenderer;
     }
 
-    public void render(SpiderEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
+    public void render(SpiderEntity spiderEntity, float f, float g, float h, float i, float j, float k, float l) {
         this.spiderRenderer.bindTexture(TEXTURE);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
         GlStateManager.blendFunc(1, 1);
-        if (var1.isInvisible()) {
+        if (spiderEntity.isInvisible()) {
             GlStateManager.depthMask(false);
         } else {
             GlStateManager.depthMask(true);
         }
 
-        int var9 = 61680;
-        int var10 = var9 % 65536;
-        int var11 = var9 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var10 / 1.0F, var11 / 1.0F);
+        int m = 61680;
+        int n = m % 65536;
+        int o = m / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, n / 1.0F, o / 1.0F);
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
-        this.spiderRenderer.getModel().render(var1, var2, var3, var5, var6, var7, var8);
-        var9 = var1.getLightmapCoordinates(var4);
-        var10 = var9 % 65536;
-        var11 = var9 / 65536;
-        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, var10 / 1.0F, var11 / 1.0F);
-        this.spiderRenderer.method_10261(var1, var4);
+        this.spiderRenderer.getModel().render(spiderEntity, f, g, i, j, k, l);
+        m = spiderEntity.getLightmapCoordinates(h);
+        n = m % 65536;
+        o = m / 65536;
+        GLX.gl13MultiTexCoord2f(GLX.lightmapTextureUnit, n / 1.0F, o / 1.0F);
+        this.spiderRenderer.method_10261(spiderEntity, h);
         GlStateManager.disableBlend();
         GlStateManager.enableAlphaTest();
     }

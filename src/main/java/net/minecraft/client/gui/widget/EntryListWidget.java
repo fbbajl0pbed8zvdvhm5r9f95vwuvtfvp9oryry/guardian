@@ -3,20 +3,19 @@ package net.minecraft.client.gui.widget;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.class_1803;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntryListWidget extends ListWidget {
-    public EntryListWidget(MinecraftClient var1, int var2, int var3, int var4, int var5, int var6) {
-        super(var1, var2, var3, var4, var5, var6);
+    public EntryListWidget(MinecraftClient minecraftClient, int i, int j, int k, int l, int m) {
+        super(minecraftClient, i, j, k, l, m);
     }
 
     @Override
-    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
+    protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
+    protected boolean isEntrySelected(int index) {
         return false;
     }
 
@@ -25,24 +24,24 @@ public abstract class EntryListWidget extends ListWidget {
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.method_6697(var1).method_6700(var1, var2, var3, this.getRowWidth(), var4, var5, var6, this.getEntryAt(var5, var6) == var1);
+    protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+        this.getEntry(index).render(index, x, y, this.getRowWidth(), rowHeight, mouseX, mouseY, this.getEntryAt(mouseX, mouseY) == index);
     }
 
     @Override
-    protected void updateItemPosition(int var1, int var2, int var3) {
-        this.method_6697(var1).method_9473(var1, var2, var3);
+    protected void updateItemPosition(int index, int x, int y) {
+        this.getEntry(index).updatePosition(index, x, y);
     }
 
-    public boolean mouseClicked(int var1, int var2, int var3) {
-        if (this.isMouseInList(var2)) {
-            int var4 = this.getEntryAt(var1, var2);
-            if (var4 >= 0) {
-                int var5 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
-                int var6 = this.yStart + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
-                int var7 = var1 - var5;
-                int var8 = var2 - var6;
-                if (this.method_6697(var4).method_6699(var4, var1, var2, var3, var7, var8)) {
+    public boolean mouseClicked(int mouseX, int mouseY, int button) {
+        if (this.isMouseInList(mouseY)) {
+            int i = this.getEntryAt(mouseX, mouseY);
+            if (i >= 0) {
+                int j = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
+                int k = this.yStart + 4 - this.getScrollAmount() + i * this.entryHeight + this.headerHeight;
+                int l = mouseX - j;
+                int m = mouseY - k;
+                if (this.getEntry(i).mouseClicked(i, mouseX, mouseY, button, l, m)) {
                     this.setDragging(false);
                     return true;
                 }
@@ -52,19 +51,30 @@ public abstract class EntryListWidget extends ListWidget {
         return false;
     }
 
-    public boolean mouseReleased(int var1, int var2, int var3) {
-        for (int var4 = 0; var4 < this.getEntryCount(); var4++) {
-            int var5 = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
-            int var6 = this.yStart + 4 - this.getScrollAmount() + var4 * this.entryHeight + this.headerHeight;
-            int var7 = var1 - var5;
-            int var8 = var2 - var6;
-            this.method_6697(var4).method_6701(var4, var1, var2, var3, var7, var8);
+    public boolean mouseReleased(int mouseX, int mouseY, int button) {
+        for (int i = 0; i < this.getEntryCount(); i++) {
+            int j = this.xStart + this.width / 2 - this.getRowWidth() / 2 + 2;
+            int k = this.yStart + 4 - this.getScrollAmount() + i * this.entryHeight + this.headerHeight;
+            int l = mouseX - j;
+            int m = mouseY - k;
+            this.getEntry(i).mouseReleased(i, mouseX, mouseY, button, l, m);
         }
 
         this.setDragging(true);
         return false;
     }
 
-    public abstract class_1803 method_6697(int i);
+    public abstract EntryListWidget.Entry getEntry(int index);
+
+    @Environment(EnvType.CLIENT)
+    public interface Entry {
+        void updatePosition(int index, int x, int y);
+
+        void render(int index, int x, int y, int rowWidth, int rowHeight, int mouseX, int mouseY, boolean hovered);
+
+        boolean mouseClicked(int index, int mouseX, int mouseY, int button, int x, int y);
+
+        void mouseReleased(int index, int mouseX, int mouseY, int button, int x, int y);
+    }
 }
 

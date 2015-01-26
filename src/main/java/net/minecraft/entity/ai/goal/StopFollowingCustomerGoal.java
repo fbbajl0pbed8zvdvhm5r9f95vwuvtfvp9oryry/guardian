@@ -7,8 +7,8 @@ import net.minecraft.screen.ScreenHandler;
 public class StopFollowingCustomerGoal extends Goal {
     private VillagerEntity villager;
 
-    public StopFollowingCustomerGoal(VillagerEntity var1) {
-        this.villager = var1;
+    public StopFollowingCustomerGoal(VillagerEntity villagerEntity) {
+        this.villager = villagerEntity;
         this.setCategoryBits(5);
     }
 
@@ -23,11 +23,11 @@ public class StopFollowingCustomerGoal extends Goal {
         } else if (this.villager.velocityModified) {
             return false;
         } else {
-            PlayerEntity var1 = this.villager.getCurrentCustomer();
-            if (var1 == null) {
+            PlayerEntity playerEntity = this.villager.getCurrentCustomer();
+            if (playerEntity == null) {
                 return false;
             } else {
-                return this.villager.squaredDistanceTo(var1) > 16.0 ? false : var1.openScreenHandler instanceof ScreenHandler;
+                return this.villager.squaredDistanceTo(playerEntity) > 16.0 ? false : playerEntity.openScreenHandler instanceof ScreenHandler;
             }
         }
     }

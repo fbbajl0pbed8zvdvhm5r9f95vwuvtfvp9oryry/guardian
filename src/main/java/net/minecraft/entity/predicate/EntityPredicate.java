@@ -1,10 +1,13 @@
 package net.minecraft.entity.predicate;
 
 import com.google.common.base.Predicate;
-import net.minecraft.class_4980;
-import net.minecraft.class_4981;
-import net.minecraft.class_4982;
-import net.minecraft.class_4983;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.Inventory;
+import net.minecraft.item.ItemStack;
 
 public final class EntityPredicate {
     /**
@@ -14,7 +17,11 @@ public final class EntityPredicate {
      * 
      * @see net.minecraft.entity.Entity#isAlive()
      */
-    public static final Predicate VALID_ENTITY = new class_4980();
+    public static final Predicate<Entity> VALID_ENTITY = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity.isAlive();
+        }
+    };
     /**
      * Tests if an entity is not mounted.
      * 
@@ -25,7 +32,11 @@ public final class EntityPredicate {
      * <li>The entity is not in a vehicle
      * </ul>
      */
-    public static final Predicate NOT_MOUNTED = new class_4981();
+    public static final Predicate<Entity> NOT_MOUNTED = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity.isAlive() && entity.rider == null && entity.vehicle == null;
+        }
+    };
     /**
      * Tests if an entity has a valid inventory.
      * 
@@ -37,7 +48,40 @@ public final class EntityPredicate {
      * 
      * @see net.minecraft.entity.vehicle.StorageMinecartEntity
      */
-    public static final Predicate VALID_INVENTORY = new class_4982();
-    public static final Predicate EXCEPT_SPECTATOR = new class_4983();
+    public static final Predicate<Entity> VALID_INVENTORY = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity instanceof Inventory && entity.isAlive();
+        }
+    };
+    public static final Predicate<Entity> EXCEPT_SPECTATOR = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();
+        }
+    };
+
+    public static class Armored implements Predicate<Entity> {
+        private final ItemStack stack;
+
+        public Armored(ItemStack itemStack) {
+            this.stack = itemStack;
+        }
+
+        public boolean apply(Entity entity) {
+            if (!entity.isAlive()) {
+                return false;
+            } else if (!(entity instanceof LivingEntity)) {
+                return false;
+            } else {
+                LivingEntity livingEntity = (LivingEntity)entity;
+                if (livingEntity.getMainSlot(MobEntity.getEquipableSlot(this.stack)) != null) {
+                    return false;
+                } else if (livingEntity instanceof MobEntity) {
+                    return ((MobEntity)livingEntity).canPickUpLoot();
+                } else {
+                    return livingEntity instanceof ArmorStandEntity ? true : livingEntity instanceof PlayerEntity;
+                }
+            }
+        }
+    }
 }
 

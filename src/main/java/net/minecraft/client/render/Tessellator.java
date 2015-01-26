@@ -13,8 +13,8 @@ public class Tessellator {
         return INSTANCE;
     }
 
-    public Tessellator(int var1) {
-        this.buffer = new BufferBuilder(var1);
+    public Tessellator(int i) {
+        this.buffer = new BufferBuilder(i);
     }
 
     public void draw() {

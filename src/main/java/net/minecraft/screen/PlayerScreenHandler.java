@@ -1,6 +1,8 @@
 package net.minecraft.screen;
 
-import net.minecraft.class_4558;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -9,7 +11,9 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.Slot;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeDispatcher;
 
 public class PlayerScreenHandler extends ScreenHandler {
@@ -18,48 +22,70 @@ public class PlayerScreenHandler extends ScreenHandler {
     public boolean onServer;
     private final PlayerEntity owner;
 
-    public PlayerScreenHandler(PlayerInventory var1, boolean var2, PlayerEntity var3) {
-        this.onServer = var2;
-        this.owner = var3;
-        this.addSlot(new CraftingResultSlot(var1.player, this.craftingInventory, this.craftingResultInventory, 0, 144, 36));
+    public PlayerScreenHandler(PlayerInventory playerInventory, boolean bl, PlayerEntity playerEntity) {
+        this.onServer = bl;
+        this.owner = playerEntity;
+        this.addSlot(new CraftingResultSlot(playerInventory.player, this.craftingInventory, this.craftingResultInventory, 0, 144, 36));
 
-        for (int var4 = 0; var4 < 2; var4++) {
-            for (int var5 = 0; var5 < 2; var5++) {
-                this.addSlot(new Slot(this.craftingInventory, var5 + var4 * 2, 88 + var5 * 18, 26 + var4 * 18));
+        for (int i = 0; i < 2; i++) {
+            for (int j = 0; j < 2; j++) {
+                this.addSlot(new Slot(this.craftingInventory, j + i * 2, 88 + j * 18, 26 + i * 18));
             }
         }
 
-        for (int var6 = 0; var6 < 4; var6++) {
-            int var9 = var6;
-            this.addSlot(new class_4558(this, var1, var1.getInvSize() - 1 - var6, 8, 8 + var6 * 18, var9));
+        for (int k = 0; k < 4; k++) {
+            final int l = k;
+            this.addSlot(new Slot(playerInventory, playerInventory.getInvSize() - 1 - k, 8, 8 + k * 18) {
+                @Override
+                public int getMaxStackAmount() {
+                    return 1;
+                }
+
+                @Override
+                public boolean canInsert(ItemStack stack) {
+                    if (stack == null) {
+                        return false;
+                    } else if (stack.getItem() instanceof ArmorItem) {
+                        return ((ArmorItem)stack.getItem()).slot == l;
+                    } else {
+                        return stack.getItem() != Item.fromBlock(Blocks.PUMPKIN) && stack.getItem() != Items.SKULL ? false : l == 0;
+                    }
+                }
+
+                @Environment(EnvType.CLIENT)
+                @Override
+                public String getBackgroundSprite() {
+                    return ArmorItem.EMPTY[l];
+                }
+            });
         }
 
-        for (int var7 = 0; var7 < 3; var7++) {
-            for (int var10 = 0; var10 < 9; var10++) {
-                this.addSlot(new Slot(var1, var10 + (var7 + 1) * 9, 8 + var10 * 18, 84 + var7 * 18));
+        for (int m = 0; m < 3; m++) {
+            for (int n = 0; n < 9; n++) {
+                this.addSlot(new Slot(playerInventory, n + (m + 1) * 9, 8 + n * 18, 84 + m * 18));
             }
         }
 
-        for (int var8 = 0; var8 < 9; var8++) {
-            this.addSlot(new Slot(var1, var8, 8 + var8 * 18, 142));
+        for (int o = 0; o < 9; o++) {
+            this.addSlot(new Slot(playerInventory, o, 8 + o * 18, 142));
         }
 
         this.onContentChanged(this.craftingInventory);
     }
 
     @Override
-    public void onContentChanged(Inventory var1) {
+    public void onContentChanged(Inventory inventory) {
         this.craftingResultInventory.setInvStack(0, RecipeDispatcher.getInstance().matches(this.craftingInventory, this.owner.world));
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
+    public void close(PlayerEntity player) {
+        super.close(player);
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            ItemStack var3 = this.craftingInventory.removeInvStack(var2);
-            if (var3 != null) {
-                var1.dropItem(var3, false);
+        for (int i = 0; i < 4; i++) {
+            ItemStack itemStack = this.craftingInventory.removeInvStack(i);
+            if (itemStack != null) {
+                player.dropItem(itemStack, false);
             }
         }
 
@@ -67,67 +93,67 @@ public class PlayerScreenHandler extends ScreenHandler {
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
+    public boolean canUse(PlayerEntity player) {
         return true;
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if (var2 == 0) {
-                if (!this.insertItem(var5, 9, 45, true)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if (invSlot == 0) {
+                if (!this.insertItem(itemStack2, 9, 45, true)) {
                     return null;
                 }
 
-                var4.onStackChanged(var5, var3);
-            } else if (var2 >= 1 && var2 < 5) {
-                if (!this.insertItem(var5, 9, 45, false)) {
+                slot.onStackChanged(itemStack2, itemStack);
+            } else if (invSlot >= 1 && invSlot < 5) {
+                if (!this.insertItem(itemStack2, 9, 45, false)) {
                     return null;
                 }
-            } else if (var2 >= 5 && var2 < 9) {
-                if (!this.insertItem(var5, 9, 45, false)) {
+            } else if (invSlot >= 5 && invSlot < 9) {
+                if (!this.insertItem(itemStack2, 9, 45, false)) {
                     return null;
                 }
-            } else if (var3.getItem() instanceof ArmorItem && !((Slot)this.slots.get(5 + ((ArmorItem)var3.getItem()).slot)).hasStack()) {
-                int var6 = 5 + ((ArmorItem)var3.getItem()).slot;
-                if (!this.insertItem(var5, var6, var6 + 1, false)) {
+            } else if (itemStack.getItem() instanceof ArmorItem && !this.slots.get(5 + ((ArmorItem)itemStack.getItem()).slot).hasStack()) {
+                int i = 5 + ((ArmorItem)itemStack.getItem()).slot;
+                if (!this.insertItem(itemStack2, i, i + 1, false)) {
                     return null;
                 }
-            } else if (var2 >= 9 && var2 < 36) {
-                if (!this.insertItem(var5, 36, 45, false)) {
+            } else if (invSlot >= 9 && invSlot < 36) {
+                if (!this.insertItem(itemStack2, 36, 45, false)) {
                     return null;
                 }
-            } else if (var2 >= 36 && var2 < 45) {
-                if (!this.insertItem(var5, 9, 36, false)) {
+            } else if (invSlot >= 36 && invSlot < 45) {
+                if (!this.insertItem(itemStack2, 9, 36, false)) {
                     return null;
                 }
-            } else if (!this.insertItem(var5, 9, 45, false)) {
+            } else if (!this.insertItem(itemStack2, 9, 45, false)) {
                 return null;
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
 
-            if (var5.count == var3.count) {
+            if (itemStack2.count == itemStack.count) {
                 return null;
             }
 
-            var4.onTakeItem(var1, var5);
+            slot.onTakeItem(player, itemStack2);
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public boolean canInsertIntoSlot(ItemStack var1, Slot var2) {
-        return var2.inventory != this.craftingResultInventory && super.canInsertIntoSlot(var1, var2);
+    public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
+        return slot.inventory != this.craftingResultInventory && super.canInsertIntoSlot(stack, slot);
     }
 }
 

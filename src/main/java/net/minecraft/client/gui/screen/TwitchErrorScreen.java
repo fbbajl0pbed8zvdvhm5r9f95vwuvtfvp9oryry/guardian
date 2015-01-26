@@ -3,7 +3,6 @@ package net.minecraft.client.gui.screen;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.GLX;
 import java.net.URI;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -11,9 +10,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.twitch.StreamError;
-import net.minecraft.client.util.AccountType;
 import net.minecraft.client.util.NullTwitchStream;
+import net.minecraft.client.util.Session;
 import net.minecraft.client.util.TwitchStreamProvider;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -29,39 +27,39 @@ public class TwitchErrorScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Text unavailableText = new TranslatableText("stream.unavailable.title");
     private final Screen parent;
-    private final StreamError field_7874;
-    private final List errorDetails;
-    private final List errorMessages = Lists.newArrayList();
+    private final TwitchErrorScreen.ErrorCause errorCause;
+    private final List<TranslatableText> errorDetails;
+    private final List<String> errorMessages = Lists.newArrayList();
 
-    public TwitchErrorScreen(Screen var1, StreamError var2) {
-        this(var1, var2, null);
+    public TwitchErrorScreen(Screen screen, TwitchErrorScreen.ErrorCause errorCause) {
+        this(screen, errorCause, null);
     }
 
-    public TwitchErrorScreen(Screen var1, StreamError var2, List var3) {
-        this.parent = var1;
-        this.field_7874 = var2;
-        this.errorDetails = var3;
+    public TwitchErrorScreen(Screen screen, TwitchErrorScreen.ErrorCause errorCause, List<TranslatableText> list) {
+        this.parent = screen;
+        this.errorCause = errorCause;
+        this.errorDetails = list;
     }
 
     @Override
     public void init() {
         if (this.errorMessages.isEmpty()) {
-            this.errorMessages.addAll(this.textRenderer.wrapLines(this.field_7874.method_6831().asFormattedString(), (int)(this.width * 0.75F)));
+            this.errorMessages.addAll(this.textRenderer.wrapLines(this.errorCause.getTitle().asFormattedString(), (int)(this.width * 0.75F)));
             if (this.errorDetails != null) {
                 this.errorMessages.add("");
 
-                for (TranslatableText var2 : this.errorDetails) {
-                    this.errorMessages.add(var2.computeValue());
+                for (TranslatableText translatableText : this.errorDetails) {
+                    this.errorMessages.add(translatableText.computeValue());
                 }
             }
         }
 
-        if (this.field_7874.method_6832() != null) {
+        if (this.errorCause.getUnavailableMessage() != null) {
             this.buttons.add(new ButtonWidget(0, this.width / 2 - 155, this.height - 50, 150, 20, I18n.translate("gui.cancel")));
             this.buttons
                 .add(
                     new ButtonWidget(
-                        1, this.width / 2 - 155 + 160, this.height - 50, 150, 20, I18n.translate(this.field_7874.method_6832().asFormattedString())
+                        1, this.width / 2 - 155 + 160, this.height - 50, 150, 20, I18n.translate(this.errorCause.getUnavailableMessage().asFormattedString())
                     )
                 );
         } else {
@@ -74,24 +72,24 @@ public class TwitchErrorScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
-        int var4 = Math.max((int)(this.height * 0.85 / 2.0 - this.errorMessages.size() * this.textRenderer.fontHeight / 2.0F), 50);
-        this.drawCenteredString(this.textRenderer, this.unavailableText.asFormattedString(), this.width / 2, var4 - this.textRenderer.fontHeight * 2, 16777215);
+        int i = Math.max((int)(this.height * 0.85 / 2.0 - this.errorMessages.size() * this.textRenderer.fontHeight / 2.0F), 50);
+        this.drawCenteredString(this.textRenderer, this.unavailableText.asFormattedString(), this.width / 2, i - this.textRenderer.fontHeight * 2, 16777215);
 
-        for (String var6 : this.errorMessages) {
-            this.drawCenteredString(this.textRenderer, var6, this.width / 2, var4, 10526880);
-            var4 += this.textRenderer.fontHeight;
+        for (String string : this.errorMessages) {
+            this.drawCenteredString(this.textRenderer, string, this.width / 2, i, 10526880);
+            i += this.textRenderer.fontHeight;
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 1) {
-                switch (this.field_7874) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 1) {
+                switch (this.errorCause) {
                     case ACCOUNT_NOT_BOUND:
                     case FAILED_TWITCH_AUTH:
                         this.setUrl("https://account.mojang.com/me/settings");
@@ -113,63 +111,103 @@ public class TwitchErrorScreen extends Screen {
         }
     }
 
-    private void setUrl(String var1) {
+    private void setUrl(String url) {
         try {
-            Class var2 = Class.forName("java.awt.Desktop");
-            Object var3 = var2.getMethod("getDesktop").invoke(null);
-            var2.getMethod("browse", URI.class).invoke(var3, new URI(var1));
-        } catch (Throwable var4) {
-            LOGGER.error("Couldn't open link", var4);
+            Class<?> class_ = Class.forName("java.awt.Desktop");
+            Object object = class_.getMethod("getDesktop").invoke(null);
+            class_.getMethod("browse", URI.class).invoke(object, new URI(url));
+        } catch (Throwable throwable) {
+            LOGGER.error("Couldn't open link", throwable);
         }
     }
 
-    public static void openNew(Screen var0) {
-        MinecraftClient var1 = MinecraftClient.getInstance();
-        TwitchStreamProvider var2 = var1.getTwitchStreamProvider();
+    public static void openNew(Screen parent) {
+        MinecraftClient minecraftClient = MinecraftClient.getInstance();
+        TwitchStreamProvider twitchStreamProvider = minecraftClient.getTwitchStreamProvider();
         if (!GLX.advanced) {
-            ArrayList var3 = Lists.newArrayList();
-            var3.add(new TranslatableText("stream.unavailable.no_fbo.version", GL11.glGetString(7938)));
-            var3.add(new TranslatableText("stream.unavailable.no_fbo.blend", GLContext.getCapabilities().GL_EXT_blend_func_separate));
-            var3.add(new TranslatableText("stream.unavailable.no_fbo.arb", GLContext.getCapabilities().GL_ARB_framebuffer_object));
-            var3.add(new TranslatableText("stream.unavailable.no_fbo.ext", GLContext.getCapabilities().GL_EXT_framebuffer_object));
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.NO_FBO, var3));
-        } else if (var2 instanceof NullTwitchStream) {
-            if (((NullTwitchStream)var2).getThrowable().getMessage().contains("Can't load AMD 64-bit .dll on a IA 32-bit platform")) {
-                var1.setScreen(new TwitchErrorScreen(var0, StreamError.LIBRARY_ARCH_MISMATCH));
+            List<TranslatableText> list = Lists.newArrayList();
+            list.add(new TranslatableText("stream.unavailable.no_fbo.version", GL11.glGetString(7938)));
+            list.add(new TranslatableText("stream.unavailable.no_fbo.blend", GLContext.getCapabilities().GL_EXT_blend_func_separate));
+            list.add(new TranslatableText("stream.unavailable.no_fbo.arb", GLContext.getCapabilities().GL_ARB_framebuffer_object));
+            list.add(new TranslatableText("stream.unavailable.no_fbo.ext", GLContext.getCapabilities().GL_EXT_framebuffer_object));
+            minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.NO_FBO, list));
+        } else if (twitchStreamProvider instanceof NullTwitchStream) {
+            if (((NullTwitchStream)twitchStreamProvider).getThrowable().getMessage().contains("Can't load AMD 64-bit .dll on a IA 32-bit platform")) {
+                minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.LIBRARY_ARCH_MISMATCH));
             } else {
-                var1.setScreen(new TwitchErrorScreen(var0, StreamError.LIBRARY_FAILURE));
+                minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.LIBRARY_FAILURE));
             }
-        } else if (!var2.isRunning() && var2.getErrorCode() == ErrorCode.TTV_EC_OS_TOO_OLD) {
-            switch (Util.method_6318()) {
+        } else if (!twitchStreamProvider.isRunning() && twitchStreamProvider.getErrorCode() == ErrorCode.TTV_EC_OS_TOO_OLD) {
+            switch (Util.getOperatingSystem()) {
                 case WINDOWS:
-                    var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS_WINDOWS));
+                    minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.UNSUPPORTED_OS_WINDOWS));
                     break;
-                case OSX:
-                    var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS_MAC));
+                case MACOS:
+                    minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.UNSUPPORTED_OS_MAC));
                     break;
                 default:
-                    var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNSUPPORTED_OS_OTHER));
+                    minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.UNSUPPORTED_OS_OTHER));
             }
-        } else if (!var1.getTwitchPropertyMap().containsKey("twitch_access_token")) {
-            if (var1.getSession().method_6670() == AccountType.LEGACY) {
-                var1.setScreen(new TwitchErrorScreen(var0, StreamError.ACCOUNT_NOT_MIGRATED));
+        } else if (!minecraftClient.getTwitchPropertyMap().containsKey("twitch_access_token")) {
+            if (minecraftClient.getSession().getAccountType() == Session.AccountType.LEGACY) {
+                minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.ACCOUNT_NOT_MIGRATED));
             } else {
-                var1.setScreen(new TwitchErrorScreen(var0, StreamError.ACCOUNT_NOT_BOUND));
+                minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.ACCOUNT_NOT_BOUND));
             }
-        } else if (!var2.isLoggedIn()) {
-            switch (var2.method_7247()) {
+        } else if (!twitchStreamProvider.isLoggedIn()) {
+            switch (twitchStreamProvider.getReason()) {
                 case INVALID_TOKEN:
-                    var1.setScreen(new TwitchErrorScreen(var0, StreamError.FAILED_TWITCH_AUTH));
+                    minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.FAILED_TWITCH_AUTH));
                     break;
                 case ERROR:
                 default:
-                    var1.setScreen(new TwitchErrorScreen(var0, StreamError.FAILED_TWITCH_AUTH_ERROR));
+                    minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.FAILED_TWITCH_AUTH_ERROR));
             }
-        } else if (var2.getErrorCode() != null) {
-            List var4 = Arrays.asList(new TranslatableText("stream.unavailable.initialization_failure.extra", ErrorCode.getString(var2.getErrorCode())));
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.INITIALIZATION_FAILURE, var4));
+        } else if (twitchStreamProvider.getErrorCode() != null) {
+            List<TranslatableText> list2 = Arrays.asList(
+                new TranslatableText("stream.unavailable.initialization_failure.extra", ErrorCode.getString(twitchStreamProvider.getErrorCode()))
+            );
+            minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.INITIALIZATION_FAILURE, list2));
         } else {
-            var1.setScreen(new TwitchErrorScreen(var0, StreamError.UNKNOWN));
+            minecraftClient.setScreen(new TwitchErrorScreen(parent, TwitchErrorScreen.ErrorCause.UNKNOWN));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ErrorCause {
+        NO_FBO(new TranslatableText("stream.unavailable.no_fbo")),
+        LIBRARY_ARCH_MISMATCH(new TranslatableText("stream.unavailable.library_arch_mismatch")),
+        LIBRARY_FAILURE(new TranslatableText("stream.unavailable.library_failure"), new TranslatableText("stream.unavailable.report_to_mojang")),
+        UNSUPPORTED_OS_WINDOWS(new TranslatableText("stream.unavailable.not_supported.windows")),
+        UNSUPPORTED_OS_MAC(new TranslatableText("stream.unavailable.not_supported.mac"), new TranslatableText("stream.unavailable.not_supported.mac.okay")),
+        UNSUPPORTED_OS_OTHER(new TranslatableText("stream.unavailable.not_supported.other")),
+        ACCOUNT_NOT_MIGRATED(
+            new TranslatableText("stream.unavailable.account_not_migrated"), new TranslatableText("stream.unavailable.account_not_migrated.okay")
+        ),
+        ACCOUNT_NOT_BOUND(new TranslatableText("stream.unavailable.account_not_bound"), new TranslatableText("stream.unavailable.account_not_bound.okay")),
+        FAILED_TWITCH_AUTH(new TranslatableText("stream.unavailable.failed_auth"), new TranslatableText("stream.unavailable.failed_auth.okay")),
+        FAILED_TWITCH_AUTH_ERROR(new TranslatableText("stream.unavailable.failed_auth_error")),
+        INITIALIZATION_FAILURE(new TranslatableText("stream.unavailable.initialization_failure"), new TranslatableText("stream.unavailable.report_to_mojang")),
+        UNKNOWN(new TranslatableText("stream.unavailable.unknown"), new TranslatableText("stream.unavailable.report_to_mojang"));
+
+        private final Text title;
+        private final Text unavailable;
+
+        ErrorCause(Text text) {
+            this(text, null);
+        }
+
+        ErrorCause(Text text, Text text2) {
+            this.title = text;
+            this.unavailable = text2;
+        }
+
+        public Text getTitle() {
+            return this.title;
+        }
+
+        public Text getUnavailableMessage() {
+            return this.unavailable;
         }
     }
 }

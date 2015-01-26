@@ -18,14 +18,14 @@ public class MoveThroughVillageGoal extends Goal {
     private Path path;
     private VillageDoor target;
     private boolean requiresNighttime;
-    private List visitedTargets = Lists.newArrayList();
+    private List<VillageDoor> visitedTargets = Lists.newArrayList();
 
-    public MoveThroughVillageGoal(PathAwareEntity var1, double var2, boolean var4) {
-        this.mob = var1;
-        this.speed = var2;
-        this.requiresNighttime = var4;
+    public MoveThroughVillageGoal(PathAwareEntity pathAwareEntity, double d, boolean bl) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
+        this.requiresNighttime = bl;
         this.setCategoryBits(1);
-        if (!(var1.getNavigation() instanceof MobNavigation)) {
+        if (!(pathAwareEntity.getNavigation() instanceof MobNavigation)) {
             throw new IllegalArgumentException("Unsupported mob for MoveThroughVillageGoal");
         }
     }
@@ -37,35 +37,35 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        Village var1 = this.mob.world.getVillageState().method_11062(new BlockPos(this.mob), 0);
-        if (var1 == null) {
+        Village village = this.mob.world.getVillageState().method_11062(new BlockPos(this.mob), 0);
+        if (village == null) {
             return false;
         }
 
-        this.target = this.method_2761(var1);
+        this.target = this.method_2761(village);
         if (this.target == null) {
             return false;
         }
 
-        MobNavigation var2 = (MobNavigation)this.mob.getNavigation();
-        boolean var3 = var2.canEnterOpenDoors();
-        var2.setCanPathThroughDoors(false);
-        this.path = var2.findPathTo(this.target.getPos1());
-        var2.setCanPathThroughDoors(var3);
+        MobNavigation mobNavigation = (MobNavigation)this.mob.getNavigation();
+        boolean bl = mobNavigation.canEnterOpenDoors();
+        mobNavigation.setCanPathThroughDoors(false);
+        this.path = mobNavigation.findPathTo(this.target.getPos1());
+        mobNavigation.setCanPathThroughDoors(bl);
         if (this.path != null) {
             return true;
         }
 
-        Vec3d var4 = RandomVectorGenerator.method_2800(
+        Vec3d vec3d = RandomVectorGenerator.method_2800(
             this.mob, 10, 7, new Vec3d(this.target.getPos1().getX(), this.target.getPos1().getY(), this.target.getPos1().getZ())
         );
-        if (var4 == null) {
+        if (vec3d == null) {
             return false;
         }
 
-        var2.setCanPathThroughDoors(false);
-        this.path = this.mob.getNavigation().findPathTo(var4.x, var4.y, var4.z);
-        var2.setCanPathThroughDoors(var3);
+        mobNavigation.setCanPathThroughDoors(false);
+        this.path = this.mob.getNavigation().findPathTo(vec3d.x, vec3d.y, vec3d.z);
+        mobNavigation.setCanPathThroughDoors(bl);
         return this.path != null;
     }
 
@@ -75,8 +75,8 @@ public class MoveThroughVillageGoal extends Goal {
             return false;
         }
 
-        float var1 = this.mob.width + 4.0F;
-        return this.mob.squaredDistanceTo(this.target.getPos1()) > var1 * var1;
+        float f = this.mob.width + 4.0F;
+        return this.mob.squaredDistanceTo(this.target.getPos1()) > f * f;
     }
 
     @Override
@@ -91,24 +91,24 @@ public class MoveThroughVillageGoal extends Goal {
         }
     }
 
-    private VillageDoor method_2761(Village var1) {
-        VillageDoor var2 = null;
-        int var3 = Integer.MAX_VALUE;
+    private VillageDoor method_2761(Village village) {
+        VillageDoor villageDoor = null;
+        int i = Integer.MAX_VALUE;
 
-        for (VillageDoor var6 : var1.getDoors()) {
-            int var7 = var6.method_2806(MathHelper.floor(this.mob.x), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z));
-            if (var7 < var3 && !this.method_2760(var6)) {
-                var2 = var6;
-                var3 = var7;
+        for (VillageDoor villageDoor2 : village.getDoors()) {
+            int j = villageDoor2.method_2806(MathHelper.floor(this.mob.x), MathHelper.floor(this.mob.y), MathHelper.floor(this.mob.z));
+            if (j < i && !this.method_2760(villageDoor2)) {
+                villageDoor = villageDoor2;
+                i = j;
             }
         }
 
-        return var2;
+        return villageDoor;
     }
 
-    private boolean method_2760(VillageDoor var1) {
-        for (VillageDoor var3 : this.visitedTargets) {
-            if (var1.getPos1().equals(var3.getPos1())) {
+    private boolean method_2760(VillageDoor villageDoor) {
+        for (VillageDoor villageDoor2 : this.visitedTargets) {
+            if (villageDoor.getPos1().equals(villageDoor2.getPos1())) {
                 return true;
             }
         }

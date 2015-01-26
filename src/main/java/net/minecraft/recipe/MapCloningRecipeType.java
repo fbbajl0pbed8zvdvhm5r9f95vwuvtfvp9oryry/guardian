@@ -7,63 +7,63 @@ import net.minecraft.world.World;
 
 public class MapCloningRecipeType implements RecipeType {
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
-        int var3 = 0;
-        ItemStack var4 = null;
+    public boolean matches(CraftingInventory inventory, World world) {
+        int i = 0;
+        ItemStack itemStack = null;
 
-        for (int var5 = 0; var5 < var1.getInvSize(); var5++) {
-            ItemStack var6 = var1.getInvStack(var5);
-            if (var6 != null) {
-                if (var6.getItem() == Items.FILLED_MAP) {
-                    if (var4 != null) {
+        for (int j = 0; j < inventory.getInvSize(); j++) {
+            ItemStack itemStack2 = inventory.getInvStack(j);
+            if (itemStack2 != null) {
+                if (itemStack2.getItem() == Items.FILLED_MAP) {
+                    if (itemStack != null) {
                         return false;
                     }
 
-                    var4 = var6;
+                    itemStack = itemStack2;
                 } else {
-                    if (var6.getItem() != Items.MAP) {
+                    if (itemStack2.getItem() != Items.MAP) {
                         return false;
                     }
 
-                    var3++;
+                    i++;
                 }
             }
         }
 
-        return var4 != null && var3 > 0;
+        return itemStack != null && i > 0;
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
-        int var2 = 0;
-        ItemStack var3 = null;
+    public ItemStack getResult(CraftingInventory inventory) {
+        int i = 0;
+        ItemStack itemStack = null;
 
-        for (int var4 = 0; var4 < var1.getInvSize(); var4++) {
-            ItemStack var5 = var1.getInvStack(var4);
-            if (var5 != null) {
-                if (var5.getItem() == Items.FILLED_MAP) {
-                    if (var3 != null) {
+        for (int j = 0; j < inventory.getInvSize(); j++) {
+            ItemStack itemStack2 = inventory.getInvStack(j);
+            if (itemStack2 != null) {
+                if (itemStack2.getItem() == Items.FILLED_MAP) {
+                    if (itemStack != null) {
                         return null;
                     }
 
-                    var3 = var5;
+                    itemStack = itemStack2;
                 } else {
-                    if (var5.getItem() != Items.MAP) {
+                    if (itemStack2.getItem() != Items.MAP) {
                         return null;
                     }
 
-                    var2++;
+                    i++;
                 }
             }
         }
 
-        if (var3 != null && var2 >= 1) {
-            ItemStack var6 = new ItemStack(Items.FILLED_MAP, var2 + 1, var3.getData());
-            if (var3.hasCustomName()) {
-                var6.setCustomName(var3.getCustomName());
+        if (itemStack != null && i >= 1) {
+            ItemStack itemStack3 = new ItemStack(Items.FILLED_MAP, i + 1, itemStack.getData());
+            if (itemStack.hasCustomName()) {
+                itemStack3.setCustomName(itemStack.getCustomName());
             }
 
-            return var6;
+            return itemStack3;
         } else {
             return null;
         }
@@ -80,17 +80,17 @@ public class MapCloningRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack[] getRemainders(CraftingInventory var1) {
-        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+    public ItemStack[] getRemainders(CraftingInventory inventory) {
+        ItemStack[] itemStacks = new ItemStack[inventory.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.getItem().isFood()) {
-                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+        for (int i = 0; i < itemStacks.length; i++) {
+            ItemStack itemStack = inventory.getInvStack(i);
+            if (itemStack != null && itemStack.getItem().isFood()) {
+                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             }
         }
 
-        return var2;
+        return itemStacks;
     }
 }
 

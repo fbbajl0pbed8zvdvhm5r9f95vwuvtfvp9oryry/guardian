@@ -6,118 +6,115 @@ import java.nio.FloatBuffer;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2418;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Camera;
 import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormats;
 import net.minecraft.client.util.GlAllocationUtils;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class EndPortalBlockEntityRenderer extends BlockEntityRenderer {
+public class EndPortalBlockEntityRenderer extends BlockEntityRenderer<EndPortalBlockEntity> {
     private static final Identifier SKY_TEXTURE = new Identifier("textures/environment/end_sky.png");
     private static final Identifier PORTAL_TEXTURE = new Identifier("textures/entity/end_portal.png");
     private static final Random RANDOM = new Random(31100L);
     FloatBuffer buffer = GlAllocationUtils.allocateFloatBuffer(16);
 
-    public void render(EndPortalBlockEntity var1, double var2, double var4, double var6, float var8, int var9) {
-        float var10 = (float)this.dispatcher.cameraX;
-        float var11 = (float)this.dispatcher.cameraY;
-        float var12 = (float)this.dispatcher.cameraZ;
+    public void render(EndPortalBlockEntity endPortalBlockEntity, double d, double e, double f, float g, int i) {
+        float h = (float)this.dispatcher.cameraX;
+        float j = (float)this.dispatcher.cameraY;
+        float k = (float)this.dispatcher.cameraZ;
         GlStateManager.disableLighting();
         RANDOM.setSeed(31100L);
-        float var13 = 0.75F;
+        float l = 0.75F;
 
-        for (int var14 = 0; var14 < 16; var14++) {
+        for (int m = 0; m < 16; m++) {
             GlStateManager.pushMatrix();
-            float var15 = 16 - var14;
-            float var16 = 0.0625F;
-            float var17 = 1.0F / (var15 + 1.0F);
-            if (var14 == 0) {
+            float n = 16 - m;
+            float o = 0.0625F;
+            float p = 1.0F / (n + 1.0F);
+            if (m == 0) {
                 this.bindTexture(SKY_TEXTURE);
-                var17 = 0.1F;
-                var15 = 65.0F;
-                var16 = 0.125F;
+                p = 0.1F;
+                n = 65.0F;
+                o = 0.125F;
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(770, 771);
             }
 
-            if (var14 >= 1) {
+            if (m >= 1) {
                 this.bindTexture(PORTAL_TEXTURE);
             }
 
-            if (var14 == 1) {
+            if (m == 1) {
                 GlStateManager.enableBlend();
                 GlStateManager.blendFunc(1, 1);
-                var16 = 0.5F;
+                o = 0.5F;
             }
 
-            float var18 = (float)(-(var4 + var13));
-            float var19 = var18 + (float)Camera.getPosition().y;
-            float var20 = var18 + var15 + (float)Camera.getPosition().y;
-            float var21 = var19 / var20;
-            var21 = (float)(var4 + var13) + var21;
-            GlStateManager.translate(var10, var21, var12);
-            GlStateManager.method_9808(class_2418.S, 9217);
-            GlStateManager.method_9808(class_2418.T, 9217);
-            GlStateManager.method_9808(class_2418.R, 9217);
-            GlStateManager.method_9808(class_2418.Q, 9216);
-            GlStateManager.method_9809(class_2418.S, 9473, this.createBuffer(1.0F, 0.0F, 0.0F, 0.0F));
-            GlStateManager.method_9809(class_2418.T, 9473, this.createBuffer(0.0F, 0.0F, 1.0F, 0.0F));
-            GlStateManager.method_9809(class_2418.R, 9473, this.createBuffer(0.0F, 0.0F, 0.0F, 1.0F));
-            GlStateManager.method_9809(class_2418.Q, 9474, this.createBuffer(0.0F, 1.0F, 0.0F, 0.0F));
-            GlStateManager.method_9807(class_2418.S);
-            GlStateManager.method_9807(class_2418.T);
-            GlStateManager.method_9807(class_2418.R);
-            GlStateManager.method_9807(class_2418.Q);
+            float q = (float)(-(e + l));
+            float r = q + (float)Camera.getPosition().y;
+            float s = q + n + (float)Camera.getPosition().y;
+            float t = r / s;
+            t = (float)(e + l) + t;
+            GlStateManager.translate(h, t, k);
+            GlStateManager.genTex(GlStateManager.TexCoord.S, 9217);
+            GlStateManager.genTex(GlStateManager.TexCoord.T, 9217);
+            GlStateManager.genTex(GlStateManager.TexCoord.R, 9217);
+            GlStateManager.genTex(GlStateManager.TexCoord.Q, 9216);
+            GlStateManager.genTex(GlStateManager.TexCoord.S, 9473, this.createBuffer(1.0F, 0.0F, 0.0F, 0.0F));
+            GlStateManager.genTex(GlStateManager.TexCoord.T, 9473, this.createBuffer(0.0F, 0.0F, 1.0F, 0.0F));
+            GlStateManager.genTex(GlStateManager.TexCoord.R, 9473, this.createBuffer(0.0F, 0.0F, 0.0F, 1.0F));
+            GlStateManager.genTex(GlStateManager.TexCoord.Q, 9474, this.createBuffer(0.0F, 1.0F, 0.0F, 0.0F));
+            GlStateManager.enableTexCoord(GlStateManager.TexCoord.S);
+            GlStateManager.enableTexCoord(GlStateManager.TexCoord.T);
+            GlStateManager.enableTexCoord(GlStateManager.TexCoord.R);
+            GlStateManager.enableTexCoord(GlStateManager.TexCoord.Q);
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5890);
             GlStateManager.pushMatrix();
             GlStateManager.loadIdentity();
             GlStateManager.translate(0.0F, (float)(MinecraftClient.getTime() % 700000L) / 700000.0F, 0.0F);
-            GlStateManager.scale(var16, var16, var16);
+            GlStateManager.scale(o, o, o);
             GlStateManager.translate(0.5F, 0.5F, 0.0F);
-            GlStateManager.rotate((var14 * var14 * 4321 + var14 * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
+            GlStateManager.rotate((m * m * 4321 + m * 9) * 2.0F, 0.0F, 0.0F, 1.0F);
             GlStateManager.translate(-0.5F, -0.5F, 0.0F);
-            GlStateManager.translate(-var10, -var12, -var11);
-            var19 = var18 + (float)Camera.getPosition().y;
-            GlStateManager.translate((float)Camera.getPosition().x * var15 / var19, (float)Camera.getPosition().z * var15 / var19, -var11);
-            Tessellator var26 = Tessellator.getInstance();
-            BufferBuilder var28 = var26.getBuffer();
-            var28.method_21806();
-            float var22 = RANDOM.nextFloat() * 0.5F + 0.1F;
-            float var23 = RANDOM.nextFloat() * 0.5F + 0.4F;
-            float var24 = RANDOM.nextFloat() * 0.5F + 0.5F;
-            if (var14 == 0) {
-                var24 = 1.0F;
-                var23 = 1.0F;
-                var22 = 1.0F;
+            GlStateManager.translate(-h, -k, -j);
+            r = q + (float)Camera.getPosition().y;
+            GlStateManager.translate((float)Camera.getPosition().x * n / r, (float)Camera.getPosition().z * n / r, -j);
+            Tessellator tessellator = Tessellator.getInstance();
+            BufferBuilder bufferBuilder = tessellator.getBuffer();
+            bufferBuilder.begin(7, VertexFormats.POSITION_COLOR);
+            float v = (RANDOM.nextFloat() * 0.5F + 0.1F) * p;
+            float w = (RANDOM.nextFloat() * 0.5F + 0.4F) * p;
+            float x = (RANDOM.nextFloat() * 0.5F + 0.5F) * p;
+            if (m == 0) {
+                v = w = x = 1.0F * p;
             }
 
-            var28.method_9731(var22 * var17, var23 * var17, var24 * var17, 1.0F);
-            var28.method_9742(var2, var4 + var13, var6);
-            var28.method_9742(var2, var4 + var13, var6 + 1.0);
-            var28.method_9742(var2 + 1.0, var4 + var13, var6 + 1.0);
-            var28.method_9742(var2 + 1.0, var4 + var13, var6);
-            var26.draw();
+            bufferBuilder.vertex(d, e + l, f).color(v, w, x, 1.0F).next();
+            bufferBuilder.vertex(d, e + l, f + 1.0).color(v, w, x, 1.0F).next();
+            bufferBuilder.vertex(d + 1.0, e + l, f + 1.0).color(v, w, x, 1.0F).next();
+            bufferBuilder.vertex(d + 1.0, e + l, f).color(v, w, x, 1.0F).next();
+            tessellator.draw();
             GlStateManager.popMatrix();
             GlStateManager.matrixMode(5888);
             this.bindTexture(SKY_TEXTURE);
         }
 
         GlStateManager.disableBlend();
-        GlStateManager.method_9821(class_2418.S);
-        GlStateManager.method_9821(class_2418.T);
-        GlStateManager.method_9821(class_2418.R);
-        GlStateManager.method_9821(class_2418.Q);
+        GlStateManager.disableTexCoord(GlStateManager.TexCoord.S);
+        GlStateManager.disableTexCoord(GlStateManager.TexCoord.T);
+        GlStateManager.disableTexCoord(GlStateManager.TexCoord.R);
+        GlStateManager.disableTexCoord(GlStateManager.TexCoord.Q);
         GlStateManager.enableLighting();
     }
 
-    private FloatBuffer createBuffer(float var1, float var2, float var3, float var4) {
+    private FloatBuffer createBuffer(float f1, float f2, float f3, float f4) {
         ((Buffer)this.buffer).clear();
-        this.buffer.put(var1).put(var2).put(var3).put(var4);
+        this.buffer.put(f1).put(f2).put(f3).put(f4);
         ((Buffer)this.buffer).flip();
         return this.buffer;
     }

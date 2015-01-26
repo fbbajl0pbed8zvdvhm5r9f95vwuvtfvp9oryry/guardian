@@ -1,45 +1,45 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2589;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
-public class PlayerActionC2SPacket implements Packet {
+public class PlayerActionC2SPacket implements Packet<ServerPlayPacketListener> {
     private BlockPos pos;
     private Direction direction;
-    private class_2589 field_11707;
+    private PlayerActionC2SPacket.Action action;
 
     public PlayerActionC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public PlayerActionC2SPacket(class_2589 var1, BlockPos var2, Direction var3) {
-        this.field_11707 = var1;
-        this.pos = var2;
-        this.direction = var3;
+    public PlayerActionC2SPacket(PlayerActionC2SPacket.Action action, BlockPos blockPos, Direction direction) {
+        this.action = action;
+        this.pos = blockPos;
+        this.direction = direction;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.field_11707 = (class_2589)var1.readEnumConstant(class_2589.class);
-        this.pos = var1.readBlockPos();
-        this.direction = Direction.getById(var1.readUnsignedByte());
+    public void read(PacketByteBuf buf) throws IOException {
+        this.action = buf.readEnumConstant(PlayerActionC2SPacket.Action.class);
+        this.pos = buf.readBlockPos();
+        this.direction = Direction.getById(buf.readUnsignedByte());
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.field_11707);
-        var1.writeBlockPos(this.pos);
-        var1.writeByte(this.direction.getId());
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeEnum(this.action);
+        buf.writeBlockPos(this.pos);
+        buf.writeByte(this.direction.getId());
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onPlayerAction(this);
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onPlayerAction(this);
     }
 
     public BlockPos getPos() {
@@ -50,8 +50,17 @@ public class PlayerActionC2SPacket implements Packet {
         return this.direction;
     }
 
-    public class_2589 method_10726() {
-        return this.field_11707;
+    public PlayerActionC2SPacket.Action getAction() {
+        return this.action;
+    }
+
+    public enum Action {
+        START_DESTROY_BLOCK,
+        ABORT_DESTROY_BLOCK,
+        STOP_DESTROY_BLOCK,
+        DROP_ALL_ITEMS,
+        DROP_ITEM,
+        RELEASE_USE_ITEM;
     }
 }
 

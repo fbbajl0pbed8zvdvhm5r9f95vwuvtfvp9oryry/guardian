@@ -28,47 +28,47 @@ public class MapUpscaleRecipeType extends ShapedRecipeType {
     }
 
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
-        if (!super.matches(var1, var2)) {
+    public boolean matches(CraftingInventory inventory, World world) {
+        if (!super.matches(inventory, world)) {
             return false;
         }
 
-        ItemStack var3 = null;
+        ItemStack itemStack = null;
 
-        for (int var4 = 0; var4 < var1.getInvSize() && var3 == null; var4++) {
-            ItemStack var5 = var1.getInvStack(var4);
-            if (var5 != null && var5.getItem() == Items.FILLED_MAP) {
-                var3 = var5;
+        for (int i = 0; i < inventory.getInvSize() && itemStack == null; i++) {
+            ItemStack itemStack2 = inventory.getInvStack(i);
+            if (itemStack2 != null && itemStack2.getItem() == Items.FILLED_MAP) {
+                itemStack = itemStack2;
             }
         }
 
-        if (var3 == null) {
+        if (itemStack == null) {
             return false;
         }
 
-        MapState var6 = Items.FILLED_MAP.getMapState(var3, var2);
-        return var6 == null ? false : var6.scale < 4;
+        MapState mapState = Items.FILLED_MAP.getMapState(itemStack, world);
+        return mapState == null ? false : mapState.scale < 4;
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
-        ItemStack var2 = null;
+    public ItemStack getResult(CraftingInventory inventory) {
+        ItemStack itemStack = null;
 
-        for (int var3 = 0; var3 < var1.getInvSize() && var2 == null; var3++) {
-            ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.getItem() == Items.FILLED_MAP) {
-                var2 = var4;
+        for (int i = 0; i < inventory.getInvSize() && itemStack == null; i++) {
+            ItemStack itemStack2 = inventory.getInvStack(i);
+            if (itemStack2 != null && itemStack2.getItem() == Items.FILLED_MAP) {
+                itemStack = itemStack2;
             }
         }
 
-        var2 = var2.copy();
-        var2.count = 1;
-        if (var2.getNbt() == null) {
-            var2.setNbt(new NbtCompound());
+        itemStack = itemStack.copy();
+        itemStack.count = 1;
+        if (itemStack.getNbt() == null) {
+            itemStack.setNbt(new NbtCompound());
         }
 
-        var2.getNbt().putBoolean("map_is_scaling", true);
-        return var2;
+        itemStack.getNbt().putBoolean("map_is_scaling", true);
+        return itemStack;
     }
 }
 

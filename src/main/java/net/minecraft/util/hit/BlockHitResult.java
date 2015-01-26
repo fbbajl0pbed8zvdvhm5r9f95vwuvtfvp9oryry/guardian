@@ -7,34 +7,34 @@ import net.minecraft.util.math.Vec3d;
 
 public class BlockHitResult {
     private BlockPos blockPos;
-    public HitResultType hitResult;
+    public BlockHitResult.Type type;
     public Direction direction;
     public Vec3d pos;
     public Entity entity;
 
-    public BlockHitResult(Vec3d var1, Direction var2, BlockPos var3) {
-        this(HitResultType.BLOCK, var1, var2, var3);
+    public BlockHitResult(Vec3d vec3d, Direction direction, BlockPos blockPos) {
+        this(BlockHitResult.Type.BLOCK, vec3d, direction, blockPos);
     }
 
-    public BlockHitResult(Vec3d var1, Direction var2) {
-        this(HitResultType.BLOCK, var1, var2, BlockPos.ORIGIN);
+    public BlockHitResult(Vec3d vec3d, Direction direction) {
+        this(BlockHitResult.Type.BLOCK, vec3d, direction, BlockPos.ORIGIN);
     }
 
-    public BlockHitResult(Entity var1) {
-        this(var1, new Vec3d(var1.x, var1.y, var1.z));
+    public BlockHitResult(Entity entity) {
+        this(entity, new Vec3d(entity.x, entity.y, entity.z));
     }
 
-    public BlockHitResult(HitResultType var1, Vec3d var2, Direction var3, BlockPos var4) {
-        this.hitResult = var1;
-        this.blockPos = var4;
-        this.direction = var3;
-        this.pos = new Vec3d(var2.x, var2.y, var2.z);
+    public BlockHitResult(BlockHitResult.Type type, Vec3d vec3d, Direction direction, BlockPos blockPos) {
+        this.type = type;
+        this.blockPos = blockPos;
+        this.direction = direction;
+        this.pos = new Vec3d(vec3d.x, vec3d.y, vec3d.z);
     }
 
-    public BlockHitResult(Entity var1, Vec3d var2) {
-        this.hitResult = HitResultType.ENTITY;
-        this.entity = var1;
-        this.pos = var2;
+    public BlockHitResult(Entity entity, Vec3d vec3d) {
+        this.type = BlockHitResult.Type.ENTITY;
+        this.entity = entity;
+        this.pos = vec3d;
     }
 
     public BlockPos getBlockPos() {
@@ -43,17 +43,13 @@ public class BlockHitResult {
 
     @Override
     public String toString() {
-        return "HitResult{type="
-            + this.hitResult
-            + ", blockpos="
-            + this.blockPos
-            + ", f="
-            + this.direction
-            + ", pos="
-            + this.pos
-            + ", entity="
-            + this.entity
-            + '}';
+        return "HitResult{type=" + this.type + ", blockpos=" + this.blockPos + ", f=" + this.direction + ", pos=" + this.pos + ", entity=" + this.entity + '}';
+    }
+
+    public enum Type {
+        MISS,
+        BLOCK,
+        ENTITY;
     }
 }
 

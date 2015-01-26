@@ -7,8 +7,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.DesertWellFeature;
 
 public class DesertBiome extends Biome {
-    public DesertBiome(int var1) {
-        super(var1);
+    public DesertBiome(int i) {
+        super(i);
         this.passiveEntries.clear();
         this.topBlock = Blocks.SAND.getDefaultState();
         this.baseBlock = Blocks.SAND.getDefaultState();
@@ -20,13 +20,13 @@ public class DesertBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
-        super.decorate(var1, var2, var3);
-        if (var2.nextInt(1000) == 0) {
-            int var4 = var2.nextInt(16) + 8;
-            int var5 = var2.nextInt(16) + 8;
-            BlockPos var6 = var1.getHighestBlock(var3.add(var4, 0, var5)).up();
-            new DesertWellFeature().generate(var1, var2, var6);
+    public void decorate(World world, Random random, BlockPos pos) {
+        super.decorate(world, random, pos);
+        if (random.nextInt(1000) == 0) {
+            int i = random.nextInt(16) + 8;
+            int j = random.nextInt(16) + 8;
+            BlockPos blockPos = world.getHighestBlock(pos.add(i, 0, j)).up();
+            new DesertWellFeature().generate(world, random, blockPos);
         }
     }
 }

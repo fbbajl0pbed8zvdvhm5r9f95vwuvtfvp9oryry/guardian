@@ -2,6 +2,7 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 import java.util.Arrays;
 
 public class NbtIntArray extends NbtElement {
@@ -10,27 +11,27 @@ public class NbtIntArray extends NbtElement {
     NbtIntArray() {
     }
 
-    public NbtIntArray(int[] var1) {
-        this.value = var1;
+    public NbtIntArray(int[] is) {
+        this.value = is;
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeInt(this.value.length);
+    void write(DataOutput output) throws IOException {
+        output.writeInt(this.value.length);
 
-        for (int var2 = 0; var2 < this.value.length; var2++) {
-            var1.writeInt(this.value[var2]);
+        for (int i = 0; i < this.value.length; i++) {
+            output.writeInt(this.value[i]);
         }
     }
 
     @Override
-    void read(DataInput var1, int var2, PositionTracker var3) {
-        int var4 = var1.readInt();
-        var3.add(32 * var4);
-        this.value = new int[var4];
+    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        int i = input.readInt();
+        tracker.add(32 * i);
+        this.value = new int[i];
 
-        for (int var5 = 0; var5 < var4; var5++) {
-            this.value[var5] = var1.readInt();
+        for (int j = 0; j < i; j++) {
+            this.value[j] = input.readInt();
         }
     }
 
@@ -41,25 +42,25 @@ public class NbtIntArray extends NbtElement {
 
     @Override
     public String toString() {
-        String var1 = "[";
+        String string = "[";
 
-        for (int var5 : this.value) {
-            var1 = var1 + var5 + ",";
+        for (int k : this.value) {
+            string = string + k + ",";
         }
 
-        return var1 + "]";
+        return string + "]";
     }
 
     @Override
     public NbtElement copy() {
-        int[] var1 = new int[this.value.length];
-        System.arraycopy(this.value, 0, var1, 0, this.value.length);
-        return new NbtIntArray(var1);
+        int[] is = new int[this.value.length];
+        System.arraycopy(this.value, 0, is, 0, this.value.length);
+        return new NbtIntArray(is);
     }
 
     @Override
-    public boolean equals(Object var1) {
-        return super.equals(var1) ? Arrays.equals(this.value, ((NbtIntArray)var1).value) : false;
+    public boolean equals(Object other) {
+        return super.equals(other) ? Arrays.equals(this.value, ((NbtIntArray)other).value) : false;
     }
 
     @Override

@@ -11,66 +11,66 @@ public class NetherSpringFeature extends Feature {
     private final Block block;
     private final boolean denySurfaceSpawn;
 
-    public NetherSpringFeature(Block var1, boolean var2) {
-        this.block = var1;
-        this.denySurfaceSpawn = var2;
+    public NetherSpringFeature(Block block, boolean bl) {
+        this.block = block;
+        this.denySurfaceSpawn = bl;
     }
 
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        if (var1.getBlockState(var3.up()).getBlock() != Blocks.NETHERRACK) {
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        if (world.getBlockState(blockPos.up()).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        if (var1.getBlockState(var3).getBlock().getMaterial() != Material.AIR && var1.getBlockState(var3).getBlock() != Blocks.NETHERRACK) {
+        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 
-        int var4 = 0;
-        if (var1.getBlockState(var3.west()).getBlock() == Blocks.NETHERRACK) {
-            var4++;
+        int i = 0;
+        if (world.getBlockState(blockPos.west()).getBlock() == Blocks.NETHERRACK) {
+            i++;
         }
 
-        if (var1.getBlockState(var3.east()).getBlock() == Blocks.NETHERRACK) {
-            var4++;
+        if (world.getBlockState(blockPos.east()).getBlock() == Blocks.NETHERRACK) {
+            i++;
         }
 
-        if (var1.getBlockState(var3.north()).getBlock() == Blocks.NETHERRACK) {
-            var4++;
+        if (world.getBlockState(blockPos.north()).getBlock() == Blocks.NETHERRACK) {
+            i++;
         }
 
-        if (var1.getBlockState(var3.south()).getBlock() == Blocks.NETHERRACK) {
-            var4++;
+        if (world.getBlockState(blockPos.south()).getBlock() == Blocks.NETHERRACK) {
+            i++;
         }
 
-        if (var1.getBlockState(var3.down()).getBlock() == Blocks.NETHERRACK) {
-            var4++;
+        if (world.getBlockState(blockPos.down()).getBlock() == Blocks.NETHERRACK) {
+            i++;
         }
 
-        int var5 = 0;
-        if (var1.isAir(var3.west())) {
-            var5++;
+        int j = 0;
+        if (world.isAir(blockPos.west())) {
+            j++;
         }
 
-        if (var1.isAir(var3.east())) {
-            var5++;
+        if (world.isAir(blockPos.east())) {
+            j++;
         }
 
-        if (var1.isAir(var3.north())) {
-            var5++;
+        if (world.isAir(blockPos.north())) {
+            j++;
         }
 
-        if (var1.isAir(var3.south())) {
-            var5++;
+        if (world.isAir(blockPos.south())) {
+            j++;
         }
 
-        if (var1.isAir(var3.down())) {
-            var5++;
+        if (world.isAir(blockPos.down())) {
+            j++;
         }
 
-        if (!this.denySurfaceSpawn && var4 == 4 && var5 == 1 || var4 == 5) {
-            var1.setBlockState(var3, this.block.getDefaultState(), 2);
-            var1.scheduleTick(this.block, var3, var2);
+        if (!this.denySurfaceSpawn && i == 4 && j == 1 || i == 5) {
+            world.setBlockState(blockPos, this.block.getDefaultState(), 2);
+            world.scheduleTick(this.block, blockPos, random);
         }
 
         return true;

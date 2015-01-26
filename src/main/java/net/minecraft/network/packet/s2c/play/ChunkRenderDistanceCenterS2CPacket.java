@@ -1,37 +1,38 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ChunkRenderDistanceCenterS2CPacket implements Packet {
+public class ChunkRenderDistanceCenterS2CPacket implements Packet<ClientPlayPacketListener> {
     private int chunkX;
     private int chunkZ;
 
     public ChunkRenderDistanceCenterS2CPacket() {
     }
 
-    public ChunkRenderDistanceCenterS2CPacket(int var1, int var2) {
-        this.chunkX = var1;
-        this.chunkZ = var2;
+    public ChunkRenderDistanceCenterS2CPacket(int i, int j) {
+        this.chunkX = i;
+        this.chunkZ = j;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.chunkX = var1.readVarInt();
-        this.chunkZ = var1.readVarInt();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.chunkX = buf.readVarInt();
+        this.chunkZ = buf.readVarInt();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.chunkX);
-        var1.writeVarInt(this.chunkZ);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.chunkX);
+        buf.writeVarInt(this.chunkZ);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onChunkRenderDistanceCenter(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onChunkRenderDistanceCenter(this);
     }
 
     @Environment(EnvType.CLIENT)

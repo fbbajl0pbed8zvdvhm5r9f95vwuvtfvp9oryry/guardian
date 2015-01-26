@@ -13,32 +13,32 @@ public class PlayerAbilities {
     private float flySpeed = 0.05F;
     private float walkSpeed = 0.1F;
 
-    public void serialize(NbtCompound var1) {
-        NbtCompound var2 = new NbtCompound();
-        var2.putBoolean("invulnerable", this.invulnerable);
-        var2.putBoolean("flying", this.flying);
-        var2.putBoolean("mayfly", this.allowFlying);
-        var2.putBoolean("instabuild", this.creativeMode);
-        var2.putBoolean("mayBuild", this.allowModifyWorld);
-        var2.putFloat("flySpeed", this.flySpeed);
-        var2.putFloat("walkSpeed", this.walkSpeed);
-        var1.put("abilities", var2);
+    public void serialize(NbtCompound nbt) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putBoolean("invulnerable", this.invulnerable);
+        nbtCompound.putBoolean("flying", this.flying);
+        nbtCompound.putBoolean("mayfly", this.allowFlying);
+        nbtCompound.putBoolean("instabuild", this.creativeMode);
+        nbtCompound.putBoolean("mayBuild", this.allowModifyWorld);
+        nbtCompound.putFloat("flySpeed", this.flySpeed);
+        nbtCompound.putFloat("walkSpeed", this.walkSpeed);
+        nbt.put("abilities", nbtCompound);
     }
 
-    public void deserialize(NbtCompound var1) {
-        if (var1.contains("abilities", 10)) {
-            NbtCompound var2 = var1.getCompound("abilities");
-            this.invulnerable = var2.getBoolean("invulnerable");
-            this.flying = var2.getBoolean("flying");
-            this.allowFlying = var2.getBoolean("mayfly");
-            this.creativeMode = var2.getBoolean("instabuild");
-            if (var2.contains("flySpeed", 99)) {
-                this.flySpeed = var2.getFloat("flySpeed");
-                this.walkSpeed = var2.getFloat("walkSpeed");
+    public void deserialize(NbtCompound nbt) {
+        if (nbt.contains("abilities", 10)) {
+            NbtCompound nbtCompound = nbt.getCompound("abilities");
+            this.invulnerable = nbtCompound.getBoolean("invulnerable");
+            this.flying = nbtCompound.getBoolean("flying");
+            this.allowFlying = nbtCompound.getBoolean("mayfly");
+            this.creativeMode = nbtCompound.getBoolean("instabuild");
+            if (nbtCompound.contains("flySpeed", 99)) {
+                this.flySpeed = nbtCompound.getFloat("flySpeed");
+                this.walkSpeed = nbtCompound.getFloat("walkSpeed");
             }
 
-            if (var2.contains("mayBuild", 1)) {
-                this.allowModifyWorld = var2.getBoolean("mayBuild");
+            if (nbtCompound.contains("mayBuild", 1)) {
+                this.allowModifyWorld = nbtCompound.getBoolean("mayBuild");
             }
         }
     }
@@ -48,8 +48,8 @@ public class PlayerAbilities {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setFlySpeed(float var1) {
-        this.flySpeed = var1;
+    public void setFlySpeed(float flySpeed) {
+        this.flySpeed = flySpeed;
     }
 
     public float getWalkSpeed() {
@@ -57,8 +57,8 @@ public class PlayerAbilities {
     }
 
     @Environment(EnvType.CLIENT)
-    public void setWalkSpeed(float var1) {
-        this.walkSpeed = var1;
+    public void setWalkSpeed(float walkSpeed) {
+        this.walkSpeed = walkSpeed;
     }
 }
 

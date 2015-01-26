@@ -9,63 +9,63 @@ public class ChestScreenHandler extends ScreenHandler {
     private Inventory inventory;
     private int height;
 
-    public ChestScreenHandler(Inventory var1, Inventory var2, PlayerEntity var3) {
-        this.inventory = var2;
-        this.height = var2.getInvSize() / 9;
-        var2.onInvOpen(var3);
-        int var4 = (this.height - 4) * 18;
+    public ChestScreenHandler(Inventory inventory, Inventory inventory2, PlayerEntity playerEntity) {
+        this.inventory = inventory2;
+        this.height = inventory2.getInvSize() / 9;
+        inventory2.onInvOpen(playerEntity);
+        int i = (this.height - 4) * 18;
 
-        for (int var5 = 0; var5 < this.height; var5++) {
-            for (int var6 = 0; var6 < 9; var6++) {
-                this.addSlot(new Slot(var2, var6 + var5 * 9, 8 + var6 * 18, 18 + var5 * 18));
+        for (int j = 0; j < this.height; j++) {
+            for (int k = 0; k < 9; k++) {
+                this.addSlot(new Slot(inventory2, k + j * 9, 8 + k * 18, 18 + j * 18));
             }
         }
 
-        for (int var7 = 0; var7 < 3; var7++) {
-            for (int var9 = 0; var9 < 9; var9++) {
-                this.addSlot(new Slot(var1, var9 + var7 * 9 + 9, 8 + var9 * 18, 103 + var7 * 18 + var4));
+        for (int l = 0; l < 3; l++) {
+            for (int m = 0; m < 9; m++) {
+                this.addSlot(new Slot(inventory, m + l * 9 + 9, 8 + m * 18, 103 + l * 18 + i));
             }
         }
 
-        for (int var8 = 0; var8 < 9; var8++) {
-            this.addSlot(new Slot(var1, var8, 8 + var8 * 18, 161 + var4));
+        for (int n = 0; n < 9; n++) {
+            this.addSlot(new Slot(inventory, n, 8 + n * 18, 161 + i));
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
-        return this.inventory.canPlayerUseInv(var1);
+    public boolean canUse(PlayerEntity player) {
+        return this.inventory.canPlayerUseInv(player);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if (var2 < this.height * 9) {
-                if (!this.insertItem(var5, this.height * 9, this.slots.size(), true)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if (invSlot < this.height * 9) {
+                if (!this.insertItem(itemStack2, this.height * 9, this.slots.size(), true)) {
                     return null;
                 }
-            } else if (!this.insertItem(var5, 0, this.height * 9, false)) {
+            } else if (!this.insertItem(itemStack2, 0, this.height * 9, false)) {
                 return null;
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
         }
 
-        return var3;
+        return itemStack;
     }
 
     @Override
-    public void close(PlayerEntity var1) {
-        super.close(var1);
-        this.inventory.onInvClose(var1);
+    public void close(PlayerEntity player) {
+        super.close(player);
+        this.inventory.onInvClose(player);
     }
 
     public Inventory getInventory() {

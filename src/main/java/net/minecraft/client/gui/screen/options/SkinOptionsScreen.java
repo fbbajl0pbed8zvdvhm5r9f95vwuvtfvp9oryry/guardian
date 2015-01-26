@@ -2,7 +2,6 @@ package net.minecraft.client.gui.screen.options;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2319;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.render.entity.PlayerModelPart;
@@ -13,58 +12,72 @@ public class SkinOptionsScreen extends Screen {
     private final Screen parent;
     private String title;
 
-    public SkinOptionsScreen(Screen var1) {
-        this.parent = var1;
+    public SkinOptionsScreen(Screen screen) {
+        this.parent = screen;
     }
 
     @Override
     public void init() {
-        int var1 = 0;
+        int i = 0;
         this.title = I18n.translate("options.skinCustomisation.title");
 
-        for (PlayerModelPart var5 : PlayerModelPart.values()) {
+        for (PlayerModelPart playerModelPart : PlayerModelPart.values()) {
             this.buttons
-                .add(new class_2319(this, var5.getId(), this.width / 2 - 155 + var1 % 2 * 160, this.height / 6 + 24 * (var1 >> 1), 150, 20, var5, null));
-            var1++;
+                .add(
+                    new SkinOptionsScreen.SkinOptionButton(
+                        playerModelPart.getId(), this.width / 2 - 155 + i % 2 * 160, this.height / 6 + 24 * (i >> 1), 150, 20, playerModelPart
+                    )
+                );
+            i++;
         }
 
-        if (var1 % 2 == 1) {
-            var1++;
+        if (i % 2 == 1) {
+            i++;
         }
 
-        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 24 * (var1 >> 1), I18n.translate("gui.done")));
+        this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 24 * (i >> 1), I18n.translate("gui.done")));
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            if (var1.id == 200) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            if (button.id == 200) {
                 this.client.options.save();
                 this.client.setScreen(this.parent);
-            } else if (var1 instanceof class_2319) {
-                PlayerModelPart var2 = class_2319.method_9592((class_2319)var1);
-                this.client.options.togglePlayerModelPart(var2);
-                var1.message = this.getPlayerModelPartDisplayString(var2);
+            } else if (button instanceof SkinOptionsScreen.SkinOptionButton) {
+                PlayerModelPart playerModelPart = ((SkinOptionsScreen.SkinOptionButton)button).part;
+                this.client.options.togglePlayerModelPart(playerModelPart);
+                button.message = this.getPlayerModelPartDisplayString(playerModelPart);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
-    private String getPlayerModelPartDisplayString(PlayerModelPart var1) {
-        String var2;
-        if (this.client.options.getEnabledPlayerModelParts().contains(var1)) {
-            var2 = I18n.translate("options.on");
+    private String getPlayerModelPartDisplayString(PlayerModelPart part) {
+        String string;
+        if (this.client.options.getEnabledPlayerModelParts().contains(part)) {
+            string = I18n.translate("options.on");
         } else {
-            var2 = I18n.translate("options.off");
+            string = I18n.translate("options.off");
         }
 
-        return var1.getOptionName().asFormattedString() + ": " + var2;
+        return part.getOptionName().asFormattedString() + ": " + string;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class SkinOptionButton extends ButtonWidget {
+        private final PlayerModelPart part;
+
+        private SkinOptionButton(int i, int j, int k, int l, int m, PlayerModelPart playerModelPart) {
+            super(i, j, k, l, m, SkinOptionsScreen.this.getPlayerModelPartDisplayString(playerModelPart));
+            this.part = playerModelPart;
+        }
     }
 }
 

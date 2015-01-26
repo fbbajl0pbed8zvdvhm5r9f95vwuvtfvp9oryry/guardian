@@ -1,36 +1,42 @@
 package net.minecraft.network.packet.c2s.play;
 
-import net.minecraft.class_2055;
+import java.io.IOException;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class ClientStatusC2SPacket implements Packet {
-    private class_2055 field_8763;
+public class ClientStatusC2SPacket implements Packet<ServerPlayPacketListener> {
+    private ClientStatusC2SPacket.Mode mode;
 
     public ClientStatusC2SPacket() {
     }
 
-    public ClientStatusC2SPacket(class_2055 var1) {
-        this.field_8763 = var1;
+    public ClientStatusC2SPacket(ClientStatusC2SPacket.Mode mode) {
+        this.mode = mode;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.field_8763 = (class_2055)var1.readEnumConstant(class_2055.class);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.mode = buf.readEnumConstant(ClientStatusC2SPacket.Mode.class);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.field_8763);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeEnum(this.mode);
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onClientStatus(this);
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onClientStatus(this);
     }
 
-    public class_2055 method_7955() {
-        return this.field_8763;
+    public ClientStatusC2SPacket.Mode getMode() {
+        return this.mode;
+    }
+
+    public enum Mode {
+        PERFORM_RESPAWN,
+        REQUEST_STATS,
+        OPEN_INVENTORY_ACHIEVEMENT;
     }
 }
 

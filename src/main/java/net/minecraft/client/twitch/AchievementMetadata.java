@@ -6,12 +6,12 @@ import net.minecraft.advancement.Achievement;
 
 @Environment(EnvType.CLIENT)
 public class AchievementMetadata extends StreamMetadata {
-    public AchievementMetadata(Achievement var1) {
+    public AchievementMetadata(Achievement achievement) {
         super("achievement");
-        this.put("achievement_id", var1.name);
-        this.put("achievement_name", var1.getText().asUnformattedString());
-        this.put("achievement_description", var1.getDescription());
-        this.setDescription("Achievement '" + var1.getText().asUnformattedString() + "' obtained!");
+        this.put("achievement_id", achievement.name);
+        this.put("achievement_name", achievement.getText().asUnformattedString());
+        this.put("achievement_description", achievement.getDescription());
+        this.setDescription("Achievement '" + achievement.getText().asUnformattedString() + "' obtained!");
     }
 }
 

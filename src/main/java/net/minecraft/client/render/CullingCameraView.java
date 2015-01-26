@@ -15,24 +15,24 @@ public class CullingCameraView implements CameraView {
         this(Frustum.getInstance());
     }
 
-    public CullingCameraView(BaseFrustum var1) {
-        this.clipper = var1;
+    public CullingCameraView(BaseFrustum baseFrustum) {
+        this.clipper = baseFrustum;
     }
 
     @Override
-    public void setPos(double var1, double var3, double var5) {
-        this.x = var1;
-        this.y = var3;
-        this.z = var5;
+    public void setPos(double x, double y, double z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
 
-    public boolean isBoxInFrustum(double var1, double var3, double var5, double var7, double var9, double var11) {
-        return this.clipper.isInFrustum(var1 - this.x, var3 - this.y, var5 - this.z, var7 - this.x, var9 - this.y, var11 - this.z);
+    public boolean isBoxInFrustum(double minX, double minY, double minZ, double maxX, double maxY, double maxZ) {
+        return this.clipper.isInFrustum(minX - this.x, minY - this.y, minZ - this.z, maxX - this.x, maxY - this.y, maxZ - this.z);
     }
 
     @Override
-    public boolean isBoxInFrustum(Box var1) {
-        return this.isBoxInFrustum(var1.minX, var1.minY, var1.minZ, var1.maxX, var1.maxY, var1.maxZ);
+    public boolean isBoxInFrustum(Box box) {
+        return this.isBoxInFrustum(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
     }
 }
 

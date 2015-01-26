@@ -12,8 +12,8 @@ public class WitchEntityModel extends VillagerEntityModel {
     private ModelPart field_5134 = new ModelPart(this).setTextureSize(64, 128);
     private ModelPart field_5135;
 
-    public WitchEntityModel(float var1) {
-        super(var1, 0.0F, 64, 128);
+    public WitchEntityModel(float f) {
+        super(f, 0.0F, 64, 128);
         this.field_5134.setPivot(0.0F, -2.0F, 0.0F);
         this.field_5134.setTextureOffset(0, 0).addCuboid(0.0F, 3.0F, -6.75F, 1, 1, 1, -0.25F);
         this.field_5132.add(this.field_5134);
@@ -21,34 +21,34 @@ public class WitchEntityModel extends VillagerEntityModel {
         this.field_5135.setPivot(-5.0F, -10.03125F, -5.0F);
         this.field_5135.setTextureOffset(0, 64).addCuboid(0.0F, 0.0F, 0.0F, 10, 2, 10);
         this.field_1557.add(this.field_5135);
-        ModelPart var2 = new ModelPart(this).setTextureSize(64, 128);
-        var2.setPivot(1.75F, -4.0F, 2.0F);
-        var2.setTextureOffset(0, 76).addCuboid(0.0F, 0.0F, 0.0F, 7, 4, 7);
-        var2.posX = -0.05235988F;
-        var2.posZ = 0.02617994F;
-        this.field_5135.add(var2);
-        ModelPart var3 = new ModelPart(this).setTextureSize(64, 128);
-        var3.setPivot(1.75F, -4.0F, 2.0F);
-        var3.setTextureOffset(0, 87).addCuboid(0.0F, 0.0F, 0.0F, 4, 4, 4);
-        var3.posX = -0.10471976F;
-        var3.posZ = 0.05235988F;
-        var2.add(var3);
-        ModelPart var4 = new ModelPart(this).setTextureSize(64, 128);
-        var4.setPivot(1.75F, -2.0F, 2.0F);
-        var4.setTextureOffset(0, 95).addCuboid(0.0F, 0.0F, 0.0F, 1, 2, 1, 0.25F);
-        var4.posX = (float) (-Math.PI / 15);
-        var4.posZ = 0.10471976F;
-        var3.add(var4);
+        ModelPart modelPart = new ModelPart(this).setTextureSize(64, 128);
+        modelPart.setPivot(1.75F, -4.0F, 2.0F);
+        modelPart.setTextureOffset(0, 76).addCuboid(0.0F, 0.0F, 0.0F, 7, 4, 7);
+        modelPart.posX = -0.05235988F;
+        modelPart.posZ = 0.02617994F;
+        this.field_5135.add(modelPart);
+        ModelPart modelPart2 = new ModelPart(this).setTextureSize(64, 128);
+        modelPart2.setPivot(1.75F, -4.0F, 2.0F);
+        modelPart2.setTextureOffset(0, 87).addCuboid(0.0F, 0.0F, 0.0F, 4, 4, 4);
+        modelPart2.posX = -0.10471976F;
+        modelPart2.posZ = 0.05235988F;
+        modelPart.add(modelPart2);
+        ModelPart modelPart3 = new ModelPart(this).setTextureSize(64, 128);
+        modelPart3.setPivot(1.75F, -2.0F, 2.0F);
+        modelPart3.setTextureOffset(0, 95).addCuboid(0.0F, 0.0F, 0.0F, 1, 2, 1, 0.25F);
+        modelPart3.posX = (float) (-Math.PI / 15);
+        modelPart3.posZ = 0.10471976F;
+        modelPart2.add(modelPart3);
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        super.setAngles(var1, var2, var3, var4, var5, var6, var7);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        super.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         this.field_5132.offsetX = this.field_5132.offsetY = this.field_5132.offsetZ = 0.0F;
-        float var8 = 0.01F * (var7.getEntityId() % 10);
-        this.field_5132.posX = MathHelper.sin(var7.ticksAlive * var8) * 4.5F * (float) Math.PI / 180.0F;
+        float f = 0.01F * (entity.getEntityId() % 10);
+        this.field_5132.posX = MathHelper.sin(entity.ticksAlive * f) * 4.5F * (float) Math.PI / 180.0F;
         this.field_5132.posY = 0.0F;
-        this.field_5132.posZ = MathHelper.cos(var7.ticksAlive * var8) * 2.5F * (float) Math.PI / 180.0F;
+        this.field_5132.posZ = MathHelper.cos(entity.ticksAlive * f) * 2.5F * (float) Math.PI / 180.0F;
         if (this.field_5133) {
             this.field_5132.posX = -0.9F;
             this.field_5132.offsetZ = -0.09375F;

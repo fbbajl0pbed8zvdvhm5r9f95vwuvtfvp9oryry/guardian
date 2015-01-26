@@ -3,11 +3,11 @@ package net.minecraft.enchantment;
 import net.minecraft.util.Identifier;
 
 public class BetterLootEnchantment extends Enchantment {
-    protected BetterLootEnchantment(int var1, Identifier var2, int var3, EnchantmentTarget var4) {
-        super(var1, var2, var3, var4);
-        if (var4 == EnchantmentTarget.DIGGER) {
+    protected BetterLootEnchantment(int i, Identifier identifier, int j, EnchantmentTarget enchantmentTarget) {
+        super(i, identifier, j, enchantmentTarget);
+        if (enchantmentTarget == EnchantmentTarget.DIGGER) {
             this.setName("lootBonusDigger");
-        } else if (var4 == EnchantmentTarget.FISHING_ROD) {
+        } else if (enchantmentTarget == EnchantmentTarget.FISHING_ROD) {
             this.setName("lootBonusFishing");
         } else {
             this.setName("lootBonus");
@@ -15,13 +15,13 @@ public class BetterLootEnchantment extends Enchantment {
     }
 
     @Override
-    public int getMinimumPower(int var1) {
-        return 15 + (var1 - 1) * 9;
+    public int getMinimumPower(int level) {
+        return 15 + (level - 1) * 9;
     }
 
     @Override
-    public int getMaximumPower(int var1) {
-        return super.getMinimumPower(var1) + 50;
+    public int getMaximumPower(int level) {
+        return super.getMinimumPower(level) + 50;
     }
 
     @Override
@@ -30,8 +30,8 @@ public class BetterLootEnchantment extends Enchantment {
     }
 
     @Override
-    public boolean differs(Enchantment var1) {
-        return super.differs(var1) && var1.id != SILK_TOUCH.id;
+    public boolean differs(Enchantment other) {
+        return super.differs(other) && other.id != SILK_TOUCH.id;
     }
 }
 

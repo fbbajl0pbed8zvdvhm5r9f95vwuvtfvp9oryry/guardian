@@ -2,9 +2,8 @@ package net.minecraft.server.command;
 
 import com.google.gson.JsonParseException;
 import java.util.List;
-import net.minecraft.class_1983;
-import net.minecraft.class_2586;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.SyntaxException;
@@ -32,82 +31,82 @@ public class TitleCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.title.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 2) {
             throw new IncorrectUsageException("commands.title.usage");
         }
 
-        if (var2.length < 3) {
-            if ("title".equals(var2[1]) || "subtitle".equals(var2[1])) {
+        if (args.length < 3) {
+            if ("title".equals(args[1]) || "subtitle".equals(args[1])) {
                 throw new IncorrectUsageException("commands.title.usage.title");
             }
 
-            if ("times".equals(var2[1])) {
+            if ("times".equals(args[1])) {
                 throw new IncorrectUsageException("commands.title.usage.times");
             }
         }
 
-        ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
-        class_2586 var4 = class_2586.method_10692(var2[1]);
-        if (var4 != class_2586.CLEAR && var4 != class_2586.RESET) {
-            if (var4 == class_2586.TIMES) {
-                if (var2.length != 5) {
+        ServerPlayerEntity serverPlayerEntity = getPlayer(source, args[0]);
+        TitleS2CPacket.Action action = TitleS2CPacket.Action.fromName(args[1]);
+        if (action != TitleS2CPacket.Action.CLEAR && action != TitleS2CPacket.Action.RESET) {
+            if (action == TitleS2CPacket.Action.TIMES) {
+                if (args.length != 5) {
                     throw new IncorrectUsageException("commands.title.usage");
                 }
 
-                int var11 = parseInt(var2[2]);
-                int var12 = parseInt(var2[3]);
-                int var13 = parseInt(var2[4]);
-                TitleS2CPacket var14 = new TitleS2CPacket(var11, var12, var13);
-                var3.networkHandler.sendPacket(var14);
-                run(var1, this, "commands.title.success");
+                int i = parseInt(args[2]);
+                int j = parseInt(args[3]);
+                int k = parseInt(args[4]);
+                TitleS2CPacket titleS2CPacket2 = new TitleS2CPacket(i, j, k);
+                serverPlayerEntity.networkHandler.sendPacket(titleS2CPacket2);
+                run(source, this, "commands.title.success");
             } else {
-                if (var2.length < 3) {
+                if (args.length < 3) {
                     throw new IncorrectUsageException("commands.title.usage");
                 }
 
-                String var10 = method_10706(var2, 2);
+                String string = method_10706(args, 2);
 
-                Text var6;
+                Text text;
                 try {
-                    var6 = class_1983.method_7479(var10);
-                } catch (JsonParseException var9) {
-                    Throwable var8 = ExceptionUtils.getRootCause(var9);
-                    throw new SyntaxException("commands.tellraw.jsonException", var8 == null ? "" : var8.getMessage());
+                    text = Text.Serializer.deserialize(string);
+                } catch (JsonParseException jsonParseException) {
+                    Throwable throwable = ExceptionUtils.getRootCause(jsonParseException);
+                    throw new SyntaxException("commands.tellraw.jsonException", throwable == null ? "" : throwable.getMessage());
                 }
 
-                TitleS2CPacket var7 = new TitleS2CPacket(var4, ChatSerializer.process(var1, var6, var3));
-                var3.networkHandler.sendPacket(var7);
-                run(var1, this, "commands.title.success");
+                TitleS2CPacket titleS2CPacket3 = new TitleS2CPacket(action, ChatSerializer.process(source, text, serverPlayerEntity));
+                serverPlayerEntity.networkHandler.sendPacket(titleS2CPacket3);
+                run(source, this, "commands.title.success");
             }
         } else {
-            if (var2.length != 2) {
+            if (args.length != 2) {
                 throw new IncorrectUsageException("commands.title.usage");
             }
 
-            TitleS2CPacket var5 = new TitleS2CPacket(var4, null);
-            var3.networkHandler.sendPacket(var5);
-            run(var1, this, "commands.title.success");
+            TitleS2CPacket titleS2CPacket = new TitleS2CPacket(action, null);
+            serverPlayerEntity.networkHandler.sendPacket(titleS2CPacket);
+            run(source, this, "commands.title.success");
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, MinecraftServer.getServer().getPlayerNames());
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, MinecraftServer.getServer().getPlayerNames());
         } else {
-            return var2.length == 2 ? method_2894(var2, class_2586.method_10691()) : null;
+            return args.length == 2 ? method_2894(args, TitleS2CPacket.Action.getNames()) : null;
         }
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return index == 0;
     }
 }
 

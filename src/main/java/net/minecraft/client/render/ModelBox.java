@@ -18,107 +18,119 @@ public class ModelBox {
     public final float maxZ;
     public String name;
 
-    public ModelBox(ModelPart var1, int var2, int var3, float var4, float var5, float var6, int var7, int var8, int var9, float var10) {
-        this(var1, var2, var3, var4, var5, var6, var7, var8, var9, var10, var1.mirror);
+    public ModelBox(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n) {
+        this(modelPart, i, j, f, g, h, k, l, m, n, modelPart.mirror);
     }
 
-    public ModelBox(ModelPart var1, int var2, int var3, float var4, float var5, float var6, int var7, int var8, int var9, float var10, boolean var11) {
-        this.minX = var4;
-        this.minY = var5;
-        this.minZ = var6;
-        this.maxX = var4 + var7;
-        this.maxY = var5 + var8;
-        this.maxZ = var6 + var9;
+    public ModelBox(ModelPart modelPart, int i, int j, float f, float g, float h, int k, int l, int m, float n, boolean bl) {
+        this.minX = f;
+        this.minY = g;
+        this.minZ = h;
+        this.maxX = f + k;
+        this.maxY = g + l;
+        this.maxZ = h + m;
         this.positions = new TexturePosition[8];
         this.quads = new TexturedQuad[6];
-        float var12 = var4 + var7;
-        float var13 = var5 + var8;
-        float var14 = var6 + var9;
-        var4 -= var10;
-        var5 -= var10;
-        var6 -= var10;
-        var12 += var10;
-        var13 += var10;
-        var14 += var10;
-        if (var11) {
-            float var15 = var12;
-            var12 = var4;
-            var4 = var15;
+        float o = f + k;
+        float p = g + l;
+        float q = h + m;
+        f -= n;
+        g -= n;
+        h -= n;
+        o += n;
+        p += n;
+        q += n;
+        if (bl) {
+            float r = o;
+            o = f;
+            f = r;
         }
 
-        TexturePosition var30 = new TexturePosition(var4, var5, var6, 0.0F, 0.0F);
-        TexturePosition var16 = new TexturePosition(var12, var5, var6, 0.0F, 8.0F);
-        TexturePosition var17 = new TexturePosition(var12, var13, var6, 8.0F, 8.0F);
-        TexturePosition var18 = new TexturePosition(var4, var13, var6, 8.0F, 0.0F);
-        TexturePosition var19 = new TexturePosition(var4, var5, var14, 0.0F, 0.0F);
-        TexturePosition var20 = new TexturePosition(var12, var5, var14, 0.0F, 8.0F);
-        TexturePosition var21 = new TexturePosition(var12, var13, var14, 8.0F, 8.0F);
-        TexturePosition var22 = new TexturePosition(var4, var13, var14, 8.0F, 0.0F);
-        this.positions[0] = var30;
-        this.positions[1] = var16;
-        this.positions[2] = var17;
-        this.positions[3] = var18;
-        this.positions[4] = var19;
-        this.positions[5] = var20;
-        this.positions[6] = var21;
-        this.positions[7] = var22;
+        TexturePosition texturePosition = new TexturePosition(f, g, h, 0.0F, 0.0F);
+        TexturePosition texturePosition2 = new TexturePosition(o, g, h, 0.0F, 8.0F);
+        TexturePosition texturePosition3 = new TexturePosition(o, p, h, 8.0F, 8.0F);
+        TexturePosition texturePosition4 = new TexturePosition(f, p, h, 8.0F, 0.0F);
+        TexturePosition texturePosition5 = new TexturePosition(f, g, q, 0.0F, 0.0F);
+        TexturePosition texturePosition6 = new TexturePosition(o, g, q, 0.0F, 8.0F);
+        TexturePosition texturePosition7 = new TexturePosition(o, p, q, 8.0F, 8.0F);
+        TexturePosition texturePosition8 = new TexturePosition(f, p, q, 8.0F, 0.0F);
+        this.positions[0] = texturePosition;
+        this.positions[1] = texturePosition2;
+        this.positions[2] = texturePosition3;
+        this.positions[3] = texturePosition4;
+        this.positions[4] = texturePosition5;
+        this.positions[5] = texturePosition6;
+        this.positions[6] = texturePosition7;
+        this.positions[7] = texturePosition8;
         this.quads[0] = new TexturedQuad(
-            new TexturePosition[]{var20, var16, var17, var21},
-            var2 + var9 + var7,
-            var3 + var9,
-            var2 + var9 + var7 + var9,
-            var3 + var9 + var8,
-            var1.textureWidth,
-            var1.textureHeight
+            new TexturePosition[]{texturePosition6, texturePosition2, texturePosition3, texturePosition7},
+            i + m + k,
+            j + m,
+            i + m + k + m,
+            j + m + l,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
         this.quads[1] = new TexturedQuad(
-            new TexturePosition[]{var30, var19, var22, var18}, var2, var3 + var9, var2 + var9, var3 + var9 + var8, var1.textureWidth, var1.textureHeight
+            new TexturePosition[]{texturePosition, texturePosition5, texturePosition8, texturePosition4},
+            i,
+            j + m,
+            i + m,
+            j + m + l,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
         this.quads[2] = new TexturedQuad(
-            new TexturePosition[]{var20, var19, var30, var16}, var2 + var9, var3, var2 + var9 + var7, var3 + var9, var1.textureWidth, var1.textureHeight
+            new TexturePosition[]{texturePosition6, texturePosition5, texturePosition, texturePosition2},
+            i + m,
+            j,
+            i + m + k,
+            j + m,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
         this.quads[3] = new TexturedQuad(
-            new TexturePosition[]{var17, var18, var22, var21},
-            var2 + var9 + var7,
-            var3 + var9,
-            var2 + var9 + var7 + var7,
-            var3,
-            var1.textureWidth,
-            var1.textureHeight
+            new TexturePosition[]{texturePosition3, texturePosition4, texturePosition8, texturePosition7},
+            i + m + k,
+            j + m,
+            i + m + k + k,
+            j,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
         this.quads[4] = new TexturedQuad(
-            new TexturePosition[]{var16, var30, var18, var17},
-            var2 + var9,
-            var3 + var9,
-            var2 + var9 + var7,
-            var3 + var9 + var8,
-            var1.textureWidth,
-            var1.textureHeight
+            new TexturePosition[]{texturePosition2, texturePosition, texturePosition4, texturePosition3},
+            i + m,
+            j + m,
+            i + m + k,
+            j + m + l,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
         this.quads[5] = new TexturedQuad(
-            new TexturePosition[]{var19, var20, var21, var22},
-            var2 + var9 + var7 + var9,
-            var3 + var9,
-            var2 + var9 + var7 + var9 + var7,
-            var3 + var9 + var8,
-            var1.textureWidth,
-            var1.textureHeight
+            new TexturePosition[]{texturePosition5, texturePosition6, texturePosition7, texturePosition8},
+            i + m + k + m,
+            j + m,
+            i + m + k + m + k,
+            j + m + l,
+            modelPart.textureWidth,
+            modelPart.textureHeight
         );
-        if (var11) {
-            for (int var23 = 0; var23 < this.quads.length; var23++) {
-                this.quads[var23].mirror();
+        if (bl) {
+            for (int s = 0; s < this.quads.length; s++) {
+                this.quads[s].mirror();
             }
         }
     }
 
-    public void draw(BufferBuilder var1, float var2) {
-        for (int var3 = 0; var3 < this.quads.length; var3++) {
-            this.quads[var3].draw(var1, var2);
+    public void draw(BufferBuilder builder, float scale) {
+        for (int i = 0; i < this.quads.length; i++) {
+            this.quads[i].draw(builder, scale);
         }
     }
 
-    public ModelBox setName(String var1) {
-        this.name = var1;
+    public ModelBox setName(String name) {
+        this.name = name;
         return this;
     }
 }

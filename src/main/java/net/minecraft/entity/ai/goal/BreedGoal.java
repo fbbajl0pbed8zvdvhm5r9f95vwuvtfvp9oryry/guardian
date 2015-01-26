@@ -19,10 +19,10 @@ public class BreedGoal extends Goal {
     int timer;
     double chance;
 
-    public BreedGoal(AnimalEntity var1, double var2) {
-        this.animal = var1;
-        this.world = var1.world;
-        this.chance = var2;
+    public BreedGoal(AnimalEntity animalEntity, double d) {
+        this.animal = animalEntity;
+        this.world = animalEntity.world;
+        this.chance = d;
         this.setCategoryBits(3);
     }
 
@@ -58,33 +58,34 @@ public class BreedGoal extends Goal {
     }
 
     private AnimalEntity findMate() {
-        float var1 = 8.0F;
-        List var2 = this.world.getEntitiesInBox(this.animal.getClass(), this.animal.getBoundingBox().expand(var1, var1, var1));
-        double var3 = Double.MAX_VALUE;
-        AnimalEntity var5 = null;
+        float f = 8.0F;
+        List<AnimalEntity> list = this.world
+            .getEntitiesInBox((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getBoundingBox().expand(f, f, f));
+        double d = Double.MAX_VALUE;
+        AnimalEntity animalEntity = null;
 
-        for (AnimalEntity var7 : var2) {
-            if (this.animal.canBreedWith(var7) && this.animal.squaredDistanceTo(var7) < var3) {
-                var5 = var7;
-                var3 = this.animal.squaredDistanceTo(var7);
+        for (AnimalEntity animalEntity2 : list) {
+            if (this.animal.canBreedWith(animalEntity2) && this.animal.squaredDistanceTo(animalEntity2) < d) {
+                animalEntity = animalEntity2;
+                d = this.animal.squaredDistanceTo(animalEntity2);
             }
         }
 
-        return var5;
+        return animalEntity;
     }
 
     private void breed() {
-        PassiveEntity var1 = this.animal.breed(this.mate);
-        if (var1 != null) {
-            PlayerEntity var2 = this.animal.getLovingPlayer();
-            if (var2 == null && this.mate.getLovingPlayer() != null) {
-                var2 = this.mate.getLovingPlayer();
+        PassiveEntity passiveEntity = this.animal.breed(this.mate);
+        if (passiveEntity != null) {
+            PlayerEntity playerEntity = this.animal.getLovingPlayer();
+            if (playerEntity == null && this.mate.getLovingPlayer() != null) {
+                playerEntity = this.mate.getLovingPlayer();
             }
 
-            if (var2 != null) {
-                var2.incrementStat(Stats.ANIMALS_BRED);
+            if (playerEntity != null) {
+                playerEntity.incrementStat(Stats.ANIMALS_BRED);
                 if (this.animal instanceof CowEntity) {
-                    var2.incrementStat(AchievementsAndCriterions.BREED_COW);
+                    playerEntity.incrementStat(AchievementsAndCriterions.BREED_COW);
                 }
             }
 
@@ -92,29 +93,23 @@ public class BreedGoal extends Goal {
             this.mate.setAge(6000);
             this.animal.resetLoveTicks();
             this.mate.resetLoveTicks();
-            var1.setAge(-24000);
-            var1.refreshPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
-            this.world.spawnEntity(var1);
-            Random var3 = this.animal.getRandom();
+            passiveEntity.setAge(-24000);
+            passiveEntity.refreshPositionAndAngles(this.animal.x, this.animal.y, this.animal.z, 0.0F, 0.0F);
+            this.world.spawnEntity(passiveEntity);
+            Random random = this.animal.getRandom();
 
-            for (int var4 = 0; var4 < 7; var4++) {
-                double var5 = var3.nextGaussian() * 0.02;
-                double var7 = var3.nextGaussian() * 0.02;
-                double var9 = var3.nextGaussian() * 0.02;
-                this.world
-                    .addParticle(
-                        ParticleType.HEART,
-                        this.animal.x + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
-                        this.animal.y + 0.5 + var3.nextFloat() * this.animal.height,
-                        this.animal.z + var3.nextFloat() * this.animal.width * 2.0F - this.animal.width,
-                        var5,
-                        var7,
-                        var9
-                    );
+            for (int i = 0; i < 7; i++) {
+                double d = random.nextGaussian() * 0.02;
+                double e = random.nextGaussian() * 0.02;
+                double f = random.nextGaussian() * 0.02;
+                double g = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
+                double h = 0.5 + random.nextDouble() * this.animal.height;
+                double j = random.nextDouble() * this.animal.width * 2.0 - this.animal.width;
+                this.world.addParticle(ParticleType.HEART, this.animal.x + g, this.animal.y + h, this.animal.z + j, d, e, f);
             }
 
             if (this.world.getGameRules().getBoolean("doMobLoot")) {
-                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, var3.nextInt(7) + 1));
+                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.animal.x, this.animal.y, this.animal.z, random.nextInt(7) + 1));
             }
         }
     }

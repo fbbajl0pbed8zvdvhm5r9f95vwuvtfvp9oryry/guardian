@@ -4,8 +4,6 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2192;
-import net.minecraft.class_2201;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.item.Item;
@@ -16,23 +14,24 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public abstract class RedSandstoneSlabBlock extends SlabBlock {
     public static final BooleanProperty SEAMLESS = BooleanProperty.of("seamless");
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2201.class);
+    public static final EnumProperty<RedSandstoneSlabBlock.SlabType> VARIANT = EnumProperty.of("variant", RedSandstoneSlabBlock.SlabType.class);
 
     public RedSandstoneSlabBlock() {
         super(Material.STONE);
-        BlockState var1 = this.stateManager.getDefaultState();
+        BlockState blockState = this.stateManager.getDefaultState();
         if (this.isDoubleSlab()) {
-            var1 = var1.with(SEAMLESS, false);
+            blockState = blockState.with(SEAMLESS, false);
         } else {
-            var1 = var1.with(HALF, class_2192.BOTTOM);
+            blockState = blockState.with(HALF, SlabBlock.SlabType.BOTTOM);
         }
 
-        this.setDefaultState(var1.with(VARIANT, class_2201.RED_SANDSTONE));
+        this.setDefaultState(blockState.with(VARIANT, RedSandstoneSlabBlock.SlabType.RED_SANDSTONE));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
@@ -42,66 +41,66 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(Blocks.STONE_SLAB2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(Blocks.STONE_SLAB2);
     }
 
     @Override
-    public String getVariantTranslationKey(int var1) {
-        return super.getTranslationKey() + "." + class_2201.method_8836(var1).method_8838();
+    public String getVariantTranslationKey(int slabType) {
+        return super.getTranslationKey() + "." + RedSandstoneSlabBlock.SlabType.getById(slabType).getName();
     }
 
     @Override
-    public Property getSlabProperty() {
+    public Property<?> getSlabProperty() {
         return VARIANT;
     }
 
     @Override
-    public Object getSlabType(ItemStack var1) {
-        return class_2201.method_8836(var1.getData() & 7);
+    public Object getSlabType(ItemStack stack) {
+        return RedSandstoneSlabBlock.SlabType.getById(stack.getData() & 7);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        BlockState var2 = this.getDefaultState().with(VARIANT, class_2201.method_8836(var1 & 7));
+    public BlockState stateFromData(int data) {
+        BlockState blockState = this.getDefaultState().with(VARIANT, RedSandstoneSlabBlock.SlabType.getById(data & 7));
         if (this.isDoubleSlab()) {
-            var2 = var2.with(SEAMLESS, (var1 & 8) != 0);
+            blockState = blockState.with(SEAMLESS, (data & 8) != 0);
         } else {
-            var2 = var2.with(HALF, (var1 & 8) == 0 ? class_2192.BOTTOM : class_2192.TOP);
+            blockState = blockState.with(HALF, (data & 8) == 0 ? SlabBlock.SlabType.BOTTOM : SlabBlock.SlabType.TOP);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        if (var1 != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB2)) {
-            for (class_2201 var7 : class_2201.values()) {
-                var3.add(new ItemStack(var1, 1, var7.method_8835()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        if (item != Item.fromBlock(Blocks.DOUBLE_STONE_SLAB2)) {
+            for (RedSandstoneSlabBlock.SlabType slabType : RedSandstoneSlabBlock.SlabType.values()) {
+                stacks.add(new ItemStack(item, 1, slabType.getId()));
             }
         }
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        var2 |= ((class_2201)var1.get(VARIANT)).method_8835();
+    public int getData(BlockState state) {
+        int i = 0;
+        i |= state.get(VARIANT).getId();
         if (this.isDoubleSlab()) {
-            if ((Boolean)var1.get(SEAMLESS)) {
-                var2 |= 8;
+            if (state.get(SEAMLESS)) {
+                i |= 8;
             }
-        } else if (var1.get(HALF) == class_2192.TOP) {
-            var2 |= 8;
+        } else if (state.get(HALF) == SlabBlock.SlabType.TOP) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -110,13 +109,64 @@ public abstract class RedSandstoneSlabBlock extends SlabBlock {
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((class_2201)var1.get(VARIANT)).method_8837();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(VARIANT).getColor();
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((class_2201)var1.get(VARIANT)).method_8835();
+    public int getMeta(BlockState state) {
+        return state.get(VARIANT).getId();
+    }
+
+    public enum SlabType implements StringIdentifiable {
+        RED_SANDSTONE(0, "red_sandstone", SandBlock.SandType.RED_SAND.getColor());
+
+        private static final RedSandstoneSlabBlock.SlabType[] TYPES = new RedSandstoneSlabBlock.SlabType[values().length];
+        private final int id;
+        private final String name;
+        private final MaterialColor color;
+
+        SlabType(int i, String string, MaterialColor materialColor) {
+            this.id = i;
+            this.name = string;
+            this.color = materialColor;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        public MaterialColor getColor() {
+            return this.color;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static RedSandstoneSlabBlock.SlabType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        static {
+            for (RedSandstoneSlabBlock.SlabType slabType : values()) {
+                TYPES[slabType.getId()] = slabType;
+            }
+        }
     }
 }
 

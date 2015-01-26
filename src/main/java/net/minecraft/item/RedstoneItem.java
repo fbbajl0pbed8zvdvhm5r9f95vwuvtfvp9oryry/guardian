@@ -14,18 +14,18 @@ public class RedstoneItem extends Item {
     }
 
     @Override
-    public boolean use(ItemStack var1, PlayerEntity var2, World var3, BlockPos var4, Direction var5, float var6, float var7, float var8) {
-        boolean var9 = var3.getBlockState(var4).getBlock().isReplaceable(var3, var4);
-        BlockPos var10 = var9 ? var4 : var4.offset(var5);
-        if (!var2.canModify(var10, var5, var1)) {
+    public boolean use(ItemStack itemStack, PlayerEntity player, World world, BlockPos pos, Direction direction, float facingX, float facingY, float facingZ) {
+        boolean bl = world.getBlockState(pos).getBlock().isReplaceable(world, pos);
+        BlockPos blockPos = bl ? pos : pos.offset(direction);
+        if (!player.canModify(blockPos, direction, itemStack)) {
             return false;
         } else {
-            Block var11 = var3.getBlockState(var10).getBlock();
-            if (!var3.canBlockBePlaced(var11, var10, false, var5, null, var1)) {
+            Block block = world.getBlockState(blockPos).getBlock();
+            if (!world.canBlockBePlaced(block, blockPos, false, direction, null, itemStack)) {
                 return false;
-            } else if (Blocks.REDSTONE_WIRE.canBePlacedAtPos(var3, var10)) {
-                var1.count--;
-                var3.setBlockState(var10, Blocks.REDSTONE_WIRE.getDefaultState());
+            } else if (Blocks.REDSTONE_WIRE.canBePlacedAtPos(world, blockPos)) {
+                itemStack.count--;
+                world.setBlockState(blockPos, Blocks.REDSTONE_WIRE.getDefaultState());
                 return true;
             } else {
                 return false;

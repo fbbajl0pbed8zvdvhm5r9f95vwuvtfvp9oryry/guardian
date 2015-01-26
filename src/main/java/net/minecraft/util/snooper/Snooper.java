@@ -5,19 +5,19 @@ import java.lang.management.ManagementFactory;
 import java.lang.management.RuntimeMXBean;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Timer;
+import java.util.TimerTask;
 import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4975;
+import net.minecraft.client.util.NetworkUtils;
 
 public class Snooper {
-    private final Map systemInfo = Maps.newHashMap();
-    private final Map gameInfo = Maps.newHashMap();
+    private final Map<String, Object> systemInfo = Maps.newHashMap();
+    private final Map<String, Object> gameInfo = Maps.newHashMap();
     private final String token = UUID.randomUUID().toString();
     private final URL snooperUrl;
     private final Snoopable snooped;
@@ -27,22 +27,40 @@ public class Snooper {
     private boolean active;
     private int snooperCount;
 
-    public Snooper(String var1, Snoopable var2, long var3) {
+    public Snooper(String string, Snoopable snoopable, long l) {
         try {
-            this.snooperUrl = new URL("http://snoop.minecraft.net/" + var1 + "?version=" + 2);
-        } catch (MalformedURLException var6) {
+            this.snooperUrl = new URL("http://snoop.minecraft.net/" + string + "?version=" + 2);
+        } catch (MalformedURLException malformedURLException) {
             throw new IllegalArgumentException();
         }
 
-        this.snooped = var2;
-        this.startTime = var3;
+        this.snooped = snoopable;
+        this.startTime = l;
     }
 
     public void setActive() {
         if (!this.active) {
             this.active = true;
             this.addJavaInfo();
-            this.timer.schedule(new class_4975(this), 0L, 900000L);
+            this.timer.schedule(new TimerTask() {
+                @Override
+                public void run() {
+                    if (Snooper.this.snooped.isSnooperEnabled()) {
+                        Map<String, Object> map;
+                        synchronized (Snooper.this.lock) {
+                            map = Maps.newHashMap(Snooper.this.gameInfo);
+                            if (Snooper.this.snooperCount == 0) {
+                                map.putAll(Snooper.this.systemInfo);
+                            }
+
+                            map.put("snooper_count", Snooper.this.snooperCount++);
+                            map.put("snooper_token", Snooper.this.token);
+                        }
+
+                        NetworkUtils.post(Snooper.this.snooperUrl, map, true);
+                    }
+                }
+            }, 0L, 900000L);
         }
     }
 
@@ -54,22 +72,22 @@ public class Snooper {
         this.addSystemInfo("os_version", System.getProperty("os.version"));
         this.addSystemInfo("os_architecture", System.getProperty("os.arch"));
         this.addSystemInfo("java_version", System.getProperty("java.version"));
-        this.addGameInfo("version", "1.8.2-pre4");
+        this.addGameInfo("version", "1.8.2-pre5");
         this.snooped.addSnooper(this);
     }
 
     private void addJvmArgs() {
-        RuntimeMXBean var1 = ManagementFactory.getRuntimeMXBean();
-        List var2 = var1.getInputArguments();
-        int var3 = 0;
+        RuntimeMXBean runtimeMXBean = ManagementFactory.getRuntimeMXBean();
+        List<String> list = runtimeMXBean.getInputArguments();
+        int i = 0;
 
-        for (String var5 : var2) {
-            if (var5.startsWith("-X")) {
-                this.addGameInfo("jvm_arg[" + var3++ + "]", var5);
+        for (String string : list) {
+            if (string.startsWith("-X")) {
+                this.addGameInfo("jvm_arg[" + i++ + "]", string);
             }
         }
 
-        this.addGameInfo("jvm_args", var3);
+        this.addGameInfo("jvm_args", i);
     }
 
     public void addCpuInfo() {
@@ -80,33 +98,33 @@ public class Snooper {
         this.snooped.addSnooperInfo(this);
     }
 
-    public void addGameInfo(String var1, Object var2) {
+    public void addGameInfo(String key, Object value) {
         synchronized (this.lock) {
-            this.gameInfo.put(var1, var2);
+            this.gameInfo.put(key, value);
         }
     }
 
-    public void addSystemInfo(String var1, Object var2) {
+    public void addSystemInfo(String key, Object value) {
         synchronized (this.lock) {
-            this.systemInfo.put(var1, var2);
+            this.systemInfo.put(key, value);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Map getAllInfo() {
-        LinkedHashMap var1 = Maps.newLinkedHashMap();
+    public Map<String, String> getAllInfo() {
+        Map<String, String> map = Maps.newLinkedHashMap();
         synchronized (this.lock) {
             this.addCpuInfo();
 
-            for (Entry var4 : this.systemInfo.entrySet()) {
-                var1.put(var4.getKey(), var4.getValue().toString());
+            for (Entry<String, Object> entry : this.systemInfo.entrySet()) {
+                map.put(entry.getKey(), entry.getValue().toString());
             }
 
-            for (Entry var8 : this.gameInfo.entrySet()) {
-                var1.put(var8.getKey(), var8.getValue().toString());
+            for (Entry<String, Object> entry2 : this.gameInfo.entrySet()) {
+                map.put(entry2.getKey(), entry2.getValue().toString());
             }
 
-            return var1;
+            return map;
         }
     }
 

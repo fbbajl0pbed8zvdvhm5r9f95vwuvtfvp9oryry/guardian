@@ -1,7 +1,7 @@
 package net.minecraft.recipe;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.ItemStack;
@@ -14,139 +14,142 @@ public class FireworkRecipeType implements RecipeType {
     private ItemStack ingredient;
 
     @Override
-    public boolean matches(CraftingInventory var1, World var2) {
+    public boolean matches(CraftingInventory inventory, World world) {
         this.ingredient = null;
-        int var3 = 0;
-        int var4 = 0;
-        int var5 = 0;
-        int var6 = 0;
-        int var7 = 0;
-        int var8 = 0;
+        int i = 0;
+        int j = 0;
+        int k = 0;
+        int l = 0;
+        int m = 0;
+        int n = 0;
 
-        for (int var9 = 0; var9 < var1.getInvSize(); var9++) {
-            ItemStack var10 = var1.getInvStack(var9);
-            if (var10 != null) {
-                if (var10.getItem() == Items.GUNPOWDER) {
-                    var4++;
-                } else if (var10.getItem() == Items.FIREWORK_CHARGE) {
-                    var6++;
-                } else if (var10.getItem() == Items.DYE) {
-                    var5++;
-                } else if (var10.getItem() == Items.PAPER) {
-                    var3++;
-                } else if (var10.getItem() == Items.GLOWSTONE_DUST) {
-                    var7++;
-                } else if (var10.getItem() == Items.DIAMOND) {
-                    var7++;
-                } else if (var10.getItem() == Items.FIRE_CHARGE) {
-                    var8++;
-                } else if (var10.getItem() == Items.FEATHER) {
-                    var8++;
-                } else if (var10.getItem() == Items.GOLD_NUGGET) {
-                    var8++;
+        for (int o = 0; o < inventory.getInvSize(); o++) {
+            ItemStack itemStack = inventory.getInvStack(o);
+            if (itemStack != null) {
+                if (itemStack.getItem() == Items.GUNPOWDER) {
+                    j++;
+                } else if (itemStack.getItem() == Items.FIREWORK_CHARGE) {
+                    l++;
+                } else if (itemStack.getItem() == Items.DYE) {
+                    k++;
+                } else if (itemStack.getItem() == Items.PAPER) {
+                    i++;
+                } else if (itemStack.getItem() == Items.GLOWSTONE_DUST) {
+                    m++;
+                } else if (itemStack.getItem() == Items.DIAMOND) {
+                    m++;
+                } else if (itemStack.getItem() == Items.FIRE_CHARGE) {
+                    n++;
+                } else if (itemStack.getItem() == Items.FEATHER) {
+                    n++;
+                } else if (itemStack.getItem() == Items.GOLD_NUGGET) {
+                    n++;
                 } else {
-                    if (var10.getItem() != Items.SKULL) {
+                    if (itemStack.getItem() != Items.SKULL) {
                         return false;
                     }
 
-                    var8++;
+                    n++;
                 }
             }
         }
 
-        var7 += var5 + var8;
-        if (var4 > 3 || var3 > 1) {
+        m += k + n;
+        if (j > 3 || i > 1) {
             return false;
         }
 
-        if (var4 >= 1 && var3 == 1 && var7 == 0) {
+        if (j >= 1 && i == 1 && m == 0) {
             this.ingredient = new ItemStack(Items.FIREWORKS);
-            if (var6 > 0) {
-                NbtCompound var18 = new NbtCompound();
-                NbtCompound var22 = new NbtCompound();
-                NbtList var26 = new NbtList();
+            if (l > 0) {
+                NbtCompound nbtCompound = new NbtCompound();
+                NbtCompound nbtCompound2 = new NbtCompound();
+                NbtList nbtList = new NbtList();
 
-                for (int var27 = 0; var27 < var1.getInvSize(); var27++) {
-                    ItemStack var29 = var1.getInvStack(var27);
-                    if (var29 != null && var29.getItem() == Items.FIREWORK_CHARGE && var29.hasNbt() && var29.getNbt().contains("Explosion", 10)) {
-                        var26.add(var29.getNbt().getCompound("Explosion"));
+                for (int p = 0; p < inventory.getInvSize(); p++) {
+                    ItemStack itemStack2 = inventory.getInvStack(p);
+                    if (itemStack2 != null
+                        && itemStack2.getItem() == Items.FIREWORK_CHARGE
+                        && itemStack2.hasNbt()
+                        && itemStack2.getNbt().contains("Explosion", 10)) {
+                        nbtList.add(itemStack2.getNbt().getCompound("Explosion"));
                     }
                 }
 
-                var22.put("Explosions", var26);
-                var22.putByte("Flight", (byte)var4);
-                var18.put("Fireworks", var22);
-                this.ingredient.setNbt(var18);
+                nbtCompound2.put("Explosions", nbtList);
+                nbtCompound2.putByte("Flight", (byte)j);
+                nbtCompound.put("Fireworks", nbtCompound2);
+                this.ingredient.setNbt(nbtCompound);
             }
 
             return true;
-        } else if (var4 == 1 && var3 == 0 && var6 == 0 && var5 > 0 && var8 <= 1) {
+        } else if (j == 1 && i == 0 && l == 0 && k > 0 && n <= 1) {
             this.ingredient = new ItemStack(Items.FIREWORK_CHARGE);
-            NbtCompound var17 = new NbtCompound();
-            NbtCompound var21 = new NbtCompound();
-            byte var25 = 0;
-            ArrayList var12 = Lists.newArrayList();
+            NbtCompound nbtCompound3 = new NbtCompound();
+            NbtCompound nbtCompound4 = new NbtCompound();
+            byte b = 0;
+            List<Integer> list = Lists.newArrayList();
 
-            for (int var13 = 0; var13 < var1.getInvSize(); var13++) {
-                ItemStack var14 = var1.getInvStack(var13);
-                if (var14 != null) {
-                    if (var14.getItem() == Items.DYE) {
-                        var12.add(DyeItem.COLORS[var14.getData() & 15]);
-                    } else if (var14.getItem() == Items.GLOWSTONE_DUST) {
-                        var21.putBoolean("Flicker", true);
-                    } else if (var14.getItem() == Items.DIAMOND) {
-                        var21.putBoolean("Trail", true);
-                    } else if (var14.getItem() == Items.FIRE_CHARGE) {
-                        var25 = 1;
-                    } else if (var14.getItem() == Items.FEATHER) {
-                        var25 = 4;
-                    } else if (var14.getItem() == Items.GOLD_NUGGET) {
-                        var25 = 2;
-                    } else if (var14.getItem() == Items.SKULL) {
-                        var25 = 3;
+            for (int q = 0; q < inventory.getInvSize(); q++) {
+                ItemStack itemStack3 = inventory.getInvStack(q);
+                if (itemStack3 != null) {
+                    if (itemStack3.getItem() == Items.DYE) {
+                        list.add(DyeItem.COLORS[itemStack3.getData() & 15]);
+                    } else if (itemStack3.getItem() == Items.GLOWSTONE_DUST) {
+                        nbtCompound4.putBoolean("Flicker", true);
+                    } else if (itemStack3.getItem() == Items.DIAMOND) {
+                        nbtCompound4.putBoolean("Trail", true);
+                    } else if (itemStack3.getItem() == Items.FIRE_CHARGE) {
+                        b = 1;
+                    } else if (itemStack3.getItem() == Items.FEATHER) {
+                        b = 4;
+                    } else if (itemStack3.getItem() == Items.GOLD_NUGGET) {
+                        b = 2;
+                    } else if (itemStack3.getItem() == Items.SKULL) {
+                        b = 3;
                     }
                 }
             }
 
-            int[] var28 = new int[var12.size()];
+            int[] is = new int[list.size()];
 
-            for (int var30 = 0; var30 < var28.length; var30++) {
-                var28[var30] = (Integer)var12.get(var30);
+            for (int r = 0; r < is.length; r++) {
+                is[r] = list.get(r);
             }
 
-            var21.putIntArray("Colors", var28);
-            var21.putByte("Type", var25);
-            var17.put("Explosion", var21);
-            this.ingredient.setNbt(var17);
+            nbtCompound4.putIntArray("Colors", is);
+            nbtCompound4.putByte("Type", b);
+            nbtCompound3.put("Explosion", nbtCompound4);
+            this.ingredient.setNbt(nbtCompound3);
             return true;
-        } else if (var4 == 0 && var3 == 0 && var6 == 1 && var5 > 0 && var5 == var7) {
-            ArrayList var16 = Lists.newArrayList();
+        } else if (j == 0 && i == 0 && l == 1 && k > 0 && k == m) {
+            List<Integer> list2 = Lists.newArrayList();
 
-            for (int var19 = 0; var19 < var1.getInvSize(); var19++) {
-                ItemStack var11 = var1.getInvStack(var19);
-                if (var11 != null) {
-                    if (var11.getItem() == Items.DYE) {
-                        var16.add(DyeItem.COLORS[var11.getData() & 15]);
-                    } else if (var11.getItem() == Items.FIREWORK_CHARGE) {
-                        this.ingredient = var11.copy();
+            for (int s = 0; s < inventory.getInvSize(); s++) {
+                ItemStack itemStack4 = inventory.getInvStack(s);
+                if (itemStack4 != null) {
+                    if (itemStack4.getItem() == Items.DYE) {
+                        list2.add(DyeItem.COLORS[itemStack4.getData() & 15]);
+                    } else if (itemStack4.getItem() == Items.FIREWORK_CHARGE) {
+                        this.ingredient = itemStack4.copy();
                         this.ingredient.count = 1;
                     }
                 }
             }
 
-            int[] var20 = new int[var16.size()];
+            int[] js = new int[list2.size()];
 
-            for (int var23 = 0; var23 < var20.length; var23++) {
-                var20[var23] = (Integer)var16.get(var23);
+            for (int t = 0; t < js.length; t++) {
+                js[t] = list2.get(t);
             }
 
             if (this.ingredient != null && this.ingredient.hasNbt()) {
-                NbtCompound var24 = this.ingredient.getNbt().getCompound("Explosion");
-                if (var24 == null) {
+                NbtCompound nbtCompound5 = this.ingredient.getNbt().getCompound("Explosion");
+                if (nbtCompound5 == null) {
                     return false;
                 }
 
-                var24.putIntArray("FadeColors", var20);
+                nbtCompound5.putIntArray("FadeColors", js);
                 return true;
             } else {
                 return false;
@@ -157,7 +160,7 @@ public class FireworkRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack getResult(CraftingInventory var1) {
+    public ItemStack getResult(CraftingInventory inventory) {
         return this.ingredient.copy();
     }
 
@@ -172,17 +175,17 @@ public class FireworkRecipeType implements RecipeType {
     }
 
     @Override
-    public ItemStack[] getRemainders(CraftingInventory var1) {
-        ItemStack[] var2 = new ItemStack[var1.getInvSize()];
+    public ItemStack[] getRemainders(CraftingInventory inventory) {
+        ItemStack[] itemStacks = new ItemStack[inventory.getInvSize()];
 
-        for (int var3 = 0; var3 < var2.length; var3++) {
-            ItemStack var4 = var1.getInvStack(var3);
-            if (var4 != null && var4.getItem().isFood()) {
-                var2[var3] = new ItemStack(var4.getItem().getRecipeRemainder());
+        for (int i = 0; i < itemStacks.length; i++) {
+            ItemStack itemStack = inventory.getInvStack(i);
+            if (itemStack != null && itemStack.getItem().isFood()) {
+                itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
             }
         }
 
-        return var2;
+        return itemStacks;
     }
 }
 

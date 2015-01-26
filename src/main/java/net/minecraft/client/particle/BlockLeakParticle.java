@@ -14,10 +14,10 @@ public class BlockLeakParticle extends Particle {
     private Material material;
     private int ticks;
 
-    protected BlockLeakParticle(World var1, double var2, double var4, double var6, Material var8) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected BlockLeakParticle(World world, double d, double e, double f, Material material) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
-        if (var8 == Material.WATER) {
+        if (material == Material.WATER) {
             this.red = 0.0F;
             this.green = 0.0F;
             this.blue = 1.0F;
@@ -30,20 +30,20 @@ public class BlockLeakParticle extends Particle {
         this.setMiscTexture(113);
         this.setBounds(0.01F, 0.01F);
         this.gravityStrength = 0.06F;
-        this.material = var8;
+        this.material = material;
         this.ticks = 40;
         this.maxAge = (int)(64.0 / (Math.random() * 0.8 + 0.2));
         this.velocityX = this.velocityY = this.velocityZ = 0.0;
     }
 
     @Override
-    public int getLightmapCoordinates(float var1) {
-        return this.material == Material.WATER ? super.getLightmapCoordinates(var1) : 257;
+    public int getLightmapCoordinates(float f) {
+        return this.material == Material.WATER ? super.getLightmapCoordinates(f) : 257;
     }
 
     @Override
-    public float getBrightnessAtEyes(float var1) {
-        return this.material == Material.WATER ? super.getBrightnessAtEyes(var1) : 1.0F;
+    public float getBrightnessAtEyes(float f) {
+        return this.material == Material.WATER ? super.getBrightnessAtEyes(f) : 1.0F;
     }
 
     @Override
@@ -91,19 +91,35 @@ public class BlockLeakParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        BlockPos var1 = new BlockPos(this);
-        BlockState var2 = this.world.getBlockState(var1);
-        Material var3 = var2.getBlock().getMaterial();
-        if (var3.isFluid() || var3.isSolid()) {
-            double var4 = 0.0;
-            if (var2.getBlock() instanceof AbstractFluidBlock) {
-                var4 = AbstractFluidBlock.getHeightPercent((Integer)var2.get(AbstractFluidBlock.LEVEL));
+        BlockPos blockPos = new BlockPos(this);
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Material material = blockState.getBlock().getMaterial();
+        if (material.isFluid() || material.isSolid()) {
+            double d = 0.0;
+            if (blockState.getBlock() instanceof AbstractFluidBlock) {
+                d = AbstractFluidBlock.getHeightPercent(blockState.get(AbstractFluidBlock.LEVEL));
             }
 
-            double var6 = MathHelper.floor(this.y) + 1 - var4;
-            if (this.y < var6) {
+            double e = MathHelper.floor(this.y) + 1 - d;
+            if (this.y < e) {
                 this.remove();
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class LavaDripFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new BlockLeakParticle(world, x, y, z, Material.LAVA);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class WaterDripFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new BlockLeakParticle(world, x, y, z, Material.WATER);
         }
     }
 }

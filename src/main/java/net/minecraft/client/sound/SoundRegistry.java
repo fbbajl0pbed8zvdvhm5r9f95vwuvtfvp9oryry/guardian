@@ -4,20 +4,21 @@ import com.google.common.collect.Maps;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.MutableRegistry;
 
 @Environment(EnvType.CLIENT)
-public class SoundRegistry extends MutableRegistry {
-    private Map sounds;
+public class SoundRegistry extends MutableRegistry<Identifier, WeightedSoundSet> {
+    private Map<Identifier, WeightedSoundSet> sounds;
 
     @Override
-    protected Map createMap() {
+    protected Map<Identifier, WeightedSoundSet> createMap() {
         this.sounds = Maps.newHashMap();
         return this.sounds;
     }
 
-    public void add(WeightedSoundSet var1) {
-        this.put(var1.getIdentifier(), var1);
+    public void add(WeightedSoundSet set) {
+        this.put(set.getIdentifier(), set);
     }
 
     public void clearRegistry() {

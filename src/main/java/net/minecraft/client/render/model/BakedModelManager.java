@@ -11,31 +11,31 @@ import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class BakedModelManager implements ResourceReloadListener {
-    private Registry bakedModels;
+    private Registry<ModelIdentifier, BakedModel> bakedModels;
     private final SpriteAtlasTexture atlas;
     private final BlockModelShapes shapes;
     private BakedModel bakedModel;
 
-    public BakedModelManager(SpriteAtlasTexture var1) {
-        this.atlas = var1;
+    public BakedModelManager(SpriteAtlasTexture spriteAtlasTexture) {
+        this.atlas = spriteAtlasTexture;
         this.shapes = new BlockModelShapes(this);
     }
 
     @Override
-    public void reload(ResourceManager var1) {
-        ModelLoader var2 = new ModelLoader(var1, this.atlas, this.shapes);
-        this.bakedModels = var2.method_10383();
-        this.bakedModel = (BakedModel)this.bakedModels.get(ModelLoader.MISSING_ID);
+    public void reload(ResourceManager resourceManager) {
+        ModelLoader modelLoader = new ModelLoader(resourceManager, this.atlas, this.shapes);
+        this.bakedModels = modelLoader.method_10383();
+        this.bakedModel = this.bakedModels.get(ModelLoader.MISSING_ID);
         this.shapes.reload();
     }
 
-    public BakedModel getByIdentifier(ModelIdentifier var1) {
-        if (var1 == null) {
+    public BakedModel getByIdentifier(ModelIdentifier identifier) {
+        if (identifier == null) {
             return this.bakedModel;
         }
 
-        BakedModel var2 = (BakedModel)this.bakedModels.get(var1);
-        return var2 == null ? this.bakedModel : var2;
+        BakedModel bakedModel = this.bakedModels.get(identifier);
+        return bakedModel == null ? this.bakedModel : bakedModel;
     }
 
     public BakedModel getBakedModel() {

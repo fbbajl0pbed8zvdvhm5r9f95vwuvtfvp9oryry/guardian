@@ -17,45 +17,45 @@ public abstract class EntityModel {
     public float handSwingProgress;
     public boolean riding;
     public boolean child = true;
-    public List parts = Lists.newArrayList();
-    private Map textureMap = Maps.newHashMap();
+    public List<ModelPart> parts = Lists.newArrayList();
+    private Map<String, TextureOffset> textureMap = Maps.newHashMap();
     public int textureWidth = 64;
     public int textureHeight = 32;
 
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
     }
 
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
     }
 
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
     }
 
-    public ModelPart method_4273(Random var1) {
-        return (ModelPart)this.parts.get(var1.nextInt(this.parts.size()));
+    public ModelPart method_4273(Random random) {
+        return this.parts.get(random.nextInt(this.parts.size()));
     }
 
-    protected void putTexture(String var1, int var2, int var3) {
-        this.textureMap.put(var1, new TextureOffset(var2, var3));
+    protected void putTexture(String id, int x, int y) {
+        this.textureMap.put(id, new TextureOffset(x, y));
     }
 
-    public TextureOffset getTexture(String var1) {
-        return (TextureOffset)this.textureMap.get(var1);
+    public TextureOffset getTexture(String id) {
+        return this.textureMap.get(id);
     }
 
-    public static void copyModelPart(ModelPart var0, ModelPart var1) {
-        var1.posX = var0.posX;
-        var1.posY = var0.posY;
-        var1.posZ = var0.posZ;
-        var1.pivotX = var0.pivotX;
-        var1.pivotY = var0.pivotY;
-        var1.pivotZ = var0.pivotZ;
+    public static void copyModelPart(ModelPart first, ModelPart second) {
+        second.posX = first.posX;
+        second.posY = first.posY;
+        second.posZ = first.posZ;
+        second.pivotX = first.pivotX;
+        second.pivotY = first.pivotY;
+        second.pivotZ = first.pivotZ;
     }
 
-    public void copy(EntityModel var1) {
-        this.handSwingProgress = var1.handSwingProgress;
-        this.riding = var1.riding;
-        this.child = var1.child;
+    public void copy(EntityModel model) {
+        this.handSwingProgress = model.handSwingProgress;
+        this.riding = model.riding;
+        this.child = model.child;
     }
 }
 

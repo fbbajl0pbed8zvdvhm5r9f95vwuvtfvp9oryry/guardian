@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
@@ -13,7 +14,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
-public class PlayerSpawnS2CPacket implements Packet {
+public class PlayerSpawnS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private UUID uuid;
     private int x;
@@ -23,56 +24,56 @@ public class PlayerSpawnS2CPacket implements Packet {
     private byte pitch;
     private int handStackId;
     private DataTracker tracker;
-    private List dataTrackerEntries;
+    private List<DataTracker.DataEntry> dataTrackerEntries;
 
     public PlayerSpawnS2CPacket() {
     }
 
-    public PlayerSpawnS2CPacket(PlayerEntity var1) {
-        this.id = var1.getEntityId();
-        this.uuid = var1.getGameProfile().getId();
-        this.x = MathHelper.floor(var1.x * 32.0);
-        this.y = MathHelper.floor(var1.y * 32.0);
-        this.z = MathHelper.floor(var1.z * 32.0);
-        this.yaw = (byte)(var1.yaw * 256.0F / 360.0F);
-        this.pitch = (byte)(var1.pitch * 256.0F / 360.0F);
-        ItemStack var2 = var1.inventory.getMainHandStack();
-        this.handStackId = var2 == null ? 0 : Item.getRawId(var2.getItem());
-        this.tracker = var1.getDataTracker();
+    public PlayerSpawnS2CPacket(PlayerEntity playerEntity) {
+        this.id = playerEntity.getEntityId();
+        this.uuid = playerEntity.getGameProfile().getId();
+        this.x = MathHelper.floor(playerEntity.x * 32.0);
+        this.y = MathHelper.floor(playerEntity.y * 32.0);
+        this.z = MathHelper.floor(playerEntity.z * 32.0);
+        this.yaw = (byte)(playerEntity.yaw * 256.0F / 360.0F);
+        this.pitch = (byte)(playerEntity.pitch * 256.0F / 360.0F);
+        ItemStack itemStack = playerEntity.inventory.getMainHandStack();
+        this.handStackId = itemStack == null ? 0 : Item.getRawId(itemStack.getItem());
+        this.tracker = playerEntity.getDataTracker();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.uuid = var1.readUuid();
-        this.x = var1.readInt();
-        this.y = var1.readInt();
-        this.z = var1.readInt();
-        this.yaw = var1.readByte();
-        this.pitch = var1.readByte();
-        this.handStackId = var1.readShort();
-        this.dataTrackerEntries = DataTracker.deserializePacket(var1);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.uuid = buf.readUuid();
+        this.x = buf.readInt();
+        this.y = buf.readInt();
+        this.z = buf.readInt();
+        this.yaw = buf.readByte();
+        this.pitch = buf.readByte();
+        this.handStackId = buf.readShort();
+        this.dataTrackerEntries = DataTracker.deserializePacket(buf);
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeUUID(this.uuid);
-        var1.writeInt(this.x);
-        var1.writeInt(this.y);
-        var1.writeInt(this.z);
-        var1.writeByte(this.yaw);
-        var1.writeByte(this.pitch);
-        var1.writeShort(this.handStackId);
-        this.tracker.write(var1);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeUUID(this.uuid);
+        buf.writeInt(this.x);
+        buf.writeInt(this.y);
+        buf.writeInt(this.z);
+        buf.writeByte(this.yaw);
+        buf.writeByte(this.pitch);
+        buf.writeShort(this.handStackId);
+        this.tracker.write(buf);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onPlayerSpawn(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onPlayerSpawn(this);
     }
 
     @Environment(EnvType.CLIENT)
-    public List getDataTrackerEntries() {
+    public List<DataTracker.DataEntry> getDataTrackerEntries() {
         if (this.dataTrackerEntries == null) {
             this.dataTrackerEntries = this.tracker.getEntries();
         }

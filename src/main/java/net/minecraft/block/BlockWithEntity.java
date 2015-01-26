@@ -8,24 +8,24 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public abstract class BlockWithEntity extends Block implements BlockEntityProvider {
-    protected BlockWithEntity(Material var1) {
-        this(var1, var1.getColor());
+    protected BlockWithEntity(Material material) {
+        this(material, material.getColor());
     }
 
-    protected BlockWithEntity(Material var1, MaterialColor var2) {
-        super(var1, var2);
+    protected BlockWithEntity(Material material, MaterialColor materialColor) {
+        super(material, materialColor);
         this.blockEntity = true;
     }
 
-    protected boolean isAdjacentToCactus(World var1, BlockPos var2, Direction var3) {
-        return var1.getBlockState(var2.offset(var3)).getBlock().getMaterial() == Material.CACTUS;
+    protected boolean isAdjacentToCactus(World world, BlockPos pos, Direction dir) {
+        return world.getBlockState(pos.offset(dir)).getBlock().getMaterial() == Material.CACTUS;
     }
 
-    protected boolean isAdjacentToCactus(World var1, BlockPos var2) {
-        return this.isAdjacentToCactus(var1, var2, Direction.NORTH)
-            || this.isAdjacentToCactus(var1, var2, Direction.SOUTH)
-            || this.isAdjacentToCactus(var1, var2, Direction.WEST)
-            || this.isAdjacentToCactus(var1, var2, Direction.EAST);
+    protected boolean isAdjacentToCactus(World world, BlockPos pos) {
+        return this.isAdjacentToCactus(world, pos, Direction.NORTH)
+            || this.isAdjacentToCactus(world, pos, Direction.SOUTH)
+            || this.isAdjacentToCactus(world, pos, Direction.WEST)
+            || this.isAdjacentToCactus(world, pos, Direction.EAST);
     }
 
     @Override
@@ -34,16 +34,16 @@ public abstract class BlockWithEntity extends Block implements BlockEntityProvid
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        super.onBreaking(var1, var2, var3);
-        var1.removeBlockEntity(var2);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        super.onBreaking(world, pos, state);
+        world.removeBlockEntity(pos);
     }
 
     @Override
-    public boolean onEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
-        super.onEvent(var1, var2, var3, var4, var5);
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        return var6 == null ? false : var6.onBlockAction(var4, var5);
+    public boolean onEvent(World world, BlockPos pos, BlockState state, int id, int data) {
+        super.onEvent(world, pos, state, id, data);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        return blockEntity == null ? false : blockEntity.onBlockAction(id, data);
     }
 }
 

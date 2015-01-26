@@ -7,58 +7,57 @@ import java.nio.ByteBuffer;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2525;
 import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BufferRenderer {
-    public void draw(BufferBuilder var1) {
-        if (var1.getVertexCount() > 0) {
-            VertexFormat var2 = var1.getFormat();
-            int var3 = var2.getVertexSize();
-            ByteBuffer var4 = var1.getByteBuffer();
-            List var5 = var2.getElements();
+    public void draw(BufferBuilder builder) {
+        if (builder.getVertexCount() > 0) {
+            VertexFormat vertexFormat = builder.getFormat();
+            int i = vertexFormat.getVertexSize();
+            ByteBuffer byteBuffer = builder.getByteBuffer();
+            List<VertexFormatElement> list = vertexFormat.getElements();
 
-            for (int var6 = 0; var6 < var5.size(); var6++) {
-                VertexFormatElement var7 = (VertexFormatElement)var5.get(var6);
-                class_2525 var8 = var7.method_10349();
-                int var9 = var7.method_10347().method_10356();
-                int var10 = var7.getIndex();
-                ((Buffer)var4).position(var2.getIndex(var6));
-                switch (var8) {
+            for (int j = 0; j < list.size(); j++) {
+                VertexFormatElement vertexFormatElement = list.get(j);
+                VertexFormatElement.Type type = vertexFormatElement.getType();
+                int k = vertexFormatElement.getFormat().getGlId();
+                int l = vertexFormatElement.getIndex();
+                ((Buffer)byteBuffer).position(vertexFormat.getIndex(j));
+                switch (type) {
                     case POSITION:
-                        GL11.glVertexPointer(var7.getCount(), var9, var3, var4);
+                        GL11.glVertexPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
                         GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
                         break;
                     case UV:
-                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var10);
-                        GL11.glTexCoordPointer(var7.getCount(), var9, var3, var4);
+                        GLX.gl13ClientActiveTexture(GLX.textureUnit + l);
+                        GL11.glTexCoordPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
                         GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                         GLX.gl13ClientActiveTexture(GLX.textureUnit);
                         break;
                     case COLOR:
-                        GL11.glColorPointer(var7.getCount(), var9, var3, var4);
+                        GL11.glColorPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
                         GL11.glEnableClientState(GL11.GL_COLOR_ARRAY);
                         break;
                     case NORMAL:
-                        GL11.glNormalPointer(var9, var3, var4);
+                        GL11.glNormalPointer(k, i, byteBuffer);
                         GL11.glEnableClientState(GL11.GL_NORMAL_ARRAY);
                 }
             }
 
-            GL11.glDrawArrays(var1.getDrawMode(), 0, var1.getVertexCount());
-            int var11 = 0;
+            GL11.glDrawArrays(builder.getDrawMode(), 0, builder.getVertexCount());
+            int m = 0;
 
-            for (int var12 = var5.size(); var11 < var12; var11++) {
-                VertexFormatElement var13 = (VertexFormatElement)var5.get(var11);
-                class_2525 var14 = var13.method_10349();
-                int var15 = var13.getIndex();
-                switch (var14) {
+            for (int n = list.size(); m < n; m++) {
+                VertexFormatElement vertexFormatElement2 = list.get(m);
+                VertexFormatElement.Type type2 = vertexFormatElement2.getType();
+                int o = vertexFormatElement2.getIndex();
+                switch (type2) {
                     case POSITION:
                         GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
                         break;
                     case UV:
-                        GLX.gl13ClientActiveTexture(GLX.textureUnit + var15);
+                        GLX.gl13ClientActiveTexture(GLX.textureUnit + o);
                         GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
                         GLX.gl13ClientActiveTexture(GLX.textureUnit);
                         break;
@@ -72,7 +71,7 @@ public class BufferRenderer {
             }
         }
 
-        var1.reset();
+        builder.reset();
     }
 }
 

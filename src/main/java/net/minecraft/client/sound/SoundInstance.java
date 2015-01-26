@@ -2,7 +2,6 @@ package net.minecraft.client.sound;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_1901;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
@@ -23,6 +22,22 @@ public interface SoundInstance {
 
     float getZ();
 
-    class_1901 method_7081();
+    SoundInstance.AttenuationType getAttenuationType();
+
+    @Environment(EnvType.CLIENT)
+    enum AttenuationType {
+        NONE(0),
+        LINEAR(2);
+
+        private final int integer;
+
+        AttenuationType(int i) {
+            this.integer = i;
+        }
+
+        public int getInteger() {
+            return this.integer;
+        }
+    }
 }
 

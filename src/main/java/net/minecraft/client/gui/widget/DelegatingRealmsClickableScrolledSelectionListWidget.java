@@ -11,9 +11,11 @@ import org.lwjgl.input.Mouse;
 public class DelegatingRealmsClickableScrolledSelectionListWidget extends ListWidget {
     private final RealmsClickableScrolledSelectionList list;
 
-    public DelegatingRealmsClickableScrolledSelectionListWidget(RealmsClickableScrolledSelectionList var1, int var2, int var3, int var4, int var5, int var6) {
-        super(MinecraftClient.getInstance(), var2, var3, var4, var5, var6);
-        this.list = var1;
+    public DelegatingRealmsClickableScrolledSelectionListWidget(
+        RealmsClickableScrolledSelectionList realmsClickableScrolledSelectionList, int i, int j, int k, int l, int m
+    ) {
+        super(MinecraftClient.getInstance(), i, j, k, l, m);
+        this.list = realmsClickableScrolledSelectionList;
     }
 
     @Override
@@ -22,13 +24,13 @@ public class DelegatingRealmsClickableScrolledSelectionListWidget extends ListWi
     }
 
     @Override
-    protected void selectEntry(int var1, boolean var2, int var3, int var4) {
-        this.list.selectItem(var1, var2, var3, var4);
+    protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+        this.list.selectItem(index, doubleClick, lastMouseX, lastMouseY);
     }
 
     @Override
-    protected boolean isEntrySelected(int var1) {
-        return this.list.isSelectedItem(var1);
+    protected boolean isEntrySelected(int index) {
+        return this.list.isSelectedItem(index);
     }
 
     @Override
@@ -37,8 +39,8 @@ public class DelegatingRealmsClickableScrolledSelectionListWidget extends ListWi
     }
 
     @Override
-    protected void renderEntry(int var1, int var2, int var3, int var4, int var5, int var6) {
-        this.list.renderEntry(var1, var2, var3, var4, var5, var6);
+    protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+        this.list.renderEntry(index, x, y, rowHeight, mouseX, mouseY);
     }
 
     public int getWidth() {
@@ -71,26 +73,26 @@ public class DelegatingRealmsClickableScrolledSelectionListWidget extends ListWi
         }
     }
 
-    public void renderSelected(int var1, int var2, int var3, Tezzelator var4) {
-        this.list.renderSelected(var1, var2, var3, var4);
+    public void renderSelected(int width, int height, int textHeight, Tezzelator tessellator) {
+        this.list.renderSelected(width, height, textHeight, tessellator);
     }
 
     @Override
-    protected void renderList(int var1, int var2, int var3, int var4) {
-        int var5 = this.getEntryCount();
+    protected void renderList(int x, int y, int mouseX, int mouseY) {
+        int i = this.getEntryCount();
 
-        for (int var6 = 0; var6 < var5; var6++) {
-            int var7 = var2 + var6 * this.entryHeight + this.headerHeight;
-            int var8 = this.entryHeight - 4;
-            if (var7 > this.yEnd || var7 + var8 < this.yStart) {
-                this.updateItemPosition(var6, var1, var7);
+        for (int j = 0; j < i; j++) {
+            int k = y + j * this.entryHeight + this.headerHeight;
+            int l = this.entryHeight - 4;
+            if (k > this.yEnd || k + l < this.yStart) {
+                this.updateItemPosition(j, x, k);
             }
 
-            if (this.renderSelection && this.isEntrySelected(var6)) {
-                this.renderSelected(this.width, var7, var8, Tezzelator.instance);
+            if (this.renderSelection && this.isEntrySelected(j)) {
+                this.renderSelected(this.width, k, l, Tezzelator.instance);
             }
 
-            this.renderEntry(var6, var1, var7, var8, var3, var4);
+            this.renderEntry(j, x, k, l, mouseX, mouseY);
         }
     }
 }

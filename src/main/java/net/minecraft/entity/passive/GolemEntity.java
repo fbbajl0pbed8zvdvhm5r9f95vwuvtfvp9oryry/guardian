@@ -5,12 +5,12 @@ import net.minecraft.entity.PathAwareEntity;
 import net.minecraft.world.World;
 
 public abstract class GolemEntity extends PathAwareEntity implements EntityCategoryProvider {
-    public GolemEntity(World var1) {
-        super(var1);
+    public GolemEntity(World world) {
+        super(world);
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
     }
 
     @Override

@@ -25,21 +25,21 @@ public class BlockEntityItemStackRenderHelper {
     private BannerBlockEntity banner = new BannerBlockEntity();
     private SkullBlockEntity skull = new SkullBlockEntity();
 
-    public void renderItem(ItemStack var1) {
-        if (var1.getItem() == Items.BANNER) {
-            this.banner.fromItemStack(var1);
+    public void renderItem(ItemStack stack) {
+        if (stack.getItem() == Items.BANNER) {
+            this.banner.fromItemStack(stack);
             BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.banner, 0.0, 0.0, 0.0, 0.0F);
-        } else if (var1.getItem() == Items.SKULL) {
-            GameProfile var2 = null;
-            if (var1.hasNbt()) {
-                NbtCompound var3 = var1.getNbt();
-                if (var3.contains("SkullOwner", 10)) {
-                    var2 = NbtHelper.toGameProfile(var3.getCompound("SkullOwner"));
-                } else if (var3.contains("SkullOwner", 8) && var3.getString("SkullOwner").length() > 0) {
-                    GameProfile var4 = new GameProfile(null, var3.getString("SkullOwner"));
-                    var2 = SkullBlockEntity.loadProperties(var4);
-                    var3.remove("SkullOwner");
-                    var3.put("SkullOwner", NbtHelper.fromGameProfile(new NbtCompound(), var2));
+        } else if (stack.getItem() == Items.SKULL) {
+            GameProfile gameProfile = null;
+            if (stack.hasNbt()) {
+                NbtCompound nbtCompound = stack.getNbt();
+                if (nbtCompound.contains("SkullOwner", 10)) {
+                    gameProfile = NbtHelper.toGameProfile(nbtCompound.getCompound("SkullOwner"));
+                } else if (nbtCompound.contains("SkullOwner", 8) && nbtCompound.getString("SkullOwner").length() > 0) {
+                    GameProfile var4 = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                    gameProfile = SkullBlockEntity.loadProperties(var4);
+                    nbtCompound.remove("SkullOwner");
+                    nbtCompound.put("SkullOwner", NbtHelper.fromGameProfile(new NbtCompound(), gameProfile));
                 }
             }
 
@@ -48,15 +48,15 @@ public class BlockEntityItemStackRenderHelper {
                 GlStateManager.translate(-0.5F, 0.0F, -0.5F);
                 GlStateManager.scale(2.0F, 2.0F, 2.0F);
                 GlStateManager.disableCull();
-                SkullBlockEntityRenderer.instance.render(0.0F, 0.0F, 0.0F, Direction.UP, 0.0F, var1.getData(), var2, -1);
+                SkullBlockEntityRenderer.instance.render(0.0F, 0.0F, 0.0F, Direction.UP, 0.0F, stack.getData(), gameProfile, -1);
                 GlStateManager.enableCull();
                 GlStateManager.popMatrix();
             }
         } else {
-            Block var5 = Block.getBlockFromItem(var1.getItem());
-            if (var5 == Blocks.ENDERCHEST) {
+            Block block = Block.getBlockFromItem(stack.getItem());
+            if (block == Blocks.ENDERCHEST) {
                 BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.enderChest, 0.0, 0.0, 0.0, 0.0F);
-            } else if (var5 == Blocks.TRAPPED_CHEST) {
+            } else if (block == Blocks.TRAPPED_CHEST) {
                 BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.trappedChest, 0.0, 0.0, 0.0, 0.0F);
             } else {
                 BlockEntityRenderDispatcher.INSTANCE.renderBlockEntity(this.chest, 0.0, 0.0, 0.0, 0.0F);

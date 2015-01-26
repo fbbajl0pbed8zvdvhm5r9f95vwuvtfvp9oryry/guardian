@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.item.ItemStack;
@@ -7,7 +8,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class EntityEquipmentUpdateS2CPacket implements Packet {
+public class EntityEquipmentUpdateS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private int slot;
     private ItemStack stack;
@@ -15,28 +16,28 @@ public class EntityEquipmentUpdateS2CPacket implements Packet {
     public EntityEquipmentUpdateS2CPacket() {
     }
 
-    public EntityEquipmentUpdateS2CPacket(int var1, int var2, ItemStack var3) {
-        this.id = var1;
-        this.slot = var2;
-        this.stack = var3 == null ? null : var3.copy();
+    public EntityEquipmentUpdateS2CPacket(int i, int j, ItemStack itemStack) {
+        this.id = i;
+        this.slot = j;
+        this.stack = itemStack == null ? null : itemStack.copy();
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.slot = var1.readShort();
-        this.stack = var1.readItemStack();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.slot = buf.readShort();
+        this.stack = buf.readItemStack();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeShort(this.slot);
-        var1.writeItemStack(this.stack);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeShort(this.slot);
+        buf.writeItemStack(this.stack);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onEquipmentUpdate(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onEquipmentUpdate(this);
     }
 
     @Environment(EnvType.CLIENT)

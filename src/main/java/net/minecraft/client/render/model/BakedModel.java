@@ -3,15 +3,15 @@ package net.minecraft.client.render.model;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4801;
+import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.client.texture.Sprite;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public interface BakedModel {
-    List getByDirection(Direction direction);
+    List<BakedQuad> getByDirection(Direction direction);
 
-    List getQuads();
+    List<BakedQuad> getQuads();
 
     boolean useAmbientOcclusion();
 
@@ -21,6 +21,6 @@ public interface BakedModel {
 
     Sprite getParticleSprite();
 
-    class_4801 method_10377();
+    ModelTransformation getTransformation();
 }
 

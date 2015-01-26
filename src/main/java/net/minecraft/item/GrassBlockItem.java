@@ -8,10 +8,10 @@ public class GrassBlockItem extends BlockItem {
     private final Block coloredBlock;
     private String[] names;
 
-    public GrassBlockItem(Block var1, boolean var2) {
-        super(var1);
-        this.coloredBlock = var1;
-        if (var2) {
+    public GrassBlockItem(Block block, boolean bl) {
+        super(block);
+        this.coloredBlock = block;
+        if (bl) {
             this.setMaxDamage(0);
             this.setUnbreakable(true);
         }
@@ -19,28 +19,28 @@ public class GrassBlockItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getDisplayColor(ItemStack var1, int var2) {
-        return this.coloredBlock.getColor(this.coloredBlock.stateFromData(var1.getData()));
+    public int getDisplayColor(ItemStack stack, int color) {
+        return this.coloredBlock.getColor(this.coloredBlock.stateFromData(stack.getData()));
     }
 
     @Override
-    public int getMeta(int var1) {
-        return var1;
+    public int getMeta(int i) {
+        return i;
     }
 
-    public GrassBlockItem setNamed(String[] var1) {
-        this.names = var1;
+    public GrassBlockItem setNamed(String[] names) {
+        this.names = names;
         return this;
     }
 
     @Override
-    public String getTranslationKey(ItemStack var1) {
+    public String getTranslationKey(ItemStack stack) {
         if (this.names == null) {
-            return super.getTranslationKey(var1);
+            return super.getTranslationKey(stack);
         }
 
-        int var2 = var1.getData();
-        return var2 >= 0 && var2 < this.names.length ? super.getTranslationKey(var1) + "." + this.names[var2] : super.getTranslationKey(var1);
+        int i = stack.getData();
+        return i >= 0 && i < this.names.length ? super.getTranslationKey(stack) + "." + this.names[i] : super.getTranslationKey(stack);
     }
 }
 

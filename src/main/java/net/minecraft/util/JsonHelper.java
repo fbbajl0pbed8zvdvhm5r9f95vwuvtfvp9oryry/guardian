@@ -11,189 +11,189 @@ import org.apache.commons.lang3.StringUtils;
 
 public class JsonHelper {
     @Environment(EnvType.CLIENT)
-    public static boolean hasString(JsonObject var0, String var1) {
-        return !hasPrimitive(var0, var1) ? false : var0.getAsJsonPrimitive(var1).isString();
+    public static boolean hasString(JsonObject object, String element) {
+        return !hasPrimitive(object, element) ? false : object.getAsJsonPrimitive(element).isString();
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean isString(JsonElement var0) {
-        return !var0.isJsonPrimitive() ? false : var0.getAsJsonPrimitive().isString();
+    public static boolean isString(JsonElement element) {
+        return !element.isJsonPrimitive() ? false : element.getAsJsonPrimitive().isString();
     }
 
     @Environment(EnvType.CLIENT)
-    public static boolean hasBoolean(JsonObject var0, String var1) {
-        return !hasPrimitive(var0, var1) ? false : var0.getAsJsonPrimitive(var1).isBoolean();
+    public static boolean hasBoolean(JsonObject object, String element) {
+        return !hasPrimitive(object, element) ? false : object.getAsJsonPrimitive(element).isBoolean();
     }
 
-    public static boolean hasArray(JsonObject var0, String var1) {
-        return !hasElement(var0, var1) ? false : var0.get(var1).isJsonArray();
+    public static boolean hasArray(JsonObject object, String element) {
+        return !hasElement(object, element) ? false : object.get(element).isJsonArray();
     }
 
-    public static boolean hasElement(JsonObject var0, String var1) {
-        return var0 == null ? false : var0.get(var1) != null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean hasPrimitive(JsonObject var0, String var1) {
-        return !hasElement(var0, var1) ? false : var0.get(var1).isJsonPrimitive();
-    }
-
-    public static String asString(JsonElement var0, String var1) {
-        if (var0.isJsonPrimitive()) {
-            return var0.getAsString();
-        } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a string, was " + getType(var0));
-        }
-    }
-
-    public static String getString(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asString(var0.get(var1), var1);
-        } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a string");
-        }
+    public static boolean hasElement(JsonObject object, String element) {
+        return object == null ? false : object.get(element) != null;
     }
 
     @Environment(EnvType.CLIENT)
-    public static String getString(JsonObject var0, String var1, String var2) {
-        return var0.has(var1) ? asString(var0.get(var1), var1) : var2;
+    public static boolean hasPrimitive(JsonObject object, String element) {
+        return !hasElement(object, element) ? false : object.get(element).isJsonPrimitive();
     }
 
-    public static boolean asBoolean(JsonElement var0, String var1) {
-        if (var0.isJsonPrimitive()) {
-            return var0.getAsBoolean();
+    public static String asString(JsonElement element, String name) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsString();
         } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a Boolean, was " + getType(var0));
+            throw new JsonSyntaxException("Expected " + name + " to be a string, was " + getType(element));
         }
     }
 
-    public static boolean getBoolean(JsonObject var0, String var1, boolean var2) {
-        return var0.has(var1) ? asBoolean(var0.get(var1), var1) : var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static boolean getBoolean(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asBoolean(var0.get(var1), var1);
+    public static String getString(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asString(object.get(element), element);
         } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Boolean");
-        }
-    }
-
-    public static float asFloat(JsonElement var0, String var1) {
-        if (var0.isJsonPrimitive() && var0.getAsJsonPrimitive().isNumber()) {
-            return var0.getAsFloat();
-        } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a Float, was " + getType(var0));
-        }
-    }
-
-    public static float getFloat(JsonObject var0, String var1, float var2) {
-        return var0.has(var1) ? asFloat(var0.get(var1), var1) : var2;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static float getFloat(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asFloat(var0.get(var1), var1);
-        } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Float");
-        }
-    }
-
-    public static int asInt(JsonElement var0, String var1) {
-        if (var0.isJsonPrimitive() && var0.getAsJsonPrimitive().isNumber()) {
-            return var0.getAsInt();
-        } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a Int, was " + getType(var0));
-        }
-    }
-
-    public static int getInt(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asInt(var0.get(var1), var1);
-        } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a Int");
-        }
-    }
-
-    public static int getInt(JsonObject var0, String var1, int var2) {
-        return var0.has(var1) ? asInt(var0.get(var1), var1) : var2;
-    }
-
-    public static JsonObject asObject(JsonElement var0, String var1) {
-        if (var0.isJsonObject()) {
-            return var0.getAsJsonObject();
-        } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a JsonObject, was " + getType(var0));
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a string");
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static JsonObject getObject(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asObject(var0.get(var1), var1);
+    public static String getString(JsonObject object, String element, String defaultStr) {
+        return object.has(element) ? asString(object.get(element), element) : defaultStr;
+    }
+
+    public static boolean asBoolean(JsonElement element, String name) {
+        if (element.isJsonPrimitive()) {
+            return element.getAsBoolean();
         } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a JsonObject");
+            throw new JsonSyntaxException("Expected " + name + " to be a Boolean, was " + getType(element));
+        }
+    }
+
+    public static boolean getBoolean(JsonObject object, String element, boolean defaultBoolean) {
+        return object.has(element) ? asBoolean(object.get(element), element) : defaultBoolean;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static boolean getBoolean(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asBoolean(object.get(element), element);
+        } else {
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a Boolean");
+        }
+    }
+
+    public static float asFloat(JsonElement element, String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsFloat();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Float, was " + getType(element));
+        }
+    }
+
+    public static float getFloat(JsonObject object, String element, float defaultFloat) {
+        return object.has(element) ? asFloat(object.get(element), element) : defaultFloat;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static float getFloat(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asFloat(object.get(element), element);
+        } else {
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a Float");
+        }
+    }
+
+    public static int asInt(JsonElement element, String name) {
+        if (element.isJsonPrimitive() && element.getAsJsonPrimitive().isNumber()) {
+            return element.getAsInt();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a Int, was " + getType(element));
+        }
+    }
+
+    public static int getInt(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asInt(object.get(element), element);
+        } else {
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a Int");
+        }
+    }
+
+    public static int getInt(JsonObject object, String element, int defaultInt) {
+        return object.has(element) ? asInt(object.get(element), element) : defaultInt;
+    }
+
+    public static JsonObject asObject(JsonElement element, String name) {
+        if (element.isJsonObject()) {
+            return element.getAsJsonObject();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a JsonObject, was " + getType(element));
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static JsonObject getObject(JsonObject var0, String var1, JsonObject var2) {
-        return var0.has(var1) ? asObject(var0.get(var1), var1) : var2;
-    }
-
-    public static JsonArray asArray(JsonElement var0, String var1) {
-        if (var0.isJsonArray()) {
-            return var0.getAsJsonArray();
+    public static JsonObject getObject(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asObject(object.get(element), element);
         } else {
-            throw new JsonSyntaxException("Expected " + var1 + " to be a JsonArray, was " + getType(var0));
-        }
-    }
-
-    public static JsonArray getArray(JsonObject var0, String var1) {
-        if (var0.has(var1)) {
-            return asArray(var0.get(var1), var1);
-        } else {
-            throw new JsonSyntaxException("Missing " + var1 + ", expected to find a JsonArray");
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a JsonObject");
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public static JsonArray getArray(JsonObject var0, String var1, JsonArray var2) {
-        return var0.has(var1) ? asArray(var0.get(var1), var1) : var2;
+    public static JsonObject getObject(JsonObject object, String element, JsonObject defaultObject) {
+        return object.has(element) ? asObject(object.get(element), element) : defaultObject;
     }
 
-    public static String getType(JsonElement var0) {
-        String var1 = StringUtils.abbreviateMiddle(String.valueOf(var0), "...", 10);
-        if (var0 == null) {
+    public static JsonArray asArray(JsonElement element, String name) {
+        if (element.isJsonArray()) {
+            return element.getAsJsonArray();
+        } else {
+            throw new JsonSyntaxException("Expected " + name + " to be a JsonArray, was " + getType(element));
+        }
+    }
+
+    public static JsonArray getArray(JsonObject object, String element) {
+        if (object.has(element)) {
+            return asArray(object.get(element), element);
+        } else {
+            throw new JsonSyntaxException("Missing " + element + ", expected to find a JsonArray");
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static JsonArray getArray(JsonObject object, String name, JsonArray defaultArray) {
+        return object.has(name) ? asArray(object.get(name), name) : defaultArray;
+    }
+
+    public static String getType(JsonElement element) {
+        String string = StringUtils.abbreviateMiddle(String.valueOf(element), "...", 10);
+        if (element == null) {
             return "null (missing)";
         }
 
-        if (var0.isJsonNull()) {
+        if (element.isJsonNull()) {
             return "null (json)";
         }
 
-        if (var0.isJsonArray()) {
-            return "an array (" + var1 + ")";
+        if (element.isJsonArray()) {
+            return "an array (" + string + ")";
         }
 
-        if (var0.isJsonObject()) {
-            return "an object (" + var1 + ")";
+        if (element.isJsonObject()) {
+            return "an object (" + string + ")";
         }
 
-        if (var0.isJsonPrimitive()) {
-            JsonPrimitive var2 = var0.getAsJsonPrimitive();
-            if (var2.isNumber()) {
-                return "a number (" + var1 + ")";
+        if (element.isJsonPrimitive()) {
+            JsonPrimitive jsonPrimitive = element.getAsJsonPrimitive();
+            if (jsonPrimitive.isNumber()) {
+                return "a number (" + string + ")";
             }
 
-            if (var2.isBoolean()) {
-                return "a boolean (" + var1 + ")";
+            if (jsonPrimitive.isBoolean()) {
+                return "a boolean (" + string + ")";
             }
         }
 
-        return var1;
+        return string;
     }
 }
 

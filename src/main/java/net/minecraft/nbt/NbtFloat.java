@@ -2,27 +2,28 @@ package net.minecraft.nbt;
 
 import java.io.DataInput;
 import java.io.DataOutput;
+import java.io.IOException;
 import net.minecraft.util.math.MathHelper;
 
-public class NbtFloat extends AbstractNbtNumber {
+public class NbtFloat extends NbtElement.AbstractNbtNumber {
     private float value;
 
     NbtFloat() {
     }
 
-    public NbtFloat(float var1) {
-        this.value = var1;
+    public NbtFloat(float f) {
+        this.value = f;
     }
 
     @Override
-    void write(DataOutput var1) {
-        var1.writeFloat(this.value);
+    void write(DataOutput output) throws IOException {
+        output.writeFloat(this.value);
     }
 
     @Override
-    void read(DataInput var1, int var2, PositionTracker var3) {
-        var3.add(32L);
-        this.value = var1.readFloat();
+    void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(32L);
+        this.value = input.readFloat();
     }
 
     @Override
@@ -41,10 +42,10 @@ public class NbtFloat extends AbstractNbtNumber {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (super.equals(var1)) {
-            NbtFloat var2 = (NbtFloat)var1;
-            return this.value == var2.value;
+    public boolean equals(Object other) {
+        if (super.equals(other)) {
+            NbtFloat nbtFloat = (NbtFloat)other;
+            return this.value == nbtFloat.value;
         } else {
             return false;
         }

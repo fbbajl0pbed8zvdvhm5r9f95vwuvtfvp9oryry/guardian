@@ -5,29 +5,51 @@ import com.google.gson.Gson;
 import com.google.gson.TypeAdapter;
 import com.google.gson.TypeAdapterFactory;
 import com.google.gson.reflect.TypeToken;
-import java.util.HashMap;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonToken;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
 import java.util.Locale;
-import net.minecraft.class_4974;
+import java.util.Map;
 
 public class LowercaseEnumTypeAdapterFactory implements TypeAdapterFactory {
     @Override
-    public TypeAdapter create(Gson var1, TypeToken var2) {
-        Class var3 = var2.getRawType();
-        if (!var3.isEnum()) {
+    public <T> TypeAdapter<T> create(Gson gson, TypeToken<T> typeToken) {
+        Class<T> class_ = (Class<T>)typeToken.getRawType();
+        if (!class_.isEnum()) {
             return null;
         }
 
-        HashMap var4 = Maps.newHashMap();
+        final Map<String, T> map = Maps.newHashMap();
 
-        for (Object var8 : var3.getEnumConstants()) {
-            var4.put(this.getKey(var8), var8);
+        for (T object : class_.getEnumConstants()) {
+            map.put(this.getKey(object), object);
         }
 
-        return new class_4974(this, var4);
+        return new TypeAdapter<T>() {
+            @Override
+            public void write(JsonWriter jsonWriter, T object) throws IOException {
+                if (object == null) {
+                    jsonWriter.nullValue();
+                } else {
+                    jsonWriter.value(LowercaseEnumTypeAdapterFactory.this.getKey(object));
+                }
+            }
+
+            @Override
+            public T read(JsonReader jsonReader) throws IOException {
+                if (jsonReader.peek() == JsonToken.NULL) {
+                    jsonReader.nextNull();
+                    return null;
+                } else {
+                    return map.get(jsonReader.nextString());
+                }
+            }
+        };
     }
 
-    private String getKey(Object var1) {
-        return var1 instanceof Enum ? ((Enum)var1).name().toLowerCase(Locale.US) : var1.toString().toLowerCase(Locale.US);
+    private String getKey(Object o) {
+        return o instanceof Enum ? ((Enum)o).name().toLowerCase(Locale.US) : o.toString().toLowerCase(Locale.US);
     }
 }
 

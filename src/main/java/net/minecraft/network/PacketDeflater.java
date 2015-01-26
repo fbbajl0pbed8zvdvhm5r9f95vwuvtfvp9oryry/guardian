@@ -6,40 +6,40 @@ import io.netty.handler.codec.MessageToByteEncoder;
 import java.util.zip.Deflater;
 import net.minecraft.util.PacketByteBuf;
 
-public class PacketDeflater extends MessageToByteEncoder {
+public class PacketDeflater extends MessageToByteEncoder<ByteBuf> {
     private final byte[] deflateBuffer = new byte[8192];
     private final Deflater deflater;
     private int compressionThreshold;
 
-    public PacketDeflater(int var1) {
-        this.compressionThreshold = var1;
+    public PacketDeflater(int i) {
+        this.compressionThreshold = i;
         this.deflater = new Deflater();
     }
 
-    protected void encode(ChannelHandlerContext var1, ByteBuf var2, ByteBuf var3) {
-        int var4 = var2.readableBytes();
-        PacketByteBuf var5 = new PacketByteBuf(var3);
-        if (var4 < this.compressionThreshold) {
-            var5.writeVarInt(0);
-            var5.writeBytes(var2);
+    protected void encode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, ByteBuf byteBuf2) throws Exception {
+        int i = byteBuf.readableBytes();
+        PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf2);
+        if (i < this.compressionThreshold) {
+            packetByteBuf.writeVarInt(0);
+            packetByteBuf.writeBytes(byteBuf);
         } else {
-            byte[] var6 = new byte[var4];
-            var2.readBytes(var6);
-            var5.writeVarInt(var6.length);
-            this.deflater.setInput(var6, 0, var4);
+            byte[] bs = new byte[i];
+            byteBuf.readBytes(bs);
+            packetByteBuf.writeVarInt(bs.length);
+            this.deflater.setInput(bs, 0, i);
             this.deflater.finish();
 
             while (!this.deflater.finished()) {
-                int var7 = this.deflater.deflate(this.deflateBuffer);
-                var5.writeBytes(this.deflateBuffer, 0, var7);
+                int j = this.deflater.deflate(this.deflateBuffer);
+                packetByteBuf.writeBytes(this.deflateBuffer, 0, j);
             }
 
             this.deflater.reset();
         }
     }
 
-    public void setCompressionThreshold(int var1) {
-        this.compressionThreshold = var1;
+    public void setCompressionThreshold(int compressionThreshold) {
+        this.compressionThreshold = compressionThreshold;
     }
 }
 

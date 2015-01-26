@@ -1,5 +1,6 @@
 package net.minecraft.resource;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
@@ -8,10 +9,10 @@ import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
 public interface ResourceManager {
-    Set getAllNamespaces();
+    Set<String> getAllNamespaces();
 
-    Resource getResource(Identifier id);
+    Resource getResource(Identifier id) throws IOException;
 
-    List getAllResources(Identifier id);
+    List<Resource> getAllResources(Identifier id) throws IOException;
 }
 

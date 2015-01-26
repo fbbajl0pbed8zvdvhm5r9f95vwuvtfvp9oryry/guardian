@@ -11,8 +11,8 @@ import net.minecraft.world.World;
 public class LavaEmberParticle extends Particle {
     private float prevScale;
 
-    protected LavaEmberParticle(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected LavaEmberParticle(World world, double d, double e, double f) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX *= 0.8F;
         this.velocityY *= 0.8F;
         this.velocityZ *= 0.8F;
@@ -26,25 +26,25 @@ public class LavaEmberParticle extends Particle {
     }
 
     @Override
-    public int getLightmapCoordinates(float var1) {
-        float var2 = (this.age + var1) / this.maxAge;
-        var2 = MathHelper.clamp(var2, 0.0F, 1.0F);
-        int var3 = super.getLightmapCoordinates(var1);
-        short var4 = 240;
-        int var5 = var3 >> 16 & 0xFF;
-        return var4 | var5 << 16;
+    public int getLightmapCoordinates(float f) {
+        float g = (this.age + f) / this.maxAge;
+        g = MathHelper.clamp(g, 0.0F, 1.0F);
+        int i = super.getLightmapCoordinates(f);
+        int j = 240;
+        int k = i >> 16 & 0xFF;
+        return j | k << 16;
     }
 
     @Override
-    public float getBrightnessAtEyes(float var1) {
+    public float getBrightnessAtEyes(float f) {
         return 1.0F;
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.maxAge;
-        this.scale = this.prevScale * (1.0F - var9 * var9);
-        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = (this.age + tickDelta) / this.maxAge;
+        this.scale = this.prevScale * (1.0F - f * f);
+        super.draw(builder, entity, tickDelta, g, h, i, j, k);
     }
 
     @Override
@@ -56,8 +56,8 @@ public class LavaEmberParticle extends Particle {
             this.remove();
         }
 
-        float var1 = (float)this.age / this.maxAge;
-        if (this.random.nextFloat() > var1) {
+        float f = (float)this.age / this.maxAge;
+        if (this.random.nextFloat() > f) {
             this.world.addParticle(ParticleType.SMOKE, this.x, this.y, this.z, this.velocityX, this.velocityY, this.velocityZ);
         }
 
@@ -69,6 +69,14 @@ public class LavaEmberParticle extends Particle {
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new LavaEmberParticle(world, x, y, z);
         }
     }
 }

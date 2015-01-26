@@ -14,10 +14,10 @@ public abstract class MoveToTargetPosGoal extends Goal {
     private boolean reached;
     private int range;
 
-    public MoveToTargetPosGoal(PathAwareEntity var1, double var2, int var4) {
-        this.mob = var1;
-        this.speed = var2;
-        this.range = var4;
+    public MoveToTargetPosGoal(PathAwareEntity pathAwareEntity, double d, int i) {
+        this.mob = pathAwareEntity;
+        this.speed = d;
+        this.range = i;
         this.setCategoryBits(5);
     }
 
@@ -67,17 +67,17 @@ public abstract class MoveToTargetPosGoal extends Goal {
     }
 
     private boolean findTargetPos() {
-        int var1 = this.range;
-        boolean var2 = true;
-        BlockPos var3 = new BlockPos(this.mob);
+        int i = this.range;
+        int j = 1;
+        BlockPos blockPos = new BlockPos(this.mob);
 
-        for (byte var4 = 0; var4 <= 1; var4 = (byte)(var4 > 0 ? -var4 : 1 - var4)) {
-            for (int var5 = 0; var5 < var1; var5++) {
-                for (byte var6 = 0; var6 <= var5; var6 = (byte)(var6 > 0 ? -var6 : 1 - var6)) {
-                    for (byte var7 = (byte)(var6 < var5 && var6 > -var5 ? var5 : 0); var7 <= var5; var7 = (byte)(var7 > 0 ? -var7 : 1 - var7)) {
-                        BlockPos var8 = var3.add(var6, var4 - 1, var7);
-                        if (this.mob.isInWalkTargetRange(var8) && this.isTargetPos(this.mob.world, var8)) {
-                            this.targetPos = var8;
+        for (int k = 0; k <= 1; k = k > 0 ? -k : 1 - k) {
+            for (int l = 0; l < i; l++) {
+                for (int m = 0; m <= l; m = m > 0 ? -m : 1 - m) {
+                    for (int n = m < l && m > -l ? l : 0; n <= l; n = n > 0 ? -n : 1 - n) {
+                        BlockPos blockPos2 = blockPos.add(m, k - 1, n);
+                        if (this.mob.isInWalkTargetRange(blockPos2) && this.isTargetPos(this.mob.world, blockPos2)) {
+                            this.targetPos = blockPos2;
                             return true;
                         }
                     }

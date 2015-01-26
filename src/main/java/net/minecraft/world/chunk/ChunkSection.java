@@ -12,48 +12,48 @@ public class ChunkSection {
     private ChunkNibbleArray blockLight;
     private ChunkNibbleArray skyLight;
 
-    public ChunkSection(int var1, boolean var2) {
-        this.yOffset = var1;
+    public ChunkSection(int i, boolean bl) {
+        this.yOffset = i;
         this.blockStates = new char[4096];
         this.blockLight = new ChunkNibbleArray();
-        if (var2) {
+        if (bl) {
             this.skyLight = new ChunkNibbleArray();
         }
     }
 
-    public BlockState getBlockState(int var1, int var2, int var3) {
-        BlockState var4 = (BlockState)Block.BLOCK_STATES.fromId(this.blockStates[var2 << 8 | var3 << 4 | var1]);
-        return var4 != null ? var4 : Blocks.AIR.getDefaultState();
+    public BlockState getBlockState(int x, int y, int z) {
+        BlockState blockState = Block.BLOCK_STATES.fromId(this.blockStates[y << 8 | z << 4 | x]);
+        return blockState != null ? blockState : Blocks.AIR.getDefaultState();
     }
 
-    public void setBlockState(int var1, int var2, int var3, BlockState var4) {
-        BlockState var5 = this.getBlockState(var1, var2, var3);
-        Block var6 = var5.getBlock();
-        Block var7 = var4.getBlock();
-        if (var6 != Blocks.AIR) {
+    public void setBlockState(int x, int y, int z, BlockState state) {
+        BlockState blockState = this.getBlockState(x, y, z);
+        Block block = blockState.getBlock();
+        Block block2 = state.getBlock();
+        if (block != Blocks.AIR) {
             this.containedBlockCount--;
-            if (var6.ticksRandomly()) {
+            if (block.ticksRandomly()) {
                 this.tickableBlockCount--;
             }
         }
 
-        if (var7 != Blocks.AIR) {
+        if (block2 != Blocks.AIR) {
             this.containedBlockCount++;
-            if (var7.ticksRandomly()) {
+            if (block2.ticksRandomly()) {
                 this.tickableBlockCount++;
             }
         }
 
-        this.blockStates[var2 << 8 | var3 << 4 | var1] = (char)Block.BLOCK_STATES.getId(var4);
+        this.blockStates[y << 8 | z << 4 | x] = (char)Block.BLOCK_STATES.getId(state);
     }
 
-    public Block getBlock(int var1, int var2, int var3) {
-        return this.getBlockState(var1, var2, var3).getBlock();
+    public Block getBlock(int x, int y, int z) {
+        return this.getBlockState(x, y, z).getBlock();
     }
 
-    public int getBlockData(int var1, int var2, int var3) {
-        BlockState var4 = this.getBlockState(var1, var2, var3);
-        return var4.getBlock().getData(var4);
+    public int getBlockData(int x, int y, int z) {
+        BlockState blockState = this.getBlockState(x, y, z);
+        return blockState.getBlock().getData(blockState);
     }
 
     public boolean isEmpty() {
@@ -68,33 +68,33 @@ public class ChunkSection {
         return this.yOffset;
     }
 
-    public void setSkyLight(int var1, int var2, int var3, int var4) {
-        this.skyLight.set(var1, var2, var3, var4);
+    public void setSkyLight(int x, int y, int z, int lightLevel) {
+        this.skyLight.set(x, y, z, lightLevel);
     }
 
-    public int getSkyLight(int var1, int var2, int var3) {
-        return this.skyLight.get(var1, var2, var3);
+    public int getSkyLight(int x, int y, int z) {
+        return this.skyLight.get(x, y, z);
     }
 
-    public void setBlockLight(int var1, int var2, int var3, int var4) {
-        this.blockLight.set(var1, var2, var3, var4);
+    public void setBlockLight(int x, int y, int z, int lightLevel) {
+        this.blockLight.set(x, y, z, lightLevel);
     }
 
-    public int getBlockLight(int var1, int var2, int var3) {
-        return this.blockLight.get(var1, var2, var3);
+    public int getBlockLight(int x, int y, int z) {
+        return this.blockLight.get(x, y, z);
     }
 
     public void calculateCounts() {
         this.containedBlockCount = 0;
         this.tickableBlockCount = 0;
 
-        for (int var1 = 0; var1 < 16; var1++) {
-            for (int var2 = 0; var2 < 16; var2++) {
-                for (int var3 = 0; var3 < 16; var3++) {
-                    Block var4 = this.getBlock(var1, var2, var3);
-                    if (var4 != Blocks.AIR) {
+        for (int i = 0; i < 16; i++) {
+            for (int j = 0; j < 16; j++) {
+                for (int k = 0; k < 16; k++) {
+                    Block block = this.getBlock(i, j, k);
+                    if (block != Blocks.AIR) {
                         this.containedBlockCount++;
-                        if (var4.ticksRandomly()) {
+                        if (block.ticksRandomly()) {
                             this.tickableBlockCount++;
                         }
                     }
@@ -107,8 +107,8 @@ public class ChunkSection {
         return this.blockStates;
     }
 
-    public void setBlockStates(char[] var1) {
-        this.blockStates = var1;
+    public void setBlockStates(char[] blockStates) {
+        this.blockStates = blockStates;
     }
 
     public ChunkNibbleArray getBlockLight() {
@@ -119,12 +119,12 @@ public class ChunkSection {
         return this.skyLight;
     }
 
-    public void setBlockLight(ChunkNibbleArray var1) {
-        this.blockLight = var1;
+    public void setBlockLight(ChunkNibbleArray blockLight) {
+        this.blockLight = blockLight;
     }
 
-    public void setSkyLight(ChunkNibbleArray var1) {
-        this.skyLight = var1;
+    public void setSkyLight(ChunkNibbleArray skyLight) {
+        this.skyLight = skyLight;
     }
 }
 

@@ -14,12 +14,12 @@ import net.minecraft.world.World;
 public class ChunkRenderHelperImpl extends BuiltChunk {
     private final int field_11068 = GlAllocationUtils.genLists(RenderLayer.values().length);
 
-    public ChunkRenderHelperImpl(World var1, WorldRenderer var2, BlockPos var3, int var4) {
-        super(var1, var2, var3, var4);
+    public ChunkRenderHelperImpl(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i) {
+        super(world, worldRenderer, blockPos, i);
     }
 
-    public int method_10153(RenderLayer var1, ChunkAssemblyHelper var2) {
-        return !var2.method_10149(var1) ? this.field_11068 + var1.ordinal() : -1;
+    public int method_10153(RenderLayer renderLayer, ChunkAssemblyHelper chunkAssemblyHelper) {
+        return !chunkAssemblyHelper.method_10149(renderLayer) ? this.field_11068 + renderLayer.ordinal() : -1;
     }
 
     @Override

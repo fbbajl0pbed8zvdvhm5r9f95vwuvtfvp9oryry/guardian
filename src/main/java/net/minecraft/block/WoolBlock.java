@@ -13,40 +13,40 @@ import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.DyeColor;
 
 public class WoolBlock extends Block {
-    public static final EnumProperty COLOR = EnumProperty.of("color", DyeColor.class);
+    public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
 
-    public WoolBlock(Material var1) {
-        super(var1);
+    public WoolBlock(Material material) {
+        super(material);
         this.setDefaultState(this.stateManager.getDefaultState().with(COLOR, DyeColor.WHITE));
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getMeta(BlockState state) {
+        return state.get(COLOR).getId();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (DyeColor var7 : DyeColor.values()) {
-            var3.add(new ItemStack(var1, 1, var7.getId()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        for (DyeColor dyeColor : DyeColor.values()) {
+            stacks.add(new ItemStack(item, 1, dyeColor.getId()));
         }
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getMaterialColor();
+    public MaterialColor getMaterialColor(BlockState state) {
+        return state.get(COLOR).getMaterialColor();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(COLOR, DyeColor.byId(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(COLOR, DyeColor.byId(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((DyeColor)var1.get(COLOR)).getId();
+    public int getData(BlockState state) {
+        return state.get(COLOR).getId();
     }
 
     @Override

@@ -9,97 +9,107 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.minecraft.class_4972;
 
-public class TypeFilterableList extends AbstractSet {
-    private static final Set field_11829 = Sets.newHashSet();
-    private final Map elementsByType = Maps.newHashMap();
-    private final Set field_11831 = Sets.newIdentityHashSet();
-    private final Class elementType;
-    private final List allElements = Lists.newArrayList();
+public class TypeFilterableList<T> extends AbstractSet<T> {
+    private static final Set<Class<?>> field_11829 = Sets.newHashSet();
+    private final Map<Class<?>, List<T>> elementsByType = Maps.newHashMap();
+    private final Set<Class<?>> field_11831 = Sets.newIdentityHashSet();
+    private final Class<T> elementType;
+    private final List<T> allElements = Lists.newArrayList();
 
-    public TypeFilterableList(Class var1) {
-        this.elementType = var1;
-        this.field_11831.add(var1);
-        this.elementsByType.put(var1, this.allElements);
+    public TypeFilterableList(Class<T> class_) {
+        this.elementType = class_;
+        this.field_11831.add(class_);
+        this.elementsByType.put(class_, this.allElements);
 
-        for (Class var3 : field_11829) {
-            this.method_10802(var3);
+        for (Class<?> class_2 : field_11829) {
+            this.method_10802(class_2);
         }
     }
 
-    protected void method_10802(Class var1) {
-        field_11829.add(var1);
+    protected void method_10802(Class<?> class_) {
+        field_11829.add(class_);
 
-        for (Object var3 : this.allElements) {
-            if (var1.isAssignableFrom(var3.getClass())) {
-                this.method_10803(var3, var1);
+        for (T object : this.allElements) {
+            if (class_.isAssignableFrom(object.getClass())) {
+                this.method_10803(object, class_);
             }
         }
 
-        this.field_11831.add(var1);
+        this.field_11831.add(class_);
     }
 
-    protected Class method_10805(Class var1) {
-        if (this.elementType.isAssignableFrom(var1)) {
-            if (!this.field_11831.contains(var1)) {
-                this.method_10802(var1);
+    protected Class<?> method_10805(Class<?> class_) {
+        if (this.elementType.isAssignableFrom(class_)) {
+            if (!this.field_11831.contains(class_)) {
+                this.method_10802(class_);
             }
 
-            return var1;
+            return class_;
         } else {
-            throw new IllegalArgumentException("Don't know how to search for " + var1);
+            throw new IllegalArgumentException("Don't know how to search for " + class_);
         }
     }
 
     @Override
-    public boolean add(Object var1) {
-        for (Class var3 : this.field_11831) {
-            if (var3.isAssignableFrom(var1.getClass())) {
-                this.method_10803(var1, var3);
+    public boolean add(T object) {
+        for (Class<?> class_ : this.field_11831) {
+            if (class_.isAssignableFrom(object.getClass())) {
+                this.method_10803(object, class_);
             }
         }
 
         return true;
     }
 
-    private void method_10803(Object var1, Class var2) {
-        List var3 = (List)this.elementsByType.get(var2);
-        if (var3 == null) {
-            this.elementsByType.put(var2, Lists.newArrayList(var1));
+    private void method_10803(T object, Class<?> class_) {
+        List<T> list = this.elementsByType.get(class_);
+        if (list == null) {
+            this.elementsByType.put(class_, Lists.newArrayList(object));
         } else {
-            var3.add(var1);
+            list.add(object);
         }
     }
 
     @Override
-    public boolean remove(Object var1) {
-        Object var2 = var1;
-        boolean var3 = false;
+    public boolean remove(Object object) {
+        T object2 = (T)object;
+        boolean bl = false;
 
-        for (Class var5 : this.field_11831) {
-            if (var5.isAssignableFrom(var2.getClass())) {
-                List var6 = (List)this.elementsByType.get(var5);
-                if (var6 != null && var6.remove(var2)) {
-                    var3 = true;
+        for (Class<?> class_ : this.field_11831) {
+            if (class_.isAssignableFrom(object2.getClass())) {
+                List<T> list = this.elementsByType.get(class_);
+                if (list != null && list.remove(object2)) {
+                    bl = true;
                 }
             }
         }
 
-        return var3;
+        return bl;
     }
 
     @Override
-    public boolean contains(Object var1) {
-        return Iterators.contains(this.method_10806(var1.getClass()).iterator(), var1);
+    public boolean contains(Object object) {
+        return Iterators.contains(this.method_10806(object.getClass()).iterator(), object);
     }
 
-    public Iterable method_10806(Class var1) {
-        return new class_4972(this, var1);
+    public <S> Iterable<S> method_10806(final Class<S> class_) {
+        return new Iterable<S>() {
+            @Override
+            public Iterator<S> iterator() {
+                List<T> list = TypeFilterableList.this.elementsByType.get(TypeFilterableList.this.method_10805(class_));
+                if (list == null) {
+                    return Iterators.emptyIterator();
+                }
+
+                Iterator<T> iterator = list.iterator();
+                return Iterators.filter(iterator, class_);
+            }
+        };
     }
 
     @Override
-    public Iterator iterator() {
+    public Iterator<T> iterator() {
         return this.allElements.isEmpty() ? Iterators.emptyIterator() : Iterators.unmodifiableIterator(this.allElements.iterator());
     }
 

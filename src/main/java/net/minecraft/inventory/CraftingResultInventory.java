@@ -15,7 +15,7 @@ public class CraftingResultInventory implements Inventory {
     }
 
     @Override
-    public ItemStack getInvStack(int var1) {
+    public ItemStack getInvStack(int slot) {
         return this.stacks[0];
     }
 
@@ -35,30 +35,30 @@ public class CraftingResultInventory implements Inventory {
     }
 
     @Override
-    public ItemStack takeInvStack(int var1, int var2) {
+    public ItemStack takeInvStack(int slot, int amount) {
         if (this.stacks[0] != null) {
-            ItemStack var3 = this.stacks[0];
+            ItemStack itemStack = this.stacks[0];
             this.stacks[0] = null;
-            return var3;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public ItemStack removeInvStack(int var1) {
+    public ItemStack removeInvStack(int slot) {
         if (this.stacks[0] != null) {
-            ItemStack var2 = this.stacks[0];
+            ItemStack itemStack = this.stacks[0];
             this.stacks[0] = null;
-            return var2;
+            return itemStack;
         } else {
             return null;
         }
     }
 
     @Override
-    public void setInvStack(int var1, ItemStack var2) {
-        this.stacks[0] = var2;
+    public void setInvStack(int slot, ItemStack stack) {
+        this.stacks[0] = stack;
     }
 
     @Override
@@ -71,30 +71,30 @@ public class CraftingResultInventory implements Inventory {
     }
 
     @Override
-    public boolean canPlayerUseInv(PlayerEntity var1) {
+    public boolean canPlayerUseInv(PlayerEntity player) {
         return true;
     }
 
     @Override
-    public void onInvOpen(PlayerEntity var1) {
+    public void onInvOpen(PlayerEntity player) {
     }
 
     @Override
-    public void onInvClose(PlayerEntity var1) {
+    public void onInvClose(PlayerEntity player) {
     }
 
     @Override
-    public boolean isValidInvStack(int var1, ItemStack var2) {
+    public boolean isValidInvStack(int slot, ItemStack stack) {
         return true;
     }
 
     @Override
-    public int getProperty(int var1) {
+    public int getProperty(int key) {
         return 0;
     }
 
     @Override
-    public void setProperty(int var1, int var2) {
+    public void setProperty(int id, int value) {
     }
 
     @Override
@@ -104,8 +104,8 @@ public class CraftingResultInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int var1 = 0; var1 < this.stacks.length; var1++) {
-            this.stacks[var1] = null;
+        for (int i = 0; i < this.stacks.length; i++) {
+            this.stacks[i] = null;
         }
     }
 }

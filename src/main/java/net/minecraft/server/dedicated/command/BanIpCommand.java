@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
@@ -29,29 +30,29 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean isAccessible(CommandSource var1) {
-        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(var1);
+    public boolean isAccessible(CommandSource source) {
+        return MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled() && super.isAccessible(source);
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.banip.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length >= 1 && var2[0].length() > 1) {
-            Text var3 = var2.length >= 2 ? method_4635(var1, var2, 1) : null;
-            Matcher var4 = field_2725.matcher(var2[0]);
-            if (var4.matches()) {
-                this.method_2054(var1, var2[0], var3 == null ? null : var3.asUnformattedString());
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length >= 1 && args[0].length() > 1) {
+            Text text = args.length >= 2 ? method_4635(source, args, 1) : null;
+            Matcher matcher = field_2725.matcher(args[0]);
+            if (matcher.matches()) {
+                this.method_2054(source, args[0], text == null ? null : text.asUnformattedString());
             } else {
-                ServerPlayerEntity var5 = MinecraftServer.getServer().getPlayerManager().getPlayer(var2[0]);
-                if (var5 == null) {
+                ServerPlayerEntity serverPlayerEntity = MinecraftServer.getServer().getPlayerManager().getPlayer(args[0]);
+                if (serverPlayerEntity == null) {
                     throw new PlayerNotFoundException("commands.banip.invalid");
                 }
 
-                this.method_2054(var1, var5.getIp(), var3 == null ? null : var3.asUnformattedString());
+                this.method_2054(source, serverPlayerEntity.getIp(), text == null ? null : text.asUnformattedString());
             }
         } else {
             throw new IncorrectUsageException("commands.banip.usage");
@@ -59,26 +60,26 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, MinecraftServer.getServer().getPlayerNames()) : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, MinecraftServer.getServer().getPlayerNames()) : null;
     }
 
-    protected void method_2054(CommandSource var1, String var2, String var3) {
-        BannedIpEntry var4 = new BannedIpEntry(var2, null, var1.getTranslationKey(), null, var3);
-        MinecraftServer.getServer().getPlayerManager().getIpBanList().add(var4);
-        List var5 = MinecraftServer.getServer().getPlayerManager().getPlayersByIp(var2);
-        String[] var6 = new String[var5.size()];
-        int var7 = 0;
+    protected void method_2054(CommandSource commandSource, String string, String string2) {
+        BannedIpEntry bannedIpEntry = new BannedIpEntry(string, null, commandSource.getTranslationKey(), null, string2);
+        MinecraftServer.getServer().getPlayerManager().getIpBanList().add(bannedIpEntry);
+        List<ServerPlayerEntity> list = MinecraftServer.getServer().getPlayerManager().getPlayersByIp(string);
+        String[] strings = new String[list.size()];
+        int i = 0;
 
-        for (ServerPlayerEntity var9 : var5) {
-            var9.networkHandler.disconnect("You have been IP banned.");
-            var6[var7++] = var9.getTranslationKey();
+        for (ServerPlayerEntity serverPlayerEntity : list) {
+            serverPlayerEntity.networkHandler.disconnect("You have been IP banned.");
+            strings[i++] = serverPlayerEntity.getTranslationKey();
         }
 
-        if (var5.isEmpty()) {
-            run(var1, this, "commands.banip.success", var2);
+        if (list.isEmpty()) {
+            run(commandSource, this, "commands.banip.success", string);
         } else {
-            run(var1, this, "commands.banip.success.players", var2, concat(var6));
+            run(commandSource, this, "commands.banip.success.players", string, concat(strings));
         }
     }
 }

@@ -2,14 +2,12 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Random;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2560;
-import net.minecraft.block.enums.WireConnection;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.client.render.RenderLayer;
@@ -18,6 +16,7 @@ import net.minecraft.item.Items;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -26,49 +25,51 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 
 public class RedstoneWireBlock extends Block {
-    public static final EnumProperty NORTH = EnumProperty.of("north", WireConnection.class);
-    public static final EnumProperty EAST = EnumProperty.of("east", WireConnection.class);
-    public static final EnumProperty SOUTH = EnumProperty.of("south", WireConnection.class);
-    public static final EnumProperty WEST = EnumProperty.of("west", WireConnection.class);
+    public static final EnumProperty<RedstoneWireBlock.RedstoneWireType> NORTH = EnumProperty.of("north", RedstoneWireBlock.RedstoneWireType.class);
+    public static final EnumProperty<RedstoneWireBlock.RedstoneWireType> EAST = EnumProperty.of("east", RedstoneWireBlock.RedstoneWireType.class);
+    public static final EnumProperty<RedstoneWireBlock.RedstoneWireType> SOUTH = EnumProperty.of("south", RedstoneWireBlock.RedstoneWireType.class);
+    public static final EnumProperty<RedstoneWireBlock.RedstoneWireType> WEST = EnumProperty.of("west", RedstoneWireBlock.RedstoneWireType.class);
     public static final IntProperty POWER = IntProperty.of("power", 0, 15);
     private boolean wiresGivePower = true;
-    private final Set affectedNeighbors = Sets.newHashSet();
+    private final Set<BlockPos> affectedNeighbors = Sets.newHashSet();
 
     public RedstoneWireBlock() {
         super(Material.DECORATION);
         this.setDefaultState(
             this.stateManager
                 .getDefaultState()
-                .with(NORTH, WireConnection.NONE)
-                .with(EAST, WireConnection.NONE)
-                .with(SOUTH, WireConnection.NONE)
-                .with(WEST, WireConnection.NONE)
+                .with(NORTH, RedstoneWireBlock.RedstoneWireType.NONE)
+                .with(EAST, RedstoneWireBlock.RedstoneWireType.NONE)
+                .with(SOUTH, RedstoneWireBlock.RedstoneWireType.NONE)
+                .with(WEST, RedstoneWireBlock.RedstoneWireType.NONE)
                 .with(POWER, 0)
         );
         this.setBoundingBox(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        var1 = var1.with(WEST, this.method_8878(var2, var3, Direction.WEST));
-        var1 = var1.with(EAST, this.method_8878(var2, var3, Direction.EAST));
-        var1 = var1.with(NORTH, this.method_8878(var2, var3, Direction.NORTH));
-        return var1.with(SOUTH, this.method_8878(var2, var3, Direction.SOUTH));
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        state = state.with(WEST, this.getWireType(view, pos, Direction.WEST));
+        state = state.with(EAST, this.getWireType(view, pos, Direction.EAST));
+        state = state.with(NORTH, this.getWireType(view, pos, Direction.NORTH));
+        return state.with(SOUTH, this.getWireType(view, pos, Direction.SOUTH));
     }
 
-    private WireConnection method_8878(BlockView var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = var2.offset(var3);
-        Block var5 = var1.getBlockState(var2.offset(var3)).getBlock();
-        if (!connectsTo(var1.getBlockState(var4), var3) && (var5.isNormalBlock() || !connectsTo(var1.getBlockState(var4.down())))) {
-            Block var6 = var1.getBlockState(var2.up()).getBlock();
-            return !var6.isNormalBlock() && var5.isNormalBlock() && connectsTo(var1.getBlockState(var4.up())) ? WireConnection.UP : WireConnection.NONE;
+    private RedstoneWireBlock.RedstoneWireType getWireType(BlockView view, BlockPos pos, Direction dir) {
+        BlockPos blockPos = pos.offset(dir);
+        Block block = view.getBlockState(pos.offset(dir)).getBlock();
+        if (!connectsTo(view.getBlockState(blockPos), dir) && (block.isNormalBlock() || !connectsTo(view.getBlockState(blockPos.down())))) {
+            Block block2 = view.getBlockState(pos.up()).getBlock();
+            return !block2.isNormalBlock() && block.isNormalBlock() && connectsTo(view.getBlockState(blockPos.up()))
+                ? RedstoneWireBlock.RedstoneWireType.UP
+                : RedstoneWireBlock.RedstoneWireType.NONE;
         } else {
-            return WireConnection.SIDE;
+            return RedstoneWireBlock.RedstoneWireType.SIDE;
         }
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -84,238 +85,240 @@ public class RedstoneWireBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
-        BlockState var4 = var1.getBlockState(var2);
-        return var4.getBlock() != this ? super.getBlockColor(var1, var2, var3) : this.getColorIntensity((Integer)var4.get(POWER));
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
+        BlockState blockState = view.getBlockState(pos);
+        return blockState.getBlock() != this ? super.getBlockColor(view, pos, id) : this.getColorIntensity(blockState.get(POWER));
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        return World.isOpaque(var1, var2.down()) || var1.getBlockState(var2.down()).getBlock() == Blocks.GLOWSTONE;
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        return World.isOpaque(world, pos.down()) || world.getBlockState(pos.down()).getBlock() == Blocks.GLOWSTONE;
     }
 
-    private BlockState update(World var1, BlockPos var2, BlockState var3) {
-        var3 = this.update(var1, var2, var2, var3);
-        ArrayList var4 = Lists.newArrayList(this.affectedNeighbors);
+    private BlockState update(World world, BlockPos pos, BlockState state) {
+        state = this.update(world, pos, pos, state);
+        List<BlockPos> list = Lists.newArrayList(this.affectedNeighbors);
         this.affectedNeighbors.clear();
 
-        for (BlockPos var6 : var4) {
-            var1.updateNeighborsAlways(var6, this);
+        for (BlockPos blockPos : list) {
+            world.updateNeighborsAlways(blockPos, this);
         }
 
-        return var3;
+        return state;
     }
 
-    private BlockState update(World var1, BlockPos var2, BlockPos var3, BlockState var4) {
-        BlockState var5 = var4;
-        int var6 = (Integer)var5.get(POWER);
-        int var7 = 0;
-        var7 = this.getPower(var1, var3, var7);
+    private BlockState update(World world, BlockPos pos1, BlockPos pos2, BlockState state) {
+        BlockState blockState = state;
+        int i = blockState.get(POWER);
+        int j = 0;
+        j = this.getPower(world, pos2, j);
         this.wiresGivePower = false;
-        int var8 = var1.getReceivedRedstonePower(var2);
+        int k = world.getReceivedRedstonePower(pos1);
         this.wiresGivePower = true;
-        if (var8 > 0 && var8 > var7 - 1) {
-            var7 = var8;
+        if (k > 0 && k > j - 1) {
+            j = k;
         }
 
-        int var9 = 0;
+        int l = 0;
 
-        for (Direction var11 : class_2560.HORIZONTAL) {
-            BlockPos var12 = var2.offset(var11);
-            boolean var13 = var12.getX() != var3.getX() || var12.getZ() != var3.getZ();
-            if (var13) {
-                var9 = this.getPower(var1, var12, var9);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            BlockPos blockPos = pos1.offset(direction);
+            boolean bl = blockPos.getX() != pos2.getX() || blockPos.getZ() != pos2.getZ();
+            if (bl) {
+                l = this.getPower(world, blockPos, l);
             }
 
-            if (var1.getBlockState(var12).getBlock().isFullCube() && !var1.getBlockState(var2.up()).getBlock().isFullCube()) {
-                if (var13 && var2.getY() >= var3.getY()) {
-                    var9 = this.getPower(var1, var12.up(), var9);
+            if (world.getBlockState(blockPos).getBlock().isFullCube() && !world.getBlockState(pos1.up()).getBlock().isFullCube()) {
+                if (bl && pos1.getY() >= pos2.getY()) {
+                    l = this.getPower(world, blockPos.up(), l);
                 }
-            } else if (!var1.getBlockState(var12).getBlock().isFullCube() && var13 && var2.getY() <= var3.getY()) {
-                var9 = this.getPower(var1, var12.down(), var9);
+            } else if (!world.getBlockState(blockPos).getBlock().isFullCube() && bl && pos1.getY() <= pos2.getY()) {
+                l = this.getPower(world, blockPos.down(), l);
             }
         }
 
-        if (var9 > var7) {
-            var7 = var9 - 1;
-        } else if (var7 > 0) {
-            var7--;
+        if (l > j) {
+            j = l - 1;
+        } else if (j > 0) {
+            j--;
         } else {
-            var7 = 0;
+            j = 0;
         }
 
-        if (var8 > var7 - 1) {
-            var7 = var8;
+        if (k > j - 1) {
+            j = k;
         }
 
-        if (var6 != var7) {
-            var4 = var4.with(POWER, var7);
-            if (var1.getBlockState(var2) == var5) {
-                var1.setBlockState(var2, var4, 2);
+        if (i != j) {
+            state = state.with(POWER, j);
+            if (world.getBlockState(pos1) == blockState) {
+                world.setBlockState(pos1, state, 2);
             }
 
-            this.affectedNeighbors.add(var2);
+            this.affectedNeighbors.add(pos1);
 
-            for (Direction var19 : Direction.values()) {
-                this.affectedNeighbors.add(var2.offset(var19));
+            for (Direction direction2 : Direction.values()) {
+                this.affectedNeighbors.add(pos1.offset(direction2));
             }
         }
 
-        return var4;
+        return state;
     }
 
-    private void updateNeighbors(World var1, BlockPos var2) {
-        if (var1.getBlockState(var2).getBlock() == this) {
-            var1.updateNeighborsAlways(var2, this);
+    private void updateNeighbors(World world, BlockPos pos) {
+        if (world.getBlockState(pos).getBlock() == this) {
+            world.updateNeighborsAlways(pos, this);
 
-            for (Direction var6 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var6), this);
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
         }
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        if (!var1.isClient) {
-            this.update(var1, var2, var3);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        if (!world.isClient) {
+            this.update(world, pos, state);
 
-            for (Direction var5 : class_2560.VERTICAL) {
-                var1.updateNeighborsAlways(var2.offset(var5), this);
+            for (Direction direction : Direction.DirectionType.VERTICAL) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
 
-            for (Direction var9 : class_2560.HORIZONTAL) {
-                this.updateNeighbors(var1, var2.offset(var9));
+            for (Direction direction2 : Direction.DirectionType.HORIZONTAL) {
+                this.updateNeighbors(world, pos.offset(direction2));
             }
 
-            for (Direction var10 : class_2560.HORIZONTAL) {
-                BlockPos var6 = var2.offset(var10);
-                if (var1.getBlockState(var6).getBlock().isFullCube()) {
-                    this.updateNeighbors(var1, var6.up());
+            for (Direction direction3 : Direction.DirectionType.HORIZONTAL) {
+                BlockPos blockPos = pos.offset(direction3);
+                if (world.getBlockState(blockPos).getBlock().isFullCube()) {
+                    this.updateNeighbors(world, blockPos.up());
                 } else {
-                    this.updateNeighbors(var1, var6.down());
+                    this.updateNeighbors(world, blockPos.down());
                 }
             }
         }
     }
 
     @Override
-    public void onBreaking(World var1, BlockPos var2, BlockState var3) {
-        super.onBreaking(var1, var2, var3);
-        if (!var1.isClient) {
-            for (Direction var7 : Direction.values()) {
-                var1.updateNeighborsAlways(var2.offset(var7), this);
+    public void onBreaking(World world, BlockPos pos, BlockState state) {
+        super.onBreaking(world, pos, state);
+        if (!world.isClient) {
+            for (Direction direction : Direction.values()) {
+                world.updateNeighborsAlways(pos.offset(direction), this);
             }
 
-            this.update(var1, var2, var3);
+            this.update(world, pos, state);
 
-            for (Direction var10 : class_2560.HORIZONTAL) {
-                this.updateNeighbors(var1, var2.offset(var10));
+            for (Direction direction2 : Direction.DirectionType.HORIZONTAL) {
+                this.updateNeighbors(world, pos.offset(direction2));
             }
 
-            for (Direction var11 : class_2560.HORIZONTAL) {
-                BlockPos var12 = var2.offset(var11);
-                if (var1.getBlockState(var12).getBlock().isFullCube()) {
-                    this.updateNeighbors(var1, var12.up());
+            for (Direction direction3 : Direction.DirectionType.HORIZONTAL) {
+                BlockPos blockPos = pos.offset(direction3);
+                if (world.getBlockState(blockPos).getBlock().isFullCube()) {
+                    this.updateNeighbors(world, blockPos.up());
                 } else {
-                    this.updateNeighbors(var1, var12.down());
+                    this.updateNeighbors(world, blockPos.down());
                 }
             }
         }
     }
 
-    private int getPower(World var1, BlockPos var2, int var3) {
-        if (var1.getBlockState(var2).getBlock() != this) {
-            return var3;
+    private int getPower(World world, BlockPos pos, int power) {
+        if (world.getBlockState(pos).getBlock() != this) {
+            return power;
         }
 
-        int var4 = (Integer)var1.getBlockState(var2).get(POWER);
-        return var4 > var3 ? var4 : var3;
+        int i = world.getBlockState(pos).get(POWER);
+        return i > power ? i : power;
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient) {
-            if (this.canBePlacedAtPos(var1, var2)) {
-                this.update(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!world.isClient) {
+            if (this.canBePlacedAtPos(world, pos)) {
+                this.update(world, pos, state);
             } else {
-                this.dropAsItem(var1, var2, var3, 0);
-                var1.setAir(var2);
+                this.dropAsItem(world, pos, state, 0);
+                world.setAir(pos);
             }
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.REDSTONE;
     }
 
     @Override
-    public int getStrongRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
-        return !this.wiresGivePower ? 0 : this.getWeakRedstonePower(var1, var2, var3, var4);
+    public int getStrongRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
+        return !this.wiresGivePower ? 0 : this.getWeakRedstonePower(view, pos, state, facing);
     }
 
     @Override
-    public int getWeakRedstonePower(BlockView var1, BlockPos var2, BlockState var3, Direction var4) {
+    public int getWeakRedstonePower(BlockView view, BlockPos pos, BlockState state, Direction facing) {
         if (!this.wiresGivePower) {
             return 0;
         }
 
-        int var5 = (Integer)var3.get(POWER);
-        if (var5 == 0) {
+        int i = state.get(POWER);
+        if (i == 0) {
             return 0;
         }
 
-        if (var4 == Direction.UP) {
-            return var5;
+        if (facing == Direction.UP) {
+            return i;
         }
 
-        EnumSet var6 = EnumSet.noneOf(Direction.class);
+        EnumSet<Direction> enumSet = EnumSet.noneOf(Direction.class);
 
-        for (Direction var8 : class_2560.HORIZONTAL) {
-            if (this.connectsTo(var1, var2, var8)) {
-                var6.add(var8);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (this.connectsTo(view, pos, direction)) {
+                enumSet.add(direction);
             }
         }
 
-        if (var4.method_10538().method_10546() && var6.isEmpty()) {
-            return var5;
+        if (facing.getAxis().isHorizontal() && enumSet.isEmpty()) {
+            return i;
         } else {
-            return var6.contains(var4) && !var6.contains(var4.rotateYCounterclockwise()) && !var6.contains(var4.rotateYClockwise()) ? var5 : 0;
+            return enumSet.contains(facing) && !enumSet.contains(facing.rotateYCounterclockwise()) && !enumSet.contains(facing.rotateYClockwise()) ? i : 0;
         }
     }
 
-    private boolean connectsTo(BlockView var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = var2.offset(var3);
-        BlockState var5 = var1.getBlockState(var4);
-        Block var6 = var5.getBlock();
-        boolean var7 = var6.isFullCube();
-        boolean var8 = var1.getBlockState(var2.up()).getBlock().isFullCube();
-        if (!var8 && var7 && connectsTo(var1, var4.up())) {
+    private boolean connectsTo(BlockView view, BlockPos pos, Direction dir) {
+        BlockPos blockPos = pos.offset(dir);
+        BlockState blockState = view.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        boolean bl = block.isFullCube();
+        boolean bl2 = view.getBlockState(pos.up()).getBlock().isFullCube();
+        if (!bl2 && bl && connectsTo(view, blockPos.up())) {
             return true;
-        } else if (connectsTo(var5, var3)) {
+        } else if (connectsTo(blockState, dir)) {
             return true;
         } else {
-            return var6 == Blocks.POWERED_REPEATER && var5.get(AbstractRedstoneGateBlock.FACING) == var3 ? true : !var7 && connectsTo(var1, var4.down());
+            return block == Blocks.POWERED_REPEATER && blockState.get(AbstractRedstoneGateBlock.FACING) == dir
+                ? true
+                : !bl && connectsTo(view, blockPos.down());
         }
     }
 
-    protected static boolean connectsTo(BlockView var0, BlockPos var1) {
-        return connectsTo(var0.getBlockState(var1));
+    protected static boolean connectsTo(BlockView view, BlockPos pos) {
+        return connectsTo(view.getBlockState(pos));
     }
 
-    protected static boolean connectsTo(BlockState var0) {
-        return connectsTo(var0, null);
+    protected static boolean connectsTo(BlockState state) {
+        return connectsTo(state, null);
     }
 
-    protected static boolean connectsTo(BlockState var0, Direction var1) {
-        Block var2 = var0.getBlock();
-        if (var2 == Blocks.REDSTONE_WIRE) {
+    protected static boolean connectsTo(BlockState state, Direction dir) {
+        Block block = state.getBlock();
+        if (block == Blocks.REDSTONE_WIRE) {
             return true;
-        } else if (Blocks.UNPOWERED_REPEATER.isComparator(var2)) {
-            Direction var3 = (Direction)var0.get(RepeaterBlock.FACING);
-            return var3 == var1 || var3.getOpposite() == var1;
+        } else if (Blocks.UNPOWERED_REPEATER.isComparator(block)) {
+            Direction direction = state.get(RepeaterBlock.FACING);
+            return direction == dir || direction.getOpposite() == dir;
         } else {
-            return var2.emitsRedstonePower() && var1 != null;
+            return block.emitsRedstonePower() && dir != null;
         }
     }
 
@@ -325,48 +328,48 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    private int getColorIntensity(int var1) {
-        float var2 = var1 / 15.0F;
-        float var3 = var2 * 0.6F + 0.4F;
-        if (var1 == 0) {
-            var3 = 0.3F;
+    private int getColorIntensity(int power) {
+        float f = power / 15.0F;
+        float g = f * 0.6F + 0.4F;
+        if (power == 0) {
+            g = 0.3F;
         }
 
-        float var4 = var2 * var2 * 0.7F - 0.5F;
-        float var5 = var2 * var2 * 0.6F - 0.7F;
-        if (var4 < 0.0F) {
-            var4 = 0.0F;
+        float h = f * f * 0.7F - 0.5F;
+        float i = f * f * 0.6F - 0.7F;
+        if (h < 0.0F) {
+            h = 0.0F;
         }
 
-        if (var5 < 0.0F) {
-            var5 = 0.0F;
+        if (i < 0.0F) {
+            i = 0.0F;
         }
 
-        int var6 = MathHelper.clamp((int)(var3 * 255.0F), 0, 255);
-        int var7 = MathHelper.clamp((int)(var4 * 255.0F), 0, 255);
-        int var8 = MathHelper.clamp((int)(var5 * 255.0F), 0, 255);
-        return 0xFF000000 | var6 << 16 | var7 << 8 | var8;
+        int j = MathHelper.clamp((int)(g * 255.0F), 0, 255);
+        int k = MathHelper.clamp((int)(h * 255.0F), 0, 255);
+        int l = MathHelper.clamp((int)(i * 255.0F), 0, 255);
+        return 0xFF000000 | j << 16 | k << 8 | l;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        int var5 = (Integer)var3.get(POWER);
-        if (var5 != 0) {
-            double var6 = var2.getX() + 0.5 + (var4.nextFloat() - 0.5) * 0.2;
-            double var8 = var2.getY() + 0.0625F;
-            double var10 = var2.getZ() + 0.5 + (var4.nextFloat() - 0.5) * 0.2;
-            float var12 = var5 / 15.0F;
-            float var13 = var12 * 0.6F + 0.4F;
-            float var14 = Math.max(0.0F, var12 * var12 * 0.7F - 0.5F);
-            float var15 = Math.max(0.0F, var12 * var12 * 0.6F - 0.7F);
-            var1.addParticle(ParticleType.REDSTONE, var6, var8, var10, var13, var14, var15);
+    public void randomDisplayTick(World world, BlockPos pos, BlockState state, Random rand) {
+        int i = state.get(POWER);
+        if (i != 0) {
+            double d = pos.getX() + 0.5 + (rand.nextFloat() - 0.5) * 0.2;
+            double e = pos.getY() + 0.0625F;
+            double f = pos.getZ() + 0.5 + (rand.nextFloat() - 0.5) * 0.2;
+            float g = i / 15.0F;
+            float h = g * 0.6F + 0.4F;
+            float j = Math.max(0.0F, g * g * 0.7F - 0.5F);
+            float k = Math.max(0.0F, g * g * 0.6F - 0.7F);
+            world.addParticle(ParticleType.REDSTONE, d, e, f, h, j, k);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Items.REDSTONE;
     }
 
@@ -377,18 +380,40 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(POWER, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(POWER, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(POWER);
+    public int getData(BlockState state) {
+        return state.get(POWER);
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, NORTH, EAST, SOUTH, WEST, POWER);
+    }
+
+    enum RedstoneWireType implements StringIdentifiable {
+        UP("up"),
+        SIDE("side"),
+        NONE("none");
+
+        private final String name;
+
+        RedstoneWireType(String string) {
+            this.name = string;
+        }
+
+        @Override
+        public String toString() {
+            return this.asString();
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
     }
 }
 

@@ -3,6 +3,7 @@ package net.minecraft.client.resource;
 import com.google.common.base.Charsets;
 import com.google.common.collect.Maps;
 import com.google.common.io.Files;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -21,40 +22,40 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class AssetsIndex {
     private static final Logger LOGGER = LogManager.getLogger();
-    private final Map index = Maps.newHashMap();
+    private final Map<String, File> index = Maps.newHashMap();
 
-    public AssetsIndex(File var1, String var2) {
-        if (var2 != null) {
-            File var3 = new File(var1, "objects");
-            File var4 = new File(var1, "indexes/" + var2 + ".json");
-            BufferedReader var5 = null;
+    public AssetsIndex(File file, String string) {
+        if (string != null) {
+            File file2 = new File(file, "objects");
+            File file3 = new File(file, "indexes/" + string + ".json");
+            BufferedReader bufferedReader = null;
 
             try {
-                var5 = Files.newReader(var4, Charsets.UTF_8);
-                JsonObject var6 = new JsonParser().parse(var5).getAsJsonObject();
-                JsonObject var7 = JsonHelper.getObject(var6, "objects", null);
-                if (var7 != null) {
-                    for (Entry var9 : var7.entrySet()) {
-                        JsonObject var10 = (JsonObject)var9.getValue();
-                        String var11 = (String)var9.getKey();
-                        String[] var12 = var11.split("/", 2);
-                        String var13 = var12.length == 1 ? var12[0] : var12[0] + ":" + var12[1];
-                        String var14 = JsonHelper.getString(var10, "hash");
-                        File var15 = new File(var3, var14.substring(0, 2) + "/" + var14);
-                        this.index.put(var13, var15);
+                bufferedReader = Files.newReader(file3, Charsets.UTF_8);
+                JsonObject jsonObject = new JsonParser().parse(bufferedReader).getAsJsonObject();
+                JsonObject jsonObject2 = JsonHelper.getObject(jsonObject, "objects", null);
+                if (jsonObject2 != null) {
+                    for (Entry<String, JsonElement> entry : jsonObject2.entrySet()) {
+                        JsonObject jsonObject3 = (JsonObject)entry.getValue();
+                        String string2 = entry.getKey();
+                        String[] strings = string2.split("/", 2);
+                        String string3 = strings.length == 1 ? strings[0] : strings[0] + ":" + strings[1];
+                        String string4 = JsonHelper.getString(jsonObject3, "hash");
+                        File file4 = new File(file2, string4.substring(0, 2) + "/" + string4);
+                        this.index.put(string3, file4);
                     }
                 }
-            } catch (JsonParseException var20) {
-                LOGGER.error("Unable to parse resource index file: " + var4);
-            } catch (FileNotFoundException var21) {
-                LOGGER.error("Can't find the resource index file: " + var4);
+            } catch (JsonParseException jsonParseException) {
+                LOGGER.error("Unable to parse resource index file: " + file3);
+            } catch (FileNotFoundException fileNotFoundException) {
+                LOGGER.error("Can't find the resource index file: " + file3);
             } finally {
-                IOUtils.closeQuietly(var5);
+                IOUtils.closeQuietly(bufferedReader);
             }
         }
     }
 
-    public Map getIndex() {
+    public Map<String, File> getIndex() {
         return this.index;
     }
 }

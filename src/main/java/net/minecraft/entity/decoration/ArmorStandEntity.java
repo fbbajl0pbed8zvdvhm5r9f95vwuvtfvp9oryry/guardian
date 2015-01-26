@@ -3,7 +3,6 @@ package net.minecraft.entity.decoration;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2638;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.particle.ParticleType;
@@ -46,16 +45,16 @@ public class ArmorStandEntity extends LivingEntity {
     private EulerAngle leftLegAngle = DEFAULT_LEFT_LEG_ANGLE;
     private EulerAngle rightLegAngle = DEFAULT_RIGHT_LEG_ANGLE;
 
-    public ArmorStandEntity(World var1) {
-        super(var1);
+    public ArmorStandEntity(World world) {
+        super(world);
         this.setSilent(true);
         this.noClip = this.hasNoGravity();
         this.setBounds(0.5F, 1.975F);
     }
 
-    public ArmorStandEntity(World var1, double var2, double var4, double var6) {
-        this(var1);
-        this.updatePosition(var2, var4, var6);
+    public ArmorStandEntity(World world, double d, double e, double f) {
+        this(world);
+        this.updatePosition(d, e, f);
     }
 
     @Override
@@ -81,19 +80,19 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public ItemStack getMainSlot(int var1) {
-        return this.inventory[var1];
+    public ItemStack getMainSlot(int slot) {
+        return this.inventory[slot];
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public ItemStack getArmorSlot(int var1) {
-        return this.inventory[var1 + 1];
+    public ItemStack getArmorSlot(int i) {
+        return this.inventory[i + 1];
     }
 
     @Override
-    public void setArmorSlot(int var1, ItemStack var2) {
-        this.inventory[var1] = var2;
+    public void setArmorSlot(int armorSlot, ItemStack item) {
+        this.inventory[armorSlot] = item;
     }
 
     @Override
@@ -102,152 +101,152 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public boolean equip(int var1, ItemStack var2) {
-        int var3;
-        if (var1 == 99) {
-            var3 = 0;
+    public boolean equip(int slot, ItemStack item) {
+        int i;
+        if (slot == 99) {
+            i = 0;
         } else {
-            var3 = var1 - 100 + 1;
-            if (var3 < 0 || var3 >= this.inventory.length) {
+            i = slot - 100 + 1;
+            if (i < 0 || i >= this.inventory.length) {
                 return false;
             }
         }
 
-        if (var2 != null && MobEntity.getEquipableSlot(var2) != var3 && (var3 != 4 || !(var2.getItem() instanceof BlockItem))) {
+        if (item != null && MobEntity.getEquipableSlot(item) != i && (i != 4 || !(item.getItem() instanceof BlockItem))) {
             return false;
         }
 
-        this.setArmorSlot(var3, var2);
+        this.setArmorSlot(i, item);
         return true;
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        NbtList var2 = new NbtList();
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.inventory.length; var3++) {
-            NbtCompound var4 = new NbtCompound();
-            if (this.inventory[var3] != null) {
-                this.inventory[var3].toNbt(var4);
+        for (int i = 0; i < this.inventory.length; i++) {
+            NbtCompound nbtCompound = new NbtCompound();
+            if (this.inventory[i] != null) {
+                this.inventory[i].toNbt(nbtCompound);
             }
 
-            var2.add(var4);
+            nbtList.add(nbtCompound);
         }
 
-        var1.put("Equipment", var2);
+        nbt.put("Equipment", nbtList);
         if (this.isCustomNameVisible() && (this.getCustomName() == null || this.getCustomName().length() == 0)) {
-            var1.putBoolean("CustomNameVisible", this.isCustomNameVisible());
+            nbt.putBoolean("CustomNameVisible", this.isCustomNameVisible());
         }
 
-        var1.putBoolean("Invisible", this.isInvisible());
-        var1.putBoolean("Small", this.isSmall());
-        var1.putBoolean("ShowArms", this.shouldShowArms());
-        var1.putInt("DisabledSlots", this.disabledSlots);
-        var1.putBoolean("NoGravity", this.hasNoGravity());
-        var1.putBoolean("NoBasePlate", this.hasNoBasePlate());
+        nbt.putBoolean("Invisible", this.isInvisible());
+        nbt.putBoolean("Small", this.isSmall());
+        nbt.putBoolean("ShowArms", this.shouldShowArms());
+        nbt.putInt("DisabledSlots", this.disabledSlots);
+        nbt.putBoolean("NoGravity", this.hasNoGravity());
+        nbt.putBoolean("NoBasePlate", this.hasNoBasePlate());
         if (this.shouldShowName()) {
-            var1.putBoolean("Marker", this.shouldShowName());
+            nbt.putBoolean("Marker", this.shouldShowName());
         }
 
-        var1.put("Pose", this.getPose());
+        nbt.put("Pose", this.getPose());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        if (var1.contains("Equipment", 9)) {
-            NbtList var2 = var1.getList("Equipment", 10);
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        if (nbt.contains("Equipment", 9)) {
+            NbtList nbtList = nbt.getList("Equipment", 10);
 
-            for (int var3 = 0; var3 < this.inventory.length; var3++) {
-                this.inventory[var3] = ItemStack.fromNbt(var2.getCompound(var3));
+            for (int i = 0; i < this.inventory.length; i++) {
+                this.inventory[i] = ItemStack.fromNbt(nbtList.getCompound(i));
             }
         }
 
-        this.setInvisible(var1.getBoolean("Invisible"));
-        this.setSmall(var1.getBoolean("Small"));
-        this.setShowArms(var1.getBoolean("ShowArms"));
-        this.disabledSlots = var1.getInt("DisabledSlots");
-        this.setNoGravity(var1.getBoolean("NoGravity"));
-        this.setNoBasePlate(var1.getBoolean("NoBasePlate"));
-        this.setShouldShowName(var1.getBoolean("Marker"));
+        this.setInvisible(nbt.getBoolean("Invisible"));
+        this.setSmall(nbt.getBoolean("Small"));
+        this.setShowArms(nbt.getBoolean("ShowArms"));
+        this.disabledSlots = nbt.getInt("DisabledSlots");
+        this.setNoGravity(nbt.getBoolean("NoGravity"));
+        this.setNoBasePlate(nbt.getBoolean("NoBasePlate"));
+        this.setShouldShowName(nbt.getBoolean("Marker"));
         this.marker = !this.shouldShowName();
         this.noClip = this.hasNoGravity();
-        NbtCompound var4 = var1.getCompound("Pose");
-        this.setPose(var4);
+        NbtCompound nbtCompound = nbt.getCompound("Pose");
+        this.setPose(nbtCompound);
     }
 
-    private void setPose(NbtCompound var1) {
-        NbtList var2 = var1.getList("Head", 5);
-        if (var2.size() > 0) {
-            this.setHeadAngle(new EulerAngle(var2));
+    private void setPose(NbtCompound nbt) {
+        NbtList nbtList = nbt.getList("Head", 5);
+        if (nbtList.size() > 0) {
+            this.setHeadAngle(new EulerAngle(nbtList));
         } else {
             this.setHeadAngle(DEFAULT_HEAD_ANGLE);
         }
 
-        NbtList var3 = var1.getList("Body", 5);
-        if (var3.size() > 0) {
-            this.setBodyAngle(new EulerAngle(var3));
+        NbtList nbtList2 = nbt.getList("Body", 5);
+        if (nbtList2.size() > 0) {
+            this.setBodyAngle(new EulerAngle(nbtList2));
         } else {
             this.setBodyAngle(DEFAULT_BODY_ANGLE);
         }
 
-        NbtList var4 = var1.getList("LeftArm", 5);
-        if (var4.size() > 0) {
-            this.setLeftArmAngle(new EulerAngle(var4));
+        NbtList nbtList3 = nbt.getList("LeftArm", 5);
+        if (nbtList3.size() > 0) {
+            this.setLeftArmAngle(new EulerAngle(nbtList3));
         } else {
             this.setLeftArmAngle(DEFAULT_LEFT_ARM_ANGLE);
         }
 
-        NbtList var5 = var1.getList("RightArm", 5);
-        if (var5.size() > 0) {
-            this.setRightArmAngle(new EulerAngle(var5));
+        NbtList nbtList4 = nbt.getList("RightArm", 5);
+        if (nbtList4.size() > 0) {
+            this.setRightArmAngle(new EulerAngle(nbtList4));
         } else {
             this.setRightArmAngle(DEFAULT_RIGHT_ARM_ANGLE);
         }
 
-        NbtList var6 = var1.getList("LeftLeg", 5);
-        if (var6.size() > 0) {
-            this.setLeftLegAngle(new EulerAngle(var6));
+        NbtList nbtList5 = nbt.getList("LeftLeg", 5);
+        if (nbtList5.size() > 0) {
+            this.setLeftLegAngle(new EulerAngle(nbtList5));
         } else {
             this.setLeftLegAngle(DEFAULT_LEFT_LEG_ANGLE);
         }
 
-        NbtList var7 = var1.getList("RightLeg", 5);
-        if (var7.size() > 0) {
-            this.setRightLegAngle(new EulerAngle(var7));
+        NbtList nbtList6 = nbt.getList("RightLeg", 5);
+        if (nbtList6.size() > 0) {
+            this.setRightLegAngle(new EulerAngle(nbtList6));
         } else {
             this.setRightLegAngle(DEFAULT_RIGHT_LEG_ANGLE);
         }
     }
 
     private NbtCompound getPose() {
-        NbtCompound var1 = new NbtCompound();
+        NbtCompound nbtCompound = new NbtCompound();
         if (!DEFAULT_HEAD_ANGLE.equals(this.headAngle)) {
-            var1.put("Head", this.headAngle.serialize());
+            nbtCompound.put("Head", this.headAngle.serialize());
         }
 
         if (!DEFAULT_BODY_ANGLE.equals(this.bodyAngle)) {
-            var1.put("Body", this.bodyAngle.serialize());
+            nbtCompound.put("Body", this.bodyAngle.serialize());
         }
 
         if (!DEFAULT_LEFT_ARM_ANGLE.equals(this.leftArmAngle)) {
-            var1.put("LeftArm", this.leftArmAngle.serialize());
+            nbtCompound.put("LeftArm", this.leftArmAngle.serialize());
         }
 
         if (!DEFAULT_RIGHT_ARM_ANGLE.equals(this.rightArmAngle)) {
-            var1.put("RightArm", this.rightArmAngle.serialize());
+            nbtCompound.put("RightArm", this.rightArmAngle.serialize());
         }
 
         if (!DEFAULT_LEFT_LEG_ANGLE.equals(this.leftLegAngle)) {
-            var1.put("LeftLeg", this.leftLegAngle.serialize());
+            nbtCompound.put("LeftLeg", this.leftLegAngle.serialize());
         }
 
         if (!DEFAULT_RIGHT_LEG_ANGLE.equals(this.rightLegAngle)) {
-            var1.put("RightLeg", this.rightLegAngle.serialize());
+            nbtCompound.put("RightLeg", this.rightLegAngle.serialize());
         }
 
-        return var1;
+        return nbtCompound;
     }
 
     @Override
@@ -256,88 +255,88 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    protected void pushAway(Entity var1) {
+    protected void pushAway(Entity entity) {
     }
 
     @Override
     protected void tickCramming() {
-        List var1 = this.world.getEntitiesIn(this, this.getBoundingBox());
-        if (var1 != null && !var1.isEmpty()) {
-            for (int var2 = 0; var2 < var1.size(); var2++) {
-                Entity var3 = (Entity)var1.get(var2);
-                if (var3 instanceof AbstractMinecartEntity
-                    && ((AbstractMinecartEntity)var3).method_11169() == class_2638.RIDEABLE
-                    && this.squaredDistanceTo(var3) <= 0.2) {
-                    var3.pushAwayFrom(this);
+        List<Entity> list = this.world.getEntitiesIn(this, this.getBoundingBox());
+        if (list != null && !list.isEmpty()) {
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity = list.get(i);
+                if (entity instanceof AbstractMinecartEntity
+                    && ((AbstractMinecartEntity)entity).getMinecartType() == AbstractMinecartEntity.Type.RIDEABLE
+                    && this.squaredDistanceTo(entity) <= 0.2) {
+                    entity.pushAwayFrom(this);
                 }
             }
         }
     }
 
     @Override
-    public boolean interactAt(PlayerEntity var1, Vec3d var2) {
+    public boolean interactAt(PlayerEntity player, Vec3d hitPos) {
         if (this.shouldShowName()) {
             return false;
         }
 
-        if (!this.world.isClient && !var1.isSpectator()) {
-            byte var3 = 0;
-            ItemStack var4 = var1.getMainHandStack();
-            boolean var5 = var4 != null;
-            if (var5 && var4.getItem() instanceof ArmorItem) {
-                ArmorItem var6 = (ArmorItem)var4.getItem();
-                if (var6.slot == 3) {
-                    var3 = 1;
-                } else if (var6.slot == 2) {
-                    var3 = 2;
-                } else if (var6.slot == 1) {
-                    var3 = 3;
-                } else if (var6.slot == 0) {
-                    var3 = 4;
+        if (!this.world.isClient && !player.isSpectator()) {
+            int i = 0;
+            ItemStack itemStack = player.getMainHandStack();
+            boolean bl = itemStack != null;
+            if (bl && itemStack.getItem() instanceof ArmorItem) {
+                ArmorItem armorItem = (ArmorItem)itemStack.getItem();
+                if (armorItem.slot == 3) {
+                    i = 1;
+                } else if (armorItem.slot == 2) {
+                    i = 2;
+                } else if (armorItem.slot == 1) {
+                    i = 3;
+                } else if (armorItem.slot == 0) {
+                    i = 4;
                 }
             }
 
-            if (var5 && (var4.getItem() == Items.SKULL || var4.getItem() == Item.fromBlock(Blocks.PUMPKIN))) {
-                var3 = 4;
+            if (bl && (itemStack.getItem() == Items.SKULL || itemStack.getItem() == Item.fromBlock(Blocks.PUMPKIN))) {
+                i = 4;
             }
 
-            double var19 = 0.1;
-            double var8 = 0.9;
-            double var10 = 0.4;
-            double var12 = 1.6;
-            byte var14 = 0;
-            boolean var15 = this.isSmall();
-            double var16 = var15 ? var2.y * 2.0 : var2.y;
-            if (var16 >= 0.1 && var16 < 0.1 + (var15 ? 0.8 : 0.45) && this.inventory[1] != null) {
-                var14 = 1;
-            } else if (var16 >= 0.9 + (var15 ? 0.3 : 0.0) && var16 < 0.9 + (var15 ? 1.0 : 0.7) && this.inventory[3] != null) {
-                var14 = 3;
-            } else if (var16 >= 0.4 && var16 < 0.4 + (var15 ? 1.0 : 0.8) && this.inventory[2] != null) {
-                var14 = 2;
-            } else if (var16 >= 1.6 && this.inventory[4] != null) {
-                var14 = 4;
+            double d = 0.1;
+            double e = 0.9;
+            double f = 0.4;
+            double g = 1.6;
+            int j = 0;
+            boolean bl2 = this.isSmall();
+            double h = bl2 ? hitPos.y * 2.0 : hitPos.y;
+            if (h >= 0.1 && h < 0.1 + (bl2 ? 0.8 : 0.45) && this.inventory[1] != null) {
+                j = 1;
+            } else if (h >= 0.9 + (bl2 ? 0.3 : 0.0) && h < 0.9 + (bl2 ? 1.0 : 0.7) && this.inventory[3] != null) {
+                j = 3;
+            } else if (h >= 0.4 && h < 0.4 + (bl2 ? 1.0 : 0.8) && this.inventory[2] != null) {
+                j = 2;
+            } else if (h >= 1.6 && this.inventory[4] != null) {
+                j = 4;
             }
 
-            boolean var18 = this.inventory[var14] != null;
-            if ((this.disabledSlots & 1 << var14) != 0 || (this.disabledSlots & 1 << var3) != 0) {
-                var14 = var3;
-                if ((this.disabledSlots & 1 << var14) != 0) {
+            boolean bl3 = this.inventory[j] != null;
+            if ((this.disabledSlots & 1 << j) != 0 || (this.disabledSlots & 1 << i) != 0) {
+                j = i;
+                if ((this.disabledSlots & 1 << j) != 0) {
                     if ((this.disabledSlots & 1) != 0) {
                         return true;
                     }
 
-                    var14 = 0;
+                    j = 0;
                 }
             }
 
-            if (var5 && var3 == 0 && !this.shouldShowArms()) {
+            if (bl && i == 0 && !this.shouldShowArms()) {
                 return true;
             }
 
-            if (var5) {
-                this.method_11121(var1, var3);
-            } else if (var18) {
-                this.method_11121(var1, var14);
+            if (bl) {
+                this.method_11121(player, i);
+            } else if (bl3) {
+                this.method_11121(player, j);
             }
 
             return true;
@@ -346,51 +345,51 @@ public class ArmorStandEntity extends LivingEntity {
         }
     }
 
-    private void method_11121(PlayerEntity var1, int var2) {
-        ItemStack var3 = this.inventory[var2];
-        if (var3 == null || (this.disabledSlots & 1 << var2 + 8) == 0) {
-            if (var3 != null || (this.disabledSlots & 1 << var2 + 16) == 0) {
-                int var4 = var1.inventory.selectedSlot;
-                ItemStack var5 = var1.inventory.getInvStack(var4);
-                if (var1.abilities.creativeMode && (var3 == null || var3.getItem() == Item.fromBlock(Blocks.AIR)) && var5 != null) {
-                    ItemStack var7 = var5.copy();
-                    var7.count = 1;
-                    this.setArmorSlot(var2, var7);
-                } else if (var5 == null || var5.count <= 1) {
-                    this.setArmorSlot(var2, var5);
-                    var1.inventory.setInvStack(var4, var3);
-                } else if (var3 == null) {
-                    ItemStack var6 = var5.copy();
-                    var6.count = 1;
-                    this.setArmorSlot(var2, var6);
-                    var5.count--;
+    private void method_11121(PlayerEntity playerEntity, int i) {
+        ItemStack itemStack = this.inventory[i];
+        if (itemStack == null || (this.disabledSlots & 1 << i + 8) == 0) {
+            if (itemStack != null || (this.disabledSlots & 1 << i + 16) == 0) {
+                int j = playerEntity.inventory.selectedSlot;
+                ItemStack itemStack2 = playerEntity.inventory.getInvStack(j);
+                if (playerEntity.abilities.creativeMode && (itemStack == null || itemStack.getItem() == Item.fromBlock(Blocks.AIR)) && itemStack2 != null) {
+                    ItemStack itemStack3 = itemStack2.copy();
+                    itemStack3.count = 1;
+                    this.setArmorSlot(i, itemStack3);
+                } else if (itemStack2 == null || itemStack2.count <= 1) {
+                    this.setArmorSlot(i, itemStack2);
+                    playerEntity.inventory.setInvStack(j, itemStack);
+                } else if (itemStack == null) {
+                    ItemStack itemStack4 = itemStack2.copy();
+                    itemStack4.count = 1;
+                    this.setArmorSlot(i, itemStack4);
+                    itemStack2.count--;
                 }
             }
         }
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
+    public boolean damage(DamageSource source, float amount) {
         if (this.world.isClient) {
             return false;
         }
 
-        if (DamageSource.OUT_OF_WORLD.equals(var1)) {
+        if (DamageSource.OUT_OF_WORLD.equals(source)) {
             this.remove();
             return false;
         }
 
-        if (this.isInvulnerableTo(var1) || this.invisible || this.shouldShowName()) {
+        if (this.isInvulnerableTo(source) || this.invisible || this.shouldShowName()) {
             return false;
         }
 
-        if (var1.isExplosive()) {
+        if (source.isExplosive()) {
             this.onBreak();
             this.remove();
             return false;
         }
 
-        if (DamageSource.FIRE.equals(var1)) {
+        if (DamageSource.FIRE.equals(source)) {
             if (!this.isOnFire()) {
                 this.setOnFireFor(5);
             } else {
@@ -399,34 +398,34 @@ public class ArmorStandEntity extends LivingEntity {
 
             return false;
         } else {
-            if (DamageSource.ON_FIRE.equals(var1) && this.getHealth() > 0.5F) {
+            if (DamageSource.ON_FIRE.equals(source) && this.getHealth() > 0.5F) {
                 this.updateHealth(4.0F);
                 return false;
             }
 
-            boolean var3 = "arrow".equals(var1.getName());
-            boolean var4 = "player".equals(var1.getName());
-            if (!var4 && !var3) {
+            boolean bl = "arrow".equals(source.getName());
+            boolean bl2 = "player".equals(source.getName());
+            if (!bl2 && !bl) {
                 return false;
             }
 
-            if (var1.getSource() instanceof AbstractArrowEntity) {
-                var1.getSource().remove();
+            if (source.getSource() instanceof AbstractArrowEntity) {
+                source.getSource().remove();
             }
 
-            if (var1.getAttacker() instanceof PlayerEntity && !((PlayerEntity)var1.getAttacker()).abilities.allowModifyWorld) {
+            if (source.getAttacker() instanceof PlayerEntity && !((PlayerEntity)source.getAttacker()).abilities.allowModifyWorld) {
                 return false;
             }
 
-            if (var1.isSourceCreativePlayer()) {
+            if (source.isSourceCreativePlayer()) {
                 this.spawnBreakParticles();
                 this.remove();
                 return false;
             }
 
-            long var5 = this.world.getLastUpdateTime();
-            if (var5 - this.lastHitTime > 5L && !var3) {
-                this.lastHitTime = var5;
+            long l = this.world.getLastUpdateTime();
+            if (l - this.lastHitTime > 5L && !bl) {
+                this.lastHitTime = l;
             } else {
                 this.method_11117();
                 this.spawnBreakParticles();
@@ -457,24 +456,24 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRender(double var1) {
-        double var3 = this.getBoundingBox().getAverage() * 4.0;
-        if (Double.isNaN(var3) || var3 == 0.0) {
-            var3 = 4.0;
+    public boolean shouldRender(double distance) {
+        double d = this.getBoundingBox().getAverage() * 4.0;
+        if (Double.isNaN(d) || d == 0.0) {
+            d = 4.0;
         }
 
-        var3 *= 64.0;
-        return var1 < var3 * var3;
+        d *= 64.0;
+        return distance < d * d;
     }
 
-    private void updateHealth(float var1) {
-        float var2 = this.getHealth();
-        var2 -= var1;
-        if (var2 <= 0.5F) {
+    private void updateHealth(float damage) {
+        float f = this.getHealth();
+        f -= damage;
+        if (f <= 0.5F) {
             this.onBreak();
             this.remove();
         } else {
-            this.setHealth(var2);
+            this.setHealth(f);
         }
     }
 
@@ -484,19 +483,19 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void onBreak() {
-        for (int var1 = 0; var1 < this.inventory.length; var1++) {
-            if (this.inventory[var1] != null && this.inventory[var1].count > 0) {
-                if (this.inventory[var1] != null) {
-                    Block.onBlockBreak(this.world, new BlockPos(this).up(), this.inventory[var1]);
+        for (int i = 0; i < this.inventory.length; i++) {
+            if (this.inventory[i] != null && this.inventory[i].count > 0) {
+                if (this.inventory[i] != null) {
+                    Block.onBlockBreak(this.world, new BlockPos(this).up(), this.inventory[i]);
                 }
 
-                this.inventory[var1] = null;
+                this.inventory[i] = null;
             }
         }
     }
 
     @Override
-    protected float turnHead(float var1, float var2) {
+    protected float turnHead(float bodyRotation, float headRotation) {
         this.prevBodyYaw = this.prevYaw;
         this.bodyYaw = this.yaw;
         return 0.0F;
@@ -508,70 +507,70 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void travel(float var1, float var2) {
+    public void travel(float f, float g) {
         if (!this.hasNoGravity()) {
-            super.travel(var1, var2);
+            super.travel(f, g);
         }
     }
 
     @Override
     public void tick() {
         super.tick();
-        EulerAngle var1 = this.dataTracker.method_10992(11);
-        if (!this.headAngle.equals(var1)) {
-            this.setHeadAngle(var1);
+        EulerAngle eulerAngle = this.dataTracker.method_10992(11);
+        if (!this.headAngle.equals(eulerAngle)) {
+            this.setHeadAngle(eulerAngle);
         }
 
-        EulerAngle var2 = this.dataTracker.method_10992(12);
-        if (!this.bodyAngle.equals(var2)) {
-            this.setBodyAngle(var2);
+        EulerAngle eulerAngle2 = this.dataTracker.method_10992(12);
+        if (!this.bodyAngle.equals(eulerAngle2)) {
+            this.setBodyAngle(eulerAngle2);
         }
 
-        EulerAngle var3 = this.dataTracker.method_10992(13);
-        if (!this.leftArmAngle.equals(var3)) {
-            this.setLeftArmAngle(var3);
+        EulerAngle eulerAngle3 = this.dataTracker.method_10992(13);
+        if (!this.leftArmAngle.equals(eulerAngle3)) {
+            this.setLeftArmAngle(eulerAngle3);
         }
 
-        EulerAngle var4 = this.dataTracker.method_10992(14);
-        if (!this.rightArmAngle.equals(var4)) {
-            this.setRightArmAngle(var4);
+        EulerAngle eulerAngle4 = this.dataTracker.method_10992(14);
+        if (!this.rightArmAngle.equals(eulerAngle4)) {
+            this.setRightArmAngle(eulerAngle4);
         }
 
-        EulerAngle var5 = this.dataTracker.method_10992(15);
-        if (!this.leftLegAngle.equals(var5)) {
-            this.setLeftLegAngle(var5);
+        EulerAngle eulerAngle5 = this.dataTracker.method_10992(15);
+        if (!this.leftLegAngle.equals(eulerAngle5)) {
+            this.setLeftLegAngle(eulerAngle5);
         }
 
-        EulerAngle var6 = this.dataTracker.method_10992(16);
-        if (!this.rightLegAngle.equals(var6)) {
-            this.setRightLegAngle(var6);
+        EulerAngle eulerAngle6 = this.dataTracker.method_10992(16);
+        if (!this.rightLegAngle.equals(eulerAngle6)) {
+            this.setRightLegAngle(eulerAngle6);
         }
 
-        boolean var7 = this.shouldShowName();
-        if (!this.marker && var7) {
+        boolean bl = this.shouldShowName();
+        if (!this.marker && bl) {
             this.method_11122(false);
         } else {
-            if (!this.marker || var7) {
+            if (!this.marker || bl) {
                 return;
             }
 
             this.method_11122(true);
         }
 
-        this.marker = var7;
+        this.marker = bl;
     }
 
-    private void method_11122(boolean var1) {
-        double var2 = this.x;
-        double var4 = this.y;
-        double var6 = this.z;
-        if (var1) {
+    private void method_11122(boolean bl) {
+        double d = this.x;
+        double e = this.y;
+        double f = this.z;
+        if (bl) {
             this.setBounds(0.5F, 1.975F);
         } else {
             this.setBounds(0.0F, 0.0F);
         }
 
-        this.updatePosition(var2, var4, var6);
+        this.updatePosition(d, e, f);
     }
 
     @Override
@@ -580,9 +579,9 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     @Override
-    public void setInvisible(boolean var1) {
-        this.invisible = var1;
-        super.setInvisible(var1);
+    public void setInvisible(boolean invisible) {
+        this.invisible = invisible;
+        super.setInvisible(invisible);
     }
 
     @Override
@@ -600,109 +599,109 @@ public class ArmorStandEntity extends LivingEntity {
         return this.isInvisible();
     }
 
-    private void setSmall(boolean var1) {
-        byte var2 = this.dataTracker.getByte(10);
-        if (var1) {
-            var2 = (byte)(var2 | 1);
+    private void setSmall(boolean value) {
+        byte b = this.dataTracker.getByte(10);
+        if (value) {
+            b = (byte)(b | 1);
         } else {
-            var2 = (byte)(var2 & -2);
+            b = (byte)(b & -2);
         }
 
-        this.dataTracker.setProperty(10, var2);
+        this.dataTracker.setProperty(10, b);
     }
 
     public boolean isSmall() {
         return (this.dataTracker.getByte(10) & 1) != 0;
     }
 
-    private void setNoGravity(boolean var1) {
-        byte var2 = this.dataTracker.getByte(10);
-        if (var1) {
-            var2 = (byte)(var2 | 2);
+    private void setNoGravity(boolean value) {
+        byte b = this.dataTracker.getByte(10);
+        if (value) {
+            b = (byte)(b | 2);
         } else {
-            var2 = (byte)(var2 & -3);
+            b = (byte)(b & -3);
         }
 
-        this.dataTracker.setProperty(10, var2);
+        this.dataTracker.setProperty(10, b);
     }
 
     public boolean hasNoGravity() {
         return (this.dataTracker.getByte(10) & 2) != 0;
     }
 
-    private void setShowArms(boolean var1) {
-        byte var2 = this.dataTracker.getByte(10);
-        if (var1) {
-            var2 = (byte)(var2 | 4);
+    private void setShowArms(boolean value) {
+        byte b = this.dataTracker.getByte(10);
+        if (value) {
+            b = (byte)(b | 4);
         } else {
-            var2 = (byte)(var2 & -5);
+            b = (byte)(b & -5);
         }
 
-        this.dataTracker.setProperty(10, var2);
+        this.dataTracker.setProperty(10, b);
     }
 
     public boolean shouldShowArms() {
         return (this.dataTracker.getByte(10) & 4) != 0;
     }
 
-    private void setNoBasePlate(boolean var1) {
-        byte var2 = this.dataTracker.getByte(10);
-        if (var1) {
-            var2 = (byte)(var2 | 8);
+    private void setNoBasePlate(boolean value) {
+        byte b = this.dataTracker.getByte(10);
+        if (value) {
+            b = (byte)(b | 8);
         } else {
-            var2 = (byte)(var2 & -9);
+            b = (byte)(b & -9);
         }
 
-        this.dataTracker.setProperty(10, var2);
+        this.dataTracker.setProperty(10, b);
     }
 
     public boolean hasNoBasePlate() {
         return (this.dataTracker.getByte(10) & 8) != 0;
     }
 
-    private void setShouldShowName(boolean var1) {
-        byte var2 = this.dataTracker.getByte(10);
-        if (var1) {
-            var2 = (byte)(var2 | 16);
+    private void setShouldShowName(boolean value) {
+        byte b = this.dataTracker.getByte(10);
+        if (value) {
+            b = (byte)(b | 16);
         } else {
-            var2 = (byte)(var2 & -17);
+            b = (byte)(b & -17);
         }
 
-        this.dataTracker.setProperty(10, var2);
+        this.dataTracker.setProperty(10, b);
     }
 
     public boolean shouldShowName() {
         return (this.dataTracker.getByte(10) & 16) != 0;
     }
 
-    public void setHeadAngle(EulerAngle var1) {
-        this.headAngle = var1;
-        this.dataTracker.setProperty(11, var1);
+    public void setHeadAngle(EulerAngle head) {
+        this.headAngle = head;
+        this.dataTracker.setProperty(11, head);
     }
 
-    public void setBodyAngle(EulerAngle var1) {
-        this.bodyAngle = var1;
-        this.dataTracker.setProperty(12, var1);
+    public void setBodyAngle(EulerAngle bodyAngle) {
+        this.bodyAngle = bodyAngle;
+        this.dataTracker.setProperty(12, bodyAngle);
     }
 
-    public void setLeftArmAngle(EulerAngle var1) {
-        this.leftArmAngle = var1;
-        this.dataTracker.setProperty(13, var1);
+    public void setLeftArmAngle(EulerAngle leftArmAngle) {
+        this.leftArmAngle = leftArmAngle;
+        this.dataTracker.setProperty(13, leftArmAngle);
     }
 
-    public void setRightArmAngle(EulerAngle var1) {
-        this.rightArmAngle = var1;
-        this.dataTracker.setProperty(14, var1);
+    public void setRightArmAngle(EulerAngle rightArmAngle) {
+        this.rightArmAngle = rightArmAngle;
+        this.dataTracker.setProperty(14, rightArmAngle);
     }
 
-    public void setLeftLegAngle(EulerAngle var1) {
-        this.leftLegAngle = var1;
-        this.dataTracker.setProperty(15, var1);
+    public void setLeftLegAngle(EulerAngle leftLegAngle) {
+        this.leftLegAngle = leftLegAngle;
+        this.dataTracker.setProperty(15, leftLegAngle);
     }
 
-    public void setRightLegAngle(EulerAngle var1) {
-        this.rightLegAngle = var1;
-        this.dataTracker.setProperty(16, var1);
+    public void setRightLegAngle(EulerAngle rightLegAngle) {
+        this.rightLegAngle = rightLegAngle;
+        this.dataTracker.setProperty(16, rightLegAngle);
     }
 
     public EulerAngle getHeadAngle() {

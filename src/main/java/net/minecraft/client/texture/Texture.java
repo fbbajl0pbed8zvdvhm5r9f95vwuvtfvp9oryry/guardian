@@ -1,5 +1,6 @@
 package net.minecraft.client.texture;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.ResourceManager;
@@ -10,7 +11,7 @@ public interface Texture {
 
     void pop();
 
-    void load(ResourceManager manager);
+    void load(ResourceManager manager) throws IOException;
 
     int getGlId();
 }

@@ -57,67 +57,67 @@ public class OcelotEntityModel extends EntityModel {
     }
 
     @Override
-    public void render(Entity var1, float var2, float var3, float var4, float var5, float var6, float var7) {
-        this.setAngles(var2, var3, var4, var5, var6, var7, var1);
+    public void render(Entity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale) {
+        this.setAngles(handSwing, handSwingAmount, tickDelta, age, headPitch, scale, entity);
         if (this.child) {
-            float var8 = 2.0F;
+            float f = 2.0F;
             GlStateManager.pushMatrix();
-            GlStateManager.scale(1.5F / var8, 1.5F / var8, 1.5F / var8);
-            GlStateManager.translate(0.0F, 10.0F * var7, 4.0F * var7);
-            this.field_1502.render(var7);
+            GlStateManager.scale(1.5F / f, 1.5F / f, 1.5F / f);
+            GlStateManager.translate(0.0F, 10.0F * scale, 4.0F * scale);
+            this.field_1502.render(scale);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scale(1.0F / var8, 1.0F / var8, 1.0F / var8);
-            GlStateManager.translate(0.0F, 24.0F * var7, 0.0F);
-            this.field_1503.render(var7);
-            this.field_1496.render(var7);
-            this.field_1497.render(var7);
-            this.field_1498.render(var7);
-            this.field_1499.render(var7);
-            this.field_1500.render(var7);
-            this.field_1501.render(var7);
+            GlStateManager.scale(1.0F / f, 1.0F / f, 1.0F / f);
+            GlStateManager.translate(0.0F, 24.0F * scale, 0.0F);
+            this.field_1503.render(scale);
+            this.field_1496.render(scale);
+            this.field_1497.render(scale);
+            this.field_1498.render(scale);
+            this.field_1499.render(scale);
+            this.field_1500.render(scale);
+            this.field_1501.render(scale);
             GlStateManager.popMatrix();
         } else {
-            this.field_1502.render(var7);
-            this.field_1503.render(var7);
-            this.field_1500.render(var7);
-            this.field_1501.render(var7);
-            this.field_1496.render(var7);
-            this.field_1497.render(var7);
-            this.field_1498.render(var7);
-            this.field_1499.render(var7);
+            this.field_1502.render(scale);
+            this.field_1503.render(scale);
+            this.field_1500.render(scale);
+            this.field_1501.render(scale);
+            this.field_1496.render(scale);
+            this.field_1497.render(scale);
+            this.field_1498.render(scale);
+            this.field_1499.render(scale);
         }
     }
 
     @Override
-    public void setAngles(float var1, float var2, float var3, float var4, float var5, float var6, Entity var7) {
-        this.field_1502.posX = var5 / (180.0F / (float)Math.PI);
-        this.field_1502.posY = var4 / (180.0F / (float)Math.PI);
+    public void setAngles(float handSwing, float handSwingAmount, float tickDelta, float age, float headPitch, float scale, Entity entity) {
+        this.field_1502.posX = headPitch / (180.0F / (float)Math.PI);
+        this.field_1502.posY = age / (180.0F / (float)Math.PI);
         if (this.field_1504 != 3) {
             this.field_1503.posX = (float) (Math.PI / 2);
             if (this.field_1504 == 2) {
-                this.field_1496.posX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
-                this.field_1497.posX = MathHelper.cos(var1 * 0.6662F + 0.3F) * 1.0F * var2;
-                this.field_1498.posX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * var2;
-                this.field_1499.posX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.field_1501.posX = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(var1) * var2;
+                this.field_1496.posX = MathHelper.cos(handSwing * 0.6662F) * 1.0F * handSwingAmount;
+                this.field_1497.posX = MathHelper.cos(handSwing * 0.6662F + 0.3F) * 1.0F * handSwingAmount;
+                this.field_1498.posX = MathHelper.cos(handSwing * 0.6662F + (float) Math.PI + 0.3F) * 1.0F * handSwingAmount;
+                this.field_1499.posX = MathHelper.cos(handSwing * 0.6662F + (float) Math.PI) * 1.0F * handSwingAmount;
+                this.field_1501.posX = 1.7278761F + (float) (Math.PI / 10) * MathHelper.cos(handSwing) * handSwingAmount;
             } else {
-                this.field_1496.posX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
-                this.field_1497.posX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.field_1498.posX = MathHelper.cos(var1 * 0.6662F + (float) Math.PI) * 1.0F * var2;
-                this.field_1499.posX = MathHelper.cos(var1 * 0.6662F) * 1.0F * var2;
+                this.field_1496.posX = MathHelper.cos(handSwing * 0.6662F) * 1.0F * handSwingAmount;
+                this.field_1497.posX = MathHelper.cos(handSwing * 0.6662F + (float) Math.PI) * 1.0F * handSwingAmount;
+                this.field_1498.posX = MathHelper.cos(handSwing * 0.6662F + (float) Math.PI) * 1.0F * handSwingAmount;
+                this.field_1499.posX = MathHelper.cos(handSwing * 0.6662F) * 1.0F * handSwingAmount;
                 if (this.field_1504 == 1) {
-                    this.field_1501.posX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(var1) * var2;
+                    this.field_1501.posX = 1.7278761F + (float) (Math.PI / 4) * MathHelper.cos(handSwing) * handSwingAmount;
                 } else {
-                    this.field_1501.posX = 1.7278761F + 0.47123894F * MathHelper.cos(var1) * var2;
+                    this.field_1501.posX = 1.7278761F + 0.47123894F * MathHelper.cos(handSwing) * handSwingAmount;
                 }
             }
         }
     }
 
     @Override
-    public void animateModel(LivingEntity var1, float var2, float var3, float var4) {
-        OcelotEntity var5 = (OcelotEntity)var1;
+    public void animateModel(LivingEntity entity, float limbAngle, float limbDistance, float tickDelta) {
+        OcelotEntity ocelotEntity = (OcelotEntity)entity;
         this.field_1503.pivotY = 12.0F;
         this.field_1503.pivotZ = -10.0F;
         this.field_1502.pivotY = 15.0F;
@@ -131,7 +131,7 @@ public class OcelotEntityModel extends EntityModel {
         this.field_1496.pivotY = this.field_1497.pivotY = 18.0F;
         this.field_1496.pivotZ = this.field_1497.pivotZ = 5.0F;
         this.field_1500.posX = 0.9F;
-        if (var5.isSneaking()) {
+        if (ocelotEntity.isSneaking()) {
             this.field_1503.pivotY++;
             this.field_1502.pivotY += 2.0F;
             this.field_1500.pivotY++;
@@ -140,13 +140,13 @@ public class OcelotEntityModel extends EntityModel {
             this.field_1500.posX = (float) (Math.PI / 2);
             this.field_1501.posX = (float) (Math.PI / 2);
             this.field_1504 = 0;
-        } else if (var5.isSprinting()) {
+        } else if (ocelotEntity.isSprinting()) {
             this.field_1501.pivotY = this.field_1500.pivotY;
             this.field_1501.pivotZ += 2.0F;
             this.field_1500.posX = (float) (Math.PI / 2);
             this.field_1501.posX = (float) (Math.PI / 2);
             this.field_1504 = 2;
-        } else if (var5.isSitting()) {
+        } else if (ocelotEntity.isSitting()) {
             this.field_1503.posX = (float) (Math.PI / 4);
             this.field_1503.pivotY += -4.0F;
             this.field_1503.pivotZ += 5.0F;

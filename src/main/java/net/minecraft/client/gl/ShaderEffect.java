@@ -7,7 +7,9 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.JsonSyntaxException;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
@@ -28,134 +30,134 @@ public class ShaderEffect {
     private Framebuffer frameBuffer;
     private ResourceManager resourceManager;
     private String name;
-    private final List passes = Lists.newArrayList();
-    private final Map targetsByName = Maps.newHashMap();
-    private final List defaultSizedTargets = Lists.newArrayList();
+    private final List<PostProcessShader> passes = Lists.newArrayList();
+    private final Map<String, Framebuffer> targetsByName = Maps.newHashMap();
+    private final List<Framebuffer> defaultSizedTargets = Lists.newArrayList();
     private Matrix4f projectionMatrix;
     private int width;
     private int height;
     private float time;
     private float lastTickDelta;
 
-    public ShaderEffect(TextureManager var1, ResourceManager var2, Framebuffer var3, Identifier var4) {
-        this.resourceManager = var2;
-        this.frameBuffer = var3;
+    public ShaderEffect(TextureManager textureManager, ResourceManager resourceManager, Framebuffer framebuffer, Identifier identifier) throws IOException, JsonSyntaxException {
+        this.resourceManager = resourceManager;
+        this.frameBuffer = framebuffer;
         this.time = 0.0F;
         this.lastTickDelta = 0.0F;
-        this.width = var3.viewportWidth;
-        this.height = var3.viewportHeight;
-        this.name = var4.toString();
+        this.width = framebuffer.viewportWidth;
+        this.height = framebuffer.viewportHeight;
+        this.name = identifier.toString();
         this.setupProjectionMatrix();
-        this.parseEffect(var1, var4);
+        this.parseEffect(textureManager, identifier);
     }
 
-    public void parseEffect(TextureManager var1, Identifier var2) {
-        JsonParser var3 = new JsonParser();
-        InputStream var4 = null;
+    public void parseEffect(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
+        JsonParser jsonParser = new JsonParser();
+        InputStream inputStream = null;
 
         try {
-            Resource var5 = this.resourceManager.getResource(var2);
-            var4 = var5.getInputStream();
-            JsonObject var22 = var3.parse(IOUtils.toString(var4, Charsets.UTF_8)).getAsJsonObject();
-            if (JsonHelper.hasArray(var22, "targets")) {
-                JsonArray var7 = var22.getAsJsonArray("targets");
-                int var8 = 0;
+            Resource resource = this.resourceManager.getResource(identifier);
+            inputStream = resource.getInputStream();
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(inputStream, Charsets.UTF_8)).getAsJsonObject();
+            if (JsonHelper.hasArray(jsonObject, "targets")) {
+                JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
+                int i = 0;
 
-                for (JsonElement var10 : var7) {
+                for (JsonElement jsonElement : jsonArray) {
                     try {
-                        this.parseTarget(var10);
-                    } catch (Exception var19) {
-                        ShaderParseException var12 = ShaderParseException.wrap(var19);
-                        var12.addFaultyElement("targets[" + var8 + "]");
-                        throw var12;
+                        this.parseTarget(jsonElement);
+                    } catch (Exception exception) {
+                        ShaderParseException shaderParseException = ShaderParseException.wrap(exception);
+                        shaderParseException.addFaultyElement("targets[" + i + "]");
+                        throw shaderParseException;
                     }
 
-                    var8++;
+                    i++;
                 }
             }
 
-            if (JsonHelper.hasArray(var22, "passes")) {
-                JsonArray var23 = var22.getAsJsonArray("passes");
-                int var24 = 0;
+            if (JsonHelper.hasArray(jsonObject, "passes")) {
+                JsonArray jsonArray2 = jsonObject.getAsJsonArray("passes");
+                int j = 0;
 
-                for (JsonElement var26 : var23) {
+                for (JsonElement jsonElement2 : jsonArray2) {
                     try {
-                        this.parsePass(var1, var26);
-                    } catch (Exception var18) {
-                        ShaderParseException var27 = ShaderParseException.wrap(var18);
-                        var27.addFaultyElement("passes[" + var24 + "]");
-                        throw var27;
+                        this.parsePass(textureManager, jsonElement2);
+                    } catch (Exception exception2) {
+                        ShaderParseException shaderParseException2 = ShaderParseException.wrap(exception2);
+                        shaderParseException2.addFaultyElement("passes[" + j + "]");
+                        throw shaderParseException2;
                     }
 
-                    var24++;
+                    j++;
                 }
             }
-        } catch (Exception var20) {
-            ShaderParseException var6 = ShaderParseException.wrap(var20);
-            var6.addFaultyFile(var2.getPath());
-            throw var6;
+        } catch (Exception exception3) {
+            ShaderParseException shaderParseException3 = ShaderParseException.wrap(exception3);
+            shaderParseException3.addFaultyFile(identifier.getPath());
+            throw shaderParseException3;
         } finally {
-            IOUtils.closeQuietly(var4);
+            IOUtils.closeQuietly(inputStream);
         }
     }
 
-    private void parseTarget(JsonElement var1) {
-        if (JsonHelper.isString(var1)) {
-            this.addTarget(var1.getAsString(), this.width, this.height);
+    private void parseTarget(JsonElement jsonTarget) throws ShaderParseException {
+        if (JsonHelper.isString(jsonTarget)) {
+            this.addTarget(jsonTarget.getAsString(), this.width, this.height);
         } else {
-            JsonObject var2 = JsonHelper.asObject(var1, "target");
-            String var3 = JsonHelper.getString(var2, "name");
-            int var4 = JsonHelper.getInt(var2, "width", this.width);
-            int var5 = JsonHelper.getInt(var2, "height", this.height);
-            if (this.targetsByName.containsKey(var3)) {
-                throw new ShaderParseException(var3 + " is already defined");
+            JsonObject jsonObject = JsonHelper.asObject(jsonTarget, "target");
+            String string = JsonHelper.getString(jsonObject, "name");
+            int i = JsonHelper.getInt(jsonObject, "width", this.width);
+            int j = JsonHelper.getInt(jsonObject, "height", this.height);
+            if (this.targetsByName.containsKey(string)) {
+                throw new ShaderParseException(string + " is already defined");
             }
 
-            this.addTarget(var3, var4, var5);
+            this.addTarget(string, i, j);
         }
     }
 
-    private void parsePass(TextureManager var1, JsonElement var2) {
-        JsonObject var3 = JsonHelper.asObject(var2, "pass");
-        String var4 = JsonHelper.getString(var3, "name");
-        String var5 = JsonHelper.getString(var3, "intarget");
-        String var6 = JsonHelper.getString(var3, "outtarget");
-        Framebuffer var7 = this.getTarget(var5);
-        Framebuffer var8 = this.getTarget(var6);
-        if (var7 == null) {
-            throw new ShaderParseException("Input target '" + var5 + "' does not exist");
+    private void parsePass(TextureManager textureManager, JsonElement jsonPass) throws IOException {
+        JsonObject jsonObject = JsonHelper.asObject(jsonPass, "pass");
+        String string = JsonHelper.getString(jsonObject, "name");
+        String string2 = JsonHelper.getString(jsonObject, "intarget");
+        String string3 = JsonHelper.getString(jsonObject, "outtarget");
+        Framebuffer framebuffer = this.getTarget(string2);
+        Framebuffer framebuffer2 = this.getTarget(string3);
+        if (framebuffer == null) {
+            throw new ShaderParseException("Input target '" + string2 + "' does not exist");
         }
 
-        if (var8 == null) {
-            throw new ShaderParseException("Output target '" + var6 + "' does not exist");
+        if (framebuffer2 == null) {
+            throw new ShaderParseException("Output target '" + string3 + "' does not exist");
         }
 
-        PostProcessShader var9 = this.addPass(var4, var7, var8);
-        JsonArray var10 = JsonHelper.getArray(var3, "auxtargets", null);
-        if (var10 != null) {
-            int var11 = 0;
+        PostProcessShader postProcessShader = this.addPass(string, framebuffer, framebuffer2);
+        JsonArray jsonArray = JsonHelper.getArray(jsonObject, "auxtargets", null);
+        if (jsonArray != null) {
+            int i = 0;
 
-            for (JsonElement var13 : var10) {
+            for (JsonElement jsonElement : jsonArray) {
                 try {
-                    JsonObject var14 = JsonHelper.asObject(var13, "auxtarget");
-                    String var30 = JsonHelper.getString(var14, "name");
-                    String var16 = JsonHelper.getString(var14, "id");
-                    Framebuffer var17 = this.getTarget(var16);
-                    if (var17 == null) {
-                        Identifier var18 = new Identifier("textures/effect/" + var16 + ".png");
+                    JsonObject jsonObject2 = JsonHelper.asObject(jsonElement, "auxtarget");
+                    String string4 = JsonHelper.getString(jsonObject2, "name");
+                    String string5 = JsonHelper.getString(jsonObject2, "id");
+                    Framebuffer framebuffer3 = this.getTarget(string5);
+                    if (framebuffer3 == null) {
+                        Identifier identifier = new Identifier("textures/effect/" + string5 + ".png");
 
                         try {
-                            this.resourceManager.getResource(var18);
-                        } catch (FileNotFoundException var24) {
-                            throw new ShaderParseException("Render target or texture '" + var16 + "' does not exist");
+                            this.resourceManager.getResource(identifier);
+                        } catch (FileNotFoundException fileNotFoundException) {
+                            throw new ShaderParseException("Render target or texture '" + string5 + "' does not exist");
                         }
 
-                        var1.bindTexture(var18);
-                        Texture var19 = var1.getTexture(var18);
-                        int var20 = JsonHelper.getInt(var14, "width");
-                        int var21 = JsonHelper.getInt(var14, "height");
-                        boolean var22 = JsonHelper.getBoolean(var14, "bilinear");
-                        if (var22) {
+                        textureManager.bindTexture(identifier);
+                        Texture texture = textureManager.getTexture(identifier);
+                        int j = JsonHelper.getInt(jsonObject2, "width");
+                        int k = JsonHelper.getInt(jsonObject2, "height");
+                        boolean bl = JsonHelper.getBoolean(jsonObject2, "bilinear");
+                        if (bl) {
                             GL11.glTexParameteri(3553, 10241, 9729);
                             GL11.glTexParameteri(3553, 10240, 9729);
                         } else {
@@ -163,108 +165,108 @@ public class ShaderEffect {
                             GL11.glTexParameteri(3553, 10240, 9728);
                         }
 
-                        var9.addAuxTarget(var30, var19.getGlId(), var20, var21);
+                        postProcessShader.addAuxTarget(string4, texture.getGlId(), j, k);
                     } else {
-                        var9.addAuxTarget(var30, var17, var17.textureWidth, var17.textureHeight);
+                        postProcessShader.addAuxTarget(string4, framebuffer3, framebuffer3.textureWidth, framebuffer3.textureHeight);
                     }
-                } catch (Exception var25) {
-                    ShaderParseException var15 = ShaderParseException.wrap(var25);
-                    var15.addFaultyElement("auxtargets[" + var11 + "]");
-                    throw var15;
+                } catch (Exception exception) {
+                    ShaderParseException shaderParseException = ShaderParseException.wrap(exception);
+                    shaderParseException.addFaultyElement("auxtargets[" + i + "]");
+                    throw shaderParseException;
                 }
 
-                var11++;
+                i++;
             }
         }
 
-        JsonArray var26 = JsonHelper.getArray(var3, "uniforms", null);
-        if (var26 != null) {
-            int var27 = 0;
+        JsonArray jsonArray2 = JsonHelper.getArray(jsonObject, "uniforms", null);
+        if (jsonArray2 != null) {
+            int l = 0;
 
-            for (JsonElement var29 : var26) {
+            for (JsonElement jsonElement2 : jsonArray2) {
                 try {
-                    this.parseUniform(var29);
-                } catch (Exception var23) {
-                    ShaderParseException var31 = ShaderParseException.wrap(var23);
-                    var31.addFaultyElement("uniforms[" + var27 + "]");
-                    throw var31;
+                    this.parseUniform(jsonElement2);
+                } catch (Exception exception2) {
+                    ShaderParseException shaderParseException2 = ShaderParseException.wrap(exception2);
+                    shaderParseException2.addFaultyElement("uniforms[" + l + "]");
+                    throw shaderParseException2;
                 }
 
-                var27++;
+                l++;
             }
         }
     }
 
-    private void parseUniform(JsonElement var1) {
-        JsonObject var2 = JsonHelper.asObject(var1, "uniform");
-        String var3 = JsonHelper.getString(var2, "name");
-        GlUniform var4 = ((PostProcessShader)this.passes.get(this.passes.size() - 1)).getProgram().getUniformByName(var3);
-        if (var4 == null) {
-            throw new ShaderParseException("Uniform '" + var3 + "' does not exist");
+    private void parseUniform(JsonElement jsonUniform) throws ShaderParseException {
+        JsonObject jsonObject = JsonHelper.asObject(jsonUniform, "uniform");
+        String string = JsonHelper.getString(jsonObject, "name");
+        GlUniform glUniform = this.passes.get(this.passes.size() - 1).getProgram().getUniformByName(string);
+        if (glUniform == null) {
+            throw new ShaderParseException("Uniform '" + string + "' does not exist");
         }
 
-        float[] var5 = new float[4];
-        int var6 = 0;
+        float[] fs = new float[4];
+        int i = 0;
 
-        for (JsonElement var9 : JsonHelper.getArray(var2, "values")) {
+        for (JsonElement jsonElement : JsonHelper.getArray(jsonObject, "values")) {
             try {
-                var5[var6] = JsonHelper.asFloat(var9, "value");
-            } catch (Exception var12) {
-                ShaderParseException var11 = ShaderParseException.wrap(var12);
-                var11.addFaultyElement("values[" + var6 + "]");
-                throw var11;
+                fs[i] = JsonHelper.asFloat(jsonElement, "value");
+            } catch (Exception exception) {
+                ShaderParseException shaderParseException = ShaderParseException.wrap(exception);
+                shaderParseException.addFaultyElement("values[" + i + "]");
+                throw shaderParseException;
             }
 
-            var6++;
+            i++;
         }
 
-        switch (var6) {
+        switch (i) {
             case 0:
             default:
                 break;
             case 1:
-                var4.set(var5[0]);
+                glUniform.set(fs[0]);
                 break;
             case 2:
-                var4.set(var5[0], var5[1]);
+                glUniform.set(fs[0], fs[1]);
                 break;
             case 3:
-                var4.set(var5[0], var5[1], var5[2]);
+                glUniform.set(fs[0], fs[1], fs[2]);
                 break;
             case 4:
-                var4.set(var5[0], var5[1], var5[2], var5[3]);
+                glUniform.set(fs[0], fs[1], fs[2], fs[3]);
         }
     }
 
-    public Framebuffer getSecondaryTarget(String var1) {
-        return (Framebuffer)this.targetsByName.get(var1);
+    public Framebuffer getSecondaryTarget(String name) {
+        return this.targetsByName.get(name);
     }
 
-    public void addTarget(String var1, int var2, int var3) {
-        Framebuffer var4 = new Framebuffer(var2, var3, true);
-        var4.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
-        this.targetsByName.put(var1, var4);
-        if (var2 == this.width && var3 == this.height) {
-            this.defaultSizedTargets.add(var4);
+    public void addTarget(String name, int width, int height) {
+        Framebuffer framebuffer = new Framebuffer(width, height, true);
+        framebuffer.setClearColor(0.0F, 0.0F, 0.0F, 0.0F);
+        this.targetsByName.put(name, framebuffer);
+        if (width == this.width && height == this.height) {
+            this.defaultSizedTargets.add(framebuffer);
         }
     }
 
     public void disable() {
-        for (Framebuffer var2 : this.targetsByName.values()) {
-            var2.delete();
+        for (Framebuffer framebuffer : this.targetsByName.values()) {
+            framebuffer.delete();
         }
 
-        for (PostProcessShader var4 : this.passes) {
-            var4.close();
+        for (PostProcessShader postProcessShader : this.passes) {
+            postProcessShader.close();
         }
 
         this.passes.clear();
     }
 
-    public PostProcessShader addPass(String var1, Framebuffer var2, Framebuffer var3) {
-        PostProcessShader var4 = new PostProcessShader(this.resourceManager, var1, var2, var3);
-        this.passes.add(this.passes.size(), var4);
-        return var4;
+    public PostProcessShader addPass(String programName, Framebuffer source, Framebuffer dest) throws IOException {
+        PostProcessShader postProcessShader = new PostProcessShader(this.resourceManager, programName, source, dest);
+        this.passes.add(this.passes.size(), postProcessShader);
+        return postProcessShader;
     }
 
     private void setupProjectionMatrix() {
@@ -279,36 +281,36 @@ public class ShaderEffect {
         this.projectionMatrix.m23 = -1.0001999F;
     }
 
-    public void setupDimensions(int var1, int var2) {
+    public void setupDimensions(int targetsWidth, int targetsHeight) {
         this.width = this.frameBuffer.textureWidth;
         this.height = this.frameBuffer.textureHeight;
         this.setupProjectionMatrix();
 
-        for (PostProcessShader var4 : this.passes) {
-            var4.setProjectionMatrix(this.projectionMatrix);
+        for (PostProcessShader postProcessShader : this.passes) {
+            postProcessShader.setProjectionMatrix(this.projectionMatrix);
         }
 
-        for (Framebuffer var6 : this.defaultSizedTargets) {
-            var6.resize(var1, var2);
+        for (Framebuffer framebuffer : this.defaultSizedTargets) {
+            framebuffer.resize(targetsWidth, targetsHeight);
         }
     }
 
-    public void render(float var1) {
-        if (var1 < this.lastTickDelta) {
+    public void render(float tickDelta) {
+        if (tickDelta < this.lastTickDelta) {
             this.time = this.time + (1.0F - this.lastTickDelta);
-            this.time += var1;
+            this.time += tickDelta;
         } else {
-            this.time = this.time + (var1 - this.lastTickDelta);
+            this.time = this.time + (tickDelta - this.lastTickDelta);
         }
 
-        this.lastTickDelta = var1;
+        this.lastTickDelta = tickDelta;
 
         while (this.time > 20.0F) {
             this.time -= 20.0F;
         }
 
-        for (PostProcessShader var3 : this.passes) {
-            var3.render(this.time / 20.0F);
+        for (PostProcessShader postProcessShader : this.passes) {
+            postProcessShader.render(this.time / 20.0F);
         }
     }
 
@@ -316,11 +318,11 @@ public class ShaderEffect {
         return this.name;
     }
 
-    private Framebuffer getTarget(String var1) {
-        if (var1 == null) {
+    private Framebuffer getTarget(String name) {
+        if (name == null) {
             return null;
         } else {
-            return var1.equals("minecraft:main") ? this.frameBuffer : (Framebuffer)this.targetsByName.get(var1);
+            return name.equals("minecraft:main") ? this.frameBuffer : this.targetsByName.get(name);
         }
     }
 }

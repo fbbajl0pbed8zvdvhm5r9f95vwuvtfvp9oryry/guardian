@@ -16,20 +16,20 @@ public class OutOfMemoryScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0) {
             this.client.setScreen(new TitleScreen());
-        } else if (var1.id == 1) {
+        } else if (button.id == 1) {
             this.client.scheduleStop();
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char id, int code) {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         this.drawCenteredString(this.textRenderer, "Out of memory!", this.width / 2, this.height / 4 - 60 + 20, 16777215);
         this.drawWithShadow(this.textRenderer, "Minecraft has run out of memory.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 0, 10526880);
@@ -56,7 +56,7 @@ public class OutOfMemoryScreen extends Screen {
         this.drawWithShadow(
             this.textRenderer, "Please restart the game if you see this message again.", this.width / 2 - 140, this.height / 4 - 60 + 60 + 81, 10526880
         );
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

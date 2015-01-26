@@ -8,10 +8,10 @@ import net.minecraft.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class ChestOpeningRenderHelper {
-    public void render(Block var1, float var2) {
-        GlStateManager.color(var2, var2, var2, 1.0F);
+    public void render(Block block, float light) {
+        GlStateManager.color(light, light, light, 1.0F);
         GlStateManager.rotate(90.0F, 0.0F, 1.0F, 0.0F);
-        BlockEntityItemStackRenderHelper.INSTANCE.renderItem(new ItemStack(var1));
+        BlockEntityItemStackRenderHelper.INSTANCE.renderItem(new ItemStack(block));
     }
 }
 

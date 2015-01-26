@@ -12,8 +12,8 @@ public class VertexBuffer {
     private final VertexFormat format;
     private int size;
 
-    public VertexBuffer(VertexFormat var1) {
-        this.format = var1;
+    public VertexBuffer(VertexFormat vertexFormat) {
+        this.format = vertexFormat;
         this.id = GLX.gl15GenBuffers();
     }
 
@@ -21,15 +21,15 @@ public class VertexBuffer {
         GLX.gl15BindBuffer(GLX.arrayBuffer, this.id);
     }
 
-    public void data(ByteBuffer var1) {
+    public void data(ByteBuffer buffer) {
         this.bind();
-        GLX.gl15BufferData(GLX.arrayBuffer, var1, 35044);
+        GLX.gl15BufferData(GLX.arrayBuffer, buffer, 35044);
         this.unbind();
-        this.size = var1.limit() / this.format.getVertexSize();
+        this.size = buffer.limit() / this.format.getVertexSize();
     }
 
-    public void draw(int var1) {
-        GL11.glDrawArrays(var1, 0, this.size);
+    public void draw(int mode) {
+        GL11.glDrawArrays(mode, 0, this.size);
     }
 
     public void unbind() {

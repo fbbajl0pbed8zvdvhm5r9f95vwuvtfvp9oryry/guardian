@@ -6,8 +6,8 @@ public class JumpControl {
     private MobEntity mob;
     protected boolean active;
 
-    public JumpControl(MobEntity var1) {
-        this.mob = var1;
+    public JumpControl(MobEntity mobEntity) {
+        this.mob = mobEntity;
     }
 
     public void setActive() {

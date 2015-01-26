@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2560;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.color.world.FoliageColors;
@@ -39,8 +38,8 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        return var1.with(UP, var2.getBlockState(var3.up()).getBlock().isNormalBlock());
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        return state.with(UP, view.getBlockState(pos.up()).getBlock().isNormalBlock());
     }
 
     @Override
@@ -59,115 +58,115 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public boolean isReplaceable(World var1, BlockPos var2) {
+    public boolean isReplaceable(World world, BlockPos pos) {
         return true;
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        float var3 = 0.0625F;
-        float var4 = 1.0F;
-        float var5 = 1.0F;
-        float var6 = 1.0F;
-        float var7 = 0.0F;
-        float var8 = 0.0F;
-        float var9 = 0.0F;
-        boolean var10 = false;
-        if ((Boolean)var1.getBlockState(var2).get(WEST)) {
-            var7 = Math.max(var7, 0.0625F);
-            var4 = 0.0F;
-            var5 = 0.0F;
-            var8 = 1.0F;
-            var6 = 0.0F;
-            var9 = 1.0F;
-            var10 = true;
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        float f = 0.0625F;
+        float g = 1.0F;
+        float h = 1.0F;
+        float i = 1.0F;
+        float j = 0.0F;
+        float k = 0.0F;
+        float l = 0.0F;
+        boolean bl = false;
+        if (view.getBlockState(pos).get(WEST)) {
+            j = Math.max(j, 0.0625F);
+            g = 0.0F;
+            h = 0.0F;
+            k = 1.0F;
+            i = 0.0F;
+            l = 1.0F;
+            bl = true;
         }
 
-        if ((Boolean)var1.getBlockState(var2).get(EAST)) {
-            var4 = Math.min(var4, 0.9375F);
-            var7 = 1.0F;
-            var5 = 0.0F;
-            var8 = 1.0F;
-            var6 = 0.0F;
-            var9 = 1.0F;
-            var10 = true;
+        if (view.getBlockState(pos).get(EAST)) {
+            g = Math.min(g, 0.9375F);
+            j = 1.0F;
+            h = 0.0F;
+            k = 1.0F;
+            i = 0.0F;
+            l = 1.0F;
+            bl = true;
         }
 
-        if ((Boolean)var1.getBlockState(var2).get(NORTH)) {
-            var9 = Math.max(var9, 0.0625F);
-            var6 = 0.0F;
-            var4 = 0.0F;
-            var7 = 1.0F;
-            var5 = 0.0F;
-            var8 = 1.0F;
-            var10 = true;
+        if (view.getBlockState(pos).get(NORTH)) {
+            l = Math.max(l, 0.0625F);
+            i = 0.0F;
+            g = 0.0F;
+            j = 1.0F;
+            h = 0.0F;
+            k = 1.0F;
+            bl = true;
         }
 
-        if ((Boolean)var1.getBlockState(var2).get(SOUTH)) {
-            var6 = Math.min(var6, 0.9375F);
-            var9 = 1.0F;
-            var4 = 0.0F;
-            var7 = 1.0F;
-            var5 = 0.0F;
-            var8 = 1.0F;
-            var10 = true;
+        if (view.getBlockState(pos).get(SOUTH)) {
+            i = Math.min(i, 0.9375F);
+            l = 1.0F;
+            g = 0.0F;
+            j = 1.0F;
+            h = 0.0F;
+            k = 1.0F;
+            bl = true;
         }
 
-        if (!var10 && this.canPlaceOn(var1.getBlockState(var2.up()).getBlock())) {
-            var5 = Math.min(var5, 0.9375F);
-            var8 = 1.0F;
-            var4 = 0.0F;
-            var7 = 1.0F;
-            var6 = 0.0F;
-            var9 = 1.0F;
+        if (!bl && this.canPlaceOn(view.getBlockState(pos.up()).getBlock())) {
+            h = Math.min(h, 0.9375F);
+            k = 1.0F;
+            g = 0.0F;
+            j = 1.0F;
+            i = 0.0F;
+            l = 1.0F;
         }
 
-        this.setBoundingBox(var4, var5, var6, var7, var8, var9);
+        this.setBoundingBox(g, h, i, j, k, l);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
     @Override
-    public boolean canBePlacedAdjacent(World var1, BlockPos var2, Direction var3) {
-        switch (var3) {
+    public boolean canBePlacedAdjacent(World world, BlockPos pos, Direction direction) {
+        switch (direction) {
             case UP:
-                return this.canPlaceOn(var1.getBlockState(var2.up()).getBlock());
+                return this.canPlaceOn(world.getBlockState(pos.up()).getBlock());
             case NORTH:
             case SOUTH:
             case EAST:
             case WEST:
-                return this.canPlaceOn(var1.getBlockState(var2.offset(var3.getOpposite())).getBlock());
+                return this.canPlaceOn(world.getBlockState(pos.offset(direction.getOpposite())).getBlock());
             default:
                 return false;
         }
     }
 
-    private boolean canPlaceOn(Block var1) {
-        return var1.renderAsNormalBlock() && var1.material.blocksMovement();
+    private boolean canPlaceOn(Block block) {
+        return block.renderAsNormalBlock() && block.material.blocksMovement();
     }
 
-    private boolean recheckGrowth(World var1, BlockPos var2, BlockState var3) {
-        BlockState var4 = var3;
+    private boolean recheckGrowth(World world, BlockPos pos, BlockState state) {
+        BlockState blockState = state;
 
-        for (Direction var6 : class_2560.HORIZONTAL) {
-            BooleanProperty var7 = getByDirection(var6);
-            if ((Boolean)var3.get(var7) && !this.canPlaceOn(var1.getBlockState(var2.offset(var6)).getBlock())) {
-                BlockState var8 = var1.getBlockState(var2.up());
-                if (var8.getBlock() != this || !(Boolean)var8.get(var7)) {
-                    var3 = var3.with(var7, false);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            BooleanProperty booleanProperty = getByDirection(direction);
+            if (state.get(booleanProperty) && !this.canPlaceOn(world.getBlockState(pos.offset(direction)).getBlock())) {
+                BlockState blockState2 = world.getBlockState(pos.up());
+                if (blockState2.getBlock() != this || !blockState2.get(booleanProperty)) {
+                    state = state.with(booleanProperty, false);
                 }
             }
         }
 
-        if (getBlockStateId(var3) == 0) {
+        if (getBlockStateId(state) == 0) {
             return false;
         }
 
-        if (var4 != var3) {
-            var1.setBlockState(var2, var3, 2);
+        if (blockState != state) {
+            world.setBlockState(pos, state, 2);
         }
 
         return true;
@@ -181,114 +180,114 @@ public class VineBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
+    public int getColor(BlockState state) {
         return FoliageColors.getDefaultColor();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
-        return var1.getBiome(var2).getFoliageColor(var2);
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
+        return view.getBiome(pos).getFoliageColor(pos);
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.isClient && !this.recheckGrowth(var1, var2, var3)) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!world.isClient && !this.recheckGrowth(world, pos, state)) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        if (!var1.isClient) {
-            if (var1.random.nextInt(4) == 0) {
-                byte var5 = 4;
-                int var6 = 5;
-                boolean var7 = false;
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        if (!world.isClient) {
+            if (world.random.nextInt(4) == 0) {
+                int i = 4;
+                int j = 5;
+                boolean bl = false;
 
                 label191:
-                for (int var8 = -var5; var8 <= var5; var8++) {
-                    for (int var9 = -var5; var9 <= var5; var9++) {
-                        for (int var10 = -1; var10 <= 1; var10++) {
-                            if (var1.getBlockState(var2.add(var8, var10, var9)).getBlock() == this && --var6 <= 0) {
-                                var7 = true;
+                for (int k = -i; k <= i; k++) {
+                    for (int l = -i; l <= i; l++) {
+                        for (int m = -1; m <= 1; m++) {
+                            if (world.getBlockState(pos.add(k, m, l)).getBlock() == this && --j <= 0) {
+                                bl = true;
                                 break label191;
                             }
                         }
                     }
                 }
 
-                Direction var17 = Direction.random(var4);
-                if (var17 == Direction.UP && var2.getY() < 255 && var1.isAir(var2.up())) {
-                    if (!var7) {
-                        BlockState var20 = var3;
+                Direction direction = Direction.random(rand);
+                if (direction == Direction.UP && pos.getY() < 255 && world.isAir(pos.up())) {
+                    if (!bl) {
+                        BlockState blockState = state;
 
-                        for (Direction var25 : class_2560.HORIZONTAL) {
-                            if (var4.nextBoolean() || !this.canPlaceOn(var1.getBlockState(var2.offset(var25).up()).getBlock())) {
-                                var20 = var20.with(getByDirection(var25), false);
+                        for (Direction direction2 : Direction.DirectionType.HORIZONTAL) {
+                            if (rand.nextBoolean() || !this.canPlaceOn(world.getBlockState(pos.offset(direction2).up()).getBlock())) {
+                                blockState = blockState.with(getByDirection(direction2), false);
                             }
                         }
 
-                        if ((Boolean)var20.get(NORTH) || (Boolean)var20.get(EAST) || (Boolean)var20.get(SOUTH) || (Boolean)var20.get(WEST)) {
-                            var1.setBlockState(var2.up(), var20, 2);
+                        if (blockState.get(NORTH) || blockState.get(EAST) || blockState.get(SOUTH) || blockState.get(WEST)) {
+                            world.setBlockState(pos.up(), blockState, 2);
                         }
                     }
-                } else if (!var17.method_10538().method_10546() || (Boolean)var3.get(getByDirection(var17))) {
-                    if (var2.getY() > 1) {
-                        BlockPos var19 = var2.down();
-                        BlockState var22 = var1.getBlockState(var19);
-                        Block var24 = var22.getBlock();
-                        if (var24.material == Material.AIR) {
-                            BlockState var26 = var3;
+                } else if (!direction.getAxis().isHorizontal() || state.get(getByDirection(direction))) {
+                    if (pos.getY() > 1) {
+                        BlockPos blockPos4 = pos.down();
+                        BlockState blockState2 = world.getBlockState(blockPos4);
+                        Block block2 = blockState2.getBlock();
+                        if (block2.material == Material.AIR) {
+                            BlockState blockState3 = state;
 
-                            for (Direction var30 : class_2560.HORIZONTAL) {
-                                if (var4.nextBoolean()) {
-                                    var26 = var26.with(getByDirection(var30), false);
+                            for (Direction direction5 : Direction.DirectionType.HORIZONTAL) {
+                                if (rand.nextBoolean()) {
+                                    blockState3 = blockState3.with(getByDirection(direction5), false);
                                 }
                             }
 
-                            if ((Boolean)var26.get(NORTH) || (Boolean)var26.get(EAST) || (Boolean)var26.get(SOUTH) || (Boolean)var26.get(WEST)) {
-                                var1.setBlockState(var19, var26, 2);
+                            if (blockState3.get(NORTH) || blockState3.get(EAST) || blockState3.get(SOUTH) || blockState3.get(WEST)) {
+                                world.setBlockState(blockPos4, blockState3, 2);
                             }
-                        } else if (var24 == this) {
-                            BlockState var27 = var22;
+                        } else if (block2 == this) {
+                            BlockState blockState4 = blockState2;
 
-                            for (Direction var31 : class_2560.HORIZONTAL) {
-                                BooleanProperty var32 = getByDirection(var31);
-                                if (var4.nextBoolean() || !(Boolean)var3.get(var32)) {
-                                    var27 = var27.with(var32, false);
+                            for (Direction direction6 : Direction.DirectionType.HORIZONTAL) {
+                                BooleanProperty booleanProperty = getByDirection(direction6);
+                                if (rand.nextBoolean() || !state.get(booleanProperty)) {
+                                    blockState4 = blockState4.with(booleanProperty, false);
                                 }
                             }
 
-                            if ((Boolean)var27.get(NORTH) || (Boolean)var27.get(EAST) || (Boolean)var27.get(SOUTH) || (Boolean)var27.get(WEST)) {
-                                var1.setBlockState(var19, var27, 2);
+                            if (blockState4.get(NORTH) || blockState4.get(EAST) || blockState4.get(SOUTH) || blockState4.get(WEST)) {
+                                world.setBlockState(blockPos4, blockState4, 2);
                             }
                         }
                     }
-                } else if (!var7) {
-                    BlockPos var18 = var2.offset(var17);
-                    Block var21 = var1.getBlockState(var18).getBlock();
-                    if (var21.material == Material.AIR) {
-                        Direction var11 = var17.rotateYClockwise();
-                        Direction var12 = var17.rotateYCounterclockwise();
-                        boolean var13 = (Boolean)var3.get(getByDirection(var11));
-                        boolean var14 = (Boolean)var3.get(getByDirection(var12));
-                        BlockPos var15 = var18.offset(var11);
-                        BlockPos var16 = var18.offset(var12);
-                        if (var13 && this.canPlaceOn(var1.getBlockState(var15).getBlock())) {
-                            var1.setBlockState(var18, this.getDefaultState().with(getByDirection(var11), true), 2);
-                        } else if (var14 && this.canPlaceOn(var1.getBlockState(var16).getBlock())) {
-                            var1.setBlockState(var18, this.getDefaultState().with(getByDirection(var12), true), 2);
-                        } else if (var13 && var1.isAir(var15) && this.canPlaceOn(var1.getBlockState(var2.offset(var11)).getBlock())) {
-                            var1.setBlockState(var15, this.getDefaultState().with(getByDirection(var17.getOpposite()), true), 2);
-                        } else if (var14 && var1.isAir(var16) && this.canPlaceOn(var1.getBlockState(var2.offset(var12)).getBlock())) {
-                            var1.setBlockState(var16, this.getDefaultState().with(getByDirection(var17.getOpposite()), true), 2);
-                        } else if (this.canPlaceOn(var1.getBlockState(var18.up()).getBlock())) {
-                            var1.setBlockState(var18, this.getDefaultState(), 2);
+                } else if (!bl) {
+                    BlockPos blockPos = pos.offset(direction);
+                    Block block = world.getBlockState(blockPos).getBlock();
+                    if (block.material == Material.AIR) {
+                        Direction direction3 = direction.rotateYClockwise();
+                        Direction direction4 = direction.rotateYCounterclockwise();
+                        boolean bl2 = state.get(getByDirection(direction3));
+                        boolean bl3 = state.get(getByDirection(direction4));
+                        BlockPos blockPos2 = blockPos.offset(direction3);
+                        BlockPos blockPos3 = blockPos.offset(direction4);
+                        if (bl2 && this.canPlaceOn(world.getBlockState(blockPos2).getBlock())) {
+                            world.setBlockState(blockPos, this.getDefaultState().with(getByDirection(direction3), true), 2);
+                        } else if (bl3 && this.canPlaceOn(world.getBlockState(blockPos3).getBlock())) {
+                            world.setBlockState(blockPos, this.getDefaultState().with(getByDirection(direction4), true), 2);
+                        } else if (bl2 && world.isAir(blockPos2) && this.canPlaceOn(world.getBlockState(pos.offset(direction3)).getBlock())) {
+                            world.setBlockState(blockPos2, this.getDefaultState().with(getByDirection(direction.getOpposite()), true), 2);
+                        } else if (bl3 && world.isAir(blockPos3) && this.canPlaceOn(world.getBlockState(pos.offset(direction4)).getBlock())) {
+                            world.setBlockState(blockPos3, this.getDefaultState().with(getByDirection(direction.getOpposite()), true), 2);
+                        } else if (this.canPlaceOn(world.getBlockState(blockPos.up()).getBlock())) {
+                            world.setBlockState(blockPos, this.getDefaultState(), 2);
                         }
-                    } else if (var21.material.isOpaque() && var21.renderAsNormalBlock()) {
-                        var1.setBlockState(var2, var3.with(getByDirection(var17), true), 2);
+                    } else if (block.material.isOpaque() && block.renderAsNormalBlock()) {
+                        world.setBlockState(pos, state.with(getByDirection(direction), true), 2);
                     }
                 }
             }
@@ -296,28 +295,28 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        BlockState var9 = this.getDefaultState().with(UP, false).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false);
-        return var3.method_10538().method_10546() ? var9.with(getByDirection(var3.getOpposite()), true) : var9;
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        BlockState blockState = this.getDefaultState().with(UP, false).with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false);
+        return dir.getAxis().isHorizontal() ? blockState.with(getByDirection(dir.getOpposite()), true) : blockState;
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return null;
     }
 
     @Override
-    public int getDropCount(Random var1) {
+    public int getDropCount(Random rand) {
         return 0;
     }
 
     @Override
-    public void harvest(World var1, PlayerEntity var2, BlockPos var3, BlockState var4, BlockEntity var5) {
-        if (!var1.isClient && var2.getMainHandStack() != null && var2.getMainHandStack().getItem() == Items.SHEARS) {
-            var2.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
-            onBlockBreak(var1, var3, new ItemStack(Blocks.VINE, 1, 0));
+    public void harvest(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity be) {
+        if (!world.isClient && player.getMainHandStack() != null && player.getMainHandStack().getItem() == Items.SHEARS) {
+            player.incrementStat(Stats.BLOCK_STATS[Block.getIdByBlock(this)]);
+            onBlockBreak(world, pos, new ItemStack(Blocks.VINE, 1, 0));
         } else {
-            super.harvest(var1, var2, var3, var4, var5);
+            super.harvest(world, player, pos, state, be);
         }
     }
 
@@ -328,30 +327,30 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(SOUTH, (var1 & 1) > 0).with(EAST, (var1 & 2) > 0).with(NORTH, (var1 & 4) > 0).with(WEST, (var1 & 8) > 0);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(SOUTH, (data & 1) > 0).with(WEST, (data & 2) > 0).with(NORTH, (data & 4) > 0).with(EAST, (data & 8) > 0);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        byte var2 = 0;
-        if ((Boolean)var1.get(SOUTH)) {
-            var2 |= 1;
+    public int getData(BlockState state) {
+        int i = 0;
+        if (state.get(SOUTH)) {
+            i |= 1;
         }
 
-        if ((Boolean)var1.get(EAST)) {
-            var2 |= 2;
+        if (state.get(WEST)) {
+            i |= 2;
         }
 
-        if ((Boolean)var1.get(NORTH)) {
-            var2 |= 4;
+        if (state.get(NORTH)) {
+            i |= 4;
         }
 
-        if ((Boolean)var1.get(WEST)) {
-            var2 |= 8;
+        if (state.get(EAST)) {
+            i |= 8;
         }
 
-        return var2;
+        return i;
     }
 
     @Override
@@ -359,8 +358,8 @@ public class VineBlock extends Block {
         return new StateManager(this, UP, NORTH, EAST, SOUTH, WEST);
     }
 
-    public static BooleanProperty getByDirection(Direction var0) {
-        switch (var0) {
+    public static BooleanProperty getByDirection(Direction dir) {
+        switch (dir) {
             case UP:
                 return UP;
             case NORTH:
@@ -372,20 +371,20 @@ public class VineBlock extends Block {
             case WEST:
                 return WEST;
             default:
-                throw new IllegalArgumentException(var0 + " is an invalid choice");
+                throw new IllegalArgumentException(dir + " is an invalid choice");
         }
     }
 
-    public static int getBlockStateId(BlockState var0) {
-        int var1 = 0;
+    public static int getBlockStateId(BlockState state) {
+        int i = 0;
 
-        for (BooleanProperty var5 : PROPERTIES) {
-            if ((Boolean)var0.get(var5)) {
-                var1++;
+        for (BooleanProperty booleanProperty : PROPERTIES) {
+            if (state.get(booleanProperty)) {
+                i++;
             }
         }
 
-        return var1;
+        return i;
     }
 }
 

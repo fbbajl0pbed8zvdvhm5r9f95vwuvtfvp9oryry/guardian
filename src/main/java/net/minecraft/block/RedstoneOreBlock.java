@@ -17,124 +17,124 @@ import net.minecraft.world.World;
 public class RedstoneOreBlock extends Block {
     private final boolean lit;
 
-    public RedstoneOreBlock(boolean var1) {
+    public RedstoneOreBlock(boolean bl) {
         super(Material.STONE);
-        if (var1) {
+        if (bl) {
             this.setTickRandomly(true);
         }
 
-        this.lit = var1;
+        this.lit = bl;
     }
 
     @Override
-    public int getTickRate(World var1) {
+    public int getTickRate(World world) {
         return 30;
     }
 
     @Override
-    public void onBlockBreakStart(World var1, BlockPos var2, PlayerEntity var3) {
-        this.activateGlowing(var1, var2);
-        super.onBlockBreakStart(var1, var2, var3);
+    public void onBlockBreakStart(World world, BlockPos pos, PlayerEntity player) {
+        this.activateGlowing(world, pos);
+        super.onBlockBreakStart(world, pos, player);
     }
 
     @Override
-    public void onSteppedOn(World var1, BlockPos var2, Entity var3) {
-        this.activateGlowing(var1, var2);
-        super.onSteppedOn(var1, var2, var3);
+    public void onSteppedOn(World world, BlockPos pos, Entity entity) {
+        this.activateGlowing(world, pos);
+        super.onSteppedOn(world, pos, entity);
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        this.activateGlowing(var1, var2);
-        return super.onUse(var1, var2, var3, var4, var5, var6, var7, var8);
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        this.activateGlowing(world, pos);
+        return super.onUse(world, pos, state, player, direction, posX, posY, posZ);
     }
 
-    private void activateGlowing(World var1, BlockPos var2) {
-        this.emitParticles(var1, var2);
+    private void activateGlowing(World world, BlockPos pos) {
+        this.emitParticles(world, pos);
         if (this == Blocks.REDSTONE_ORE) {
-            var1.setBlockState(var2, Blocks.LIT_REDSTONE_ORE.getDefaultState());
+            world.setBlockState(pos, Blocks.LIT_REDSTONE_ORE.getDefaultState());
         }
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
         if (this == Blocks.LIT_REDSTONE_ORE) {
-            var1.setBlockState(var2, Blocks.REDSTONE_ORE.getDefaultState());
+            world.setBlockState(pos, Blocks.REDSTONE_ORE.getDefaultState());
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Items.REDSTONE;
     }
 
     @Override
-    public int getBonusDrops(int var1, Random var2) {
-        return this.getDropCount(var2) + var2.nextInt(var1 + 1);
+    public int getBonusDrops(int id, Random rand) {
+        return this.getDropCount(rand) + rand.nextInt(id + 1);
     }
 
     @Override
-    public int getDropCount(Random var1) {
-        return 4 + var1.nextInt(2);
+    public int getDropCount(Random rand) {
+        return 4 + rand.nextInt(2);
     }
 
     @Override
-    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.randomDropAsItem(var1, var2, var3, var4, var5);
-        if (this.getDropItem(var3, var1.random, var5) != Item.fromBlock(this)) {
-            int var6 = 1 + var1.random.nextInt(5);
-            this.dropExperience(var1, var2, var6);
+    public void randomDropAsItem(World world, BlockPos pos, BlockState state, float chance, int id) {
+        super.randomDropAsItem(world, pos, state, chance, id);
+        if (this.getDropItem(state, world.random, id) != Item.fromBlock(this)) {
+            int i = 1 + world.random.nextInt(5);
+            this.dropExperience(world, pos, i);
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
+    public void randomDisplayTick(World world, BlockPos pos, BlockState state, Random rand) {
         if (this.lit) {
-            this.emitParticles(var1, var2);
+            this.emitParticles(world, pos);
         }
     }
 
-    private void emitParticles(World var1, BlockPos var2) {
-        Random var3 = var1.random;
-        double var4 = 0.0625;
+    private void emitParticles(World world, BlockPos pos) {
+        Random random = world.random;
+        double d = 0.0625;
 
-        for (int var6 = 0; var6 < 6; var6++) {
-            double var7 = var2.getX() + var3.nextFloat();
-            double var9 = var2.getY() + var3.nextFloat();
-            double var11 = var2.getZ() + var3.nextFloat();
-            if (var6 == 0 && !var1.getBlockState(var2.up()).getBlock().hasTransparency()) {
-                var9 = var2.getY() + var4 + 1.0;
+        for (int i = 0; i < 6; i++) {
+            double e = pos.getX() + random.nextFloat();
+            double f = pos.getY() + random.nextFloat();
+            double g = pos.getZ() + random.nextFloat();
+            if (i == 0 && !world.getBlockState(pos.up()).getBlock().hasTransparency()) {
+                f = pos.getY() + d + 1.0;
             }
 
-            if (var6 == 1 && !var1.getBlockState(var2.down()).getBlock().hasTransparency()) {
-                var9 = var2.getY() - var4;
+            if (i == 1 && !world.getBlockState(pos.down()).getBlock().hasTransparency()) {
+                f = pos.getY() - d;
             }
 
-            if (var6 == 2 && !var1.getBlockState(var2.south()).getBlock().hasTransparency()) {
-                var11 = var2.getZ() + var4 + 1.0;
+            if (i == 2 && !world.getBlockState(pos.south()).getBlock().hasTransparency()) {
+                g = pos.getZ() + d + 1.0;
             }
 
-            if (var6 == 3 && !var1.getBlockState(var2.north()).getBlock().hasTransparency()) {
-                var11 = var2.getZ() - var4;
+            if (i == 3 && !world.getBlockState(pos.north()).getBlock().hasTransparency()) {
+                g = pos.getZ() - d;
             }
 
-            if (var6 == 4 && !var1.getBlockState(var2.east()).getBlock().hasTransparency()) {
-                var7 = var2.getX() + var4 + 1.0;
+            if (i == 4 && !world.getBlockState(pos.east()).getBlock().hasTransparency()) {
+                e = pos.getX() + d + 1.0;
             }
 
-            if (var6 == 5 && !var1.getBlockState(var2.west()).getBlock().hasTransparency()) {
-                var7 = var2.getX() - var4;
+            if (i == 5 && !world.getBlockState(pos.west()).getBlock().hasTransparency()) {
+                e = pos.getX() - d;
             }
 
-            if (var7 < var2.getX() || var7 > var2.getX() + 1 || var9 < 0.0 || var9 > var2.getY() + 1 || var11 < var2.getZ() || var11 > var2.getZ() + 1) {
-                var1.addParticle(ParticleType.REDSTONE, var7, var9, var11, 0.0, 0.0, 0.0);
+            if (e < pos.getX() || e > pos.getX() + 1 || f < 0.0 || f > pos.getY() + 1 || g < pos.getZ() || g > pos.getZ() + 1) {
+                world.addParticle(ParticleType.REDSTONE, e, f, g, 0.0, 0.0, 0.0);
             }
         }
     }
 
     @Override
-    protected ItemStack createStackFromBlock(BlockState var1) {
+    protected ItemStack createStackFromBlock(BlockState state) {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }
 }

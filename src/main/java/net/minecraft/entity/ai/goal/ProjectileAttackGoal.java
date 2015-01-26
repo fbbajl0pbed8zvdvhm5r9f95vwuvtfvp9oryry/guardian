@@ -17,33 +17,33 @@ public class ProjectileAttackGoal extends Goal {
     private float maxShootRange;
     private float squaredMaxShootRange;
 
-    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, float var5) {
-        this(var1, var2, var4, var4, var5);
+    public ProjectileAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, float f) {
+        this(rangedAttackMob, d, i, i, f);
     }
 
-    public ProjectileAttackGoal(RangedAttackMob var1, double var2, int var4, int var5, float var6) {
-        if (!(var1 instanceof LivingEntity)) {
+    public ProjectileAttackGoal(RangedAttackMob rangedAttackMob, double d, int i, int j, float f) {
+        if (!(rangedAttackMob instanceof LivingEntity)) {
             throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
         }
 
-        this.rangedAttackMob = var1;
-        this.entity = (MobEntity)var1;
-        this.mobSpeed = var2;
-        this.minIntervalTicks = var4;
-        this.maxIntervalTicks = var5;
-        this.maxShootRange = var6;
-        this.squaredMaxShootRange = var6 * var6;
+        this.rangedAttackMob = rangedAttackMob;
+        this.entity = (MobEntity)rangedAttackMob;
+        this.mobSpeed = d;
+        this.minIntervalTicks = i;
+        this.maxIntervalTicks = j;
+        this.maxShootRange = f;
+        this.squaredMaxShootRange = f * f;
         this.setCategoryBits(3);
     }
 
     @Override
     public boolean canStart() {
-        LivingEntity var1 = this.entity.getTarget();
-        if (var1 == null) {
+        LivingEntity livingEntity = this.entity.getTarget();
+        if (livingEntity == null) {
             return false;
         }
 
-        this.target = var1;
+        this.target = livingEntity;
         return true;
     }
 
@@ -61,15 +61,15 @@ public class ProjectileAttackGoal extends Goal {
 
     @Override
     public void tick() {
-        double var1 = this.entity.squaredDistanceTo(this.target.x, this.target.getBoundingBox().minY, this.target.z);
-        boolean var3 = this.entity.getVisibilityCache().canSee(this.target);
-        if (var3) {
+        double d = this.entity.squaredDistanceTo(this.target.x, this.target.getBoundingBox().minY, this.target.z);
+        boolean bl = this.entity.getVisibilityCache().canSee(this.target);
+        if (bl) {
             this.seenTargetTicks++;
         } else {
             this.seenTargetTicks = 0;
         }
 
-        if (!(var1 > this.squaredMaxShootRange) && this.seenTargetTicks >= 20) {
+        if (!(d > this.squaredMaxShootRange) && this.seenTargetTicks >= 20) {
             this.entity.getNavigation().stop();
         } else {
             this.entity.getNavigation().startMovingTo(this.target, this.mobSpeed);
@@ -77,18 +77,18 @@ public class ProjectileAttackGoal extends Goal {
 
         this.entity.getLookControl().lookAt(this.target, 30.0F, 30.0F);
         if (--this.updateCountdownTicks == 0) {
-            if (var1 > this.squaredMaxShootRange || !var3) {
+            if (d > this.squaredMaxShootRange || !bl) {
                 return;
             }
 
-            float var4 = MathHelper.sqrt(var1) / this.maxShootRange;
-            float var5 = var4;
-            var5 = MathHelper.clamp(var5, 0.1F, 1.0F);
-            this.rangedAttackMob.rangedAttack(this.target, var5);
-            this.updateCountdownTicks = MathHelper.floor(var4 * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
+            float f = MathHelper.sqrt(d) / this.maxShootRange;
+            float g = f;
+            g = MathHelper.clamp(g, 0.1F, 1.0F);
+            this.rangedAttackMob.rangedAttack(this.target, g);
+            this.updateCountdownTicks = MathHelper.floor(f * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
         } else if (this.updateCountdownTicks < 0) {
-            float var6 = MathHelper.sqrt(var1) / this.maxShootRange;
-            this.updateCountdownTicks = MathHelper.floor(var6 * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
+            float h = MathHelper.sqrt(d) / this.maxShootRange;
+            this.updateCountdownTicks = MathHelper.floor(h * (this.maxIntervalTicks - this.minIntervalTicks) + this.minIntervalTicks);
         }
     }
 }

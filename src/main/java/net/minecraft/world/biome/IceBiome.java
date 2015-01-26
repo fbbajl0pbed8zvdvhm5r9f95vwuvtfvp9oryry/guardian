@@ -14,10 +14,10 @@ public class IceBiome extends Biome {
     private IceSpikeFeature iceSpikeFeature = new IceSpikeFeature();
     private IceDiskFeature field_7242 = new IceDiskFeature(4);
 
-    public IceBiome(int var1, boolean var2) {
-        super(var1);
-        this.field_7240 = var2;
-        if (var2) {
+    public IceBiome(int i, boolean bl) {
+        super(i);
+        this.field_7240 = bl;
+        if (bl) {
             this.topBlock = Blocks.SNOW.getDefaultState();
         }
 
@@ -25,40 +25,40 @@ public class IceBiome extends Biome {
     }
 
     @Override
-    public void decorate(World var1, Random var2, BlockPos var3) {
+    public void decorate(World world, Random random, BlockPos pos) {
         if (this.field_7240) {
-            for (int var4 = 0; var4 < 3; var4++) {
-                int var5 = var2.nextInt(16) + 8;
-                int var6 = var2.nextInt(16) + 8;
-                this.iceSpikeFeature.generate(var1, var2, var1.getHighestBlock(var3.add(var5, 0, var6)));
+            for (int i = 0; i < 3; i++) {
+                int j = random.nextInt(16) + 8;
+                int k = random.nextInt(16) + 8;
+                this.iceSpikeFeature.generate(world, random, world.getHighestBlock(pos.add(j, 0, k)));
             }
 
-            for (int var7 = 0; var7 < 2; var7++) {
-                int var8 = var2.nextInt(16) + 8;
-                int var9 = var2.nextInt(16) + 8;
-                this.field_7242.generate(var1, var2, var1.getHighestBlock(var3.add(var8, 0, var9)));
+            for (int l = 0; l < 2; l++) {
+                int m = random.nextInt(16) + 8;
+                int n = random.nextInt(16) + 8;
+                this.field_7242.generate(world, random, world.getHighestBlock(pos.add(m, 0, n)));
             }
         }
 
-        super.decorate(var1, var2, var3);
+        super.decorate(world, random, pos);
     }
 
     @Override
-    public FoliageFeature method_3822(Random var1) {
+    public FoliageFeature method_3822(Random random) {
         return new SpruceTreeFeature(false);
     }
 
     @Override
-    protected Biome getMutatedVariant(int var1) {
-        Biome var2 = new IceBiome(var1, true)
+    protected Biome getMutatedVariant(int id) {
+        Biome biome = new IceBiome(id, true)
             .seedModifier(13828095, true)
             .setName(this.name + " Spikes")
             .setMutated()
             .setTemperatureAndDownfall(0.0F, 0.5F)
-            .method_6422(new class_1742(this.depth + 0.1F, this.variationModifier + 0.1F));
-        var2.depth = this.depth + 0.3F;
-        var2.variationModifier = this.variationModifier + 0.4F;
-        return var2;
+            .setHeight(new Biome.Height(this.depth + 0.1F, this.variationModifier + 0.1F));
+        biome.depth = this.depth + 0.3F;
+        biome.variationModifier = this.variationModifier + 0.4F;
+        return biome;
     }
 }
 

@@ -17,87 +17,87 @@ import org.apache.logging.log4j.Logger;
 public class ServerList {
     private static final Logger LOGGER = LogManager.getLogger();
     private final MinecraftClient client;
-    private final List servers = Lists.newArrayList();
+    private final List<ServerInfo> servers = Lists.newArrayList();
 
-    public ServerList(MinecraftClient var1) {
-        this.client = var1;
+    public ServerList(MinecraftClient minecraftClient) {
+        this.client = minecraftClient;
         this.loadFile();
     }
 
     public void loadFile() {
         try {
             this.servers.clear();
-            NbtCompound var1 = NbtIo.read(new File(this.client.runDirectory, "servers.dat"));
-            if (var1 == null) {
+            NbtCompound nbtCompound = NbtIo.read(new File(this.client.runDirectory, "servers.dat"));
+            if (nbtCompound == null) {
                 return;
             }
 
-            NbtList var2 = var1.getList("servers", 10);
+            NbtList nbtList = nbtCompound.getList("servers", 10);
 
-            for (int var3 = 0; var3 < var2.size(); var3++) {
-                this.servers.add(ServerInfo.deserialize(var2.getCompound(var3)));
+            for (int i = 0; i < nbtList.size(); i++) {
+                this.servers.add(ServerInfo.deserialize(nbtList.getCompound(i)));
             }
-        } catch (Exception var4) {
-            LOGGER.error("Couldn't load server list", var4);
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't load server list", exception);
         }
     }
 
     public void saveFile() {
         try {
-            NbtList var1 = new NbtList();
+            NbtList nbtList = new NbtList();
 
-            for (ServerInfo var3 : this.servers) {
-                var1.add(var3.serialize());
+            for (ServerInfo serverInfo : this.servers) {
+                nbtList.add(serverInfo.serialize());
             }
 
-            NbtCompound var5 = new NbtCompound();
-            var5.put("servers", var1);
-            NbtIo.safeWrite(var5, new File(this.client.runDirectory, "servers.dat"));
-        } catch (Exception var4) {
-            LOGGER.error("Couldn't save server list", var4);
+            NbtCompound nbtCompound = new NbtCompound();
+            nbtCompound.put("servers", nbtList);
+            NbtIo.safeWrite(nbtCompound, new File(this.client.runDirectory, "servers.dat"));
+        } catch (Exception exception) {
+            LOGGER.error("Couldn't save server list", exception);
         }
     }
 
-    public ServerInfo get(int var1) {
-        return (ServerInfo)this.servers.get(var1);
+    public ServerInfo get(int index) {
+        return this.servers.get(index);
     }
 
-    public void remove(int var1) {
-        this.servers.remove(var1);
+    public void remove(int index) {
+        this.servers.remove(index);
     }
 
-    public void add(ServerInfo var1) {
-        this.servers.add(var1);
+    public void add(ServerInfo info) {
+        this.servers.add(info);
     }
 
     public int size() {
         return this.servers.size();
     }
 
-    public void swapEntries(int var1, int var2) {
-        ServerInfo var3 = this.get(var1);
-        this.servers.set(var1, this.get(var2));
-        this.servers.set(var2, var3);
+    public void swapEntries(int index1, int index2) {
+        ServerInfo serverInfo = this.get(index1);
+        this.servers.set(index1, this.get(index2));
+        this.servers.set(index2, serverInfo);
         this.saveFile();
     }
 
-    public void set(int var1, ServerInfo var2) {
-        this.servers.set(var1, var2);
+    public void set(int index, ServerInfo info) {
+        this.servers.set(index, info);
     }
 
-    public static void updateServerListEntry(ServerInfo var0) {
-        ServerList var1 = new ServerList(MinecraftClient.getInstance());
-        var1.loadFile();
+    public static void updateServerListEntry(ServerInfo e) {
+        ServerList serverList = new ServerList(MinecraftClient.getInstance());
+        serverList.loadFile();
 
-        for (int var2 = 0; var2 < var1.size(); var2++) {
-            ServerInfo var3 = var1.get(var2);
-            if (var3.name.equals(var0.name) && var3.address.equals(var0.address)) {
-                var1.set(var2, var0);
+        for (int i = 0; i < serverList.size(); i++) {
+            ServerInfo serverInfo = serverList.get(i);
+            if (serverInfo.name.equals(e.name) && serverInfo.address.equals(e.address)) {
+                serverList.set(i, e);
                 break;
             }
         }
 
-        var1.saveFile();
+        serverList.saveFile();
     }
 }
 

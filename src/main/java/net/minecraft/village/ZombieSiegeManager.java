@@ -1,7 +1,7 @@
 package net.minecraft.village;
 
-import net.minecraft.class_2612;
 import net.minecraft.entity.MobSpawnerHelper;
+import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -20,8 +20,8 @@ public class ZombieSiegeManager {
     private int field_3689;
     private int field_3690;
 
-    public ZombieSiegeManager(World var1) {
-        this.world = var1;
+    public ZombieSiegeManager(World world) {
+        this.world = world;
     }
 
     public void method_2835() {
@@ -29,8 +29,8 @@ public class ZombieSiegeManager {
             this.field_3684 = 0;
         } else if (this.field_3684 != 2) {
             if (this.field_3684 == 0) {
-                float var1 = this.world.getSkyAngle(0.0F);
-                if (var1 < 0.5 || var1 > 0.501) {
+                float f = this.world.getSkyAngle(0.0F);
+                if (f < 0.5 || f > 0.501) {
                     return;
                 }
 
@@ -66,39 +66,39 @@ public class ZombieSiegeManager {
     }
 
     private boolean method_2837() {
-        for (PlayerEntity var3 : this.world.playerEntities) {
-            if (!var3.isSpectator()) {
-                this.village = this.world.getVillageState().method_11062(new BlockPos(var3), 1);
+        for (PlayerEntity playerEntity : this.world.playerEntities) {
+            if (!playerEntity.isSpectator()) {
+                this.village = this.world.getVillageState().method_11062(new BlockPos(playerEntity), 1);
                 if (this.village != null && this.village.getDoorsAmount() >= 10 && this.village.method_2824() >= 20 && this.village.getPopulationSize() >= 20) {
-                    BlockPos var4 = this.village.getMinPos();
-                    float var5 = this.village.getRadius();
-                    boolean var6 = false;
+                    BlockPos blockPos = this.village.getMinPos();
+                    float f = this.village.getRadius();
+                    boolean bl = false;
 
-                    for (int var7 = 0; var7 < 10; var7++) {
-                        float var8 = this.world.random.nextFloat() * (float) Math.PI * 2.0F;
-                        this.field_3688 = var4.getX() + (int)(MathHelper.cos(var8) * var5 * 0.9);
-                        this.field_3689 = var4.getY();
-                        this.field_3690 = var4.getZ() + (int)(MathHelper.sin(var8) * var5 * 0.9);
-                        var6 = false;
+                    for (int i = 0; i < 10; i++) {
+                        float g = this.world.random.nextFloat() * (float) Math.PI * 2.0F;
+                        this.field_3688 = blockPos.getX() + (int)(MathHelper.cos(g) * f * 0.9);
+                        this.field_3689 = blockPos.getY();
+                        this.field_3690 = blockPos.getZ() + (int)(MathHelper.sin(g) * f * 0.9);
+                        bl = false;
 
-                        for (Village var10 : this.world.getVillageState().method_2843()) {
-                            if (var10 != this.village && var10.method_11052(new BlockPos(this.field_3688, this.field_3689, this.field_3690))) {
-                                var6 = true;
+                        for (Village village : this.world.getVillageState().method_2843()) {
+                            if (village != this.village && village.method_11052(new BlockPos(this.field_3688, this.field_3689, this.field_3690))) {
+                                bl = true;
                                 break;
                             }
                         }
 
-                        if (!var6) {
+                        if (!bl) {
                             break;
                         }
                     }
 
-                    if (var6) {
+                    if (bl) {
                         return false;
                     }
 
-                    Vec3d var11 = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
-                    if (var11 != null) {
+                    Vec3d vec3d = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
+                    if (vec3d != null) {
                         this.field_3686 = 0;
                         this.field_3685 = 20;
                         return true;
@@ -111,33 +111,33 @@ public class ZombieSiegeManager {
     }
 
     private boolean method_2838() {
-        Vec3d var1 = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
-        if (var1 == null) {
+        Vec3d vec3d = this.method_11059(new BlockPos(this.field_3688, this.field_3689, this.field_3690));
+        if (vec3d == null) {
             return false;
         }
 
-        ZombieEntity var2;
+        ZombieEntity zombieEntity;
         try {
-            var2 = new ZombieEntity(this.world);
-            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
-            var2.setVillager(false);
-        } catch (Exception var4) {
-            var4.printStackTrace();
+            zombieEntity = new ZombieEntity(this.world);
+            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
+            zombieEntity.setVillager(false);
+        } catch (Exception exception) {
+            exception.printStackTrace();
             return false;
         }
 
-        var2.refreshPositionAndAngles(var1.x, var1.y, var1.z, this.world.random.nextFloat() * 360.0F, 0.0F);
-        this.world.spawnEntity(var2);
-        BlockPos var3 = this.village.getMinPos();
-        var2.setPositionTarget(var3, this.village.getRadius());
+        zombieEntity.refreshPositionAndAngles(vec3d.x, vec3d.y, vec3d.z, this.world.random.nextFloat() * 360.0F, 0.0F);
+        this.world.spawnEntity(zombieEntity);
+        BlockPos blockPos = this.village.getMinPos();
+        zombieEntity.setPositionTarget(blockPos, this.village.getRadius());
         return true;
     }
 
-    private Vec3d method_11059(BlockPos var1) {
-        for (int var2 = 0; var2 < 10; var2++) {
-            BlockPos var3 = var1.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
-            if (this.village.method_11052(var3) && MobSpawnerHelper.method_8582(class_2612.ON_GROUND, this.world, var3)) {
-                return new Vec3d(var3.getX(), var3.getY(), var3.getZ());
+    private Vec3d method_11059(BlockPos pos) {
+        for (int i = 0; i < 10; i++) {
+            BlockPos blockPos = pos.add(this.world.random.nextInt(16) - 8, this.world.random.nextInt(6) - 3, this.world.random.nextInt(16) - 8);
+            if (this.village.method_11052(blockPos) && MobSpawnerHelper.isSpawnable(MobEntity.Location.ON_GROUND, this.world, blockPos)) {
+                return new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }
         }
 

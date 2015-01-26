@@ -1,15 +1,18 @@
 package net.minecraft.text;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
+
 public class HoverEvent {
-    private final HoverEventAction action;
+    private final HoverEvent.Action action;
     private final Text value;
 
-    public HoverEvent(HoverEventAction var1, Text var2) {
-        this.action = var1;
-        this.value = var2;
+    public HoverEvent(HoverEvent.Action action, Text text) {
+        this.action = action;
+        this.value = text;
     }
 
-    public HoverEventAction getAction() {
+    public HoverEvent.Action getAction() {
         return this.action;
     }
 
@@ -18,17 +21,17 @@ public class HoverEvent {
     }
 
     @Override
-    public boolean equals(Object var1) {
-        if (this == var1) {
+    public boolean equals(Object object) {
+        if (this == object) {
             return true;
         }
 
-        if (var1 != null && this.getClass() == var1.getClass()) {
-            HoverEvent var2 = (HoverEvent)var1;
-            if (this.action != var2.action) {
+        if (object != null && this.getClass() == object.getClass()) {
+            HoverEvent hoverEvent = (HoverEvent)object;
+            if (this.action != hoverEvent.action) {
                 return false;
             } else {
-                return this.value != null ? this.value.equals(var2.value) : var2.value == null;
+                return this.value != null ? this.value.equals(hoverEvent.value) : hoverEvent.value == null;
             }
         } else {
             return false;
@@ -42,8 +45,42 @@ public class HoverEvent {
 
     @Override
     public int hashCode() {
-        int var1 = this.action.hashCode();
-        return 31 * var1 + (this.value != null ? this.value.hashCode() : 0);
+        int i = this.action.hashCode();
+        return 31 * i + (this.value != null ? this.value.hashCode() : 0);
+    }
+
+    public enum Action {
+        SHOW_TEXT("show_text", true),
+        SHOW_ACHIEVEMENT("show_achievement", true),
+        SHOW_ITEM("show_item", true),
+        SHOW_ENTITY("show_entity", true);
+
+        private static final Map<String, HoverEvent.Action> ACTIONS = Maps.newHashMap();
+        private final boolean userDefinable;
+        private final String name;
+
+        Action(String string, boolean bl) {
+            this.name = string;
+            this.userDefinable = bl;
+        }
+
+        public boolean isUserDefinable() {
+            return this.userDefinable;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static HoverEvent.Action byName(String name) {
+            return ACTIONS.get(name);
+        }
+
+        static {
+            for (HoverEvent.Action action : values()) {
+                ACTIONS.put(action.getName(), action);
+            }
+        }
     }
 }
 

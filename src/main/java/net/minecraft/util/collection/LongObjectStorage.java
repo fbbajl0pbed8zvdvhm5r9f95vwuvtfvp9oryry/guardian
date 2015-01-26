@@ -1,7 +1,7 @@
 package net.minecraft.util.collection;
 
-public class LongObjectStorage {
-    private transient class_836[] field_3076;
+public class LongObjectStorage<V> {
+    private transient LongObjectStorage.Entry<V>[] entries;
     private transient int usedEntriesCount;
     private int entriesMask;
     private int growthLimit;
@@ -10,100 +10,100 @@ public class LongObjectStorage {
 
     public LongObjectStorage() {
         this.growthLimit = 3072;
-        this.field_3076 = new class_836[4096];
-        this.entriesMask = this.field_3076.length - 1;
+        this.entries = new LongObjectStorage.Entry[4096];
+        this.entriesMask = this.entries.length - 1;
     }
 
-    private static int hash(long var0) {
-        return hash((int)(var0 ^ var0 >>> 32));
+    private static int hash(long l) {
+        return hash((int)(l ^ l >>> 32));
     }
 
-    private static int hash(int var0) {
-        var0 ^= var0 >>> 20 ^ var0 >>> 12;
-        return var0 ^ var0 >>> 7 ^ var0 >>> 4;
+    private static int hash(int i) {
+        i ^= i >>> 20 ^ i >>> 12;
+        return i ^ i >>> 7 ^ i >>> 4;
     }
 
-    private static int getEntryIndex(int var0, int var1) {
-        return var0 & var1;
+    private static int getEntryIndex(int i, int j) {
+        return i & j;
     }
 
     public int getUsedEntriesCount() {
         return this.usedEntriesCount;
     }
 
-    public Object get(long var1) {
-        int var3 = hash(var1);
+    public V get(long key) {
+        int i = hash(key);
 
-        for (class_836 var4 = this.field_3076[getEntryIndex(var3, this.entriesMask)]; var4 != null; var4 = var4.field_3083) {
-            if (var4.field_3081 == var1) {
-                return var4.field_3082;
+        for (LongObjectStorage.Entry<V> entry = this.entries[getEntryIndex(i, this.entriesMask)]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                return entry.value;
             }
         }
 
         return null;
     }
 
-    public boolean contains(long var1) {
-        return this.method_2326(var1) != null;
+    public boolean contains(long key) {
+        return this.getEntry(key) != null;
     }
 
-    final class_836 method_2326(long var1) {
-        int var3 = hash(var1);
+    final LongObjectStorage.Entry<V> getEntry(long key) {
+        int i = hash(key);
 
-        for (class_836 var4 = this.field_3076[getEntryIndex(var3, this.entriesMask)]; var4 != null; var4 = var4.field_3083) {
-            if (var4.field_3081 == var1) {
-                return var4;
+        for (LongObjectStorage.Entry<V> entry = this.entries[getEntryIndex(i, this.entriesMask)]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                return entry;
             }
         }
 
         return null;
     }
 
-    public void set(long var1, Object var3) {
-        int var4 = hash(var1);
-        int var5 = getEntryIndex(var4, this.entriesMask);
+    public void set(long key, V value) {
+        int i = hash(key);
+        int j = getEntryIndex(i, this.entriesMask);
 
-        for (class_836 var6 = this.field_3076[var5]; var6 != null; var6 = var6.field_3083) {
-            if (var6.field_3081 == var1) {
-                var6.field_3082 = var3;
+        for (LongObjectStorage.Entry<V> entry = this.entries[j]; entry != null; entry = entry.next) {
+            if (entry.key == key) {
+                entry.value = value;
                 return;
             }
         }
 
         this.size++;
-        this.insert(var4, var1, var3, var5);
+        this.insert(i, key, value, j);
     }
 
-    private void expand(int var1) {
-        class_836[] var2 = this.field_3076;
-        int var3 = var2.length;
-        if (var3 == 1073741824) {
+    private void expand(int newSize) {
+        LongObjectStorage.Entry<V>[] entrys = this.entries;
+        int i = entrys.length;
+        if (i == 1073741824) {
             this.growthLimit = Integer.MAX_VALUE;
         } else {
-            class_836[] var4 = new class_836[var1];
-            this.method_2323(var4);
-            this.field_3076 = var4;
-            this.entriesMask = this.field_3076.length - 1;
-            this.growthLimit = (int)(var1 * this.growthFactor);
+            LongObjectStorage.Entry<V>[] entrys2 = new LongObjectStorage.Entry[newSize];
+            this.copyToNewEntries(entrys2);
+            this.entries = entrys2;
+            this.entriesMask = this.entries.length - 1;
+            this.growthLimit = (int)(newSize * this.growthFactor);
         }
     }
 
-    private void method_2323(class_836[] var1) {
-        class_836[] var2 = this.field_3076;
-        int var3 = var1.length;
+    private void copyToNewEntries(LongObjectStorage.Entry<V>[] newEntries) {
+        LongObjectStorage.Entry<V>[] entrys = this.entries;
+        int i = newEntries.length;
 
-        for (int var4 = 0; var4 < var2.length; var4++) {
-            class_836 var5 = var2[var4];
-            if (var5 != null) {
-                var2[var4] = null;
+        for (int j = 0; j < entrys.length; j++) {
+            LongObjectStorage.Entry<V> entry = entrys[j];
+            if (entry != null) {
+                entrys[j] = null;
 
                 while (true) {
-                    class_836 var6 = var5.field_3083;
-                    int var7 = getEntryIndex(var5.field_3084, var3 - 1);
-                    var5.field_3083 = var1[var7];
-                    var1[var7] = var5;
-                    var5 = var6;
-                    if (var5 == null) {
+                    LongObjectStorage.Entry<V> entry2 = entry.next;
+                    int k = getEntryIndex(entry.hash, i - 1);
+                    entry.next = newEntries[k];
+                    newEntries[k] = entry;
+                    entry = entry2;
+                    if (entry == null) {
                         break;
                     }
                 }
@@ -111,43 +111,95 @@ public class LongObjectStorage {
         }
     }
 
-    public Object remove(long var1) {
-        class_836 var3 = this.method_2328(var1);
-        return var3 == null ? null : var3.field_3082;
+    public V remove(long key) {
+        LongObjectStorage.Entry<V> entry = this.removeEntry(key);
+        return entry == null ? null : entry.value;
     }
 
-    final class_836 method_2328(long var1) {
-        int var3 = hash(var1);
-        int var4 = getEntryIndex(var3, this.entriesMask);
-        class_836 var5 = this.field_3076[var4];
-        class_836 var6 = var5;
+    final LongObjectStorage.Entry<V> removeEntry(long key) {
+        int i = hash(key);
+        int j = getEntryIndex(i, this.entriesMask);
+        LongObjectStorage.Entry<V> entry = this.entries[j];
+        LongObjectStorage.Entry<V> entry2 = entry;
 
-        while (var6 != null) {
-            class_836 var7 = var6.field_3083;
-            if (var6.field_3081 == var1) {
+        while (entry2 != null) {
+            LongObjectStorage.Entry<V> entry3 = entry2.next;
+            if (entry2.key == key) {
                 this.size++;
                 this.usedEntriesCount--;
-                if (var5 == var6) {
-                    this.field_3076[var4] = var7;
+                if (entry == entry2) {
+                    this.entries[j] = entry3;
                 } else {
-                    var5.field_3083 = var7;
+                    entry.next = entry3;
                 }
 
-                return var6;
+                return entry2;
             }
 
-            var5 = var6;
-            var6 = var7;
+            entry = entry2;
+            entry2 = entry3;
         }
 
-        return var6;
+        return entry2;
     }
 
-    private void insert(int var1, long var2, Object var4, int var5) {
-        class_836 var6 = this.field_3076[var5];
-        this.field_3076[var5] = new class_836(var1, var2, var4, var6);
+    private void insert(int hash, long key, V value, int index) {
+        LongObjectStorage.Entry<V> entry = this.entries[index];
+        this.entries[index] = new LongObjectStorage.Entry<>(hash, key, value, entry);
         if (this.usedEntriesCount++ >= this.growthLimit) {
-            this.expand(2 * this.field_3076.length);
+            this.expand(2 * this.entries.length);
+        }
+    }
+
+    static class Entry<V> {
+        final long key;
+        V value;
+        LongObjectStorage.Entry<V> next;
+        final int hash;
+
+        Entry(int i, long l, V object, LongObjectStorage.Entry<V> entry) {
+            this.value = object;
+            this.next = entry;
+            this.key = l;
+            this.hash = i;
+        }
+
+        public final long getKey() {
+            return this.key;
+        }
+
+        public final V getValue() {
+            return this.value;
+        }
+
+        @Override
+        public final boolean equals(Object object) {
+            if (!(object instanceof LongObjectStorage.Entry)) {
+                return false;
+            }
+
+            LongObjectStorage.Entry<V> entry = (LongObjectStorage.Entry<V>)object;
+            Object object2 = this.getKey();
+            Object object3 = entry.getKey();
+            if (object2 == object3 || object2 != null && object2.equals(object3)) {
+                Object object4 = this.getValue();
+                Object object5 = entry.getValue();
+                if (object4 == object5 || object4 != null && object4.equals(object5)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        @Override
+        public final int hashCode() {
+            return LongObjectStorage.hash(this.key);
+        }
+
+        @Override
+        public final String toString() {
+            return this.getKey() + "=" + this.getValue();
         }
     }
 }

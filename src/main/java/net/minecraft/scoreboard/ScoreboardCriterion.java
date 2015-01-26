@@ -3,11 +3,11 @@ package net.minecraft.scoreboard;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_2292;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Formatting;
 
 public interface ScoreboardCriterion {
-    Map OBJECTIVES = Maps.newHashMap();
+    Map<String, ScoreboardCriterion> OBJECTIVES = Maps.newHashMap();
     ScoreboardCriterion DUMMY = new GenericScoreboardCriteria("dummy");
     ScoreboardCriterion TRIGGER = new GenericScoreboardCriteria("trigger");
     ScoreboardCriterion DEATH_COUNT = new GenericScoreboardCriteria("deathCount");
@@ -53,10 +53,37 @@ public interface ScoreboardCriterion {
 
     String getName();
 
-    int method_4918(List players);
+    int method_4918(List<PlayerEntity> players);
 
     boolean isReadOnly();
 
-    class_2292 method_9367();
+    ScoreboardCriterion.RenderType getRenderType();
+
+    enum RenderType {
+        INTEGER("integer"),
+        HEARTS("hearts");
+
+        private static final Map<String, ScoreboardCriterion.RenderType> TYPES = Maps.newHashMap();
+        private final String name;
+
+        RenderType(String string) {
+            this.name = string;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static ScoreboardCriterion.RenderType getByName(String name) {
+            ScoreboardCriterion.RenderType renderType = TYPES.get(name);
+            return renderType == null ? INTEGER : renderType;
+        }
+
+        static {
+            for (ScoreboardCriterion.RenderType renderType : values()) {
+                TYPES.put(renderType.getName(), renderType);
+            }
+        }
+    }
 }
 

@@ -1,14 +1,14 @@
 package net.minecraft.network.packet.s2c.play;
 
-import net.minecraft.class_2577;
+import java.io.IOException;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageTracker;
 import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class CombatEventS2CPacket implements Packet {
-    public class_2577 field_11625;
+public class CombatEventS2CPacket implements Packet<ClientPlayPacketListener> {
+    public CombatEventS2CPacket.Type type;
     public int entityId;
     public int attackerEntityId;
     public int timeSinceLastAttack;
@@ -17,49 +17,55 @@ public class CombatEventS2CPacket implements Packet {
     public CombatEventS2CPacket() {
     }
 
-    public CombatEventS2CPacket(DamageTracker var1, class_2577 var2) {
-        this.field_11625 = var2;
-        LivingEntity var3 = var1.getLastAttacker();
-        switch (var2) {
+    public CombatEventS2CPacket(DamageTracker damageTracker, CombatEventS2CPacket.Type type) {
+        this.type = type;
+        LivingEntity livingEntity = damageTracker.getLastAttacker();
+        switch (type) {
             case END_COMBAT:
-                this.timeSinceLastAttack = var1.getTimeSinceLastAttack();
-                this.attackerEntityId = var3 == null ? -1 : var3.getEntityId();
+                this.timeSinceLastAttack = damageTracker.getTimeSinceLastAttack();
+                this.attackerEntityId = livingEntity == null ? -1 : livingEntity.getEntityId();
                 break;
             case ENTITY_DIED:
-                this.entityId = var1.getEntity().getEntityId();
-                this.attackerEntityId = var3 == null ? -1 : var3.getEntityId();
-                this.deathMessage = var1.getDeathMessage().asUnformattedString();
+                this.entityId = damageTracker.getEntity().getEntityId();
+                this.attackerEntityId = livingEntity == null ? -1 : livingEntity.getEntityId();
+                this.deathMessage = damageTracker.getDeathMessage().asUnformattedString();
         }
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.field_11625 = (class_2577)var1.readEnumConstant(class_2577.class);
-        if (this.field_11625 == class_2577.END_COMBAT) {
-            this.timeSinceLastAttack = var1.readVarInt();
-            this.attackerEntityId = var1.readInt();
-        } else if (this.field_11625 == class_2577.ENTITY_DIED) {
-            this.entityId = var1.readVarInt();
-            this.attackerEntityId = var1.readInt();
-            this.deathMessage = var1.readString(32767);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.type = buf.readEnumConstant(CombatEventS2CPacket.Type.class);
+        if (this.type == CombatEventS2CPacket.Type.END_COMBAT) {
+            this.timeSinceLastAttack = buf.readVarInt();
+            this.attackerEntityId = buf.readInt();
+        } else if (this.type == CombatEventS2CPacket.Type.ENTITY_DIED) {
+            this.entityId = buf.readVarInt();
+            this.attackerEntityId = buf.readInt();
+            this.deathMessage = buf.readString(32767);
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeEnum(this.field_11625);
-        if (this.field_11625 == class_2577.END_COMBAT) {
-            var1.writeVarInt(this.timeSinceLastAttack);
-            var1.writeInt(this.attackerEntityId);
-        } else if (this.field_11625 == class_2577.ENTITY_DIED) {
-            var1.writeVarInt(this.entityId);
-            var1.writeInt(this.attackerEntityId);
-            var1.writeString(this.deathMessage);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeEnum(this.type);
+        if (this.type == CombatEventS2CPacket.Type.END_COMBAT) {
+            buf.writeVarInt(this.timeSinceLastAttack);
+            buf.writeInt(this.attackerEntityId);
+        } else if (this.type == CombatEventS2CPacket.Type.ENTITY_DIED) {
+            buf.writeVarInt(this.entityId);
+            buf.writeInt(this.attackerEntityId);
+            buf.writeString(this.deathMessage);
         }
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onCombatEvent(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onCombatEvent(this);
+    }
+
+    public enum Type {
+        ENTER_COMBAT,
+        END_COMBAT,
+        ENTITY_DIED;
     }
 }
 

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.login;
 
+import java.io.IOException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
@@ -10,7 +11,7 @@ import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ServerLoginPacketListener;
 import net.minecraft.util.PacketByteBuf;
 
-public class LoginKeyC2SPacket implements Packet {
+public class LoginKeyC2SPacket implements Packet<ServerLoginPacketListener> {
     private byte[] encryptedSecretKey = new byte[0];
     private byte[] encryptedNonce = new byte[0];
 
@@ -18,33 +19,33 @@ public class LoginKeyC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public LoginKeyC2SPacket(SecretKey var1, PublicKey var2, byte[] var3) {
-        this.encryptedSecretKey = NetworkEncryptionUtils.encrypt(var2, var1.getEncoded());
-        this.encryptedNonce = NetworkEncryptionUtils.encrypt(var2, var3);
+    public LoginKeyC2SPacket(SecretKey secretKey, PublicKey publicKey, byte[] bs) {
+        this.encryptedSecretKey = NetworkEncryptionUtils.encrypt(publicKey, secretKey.getEncoded());
+        this.encryptedNonce = NetworkEncryptionUtils.encrypt(publicKey, bs);
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.encryptedSecretKey = var1.readByteArray();
-        this.encryptedNonce = var1.readByteArray();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.encryptedSecretKey = buf.readByteArray();
+        this.encryptedNonce = buf.readByteArray();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeByteArray(this.encryptedSecretKey);
-        var1.writeByteArray(this.encryptedNonce);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeByteArray(this.encryptedSecretKey);
+        buf.writeByteArray(this.encryptedNonce);
     }
 
-    public void apply(ServerLoginPacketListener var1) {
-        var1.onKey(this);
+    public void apply(ServerLoginPacketListener serverLoginPacketListener) {
+        serverLoginPacketListener.onKey(this);
     }
 
-    public SecretKey decryptSecretKey(PrivateKey var1) {
-        return NetworkEncryptionUtils.decryptSecretKey(var1, this.encryptedSecretKey);
+    public SecretKey decryptSecretKey(PrivateKey privateKey) {
+        return NetworkEncryptionUtils.decryptSecretKey(privateKey, this.encryptedSecretKey);
     }
 
-    public byte[] decryptNonce(PrivateKey var1) {
-        return var1 == null ? this.encryptedNonce : NetworkEncryptionUtils.decrypt(var1, this.encryptedNonce);
+    public byte[] decryptNonce(PrivateKey privateKey) {
+        return privateKey == null ? this.encryptedNonce : NetworkEncryptionUtils.decrypt(privateKey, this.encryptedNonce);
     }
 }
 

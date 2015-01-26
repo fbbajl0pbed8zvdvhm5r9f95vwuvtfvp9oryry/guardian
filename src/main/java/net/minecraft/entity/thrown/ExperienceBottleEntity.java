@@ -7,16 +7,16 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ExperienceBottleEntity extends ThrowableEntity {
-    public ExperienceBottleEntity(World var1) {
-        super(var1);
+    public ExperienceBottleEntity(World world) {
+        super(world);
     }
 
-    public ExperienceBottleEntity(World var1, LivingEntity var2) {
-        super(var1, var2);
+    public ExperienceBottleEntity(World world, LivingEntity livingEntity) {
+        super(world, livingEntity);
     }
 
-    public ExperienceBottleEntity(World var1, double var2, double var4, double var6) {
-        super(var1, var2, var4, var6);
+    public ExperienceBottleEntity(World world, double d, double e, double f) {
+        super(world, d, e, f);
     }
 
     @Override
@@ -35,15 +35,15 @@ public class ExperienceBottleEntity extends ThrowableEntity {
     }
 
     @Override
-    protected void onCollision(BlockHitResult var1) {
+    protected void onCollision(BlockHitResult result) {
         if (!this.world.isClient) {
             this.world.syncGlobalEvent(2002, new BlockPos(this), 0);
-            int var2 = 3 + this.world.random.nextInt(5) + this.world.random.nextInt(5);
+            int i = 3 + this.world.random.nextInt(5) + this.world.random.nextInt(5);
 
-            while (var2 > 0) {
-                int var3 = ExperienceOrbEntity.roundToOrbSize(var2);
-                var2 -= var3;
-                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, var3));
+            while (i > 0) {
+                int j = ExperienceOrbEntity.roundToOrbSize(i);
+                i -= j;
+                this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
             }
 
             this.remove();

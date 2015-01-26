@@ -3,7 +3,7 @@ package net.minecraft.client.render.chunk;
 import com.google.common.collect.Lists;
 import java.util.BitSet;
 import java.util.EnumSet;
-import java.util.LinkedList;
+import java.util.Queue;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,138 +20,138 @@ public class ChunkOcclusionDataBuilder {
     private static final int[] EDGE_POINTS = new int[1352];
     private int openCount = 4096;
 
-    public void markClosed(BlockPos var1) {
-        this.closed.set(pack(var1), true);
+    public void markClosed(BlockPos pos) {
+        this.closed.set(pack(pos), true);
         this.openCount--;
     }
 
-    private static int pack(BlockPos var0) {
-        return pack(var0.getX() & 15, var0.getY() & 15, var0.getZ() & 15);
+    private static int pack(BlockPos pos) {
+        return pack(pos.getX() & 15, pos.getY() & 15, pos.getZ() & 15);
     }
 
-    private static int pack(int var0, int var1, int var2) {
-        return var0 << 0 | var1 << 8 | var2 << 4;
+    private static int pack(int x, int y, int z) {
+        return x << 0 | y << 8 | z << 4;
     }
 
     public ChunkOcclusionData build() {
-        ChunkOcclusionData var1 = new ChunkOcclusionData();
+        ChunkOcclusionData chunkOcclusionData = new ChunkOcclusionData();
         if (4096 - this.openCount < 256) {
-            var1.fill(true);
+            chunkOcclusionData.fill(true);
         } else if (this.openCount == 0) {
-            var1.fill(false);
+            chunkOcclusionData.fill(false);
         } else {
-            for (int var5 : EDGE_POINTS) {
-                if (!this.closed.get(var5)) {
-                    var1.addOpenEdgeFaces(this.getOpenFaces(var5));
+            for (int k : EDGE_POINTS) {
+                if (!this.closed.get(k)) {
+                    chunkOcclusionData.addOpenEdgeFaces(this.getOpenFaces(k));
                 }
             }
         }
 
-        return var1;
+        return chunkOcclusionData;
     }
 
-    public Set getOpenFaces(BlockPos var1) {
-        return this.getOpenFaces(pack(var1));
+    public Set<Direction> getOpenFaces(BlockPos pos) {
+        return this.getOpenFaces(pack(pos));
     }
 
-    private Set getOpenFaces(int var1) {
-        EnumSet var2 = EnumSet.noneOf(Direction.class);
-        LinkedList var3 = Lists.newLinkedList();
-        var3.add(IntegerStorage.get(var1));
-        this.closed.set(var1, true);
+    private Set<Direction> getOpenFaces(int pos) {
+        Set<Direction> set = EnumSet.noneOf(Direction.class);
+        Queue<Integer> queue = Lists.newLinkedList();
+        queue.add(IntegerStorage.get(pos));
+        this.closed.set(pos, true);
 
-        while (!var3.isEmpty()) {
-            int var4 = (Integer)var3.poll();
-            this.addEdgeFaces(var4, var2);
+        while (!queue.isEmpty()) {
+            int i = queue.poll();
+            this.addEdgeFaces(i, set);
 
-            for (Direction var8 : Direction.values()) {
-                int var9 = this.offset(var4, var8);
-                if (var9 >= 0 && !this.closed.get(var9)) {
-                    this.closed.set(var9, true);
-                    var3.add(IntegerStorage.get(var9));
+            for (Direction direction : Direction.values()) {
+                int l = this.offset(i, direction);
+                if (l >= 0 && !this.closed.get(l)) {
+                    this.closed.set(l, true);
+                    queue.add(IntegerStorage.get(l));
                 }
             }
         }
 
-        return var2;
+        return set;
     }
 
-    private void addEdgeFaces(int var1, Set var2) {
-        int var3 = var1 >> 0 & 15;
-        if (var3 == 0) {
-            var2.add(Direction.WEST);
-        } else if (var3 == 15) {
-            var2.add(Direction.EAST);
+    private void addEdgeFaces(int pos, Set<Direction> openFaces) {
+        int i = pos >> 0 & 15;
+        if (i == 0) {
+            openFaces.add(Direction.WEST);
+        } else if (i == 15) {
+            openFaces.add(Direction.EAST);
         }
 
-        int var4 = var1 >> 8 & 15;
-        if (var4 == 0) {
-            var2.add(Direction.DOWN);
-        } else if (var4 == 15) {
-            var2.add(Direction.UP);
+        int j = pos >> 8 & 15;
+        if (j == 0) {
+            openFaces.add(Direction.DOWN);
+        } else if (j == 15) {
+            openFaces.add(Direction.UP);
         }
 
-        int var5 = var1 >> 4 & 15;
-        if (var5 == 0) {
-            var2.add(Direction.NORTH);
-        } else if (var5 == 15) {
-            var2.add(Direction.SOUTH);
+        int k = pos >> 4 & 15;
+        if (k == 0) {
+            openFaces.add(Direction.NORTH);
+        } else if (k == 15) {
+            openFaces.add(Direction.SOUTH);
         }
     }
 
-    private int offset(int var1, Direction var2) {
-        switch (var2) {
+    private int offset(int pos, Direction direction) {
+        switch (direction) {
             case DOWN:
-                if ((var1 >> 8 & 15) == 0) {
+                if ((pos >> 8 & 15) == 0) {
                     return -1;
                 }
 
-                return var1 - STEP_Y;
+                return pos - STEP_Y;
             case UP:
-                if ((var1 >> 8 & 15) == 15) {
+                if ((pos >> 8 & 15) == 15) {
                     return -1;
                 }
 
-                return var1 + STEP_Y;
+                return pos + STEP_Y;
             case NORTH:
-                if ((var1 >> 4 & 15) == 0) {
+                if ((pos >> 4 & 15) == 0) {
                     return -1;
                 }
 
-                return var1 - STEP_Z;
+                return pos - STEP_Z;
             case SOUTH:
-                if ((var1 >> 4 & 15) == 15) {
+                if ((pos >> 4 & 15) == 15) {
                     return -1;
                 }
 
-                return var1 + STEP_Z;
+                return pos + STEP_Z;
             case WEST:
-                if ((var1 >> 0 & 15) == 0) {
+                if ((pos >> 0 & 15) == 0) {
                     return -1;
                 }
 
-                return var1 - STEP_X;
+                return pos - STEP_X;
             case EAST:
-                if ((var1 >> 0 & 15) == 15) {
+                if ((pos >> 0 & 15) == 15) {
                     return -1;
                 }
 
-                return var1 + STEP_X;
+                return pos + STEP_X;
             default:
                 return -1;
         }
     }
 
     static {
-        boolean var0 = false;
-        byte var1 = 15;
-        int var2 = 0;
+        int i = 0;
+        int j = 15;
+        int k = 0;
 
-        for (int var3 = 0; var3 < 16; var3++) {
-            for (int var4 = 0; var4 < 16; var4++) {
-                for (int var5 = 0; var5 < 16; var5++) {
-                    if (var3 == 0 || var3 == 15 || var4 == 0 || var4 == 15 || var5 == 0 || var5 == 15) {
-                        EDGE_POINTS[var2++] = pack(var3, var4, var5);
+        for (int l = 0; l < 16; l++) {
+            for (int m = 0; m < 16; m++) {
+                for (int n = 0; n < 16; n++) {
+                    if (l == 0 || l == 15 || m == 0 || m == 15 || n == 0 || n == 15) {
+                        EDGE_POINTS[k++] = pack(l, m, n);
                     }
                 }
             }

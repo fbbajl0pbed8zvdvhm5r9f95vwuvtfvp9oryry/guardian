@@ -16,31 +16,31 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public boolean onBlockBroken(ItemStack var1, World var2, Block var3, BlockPos var4, LivingEntity var5) {
-        if (var3.getMaterial() != Material.FOLIAGE
-            && var3 != Blocks.COBWEB
-            && var3 != Blocks.TALLGRASS
-            && var3 != Blocks.VINE
-            && var3 != Blocks.TRIPWIRE
-            && var3 != Blocks.WOOL) {
-            return super.onBlockBroken(var1, var2, var3, var4, var5);
+    public boolean onBlockBroken(ItemStack stack, World world, Block block, BlockPos pos, LivingEntity entity) {
+        if (block.getMaterial() != Material.FOLIAGE
+            && block != Blocks.COBWEB
+            && block != Blocks.TALLGRASS
+            && block != Blocks.VINE
+            && block != Blocks.TRIPWIRE
+            && block != Blocks.WOOL) {
+            return super.onBlockBroken(stack, world, block, pos, entity);
         }
 
-        var1.damage(1, var5);
+        stack.damage(1, entity);
         return true;
     }
 
     @Override
-    public boolean isEffectiveOn(Block var1) {
-        return var1 == Blocks.COBWEB || var1 == Blocks.REDSTONE_WIRE || var1 == Blocks.TRIPWIRE;
+    public boolean isEffectiveOn(Block block) {
+        return block == Blocks.COBWEB || block == Blocks.REDSTONE_WIRE || block == Blocks.TRIPWIRE;
     }
 
     @Override
-    public float getMiningSpeedMultiplier(ItemStack var1, Block var2) {
-        if (var2 == Blocks.COBWEB || var2.getMaterial() == Material.FOLIAGE) {
+    public float getMiningSpeedMultiplier(ItemStack stack, Block block) {
+        if (block == Blocks.COBWEB || block.getMaterial() == Material.FOLIAGE) {
             return 15.0F;
         } else {
-            return var2 == Blocks.WOOL ? 5.0F : super.getMiningSpeedMultiplier(var1, var2);
+            return block == Blocks.WOOL ? 5.0F : super.getMiningSpeedMultiplier(stack, block);
         }
     }
 }

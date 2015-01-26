@@ -1,11 +1,9 @@
 package net.minecraft.block;
 
+import com.google.common.base.Predicate;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2558;
-import net.minecraft.class_2560;
-import net.minecraft.class_4661;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.particle.ParticleType;
 import net.minecraft.client.render.RenderLayer;
@@ -21,7 +19,11 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class TorchBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new class_4661());
+    public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
+        public boolean apply(Direction direction) {
+            return direction != Direction.DOWN;
+        }
+    });
 
     protected TorchBlock() {
         super(Material.DECORATION);
@@ -31,7 +33,7 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return null;
     }
 
@@ -45,19 +47,19 @@ public class TorchBlock extends Block {
         return false;
     }
 
-    private boolean canBePlacedAt(World var1, BlockPos var2) {
-        if (World.isOpaque(var1, var2)) {
+    private boolean canBePlacedAt(World world, BlockPos pos) {
+        if (World.isOpaque(world, pos)) {
             return true;
         }
 
-        Block var3 = var1.getBlockState(var2).getBlock();
-        return var3 instanceof FenceBlock || var3 == Blocks.GLASS || var3 == Blocks.COBBLESTONE_WALL || var3 == Blocks.STAINED_GLASS;
+        Block block = world.getBlockState(pos).getBlock();
+        return block instanceof FenceBlock || block == Blocks.GLASS || block == Blocks.COBBLESTONE_WALL || block == Blocks.STAINED_GLASS;
     }
 
     @Override
-    public boolean canBePlacedAtPos(World var1, BlockPos var2) {
-        for (Direction var4 : FACING.getValues()) {
-            if (this.canBePlacedAt(var1, var2, var4)) {
+    public boolean canBePlacedAtPos(World world, BlockPos pos) {
+        for (Direction direction : FACING.getValues()) {
+            if (this.canBePlacedAt(world, pos, direction)) {
                 return true;
             }
         }
@@ -65,21 +67,21 @@ public class TorchBlock extends Block {
         return false;
     }
 
-    private boolean canBePlacedAt(World var1, BlockPos var2, Direction var3) {
-        BlockPos var4 = var2.offset(var3.getOpposite());
-        boolean var5 = var3.method_10538().method_10546();
-        return var5 && var1.renderAsNormalBlock(var4, true) || var3.equals(Direction.UP) && this.canBePlacedAt(var1, var4);
+    private boolean canBePlacedAt(World world, BlockPos pos, Direction dir) {
+        BlockPos blockPos = pos.offset(dir.getOpposite());
+        boolean bl = dir.getAxis().isHorizontal();
+        return bl && world.renderAsNormalBlock(blockPos, true) || dir.equals(Direction.UP) && this.canBePlacedAt(world, blockPos);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
-        if (this.canBePlacedAt(var1, var2, var3)) {
-            return this.getDefaultState().with(FACING, var3);
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
+        if (this.canBePlacedAt(world, pos, dir)) {
+            return this.getDefaultState().with(FACING, dir);
         }
 
-        for (Direction var10 : class_2560.HORIZONTAL) {
-            if (var1.renderAsNormalBlock(var2.offset(var10.getOpposite()), true)) {
-                return this.getDefaultState().with(FACING, var10);
+        for (Direction direction : Direction.DirectionType.HORIZONTAL) {
+            if (world.renderAsNormalBlock(pos.offset(direction.getOpposite()), true)) {
+                return this.getDefaultState().with(FACING, direction);
             }
         }
 
@@ -87,88 +89,88 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public void onCreation(World var1, BlockPos var2, BlockState var3) {
-        this.canBePlacedAt(var1, var2, var3);
+    public void onCreation(World world, BlockPos pos, BlockState state) {
+        this.canBePlacedAt(world, pos, state);
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        this.neighborUpdate(var1, var2, var3);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        this.neighborUpdate(world, pos, state);
     }
 
-    protected boolean neighborUpdate(World var1, BlockPos var2, BlockState var3) {
-        if (!this.canBePlacedAt(var1, var2, var3)) {
+    protected boolean neighborUpdate(World world, BlockPos pos, BlockState state) {
+        if (!this.canBePlacedAt(world, pos, state)) {
             return true;
         }
 
-        Direction var4 = (Direction)var3.get(FACING);
-        class_2558 var5 = var4.method_10538();
-        Direction var6 = var4.getOpposite();
-        boolean var7 = false;
-        if (var5.method_10546() && !var1.renderAsNormalBlock(var2.offset(var6), true)) {
-            var7 = true;
-        } else if (var5.method_10545() && !this.canBePlacedAt(var1, var2.offset(var6))) {
-            var7 = true;
+        Direction direction = state.get(FACING);
+        Direction.Axis axis = direction.getAxis();
+        Direction direction2 = direction.getOpposite();
+        boolean bl = false;
+        if (axis.isHorizontal() && !world.renderAsNormalBlock(pos.offset(direction2), true)) {
+            bl = true;
+        } else if (axis.isVertical() && !this.canBePlacedAt(world, pos.offset(direction2))) {
+            bl = true;
         }
 
-        if (var7) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+        if (bl) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
             return true;
         } else {
             return false;
         }
     }
 
-    protected boolean canBePlacedAt(World var1, BlockPos var2, BlockState var3) {
-        if (var3.getBlock() == this && this.canBePlacedAt(var1, var2, (Direction)var3.get(FACING))) {
+    protected boolean canBePlacedAt(World world, BlockPos pos, BlockState state) {
+        if (state.getBlock() == this && this.canBePlacedAt(world, pos, state.get(FACING))) {
             return true;
         }
 
-        if (var1.getBlockState(var2).getBlock() == this) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+        if (world.getBlockState(pos).getBlock() == this) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
 
         return false;
     }
 
     @Override
-    public BlockHitResult rayTrace(World var1, BlockPos var2, Vec3d var3, Vec3d var4) {
-        Direction var5 = (Direction)var1.getBlockState(var2).get(FACING);
-        float var6 = 0.15F;
-        if (var5 == Direction.EAST) {
-            this.setBoundingBox(0.0F, 0.2F, 0.5F - var6, var6 * 2.0F, 0.8F, 0.5F + var6);
-        } else if (var5 == Direction.WEST) {
-            this.setBoundingBox(1.0F - var6 * 2.0F, 0.2F, 0.5F - var6, 1.0F, 0.8F, 0.5F + var6);
-        } else if (var5 == Direction.SOUTH) {
-            this.setBoundingBox(0.5F - var6, 0.2F, 0.0F, 0.5F + var6, 0.8F, var6 * 2.0F);
-        } else if (var5 == Direction.NORTH) {
-            this.setBoundingBox(0.5F - var6, 0.2F, 1.0F - var6 * 2.0F, 0.5F + var6, 0.8F, 1.0F);
+    public BlockHitResult rayTrace(World world, BlockPos pos, Vec3d start, Vec3d end) {
+        Direction direction = world.getBlockState(pos).get(FACING);
+        float f = 0.15F;
+        if (direction == Direction.EAST) {
+            this.setBoundingBox(0.0F, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f);
+        } else if (direction == Direction.WEST) {
+            this.setBoundingBox(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0F, 0.8F, 0.5F + f);
+        } else if (direction == Direction.SOUTH) {
+            this.setBoundingBox(0.5F - f, 0.2F, 0.0F, 0.5F + f, 0.8F, f * 2.0F);
+        } else if (direction == Direction.NORTH) {
+            this.setBoundingBox(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0F);
         } else {
-            var6 = 0.1F;
-            this.setBoundingBox(0.5F - var6, 0.0F, 0.5F - var6, 0.5F + var6, 0.6F, 0.5F + var6);
+            f = 0.1F;
+            this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f);
         }
 
-        return super.rayTrace(var1, var2, var3, var4);
+        return super.rayTrace(world, pos, start, end);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        Direction var5 = (Direction)var3.get(FACING);
-        double var6 = var2.getX() + 0.5;
-        double var8 = var2.getY() + 0.7;
-        double var10 = var2.getZ() + 0.5;
-        double var12 = 0.22;
-        double var14 = 0.27;
-        if (var5.method_10538().method_10546()) {
-            Direction var16 = var5.getOpposite();
-            var1.addParticle(ParticleType.SMOKE, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
-            var1.addParticle(ParticleType.FIRE, var6 + var14 * var16.getOffsetX(), var8 + var12, var10 + var14 * var16.getOffsetZ(), 0.0, 0.0, 0.0);
+    public void randomDisplayTick(World world, BlockPos pos, BlockState state, Random rand) {
+        Direction direction = state.get(FACING);
+        double d = pos.getX() + 0.5;
+        double e = pos.getY() + 0.7;
+        double f = pos.getZ() + 0.5;
+        double g = 0.22;
+        double h = 0.27;
+        if (direction.getAxis().isHorizontal()) {
+            Direction direction2 = direction.getOpposite();
+            world.addParticle(ParticleType.SMOKE, d + h * direction2.getOffsetX(), e + g, f + h * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.FIRE, d + h * direction2.getOffsetX(), e + g, f + h * direction2.getOffsetZ(), 0.0, 0.0, 0.0);
         } else {
-            var1.addParticle(ParticleType.SMOKE, var6, var8, var10, 0.0, 0.0, 0.0);
-            var1.addParticle(ParticleType.FIRE, var6, var8, var10, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.SMOKE, d, e, f, 0.0, 0.0, 0.0);
+            world.addParticle(ParticleType.FIRE, d, e, f, 0.0, 0.0, 0.0);
         }
     }
 
@@ -179,52 +181,52 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        BlockState var2 = this.getDefaultState();
-        switch (var1) {
+    public BlockState stateFromData(int data) {
+        BlockState blockState = this.getDefaultState();
+        switch (data) {
             case 1:
-                var2 = var2.with(FACING, Direction.EAST);
+                blockState = blockState.with(FACING, Direction.EAST);
                 break;
             case 2:
-                var2 = var2.with(FACING, Direction.WEST);
+                blockState = blockState.with(FACING, Direction.WEST);
                 break;
             case 3:
-                var2 = var2.with(FACING, Direction.SOUTH);
+                blockState = blockState.with(FACING, Direction.SOUTH);
                 break;
             case 4:
-                var2 = var2.with(FACING, Direction.NORTH);
+                blockState = blockState.with(FACING, Direction.NORTH);
                 break;
             case 5:
             default:
-                var2 = var2.with(FACING, Direction.UP);
+                blockState = blockState.with(FACING, Direction.UP);
         }
 
-        return var2;
+        return blockState;
     }
 
     @Override
-    public int getData(BlockState var1) {
-        int var2 = 0;
-        switch ((Direction)var1.get(FACING)) {
+    public int getData(BlockState state) {
+        int i = 0;
+        switch ((Direction)state.get(FACING)) {
             case EAST:
-                var2 |= 1;
+                i |= 1;
                 break;
             case WEST:
-                var2 |= 2;
+                i |= 2;
                 break;
             case SOUTH:
-                var2 |= 3;
+                i |= 3;
                 break;
             case NORTH:
-                var2 |= 4;
+                i |= 4;
                 break;
             case DOWN:
             case UP:
             default:
-                var2 |= 5;
+                i |= 5;
         }
 
-        return var2;
+        return i;
     }
 
     @Override

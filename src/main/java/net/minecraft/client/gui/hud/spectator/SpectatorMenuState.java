@@ -8,18 +8,18 @@ import net.fabricmc.api.Environment;
 @Environment(EnvType.CLIENT)
 public class SpectatorMenuState {
     private final SpectatorMenuCommandGroup group;
-    private final List commands;
+    private final List<SpectatorMenuCommand> commands;
     private final int selectedSlot;
 
-    public SpectatorMenuState(SpectatorMenuCommandGroup var1, List var2, int var3) {
-        this.group = var1;
-        this.commands = var2;
-        this.selectedSlot = var3;
+    public SpectatorMenuState(SpectatorMenuCommandGroup spectatorMenuCommandGroup, List<SpectatorMenuCommand> list, int i) {
+        this.group = spectatorMenuCommandGroup;
+        this.commands = list;
+        this.selectedSlot = i;
     }
 
-    public SpectatorMenuCommand getCommand(int var1) {
-        return var1 >= 0 && var1 < this.commands.size()
-            ? (SpectatorMenuCommand)Objects.firstNonNull(this.commands.get(var1), SpectatorMenu.BLANK_COMMAND)
+    public SpectatorMenuCommand getCommand(int slot) {
+        return slot >= 0 && slot < this.commands.size()
+            ? (SpectatorMenuCommand)Objects.firstNonNull(this.commands.get(slot), SpectatorMenu.BLANK_COMMAND)
             : SpectatorMenu.BLANK_COMMAND;
     }
 

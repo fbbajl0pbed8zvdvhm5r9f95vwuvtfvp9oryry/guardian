@@ -8,60 +8,60 @@ import net.minecraft.item.ItemStack;
 public class Generic3x3ScreenHandler extends ScreenHandler {
     private Inventory inventory;
 
-    public Generic3x3ScreenHandler(Inventory var1, Inventory var2) {
-        this.inventory = var2;
+    public Generic3x3ScreenHandler(Inventory inventory, Inventory inventory2) {
+        this.inventory = inventory2;
 
-        for (int var3 = 0; var3 < 3; var3++) {
-            for (int var4 = 0; var4 < 3; var4++) {
-                this.addSlot(new Slot(var2, var4 + var3 * 3, 62 + var4 * 18, 17 + var3 * 18));
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                this.addSlot(new Slot(inventory2, j + i * 3, 62 + j * 18, 17 + i * 18));
             }
         }
 
-        for (int var5 = 0; var5 < 3; var5++) {
-            for (int var7 = 0; var7 < 9; var7++) {
-                this.addSlot(new Slot(var1, var7 + var5 * 9 + 9, 8 + var7 * 18, 84 + var5 * 18));
+        for (int k = 0; k < 3; k++) {
+            for (int l = 0; l < 9; l++) {
+                this.addSlot(new Slot(inventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
             }
         }
 
-        for (int var6 = 0; var6 < 9; var6++) {
-            this.addSlot(new Slot(var1, var6, 8 + var6 * 18, 142));
+        for (int m = 0; m < 9; m++) {
+            this.addSlot(new Slot(inventory, m, 8 + m * 18, 142));
         }
     }
 
     @Override
-    public boolean canUse(PlayerEntity var1) {
-        return this.inventory.canPlayerUseInv(var1);
+    public boolean canUse(PlayerEntity player) {
+        return this.inventory.canPlayerUseInv(player);
     }
 
     @Override
-    public ItemStack transferSlot(PlayerEntity var1, int var2) {
-        ItemStack var3 = null;
-        Slot var4 = (Slot)this.slots.get(var2);
-        if (var4 != null && var4.hasStack()) {
-            ItemStack var5 = var4.getStack();
-            var3 = var5.copy();
-            if (var2 < 9) {
-                if (!this.insertItem(var5, 9, 45, true)) {
+    public ItemStack transferSlot(PlayerEntity player, int invSlot) {
+        ItemStack itemStack = null;
+        Slot slot = this.slots.get(invSlot);
+        if (slot != null && slot.hasStack()) {
+            ItemStack itemStack2 = slot.getStack();
+            itemStack = itemStack2.copy();
+            if (invSlot < 9) {
+                if (!this.insertItem(itemStack2, 9, 45, true)) {
                     return null;
                 }
-            } else if (!this.insertItem(var5, 0, 9, false)) {
+            } else if (!this.insertItem(itemStack2, 0, 9, false)) {
                 return null;
             }
 
-            if (var5.count == 0) {
-                var4.setStack(null);
+            if (itemStack2.count == 0) {
+                slot.setStack(null);
             } else {
-                var4.markDirty();
+                slot.markDirty();
             }
 
-            if (var5.count == var3.count) {
+            if (itemStack2.count == itemStack.count) {
                 return null;
             }
 
-            var4.onTakeItem(var1, var5);
+            slot.onTakeItem(player, itemStack2);
         }
 
-        return var3;
+        return itemStack;
     }
 }
 

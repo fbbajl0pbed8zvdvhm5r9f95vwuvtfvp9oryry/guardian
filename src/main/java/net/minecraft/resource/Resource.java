@@ -14,7 +14,7 @@ public interface Resource {
 
     boolean hasMetadata();
 
-    ResourceMetadataProvider getMetadata(String key);
+    <T extends ResourceMetadataProvider> T getMetadata(String key);
 
     String getResourcePackName();
 }

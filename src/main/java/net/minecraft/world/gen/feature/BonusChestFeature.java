@@ -12,54 +12,59 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class BonusChestFeature extends Feature {
-    private final List lootTable;
+    private final List<WeightedRandomChestContent> lootTable;
     private final int maxItemsToGenerate;
 
-    public BonusChestFeature(List var1, int var2) {
-        this.lootTable = var1;
-        this.maxItemsToGenerate = var2;
+    public BonusChestFeature(List<WeightedRandomChestContent> list, int i) {
+        this.lootTable = list;
+        this.maxItemsToGenerate = i;
     }
 
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        Block var4;
-        while (((var4 = var1.getBlockState(var3).getBlock()).getMaterial() == Material.AIR || var4.getMaterial() == Material.FOLIAGE) && var3.getY() > 1) {
-            var3 = var3.down();
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        Block block;
+        while (
+            ((block = world.getBlockState(blockPos).getBlock()).getMaterial() == Material.AIR || block.getMaterial() == Material.FOLIAGE)
+                && blockPos.getY() > 1
+        ) {
+            blockPos = blockPos.down();
         }
 
-        if (var3.getY() < 1) {
+        if (blockPos.getY() < 1) {
             return false;
         }
 
-        var3 = var3.up();
+        blockPos = blockPos.up();
 
-        for (int var5 = 0; var5 < 4; var5++) {
-            BlockPos var6 = var3.add(var2.nextInt(4) - var2.nextInt(4), var2.nextInt(3) - var2.nextInt(3), var2.nextInt(4) - var2.nextInt(4));
-            if (var1.isAir(var6) && World.isOpaque(var1, var6.down())) {
-                var1.setBlockState(var6, Blocks.CHEST.getDefaultState(), 2);
-                BlockEntity var7 = var1.getBlockEntity(var6);
-                if (var7 instanceof ChestBlockEntity) {
-                    WeightedRandomChestContent.fillInventory(var2, this.lootTable, (ChestBlockEntity)var7, this.maxItemsToGenerate);
+        for (int i = 0; i < 4; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(4) - random.nextInt(4), random.nextInt(3) - random.nextInt(3), random.nextInt(4) - random.nextInt(4)
+            );
+            if (world.isAir(blockPos2) && World.isOpaque(world, blockPos2.down())) {
+                world.setBlockState(blockPos2, Blocks.CHEST.getDefaultState(), 2);
+                BlockEntity blockEntity = world.getBlockEntity(blockPos2);
+                if (blockEntity instanceof ChestBlockEntity) {
+                    WeightedRandomChestContent.fillInventory(random, this.lootTable, (ChestBlockEntity)blockEntity, this.maxItemsToGenerate);
                 }
 
-                BlockPos var8 = var6.east();
-                BlockPos var9 = var6.west();
-                BlockPos var10 = var6.north();
-                BlockPos var11 = var6.south();
-                if (var1.isAir(var9) && World.isOpaque(var1, var9.down())) {
-                    var1.setBlockState(var9, Blocks.TORCH.getDefaultState(), 2);
+                BlockPos blockPos3 = blockPos2.east();
+                BlockPos blockPos4 = blockPos2.west();
+                BlockPos blockPos5 = blockPos2.north();
+                BlockPos blockPos6 = blockPos2.south();
+                if (world.isAir(blockPos4) && World.isOpaque(world, blockPos4.down())) {
+                    world.setBlockState(blockPos4, Blocks.TORCH.getDefaultState(), 2);
                 }
 
-                if (var1.isAir(var8) && World.isOpaque(var1, var8.down())) {
-                    var1.setBlockState(var8, Blocks.TORCH.getDefaultState(), 2);
+                if (world.isAir(blockPos3) && World.isOpaque(world, blockPos3.down())) {
+                    world.setBlockState(blockPos3, Blocks.TORCH.getDefaultState(), 2);
                 }
 
-                if (var1.isAir(var10) && World.isOpaque(var1, var10.down())) {
-                    var1.setBlockState(var10, Blocks.TORCH.getDefaultState(), 2);
+                if (world.isAir(blockPos5) && World.isOpaque(world, blockPos5.down())) {
+                    world.setBlockState(blockPos5, Blocks.TORCH.getDefaultState(), 2);
                 }
 
-                if (var1.isAir(var11) && World.isOpaque(var1, var11.down())) {
-                    var1.setBlockState(var11, Blocks.TORCH.getDefaultState(), 2);
+                if (world.isAir(blockPos6) && World.isOpaque(world, blockPos6.down())) {
+                    world.setBlockState(blockPos6, Blocks.TORCH.getDefaultState(), 2);
                 }
 
                 return true;

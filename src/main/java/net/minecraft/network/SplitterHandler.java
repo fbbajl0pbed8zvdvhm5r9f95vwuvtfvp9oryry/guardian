@@ -10,30 +10,30 @@ import net.minecraft.util.PacketByteBuf;
 
 public class SplitterHandler extends ByteToMessageDecoder {
     @Override
-    protected void decode(ChannelHandlerContext var1, ByteBuf var2, List var3) {
-        var2.markReaderIndex();
-        byte[] var4 = new byte[3];
+    protected void decode(ChannelHandlerContext channelHandlerContext, ByteBuf byteBuf, List<Object> list) throws Exception {
+        byteBuf.markReaderIndex();
+        byte[] bs = new byte[3];
 
-        for (int var5 = 0; var5 < var4.length; var5++) {
-            if (!var2.isReadable()) {
-                var2.resetReaderIndex();
+        for (int i = 0; i < bs.length; i++) {
+            if (!byteBuf.isReadable()) {
+                byteBuf.resetReaderIndex();
                 return;
             }
 
-            var4[var5] = var2.readByte();
-            if (var4[var5] >= 0) {
-                PacketByteBuf var6 = new PacketByteBuf(Unpooled.wrappedBuffer(var4));
+            bs[i] = byteBuf.readByte();
+            if (bs[i] >= 0) {
+                PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.wrappedBuffer(bs));
 
                 try {
-                    int var7 = var6.readVarInt();
-                    if (var2.readableBytes() >= var7) {
-                        var3.add(var2.readBytes(var7));
+                    int j = packetByteBuf.readVarInt();
+                    if (byteBuf.readableBytes() >= j) {
+                        list.add(byteBuf.readBytes(j));
                         return;
                     }
 
-                    var2.resetReaderIndex();
+                    byteBuf.resetReaderIndex();
                 } finally {
-                    var6.release();
+                    packetByteBuf.release();
                 }
 
                 return;

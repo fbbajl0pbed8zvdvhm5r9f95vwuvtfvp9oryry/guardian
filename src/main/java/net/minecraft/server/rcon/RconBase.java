@@ -18,12 +18,12 @@ public abstract class RconBase implements Runnable {
     protected final String description;
     protected Thread rconThread;
     protected int field_2932 = 5;
-    protected List sockets = Lists.newArrayList();
-    protected List serverSockets = Lists.newArrayList();
+    protected List<DatagramSocket> sockets = Lists.newArrayList();
+    protected List<ServerSocket> serverSockets = Lists.newArrayList();
 
-    protected RconBase(DedicatedServer var1, String var2) {
-        this.server = var1;
-        this.description = var2;
+    protected RconBase(DedicatedServer dedicatedServer, String string) {
+        this.server = dedicatedServer;
+        this.description = string;
         if (this.server.isDebuggingEnabled()) {
             this.warn("Debugging is enabled, performance maybe reduced!");
         }
@@ -39,102 +39,102 @@ public abstract class RconBase implements Runnable {
         return this.running;
     }
 
-    protected void log(String var1) {
-        this.server.log(var1);
+    protected void log(String message) {
+        this.server.log(message);
     }
 
-    protected void info(String var1) {
-        this.server.logInfo(var1);
+    protected void info(String message) {
+        this.server.logInfo(message);
     }
 
-    protected void warn(String var1) {
-        this.server.logWarn(var1);
+    protected void warn(String message) {
+        this.server.logWarn(message);
     }
 
-    protected void logError(String var1) {
-        this.server.logError(var1);
+    protected void logError(String message) {
+        this.server.logError(message);
     }
 
     protected int getCurrentPlayerCount() {
         return this.server.getCurrentPlayerCount();
     }
 
-    protected void registerSocket(DatagramSocket var1) {
-        this.log("registerSocket: " + var1);
-        this.sockets.add(var1);
+    protected void registerSocket(DatagramSocket datagramSocket) {
+        this.log("registerSocket: " + datagramSocket);
+        this.sockets.add(datagramSocket);
     }
 
-    protected boolean closeSocket(DatagramSocket var1, boolean var2) {
-        this.log("closeSocket: " + var1);
-        if (null == var1) {
+    protected boolean closeSocket(DatagramSocket socket, boolean remove) {
+        this.log("closeSocket: " + socket);
+        if (null == socket) {
             return false;
         }
 
-        boolean var3 = false;
-        if (!var1.isClosed()) {
-            var1.close();
-            var3 = true;
+        boolean bl = false;
+        if (!socket.isClosed()) {
+            socket.close();
+            bl = true;
         }
 
-        if (var2) {
-            this.sockets.remove(var1);
+        if (remove) {
+            this.sockets.remove(socket);
         }
 
-        return var3;
+        return bl;
     }
 
-    protected boolean closeSocket(ServerSocket var1) {
-        return this.closeSocket(var1, true);
+    protected boolean closeSocket(ServerSocket socket) {
+        return this.closeSocket(socket, true);
     }
 
-    protected boolean closeSocket(ServerSocket var1, boolean var2) {
-        this.log("closeSocket: " + var1);
-        if (null == var1) {
+    protected boolean closeSocket(ServerSocket socket, boolean remove) {
+        this.log("closeSocket: " + socket);
+        if (null == socket) {
             return false;
         }
 
-        boolean var3 = false;
+        boolean bl = false;
 
         try {
-            if (!var1.isClosed()) {
-                var1.close();
-                var3 = true;
+            if (!socket.isClosed()) {
+                socket.close();
+                bl = true;
             }
-        } catch (IOException var5) {
-            this.warn("IO: " + var5.getMessage());
+        } catch (IOException iOException) {
+            this.warn("IO: " + iOException.getMessage());
         }
 
-        if (var2) {
-            this.serverSockets.remove(var1);
+        if (remove) {
+            this.serverSockets.remove(socket);
         }
 
-        return var3;
+        return bl;
     }
 
     protected void forceClose() {
         this.forceClose(false);
     }
 
-    protected void forceClose(boolean var1) {
-        int var2 = 0;
+    protected void forceClose(boolean warn) {
+        int i = 0;
 
-        for (DatagramSocket var4 : this.sockets) {
-            if (this.closeSocket(var4, false)) {
-                var2++;
+        for (DatagramSocket datagramSocket : this.sockets) {
+            if (this.closeSocket(datagramSocket, false)) {
+                i++;
             }
         }
 
         this.sockets.clear();
 
-        for (ServerSocket var6 : this.serverSockets) {
-            if (this.closeSocket(var6, false)) {
-                var2++;
+        for (ServerSocket serverSocket : this.serverSockets) {
+            if (this.closeSocket(serverSocket, false)) {
+                i++;
             }
         }
 
         this.serverSockets.clear();
-        if (var1 && 0 < var2) {
-            this.warn("Force closed " + var2 + " sockets");
+        if (warn && 0 < i) {
+            this.warn("Force closed " + i + " sockets");
         }
     }
 }

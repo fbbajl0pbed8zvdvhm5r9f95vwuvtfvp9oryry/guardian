@@ -15,21 +15,21 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.util.ChatUtil;
 import net.minecraft.util.Identifier;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.level.LevelInfo;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractClientPlayerEntity extends PlayerEntity {
     private PlayerListEntry cachedScoreboardEntry;
 
-    public AbstractClientPlayerEntity(World var1, GameProfile var2) {
-        super(var1, var2);
+    public AbstractClientPlayerEntity(World world, GameProfile gameProfile) {
+        super(world, gameProfile);
     }
 
     @Override
     public boolean isSpectator() {
-        PlayerListEntry var1 = MinecraftClient.getInstance().getNetworkHandler().getPlayerListEntry(this.getGameProfile().getId());
-        return var1 != null && var1.getGameMode() == GameMode.SPECTATOR;
+        PlayerListEntry playerListEntry = MinecraftClient.getInstance().getNetworkHandler().getPlayerListEntry(this.getGameProfile().getId());
+        return playerListEntry != null && playerListEntry.getGameMode() == LevelInfo.GameMode.SPECTATOR;
     }
 
     public boolean canRenderCapeTexture() {
@@ -45,70 +45,70 @@ public abstract class AbstractClientPlayerEntity extends PlayerEntity {
     }
 
     public boolean hasSkinTexture() {
-        PlayerListEntry var1 = this.getPlayerListEntry();
-        return var1 != null && var1.hasSkinTexture();
+        PlayerListEntry playerListEntry = this.getPlayerListEntry();
+        return playerListEntry != null && playerListEntry.hasSkinTexture();
     }
 
     public Identifier getCapeId() {
-        PlayerListEntry var1 = this.getPlayerListEntry();
-        return var1 == null ? DefaultSkinHelper.getTexture(this.getUuid()) : var1.getSkinTexture();
+        PlayerListEntry playerListEntry = this.getPlayerListEntry();
+        return playerListEntry == null ? DefaultSkinHelper.getTexture(this.getUuid()) : playerListEntry.getSkinTexture();
     }
 
     public Identifier getSkinId() {
-        PlayerListEntry var1 = this.getPlayerListEntry();
-        return var1 == null ? null : var1.getElytraTexture();
+        PlayerListEntry playerListEntry = this.getPlayerListEntry();
+        return playerListEntry == null ? null : playerListEntry.getElytraTexture();
     }
 
-    public static PlayerSkinTexture loadSkin(Identifier var0, String var1) {
-        TextureManager var2 = MinecraftClient.getInstance().getTextureManager();
-        Texture var3 = var2.getTexture(var0);
-        if (var3 == null) {
-            var3 = new PlayerSkinTexture(
+    public static PlayerSkinTexture loadSkin(Identifier id, String playerName) {
+        TextureManager textureManager = MinecraftClient.getInstance().getTextureManager();
+        Texture texture = textureManager.getTexture(id);
+        if (texture == null) {
+            texture = new PlayerSkinTexture(
                 null,
-                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", ChatUtil.stripTextFormat(var1)),
-                DefaultSkinHelper.getTexture(getOfflinePlayerUuid(var1)),
+                String.format("http://skins.minecraft.net/MinecraftSkins/%s.png", ChatUtil.stripTextFormat(playerName)),
+                DefaultSkinHelper.getTexture(getOfflinePlayerUuid(playerName)),
                 new DownloadedSkinParser()
             );
-            var2.loadTexture(var0, var3);
+            textureManager.loadTexture(id, texture);
         }
 
-        return (PlayerSkinTexture)var3;
+        return (PlayerSkinTexture)texture;
     }
 
-    public static Identifier getSkinId(String var0) {
-        return new Identifier("skins/" + ChatUtil.stripTextFormat(var0));
+    public static Identifier getSkinId(String playerName) {
+        return new Identifier("skins/" + ChatUtil.stripTextFormat(playerName));
     }
 
     public String getModel() {
-        PlayerListEntry var1 = this.getPlayerListEntry();
-        return var1 == null ? DefaultSkinHelper.getModel(this.getUuid()) : var1.getModel();
+        PlayerListEntry playerListEntry = this.getPlayerListEntry();
+        return playerListEntry == null ? DefaultSkinHelper.getModel(this.getUuid()) : playerListEntry.getModel();
     }
 
     public float getSpeed() {
-        float var1 = 1.0F;
+        float f = 1.0F;
         if (this.abilities.flying) {
-            var1 *= 1.1F;
+            f *= 1.1F;
         }
 
-        EntityAttributeInstance var2 = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-        var1 = (float)(var1 * ((var2.getValue() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
-        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(var1) || Float.isInfinite(var1)) {
-            var1 = 1.0F;
+        EntityAttributeInstance entityAttributeInstance = this.initializeAttribute(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+        f = (float)(f * ((entityAttributeInstance.getValue() / this.abilities.getWalkSpeed() + 1.0) / 2.0));
+        if (this.abilities.getWalkSpeed() == 0.0F || Float.isNaN(f) || Float.isInfinite(f)) {
+            f = 1.0F;
         }
 
         if (this.isUsingItem() && this.getUsedItem().getItem() == Items.BOW) {
-            int var3 = this.getRemainingUseTime();
-            float var4 = var3 / 20.0F;
-            if (var4 > 1.0F) {
-                var4 = 1.0F;
+            int i = this.getRemainingUseTime();
+            float g = i / 20.0F;
+            if (g > 1.0F) {
+                g = 1.0F;
             } else {
-                var4 *= var4;
+                g *= g;
             }
 
-            var1 *= 1.0F - var4 * 0.15F;
+            f *= 1.0F - g * 0.15F;
         }
 
-        return var1;
+        return f;
     }
 }
 

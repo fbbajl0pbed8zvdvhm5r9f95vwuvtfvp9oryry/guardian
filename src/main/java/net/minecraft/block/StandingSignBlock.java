@@ -13,23 +13,23 @@ public class StandingSignBlock extends AbstractSignBlock {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        if (!var1.getBlockState(var2.down()).getBlock().getMaterial().isSolid()) {
-            this.dropAsItem(var1, var2, var3, 0);
-            var1.setAir(var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        if (!world.getBlockState(pos.down()).getBlock().getMaterial().isSolid()) {
+            this.dropAsItem(world, pos, state, 0);
+            world.setAir(pos);
         }
 
-        super.neighborUpdate(var1, var2, var3, var4);
+        super.neighborUpdate(world, pos, state, block);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(ROTATION, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(ROTATION, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(ROTATION);
+    public int getData(BlockState state) {
+        return state.get(ROTATION);
     }
 
     @Override

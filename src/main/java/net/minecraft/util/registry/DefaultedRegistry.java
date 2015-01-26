@@ -1,16 +1,16 @@
 package net.minecraft.util.registry;
 
-public class DefaultedRegistry extends MutableRegistry {
-    private final Object defaultValue;
+public class DefaultedRegistry<K, V> extends MutableRegistry<K, V> {
+    private final V defaultValue;
 
-    public DefaultedRegistry(Object var1) {
-        this.defaultValue = var1;
+    public DefaultedRegistry(V object) {
+        this.defaultValue = object;
     }
 
     @Override
-    public Object get(Object var1) {
-        Object var2 = super.get(var1);
-        return var2 == null ? this.defaultValue : var2;
+    public V get(K key) {
+        V object = super.get(key);
+        return object == null ? this.defaultValue : object;
     }
 }
 

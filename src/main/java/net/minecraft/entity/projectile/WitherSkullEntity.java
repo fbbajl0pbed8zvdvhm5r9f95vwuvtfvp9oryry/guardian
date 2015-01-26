@@ -16,13 +16,13 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class WitherSkullEntity extends ExplosiveProjectileEntity {
-    public WitherSkullEntity(World var1) {
-        super(var1);
+    public WitherSkullEntity(World world) {
+        super(world);
         this.setBounds(0.3125F, 0.3125F);
     }
 
-    public WitherSkullEntity(World var1, LivingEntity var2, double var3, double var5, double var7) {
-        super(var1, var2, var3, var5, var7);
+    public WitherSkullEntity(World world, LivingEntity livingEntity, double d, double e, double f) {
+        super(world, livingEntity, d, e, f);
         this.setBounds(0.3125F, 0.3125F);
     }
 
@@ -32,8 +32,8 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     }
 
     @Environment(EnvType.CLIENT)
-    public WitherSkullEntity(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        super(var1, var2, var4, var6, var8, var10, var12);
+    public WitherSkullEntity(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, g, h, i);
         this.setBounds(0.3125F, 0.3125F);
     }
 
@@ -43,42 +43,42 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     }
 
     @Override
-    public float getBlastResistance(Explosion var1, World var2, BlockPos var3, BlockState var4) {
-        float var5 = super.getBlastResistance(var1, var2, var3, var4);
-        Block var6 = var4.getBlock();
-        if (this.isCharged() && WitherEntity.canDestroy(var6)) {
-            var5 = Math.min(0.8F, var5);
+    public float getBlastResistance(Explosion explosion, World world, BlockPos pos, BlockState state) {
+        float f = super.getBlastResistance(explosion, world, pos, state);
+        Block block = state.getBlock();
+        if (this.isCharged() && WitherEntity.canDestroy(block)) {
+            f = Math.min(0.8F, f);
         }
 
-        return var5;
+        return f;
     }
 
     @Override
-    protected void onEntityHit(BlockHitResult var1) {
+    protected void onEntityHit(BlockHitResult hitResult) {
         if (!this.world.isClient) {
-            if (var1.entity != null) {
+            if (hitResult.entity != null) {
                 if (this.target != null) {
-                    if (var1.entity.damage(DamageSource.mob(this.target), 8.0F)) {
-                        if (!var1.entity.isAlive()) {
+                    if (hitResult.entity.damage(DamageSource.mob(this.target), 8.0F)) {
+                        if (!hitResult.entity.isAlive()) {
                             this.target.heal(5.0F);
                         } else {
-                            this.dealDamage(this.target, var1.entity);
+                            this.dealDamage(this.target, hitResult.entity);
                         }
                     }
                 } else {
-                    var1.entity.damage(DamageSource.MAGIC, 5.0F);
+                    hitResult.entity.damage(DamageSource.MAGIC, 5.0F);
                 }
 
-                if (var1.entity instanceof LivingEntity) {
-                    byte var2 = 0;
+                if (hitResult.entity instanceof LivingEntity) {
+                    int i = 0;
                     if (this.world.getGlobalDifficulty() == Difficulty.NORMAL) {
-                        var2 = 10;
+                        i = 10;
                     } else if (this.world.getGlobalDifficulty() == Difficulty.HARD) {
-                        var2 = 40;
+                        i = 40;
                     }
 
-                    if (var2 > 0) {
-                        ((LivingEntity)var1.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * var2, 1));
+                    if (i > 0) {
+                        ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * i, 1));
                     }
                 }
             }
@@ -94,7 +94,7 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
+    public boolean damage(DamageSource source, float amount) {
         return false;
     }
 
@@ -107,8 +107,8 @@ public class WitherSkullEntity extends ExplosiveProjectileEntity {
         return this.dataTracker.getByte(10) == 1;
     }
 
-    public void setCharged(boolean var1) {
-        this.dataTracker.setProperty(10, Byte.valueOf((byte)(var1 ? 1 : 0)));
+    public void setCharged(boolean charged) {
+        this.dataTracker.setProperty(10, Byte.valueOf((byte)(charged ? 1 : 0)));
     }
 }
 

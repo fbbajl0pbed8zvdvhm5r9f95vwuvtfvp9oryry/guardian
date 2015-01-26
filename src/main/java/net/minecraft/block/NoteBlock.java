@@ -14,7 +14,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithEntity {
-    private static final List TUNES = Lists.newArrayList("harp", "bd", "snare", "hat", "bassattack");
+    private static final List<String> TUNES = Lists.newArrayList("harp", "bd", "snare", "hat", "bassattack");
 
     public NoteBlock() {
         super(Material.WOOD);
@@ -22,67 +22,67 @@ public class NoteBlock extends BlockWithEntity {
     }
 
     @Override
-    public void neighborUpdate(World var1, BlockPos var2, BlockState var3, Block var4) {
-        boolean var5 = var1.isReceivingRedstonePower(var2);
-        BlockEntity var6 = var1.getBlockEntity(var2);
-        if (var6 instanceof NoteBlockBlockEntity) {
-            NoteBlockBlockEntity var7 = (NoteBlockBlockEntity)var6;
-            if (var7.powered != var5) {
-                if (var5) {
-                    var7.playNote(var1, var2);
+    public void neighborUpdate(World world, BlockPos pos, BlockState state, Block block) {
+        boolean bl = world.isReceivingRedstonePower(pos);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof NoteBlockBlockEntity) {
+            NoteBlockBlockEntity noteBlockBlockEntity = (NoteBlockBlockEntity)blockEntity;
+            if (noteBlockBlockEntity.powered != bl) {
+                if (bl) {
+                    noteBlockBlockEntity.playNote(world, pos);
                 }
 
-                var7.powered = var5;
+                noteBlockBlockEntity.powered = bl;
             }
         }
     }
 
     @Override
-    public boolean onUse(World var1, BlockPos var2, BlockState var3, PlayerEntity var4, Direction var5, float var6, float var7, float var8) {
-        if (var1.isClient) {
+    public boolean onUse(World world, BlockPos pos, BlockState state, PlayerEntity player, Direction direction, float posX, float posY, float posZ) {
+        if (world.isClient) {
             return true;
         }
 
-        BlockEntity var9 = var1.getBlockEntity(var2);
-        if (var9 instanceof NoteBlockBlockEntity) {
-            NoteBlockBlockEntity var10 = (NoteBlockBlockEntity)var9;
-            var10.increaseNote();
-            var10.playNote(var1, var2);
-            var4.incrementStat(Stats.NOTEBLOCK_TUNED);
+        BlockEntity blockEntity = world.getBlockEntity(pos);
+        if (blockEntity instanceof NoteBlockBlockEntity) {
+            NoteBlockBlockEntity noteBlockBlockEntity = (NoteBlockBlockEntity)blockEntity;
+            noteBlockBlockEntity.increaseNote();
+            noteBlockBlockEntity.playNote(world, pos);
+            player.incrementStat(Stats.NOTEBLOCK_TUNED);
         }
 
         return true;
     }
 
     @Override
-    public void onBlockBreakStart(World var1, BlockPos var2, PlayerEntity var3) {
-        if (!var1.isClient) {
-            BlockEntity var4 = var1.getBlockEntity(var2);
-            if (var4 instanceof NoteBlockBlockEntity) {
-                ((NoteBlockBlockEntity)var4).playNote(var1, var2);
-                var3.incrementStat(Stats.NOTEBLOCK_PLAYED);
+    public void onBlockBreakStart(World world, BlockPos pos, PlayerEntity player) {
+        if (!world.isClient) {
+            BlockEntity blockEntity = world.getBlockEntity(pos);
+            if (blockEntity instanceof NoteBlockBlockEntity) {
+                ((NoteBlockBlockEntity)blockEntity).playNote(world, pos);
+                player.incrementStat(Stats.NOTEBLOCK_PLAYED);
             }
         }
     }
 
     @Override
-    public BlockEntity createBlockEntity(World var1, int var2) {
+    public BlockEntity createBlockEntity(World world, int id) {
         return new NoteBlockBlockEntity();
     }
 
-    private String getTuneName(int var1) {
-        if (var1 < 0 || var1 >= TUNES.size()) {
-            var1 = 0;
+    private String getTuneName(int tune) {
+        if (tune < 0 || tune >= TUNES.size()) {
+            tune = 0;
         }
 
-        return (String)TUNES.get(var1);
+        return TUNES.get(tune);
     }
 
     @Override
-    public boolean onEvent(World var1, BlockPos var2, BlockState var3, int var4, int var5) {
-        float var6 = (float)Math.pow(2.0, (var5 - 12) / 12.0);
-        var1.playSound(var2.getX() + 0.5, var2.getY() + 0.5, var2.getZ() + 0.5, "note." + this.getTuneName(var4), 3.0F, var6);
-        var1.addParticle(ParticleType.NOTE, var2.getX() + 0.5, var2.getY() + 1.2, var2.getZ() + 0.5, var5 / 24.0, 0.0, 0.0);
+    public boolean onEvent(World world, BlockPos pos, BlockState state, int id, int data) {
+        float f = (float)Math.pow(2.0, (data - 12) / 12.0);
+        world.playSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, "note." + this.getTuneName(id), 3.0F, f);
+        world.addParticle(ParticleType.NOTE, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, data / 24.0, 0.0, 0.0);
         return true;
     }
 

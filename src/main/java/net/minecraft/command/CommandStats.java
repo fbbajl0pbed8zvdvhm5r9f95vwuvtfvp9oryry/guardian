@@ -1,111 +1,155 @@
 package net.minecraft.command;
 
-import net.minecraft.class_2599;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
 
 public class CommandStats {
-    private static final int SIZE = class_2599.values().length;
+    private static final int SIZE = CommandStats.Type.values().length;
     private static final String[] BLANK = new String[SIZE];
     private String[] names = BLANK;
     private String[] objectives = BLANK;
 
-    public void method_10792(CommandSource var1, class_2599 var2, int var3) {
-        String var4 = this.names[var2.method_10797()];
-        if (var4 != null) {
-            String var5;
+    public void execute(CommandSource source, CommandStats.Type type, int value) {
+        String string = this.names[type.getIndex()];
+        if (string != null) {
+            String string2;
             try {
-                var5 = AbstractCommand.method_10714(var1, var4);
-            } catch (EntityNotFoundException var10) {
+                string2 = AbstractCommand.method_10714(source, string);
+            } catch (EntityNotFoundException entityNotFoundException) {
                 return;
             }
 
-            String var6 = this.objectives[var2.method_10797()];
-            if (var6 != null) {
-                Scoreboard var7 = var1.getWorld().getScoreboard();
-                ScoreboardObjective var8 = var7.getNullableObjective(var6);
-                if (var8 != null) {
-                    if (var7.playerHasObjective(var5, var8)) {
-                        ScoreboardPlayerScore var9 = var7.getPlayerScore(var5, var8);
-                        var9.setScore(var3);
+            String string3 = this.objectives[type.getIndex()];
+            if (string3 != null) {
+                Scoreboard scoreboard = source.getWorld().getScoreboard();
+                ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(string3);
+                if (scoreboardObjective != null) {
+                    if (scoreboard.playerHasObjective(string2, scoreboardObjective)) {
+                        ScoreboardPlayerScore scoreboardPlayerScore = scoreboard.getPlayerScore(string2, scoreboardObjective);
+                        scoreboardPlayerScore.setScore(value);
                     }
                 }
             }
         }
     }
 
-    public void fromNbt(NbtCompound var1) {
-        if (var1.contains("CommandStats", 10)) {
-            NbtCompound var2 = var1.getCompound("CommandStats");
+    public void fromNbt(NbtCompound nbt) {
+        if (nbt.contains("CommandStats", 10)) {
+            NbtCompound nbtCompound = nbt.getCompound("CommandStats");
 
-            for (class_2599 var6 : class_2599.values()) {
-                String var7 = var6.method_10799() + "Name";
-                String var8 = var6.method_10799() + "Objective";
-                if (var2.contains(var7, 8) && var2.contains(var8, 8)) {
-                    String var9 = var2.getString(var7);
-                    String var10 = var2.getString(var8);
-                    method_10795(this, var6, var9, var10);
+            for (CommandStats.Type type : CommandStats.Type.values()) {
+                String string = type.getName() + "Name";
+                String string2 = type.getName() + "Objective";
+                if (nbtCompound.contains(string, 8) && nbtCompound.contains(string2, 8)) {
+                    String string3 = nbtCompound.getString(string);
+                    String string4 = nbtCompound.getString(string2);
+                    method_10795(this, type, string3, string4);
                 }
             }
         }
     }
 
-    public void toNbt(NbtCompound var1) {
-        NbtCompound var2 = new NbtCompound();
+    public void toNbt(NbtCompound nbt) {
+        NbtCompound nbtCompound = new NbtCompound();
 
-        for (class_2599 var6 : class_2599.values()) {
-            String var7 = this.names[var6.method_10797()];
-            String var8 = this.objectives[var6.method_10797()];
-            if (var7 != null && var8 != null) {
-                var2.putString(var6.method_10799() + "Name", var7);
-                var2.putString(var6.method_10799() + "Objective", var8);
+        for (CommandStats.Type type : CommandStats.Type.values()) {
+            String string = this.names[type.getIndex()];
+            String string2 = this.objectives[type.getIndex()];
+            if (string != null && string2 != null) {
+                nbtCompound.putString(type.getName() + "Name", string);
+                nbtCompound.putString(type.getName() + "Objective", string2);
             }
         }
 
-        if (!var2.isEmpty()) {
-            var1.put("CommandStats", var2);
+        if (!nbtCompound.isEmpty()) {
+            nbt.put("CommandStats", nbtCompound);
         }
     }
 
-    public static void method_10795(CommandStats var0, class_2599 var1, String var2, String var3) {
-        if (var2 != null && var2.length() != 0 && var3 != null && var3.length() != 0) {
-            if (var0.names == BLANK || var0.objectives == BLANK) {
-                var0.names = new String[SIZE];
-                var0.objectives = new String[SIZE];
+    public static void method_10795(CommandStats stats, CommandStats.Type type, String name, String objective) {
+        if (name != null && name.length() != 0 && objective != null && objective.length() != 0) {
+            if (stats.names == BLANK || stats.objectives == BLANK) {
+                stats.names = new String[SIZE];
+                stats.objectives = new String[SIZE];
             }
 
-            var0.names[var1.method_10797()] = var2;
-            var0.objectives[var1.method_10797()] = var3;
+            stats.names[type.getIndex()] = name;
+            stats.objectives[type.getIndex()] = objective;
         } else {
-            method_10794(var0, var1);
+            method_10794(stats, type);
         }
     }
 
-    private static void method_10794(CommandStats var0, class_2599 var1) {
-        if (var0.names != BLANK && var0.objectives != BLANK) {
-            var0.names[var1.method_10797()] = null;
-            var0.objectives[var1.method_10797()] = null;
-            boolean var2 = true;
+    private static void method_10794(CommandStats stats, CommandStats.Type type) {
+        if (stats.names != BLANK && stats.objectives != BLANK) {
+            stats.names[type.getIndex()] = null;
+            stats.objectives[type.getIndex()] = null;
+            boolean bl = true;
 
-            for (class_2599 var6 : class_2599.values()) {
-                if (var0.names[var6.method_10797()] != null && var0.objectives[var6.method_10797()] != null) {
-                    var2 = false;
+            for (CommandStats.Type type2 : CommandStats.Type.values()) {
+                if (stats.names[type2.getIndex()] != null && stats.objectives[type2.getIndex()] != null) {
+                    bl = false;
                     break;
                 }
             }
 
-            if (var2) {
-                var0.names = BLANK;
-                var0.objectives = BLANK;
+            if (bl) {
+                stats.names = BLANK;
+                stats.objectives = BLANK;
             }
         }
     }
 
-    public void setAllStats(CommandStats var1) {
-        for (class_2599 var5 : class_2599.values()) {
-            method_10795(this, var5, var1.names[var5.method_10797()], var1.objectives[var5.method_10797()]);
+    public void setAllStats(CommandStats stats) {
+        for (CommandStats.Type type : CommandStats.Type.values()) {
+            method_10795(this, type, stats.names[type.getIndex()], stats.objectives[type.getIndex()]);
+        }
+    }
+
+    public enum Type {
+        SUCCESS_COUNT(0, "SuccessCount"),
+        AFFECTED_BLOCKS(1, "AffectedBlocks"),
+        AFFECTED_ENTITIES(2, "AffectedEntities"),
+        AFFECTED_ITEMS(3, "AffectedItems"),
+        QUERY_RESULT(4, "QueryResult");
+
+        final int index;
+        final String name;
+
+        Type(int i, String string) {
+            this.index = i;
+            this.name = string;
+        }
+
+        public int getIndex() {
+            return this.index;
+        }
+
+        public String getName() {
+            return this.name;
+        }
+
+        public static String[] getValues() {
+            String[] strings = new String[values().length];
+            int i = 0;
+
+            for (CommandStats.Type type : values()) {
+                strings[i++] = type.getName();
+            }
+
+            return strings;
+        }
+
+        public static CommandStats.Type getByName(String name) {
+            for (CommandStats.Type type : values()) {
+                if (type.getName().equals(name)) {
+                    return type;
+                }
+            }
+
+            return null;
         }
     }
 }

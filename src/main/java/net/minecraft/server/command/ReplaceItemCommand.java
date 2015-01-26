@@ -3,13 +3,13 @@ package net.minecraft.server.command;
 import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
-import net.minecraft.class_2599;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
+import net.minecraft.command.CommandStats;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.InvalidNumberException;
 import net.minecraft.entity.Entity;
@@ -24,7 +24,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class ReplaceItemCommand extends AbstractCommand {
-    private static final Map field_10417 = Maps.newHashMap();
+    private static final Map<String, Integer> field_10417 = Maps.newHashMap();
 
     @Override
     public String getCommandName() {
@@ -37,127 +37,127 @@ public class ReplaceItemCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.replaceitem.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 1) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 1) {
             throw new IncorrectUsageException("commands.replaceitem.usage");
         }
 
-        boolean var3;
-        if (var2[0].equals("entity")) {
-            var3 = false;
+        boolean bl;
+        if (args[0].equals("entity")) {
+            bl = false;
         } else {
-            if (!var2[0].equals("block")) {
+            if (!args[0].equals("block")) {
                 throw new IncorrectUsageException("commands.replaceitem.usage");
             }
 
-            var3 = true;
+            bl = true;
         }
 
-        int var4;
-        if (var3) {
-            if (var2.length < 6) {
+        int i;
+        if (bl) {
+            if (args.length < 6) {
                 throw new IncorrectUsageException("commands.replaceitem.block.usage");
             }
 
-            var4 = 4;
+            i = 4;
         } else {
-            if (var2.length < 4) {
+            if (args.length < 4) {
                 throw new IncorrectUsageException("commands.replaceitem.entity.usage");
             }
 
-            var4 = 2;
+            i = 2;
         }
 
-        int var5 = this.method_9549(var2[var4++]);
+        int k = this.method_9549(args[i++]);
 
-        Item var6;
+        Item item;
         try {
-            var6 = getItem(var1, var2[var4]);
-        } catch (InvalidNumberException var15) {
-            if (Block.get(var2[var4]) != Blocks.AIR) {
-                throw var15;
+            item = getItem(source, args[i]);
+        } catch (InvalidNumberException invalidNumberException) {
+            if (Block.get(args[i]) != Blocks.AIR) {
+                throw invalidNumberException;
             }
 
-            var6 = null;
+            item = null;
         }
 
-        int var7 = var2.length > ++var4 ? parseClampedInt(var2[var4++], 1, 64) : 1;
-        int var8 = var2.length > var4 ? parseInt(var2[var4++]) : 0;
-        ItemStack var9 = new ItemStack(var6, var7, var8);
-        if (var2.length > var4) {
-            String var10 = method_4635(var1, var2, var4).asUnformattedString();
+        int l = args.length > ++i ? parseClampedInt(args[i++], 1, 64) : 1;
+        int m = args.length > i ? parseInt(args[i++]) : 0;
+        ItemStack itemStack = new ItemStack(item, l, m);
+        if (args.length > i) {
+            String string = method_4635(source, args, i).asUnformattedString();
 
             try {
-                var9.setNbt(StringNbtReader.parse(var10));
-            } catch (NbtException var14) {
-                throw new CommandException("commands.replaceitem.tagError", var14.getMessage());
+                itemStack.setNbt(StringNbtReader.parse(string));
+            } catch (NbtException nbtException) {
+                throw new CommandException("commands.replaceitem.tagError", nbtException.getMessage());
             }
         }
 
-        if (var9.getItem() == null) {
-            var9 = null;
+        if (itemStack.getItem() == null) {
+            itemStack = null;
         }
 
-        if (var3) {
-            var1.method_10786(class_2599.AFFECTED_ITEMS, 0);
-            BlockPos var18 = getBlockPos(var1, var2, 1, false);
-            World var11 = var1.getWorld();
-            BlockEntity var12 = var11.getBlockEntity(var18);
-            if (var12 == null || !(var12 instanceof Inventory)) {
-                throw new CommandException("commands.replaceitem.noContainer", var18.getX(), var18.getY(), var18.getZ());
+        if (bl) {
+            source.setStat(CommandStats.Type.AFFECTED_ITEMS, 0);
+            BlockPos blockPos = getBlockPos(source, args, 1, false);
+            World world = source.getWorld();
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity == null || !(blockEntity instanceof Inventory)) {
+                throw new CommandException("commands.replaceitem.noContainer", blockPos.getX(), blockPos.getY(), blockPos.getZ());
             }
 
-            Inventory var13 = (Inventory)var12;
-            if (var5 >= 0 && var5 < var13.getInvSize()) {
-                var13.setInvStack(var5, var9);
+            Inventory inventory = (Inventory)blockEntity;
+            if (k >= 0 && k < inventory.getInvSize()) {
+                inventory.setInvStack(k, itemStack);
             }
         } else {
-            Entity var19 = getEntity(var1, var2[1]);
-            var1.method_10786(class_2599.AFFECTED_ITEMS, 0);
-            if (var19 instanceof PlayerEntity) {
-                ((PlayerEntity)var19).playerScreenHandler.sendContentUpdates();
+            Entity entity = getEntity(source, args[1]);
+            source.setStat(CommandStats.Type.AFFECTED_ITEMS, 0);
+            if (entity instanceof PlayerEntity) {
+                ((PlayerEntity)entity).playerScreenHandler.sendContentUpdates();
             }
 
-            if (!var19.equip(var5, var9)) {
-                throw new CommandException("commands.replaceitem.failed", var5, var7, var9 == null ? "Air" : var9.toHoverableText());
+            if (!entity.equip(k, itemStack)) {
+                throw new CommandException("commands.replaceitem.failed", k, l, itemStack == null ? "Air" : itemStack.toHoverableText());
             }
 
-            if (var19 instanceof PlayerEntity) {
-                ((PlayerEntity)var19).playerScreenHandler.sendContentUpdates();
+            if (entity instanceof PlayerEntity) {
+                ((PlayerEntity)entity).playerScreenHandler.sendContentUpdates();
             }
         }
 
-        var1.method_10786(class_2599.AFFECTED_ITEMS, var7);
-        run(var1, this, "commands.replaceitem.success", var5, var7, var9 == null ? "Air" : var9.toHoverableText());
+        source.setStat(CommandStats.Type.AFFECTED_ITEMS, l);
+        run(source, this, "commands.replaceitem.success", k, l, itemStack == null ? "Air" : itemStack.toHoverableText());
     }
 
-    private int method_9549(String var1) {
-        if (!field_10417.containsKey(var1)) {
-            throw new CommandException("commands.generic.parameter.invalid", var1);
+    private int method_9549(String string) throws CommandException {
+        if (!field_10417.containsKey(string)) {
+            throw new CommandException("commands.generic.parameter.invalid", string);
         } else {
-            return (Integer)field_10417.get(var1);
+            return field_10417.get(string);
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, "entity", "block");
-        } else if (var2.length == 2 && var2[0].equals("entity")) {
-            return method_2894(var2, this.method_9548());
-        } else if (var2.length >= 2 && var2.length <= 4 && var2[0].equals("block")) {
-            return method_10707(var2, 1, var3);
-        } else if ((var2.length != 3 || !var2[0].equals("entity")) && (var2.length != 5 || !var2[0].equals("block"))) {
-            return (var2.length != 4 || !var2[0].equals("entity")) && (var2.length != 6 || !var2[0].equals("block"))
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, "entity", "block");
+        } else if (args.length == 2 && args[0].equals("entity")) {
+            return method_2894(args, this.method_9548());
+        } else if (args.length >= 2 && args.length <= 4 && args[0].equals("block")) {
+            return method_10707(args, 1, pos);
+        } else if ((args.length != 3 || !args[0].equals("entity")) && (args.length != 5 || !args[0].equals("block"))) {
+            return (args.length != 4 || !args[0].equals("entity")) && (args.length != 6 || !args[0].equals("block"))
                 ? null
-                : method_10708(var2, Item.REGISTRY.keySet());
+                : method_10708(args, Item.REGISTRY.keySet());
         } else {
-            return method_10708(var2, field_10417.keySet());
+            return method_10708(args, field_10417.keySet());
         }
     }
 
@@ -166,33 +166,33 @@ public class ReplaceItemCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var1.length > 0 && var1[0].equals("entity") && var2 == 1;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return args.length > 0 && args[0].equals("entity") && index == 1;
     }
 
     static {
-        for (int var0 = 0; var0 < 54; var0++) {
-            field_10417.put("slot.container." + var0, var0);
+        for (int i = 0; i < 54; i++) {
+            field_10417.put("slot.container." + i, i);
         }
 
-        for (int var1 = 0; var1 < 9; var1++) {
-            field_10417.put("slot.hotbar." + var1, var1);
+        for (int j = 0; j < 9; j++) {
+            field_10417.put("slot.hotbar." + j, j);
         }
 
-        for (int var2 = 0; var2 < 27; var2++) {
-            field_10417.put("slot.inventory." + var2, 9 + var2);
+        for (int k = 0; k < 27; k++) {
+            field_10417.put("slot.inventory." + k, 9 + k);
         }
 
-        for (int var3 = 0; var3 < 27; var3++) {
-            field_10417.put("slot.enderchest." + var3, 200 + var3);
+        for (int l = 0; l < 27; l++) {
+            field_10417.put("slot.enderchest." + l, 200 + l);
         }
 
-        for (int var4 = 0; var4 < 8; var4++) {
-            field_10417.put("slot.villager." + var4, 300 + var4);
+        for (int m = 0; m < 8; m++) {
+            field_10417.put("slot.villager." + m, 300 + m);
         }
 
-        for (int var5 = 0; var5 < 15; var5++) {
-            field_10417.put("slot.horse." + var5, 500 + var5);
+        for (int n = 0; n < 15; n++) {
+            field_10417.put("slot.horse." + n, 500 + n);
         }
 
         field_10417.put("slot.weapon", 99);

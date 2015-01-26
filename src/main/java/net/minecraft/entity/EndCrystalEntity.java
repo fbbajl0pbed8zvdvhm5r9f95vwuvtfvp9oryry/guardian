@@ -14,8 +14,8 @@ public class EndCrystalEntity extends Entity {
     public int endCrystalAge;
     public int field_3738;
 
-    public EndCrystalEntity(World var1) {
-        super(var1);
+    public EndCrystalEntity(World world) {
+        super(world);
         this.inanimate = true;
         this.setBounds(2.0F, 2.0F);
         this.field_3738 = 5;
@@ -23,9 +23,9 @@ public class EndCrystalEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public EndCrystalEntity(World var1, double var2, double var4, double var6) {
-        this(var1);
-        this.updatePosition(var2, var4, var6);
+    public EndCrystalEntity(World world, double d, double e, double f) {
+        this(world);
+        this.updatePosition(d, e, f);
     }
 
     @Override
@@ -45,20 +45,20 @@ public class EndCrystalEntity extends Entity {
         this.prevZ = this.z;
         this.endCrystalAge++;
         this.dataTracker.setProperty(8, this.field_3738);
-        int var1 = MathHelper.floor(this.x);
-        int var2 = MathHelper.floor(this.y);
-        int var3 = MathHelper.floor(this.z);
-        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(var1, var2, var3)).getBlock() != Blocks.FIRE) {
-            this.world.setBlockState(new BlockPos(var1, var2, var3), Blocks.FIRE.getDefaultState());
+        int i = MathHelper.floor(this.x);
+        int j = MathHelper.floor(this.y);
+        int k = MathHelper.floor(this.z);
+        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(i, j, k)).getBlock() != Blocks.FIRE) {
+            this.world.setBlockState(new BlockPos(i, j, k), Blocks.FIRE.getDefaultState());
         }
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound var1) {
+    protected void writeCustomDataToNbt(NbtCompound nbt) {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound var1) {
+    protected void readCustomDataFromNbt(NbtCompound nbt) {
     }
 
     @Override
@@ -67,8 +67,8 @@ public class EndCrystalEntity extends Entity {
     }
 
     @Override
-    public boolean damage(DamageSource var1, float var2) {
-        if (this.isInvulnerableTo(var1)) {
+    public boolean damage(DamageSource source, float amount) {
+        if (this.isInvulnerableTo(source)) {
             return false;
         }
 

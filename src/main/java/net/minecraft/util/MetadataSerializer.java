@@ -5,9 +5,6 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_1983;
-import net.minecraft.class_1988;
-import net.minecraft.client.class_1673;
 import net.minecraft.client.resource.ResourceMetadataProvider;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
@@ -16,35 +13,35 @@ import net.minecraft.util.registry.Registry;
 
 @Environment(EnvType.CLIENT)
 public class MetadataSerializer {
-    private final Registry REGISTRY = new MutableRegistry();
+    private final Registry<String, MetadataSerializer.Section<? extends ResourceMetadataProvider>> REGISTRY = new MutableRegistry<>();
     private final GsonBuilder GSON_BUILDER = new GsonBuilder();
     private Gson gson;
 
     public MetadataSerializer() {
-        this.GSON_BUILDER.registerTypeHierarchyAdapter(Text.class, new class_1983());
-        this.GSON_BUILDER.registerTypeHierarchyAdapter(Style.class, new class_1988());
+        this.GSON_BUILDER.registerTypeHierarchyAdapter(Text.class, new Text.Serializer());
+        this.GSON_BUILDER.registerTypeHierarchyAdapter(Style.class, new Style.Serializer());
         this.GSON_BUILDER.registerTypeAdapterFactory(new LowercaseEnumTypeAdapterFactory());
     }
 
-    public void register(net.minecraft.client.resource.MetadataSerializer var1, Class var2) {
-        this.REGISTRY.put(var1.getName(), new class_1673(this, var1, var2, null));
-        this.GSON_BUILDER.registerTypeAdapter(var2, var1);
+    public <T extends ResourceMetadataProvider> void register(net.minecraft.client.resource.MetadataSerializer<T> serializer, Class<T> classType) {
+        this.REGISTRY.put(serializer.getName(), new MetadataSerializer.Section<>(serializer, classType));
+        this.GSON_BUILDER.registerTypeAdapter(classType, serializer);
         this.gson = null;
     }
 
-    public ResourceMetadataProvider fromJson(String var1, JsonObject var2) {
-        if (var1 == null) {
+    public <T extends ResourceMetadataProvider> T fromJson(String name, JsonObject jsonObject) {
+        if (name == null) {
             throw new IllegalArgumentException("Metadata section name cannot be null");
-        } else if (!var2.has(var1)) {
+        } else if (!jsonObject.has(name)) {
             return null;
-        } else if (!var2.get(var1).isJsonObject()) {
-            throw new IllegalArgumentException("Invalid metadata for '" + var1 + "' - expected object, found " + var2.get(var1));
+        } else if (!jsonObject.get(name).isJsonObject()) {
+            throw new IllegalArgumentException("Invalid metadata for '" + name + "' - expected object, found " + jsonObject.get(name));
         } else {
-            class_1673 var3 = (class_1673)this.REGISTRY.get(var1);
-            if (var3 == null) {
-                throw new IllegalArgumentException("Don't know how to handle metadata section '" + var1 + "'");
+            MetadataSerializer.Section<?> section = this.REGISTRY.get(name);
+            if (section == null) {
+                throw new IllegalArgumentException("Don't know how to handle metadata section '" + name + "'");
             } else {
-                return this.getGson().fromJson(var2.getAsJsonObject(var1), var3.field_6662);
+                return this.getGson().fromJson(jsonObject.getAsJsonObject(name), section.clazz);
             }
         }
     }
@@ -55,6 +52,17 @@ public class MetadataSerializer {
         }
 
         return this.gson;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class Section<T extends ResourceMetadataProvider> {
+        final net.minecraft.client.resource.MetadataSerializer<T> serializer;
+        final Class<T> clazz;
+
+        private Section(net.minecraft.client.resource.MetadataSerializer<T> metadataSerializer, Class<T> class_) {
+            this.serializer = metadataSerializer;
+            this.clazz = class_;
+        }
     }
 }
 

@@ -30,29 +30,29 @@ public abstract class Dimension {
     protected int dimensionType;
     private final float[] backgroundColor = new float[4];
 
-    public final void copyFromWorld(World var1) {
-        this.world = var1;
-        this.generatorType = var1.getLevelProperties().getGeneratorType();
-        this.generatorOptions = var1.getLevelProperties().getGeneratorOptions();
+    public final void copyFromWorld(World world) {
+        this.world = world;
+        this.generatorType = world.getLevelProperties().getGeneratorType();
+        this.generatorOptions = world.getLevelProperties().getGeneratorOptions();
         this.init();
         this.initializeLightLevelToBrightness();
     }
 
     protected void initializeLightLevelToBrightness() {
-        float var1 = 0.0F;
+        float f = 0.0F;
 
-        for (int var2 = 0; var2 <= 15; var2++) {
-            float var3 = 1.0F - var2 / 15.0F;
-            this.lightLevelToBrightness[var2] = (1.0F - var3) / (var3 * 3.0F + 1.0F) * (1.0F - var1) + var1;
+        for (int i = 0; i <= 15; i++) {
+            float g = 1.0F - i / 15.0F;
+            this.lightLevelToBrightness[i] = (1.0F - g) / (g * 3.0F + 1.0F) * (1.0F - f) + f;
         }
     }
 
     protected void init() {
-        LevelGeneratorType var1 = this.world.getLevelProperties().getGeneratorType();
-        if (var1 == LevelGeneratorType.FLAT) {
-            FlatWorldHelper var2 = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
-            this.biomeSource = new SingletonBiomeSource(Biome.getBiomeById(var2.getBiomeId(), Biome.DEFAULT), 0.5F);
-        } else if (var1 == LevelGeneratorType.DEBUG) {
+        LevelGeneratorType levelGeneratorType = this.world.getLevelProperties().getGeneratorType();
+        if (levelGeneratorType == LevelGeneratorType.FLAT) {
+            FlatWorldHelper flatWorldHelper = FlatWorldHelper.getHelper(this.world.getLevelProperties().getGeneratorOptions());
+            this.biomeSource = new SingletonBiomeSource(Biome.getBiomeById(flatWorldHelper.getBiomeId(), Biome.DEFAULT), 0.5F);
+        } else if (levelGeneratorType == LevelGeneratorType.DEBUG) {
             this.biomeSource = new SingletonBiomeSource(Biome.PLAINS, 0.0F);
         } else {
             this.biomeSource = new LayeredBiomeSource(this.world);
@@ -71,28 +71,28 @@ public abstract class Dimension {
         }
     }
 
-    public boolean isSpawnableBlock(int var1, int var2) {
-        return this.world.getBlockAt(new BlockPos(var1, 0, var2)) == Blocks.GRASS;
+    public boolean isSpawnableBlock(int x, int z) {
+        return this.world.getBlockAt(new BlockPos(x, 0, z)) == Blocks.GRASS;
     }
 
-    public float getSkyAngle(long var1, float var3) {
-        int var4 = (int)(var1 % 24000L);
-        float var5 = (var4 + var3) / 24000.0F - 0.25F;
-        if (var5 < 0.0F) {
-            var5++;
+    public float getSkyAngle(long timeOfDay, float tickDelta) {
+        int i = (int)(timeOfDay % 24000L);
+        float f = (i + tickDelta) / 24000.0F - 0.25F;
+        if (f < 0.0F) {
+            f++;
         }
 
-        if (var5 > 1.0F) {
-            var5--;
+        if (f > 1.0F) {
+            f--;
         }
 
-        float var6 = var5;
-        var5 = 1.0F - (float)((Math.cos(var5 * Math.PI) + 1.0) / 2.0);
-        return var6 + (var5 - var6) / 3.0F;
+        float g = f;
+        f = 1.0F - (float)((Math.cos(f * Math.PI) + 1.0) / 2.0);
+        return g + (f - g) / 3.0F;
     }
 
-    public int getMoonPhase(long var1) {
-        return (int)(var1 / 24000L % 8L + 8L) % 8;
+    public int getMoonPhase(long time) {
+        return (int)(time / 24000L % 8L + 8L) % 8;
     }
 
     public boolean canPlayersSleep() {
@@ -100,18 +100,18 @@ public abstract class Dimension {
     }
 
     @Environment(EnvType.CLIENT)
-    public float[] getBackgroundColor(float var1, float var2) {
-        float var3 = 0.4F;
-        float var4 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) - 0.0F;
-        float var5 = -0.0F;
-        if (var4 >= var5 - var3 && var4 <= var5 + var3) {
-            float var6 = (var4 - var5) / var3 * 0.5F + 0.5F;
-            float var7 = 1.0F - (1.0F - MathHelper.sin(var6 * (float) Math.PI)) * 0.99F;
-            var7 *= var7;
-            this.backgroundColor[0] = var6 * 0.3F + 0.7F;
-            this.backgroundColor[1] = var6 * var6 * 0.7F + 0.2F;
-            this.backgroundColor[2] = var6 * var6 * 0.0F + 0.2F;
-            this.backgroundColor[3] = var7;
+    public float[] getBackgroundColor(float skyAngle, float tickDelta) {
+        float f = 0.4F;
+        float g = MathHelper.cos(skyAngle * (float) Math.PI * 2.0F) - 0.0F;
+        float h = -0.0F;
+        if (g >= h - f && g <= h + f) {
+            float i = (g - h) / f * 0.5F + 0.5F;
+            float j = 1.0F - (1.0F - MathHelper.sin(i * (float) Math.PI)) * 0.99F;
+            j *= j;
+            this.backgroundColor[0] = i * 0.3F + 0.7F;
+            this.backgroundColor[1] = i * i * 0.7F + 0.2F;
+            this.backgroundColor[2] = i * i * 0.0F + 0.2F;
+            this.backgroundColor[3] = j;
             return this.backgroundColor;
         } else {
             return null;
@@ -119,29 +119,29 @@ public abstract class Dimension {
     }
 
     @Environment(EnvType.CLIENT)
-    public Vec3d getFogColor(float var1, float var2) {
-        float var3 = MathHelper.cos(var1 * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
-        var3 = MathHelper.clamp(var3, 0.0F, 1.0F);
-        float var4 = 0.7529412F;
-        float var5 = 0.84705883F;
-        float var6 = 1.0F;
-        var4 *= var3 * 0.94F + 0.06F;
-        var5 *= var3 * 0.94F + 0.06F;
-        var6 *= var3 * 0.91F + 0.09F;
-        return new Vec3d(var4, var5, var6);
+    public Vec3d getFogColor(float skyAngle, float tickDelta) {
+        float f = MathHelper.cos(skyAngle * (float) Math.PI * 2.0F) * 2.0F + 0.5F;
+        f = MathHelper.clamp(f, 0.0F, 1.0F);
+        float g = 0.7529412F;
+        float h = 0.84705883F;
+        float i = 1.0F;
+        g *= f * 0.94F + 0.06F;
+        h *= f * 0.94F + 0.06F;
+        i *= f * 0.91F + 0.09F;
+        return new Vec3d(g, h, i);
     }
 
     public boolean containsWorldSpawn() {
         return true;
     }
 
-    public static Dimension getById(int var0) {
-        if (var0 == -1) {
+    public static Dimension getById(int id) {
+        if (id == -1) {
             return new TheNetherDimension();
-        } else if (var0 == 0) {
+        } else if (id == 0) {
             return new OverworldDimension();
         } else {
-            return var0 == 1 ? new TheEndDimension() : null;
+            return id == 1 ? new TheEndDimension() : null;
         }
     }
 
@@ -169,7 +169,7 @@ public abstract class Dimension {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isFogThick(int var1, int var2) {
+    public boolean isFogThick(int x, int z) {
         return false;
     }
 

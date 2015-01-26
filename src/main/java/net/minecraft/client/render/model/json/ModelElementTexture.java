@@ -1,47 +1,93 @@
 package net.minecraft.client.render.model.json;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import java.lang.reflect.Type;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.util.JsonHelper;
 
 @Environment(EnvType.CLIENT)
 public class ModelElementTexture {
     public float[] uvs;
     public final int rotation;
 
-    public ModelElementTexture(float[] var1, int var2) {
-        this.uvs = var1;
-        this.rotation = var2;
+    public ModelElementTexture(float[] fs, int i) {
+        this.uvs = fs;
+        this.rotation = i;
     }
 
-    public float method_9999(int var1) {
+    public float method_9999(int i) {
         if (this.uvs == null) {
             throw new NullPointerException("uvs");
         }
 
-        int var2 = this.getRotatedUVIndex(var1);
-        return var2 != 0 && var2 != 1 ? this.uvs[2] : this.uvs[0];
+        int j = this.getRotatedUVIndex(i);
+        return j != 0 && j != 1 ? this.uvs[2] : this.uvs[0];
     }
 
-    public float method_10001(int var1) {
+    public float method_10001(int i) {
         if (this.uvs == null) {
             throw new NullPointerException("uvs");
         }
 
-        int var2 = this.getRotatedUVIndex(var1);
-        return var2 != 0 && var2 != 3 ? this.uvs[3] : this.uvs[1];
+        int j = this.getRotatedUVIndex(i);
+        return j != 0 && j != 3 ? this.uvs[3] : this.uvs[1];
     }
 
-    private int getRotatedUVIndex(int var1) {
-        return (var1 + this.rotation / 90) % 4;
+    private int getRotatedUVIndex(int rotation) {
+        return (rotation + this.rotation / 90) % 4;
     }
 
-    public int getDirectionIndex(int var1) {
-        return (var1 + (4 - this.rotation / 90)) % 4;
+    public int getDirectionIndex(int offset) {
+        return (offset + (4 - this.rotation / 90)) % 4;
     }
 
-    public void setUvs(float[] var1) {
+    public void setUvs(float[] uvs) {
         if (this.uvs == null) {
-            this.uvs = var1;
+            this.uvs = uvs;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class Deserializer implements JsonDeserializer<ModelElementTexture> {
+        public ModelElementTexture deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            JsonObject jsonObject = jsonElement.getAsJsonObject();
+            float[] fs = this.deserializeUVs(jsonObject);
+            int i = this.deserializeRotation(jsonObject);
+            return new ModelElementTexture(fs, i);
+        }
+
+        protected int deserializeRotation(JsonObject object) {
+            int i = JsonHelper.getInt(object, "rotation", 0);
+            if (i >= 0 && i % 90 == 0 && i / 90 <= 3) {
+                return i;
+            } else {
+                throw new JsonParseException("Invalid rotation " + i + " found, only 0/90/180/270 allowed");
+            }
+        }
+
+        private float[] deserializeUVs(JsonObject object) {
+            if (!object.has("uv")) {
+                return null;
+            }
+
+            JsonArray jsonArray = JsonHelper.getArray(object, "uv");
+            if (jsonArray.size() != 4) {
+                throw new JsonParseException("Expected 4 uv values, found: " + jsonArray.size());
+            }
+
+            float[] fs = new float[4];
+
+            for (int i = 0; i < fs.length; i++) {
+                fs[i] = JsonHelper.asFloat(jsonArray.get(i), "uv[" + i + "]");
+            }
+
+            return fs;
         }
     }
 }

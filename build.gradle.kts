@@ -33,6 +33,9 @@ dependencies {
     compileOnly("org.jetbrains:annotations:26.0.2")
     compileOnly("com.google.code.findbugs:jsr305:3.0.1")
     implementation("com.mojang:netty:1.8.8")
+    implementation("oshi-project:oshi-core:1.1")
+    implementation("net.java.dev.jna:jna:3.4.0")
+    implementation("net.java.dev.jna:platform:3.4.0")
     implementation("com.ibm.icu:icu4j-core-mojang:51.2")
     implementation("net.sf.jopt-simple:jopt-simple:4.6")
     implementation("com.paulscode:codecjorbis:20101023")
@@ -49,7 +52,7 @@ dependencies {
     implementation("net.java.jutils:jutils:1.0.0")
     implementation("com.google.code.gson:gson:2.2.4")
     implementation("com.mojang:authlib:1.5.17")
-    implementation("com.mojang:realms:1.7.7-pre2")
+    implementation("com.mojang:realms:1.7.8-pre")
     implementation("org.apache.commons:commons-compress:1.8.1")
     implementation("org.apache.httpcomponents:httpclient:4.3.3")
     implementation("commons-logging:commons-logging:1.1.3")
@@ -60,9 +63,9 @@ dependencies {
     implementation("tv.twitch:twitch:6.5")
 
     if (os_name != "osx") {
-        implementation("org.lwjgl.lwjgl:lwjgl:2.9.1")
-        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.1")
-        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.1")
+        implementation("org.lwjgl.lwjgl:lwjgl:2.9.3")
+        implementation("org.lwjgl.lwjgl:lwjgl_util:2.9.3")
+        implementation("org.lwjgl.lwjgl:lwjgl-platform:2.9.3")
     }
 
     if (os_name == "osx") {

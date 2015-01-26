@@ -1,16 +1,13 @@
 package net.minecraft.entity.passive;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2663;
-import net.minecraft.class_2664;
-import net.minecraft.class_2665;
-import net.minecraft.class_2666;
-import net.minecraft.class_2667;
-import net.minecraft.class_2668;
-import net.minecraft.class_2669;
 import net.minecraft.block.Blocks;
 import net.minecraft.client.particle.ParticleType;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.EnchantmentLevelEntry;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -56,14 +53,16 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.DyeColor;
+import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.village.TradeOffer;
 import net.minecraft.village.TraderOfferList;
 import net.minecraft.village.Village;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
-public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
+public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
     private int field_3951;
     private boolean field_3952;
     private boolean field_3953;
@@ -80,141 +79,198 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     private boolean field_5396;
     private boolean field_12106;
     private SimpleInventory villagerInventory = new SimpleInventory("Items", false, 8);
-    private static final class_2668[][][][] field_12108 = new class_2668[][][][]{
+    private static final VillagerEntity.TradeProvider[][][][] TRADES = new VillagerEntity.TradeProvider[][][][]{
         {
                 {
                         {
-                                new class_2663(Items.WHEAT, new class_2669(18, 22)),
-                                new class_2663(Items.POTATO, new class_2669(15, 19)),
-                                new class_2663(Items.CARROT, new class_2669(15, 19)),
-                                new class_2667(Items.BREAD, new class_2669(-4, -2))
+                                new VillagerEntity.ItemTradeEntry(Items.WHEAT, new VillagerEntity.Cost(18, 22)),
+                                new VillagerEntity.ItemTradeEntry(Items.POTATO, new VillagerEntity.Cost(15, 19)),
+                                new VillagerEntity.ItemTradeEntry(Items.CARROT, new VillagerEntity.Cost(15, 19)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.BREAD, new VillagerEntity.Cost(-4, -2))
                         },
-                        {new class_2663(Item.fromBlock(Blocks.PUMPKIN), new class_2669(8, 13)), new class_2667(Items.PUMPKIN_PIE, new class_2669(-3, -2))},
-                        {new class_2663(Item.fromBlock(Blocks.MELON_BLOCK), new class_2669(7, 12)), new class_2667(Items.APPLE, new class_2669(-5, -7))},
-                        {new class_2667(Items.COOKIE, new class_2669(-6, -10)), new class_2667(Items.CAKE, new class_2669(1, 1))}
-                },
-                {
                         {
-                                new class_2663(Items.STRING, new class_2669(15, 20)),
-                                new class_2663(Items.COAL, new class_2669(16, 24)),
-                                new class_2666(Items.RAW_FISH, new class_2669(6, 6), Items.COOKED_FISH, new class_2669(6, 6))
+                                new VillagerEntity.ItemTradeEntry(Item.fromBlock(Blocks.PUMPKIN), new VillagerEntity.Cost(8, 13)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.PUMPKIN_PIE, new VillagerEntity.Cost(-3, -2))
                         },
-                        {new class_2665(Items.FISHING_ROD, new class_2669(7, 8))}
-                },
-                {
-                        {new class_2663(Item.fromBlock(Blocks.WOOL), new class_2669(16, 22)), new class_2667(Items.SHEARS, new class_2669(3, 4))},
                         {
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 0), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 1), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 2), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 3), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 4), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 5), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 6), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 7), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 8), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 9), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 10), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 11), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 12), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 13), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 14), new class_2669(1, 2)),
-                                new class_2667(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 15), new class_2669(1, 2))
+                                new VillagerEntity.ItemTradeEntry(Item.fromBlock(Blocks.MELON_BLOCK), new VillagerEntity.Cost(7, 12)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.APPLE, new VillagerEntity.Cost(-5, -7))
+                        },
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(Items.COOKIE, new VillagerEntity.Cost(-6, -10)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.CAKE, new VillagerEntity.Cost(1, 1))
                         }
                 },
                 {
-                        {new class_2663(Items.STRING, new class_2669(15, 20)), new class_2667(Items.ARROW, new class_2669(-12, -8))},
                         {
-                                new class_2667(Items.BOW, new class_2669(2, 3)),
-                                new class_2666(Item.fromBlock(Blocks.GRAVEL), new class_2669(10, 10), Items.FLINT, new class_2669(6, 10))
+                                new VillagerEntity.ItemTradeEntry(Items.STRING, new VillagerEntity.Cost(15, 20)),
+                                new VillagerEntity.ItemTradeEntry(Items.COAL, new VillagerEntity.Cost(16, 24)),
+                                new VillagerEntity.EmeraldToItem(
+                                    Items.RAW_FISH, new VillagerEntity.Cost(6, 6), Items.COOKED_FISH, new VillagerEntity.Cost(6, 6)
+                                )
+                        },
+                        {new VillagerEntity.EnchantedItemStackTradeEntry(Items.FISHING_ROD, new VillagerEntity.Cost(7, 8))}
+                },
+                {
+                        {
+                                new VillagerEntity.ItemTradeEntry(Item.fromBlock(Blocks.WOOL), new VillagerEntity.Cost(16, 22)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.SHEARS, new VillagerEntity.Cost(3, 4))
+                        },
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 0), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 1), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 2), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 3), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 4), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 5), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 6), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 7), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 8), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 9), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 10), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 11), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 12), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 13), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 14), new VillagerEntity.Cost(1, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(new ItemStack(Item.fromBlock(Blocks.WOOL), 1, 15), new VillagerEntity.Cost(1, 2))
+                        }
+                },
+                {
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.STRING, new VillagerEntity.Cost(15, 20)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.ARROW, new VillagerEntity.Cost(-12, -8))
+                        },
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(Items.BOW, new VillagerEntity.Cost(2, 3)),
+                                new VillagerEntity.EmeraldToItem(
+                                    Item.fromBlock(Blocks.GRAVEL), new VillagerEntity.Cost(10, 10), Items.FLINT, new VillagerEntity.Cost(6, 10)
+                                )
                         }
                 }
         },
         {
                 {
-                        {new class_2663(Items.PAPER, new class_2669(24, 36)), new class_2664()},
+                        {new VillagerEntity.ItemTradeEntry(Items.PAPER, new VillagerEntity.Cost(24, 36)), new VillagerEntity.EnchantedBook()},
                         {
-                                new class_2663(Items.BOOK, new class_2669(8, 10)),
-                                new class_2667(Items.COMPASS, new class_2669(10, 12)),
-                                new class_2667(Item.fromBlock(Blocks.BOOKSHELF), new class_2669(3, 4))
+                                new VillagerEntity.ItemTradeEntry(Items.BOOK, new VillagerEntity.Cost(8, 10)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.COMPASS, new VillagerEntity.Cost(10, 12)),
+                                new VillagerEntity.ItemStackTradeEntry(Item.fromBlock(Blocks.BOOKSHELF), new VillagerEntity.Cost(3, 4))
                         },
                         {
-                                new class_2663(Items.WRITTEN_BOOK, new class_2669(2, 2)),
-                                new class_2667(Items.CLOCK, new class_2669(10, 12)),
-                                new class_2667(Item.fromBlock(Blocks.GLASS), new class_2669(-5, -3))
+                                new VillagerEntity.ItemTradeEntry(Items.WRITTEN_BOOK, new VillagerEntity.Cost(2, 2)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.CLOCK, new VillagerEntity.Cost(10, 12)),
+                                new VillagerEntity.ItemStackTradeEntry(Item.fromBlock(Blocks.GLASS), new VillagerEntity.Cost(-5, -3))
                         },
-                        {new class_2664()},
-                        {new class_2664()},
-                        {new class_2667(Items.NAME_TAG, new class_2669(20, 22))}
+                        {new VillagerEntity.EnchantedBook()},
+                        {new VillagerEntity.EnchantedBook()},
+                        {new VillagerEntity.ItemStackTradeEntry(Items.NAME_TAG, new VillagerEntity.Cost(20, 22))}
                 }
         },
         {
                 {
-                        {new class_2663(Items.ROTTEN_FLESH, new class_2669(36, 40)), new class_2663(Items.GOLD_INGOT, new class_2669(8, 10))},
                         {
-                                new class_2667(Items.REDSTONE, new class_2669(-4, -1)),
-                                new class_2667(new ItemStack(Items.DYE, 1, DyeColor.BLUE.getSwappedId()), new class_2669(-2, -1))
+                                new VillagerEntity.ItemTradeEntry(Items.ROTTEN_FLESH, new VillagerEntity.Cost(36, 40)),
+                                new VillagerEntity.ItemTradeEntry(Items.GOLD_INGOT, new VillagerEntity.Cost(8, 10))
                         },
-                        {new class_2667(Items.EYE_OF_ENDER, new class_2669(7, 11)), new class_2667(Item.fromBlock(Blocks.GLOWSTONE), new class_2669(-3, -1))},
-                        {new class_2667(Items.EXPERIENCE_BOTTLE, new class_2669(3, 11))}
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(Items.REDSTONE, new VillagerEntity.Cost(-4, -1)),
+                                new VillagerEntity.ItemStackTradeEntry(
+                                    new ItemStack(Items.DYE, 1, DyeColor.BLUE.getSwappedId()), new VillagerEntity.Cost(-2, -1)
+                                )
+                        },
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(Items.EYE_OF_ENDER, new VillagerEntity.Cost(7, 11)),
+                                new VillagerEntity.ItemStackTradeEntry(Item.fromBlock(Blocks.GLOWSTONE), new VillagerEntity.Cost(-3, -1))
+                        },
+                        {new VillagerEntity.ItemStackTradeEntry(Items.EXPERIENCE_BOTTLE, new VillagerEntity.Cost(3, 11))}
                 }
         },
         {
                 {
-                        {new class_2663(Items.COAL, new class_2669(16, 24)), new class_2667(Items.IRON_HELMET, new class_2669(4, 6))},
-                        {new class_2663(Items.IRON_INGOT, new class_2669(7, 9)), new class_2667(Items.IRON_CHESTPLATE, new class_2669(10, 14))},
-                        {new class_2663(Items.DIAMOND, new class_2669(3, 4)), new class_2665(Items.DIAMOND_CHESTPLATE, new class_2669(16, 19))},
                         {
-                                new class_2667(Items.CHAINMAIL_BOOTS, new class_2669(5, 7)),
-                                new class_2667(Items.CHAINMAIL_LEGGINGS, new class_2669(9, 11)),
-                                new class_2667(Items.CHAINMAIL_HELMET, new class_2669(5, 7)),
-                                new class_2667(Items.CHAINMAIL_CHESTPLATE, new class_2669(11, 15))
+                                new VillagerEntity.ItemTradeEntry(Items.COAL, new VillagerEntity.Cost(16, 24)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.IRON_HELMET, new VillagerEntity.Cost(4, 6))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.IRON_INGOT, new VillagerEntity.Cost(7, 9)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.IRON_CHESTPLATE, new VillagerEntity.Cost(10, 14))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.DIAMOND, new VillagerEntity.Cost(3, 4)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.DIAMOND_CHESTPLATE, new VillagerEntity.Cost(16, 19))
+                        },
+                        {
+                                new VillagerEntity.ItemStackTradeEntry(Items.CHAINMAIL_BOOTS, new VillagerEntity.Cost(5, 7)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.CHAINMAIL_LEGGINGS, new VillagerEntity.Cost(9, 11)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.CHAINMAIL_HELMET, new VillagerEntity.Cost(5, 7)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.CHAINMAIL_CHESTPLATE, new VillagerEntity.Cost(11, 15))
                         }
                 },
                 {
-                        {new class_2663(Items.COAL, new class_2669(16, 24)), new class_2667(Items.IRON_AXE, new class_2669(6, 8))},
-                        {new class_2663(Items.IRON_INGOT, new class_2669(7, 9)), new class_2665(Items.IRON_SWORD, new class_2669(9, 10))},
                         {
-                                new class_2663(Items.DIAMOND, new class_2669(3, 4)),
-                                new class_2665(Items.DIAMOND_SWORD, new class_2669(12, 15)),
-                                new class_2665(Items.DIAMOND_AXE, new class_2669(9, 12))
+                                new VillagerEntity.ItemTradeEntry(Items.COAL, new VillagerEntity.Cost(16, 24)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.IRON_AXE, new VillagerEntity.Cost(6, 8))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.IRON_INGOT, new VillagerEntity.Cost(7, 9)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.IRON_SWORD, new VillagerEntity.Cost(9, 10))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.DIAMOND, new VillagerEntity.Cost(3, 4)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.DIAMOND_SWORD, new VillagerEntity.Cost(12, 15)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.DIAMOND_AXE, new VillagerEntity.Cost(9, 12))
                         }
                 },
                 {
-                        {new class_2663(Items.COAL, new class_2669(16, 24)), new class_2665(Items.IRON_SHOVEL, new class_2669(5, 7))},
-                        {new class_2663(Items.IRON_INGOT, new class_2669(7, 9)), new class_2665(Items.IRON_PICKAXE, new class_2669(9, 11))},
-                        {new class_2663(Items.DIAMOND, new class_2669(3, 4)), new class_2665(Items.DIAMOND_PICKAXE, new class_2669(12, 15))}
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.COAL, new VillagerEntity.Cost(16, 24)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.IRON_SHOVEL, new VillagerEntity.Cost(5, 7))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.IRON_INGOT, new VillagerEntity.Cost(7, 9)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.IRON_PICKAXE, new VillagerEntity.Cost(9, 11))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.DIAMOND, new VillagerEntity.Cost(3, 4)),
+                                new VillagerEntity.EnchantedItemStackTradeEntry(Items.DIAMOND_PICKAXE, new VillagerEntity.Cost(12, 15))
+                        }
                 }
         },
         {
                 {
-                        {new class_2663(Items.RAW_PORKCHOP, new class_2669(14, 18)), new class_2663(Items.CHICKEN, new class_2669(14, 18))},
                         {
-                                new class_2663(Items.COAL, new class_2669(16, 24)),
-                                new class_2667(Items.COOKED_PORKCHOP, new class_2669(-7, -5)),
-                                new class_2667(Items.COOKED_CHICKEN, new class_2669(-8, -6))
+                                new VillagerEntity.ItemTradeEntry(Items.RAW_PORKCHOP, new VillagerEntity.Cost(14, 18)),
+                                new VillagerEntity.ItemTradeEntry(Items.CHICKEN, new VillagerEntity.Cost(14, 18))
+                        },
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.COAL, new VillagerEntity.Cost(16, 24)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.COOKED_PORKCHOP, new VillagerEntity.Cost(-7, -5)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.COOKED_CHICKEN, new VillagerEntity.Cost(-8, -6))
                         }
                 },
                 {
-                        {new class_2663(Items.LEATHER, new class_2669(9, 12)), new class_2667(Items.LEATHER_LEGGINGS, new class_2669(2, 4))},
-                        {new class_2665(Items.LEATHER_CHESTPLATE, new class_2669(7, 12))},
-                        {new class_2667(Items.SADDLE, new class_2669(8, 10))}
+                        {
+                                new VillagerEntity.ItemTradeEntry(Items.LEATHER, new VillagerEntity.Cost(9, 12)),
+                                new VillagerEntity.ItemStackTradeEntry(Items.LEATHER_LEGGINGS, new VillagerEntity.Cost(2, 4))
+                        },
+                        {new VillagerEntity.EnchantedItemStackTradeEntry(Items.LEATHER_CHESTPLATE, new VillagerEntity.Cost(7, 12))},
+                        {new VillagerEntity.ItemStackTradeEntry(Items.SADDLE, new VillagerEntity.Cost(8, 10))}
                 }
         }
     };
 
-    public VillagerEntity(World var1) {
-        this(var1, 0);
+    public VillagerEntity(World world) {
+        this(world, 0);
     }
 
-    public VillagerEntity(World var1, int var2) {
-        super(var1);
-        this.setProfession(var2);
+    public VillagerEntity(World world, int i) {
+        super(world);
+        this.setProfession(i);
         this.setBounds(0.6F, 1.8F);
         ((MobNavigation)this.getNavigation()).setCanPathThroughDoors(true);
         ((MobNavigation)this.getNavigation()).method_11027(true);
         this.goals.add(0, new SwimGoal(this));
-        this.goals.add(1, new FleeEntityGoal(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
+        this.goals.add(1, new FleeEntityGoal<>(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
         this.goals.add(1, new StopFollowingCustomerGoal(this));
         this.goals.add(1, new LookAtCustomerGoal(this));
         this.goals.add(2, new StayIndoorsGoal(this));
@@ -259,15 +315,15 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     @Override
     protected void creatureTick() {
         if (--this.field_3951 <= 0) {
-            BlockPos var1 = new BlockPos(this);
-            this.world.getVillageState().method_11061(var1);
+            BlockPos blockPos = new BlockPos(this);
+            this.world.getVillageState().method_11061(blockPos);
             this.field_3951 = 70 + this.random.nextInt(50);
-            this.field_3950 = this.world.getVillageState().method_11062(var1, 32);
+            this.field_3950 = this.world.getVillageState().method_11062(blockPos, 32);
             if (this.field_3950 == null) {
                 this.method_6173();
             } else {
-                BlockPos var2 = this.field_3950.getMinPos();
-                this.setPositionTarget(var2, (int)(this.field_3950.getRadius() * 1.0F));
+                BlockPos blockPos2 = this.field_3950.getMinPos();
+                this.setPositionTarget(blockPos2, (int)(this.field_3950.getRadius() * 1.0F));
                 if (this.field_5396) {
                     this.field_5396 = false;
                     this.field_3950.method_4507(5);
@@ -279,9 +335,9 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
             this.field_3956--;
             if (this.field_3956 <= 0) {
                 if (this.field_3948) {
-                    for (TradeOffer var4 : this.offers) {
-                        if (var4.isDisabled()) {
-                            var4.increaseSpecialPrice(this.random.nextInt(6) + this.random.nextInt(6) + 2);
+                    for (TradeOffer tradeOffer : this.offers) {
+                        if (tradeOffer.isDisabled()) {
+                            tradeOffer.increaseSpecialPrice(this.random.nextInt(6) + this.random.nextInt(6) + 2);
                         }
                     }
 
@@ -301,19 +357,19 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public boolean method_2537(PlayerEntity var1) {
-        ItemStack var2 = var1.inventory.getMainHandStack();
-        boolean var3 = var2 != null && var2.getItem() == Items.SPAWN_EGG;
-        if (!var3 && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
+    public boolean method_2537(PlayerEntity playerEntity) {
+        ItemStack itemStack = playerEntity.inventory.getMainHandStack();
+        boolean bl = itemStack != null && itemStack.getItem() == Items.SPAWN_EGG;
+        if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
             if (!this.world.isClient && (this.offers == null || this.offers.size() > 0)) {
-                this.setCurrentCustomer(var1);
-                var1.openTradingScreen(this);
+                this.setCurrentCustomer(playerEntity);
+                playerEntity.openTradingScreen(this);
             }
 
-            var1.incrementStat(Stats.TIMES_TALKED_TO_VILLAGER);
+            playerEntity.incrementStat(Stats.TIMES_TALKED_TO_VILLAGER);
             return true;
         } else {
-            return super.method_2537(var1);
+            return super.method_2537(playerEntity);
         }
     }
 
@@ -324,48 +380,48 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putInt("Profession", this.profession());
-        var1.putInt("Riches", this.riches);
-        var1.putInt("Career", this.career);
-        var1.putInt("CareerLevel", this.careerLevel);
-        var1.putBoolean("Willing", this.willingToMate);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putInt("Profession", this.profession());
+        nbt.putInt("Riches", this.riches);
+        nbt.putInt("Career", this.career);
+        nbt.putInt("CareerLevel", this.careerLevel);
+        nbt.putBoolean("Willing", this.willingToMate);
         if (this.offers != null) {
-            var1.put("Offers", this.offers.toNbt());
+            nbt.put("Offers", this.offers.toNbt());
         }
 
-        NbtList var2 = new NbtList();
+        NbtList nbtList = new NbtList();
 
-        for (int var3 = 0; var3 < this.villagerInventory.getInvSize(); var3++) {
-            ItemStack var4 = this.villagerInventory.getInvStack(var3);
-            if (var4 != null) {
-                var2.add(var4.toNbt(new NbtCompound()));
+        for (int i = 0; i < this.villagerInventory.getInvSize(); i++) {
+            ItemStack itemStack = this.villagerInventory.getInvStack(i);
+            if (itemStack != null) {
+                nbtList.add(itemStack.toNbt(new NbtCompound()));
             }
         }
 
-        var1.put("Inventory", var2);
+        nbt.put("Inventory", nbtList);
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.setProfession(var1.getInt("Profession"));
-        this.riches = var1.getInt("Riches");
-        this.career = var1.getInt("Career");
-        this.careerLevel = var1.getInt("CareerLevel");
-        this.willingToMate = var1.getBoolean("Willing");
-        if (var1.contains("Offers", 10)) {
-            NbtCompound var2 = var1.getCompound("Offers");
-            this.offers = new TraderOfferList(var2);
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.setProfession(nbt.getInt("Profession"));
+        this.riches = nbt.getInt("Riches");
+        this.career = nbt.getInt("Career");
+        this.careerLevel = nbt.getInt("CareerLevel");
+        this.willingToMate = nbt.getBoolean("Willing");
+        if (nbt.contains("Offers", 10)) {
+            NbtCompound nbtCompound = nbt.getCompound("Offers");
+            this.offers = new TraderOfferList(nbtCompound);
         }
 
-        NbtList var5 = var1.getList("Inventory", 10);
+        NbtList nbtList = nbt.getList("Inventory", 10);
 
-        for (int var3 = 0; var3 < var5.size(); var3++) {
-            ItemStack var4 = ItemStack.fromNbt(var5.getCompound(var3));
-            if (var4 != null) {
-                this.villagerInventory.fillInventoryWith(var4);
+        for (int i = 0; i < nbtList.size(); i++) {
+            ItemStack itemStack = ItemStack.fromNbt(nbtList.getCompound(i));
+            if (itemStack != null) {
+                this.villagerInventory.fillInventoryWith(itemStack);
             }
         }
 
@@ -393,8 +449,8 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         return "mob.villager.death";
     }
 
-    public void setProfession(int var1) {
-        this.dataTracker.setProperty(16, var1);
+    public void setProfession(int profession) {
+        this.dataTracker.setProperty(16, profession);
     }
 
     public int profession() {
@@ -405,12 +461,12 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         return this.field_3952;
     }
 
-    public void method_3113(boolean var1) {
-        this.field_3952 = var1;
+    public void method_3113(boolean bl) {
+        this.field_3952 = bl;
     }
 
-    public void method_3114(boolean var1) {
-        this.field_3953 = var1;
+    public void method_3114(boolean bl) {
+        this.field_3953 = bl;
     }
 
     public boolean method_3117() {
@@ -418,17 +474,17 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void setAttacker(LivingEntity var1) {
-        super.setAttacker(var1);
-        if (this.field_3950 != null && var1 != null) {
-            this.field_3950.addAttacker(var1);
-            if (var1 instanceof PlayerEntity) {
-                byte var2 = -1;
+    public void setAttacker(LivingEntity entity) {
+        super.setAttacker(entity);
+        if (this.field_3950 != null && entity != null) {
+            this.field_3950.addAttacker(entity);
+            if (entity instanceof PlayerEntity) {
+                int i = -1;
                 if (this.isBaby()) {
-                    var2 = -3;
+                    i = -3;
                 }
 
-                this.field_3950.method_4505(var1.getTranslationKey(), var2);
+                this.field_3950.method_4505(entity.getTranslationKey(), i);
                 if (this.isAlive()) {
                     this.world.sendEntityStatus(this, (byte)13);
                 }
@@ -437,29 +493,29 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void onKilled(DamageSource var1) {
+    public void onKilled(DamageSource source) {
         if (this.field_3950 != null) {
-            Entity var2 = var1.getAttacker();
-            if (var2 != null) {
-                if (var2 instanceof PlayerEntity) {
-                    this.field_3950.method_4505(var2.getTranslationKey(), -2);
-                } else if (var2 instanceof Monster) {
+            Entity entity = source.getAttacker();
+            if (entity != null) {
+                if (entity instanceof PlayerEntity) {
+                    this.field_3950.method_4505(entity.getTranslationKey(), -2);
+                } else if (entity instanceof Monster) {
                     this.field_3950.method_4511();
                 }
             } else {
-                PlayerEntity var3 = this.world.getClosestPlayer(this, 16.0);
-                if (var3 != null) {
+                PlayerEntity playerEntity = this.world.getClosestPlayer(this, 16.0);
+                if (playerEntity != null) {
                     this.field_3950.method_4511();
                 }
             }
         }
 
-        super.onKilled(var1);
+        super.onKilled(source);
     }
 
     @Override
-    public void setCurrentCustomer(PlayerEntity var1) {
-        this.customer = var1;
+    public void setCurrentCustomer(PlayerEntity player) {
+        this.customer = player;
     }
 
     @Override
@@ -471,23 +527,23 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         return this.customer != null;
     }
 
-    public boolean method_11227(boolean var1) {
-        if (!this.willingToMate && var1 && this.method_11221()) {
-            boolean var2 = false;
+    public boolean method_11227(boolean bl) {
+        if (!this.willingToMate && bl && this.method_11221()) {
+            boolean bl2 = false;
 
-            for (int var3 = 0; var3 < this.villagerInventory.getInvSize(); var3++) {
-                ItemStack var4 = this.villagerInventory.getInvStack(var3);
-                if (var4 != null) {
-                    if (var4.getItem() == Items.BREAD && var4.count >= 3) {
-                        var2 = true;
-                        this.villagerInventory.takeInvStack(var3, 3);
-                    } else if ((var4.getItem() == Items.POTATO || var4.getItem() == Items.CARROT) && var4.count >= 12) {
-                        var2 = true;
-                        this.villagerInventory.takeInvStack(var3, 12);
+            for (int i = 0; i < this.villagerInventory.getInvSize(); i++) {
+                ItemStack itemStack = this.villagerInventory.getInvStack(i);
+                if (itemStack != null) {
+                    if (itemStack.getItem() == Items.BREAD && itemStack.count >= 3) {
+                        bl2 = true;
+                        this.villagerInventory.takeInvStack(i, 3);
+                    } else if ((itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT) && itemStack.count >= 12) {
+                        bl2 = true;
+                        this.villagerInventory.takeInvStack(i, 12);
                     }
                 }
 
-                if (var2) {
+                if (bl2) {
                     this.world.sendEntityStatus(this, (byte)18);
                     this.willingToMate = true;
                     break;
@@ -498,17 +554,17 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
         return this.willingToMate;
     }
 
-    public void method_11228(boolean var1) {
-        this.willingToMate = var1;
+    public void method_11228(boolean bl) {
+        this.willingToMate = bl;
     }
 
     @Override
-    public void trade(TradeOffer var1) {
-        var1.use();
+    public void trade(TradeOffer offer) {
+        offer.use();
         this.ambientSoundChance = -this.getMinAmbientSoundDelay();
         this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
-        int var2 = 3 + this.random.nextInt(4);
-        if (var1.getUses() == 1 || this.random.nextInt(5) == 0) {
+        int i = 3 + this.random.nextInt(4);
+        if (offer.getUses() == 1 || this.random.nextInt(5) == 0) {
             this.field_3956 = 40;
             this.field_3948 = true;
             this.willingToMate = true;
@@ -518,23 +574,23 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
                 this.field_5395 = null;
             }
 
-            var2 += 5;
+            i += 5;
         }
 
-        if (var1.getFirstStack().getItem() == Items.EMERALD) {
-            this.riches = this.riches + var1.getFirstStack().count;
+        if (offer.getFirstStack().getItem() == Items.EMERALD) {
+            this.riches = this.riches + offer.getFirstStack().count;
         }
 
-        if (var1.shouldRewardPlayerExperience()) {
-            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, var2));
+        if (offer.shouldRewardPlayerExperience()) {
+            this.world.spawnEntity(new ExperienceOrbEntity(this.world, this.x, this.y + 0.5, this.z, i));
         }
     }
 
     @Override
-    public void method_5501(ItemStack var1) {
+    public void method_5501(ItemStack stack) {
         if (!this.world.isClient && this.ambientSoundChance > -this.getMinAmbientSoundDelay() + 20) {
             this.ambientSoundChance = -this.getMinAmbientSoundDelay();
-            if (var1 != null) {
+            if (stack != null) {
                 this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
             } else {
                 this.playSound("mob.villager.no", this.getSoundVolume(), this.getSoundPitch());
@@ -543,7 +599,7 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public TraderOfferList getOffers(PlayerEntity var1) {
+    public TraderOfferList getOffers(PlayerEntity player) {
         if (this.offers == null) {
             this.getOffers();
         }
@@ -552,11 +608,11 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     private void getOffers() {
-        class_2668[][][] var1 = field_12108[this.profession()];
+        VillagerEntity.TradeProvider[][][] tradeProviders = TRADES[this.profession()];
         if (this.career != 0 && this.careerLevel != 0) {
             this.careerLevel++;
         } else {
-            this.career = this.random.nextInt(var1.length) + 1;
+            this.career = this.random.nextInt(tradeProviders.length) + 1;
             this.careerLevel = 1;
         }
 
@@ -564,78 +620,78 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
             this.offers = new TraderOfferList();
         }
 
-        int var2 = this.career - 1;
-        int var3 = this.careerLevel - 1;
-        class_2668[][] var4 = var1[var2];
-        if (var3 < var4.length) {
-            class_2668[] var5 = var4[var3];
+        int i = this.career - 1;
+        int j = this.careerLevel - 1;
+        VillagerEntity.TradeProvider[][] tradeProviders2 = tradeProviders[i];
+        if (j < tradeProviders2.length) {
+            VillagerEntity.TradeProvider[] tradeProviders3 = tradeProviders2[j];
 
-            for (class_2668 var9 : var5) {
-                var9.method_11230(this.offers, this.random);
+            for (VillagerEntity.TradeProvider tradeProvider : tradeProviders3) {
+                tradeProvider.convert(this.offers, this.random);
             }
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void setTraderOfferList(TraderOfferList var1) {
+    public void setTraderOfferList(TraderOfferList list) {
     }
 
     @Override
     public Text getName() {
-        String var1 = this.getCustomName();
-        if (var1 != null && var1.length() > 0) {
-            LiteralText var4 = new LiteralText(var1);
-            var4.getStyle().setHoverEvent(this.getHoverEvent());
-            var4.getStyle().setInsertion(this.getUuid().toString());
-            return var4;
+        String string = this.getCustomName();
+        if (string != null && string.length() > 0) {
+            LiteralText literalText = new LiteralText(string);
+            literalText.getStyle().setHoverEvent(this.getHoverEvent());
+            literalText.getStyle().setInsertion(this.getUuid().toString());
+            return literalText;
         }
 
         if (this.offers == null) {
             this.getOffers();
         }
 
-        String var2 = null;
+        String string2 = null;
         switch (this.profession()) {
             case 0:
                 if (this.career == 1) {
-                    var2 = "farmer";
+                    string2 = "farmer";
                 } else if (this.career == 2) {
-                    var2 = "fisherman";
+                    string2 = "fisherman";
                 } else if (this.career == 3) {
-                    var2 = "shepherd";
+                    string2 = "shepherd";
                 } else if (this.career == 4) {
-                    var2 = "fletcher";
+                    string2 = "fletcher";
                 }
                 break;
             case 1:
-                var2 = "librarian";
+                string2 = "librarian";
                 break;
             case 2:
-                var2 = "cleric";
+                string2 = "cleric";
                 break;
             case 3:
                 if (this.career == 1) {
-                    var2 = "armor";
+                    string2 = "armor";
                 } else if (this.career == 2) {
-                    var2 = "weapon";
+                    string2 = "weapon";
                 } else if (this.career == 3) {
-                    var2 = "tool";
+                    string2 = "tool";
                 }
                 break;
             case 4:
                 if (this.career == 1) {
-                    var2 = "butcher";
+                    string2 = "butcher";
                 } else if (this.career == 2) {
-                    var2 = "leather";
+                    string2 = "leather";
                 }
         }
 
-        if (var2 != null) {
-            TranslatableText var3 = new TranslatableText("entity.Villager." + var2);
-            var3.getStyle().setHoverEvent(this.getHoverEvent());
-            var3.getStyle().setInsertion(this.getUuid().toString());
-            return var3;
+        if (string2 != null) {
+            TranslatableText translatableText = new TranslatableText("entity.Villager." + string2);
+            translatableText.getStyle().setHoverEvent(this.getHoverEvent());
+            translatableText.getStyle().setInsertion(this.getUuid().toString());
+            return translatableText;
         } else {
             return super.getName();
         }
@@ -643,63 +699,63 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
 
     @Override
     public float getEyeHeight() {
-        float var1 = 1.62F;
+        float f = 1.62F;
         if (this.isBaby()) {
-            var1 = (float)(var1 - 0.81);
+            f = (float)(f - 0.81);
         }
 
-        return var1;
+        return f;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        if (var1 == 12) {
+    public void handleStatus(byte status) {
+        if (status == 12) {
             this.addParticle(ParticleType.HEART);
-        } else if (var1 == 13) {
+        } else if (status == 13) {
             this.addParticle(ParticleType.ANGRY_VILLAGER);
-        } else if (var1 == 14) {
+        } else if (status == 14) {
             this.addParticle(ParticleType.HAPPY_VILLAGER);
         } else {
-            super.handleStatus(var1);
+            super.handleStatus(status);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    private void addParticle(ParticleType var1) {
-        for (int var2 = 0; var2 < 5; var2++) {
-            double var3 = this.random.nextGaussian() * 0.02;
-            double var5 = this.random.nextGaussian() * 0.02;
-            double var7 = this.random.nextGaussian() * 0.02;
+    private void addParticle(ParticleType particleType) {
+        for (int i = 0; i < 5; i++) {
+            double d = this.random.nextGaussian() * 0.02;
+            double e = this.random.nextGaussian() * 0.02;
+            double f = this.random.nextGaussian() * 0.02;
             this.world
                 .addParticle(
-                    var1,
+                    particleType,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 1.0 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    var3,
-                    var5,
-                    var7
+                    d,
+                    e,
+                    f
                 );
         }
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        var2 = super.initialize(var1, var2);
+    public EntityData initialize(LocalDifficulty difficulty, EntityData data) {
+        data = super.initialize(difficulty, data);
         this.setProfession(this.world.random.nextInt(5));
         this.method_11225();
-        return var2;
+        return data;
     }
 
     public void method_4567() {
         this.field_5396 = true;
     }
 
-    public VillagerEntity breed(PassiveEntity var1) {
-        VillagerEntity var2 = new VillagerEntity(this.world);
-        var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
-        return var2;
+    public VillagerEntity breed(PassiveEntity passiveEntity) {
+        VillagerEntity villagerEntity = new VillagerEntity(this.world);
+        villagerEntity.initialize(this.world.getLocalDifficulty(new BlockPos(villagerEntity)), null);
+        return villagerEntity;
     }
 
     @Override
@@ -708,18 +764,18 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public void onLightningStrike(LightningBoltEntity var1) {
+    public void onLightningStrike(LightningBoltEntity lightning) {
         if (!this.world.isClient && !this.removed) {
-            WitchEntity var2 = new WitchEntity(this.world);
-            var2.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            var2.initialize(this.world.getLocalDifficulty(new BlockPos(var2)), null);
-            var2.setAiDisabled(this.hasNoAi());
+            WitchEntity witchEntity = new WitchEntity(this.world);
+            witchEntity.refreshPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+            witchEntity.initialize(this.world.getLocalDifficulty(new BlockPos(witchEntity)), null);
+            witchEntity.setAiDisabled(this.hasNoAi());
             if (this.hasCustomName()) {
-                var2.setCustomName(this.getCustomName());
-                var2.setCustomNameVisible(this.isCustomNameVisible());
+                witchEntity.setCustomName(this.getCustomName());
+                witchEntity.setCustomNameVisible(this.isCustomNameVisible());
             }
 
-            this.world.spawnEntity(var2);
+            this.world.spawnEntity(witchEntity);
             this.remove();
         }
     }
@@ -729,21 +785,21 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    protected void loot(ItemEntity var1) {
-        ItemStack var2 = var1.getItemStack();
-        Item var3 = var2.getItem();
-        if (this.canPickUp(var3)) {
-            ItemStack var4 = this.villagerInventory.fillInventoryWith(var2);
-            if (var4 == null) {
-                var1.remove();
+    protected void loot(ItemEntity item) {
+        ItemStack itemStack = item.getItemStack();
+        Item item2 = itemStack.getItem();
+        if (this.canPickUp(item2)) {
+            ItemStack itemStack2 = this.villagerInventory.fillInventoryWith(itemStack);
+            if (itemStack2 == null) {
+                item.remove();
             } else {
-                var2.count = var4.count;
+                itemStack.count = itemStack2.count;
             }
         }
     }
 
-    private boolean canPickUp(Item var1) {
-        return var1 == Items.BREAD || var1 == Items.POTATO || var1 == Items.CARROT || var1 == Items.WHEAT || var1 == Items.WHEAT_SEEDS;
+    private boolean canPickUp(Item item) {
+        return item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.WHEAT || item == Items.WHEAT_SEEDS;
     }
 
     public boolean method_11221() {
@@ -755,23 +811,23 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     public boolean method_11223() {
-        boolean var1 = this.profession() == 0;
-        return var1 ? !this.method_11229(5) : !this.method_11229(1);
+        boolean bl = this.profession() == 0;
+        return bl ? !this.method_11229(5) : !this.method_11229(1);
     }
 
-    private boolean method_11229(int var1) {
-        boolean var2 = this.profession() == 0;
+    private boolean method_11229(int i) {
+        boolean bl = this.profession() == 0;
 
-        for (int var3 = 0; var3 < this.villagerInventory.getInvSize(); var3++) {
-            ItemStack var4 = this.villagerInventory.getInvStack(var3);
-            if (var4 != null) {
-                if (var4.getItem() == Items.BREAD && var4.count >= 3 * var1
-                    || var4.getItem() == Items.POTATO && var4.count >= 12 * var1
-                    || var4.getItem() == Items.CARROT && var4.count >= 12 * var1) {
+        for (int j = 0; j < this.villagerInventory.getInvSize(); j++) {
+            ItemStack itemStack = this.villagerInventory.getInvStack(j);
+            if (itemStack != null) {
+                if (itemStack.getItem() == Items.BREAD && itemStack.count >= 3 * i
+                    || itemStack.getItem() == Items.POTATO && itemStack.count >= 12 * i
+                    || itemStack.getItem() == Items.CARROT && itemStack.count >= 12 * i) {
                     return true;
                 }
 
-                if (var2 && var4.getItem() == Items.WHEAT && var4.count >= 9 * var1) {
+                if (bl && itemStack.getItem() == Items.WHEAT && itemStack.count >= 9 * i) {
                     return true;
                 }
             }
@@ -781,9 +837,9 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     public boolean hasSeedToPlant() {
-        for (int var1 = 0; var1 < this.villagerInventory.getInvSize(); var1++) {
-            ItemStack var2 = this.villagerInventory.getInvStack(var1);
-            if (var2 != null && (var2.getItem() == Items.WHEAT_SEEDS || var2.getItem() == Items.POTATO || var2.getItem() == Items.CARROT)) {
+        for (int i = 0; i < this.villagerInventory.getInvSize(); i++) {
+            ItemStack itemStack = this.villagerInventory.getInvStack(i);
+            if (itemStack != null && (itemStack.getItem() == Items.WHEAT_SEEDS || itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT)) {
                 return true;
             }
         }
@@ -792,18 +848,163 @@ public class VillagerEntity extends PassiveEntity implements Tradable, Trader {
     }
 
     @Override
-    public boolean equip(int var1, ItemStack var2) {
-        if (super.equip(var1, var2)) {
+    public boolean equip(int slot, ItemStack item) {
+        if (super.equip(slot, item)) {
             return true;
         } else {
-            int var3 = var1 - 300;
-            if (var3 >= 0 && var3 < this.villagerInventory.getInvSize()) {
-                this.villagerInventory.setInvStack(var3, var2);
+            int i = slot - 300;
+            if (i >= 0 && i < this.villagerInventory.getInvSize()) {
+                this.villagerInventory.setInvStack(i, item);
                 return true;
             } else {
                 return false;
             }
         }
+    }
+
+    static class Cost extends Pair<Integer, Integer> {
+        public Cost(int i, int j) {
+            super(i, j);
+        }
+
+        public int getCost(Random random) {
+            return this.getLeft() >= this.getRight() ? this.getLeft() : this.getLeft() + random.nextInt(this.getRight() - this.getLeft() + 1);
+        }
+    }
+
+    static class EmeraldToItem implements VillagerEntity.TradeProvider {
+        public ItemStack stack1;
+        public VillagerEntity.Cost field_12117;
+        public ItemStack field_12118;
+        public VillagerEntity.Cost field_12119;
+
+        public EmeraldToItem(Item item, VillagerEntity.Cost cost, Item item2, VillagerEntity.Cost cost2) {
+            this.stack1 = new ItemStack(item);
+            this.field_12117 = cost;
+            this.field_12118 = new ItemStack(item2);
+            this.field_12119 = cost2;
+        }
+
+        @Override
+        public void convert(TraderOfferList list, Random random) {
+            int i = 1;
+            if (this.field_12117 != null) {
+                i = this.field_12117.getCost(random);
+            }
+
+            int j = 1;
+            if (this.field_12119 != null) {
+                j = this.field_12119.getCost(random);
+            }
+
+            list.add(
+                new TradeOffer(
+                    new ItemStack(this.stack1.getItem(), i, this.stack1.getData()),
+                    new ItemStack(Items.EMERALD),
+                    new ItemStack(this.field_12118.getItem(), j, this.field_12118.getData())
+                )
+            );
+        }
+    }
+
+    static class EnchantedBook implements VillagerEntity.TradeProvider {
+        public EnchantedBook() {
+        }
+
+        @Override
+        public void convert(TraderOfferList list, Random random) {
+            Enchantment enchantment = Enchantment.ALL_ENCHANTMENTS[random.nextInt(Enchantment.ALL_ENCHANTMENTS.length)];
+            int i = MathHelper.nextInt(random, enchantment.getMinimumLevel(), enchantment.getMaximumLevel());
+            ItemStack itemStack = Items.ENCHANTED_BOOK.getAsItemStack(new EnchantmentLevelEntry(enchantment, i));
+            int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
+            if (j > 64) {
+                j = 64;
+            }
+
+            list.add(new TradeOffer(new ItemStack(Items.BOOK), new ItemStack(Items.EMERALD, j), itemStack));
+        }
+    }
+
+    static class EnchantedItemStackTradeEntry implements VillagerEntity.TradeProvider {
+        public ItemStack item;
+        public VillagerEntity.Cost cost;
+
+        public EnchantedItemStackTradeEntry(Item item, VillagerEntity.Cost cost) {
+            this.item = new ItemStack(item);
+            this.cost = cost;
+        }
+
+        @Override
+        public void convert(TraderOfferList list, Random random) {
+            int i = 1;
+            if (this.cost != null) {
+                i = this.cost.getCost(random);
+            }
+
+            ItemStack itemStack = new ItemStack(Items.EMERALD, i, 0);
+            ItemStack itemStack2 = new ItemStack(this.item.getItem(), 1, this.item.getData());
+            itemStack2 = EnchantmentHelper.addRandomEnchantment(random, itemStack2, 5 + random.nextInt(15));
+            list.add(new TradeOffer(itemStack, itemStack2));
+        }
+    }
+
+    static class ItemStackTradeEntry implements VillagerEntity.TradeProvider {
+        public ItemStack item;
+        public VillagerEntity.Cost cost;
+
+        public ItemStackTradeEntry(Item item, VillagerEntity.Cost cost) {
+            this.item = new ItemStack(item);
+            this.cost = cost;
+        }
+
+        public ItemStackTradeEntry(ItemStack itemStack, VillagerEntity.Cost cost) {
+            this.item = itemStack;
+            this.cost = cost;
+        }
+
+        @Override
+        public void convert(TraderOfferList list, Random random) {
+            int i = 1;
+            if (this.cost != null) {
+                i = this.cost.getCost(random);
+            }
+
+            ItemStack itemStack;
+            ItemStack itemStack2;
+            if (i < 0) {
+                itemStack = new ItemStack(Items.EMERALD, 1, 0);
+                itemStack2 = new ItemStack(this.item.getItem(), -i, this.item.getData());
+            } else {
+                itemStack = new ItemStack(Items.EMERALD, i, 0);
+                itemStack2 = new ItemStack(this.item.getItem(), 1, this.item.getData());
+            }
+
+            list.add(new TradeOffer(itemStack, itemStack2));
+        }
+    }
+
+    static class ItemTradeEntry implements VillagerEntity.TradeProvider {
+        public Item item;
+        public VillagerEntity.Cost cost;
+
+        public ItemTradeEntry(Item item, VillagerEntity.Cost cost) {
+            this.item = item;
+            this.cost = cost;
+        }
+
+        @Override
+        public void convert(TraderOfferList list, Random random) {
+            int i = 1;
+            if (this.cost != null) {
+                i = this.cost.getCost(random);
+            }
+
+            list.add(new TradeOffer(new ItemStack(this.item, i, 0), Items.EMERALD));
+        }
+    }
+
+    interface TradeProvider {
+        void convert(TraderOfferList list, Random random);
     }
 }
 

@@ -17,8 +17,8 @@ import net.minecraft.world.World;
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected SitGoal sitGoal = new SitGoal(this);
 
-    public TameableEntity(World var1) {
-        super(var1);
+    public TameableEntity(World world) {
+        super(world);
         this.onTamedChanged();
     }
 
@@ -30,69 +30,69 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
         if (this.getOwnerId() == null) {
-            var1.putString("OwnerUUID", "");
+            nbt.putString("OwnerUUID", "");
         } else {
-            var1.putString("OwnerUUID", this.getOwnerId());
+            nbt.putString("OwnerUUID", this.getOwnerId());
         }
 
-        var1.putBoolean("Sitting", this.isSitting());
+        nbt.putBoolean("Sitting", this.isSitting());
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        String var2 = "";
-        if (var1.contains("OwnerUUID", 8)) {
-            var2 = var1.getString("OwnerUUID");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        String string = "";
+        if (nbt.contains("OwnerUUID", 8)) {
+            string = nbt.getString("OwnerUUID");
         } else {
-            String var3 = var1.getString("Owner");
-            var2 = ServerConfigHandler.getPlayerUuidByName(var3);
+            String string2 = nbt.getString("Owner");
+            string = ServerConfigHandler.getPlayerUuidByName(string2);
         }
 
-        if (var2.length() > 0) {
-            this.method_2713(var2);
+        if (string.length() > 0) {
+            this.method_2713(string);
             this.setTamed(true);
         }
 
-        this.sitGoal.setEnabledWithOwner(var1.getBoolean("Sitting"));
-        this.setSitting(var1.getBoolean("Sitting"));
+        this.sitGoal.setEnabledWithOwner(nbt.getBoolean("Sitting"));
+        this.setSitting(nbt.getBoolean("Sitting"));
     }
 
-    protected void showEmoteParticle(boolean var1) {
-        ParticleType var2 = ParticleType.HEART;
-        if (!var1) {
-            var2 = ParticleType.SMOKE;
+    protected void showEmoteParticle(boolean positive) {
+        ParticleType particleType = ParticleType.HEART;
+        if (!positive) {
+            particleType = ParticleType.SMOKE;
         }
 
-        for (int var3 = 0; var3 < 7; var3++) {
-            double var4 = this.random.nextGaussian() * 0.02;
-            double var6 = this.random.nextGaussian() * 0.02;
-            double var8 = this.random.nextGaussian() * 0.02;
+        for (int i = 0; i < 7; i++) {
+            double d = this.random.nextGaussian() * 0.02;
+            double e = this.random.nextGaussian() * 0.02;
+            double f = this.random.nextGaussian() * 0.02;
             this.world
                 .addParticle(
-                    var2,
+                    particleType,
                     this.x + this.random.nextFloat() * this.width * 2.0F - this.width,
                     this.y + 0.5 + this.random.nextFloat() * this.height,
                     this.z + this.random.nextFloat() * this.width * 2.0F - this.width,
-                    var4,
-                    var6,
-                    var8
+                    d,
+                    e,
+                    f
                 );
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void handleStatus(byte var1) {
-        if (var1 == 7) {
+    public void handleStatus(byte status) {
+        if (status == 7) {
             this.showEmoteParticle(true);
-        } else if (var1 == 6) {
+        } else if (status == 6) {
             this.showEmoteParticle(false);
         } else {
-            super.handleStatus(var1);
+            super.handleStatus(status);
         }
     }
 
@@ -100,12 +100,12 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return (this.dataTracker.getByte(16) & 4) != 0;
     }
 
-    public void setTamed(boolean var1) {
-        byte var2 = this.dataTracker.getByte(16);
-        if (var1) {
-            this.dataTracker.setProperty(16, (byte)(var2 | 4));
+    public void setTamed(boolean tamed) {
+        byte b = this.dataTracker.getByte(16);
+        if (tamed) {
+            this.dataTracker.setProperty(16, (byte)(b | 4));
         } else {
-            this.dataTracker.setProperty(16, (byte)(var2 & -5));
+            this.dataTracker.setProperty(16, (byte)(b & -5));
         }
 
         this.onTamedChanged();
@@ -118,12 +118,12 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return (this.dataTracker.getByte(16) & 1) != 0;
     }
 
-    public void setSitting(boolean var1) {
-        byte var2 = this.dataTracker.getByte(16);
-        if (var1) {
-            this.dataTracker.setProperty(16, (byte)(var2 | 1));
+    public void setSitting(boolean sitting) {
+        byte b = this.dataTracker.getByte(16);
+        if (sitting) {
+            this.dataTracker.setProperty(16, (byte)(b | 1));
         } else {
-            this.dataTracker.setProperty(16, (byte)(var2 & -2));
+            this.dataTracker.setProperty(16, (byte)(b & -2));
         }
     }
 
@@ -132,37 +132,37 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         return this.dataTracker.getString(17);
     }
 
-    public void method_2713(String var1) {
-        this.dataTracker.setProperty(17, var1);
+    public void method_2713(String string) {
+        this.dataTracker.setProperty(17, string);
     }
 
     public LivingEntity getOwner() {
         try {
-            UUID var1 = UUID.fromString(this.getOwnerId());
-            return var1 == null ? null : this.world.getPlayerByUuid(var1);
-        } catch (IllegalArgumentException var2) {
+            UUID uUID = UUID.fromString(this.getOwnerId());
+            return uUID == null ? null : this.world.getPlayerByUuid(uUID);
+        } catch (IllegalArgumentException illegalArgumentException) {
             return null;
         }
     }
 
-    public boolean isOwner(LivingEntity var1) {
-        return var1 == this.getOwner();
+    public boolean isOwner(LivingEntity entity) {
+        return entity == this.getOwner();
     }
 
     public SitGoal getSitGoal() {
         return this.sitGoal;
     }
 
-    public boolean canAttackWithOwner(LivingEntity var1, LivingEntity var2) {
+    public boolean canAttackWithOwner(LivingEntity target, LivingEntity owner) {
         return true;
     }
 
     @Override
     public AbstractTeam getScoreboardTeam() {
         if (this.isTamed()) {
-            LivingEntity var1 = this.getOwner();
-            if (var1 != null) {
-                return var1.getScoreboardTeam();
+            LivingEntity livingEntity = this.getOwner();
+            if (livingEntity != null) {
+                return livingEntity.getScoreboardTeam();
             }
         }
 
@@ -170,23 +170,23 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     @Override
-    public boolean isInSameTeam(LivingEntity var1) {
+    public boolean isInSameTeam(LivingEntity entity) {
         if (this.isTamed()) {
-            LivingEntity var2 = this.getOwner();
-            if (var1 == var2) {
+            LivingEntity livingEntity = this.getOwner();
+            if (entity == livingEntity) {
                 return true;
             }
 
-            if (var2 != null) {
-                return var2.isInSameTeam(var1);
+            if (livingEntity != null) {
+                return livingEntity.isInSameTeam(entity);
             }
         }
 
-        return super.isInSameTeam(var1);
+        return super.isInSameTeam(entity);
     }
 
     @Override
-    public void onKilled(DamageSource var1) {
+    public void onKilled(DamageSource source) {
         if (!this.world.isClient
             && this.world.getGameRules().getBoolean("showDeathMessages")
             && this.hasCustomName()
@@ -194,7 +194,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             ((ServerPlayerEntity)this.getOwner()).sendMessage(this.getDamageTracker().getDeathMessage());
         }
 
-        super.onKilled(var1);
+        super.onKilled(source);
     }
 }
 

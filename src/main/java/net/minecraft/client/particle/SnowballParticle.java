@@ -7,27 +7,28 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class SnowballParticle extends Particle {
-    protected SnowballParticle(World var1, double var2, double var4, double var6, Item var8) {
-        this(var1, var2, var4, var6, var8, 0);
+    protected SnowballParticle(World world, double d, double e, double f, Item item) {
+        this(world, d, e, f, item, 0);
     }
 
-    protected SnowballParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, Item var14, int var15) {
-        this(var1, var2, var4, var6, var14, var15);
+    protected SnowballParticle(World world, double d, double e, double f, double g, double h, double i, Item item, int j) {
+        this(world, d, e, f, item, j);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
-        this.velocityX += var8;
-        this.velocityY += var10;
-        this.velocityZ += var12;
+        this.velocityX += g;
+        this.velocityY += h;
+        this.velocityZ += i;
     }
 
-    protected SnowballParticle(World var1, double var2, double var4, double var6, Item var8, int var9) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
-        this.setTexture(MinecraftClient.getInstance().getItemRenderer().getModels().getSprite(var8, var9));
+    protected SnowballParticle(World world, double d, double e, double f, Item item, int i) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.setTexture(MinecraftClient.getInstance().getItemRenderer().getModels().getSprite(item, i));
         this.red = this.green = this.blue = 1.0F;
         this.gravityStrength = Blocks.SNOW.particleGravity;
         this.scale /= 2.0F;
@@ -39,27 +40,54 @@ public class SnowballParticle extends Particle {
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.field_5935 + this.field_1725 / 4.0F) / 16.0F;
-        float var10 = var9 + 0.015609375F;
-        float var11 = (this.field_5936 + this.field_1726 / 4.0F) / 16.0F;
-        float var12 = var11 + 0.015609375F;
-        float var13 = 0.1F * this.scale;
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = (this.field_5935 + this.field_1725 / 4.0F) / 16.0F;
+        float l = f + 0.015609375F;
+        float m = (this.field_5936 + this.field_1726 / 4.0F) / 16.0F;
+        float n = m + 0.015609375F;
+        float o = 0.1F * this.scale;
         if (this.sprite != null) {
-            var9 = this.sprite.getFrameU(this.field_1725 / 4.0F * 16.0F);
-            var10 = this.sprite.getFrameU((this.field_1725 + 1.0F) / 4.0F * 16.0F);
-            var11 = this.sprite.getFrameV(this.field_1726 / 4.0F * 16.0F);
-            var12 = this.sprite.getFrameV((this.field_1726 + 1.0F) / 4.0F * 16.0F);
+            f = this.sprite.getFrameU(this.field_1725 / 4.0F * 16.0F);
+            l = this.sprite.getFrameU((this.field_1725 + 1.0F) / 4.0F * 16.0F);
+            m = this.sprite.getFrameV(this.field_1726 / 4.0F * 16.0F);
+            n = this.sprite.getFrameV((this.field_1726 + 1.0F) / 4.0F * 16.0F);
         }
 
-        float var14 = (float)(this.prevX + (this.x - this.prevX) * var3 - field_1722);
-        float var15 = (float)(this.prevY + (this.y - this.prevY) * var3 - field_1723);
-        float var16 = (float)(this.prevZ + (this.z - this.prevZ) * var3 - field_1724);
-        var1.method_21803(this.red, this.green, this.blue);
-        var1.method_9728(var14 - var4 * var13 - var7 * var13, var15 - var5 * var13, var16 - var6 * var13 - var8 * var13, var9, var12);
-        var1.method_9728(var14 - var4 * var13 + var7 * var13, var15 + var5 * var13, var16 - var6 * var13 + var8 * var13, var9, var11);
-        var1.method_9728(var14 + var4 * var13 + var7 * var13, var15 + var5 * var13, var16 + var6 * var13 + var8 * var13, var10, var11);
-        var1.method_9728(var14 + var4 * var13 - var7 * var13, var15 - var5 * var13, var16 + var6 * var13 - var8 * var13, var10, var12);
+        float p = (float)(this.prevX + (this.x - this.prevX) * tickDelta - field_1722);
+        float q = (float)(this.prevY + (this.y - this.prevY) * tickDelta - field_1723);
+        float r = (float)(this.prevZ + (this.z - this.prevZ) * tickDelta - field_1724);
+        int s = this.getLightmapCoordinates(tickDelta);
+        int t = s >> 16 & 65535;
+        int u = s & 65535;
+        builder.vertex(p - g * o - j * o, q - h * o, r - i * o - k * o).texture(f, n).color(this.red, this.green, this.blue, 1.0F).texture2(t, u).next();
+        builder.vertex(p - g * o + j * o, q + h * o, r - i * o + k * o).texture(f, m).color(this.red, this.green, this.blue, 1.0F).texture2(t, u).next();
+        builder.vertex(p + g * o + j * o, q + h * o, r + i * o + k * o).texture(l, m).color(this.red, this.green, this.blue, 1.0F).texture2(t, u).next();
+        builder.vertex(p + g * o - j * o, q - h * o, r + i * o - k * o).texture(l, n).color(this.red, this.green, this.blue, 1.0F).texture2(t, u).next();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            int i = arr.length > 1 ? arr[1] : 0;
+            return new SnowballParticle(world, x, y, z, velocityX, velocityY, velocityZ, Item.byRawId(arr[0]), i);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class SlimeFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new SnowballParticle(world, x, y, z, Items.SLIME_BALL);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class SnowballFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new SnowballParticle(world, x, y, z, Items.SNOWBALL);
+        }
     }
 }
 

@@ -1,8 +1,8 @@
 package net.minecraft.block.material;
 
 public class FluidMaterial extends Material {
-    public FluidMaterial(MaterialColor var1) {
-        super(var1);
+    public FluidMaterial(MaterialColor materialColor) {
+        super(materialColor);
         this.setReplaceable();
         this.setNoPushing();
     }

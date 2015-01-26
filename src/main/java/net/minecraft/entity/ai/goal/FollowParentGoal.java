@@ -9,9 +9,9 @@ public class FollowParentGoal extends Goal {
     double speed;
     private int delay;
 
-    public FollowParentGoal(AnimalEntity var1, double var2) {
-        this.animal = var1;
-        this.speed = var2;
+    public FollowParentGoal(AnimalEntity animalEntity, double d) {
+        this.animal = animalEntity;
+        this.speed = d;
     }
 
     @Override
@@ -20,29 +20,31 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        List var1 = this.animal.world.getEntitiesInBox(this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
-        AnimalEntity var2 = null;
-        double var3 = Double.MAX_VALUE;
+        List<AnimalEntity> list = this.animal
+            .world
+            .getEntitiesInBox((Class<? extends AnimalEntity>)this.animal.getClass(), this.animal.getBoundingBox().expand(8.0, 4.0, 8.0));
+        AnimalEntity animalEntity = null;
+        double d = Double.MAX_VALUE;
 
-        for (AnimalEntity var6 : var1) {
-            if (var6.age() >= 0) {
-                double var7 = this.animal.squaredDistanceTo(var6);
-                if (!(var7 > var3)) {
-                    var3 = var7;
-                    var2 = var6;
+        for (AnimalEntity animalEntity2 : list) {
+            if (animalEntity2.age() >= 0) {
+                double e = this.animal.squaredDistanceTo(animalEntity2);
+                if (!(e > d)) {
+                    d = e;
+                    animalEntity = animalEntity2;
                 }
             }
         }
 
-        if (var2 == null) {
+        if (animalEntity == null) {
             return false;
         }
 
-        if (var3 < 9.0) {
+        if (d < 9.0) {
             return false;
         }
 
-        this.parent = var2;
+        this.parent = animalEntity;
         return true;
     }
 
@@ -56,8 +58,8 @@ public class FollowParentGoal extends Goal {
             return false;
         }
 
-        double var1 = this.animal.squaredDistanceTo(this.parent);
-        return !(var1 < 9.0) && !(var1 > 256.0);
+        double d = this.animal.squaredDistanceTo(this.parent);
+        return !(d < 9.0) && !(d > 256.0);
     }
 
     @Override

@@ -3,7 +3,6 @@ package net.minecraft.block;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2222;
 import net.minecraft.block.material.Material;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -12,6 +11,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.util.CommonI18n;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -24,10 +24,10 @@ public class WallBlock extends Block {
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2222.class);
+    public static final EnumProperty<WallBlock.WallType> VARIANT = EnumProperty.of("variant", WallBlock.WallType.class);
 
-    public WallBlock(Block var1) {
-        super(var1.material);
+    public WallBlock(Block block) {
+        super(block.material);
         this.setDefaultState(
             this.stateManager
                 .getDefaultState()
@@ -36,17 +36,17 @@ public class WallBlock extends Block {
                 .with(EAST, false)
                 .with(SOUTH, false)
                 .with(WEST, false)
-                .with(VARIANT, class_2222.NORMAL)
+                .with(VARIANT, WallBlock.WallType.NORMAL)
         );
-        this.setStrength(var1.hardness);
-        this.setResistance(var1.blastResistance / 3.0F);
-        this.setBlockSoundGroup(var1.soundGroup);
+        this.setStrength(block.hardness);
+        this.setResistance(block.blastResistance / 3.0F);
+        this.setSound(block.sound);
         this.setItemGroup(ItemGroup.BUILDING_BLOCKS);
     }
 
     @Override
     public String getTranslatedName() {
-        return CommonI18n.translate(this.getTranslationKey() + "." + class_2222.NORMAL.method_8954() + ".name");
+        return CommonI18n.translate(this.getTranslationKey() + "." + WallBlock.WallType.NORMAL.getBlockStateName() + ".name");
     }
 
     @Override
@@ -55,7 +55,7 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public boolean blocksMovement(BlockView var1, BlockPos var2) {
+    public boolean blocksMovement(BlockView view, BlockPos pos) {
         return false;
     }
 
@@ -65,104 +65,152 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public void setBoundingBox(BlockView var1, BlockPos var2) {
-        boolean var3 = this.canWallConnectTo(var1, var2.north());
-        boolean var4 = this.canWallConnectTo(var1, var2.south());
-        boolean var5 = this.canWallConnectTo(var1, var2.west());
-        boolean var6 = this.canWallConnectTo(var1, var2.east());
-        float var7 = 0.25F;
-        float var8 = 0.75F;
-        float var9 = 0.25F;
-        float var10 = 0.75F;
-        float var11 = 1.0F;
-        if (var3) {
-            var9 = 0.0F;
+    public void setBoundingBox(BlockView view, BlockPos pos) {
+        boolean bl = this.canWallConnectTo(view, pos.north());
+        boolean bl2 = this.canWallConnectTo(view, pos.south());
+        boolean bl3 = this.canWallConnectTo(view, pos.west());
+        boolean bl4 = this.canWallConnectTo(view, pos.east());
+        float f = 0.25F;
+        float g = 0.75F;
+        float h = 0.25F;
+        float i = 0.75F;
+        float j = 1.0F;
+        if (bl) {
+            h = 0.0F;
         }
 
-        if (var4) {
-            var10 = 1.0F;
+        if (bl2) {
+            i = 1.0F;
         }
 
-        if (var5) {
-            var7 = 0.0F;
+        if (bl3) {
+            f = 0.0F;
         }
 
-        if (var6) {
-            var8 = 1.0F;
+        if (bl4) {
+            g = 1.0F;
         }
 
-        if (var3 && var4 && !var5 && !var6) {
-            var11 = 0.8125F;
-            var7 = 0.3125F;
-            var8 = 0.6875F;
-        } else if (!var3 && !var4 && var5 && var6) {
-            var11 = 0.8125F;
-            var9 = 0.3125F;
-            var10 = 0.6875F;
+        if (bl && bl2 && !bl3 && !bl4) {
+            j = 0.8125F;
+            f = 0.3125F;
+            g = 0.6875F;
+        } else if (!bl && !bl2 && bl3 && bl4) {
+            j = 0.8125F;
+            h = 0.3125F;
+            i = 0.6875F;
         }
 
-        this.setBoundingBox(var7, 0.0F, var9, var8, var11, var10);
+        this.setBoundingBox(f, 0.0F, h, g, j, i);
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
-        this.setBoundingBox(var1, var2);
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
+        this.setBoundingBox(world, pos);
         this.boundingBoxMaxY = 1.5;
-        return super.getCollisionBox(var1, var2, var3);
+        return super.getCollisionBox(world, pos, state);
     }
 
-    public boolean canWallConnectTo(BlockView var1, BlockPos var2) {
-        Block var3 = var1.getBlockState(var2).getBlock();
-        if (var3 == Blocks.BARRIER) {
+    public boolean canWallConnectTo(BlockView view, BlockPos pos) {
+        Block block = view.getBlockState(pos).getBlock();
+        if (block == Blocks.BARRIER) {
             return false;
-        } else if (var3 == this || var3 instanceof FenceGateBlock) {
+        } else if (block == this || block instanceof FenceGateBlock) {
             return true;
         } else {
-            return var3.material.isOpaque() && var3.renderAsNormalBlock() ? var3.material != Material.PUMPKIN : false;
+            return block.material.isOpaque() && block.renderAsNormalBlock() ? block.material != Material.PUMPKIN : false;
         }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void appendItemStacks(Item var1, ItemGroup var2, List var3) {
-        for (class_2222 var7 : class_2222.values()) {
-            var3.add(new ItemStack(var1, 1, var7.method_8952()));
+    public void appendItemStacks(Item item, ItemGroup group, List<ItemStack> stacks) {
+        for (WallBlock.WallType wallType : WallBlock.WallType.values()) {
+            stacks.add(new ItemStack(item, 1, wallType.getId()));
         }
     }
 
     @Override
-    public int getMeta(BlockState var1) {
-        return ((class_2222)var1.get(VARIANT)).method_8952();
+    public int getMeta(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(VARIANT, class_2222.method_8953(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(VARIANT, WallBlock.WallType.getById(data));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean isSideInvisible(BlockView var1, BlockPos var2, Direction var3) {
-        return var3 == Direction.DOWN ? super.isSideInvisible(var1, var2, var3) : true;
+    public boolean isSideInvisible(BlockView view, BlockPos pos, Direction facing) {
+        return facing == Direction.DOWN ? super.isSideInvisible(view, pos, facing) : true;
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2222)var1.get(VARIANT)).method_8952();
+    public int getData(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 
     @Override
-    public BlockState getBlockState(BlockState var1, BlockView var2, BlockPos var3) {
-        return var1.with(UP, !var2.isAir(var3.up()))
-            .with(NORTH, this.canWallConnectTo(var2, var3.north()))
-            .with(EAST, this.canWallConnectTo(var2, var3.east()))
-            .with(SOUTH, this.canWallConnectTo(var2, var3.south()))
-            .with(WEST, this.canWallConnectTo(var2, var3.west()));
+    public BlockState getBlockState(BlockState state, BlockView view, BlockPos pos) {
+        return state.with(UP, !view.isAir(pos.up()))
+            .with(NORTH, this.canWallConnectTo(view, pos.north()))
+            .with(EAST, this.canWallConnectTo(view, pos.east()))
+            .with(SOUTH, this.canWallConnectTo(view, pos.south()))
+            .with(WEST, this.canWallConnectTo(view, pos.west()));
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, UP, NORTH, EAST, WEST, SOUTH, VARIANT);
+    }
+
+    public enum WallType implements StringIdentifiable {
+        NORMAL(0, "cobblestone", "normal"),
+        MOSSY(1, "mossy_cobblestone", "mossy");
+
+        private static final WallBlock.WallType[] TYPES = new WallBlock.WallType[values().length];
+        private final int id;
+        private final String name;
+        private String stateName;
+
+        WallType(int i, String string, String string2) {
+            this.id = i;
+            this.name = string;
+            this.stateName = string2;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static WallBlock.WallType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            return TYPES[id];
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        public String getBlockStateName() {
+            return this.stateName;
+        }
+
+        static {
+            for (WallBlock.WallType wallType : values()) {
+                TYPES[wallType.getId()] = wallType;
+            }
+        }
     }
 }
 

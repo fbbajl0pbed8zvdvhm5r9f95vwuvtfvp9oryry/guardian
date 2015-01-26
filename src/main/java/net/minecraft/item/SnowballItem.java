@@ -14,18 +14,18 @@ public class SnowballItem extends Item {
     }
 
     @Override
-    public ItemStack onStartUse(ItemStack var1, World var2, PlayerEntity var3) {
-        if (!var3.abilities.creativeMode) {
-            var1.count--;
+    public ItemStack onStartUse(ItemStack stack, World world, PlayerEntity player) {
+        if (!player.abilities.creativeMode) {
+            stack.count--;
         }
 
-        var2.playSound((Entity)var3, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
-        if (!var2.isClient) {
-            var2.spawnEntity(new SnowballEntity(var2, var3));
+        world.playSound((Entity)player, "random.bow", 0.5F, 0.4F / (RANDOM.nextFloat() * 0.4F + 0.8F));
+        if (!world.isClient) {
+            world.spawnEntity(new SnowballEntity(world, player));
         }
 
-        var3.incrementStat(Stats.USED[Item.getRawId(this)]);
-        return var1;
+        player.incrementStat(Stats.USED[Item.getRawId(this)]);
+        return stack;
     }
 }
 

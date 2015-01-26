@@ -1,7 +1,7 @@
 package net.minecraft.util.math;
 
-import net.minecraft.class_4870;
-import net.minecraft.class_4872;
+import com.google.common.collect.AbstractIterator;
+import java.util.Iterator;
 import net.minecraft.entity.Entity;
 
 public class BlockPos extends Vec3i {
@@ -18,103 +18,111 @@ public class BlockPos extends Vec3i {
     private static final long BITS_Y = (1L << SIZE_BITS_Y) - 1L;
     private static final long BITS_Z = (1L << SIZE_BITS_Z) - 1L;
 
-    public BlockPos(int var1, int var2, int var3) {
-        super(var1, var2, var3);
+    public BlockPos(int i, int j, int k) {
+        super(i, j, k);
     }
 
-    public BlockPos(double var1, double var3, double var5) {
-        super(var1, var3, var5);
+    public BlockPos(double d, double e, double f) {
+        super(d, e, f);
     }
 
-    public BlockPos(Entity var1) {
-        this(var1.x, var1.y, var1.z);
+    public BlockPos(Entity entity) {
+        this(entity.x, entity.y, entity.z);
     }
 
-    public BlockPos(Vec3d var1) {
-        this(var1.x, var1.y, var1.z);
+    public BlockPos(Vec3d vec3d) {
+        this(vec3d.x, vec3d.y, vec3d.z);
     }
 
-    public BlockPos(Vec3i var1) {
-        this(var1.getX(), var1.getY(), var1.getZ());
+    public BlockPos(Vec3i vec3i) {
+        this(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    public BlockPos add(double var1, double var3, double var5) {
-        return new BlockPos(this.getX() + var1, this.getY() + var3, this.getZ() + var5);
+    public BlockPos add(double x, double y, double z) {
+        return x == 0.0 && y == 0.0 && z == 0.0 ? this : new BlockPos(this.getX() + x, this.getY() + y, this.getZ() + z);
     }
 
-    public BlockPos add(int var1, int var2, int var3) {
-        return new BlockPos(this.getX() + var1, this.getY() + var2, this.getZ() + var3);
+    public BlockPos add(int x, int y, int z) {
+        return x == 0 && y == 0 && z == 0 ? this : new BlockPos(this.getX() + x, this.getY() + y, this.getZ() + z);
     }
 
-    public BlockPos add(Vec3i var1) {
-        return new BlockPos(this.getX() + var1.getX(), this.getY() + var1.getY(), this.getZ() + var1.getZ());
+    public BlockPos add(Vec3i pos) {
+        return pos.getX() == 0 && pos.getY() == 0 && pos.getZ() == 0
+            ? this
+            : new BlockPos(this.getX() + pos.getX(), this.getY() + pos.getY(), this.getZ() + pos.getZ());
     }
 
-    public BlockPos subtract(Vec3i var1) {
-        return new BlockPos(this.getX() - var1.getX(), this.getY() - var1.getY(), this.getZ() - var1.getZ());
+    public BlockPos subtract(Vec3i pos) {
+        return pos.getX() == 0 && pos.getY() == 0 && pos.getZ() == 0
+            ? this
+            : new BlockPos(this.getX() - pos.getX(), this.getY() - pos.getY(), this.getZ() - pos.getZ());
     }
 
     public BlockPos up() {
         return this.up(1);
     }
 
-    public BlockPos up(int var1) {
-        return this.offset(Direction.UP, var1);
+    public BlockPos up(int distance) {
+        return this.offset(Direction.UP, distance);
     }
 
     public BlockPos down() {
         return this.down(1);
     }
 
-    public BlockPos down(int var1) {
-        return this.offset(Direction.DOWN, var1);
+    public BlockPos down(int distance) {
+        return this.offset(Direction.DOWN, distance);
     }
 
     public BlockPos north() {
         return this.north(1);
     }
 
-    public BlockPos north(int var1) {
-        return this.offset(Direction.NORTH, var1);
+    public BlockPos north(int distance) {
+        return this.offset(Direction.NORTH, distance);
     }
 
     public BlockPos south() {
         return this.south(1);
     }
 
-    public BlockPos south(int var1) {
-        return this.offset(Direction.SOUTH, var1);
+    public BlockPos south(int distance) {
+        return this.offset(Direction.SOUTH, distance);
     }
 
     public BlockPos west() {
         return this.west(1);
     }
 
-    public BlockPos west(int var1) {
-        return this.offset(Direction.WEST, var1);
+    public BlockPos west(int distance) {
+        return this.offset(Direction.WEST, distance);
     }
 
     public BlockPos east() {
         return this.east(1);
     }
 
-    public BlockPos east(int var1) {
-        return this.offset(Direction.EAST, var1);
+    public BlockPos east(int distance) {
+        return this.offset(Direction.EAST, distance);
     }
 
-    public BlockPos offset(Direction var1) {
-        return this.offset(var1, 1);
+    public BlockPos offset(Direction facing) {
+        return this.offset(facing, 1);
     }
 
-    public BlockPos offset(Direction var1, int var2) {
-        return new BlockPos(this.getX() + var1.getOffsetX() * var2, this.getY() + var1.getOffsetY() * var2, this.getZ() + var1.getOffsetZ() * var2);
+    public BlockPos offset(Direction facing, int distance) {
+        return distance == 0
+            ? this
+            : new BlockPos(
+                this.getX() + facing.getOffsetX() * distance, this.getY() + facing.getOffsetY() * distance, this.getZ() + facing.getOffsetZ() * distance
+            );
     }
 
-    public BlockPos crossProduct(Vec3i var1) {
+    public BlockPos crossProduct(Vec3i vec3i) {
         return new BlockPos(
-            this.getY() * var1.getZ() - this.getZ() * var1.getY(),
-            this.getZ() * var1.getX() - this.getX() * var1.getZ(),
-            this.getX() * var1.getY() - this.getY() * var1.getX()
+            this.getY() * vec3i.getZ() - this.getZ() * vec3i.getY(),
+            this.getZ() * vec3i.getX() - this.getX() * vec3i.getZ(),
+            this.getX() * vec3i.getY() - this.getY() * vec3i.getX()
         );
     }
 
@@ -122,23 +130,134 @@ public class BlockPos extends Vec3i {
         return (this.getX() & BITS_X) << BIT_SHIFT_X | (this.getY() & BITS_Y) << BIT_SHIFT_Z | (this.getZ() & BITS_Z) << 0;
     }
 
-    public static BlockPos fromLong(long var0) {
-        int var2 = (int)(var0 << 64 - BIT_SHIFT_X - SIZE_BITS_X >> 64 - SIZE_BITS_X);
-        int var3 = (int)(var0 << 64 - BIT_SHIFT_Z - SIZE_BITS_Y >> 64 - SIZE_BITS_Y);
-        int var4 = (int)(var0 << 64 - SIZE_BITS_Z >> 64 - SIZE_BITS_Z);
-        return new BlockPos(var2, var3, var4);
+    public static BlockPos fromLong(long value) {
+        int i = (int)(value << 64 - BIT_SHIFT_X - SIZE_BITS_X >> 64 - SIZE_BITS_X);
+        int j = (int)(value << 64 - BIT_SHIFT_Z - SIZE_BITS_Y >> 64 - SIZE_BITS_Y);
+        int k = (int)(value << 64 - SIZE_BITS_Z >> 64 - SIZE_BITS_Z);
+        return new BlockPos(i, j, k);
     }
 
-    public static Iterable iterate(BlockPos var0, BlockPos var1) {
-        BlockPos var2 = new BlockPos(Math.min(var0.getX(), var1.getX()), Math.min(var0.getY(), var1.getY()), Math.min(var0.getZ(), var1.getZ()));
-        BlockPos var3 = new BlockPos(Math.max(var0.getX(), var1.getX()), Math.max(var0.getY(), var1.getY()), Math.max(var0.getZ(), var1.getZ()));
-        return new class_4870(var2, var3);
+    public static Iterable<BlockPos> iterate(BlockPos pos1, BlockPos pos2) {
+        final BlockPos blockPos = new BlockPos(Math.min(pos1.getX(), pos2.getX()), Math.min(pos1.getY(), pos2.getY()), Math.min(pos1.getZ(), pos2.getZ()));
+        final BlockPos blockPos2 = new BlockPos(Math.max(pos1.getX(), pos2.getX()), Math.max(pos1.getY(), pos2.getY()), Math.max(pos1.getZ(), pos2.getZ()));
+        return new Iterable<BlockPos>() {
+            @Override
+            public Iterator<BlockPos> iterator() {
+                return new AbstractIterator<BlockPos>() {
+                    private BlockPos field_11438 = null;
+
+                    protected BlockPos computeNext() {
+                        if (this.field_11438 == null) {
+                            this.field_11438 = blockPos;
+                            return this.field_11438;
+                        }
+
+                        if (this.field_11438.equals(blockPos2)) {
+                            return this.endOfData();
+                        }
+
+                        int i = this.field_11438.getX();
+                        int j = this.field_11438.getY();
+                        int k = this.field_11438.getZ();
+                        if (i < blockPos2.getX()) {
+                            i++;
+                        } else if (j < blockPos2.getY()) {
+                            i = blockPos.getX();
+                            j++;
+                        } else if (k < blockPos2.getZ()) {
+                            i = blockPos.getX();
+                            j = blockPos.getY();
+                            k++;
+                        }
+
+                        this.field_11438 = new BlockPos(i, j, k);
+                        return this.field_11438;
+                    }
+                };
+            }
+        };
     }
 
-    public static Iterable mutableIterate(BlockPos var0, BlockPos var1) {
-        BlockPos var2 = new BlockPos(Math.min(var0.getX(), var1.getX()), Math.min(var0.getY(), var1.getY()), Math.min(var0.getZ(), var1.getZ()));
-        BlockPos var3 = new BlockPos(Math.max(var0.getX(), var1.getX()), Math.max(var0.getY(), var1.getY()), Math.max(var0.getZ(), var1.getZ()));
-        return new class_4872(var2, var3);
+    public static Iterable<BlockPos.Mutable> mutableIterate(BlockPos pos1, BlockPos pos2) {
+        final BlockPos blockPos = new BlockPos(Math.min(pos1.getX(), pos2.getX()), Math.min(pos1.getY(), pos2.getY()), Math.min(pos1.getZ(), pos2.getZ()));
+        final BlockPos blockPos2 = new BlockPos(Math.max(pos1.getX(), pos2.getX()), Math.max(pos1.getY(), pos2.getY()), Math.max(pos1.getZ(), pos2.getZ()));
+        return new Iterable<BlockPos.Mutable>() {
+            @Override
+            public Iterator<BlockPos.Mutable> iterator() {
+                return new AbstractIterator<BlockPos.Mutable>() {
+                    private BlockPos.Mutable mutable = null;
+
+                    protected BlockPos.Mutable computeNext() {
+                        if (this.mutable == null) {
+                            this.mutable = new BlockPos.Mutable(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                            return this.mutable;
+                        }
+
+                        if (this.mutable.equals(blockPos2)) {
+                            return this.endOfData();
+                        }
+
+                        int i = this.mutable.getX();
+                        int j = this.mutable.getY();
+                        int k = this.mutable.getZ();
+                        if (i < blockPos2.getX()) {
+                            i++;
+                        } else if (j < blockPos2.getY()) {
+                            i = blockPos.getX();
+                            j++;
+                        } else if (k < blockPos2.getZ()) {
+                            i = blockPos.getX();
+                            j = blockPos.getY();
+                            k++;
+                        }
+
+                        this.mutable.posX = i;
+                        this.mutable.posY = j;
+                        this.mutable.posZ = k;
+                        return this.mutable;
+                    }
+                };
+            }
+        };
+    }
+
+    public static final class Mutable extends BlockPos {
+        private int posX;
+        private int posY;
+        private int posZ;
+
+        public Mutable() {
+            this(0, 0, 0);
+        }
+
+        public Mutable(int i, int j, int k) {
+            super(0, 0, 0);
+            this.posX = i;
+            this.posY = j;
+            this.posZ = k;
+        }
+
+        @Override
+        public int getX() {
+            return this.posX;
+        }
+
+        @Override
+        public int getY() {
+            return this.posY;
+        }
+
+        @Override
+        public int getZ() {
+            return this.posZ;
+        }
+
+        public BlockPos.Mutable setPosition(int x, int y, int z) {
+            this.posX = x;
+            this.posY = y;
+            this.posZ = z;
+            return this;
+        }
     }
 }
 

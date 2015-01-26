@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
@@ -20,35 +21,35 @@ public class BanListCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean isAccessible(CommandSource var1) {
+    public boolean isAccessible(CommandSource source) {
         return (
                 MinecraftServer.getServer().getPlayerManager().getIpBanList().isEnabled()
                     || MinecraftServer.getServer().getPlayerManager().getUserBanList().isEnabled()
             )
-            && super.isAccessible(var1);
+            && super.isAccessible(source);
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.banlist.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length >= 1 && var2[0].equalsIgnoreCase("ips")) {
-            var1.sendMessage(new TranslatableText("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames().length));
-            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames())));
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length >= 1 && args[0].equalsIgnoreCase("ips")) {
+            source.sendMessage(new TranslatableText("commands.banlist.ips", MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames().length));
+            source.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getIpBanList().getNames())));
         } else {
-            var1.sendMessage(
+            source.sendMessage(
                 new TranslatableText("commands.banlist.players", MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames().length)
             );
-            var1.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames())));
+            source.sendMessage(new LiteralText(concat(MinecraftServer.getServer().getPlayerManager().getUserBanList().getNames())));
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return var2.length == 1 ? method_2894(var2, "players", "ips") : null;
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return args.length == 1 ? method_2894(args, "players", "ips") : null;
     }
 }
 

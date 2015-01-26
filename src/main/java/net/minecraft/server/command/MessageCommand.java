@@ -3,11 +3,11 @@ package net.minecraft.server.command;
 import java.util.Arrays;
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
 import net.minecraft.command.PlayerNotFoundException;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -16,7 +16,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class MessageCommand extends AbstractCommand {
     @Override
-    public List getAliases() {
+    public List<String> getAliases() {
         return Arrays.asList("w", "msg");
     }
 
@@ -31,38 +31,38 @@ public class MessageCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.message.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length < 2) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length < 2) {
             throw new IncorrectUsageException("commands.message.usage");
         }
 
-        ServerPlayerEntity var3 = getPlayer(var1, var2[0]);
-        if (var3 == var1) {
+        PlayerEntity playerEntity = getPlayer(source, args[0]);
+        if (playerEntity == source) {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
 
-        Text var4 = method_8406(var1, var2, 1, !(var1 instanceof PlayerEntity));
-        TranslatableText var5 = new TranslatableText("commands.message.display.incoming", var1.getName(), var4.copy());
-        TranslatableText var6 = new TranslatableText("commands.message.display.outgoing", var3.getName(), var4.copy());
-        var5.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
-        var6.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
-        var3.sendMessage(var5);
-        var1.sendMessage(var6);
+        Text text = method_8406(source, args, 1, !(source instanceof PlayerEntity));
+        TranslatableText translatableText = new TranslatableText("commands.message.display.incoming", source.getName(), text.copy());
+        TranslatableText translatableText2 = new TranslatableText("commands.message.display.outgoing", playerEntity.getName(), text.copy());
+        translatableText.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
+        translatableText2.getStyle().setFormatting(Formatting.GRAY).setItalic(true);
+        playerEntity.sendMessage(translatableText);
+        source.sendMessage(translatableText2);
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        return method_2894(var2, MinecraftServer.getServer().getPlayerNames());
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        return method_2894(args, MinecraftServer.getServer().getPlayerNames());
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var2 == 0;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return index == 0;
     }
 }
 

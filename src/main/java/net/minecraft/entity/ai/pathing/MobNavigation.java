@@ -15,8 +15,8 @@ public class MobNavigation extends EntityNavigation {
     protected LandPathNodeMaker nodeMaker;
     private boolean avoidSunlight;
 
-    public MobNavigation(MobEntity var1, World var2) {
-        super(var1, var2);
+    public MobNavigation(MobEntity mobEntity, World world) {
+        super(mobEntity, world);
     }
 
     @Override
@@ -40,18 +40,18 @@ public class MobNavigation extends EntityNavigation {
 
     private int getPathfindingY() {
         if (this.mob.isTouchingWater() && this.canSwim()) {
-            int var1 = (int)this.mob.getBoundingBox().minY;
-            Block var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), var1, MathHelper.floor(this.mob.z))).getBlock();
-            int var3 = 0;
+            int i = (int)this.mob.getBoundingBox().minY;
+            Block block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), i, MathHelper.floor(this.mob.z))).getBlock();
+            int j = 0;
 
-            while (var2 == Blocks.FLOWING_WATER || var2 == Blocks.WATER) {
-                var2 = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++var1, MathHelper.floor(this.mob.z))).getBlock();
-                if (++var3 > 16) {
+            while (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
+                block = this.world.getBlockState(new BlockPos(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z))).getBlock();
+                if (++j > 16) {
                     return (int)this.mob.getBoundingBox().minY;
                 }
             }
 
-            return var1;
+            return i;
         } else {
             return (int)(this.mob.getBoundingBox().minY + 0.5);
         }
@@ -66,10 +66,10 @@ public class MobNavigation extends EntityNavigation {
                 return;
             }
 
-            for (int var1 = 0; var1 < this.currentPath.getNodeCount(); var1++) {
-                PathNode var2 = this.currentPath.getNode(var1);
-                if (this.world.hasDirectSunlight(new BlockPos(var2.posX, var2.posY, var2.posZ))) {
-                    this.currentPath.setNodeCount(var1 - 1);
+            for (int i = 0; i < this.currentPath.getNodeCount(); i++) {
+                PathNode pathNode = this.currentPath.getNode(i);
+                if (this.world.hasDirectSunlight(new BlockPos(pathNode.posX, pathNode.posY, pathNode.posZ))) {
+                    this.currentPath.setNodeCount(i - 1);
                     return;
                 }
             }
@@ -77,60 +77,60 @@ public class MobNavigation extends EntityNavigation {
     }
 
     @Override
-    protected boolean canPathDirectlyThrough(Vec3d var1, Vec3d var2, int var3, int var4, int var5) {
-        int var6 = MathHelper.floor(var1.x);
-        int var7 = MathHelper.floor(var1.z);
-        double var8 = var2.x - var1.x;
-        double var10 = var2.z - var1.z;
-        double var12 = var8 * var8 + var10 * var10;
-        if (var12 < 1.0E-8) {
+    protected boolean canPathDirectlyThrough(Vec3d origin, Vec3d target, int sizeX, int sizeY, int sizeZ) {
+        int i = MathHelper.floor(origin.x);
+        int j = MathHelper.floor(origin.z);
+        double d = target.x - origin.x;
+        double e = target.z - origin.z;
+        double f = d * d + e * e;
+        if (f < 1.0E-8) {
             return false;
         }
 
-        double var14 = 1.0 / Math.sqrt(var12);
-        var8 *= var14;
-        var10 *= var14;
-        var3 += 2;
-        var5 += 2;
-        if (!this.allVisibleAreSafe(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
+        double g = 1.0 / Math.sqrt(f);
+        d *= g;
+        e *= g;
+        sizeX += 2;
+        sizeZ += 2;
+        if (!this.allVisibleAreSafe(i, (int)origin.y, j, sizeX, sizeY, sizeZ, origin, d, e)) {
             return false;
         }
 
-        var3 -= 2;
-        var5 -= 2;
-        double var16 = 1.0 / Math.abs(var8);
-        double var18 = 1.0 / Math.abs(var10);
-        double var20 = var6 * 1 - var1.x;
-        double var22 = var7 * 1 - var1.z;
-        if (var8 >= 0.0) {
-            var20++;
+        sizeX -= 2;
+        sizeZ -= 2;
+        double h = 1.0 / Math.abs(d);
+        double k = 1.0 / Math.abs(e);
+        double l = i * 1 - origin.x;
+        double m = j * 1 - origin.z;
+        if (d >= 0.0) {
+            l++;
         }
 
-        if (var10 >= 0.0) {
-            var22++;
+        if (e >= 0.0) {
+            m++;
         }
 
-        var20 /= var8;
-        var22 /= var10;
-        int var24 = var8 < 0.0 ? -1 : 1;
-        int var25 = var10 < 0.0 ? -1 : 1;
-        int var26 = MathHelper.floor(var2.x);
-        int var27 = MathHelper.floor(var2.z);
-        int var28 = var26 - var6;
-        int var29 = var27 - var7;
+        l /= d;
+        m /= e;
+        int n = d < 0.0 ? -1 : 1;
+        int o = e < 0.0 ? -1 : 1;
+        int p = MathHelper.floor(target.x);
+        int q = MathHelper.floor(target.z);
+        int r = p - i;
+        int s = q - j;
 
-        while (var28 * var24 > 0 || var29 * var25 > 0) {
-            if (var20 < var22) {
-                var20 += var16;
-                var6 += var24;
-                var28 = var26 - var6;
+        while (r * n > 0 || s * o > 0) {
+            if (l < m) {
+                l += h;
+                i += n;
+                r = p - i;
             } else {
-                var22 += var18;
-                var7 += var25;
-                var29 = var27 - var7;
+                m += k;
+                j += o;
+                s = q - j;
             }
 
-            if (!this.allVisibleAreSafe(var6, (int)var1.y, var7, var3, var4, var5, var1, var8, var10)) {
+            if (!this.allVisibleAreSafe(i, (int)origin.y, j, sizeX, sizeY, sizeZ, origin, d, e)) {
                 return false;
             }
         }
@@ -138,29 +138,29 @@ public class MobNavigation extends EntityNavigation {
         return true;
     }
 
-    private boolean allVisibleAreSafe(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        int var12 = var1 - var4 / 2;
-        int var13 = var3 - var6 / 2;
-        if (!this.allVisibleArePassable(var12, var2, var13, var4, var5, var6, var7, var8, var10)) {
+    private boolean allVisibleAreSafe(int centerX, int centerY, int centerZ, int sizeX, int sizeY, int sizeZ, Vec3d entityPos, double lookVecX, double lookVecZ) {
+        int i = centerX - sizeX / 2;
+        int j = centerZ - sizeZ / 2;
+        if (!this.allVisibleArePassable(i, centerY, j, sizeX, sizeY, sizeZ, entityPos, lookVecX, lookVecZ)) {
             return false;
         }
 
-        for (int var14 = var12; var14 < var12 + var4; var14++) {
-            for (int var15 = var13; var15 < var13 + var6; var15++) {
-                double var16 = var14 + 0.5 - var7.x;
-                double var18 = var15 + 0.5 - var7.z;
-                if (!(var16 * var8 + var18 * var10 < 0.0)) {
-                    Block var20 = this.world.getBlockState(new BlockPos(var14, var2 - 1, var15)).getBlock();
-                    Material var21 = var20.getMaterial();
-                    if (var21 == Material.AIR) {
+        for (int k = i; k < i + sizeX; k++) {
+            for (int l = j; l < j + sizeZ; l++) {
+                double d = k + 0.5 - entityPos.x;
+                double e = l + 0.5 - entityPos.z;
+                if (!(d * lookVecX + e * lookVecZ < 0.0)) {
+                    Block block = this.world.getBlockState(new BlockPos(k, centerY - 1, l)).getBlock();
+                    Material material = block.getMaterial();
+                    if (material == Material.AIR) {
                         return false;
                     }
 
-                    if (var21 == Material.WATER && !this.mob.isTouchingWater()) {
+                    if (material == Material.WATER && !this.mob.isTouchingWater()) {
                         return false;
                     }
 
-                    if (var21 == Material.LAVA) {
+                    if (material == Material.LAVA) {
                         return false;
                     }
                 }
@@ -173,13 +173,13 @@ public class MobNavigation extends EntityNavigation {
     /**
      * Checks whether all blocks in the box which are visible (in front of) the mob can be pathed through
      */
-    private boolean allVisibleArePassable(int var1, int var2, int var3, int var4, int var5, int var6, Vec3d var7, double var8, double var10) {
-        for (BlockPos var13 : BlockPos.iterate(new BlockPos(var1, var2, var3), new BlockPos(var1 + var4 - 1, var2 + var5 - 1, var3 + var6 - 1))) {
-            double var14 = var13.getX() + 0.5 - var7.x;
-            double var16 = var13.getZ() + 0.5 - var7.z;
-            if (!(var14 * var8 + var16 * var10 < 0.0)) {
-                Block var18 = this.world.getBlockState(var13).getBlock();
-                if (!var18.blocksMovement(this.world, var13)) {
+    private boolean allVisibleArePassable(int x, int y, int z, int sizeX, int sizeY, int sizeZ, Vec3d entityPos, double lookVecX, double lookVecZ) {
+        for (BlockPos blockPos : BlockPos.iterate(new BlockPos(x, y, z), new BlockPos(x + sizeX - 1, y + sizeY - 1, z + sizeZ - 1))) {
+            double d = blockPos.getX() + 0.5 - entityPos.x;
+            double e = blockPos.getZ() + 0.5 - entityPos.z;
+            if (!(d * lookVecX + e * lookVecZ < 0.0)) {
+                Block block = this.world.getBlockState(blockPos).getBlock();
+                if (!block.blocksMovement(this.world, blockPos)) {
                     return false;
                 }
             }
@@ -188,36 +188,36 @@ public class MobNavigation extends EntityNavigation {
         return true;
     }
 
-    public void method_11027(boolean var1) {
-        this.nodeMaker.method_9300(var1);
+    public void method_11027(boolean value) {
+        this.nodeMaker.method_9300(value);
     }
 
     public boolean method_11032() {
         return this.nodeMaker.method_9303();
     }
 
-    public void setCanPathThroughDoors(boolean var1) {
-        this.nodeMaker.setCanOpenDoors(var1);
+    public void setCanPathThroughDoors(boolean value) {
+        this.nodeMaker.setCanOpenDoors(value);
     }
 
-    public void setCanEnterOpenDoors(boolean var1) {
-        this.nodeMaker.setCanEnterOpenDoors(var1);
+    public void setCanEnterOpenDoors(boolean value) {
+        this.nodeMaker.setCanEnterOpenDoors(value);
     }
 
     public boolean canEnterOpenDoors() {
         return this.nodeMaker.canEnterOpenDoors();
     }
 
-    public void setCanSwim(boolean var1) {
-        this.nodeMaker.setCanSwim(var1);
+    public void setCanSwim(boolean value) {
+        this.nodeMaker.setCanSwim(value);
     }
 
     public boolean canSwim() {
         return this.nodeMaker.canSwim();
     }
 
-    public void setAvoidSunlight(boolean var1) {
-        this.avoidSunlight = var1;
+    public void setAvoidSunlight(boolean avoidSunlight) {
+        this.avoidSunlight = avoidSunlight;
     }
 }
 

@@ -5,7 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public interface MetadataSerializer extends JsonDeserializer {
+public interface MetadataSerializer<T extends ResourceMetadataProvider> extends JsonDeserializer<T> {
     String getName();
 }
 

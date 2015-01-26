@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.c2s.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -8,7 +9,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.util.math.BlockPos;
 
-public class UpdateSignC2SPacket implements Packet {
+public class UpdateSignC2SPacket implements Packet<ServerPlayPacketListener> {
     private BlockPos signPos;
     private Text[] text;
 
@@ -16,32 +17,32 @@ public class UpdateSignC2SPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public UpdateSignC2SPacket(BlockPos var1, Text[] var2) {
-        this.signPos = var1;
-        this.text = new Text[]{var2[0], var2[1], var2[2], var2[3]};
+    public UpdateSignC2SPacket(BlockPos blockPos, Text[] texts) {
+        this.signPos = blockPos;
+        this.text = new Text[]{texts[0], texts[1], texts[2], texts[3]};
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.signPos = var1.readBlockPos();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.signPos = buf.readBlockPos();
         this.text = new Text[4];
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            this.text[var2] = var1.readText();
+        for (int i = 0; i < 4; i++) {
+            this.text[i] = buf.readText();
         }
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeBlockPos(this.signPos);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeBlockPos(this.signPos);
 
-        for (int var2 = 0; var2 < 4; var2++) {
-            var1.writeText(this.text[var2]);
+        for (int i = 0; i < 4; i++) {
+            buf.writeText(this.text[i]);
         }
     }
 
-    public void apply(ServerPlayPacketListener var1) {
-        var1.onSignUpdate(this);
+    public void apply(ServerPlayPacketListener serverPlayPacketListener) {
+        serverPlayPacketListener.onSignUpdate(this);
     }
 
     public BlockPos getSignPos() {

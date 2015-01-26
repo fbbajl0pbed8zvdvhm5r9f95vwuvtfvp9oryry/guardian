@@ -2,357 +2,457 @@ package net.minecraft.util;
 
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
+import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
-import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.Map.Entry;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import net.minecraft.class_4549;
-import net.minecraft.class_4557;
-import net.minecraft.class_4560;
-import net.minecraft.class_4573;
-import net.minecraft.class_4586;
-import net.minecraft.class_4595;
-import net.minecraft.class_4596;
-import net.minecraft.class_4599;
-import net.minecraft.class_4601;
-import net.minecraft.class_4608;
-import net.minecraft.class_4613;
-import net.minecraft.class_4616;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandSource;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.entity.predicate.EntityPredicate;
+import net.minecraft.scoreboard.AbstractTeam;
+import net.minecraft.scoreboard.Scoreboard;
+import net.minecraft.scoreboard.ScoreboardObjective;
+import net.minecraft.scoreboard.ScoreboardPlayerScore;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.World;
+import net.minecraft.world.level.LevelInfo;
 
 public class PlayerSelector {
     private static final Pattern field_4946 = Pattern.compile("^@([pare])(?:\\[([\\w=,!-]*)\\])?$");
     private static final Pattern field_4947 = Pattern.compile("\\G([-!]?[\\w-]*)(?:$|,)");
     private static final Pattern field_4948 = Pattern.compile("\\G(\\w+)=([-!]?[\\w-]*)(?:$|,)");
-    private static final Set positionsPattern = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
+    private static final Set<String> positionsPattern = Sets.newHashSet("x", "y", "z", "dx", "dy", "dz", "rm", "r");
 
-    public static ServerPlayerEntity selectPlayer(CommandSource var0, String var1) {
-        return (ServerPlayerEntity)selectEntity(var0, var1, ServerPlayerEntity.class);
+    public static ServerPlayerEntity selectPlayer(CommandSource sender, String string) {
+        return selectEntity(sender, string, ServerPlayerEntity.class);
     }
 
-    public static Entity selectEntity(CommandSource var0, String var1, Class var2) {
-        List var3 = method_10866(var0, var1, var2);
-        return var3.size() == 1 ? (Entity)var3.get(0) : null;
+    public static <T extends Entity> T selectEntity(CommandSource source, String string, Class<? extends T> entityClass) {
+        List<T> list = method_10866(source, string, entityClass);
+        return list.size() == 1 ? list.get(0) : null;
     }
 
-    public static Text method_6362(CommandSource var0, String var1) {
-        List var2 = method_10866(var0, var1, Entity.class);
-        if (var2.isEmpty()) {
+    public static Text method_6362(CommandSource source, String string) {
+        List<Entity> list = method_10866(source, string, Entity.class);
+        if (list.isEmpty()) {
             return null;
         }
 
-        ArrayList var3 = Lists.newArrayList();
+        List<Text> list2 = Lists.newArrayList();
 
-        for (Entity var5 : var2) {
-            var3.add(var5.getName());
+        for (Entity entity : list) {
+            list2.add(entity.getName());
         }
 
-        return AbstractCommand.concat(var3);
+        return AbstractCommand.concat(list2);
     }
 
-    public static List method_10866(CommandSource var0, String var1, Class var2) {
-        Matcher var3 = field_4946.matcher(var1);
-        if (var3.matches() && var0.canUseCommand(1, "@")) {
-            Map var4 = method_4098(var3.group(2));
-            if (!method_10867(var0, var4)) {
+    public static <T extends Entity> List<T> method_10866(CommandSource source, String string, Class<? extends T> class_) {
+        Matcher matcher = field_4946.matcher(string);
+        if (matcher.matches() && source.canUseCommand(1, "@")) {
+            Map<String, String> map = method_4098(matcher.group(2));
+            if (!method_10867(source, map)) {
                 return Collections.emptyList();
             }
 
-            String var5 = var3.group(1);
-            BlockPos var6 = method_10864(var4, var0.getBlockPos());
-            List var7 = method_10862(var0, var4);
-            ArrayList var8 = Lists.newArrayList();
+            String string2 = matcher.group(1);
+            BlockPos blockPos = method_10864(map, source.getBlockPos());
+            List<World> list = method_10862(source, map);
+            List<T> list2 = Lists.newArrayList();
 
-            for (World var10 : var7) {
-                if (var10 != null) {
-                    ArrayList var11 = Lists.newArrayList();
-                    var11.addAll(method_10859(var4, var5));
-                    var11.addAll(method_10863(var4));
-                    var11.addAll(method_10868(var4));
-                    var11.addAll(method_10869(var4));
-                    var11.addAll(method_10870(var4));
-                    var11.addAll(method_10871(var4));
-                    var11.addAll(method_10857(var4, var6));
-                    var11.addAll(method_10872(var4));
-                    var8.addAll(method_10858(var4, var2, var11, var5, var10, var6));
+            for (World world : list) {
+                if (world != null) {
+                    List<Predicate<Entity>> list3 = Lists.newArrayList();
+                    list3.addAll(method_10859(map, string2));
+                    list3.addAll(method_10863(map));
+                    list3.addAll(method_10868(map));
+                    list3.addAll(method_10869(map));
+                    list3.addAll(method_10870(map));
+                    list3.addAll(method_10871(map));
+                    list3.addAll(method_10857(map, blockPos));
+                    list3.addAll(method_10872(map));
+                    list2.addAll(method_10858(map, class_, list3, string2, world, blockPos));
                 }
             }
 
-            return method_10856(var8, var4, var0, var2, var5, var6);
+            return method_10856(list2, map, source, class_, string2, blockPos);
         } else {
             return Collections.emptyList();
         }
     }
 
-    private static List method_10862(CommandSource var0, Map var1) {
-        ArrayList var2 = Lists.newArrayList();
-        if (method_10873(var1)) {
-            var2.add(var0.getWorld());
+    private static List<World> method_10862(CommandSource commandSource, Map<String, String> map) {
+        List<World> list = Lists.newArrayList();
+        if (method_10873(map)) {
+            list.add(commandSource.getWorld());
         } else {
-            Collections.addAll(var2, MinecraftServer.getServer().worlds);
+            Collections.addAll(list, MinecraftServer.getServer().worlds);
         }
 
-        return var2;
+        return list;
     }
 
-    private static boolean method_10867(CommandSource var0, Map var1) {
-        String var2 = method_10865(var1, "type");
-        var2 = var2 != null && var2.startsWith("!") ? var2.substring(1) : var2;
-        if (var2 != null && !EntityType.isEntityRegistered(var2)) {
-            TranslatableText var3 = new TranslatableText("commands.generic.entity.invalidType", var2);
-            var3.getStyle().setFormatting(Formatting.RED);
-            var0.sendMessage(var3);
+    private static <T extends Entity> boolean method_10867(CommandSource commandSource, Map<String, String> map) {
+        String string = method_10865(map, "type");
+        string = string != null && string.startsWith("!") ? string.substring(1) : string;
+        if (string != null && !EntityType.isEntityRegistered(string)) {
+            TranslatableText translatableText = new TranslatableText("commands.generic.entity.invalidType", string);
+            translatableText.getStyle().setFormatting(Formatting.RED);
+            commandSource.sendMessage(translatableText);
             return false;
         } else {
             return true;
         }
     }
 
-    private static List method_10859(Map var0, String var1) {
-        ArrayList var2 = Lists.newArrayList();
-        String var3 = method_10865(var0, "type");
-        boolean var4 = var3 != null && var3.startsWith("!");
-        if (var4) {
-            var3 = var3.substring(1);
+    private static List<Predicate<Entity>> method_10859(Map<String, String> map, String string) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string2 = method_10865(map, "type");
+        final boolean bl = string2 != null && string2.startsWith("!");
+        if (bl) {
+            string2 = string2.substring(1);
         }
 
-        String var5 = var3;
-        boolean var6 = !var1.equals("e");
-        boolean var7 = var1.equals("r") && var3 != null;
-        if ((var3 == null || !var1.equals("e")) && !var7) {
-            if (var6) {
-                var2.add(new class_4586());
+        final String string3 = string2;
+        boolean bl2 = !string.equals("e");
+        boolean bl3 = string.equals("r") && string2 != null;
+        if ((string2 == null || !string.equals("e")) && !bl3) {
+            if (bl2) {
+                list.add(new Predicate<Entity>() {
+                    public boolean apply(Entity entity) {
+                        return entity instanceof PlayerEntity;
+                    }
+                });
             }
         } else {
-            var2.add(new class_4549(var5, var4));
-        }
-
-        return var2;
-    }
-
-    private static List method_10863(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        int var2 = method_10860(var0, "lm", -1);
-        int var3 = method_10860(var0, "l", -1);
-        if (var2 > -1 || var3 > -1) {
-            var1.add(new class_4595(var2, var3));
-        }
-
-        return var1;
-    }
-
-    private static List method_10868(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        int var2 = method_10860(var0, "m", GameMode.NOT_SET.getGameModeId());
-        if (var2 != GameMode.NOT_SET.getGameModeId()) {
-            var1.add(new class_4596(var2));
-        }
-
-        return var1;
-    }
-
-    private static List method_10869(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        String var2 = method_10865(var0, "team");
-        boolean var3 = var2 != null && var2.startsWith("!");
-        if (var3) {
-            var2 = var2.substring(1);
-        }
-
-        String var4 = var2;
-        if (var2 != null) {
-            var1.add(new class_4599(var4, var3));
-        }
-
-        return var1;
-    }
-
-    private static List method_10870(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        Map var2 = method_4728(var0);
-        if (var2 != null && var2.size() > 0) {
-            var1.add(new class_4601(var2));
-        }
-
-        return var1;
-    }
-
-    private static List method_10871(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        String var2 = method_10865(var0, "name");
-        boolean var3 = var2 != null && var2.startsWith("!");
-        if (var3) {
-            var2 = var2.substring(1);
-        }
-
-        String var4 = var2;
-        if (var2 != null) {
-            var1.add(new class_4608(var4, var3));
-        }
-
-        return var1;
-    }
-
-    private static List method_10857(Map var0, BlockPos var1) {
-        ArrayList var2 = Lists.newArrayList();
-        int var3 = method_10860(var0, "rm", -1);
-        int var4 = method_10860(var0, "r", -1);
-        if (var1 != null && (var3 >= 0 || var4 >= 0)) {
-            int var5 = var3 * var3;
-            int var6 = var4 * var4;
-            var2.add(new class_4613(var1, var3, var5, var4, var6));
-        }
-
-        return var2;
-    }
-
-    private static List method_10872(Map var0) {
-        ArrayList var1 = Lists.newArrayList();
-        if (var0.containsKey("rym") || var0.containsKey("ry")) {
-            int var2 = method_10854(method_10860(var0, "rym", 0));
-            int var3 = method_10854(method_10860(var0, "ry", 359));
-            var1.add(new class_4616(var2, var3));
-        }
-
-        if (var0.containsKey("rxm") || var0.containsKey("rx")) {
-            int var4 = method_10854(method_10860(var0, "rxm", 0));
-            int var5 = method_10854(method_10860(var0, "rx", 359));
-            var1.add(new class_4557(var4, var5));
-        }
-
-        return var1;
-    }
-
-    private static List method_10858(Map var0, Class var1, List var2, String var3, World var4, BlockPos var5) {
-        ArrayList var6 = Lists.newArrayList();
-        String var7 = method_10865(var0, "type");
-        var7 = var7 != null && var7.startsWith("!") ? var7.substring(1) : var7;
-        boolean var8 = !var3.equals("e");
-        boolean var9 = var3.equals("r") && var7 != null;
-        int var10 = method_10860(var0, "dx", 0);
-        int var11 = method_10860(var0, "dy", 0);
-        int var12 = method_10860(var0, "dz", 0);
-        int var13 = method_10860(var0, "r", -1);
-        Predicate var14 = Predicates.and(var2);
-        Predicate var15 = Predicates.and(EntityPredicate.VALID_ENTITY, var14);
-        if (var5 != null) {
-            int var16 = var4.playerEntities.size();
-            int var17 = var4.loadedEntities.size();
-            boolean var18 = var16 < var17 / 16;
-            if (var0.containsKey("dx") || var0.containsKey("dy") || var0.containsKey("dz")) {
-                Box var22 = method_10855(var5, var10, var11, var12);
-                if (var8 && var18 && !var9) {
-                    class_4560 var20 = new class_4560(var22);
-                    var6.addAll(var4.method_8536(var1, Predicates.and(var15, var20)));
-                } else {
-                    var6.addAll(var4.getEntitiesInBox(var1, var22, var15));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return EntityType.equals(entity, string3) != bl;
                 }
-            } else if (var13 >= 0) {
-                Box var19 = new Box(
-                    var5.getX() - var13, var5.getY() - var13, var5.getZ() - var13, var5.getX() + var13 + 1, var5.getY() + var13 + 1, var5.getZ() + var13 + 1
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10863(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = method_10860(map, "lm", -1);
+        final int j = method_10860(map, "l", -1);
+        if (i > -1 || j > -1) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof ServerPlayerEntity)) {
+                        return false;
+                    }
+
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                    return (i <= -1 || serverPlayerEntity.experienceLevel >= i) && (j <= -1 || serverPlayerEntity.experienceLevel <= j);
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10868(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = method_10860(map, "m", LevelInfo.GameMode.NOT_SET.getId());
+        if (i != LevelInfo.GameMode.NOT_SET.getId()) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof ServerPlayerEntity)) {
+                        return false;
+                    }
+
+                    ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
+                    return serverPlayerEntity.interactionManager.getGameMode().getId() == i;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10869(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string = method_10865(map, "team");
+        final boolean bl = string != null && string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        final String string2 = string;
+        if (string != null) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    if (!(entity instanceof LivingEntity)) {
+                        return false;
+                    }
+
+                    LivingEntity livingEntity = (LivingEntity)entity;
+                    AbstractTeam abstractTeam = livingEntity.getScoreboardTeam();
+                    String stringx = abstractTeam == null ? "" : abstractTeam.getName();
+                    return stringx.equals(string2) != bl;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10870(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final Map<String, Integer> map2 = method_4728(map);
+        if (map2 != null && map2.size() > 0) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    Scoreboard scoreboard = MinecraftServer.getServer().getWorld(0).getScoreboard();
+
+                    for (Entry<String, Integer> entry : map2.entrySet()) {
+                        String string = entry.getKey();
+                        boolean bl = false;
+                        if (string.endsWith("_min") && string.length() > 4) {
+                            bl = true;
+                            string = string.substring(0, string.length() - 4);
+                        }
+
+                        ScoreboardObjective scoreboardObjective = scoreboard.getNullableObjective(string);
+                        if (scoreboardObjective == null) {
+                            return false;
+                        }
+
+                        String string2 = entity instanceof ServerPlayerEntity ? entity.getTranslationKey() : entity.getUuid().toString();
+                        if (!scoreboard.playerHasObjective(string2, scoreboardObjective)) {
+                            return false;
+                        }
+
+                        ScoreboardPlayerScore scoreboardPlayerScore = scoreboard.getPlayerScore(string2, scoreboardObjective);
+                        int i = scoreboardPlayerScore.getScore();
+                        if (i < entry.getValue() && bl) {
+                            return false;
+                        }
+
+                        if (i > entry.getValue() && !bl) {
+                            return false;
+                        }
+                    }
+
+                    return true;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10871(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string = method_10865(map, "name");
+        final boolean bl = string != null && string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        final String string2 = string;
+        if (string != null) {
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return entity.getTranslationKey().equals(string2) != bl;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10857(Map<String, String> map, final BlockPos blockPos) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        final int i = method_10860(map, "rm", -1);
+        final int j = method_10860(map, "r", -1);
+        if (blockPos != null && (i >= 0 || j >= 0)) {
+            final int k = i * i;
+            final int l = j * j;
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int ix = (int)entity.squaredDistanceToCenter(blockPos);
+                    return (i < 0 || ix >= k) && (j < 0 || ix <= l);
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> method_10872(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        if (map.containsKey("rym") || map.containsKey("ry")) {
+            final int i = method_10854(method_10860(map, "rym", 0));
+            final int j = method_10854(method_10860(map, "ry", 359));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int ix = PlayerSelector.method_10854((int)Math.floor(entity.yaw));
+                    return i > j ? ix >= i || ix <= j : ix >= i && ix <= j;
+                }
+            });
+        }
+
+        if (map.containsKey("rxm") || map.containsKey("rx")) {
+            final int k = method_10854(method_10860(map, "rxm", 0));
+            final int l = method_10854(method_10860(map, "rx", 359));
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    int i = PlayerSelector.method_10854((int)Math.floor(entity.pitch));
+                    return k > l ? i >= k || i <= l : i >= k && i <= l;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static <T extends Entity> List<T> method_10858(
+        Map<String, String> map, Class<? extends T> class_, List<Predicate<Entity>> list, String string, World world, BlockPos blockPos
+    ) {
+        List<T> list2 = Lists.newArrayList();
+        String string2 = method_10865(map, "type");
+        string2 = string2 != null && string2.startsWith("!") ? string2.substring(1) : string2;
+        boolean bl = !string.equals("e");
+        boolean bl2 = string.equals("r") && string2 != null;
+        int i = method_10860(map, "dx", 0);
+        int j = method_10860(map, "dy", 0);
+        int k = method_10860(map, "dz", 0);
+        int l = method_10860(map, "r", -1);
+        Predicate<Entity> predicate = Predicates.and(list);
+        Predicate<Entity> predicate2 = Predicates.and(EntityPredicate.VALID_ENTITY, predicate);
+        if (blockPos != null) {
+            int m = world.playerEntities.size();
+            int n = world.loadedEntities.size();
+            boolean bl3 = m < n / 16;
+            if (map.containsKey("dx") || map.containsKey("dy") || map.containsKey("dz")) {
+                final Box box = method_10855(blockPos, i, j, k);
+                if (bl && bl3 && !bl2) {
+                    Predicate<Entity> predicate3 = new Predicate<Entity>() {
+                        public boolean apply(Entity entity) {
+                            return entity.x < box.minX || entity.y < box.minY || entity.z < box.minZ
+                                ? false
+                                : !(entity.x >= box.maxX) && !(entity.y >= box.maxY) && !(entity.z >= box.maxZ);
+                        }
+                    };
+                    list2.addAll(world.method_8536(class_, Predicates.and(predicate2, predicate3)));
+                } else {
+                    list2.addAll(world.getEntitiesInBox(class_, box, predicate2));
+                }
+            } else if (l >= 0) {
+                Box box2 = new Box(
+                    blockPos.getX() - l, blockPos.getY() - l, blockPos.getZ() - l, blockPos.getX() + l + 1, blockPos.getY() + l + 1, blockPos.getZ() + l + 1
                 );
-                if (var8 && var18 && !var9) {
-                    var6.addAll(var4.method_8536(var1, var15));
+                if (bl && bl3 && !bl2) {
+                    list2.addAll(world.method_8536(class_, predicate2));
                 } else {
-                    var6.addAll(var4.getEntitiesInBox(var1, var19, var15));
+                    list2.addAll(world.getEntitiesInBox(class_, box2, predicate2));
                 }
-            } else if (var3.equals("a")) {
-                var6.addAll(var4.method_8536(var1, var14));
-            } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
-                var6.addAll(var4.method_8514(var1, var15));
+            } else if (string.equals("a")) {
+                list2.addAll(world.method_8536(class_, predicate));
+            } else if (!string.equals("p") && (!string.equals("r") || bl2)) {
+                list2.addAll(world.method_8514(class_, predicate2));
             } else {
-                var6.addAll(var4.method_8536(var1, var15));
+                list2.addAll(world.method_8536(class_, predicate2));
             }
-        } else if (var3.equals("a")) {
-            var6.addAll(var4.method_8536(var1, var14));
-        } else if (!var3.equals("p") && (!var3.equals("r") || var9)) {
-            var6.addAll(var4.method_8514(var1, var15));
+        } else if (string.equals("a")) {
+            list2.addAll(world.method_8536(class_, predicate));
+        } else if (!string.equals("p") && (!string.equals("r") || bl2)) {
+            list2.addAll(world.method_8514(class_, predicate2));
         } else {
-            var6.addAll(var4.method_8536(var1, var15));
+            list2.addAll(world.method_8536(class_, predicate2));
         }
 
-        return var6;
+        return list2;
     }
 
-    private static List method_10856(List var0, Map var1, CommandSource var2, Class var3, String var4, BlockPos var5) {
-        int var6 = method_10860(var1, "c", !var4.equals("a") && !var4.equals("e") ? 1 : 0);
-        if (!var4.equals("p") && !var4.equals("a") && !var4.equals("e")) {
-            if (var4.equals("r")) {
-                Collections.shuffle(var0);
+    private static <T extends Entity> List<T> method_10856(
+        List<T> list, Map<String, String> map, CommandSource commandSource, Class<? extends T> class_, String string, final BlockPos blockPos
+    ) {
+        int i = method_10860(map, "c", !string.equals("a") && !string.equals("e") ? 1 : 0);
+        if (!string.equals("p") && !string.equals("a") && !string.equals("e")) {
+            if (string.equals("r")) {
+                Collections.shuffle(list);
             }
-        } else if (var5 != null) {
-            Collections.sort(var0, new class_4573(var5));
+        } else if (blockPos != null) {
+            Collections.sort(list, new Comparator<Entity>() {
+                public int compare(Entity entity, Entity entity2) {
+                    return ComparisonChain.start().compare(entity.squaredDistanceTo(blockPos), entity2.squaredDistanceTo(blockPos)).result();
+                }
+            });
         }
 
-        Entity var7 = var2.getEntity();
-        if (var7 != null && var3.isAssignableFrom(var7.getClass()) && var6 == 1 && var0.contains(var7) && !"r".equals(var4)) {
-            var0 = Lists.newArrayList(var7);
+        Entity entity = commandSource.getEntity();
+        if (entity != null && class_.isAssignableFrom(entity.getClass()) && i == 1 && list.contains(entity) && !"r".equals(string)) {
+            list = Lists.newArrayList((T[])(new Entity[]{entity}));
         }
 
-        if (var6 != 0) {
-            if (var6 < 0) {
-                Collections.reverse(var0);
+        if (i != 0) {
+            if (i < 0) {
+                Collections.reverse(list);
             }
 
-            var0 = var0.subList(0, Math.min(Math.abs(var6), var0.size()));
+            list = list.subList(0, Math.min(Math.abs(i), list.size()));
         }
 
-        return var0;
+        return list;
     }
 
-    private static Box method_10855(BlockPos var0, int var1, int var2, int var3) {
-        boolean var4 = var1 < 0;
-        boolean var5 = var2 < 0;
-        boolean var6 = var3 < 0;
-        int var7 = var0.getX() + (var4 ? var1 : 0);
-        int var8 = var0.getY() + (var5 ? var2 : 0);
-        int var9 = var0.getZ() + (var6 ? var3 : 0);
-        int var10 = var0.getX() + (var4 ? 0 : var1) + 1;
-        int var11 = var0.getY() + (var5 ? 0 : var2) + 1;
-        int var12 = var0.getZ() + (var6 ? 0 : var3) + 1;
-        return new Box(var7, var8, var9, var10, var11, var12);
+    private static Box method_10855(BlockPos blockPos, int i, int j, int k) {
+        boolean bl = i < 0;
+        boolean bl2 = j < 0;
+        boolean bl3 = k < 0;
+        int l = blockPos.getX() + (bl ? i : 0);
+        int m = blockPos.getY() + (bl2 ? j : 0);
+        int n = blockPos.getZ() + (bl3 ? k : 0);
+        int o = blockPos.getX() + (bl ? 0 : i) + 1;
+        int p = blockPos.getY() + (bl2 ? 0 : j) + 1;
+        int q = blockPos.getZ() + (bl3 ? 0 : k) + 1;
+        return new Box(l, m, n, o, p, q);
     }
 
-    public static int method_10854(int var0) {
-        var0 %= 360;
-        if (var0 >= 160) {
-            var0 -= 360;
+    public static int method_10854(int i) {
+        i %= 360;
+        if (i >= 160) {
+            i -= 360;
         }
 
-        if (var0 < 0) {
-            var0 += 360;
+        if (i < 0) {
+            i += 360;
         }
 
-        return var0;
+        return i;
     }
 
-    private static BlockPos method_10864(Map var0, BlockPos var1) {
-        return new BlockPos(method_10860(var0, "x", var1.getX()), method_10860(var0, "y", var1.getY()), method_10860(var0, "z", var1.getZ()));
+    private static BlockPos method_10864(Map<String, String> map, BlockPos blockPos) {
+        return new BlockPos(method_10860(map, "x", blockPos.getX()), method_10860(map, "y", blockPos.getY()), method_10860(map, "z", blockPos.getZ()));
     }
 
-    private static boolean method_10873(Map var0) {
-        for (String var2 : positionsPattern) {
-            if (var0.containsKey(var2)) {
+    private static boolean method_10873(Map<String, String> map) {
+        for (String string : positionsPattern) {
+            if (map.containsKey(string)) {
                 return true;
             }
         }
@@ -360,81 +460,81 @@ public class PlayerSelector {
         return false;
     }
 
-    private static int method_10860(Map var0, String var1, int var2) {
-        return var0.containsKey(var1) ? MathHelper.parseInt((String)var0.get(var1), var2) : var2;
+    private static int method_10860(Map<String, String> map, String string, int i) {
+        return map.containsKey(string) ? MathHelper.parseInt(map.get(string), i) : i;
     }
 
-    private static String method_10865(Map var0, String var1) {
-        return (String)var0.get(var1);
+    private static String method_10865(Map<String, String> map, String string) {
+        return map.get(string);
     }
 
-    public static Map method_4728(Map var0) {
-        HashMap var1 = Maps.newHashMap();
+    public static Map<String, Integer> method_4728(Map<String, String> map) {
+        Map<String, Integer> map2 = Maps.newHashMap();
 
-        for (String var3 : var0.keySet()) {
-            if (var3.startsWith("score_") && var3.length() > "score_".length()) {
-                var1.put(var3.substring("score_".length()), MathHelper.parseInt((String)var0.get(var3), 1));
+        for (String string : map.keySet()) {
+            if (string.startsWith("score_") && string.length() > "score_".length()) {
+                map2.put(string.substring("score_".length()), MathHelper.parseInt(map.get(string), 1));
             }
         }
 
-        return var1;
+        return map2;
     }
 
-    public static boolean method_4088(String var0) {
-        Matcher var1 = field_4946.matcher(var0);
-        if (!var1.matches()) {
+    public static boolean method_4088(String string) {
+        Matcher matcher = field_4946.matcher(string);
+        if (!matcher.matches()) {
             return false;
         }
 
-        Map var2 = method_4098(var1.group(2));
-        String var3 = var1.group(1);
-        int var4 = !"a".equals(var3) && !"e".equals(var3) ? 1 : 0;
-        return method_10860(var2, "c", var4) != 1;
+        Map<String, String> map = method_4098(matcher.group(2));
+        String string2 = matcher.group(1);
+        int i = !"a".equals(string2) && !"e".equals(string2) ? 1 : 0;
+        return method_10860(map, "c", i) != 1;
     }
 
-    public static boolean method_4091(String var0) {
-        return field_4946.matcher(var0).matches();
+    public static boolean method_4091(String args) {
+        return field_4946.matcher(args).matches();
     }
 
-    private static Map method_4098(String var0) {
-        HashMap var1 = Maps.newHashMap();
-        if (var0 == null) {
-            return var1;
+    private static Map<String, String> method_4098(String string) {
+        Map<String, String> map = Maps.newHashMap();
+        if (string == null) {
+            return map;
         }
 
-        int var2 = 0;
-        int var3 = -1;
+        int i = 0;
+        int j = -1;
 
-        for (Matcher var4 = field_4947.matcher(var0); var4.find(); var3 = var4.end()) {
-            String var5 = null;
-            switch (var2++) {
+        for (Matcher matcher = field_4947.matcher(string); matcher.find(); j = matcher.end()) {
+            String string2 = null;
+            switch (i++) {
                 case 0:
-                    var5 = "x";
+                    string2 = "x";
                     break;
                 case 1:
-                    var5 = "y";
+                    string2 = "y";
                     break;
                 case 2:
-                    var5 = "z";
+                    string2 = "z";
                     break;
                 case 3:
-                    var5 = "r";
+                    string2 = "r";
             }
 
-            if (var5 != null && var4.group(1).length() > 0) {
-                var1.put(var5, var4.group(1));
-            }
-        }
-
-        if (var3 < var0.length()) {
-            Matcher var6 = field_4948.matcher(var3 == -1 ? var0 : var0.substring(var3));
-
-            while (var6.find()) {
-                var1.put(var6.group(1), var6.group(2));
+            if (string2 != null && matcher.group(1).length() > 0) {
+                map.put(string2, matcher.group(1));
             }
         }
 
-        return var1;
+        if (j < string.length()) {
+            Matcher matcher2 = field_4948.matcher(j == -1 ? string : string.substring(j));
+
+            while (matcher2.find()) {
+                map.put(matcher2.group(1), matcher2.group(2));
+            }
+        }
+
+        return map;
     }
 }
 

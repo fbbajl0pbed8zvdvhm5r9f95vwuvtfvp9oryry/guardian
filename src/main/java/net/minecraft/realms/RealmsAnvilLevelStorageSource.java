@@ -1,10 +1,10 @@
 package net.minecraft.realms;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.ClientException;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.level.storage.LevelStorageAccess;
 import net.minecraft.world.level.storage.LevelSummary;
@@ -13,54 +13,54 @@ import net.minecraft.world.level.storage.LevelSummary;
 public class RealmsAnvilLevelStorageSource {
     private LevelStorageAccess levelStorageSource;
 
-    public RealmsAnvilLevelStorageSource(LevelStorageAccess var1) {
-        this.levelStorageSource = var1;
+    public RealmsAnvilLevelStorageSource(LevelStorageAccess levelStorageAccess) {
+        this.levelStorageSource = levelStorageAccess;
     }
 
     public String getName() {
         return this.levelStorageSource.getFormat();
     }
 
-    public boolean levelExists(String var1) {
-        return this.levelStorageSource.levelExists(var1);
+    public boolean levelExists(String name) {
+        return this.levelStorageSource.levelExists(name);
     }
 
-    public boolean convertLevel(String var1, ProgressListener var2) {
-        return this.levelStorageSource.convert(var1, var2);
+    public boolean convertLevel(String worldName, ProgressListener progressListener) {
+        return this.levelStorageSource.convert(worldName, progressListener);
     }
 
-    public boolean requiresConversion(String var1) {
-        return this.levelStorageSource.needsConversion(var1);
+    public boolean requiresConversion(String worldName) {
+        return this.levelStorageSource.needsConversion(worldName);
     }
 
-    public boolean isNewLevelIdAcceptable(String var1) {
-        return this.levelStorageSource.isLevelNameValid(var1);
+    public boolean isNewLevelIdAcceptable(String name) {
+        return this.levelStorageSource.isLevelNameValid(name);
     }
 
-    public boolean deleteLevel(String var1) {
-        return this.levelStorageSource.deleteLevel(var1);
+    public boolean deleteLevel(String name) {
+        return this.levelStorageSource.deleteLevel(name);
     }
 
-    public boolean isConvertible(String var1) {
-        return this.levelStorageSource.isConvertible(var1);
+    public boolean isConvertible(String worldName) {
+        return this.levelStorageSource.isConvertible(worldName);
     }
 
-    public void renameLevel(String var1, String var2) {
-        this.levelStorageSource.renameLevel(var1, var2);
+    public void renameLevel(String oldName, String newName) {
+        this.levelStorageSource.renameLevel(oldName, newName);
     }
 
     public void clearAll() {
         this.levelStorageSource.clearAll();
     }
 
-    public List getLevelList() {
-        ArrayList var1 = Lists.newArrayList();
+    public List<RealmsLevelSummary> getLevelList() throws ClientException {
+        List<RealmsLevelSummary> list = Lists.newArrayList();
 
-        for (LevelSummary var3 : this.levelStorageSource.getLevelList()) {
-            var1.add(new RealmsLevelSummary(var3));
+        for (LevelSummary levelSummary : this.levelStorageSource.getLevelList()) {
+            list.add(new RealmsLevelSummary(levelSummary));
         }
 
-        return var1;
+        return list;
     }
 }
 

@@ -6,8 +6,8 @@ import net.minecraft.entity.ai.pathing.MobNavigation;
 public class AvoidSunlightGoal extends Goal {
     private PathAwareEntity entity;
 
-    public AvoidSunlightGoal(PathAwareEntity var1) {
-        this.entity = var1;
+    public AvoidSunlightGoal(PathAwareEntity pathAwareEntity) {
+        this.entity = pathAwareEntity;
     }
 
     @Override

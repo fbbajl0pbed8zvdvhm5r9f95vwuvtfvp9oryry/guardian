@@ -9,10 +9,10 @@ import net.minecraft.world.level.LevelProperties;
 
 public class DemoServerWorld extends ServerWorld {
     private static final long SEED = "North Carolina".hashCode();
-    public static final LevelInfo INFO = new LevelInfo(SEED, GameMode.SURVIVAL, true, false, LevelGeneratorType.DEFAULT).setBonusChest();
+    public static final LevelInfo INFO = new LevelInfo(SEED, LevelInfo.GameMode.SURVIVAL, true, false, LevelGeneratorType.DEFAULT).setBonusChest();
 
-    public DemoServerWorld(MinecraftServer var1, SaveHandler var2, LevelProperties var3, int var4, Profiler var5) {
-        super(var1, var2, var3, var4, var5);
+    public DemoServerWorld(MinecraftServer minecraftServer, SaveHandler saveHandler, LevelProperties levelProperties, int i, Profiler profiler) {
+        super(minecraftServer, saveHandler, levelProperties, i, profiler);
         this.levelProperties.copyFrom(INFO);
     }
 }

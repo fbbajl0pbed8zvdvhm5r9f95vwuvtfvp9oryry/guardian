@@ -29,8 +29,8 @@ public class ChickenEntity extends AnimalEntity {
     public int eggLayTime;
     public boolean jockey;
 
-    public ChickenEntity(World var1) {
-        super(var1);
+    public ChickenEntity(World world) {
+        super(world);
         this.setBounds(0.4F, 0.7F);
         this.eggLayTime = this.random.nextInt(6000) + 6000;
         this.goals.add(0, new SwimGoal(this));
@@ -80,7 +80,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    public void handleFallDamage(float var1, float var2) {
+    public void handleFallDamage(float fallDistance, float damageMultiplier) {
     }
 
     @Override
@@ -99,7 +99,7 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos var1, Block var2) {
+    protected void playStepSound(BlockPos pos, Block block) {
         this.playSound("mob.chicken.step", 0.15F, 1.0F);
     }
 
@@ -109,10 +109,10 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropLoot(boolean var1, int var2) {
-        int var3 = this.random.nextInt(3) + this.random.nextInt(1 + var2);
+    protected void dropLoot(boolean allowDrops, int lootingMultiplier) {
+        int i = this.random.nextInt(3) + this.random.nextInt(1 + lootingMultiplier);
 
-        for (int var4 = 0; var4 < var3; var4++) {
+        for (int j = 0; j < i; j++) {
             this.dropItem(Items.FEATHER, 1);
         }
 
@@ -123,34 +123,34 @@ public class ChickenEntity extends AnimalEntity {
         }
     }
 
-    public ChickenEntity breed(PassiveEntity var1) {
+    public ChickenEntity breed(PassiveEntity passiveEntity) {
         return new ChickenEntity(this.world);
     }
 
     @Override
-    public boolean isBreedingItem(ItemStack var1) {
-        return var1 != null && var1.getItem() == Items.WHEAT_SEEDS;
+    public boolean isBreedingItem(ItemStack stack) {
+        return stack != null && stack.getItem() == Items.WHEAT_SEEDS;
     }
 
     @Override
-    public void readCustomDataFromNbt(NbtCompound var1) {
-        super.readCustomDataFromNbt(var1);
-        this.jockey = var1.getBoolean("IsChickenJockey");
-        if (var1.contains("EggLayTime")) {
-            this.eggLayTime = var1.getInt("EggLayTime");
+    public void readCustomDataFromNbt(NbtCompound nbt) {
+        super.readCustomDataFromNbt(nbt);
+        this.jockey = nbt.getBoolean("IsChickenJockey");
+        if (nbt.contains("EggLayTime")) {
+            this.eggLayTime = nbt.getInt("EggLayTime");
         }
     }
 
     @Override
-    protected int getXpToDrop(PlayerEntity var1) {
-        return this.hasJockey() ? 10 : super.getXpToDrop(var1);
+    protected int getXpToDrop(PlayerEntity player) {
+        return this.hasJockey() ? 10 : super.getXpToDrop(player);
     }
 
     @Override
-    public void writeCustomDataToNbt(NbtCompound var1) {
-        super.writeCustomDataToNbt(var1);
-        var1.putBoolean("IsChickenJockey", this.jockey);
-        var1.putInt("EggLayTime", this.eggLayTime);
+    public void writeCustomDataToNbt(NbtCompound nbt) {
+        super.writeCustomDataToNbt(nbt);
+        nbt.putBoolean("IsChickenJockey", this.jockey);
+        nbt.putInt("EggLayTime", this.eggLayTime);
     }
 
     @Override
@@ -161,11 +161,11 @@ public class ChickenEntity extends AnimalEntity {
     @Override
     public void updatePassengerPosition() {
         super.updatePassengerPosition();
-        float var1 = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-        float var2 = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
-        float var3 = 0.1F;
-        float var4 = 0.0F;
-        this.rider.updatePosition(this.x + var3 * var1, this.y + this.height * 0.5F + this.rider.getHeightOffset() + var4, this.z - var3 * var2);
+        float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+        float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+        float h = 0.1F;
+        float i = 0.0F;
+        this.rider.updatePosition(this.x + h * f, this.y + this.height * 0.5F + this.rider.getHeightOffset() + i, this.z - h * g);
         if (this.rider instanceof LivingEntity) {
             ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
         }
@@ -175,8 +175,8 @@ public class ChickenEntity extends AnimalEntity {
         return this.jockey;
     }
 
-    public void setHasJockey(boolean var1) {
-        this.jockey = var1;
+    public void setHasJockey(boolean hasJockey) {
+        this.jockey = hasJockey;
     }
 }
 

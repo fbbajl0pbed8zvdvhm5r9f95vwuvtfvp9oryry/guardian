@@ -14,28 +14,28 @@ import net.minecraft.world.World;
 
 public class LilyPadBlock extends PlantBlock {
     protected LilyPadBlock() {
-        float var1 = 0.5F;
-        float var2 = 0.015625F;
-        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, var2, 0.5F + var1);
+        float f = 0.5F;
+        float g = 0.015625F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
         this.setItemGroup(ItemGroup.DECORATIONS);
     }
 
     @Override
-    public void appendCollisionBoxes(World var1, BlockPos var2, BlockState var3, Box var4, List var5, Entity var6) {
-        if (var6 == null || !(var6 instanceof BoatEntity)) {
-            super.appendCollisionBoxes(var1, var2, var3, var4, var5, var6);
+    public void appendCollisionBoxes(World world, BlockPos pos, BlockState state, Box box, List<Box> list, Entity entity) {
+        if (entity == null || !(entity instanceof BoatEntity)) {
+            super.appendCollisionBoxes(world, pos, state, box, list, entity);
         }
     }
 
     @Override
-    public Box getCollisionBox(World var1, BlockPos var2, BlockState var3) {
+    public Box getCollisionBox(World world, BlockPos pos, BlockState state) {
         return new Box(
-            var2.getX() + this.boundingBoxMinX,
-            var2.getY() + this.boundingBoxMinY,
-            var2.getZ() + this.boundingBoxMinZ,
-            var2.getX() + this.boundingBoxMaxX,
-            var2.getY() + this.boundingBoxMaxY,
-            var2.getZ() + this.boundingBoxMaxZ
+            pos.getX() + this.boundingBoxMinX,
+            pos.getY() + this.boundingBoxMinY,
+            pos.getZ() + this.boundingBoxMinZ,
+            pos.getX() + this.boundingBoxMaxX,
+            pos.getY() + this.boundingBoxMaxY,
+            pos.getZ() + this.boundingBoxMaxZ
         );
     }
 
@@ -47,33 +47,33 @@ public class LilyPadBlock extends PlantBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getColor(BlockState var1) {
+    public int getColor(BlockState state) {
         return 7455580;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getBlockColor(BlockView var1, BlockPos var2, int var3) {
+    public int getBlockColor(BlockView view, BlockPos pos, int id) {
         return 2129968;
     }
 
     @Override
-    protected boolean canPlantOnTop(Block var1) {
-        return var1 == Blocks.WATER;
+    protected boolean canPlantOnTop(Block block) {
+        return block == Blocks.WATER;
     }
 
     @Override
-    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
-        if (var2.getY() >= 0 && var2.getY() < 256) {
-            BlockState var4 = var1.getBlockState(var2.down());
-            return var4.getBlock().getMaterial() == Material.WATER && (Integer)var4.get(AbstractFluidBlock.LEVEL) == 0;
+    public boolean canPlantAt(World world, BlockPos pos, BlockState state) {
+        if (pos.getY() >= 0 && pos.getY() < 256) {
+            BlockState blockState = world.getBlockState(pos.down());
+            return blockState.getBlock().getMaterial() == Material.WATER && blockState.get(AbstractFluidBlock.LEVEL) == 0;
         } else {
             return false;
         }
     }
 
     @Override
-    public int getData(BlockState var1) {
+    public int getData(BlockState state) {
         return 0;
     }
 }

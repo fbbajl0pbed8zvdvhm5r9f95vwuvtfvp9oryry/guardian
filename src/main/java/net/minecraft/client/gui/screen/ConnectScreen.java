@@ -1,16 +1,22 @@
 package net.minecraft.client.gui.screen;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4739;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.NetworkState;
 import net.minecraft.network.ServerAddress;
+import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
 import net.minecraft.text.LiteralText;
+import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -22,25 +28,76 @@ public class ConnectScreen extends Screen {
     private boolean connectingCancelled;
     private final Screen parent;
 
-    public ConnectScreen(Screen var1, MinecraftClient var2, ServerInfo var3) {
-        this.client = var2;
-        this.parent = var1;
-        ServerAddress var4 = ServerAddress.parse(var3.address);
-        var2.connect(null);
-        var2.setCurrentServerEntry(var3);
-        this.connect(var4.getAddress(), var4.getPort());
+    public ConnectScreen(Screen screen, MinecraftClient minecraftClient, ServerInfo serverInfo) {
+        this.client = minecraftClient;
+        this.parent = screen;
+        ServerAddress serverAddress = ServerAddress.parse(serverInfo.address);
+        minecraftClient.connect(null);
+        minecraftClient.setCurrentServerEntry(serverInfo);
+        this.connect(serverAddress.getAddress(), serverAddress.getPort());
     }
 
-    public ConnectScreen(Screen var1, MinecraftClient var2, String var3, int var4) {
-        this.client = var2;
-        this.parent = var1;
-        var2.connect(null);
-        this.connect(var3, var4);
+    public ConnectScreen(Screen screen, MinecraftClient minecraftClient, String string, int i) {
+        this.client = minecraftClient;
+        this.parent = screen;
+        minecraftClient.connect(null);
+        this.connect(string, i);
     }
 
-    private void connect(String var1, int var2) {
-        LOGGER.info("Connecting to " + var1 + ", " + var2);
-        new class_4739(this, "Server Connector #" + CONNECTOR_THREADS_COUNT.incrementAndGet(), var1, var2).start();
+    private void connect(final String address, final int port) {
+        LOGGER.info("Connecting to " + address + ", " + port);
+        (new Thread("Server Connector #" + CONNECTOR_THREADS_COUNT.incrementAndGet()) {
+                @Override
+                public void run() {
+                    InetAddress inetAddress = null;
+
+                    try {
+                        if (ConnectScreen.this.connectingCancelled) {
+                            return;
+                        }
+
+                        inetAddress = InetAddress.getByName(address);
+                        ConnectScreen.this.connection = ClientConnection.connect(
+                            inetAddress, port, ConnectScreen.this.client.options.shouldUseNativeTransport()
+                        );
+                        ConnectScreen.this.connection
+                            .setPacketListener(
+                                new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.client, ConnectScreen.this.parent)
+                            );
+                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(47, address, port, NetworkState.LOGIN));
+                        ConnectScreen.this.connection.send(new LoginHelloC2SPacket(ConnectScreen.this.client.getSession().getProfile()));
+                    } catch (UnknownHostException unknownHostException) {
+                        if (ConnectScreen.this.connectingCancelled) {
+                            return;
+                        }
+
+                        ConnectScreen.LOGGER.error("Couldn't connect to server", unknownHostException);
+                        ConnectScreen.this.client
+                            .setScreen(
+                                new DisconnectedScreen(
+                                    ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host")
+                                )
+                            );
+                    } catch (Exception exception) {
+                        if (ConnectScreen.this.connectingCancelled) {
+                            return;
+                        }
+
+                        ConnectScreen.LOGGER.error("Couldn't connect to server", exception);
+                        String string = exception.toString();
+                        if (inetAddress != null) {
+                            String string2 = inetAddress.toString() + ":" + port;
+                            string = string.replaceAll(string2, "");
+                        }
+
+                        ConnectScreen.this.client
+                            .setScreen(
+                                new DisconnectedScreen(ConnectScreen.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", string))
+                            );
+                    }
+                }
+            })
+            .start();
     }
 
     @Override
@@ -55,7 +112,7 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char id, int code) {
     }
 
     @Override
@@ -65,8 +122,8 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.id == 0) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.id == 0) {
             this.connectingCancelled = true;
             if (this.connection != null) {
                 this.connection.disconnect(new LiteralText("Aborted"));
@@ -77,7 +134,7 @@ public class ConnectScreen extends Screen {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.renderBackground();
         if (this.connection == null) {
             this.drawCenteredString(this.textRenderer, I18n.translate("connect.connecting"), this.width / 2, this.height / 2 - 50, 16777215);
@@ -85,7 +142,7 @@ public class ConnectScreen extends Screen {
             this.drawCenteredString(this.textRenderer, I18n.translate("connect.authorizing"), this.width / 2, this.height / 2 - 50, 16777215);
         }
 
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 }
 

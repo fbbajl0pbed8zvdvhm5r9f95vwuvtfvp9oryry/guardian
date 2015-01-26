@@ -3,11 +3,11 @@ package net.minecraft.client.render.entity.feature;
 import com.mojang.blaze3d.platform.GlStateManager;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2464;
 import net.minecraft.block.Block;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.entity.model.BiPedModel;
+import net.minecraft.client.render.model.json.ModelTransformation;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
@@ -16,46 +16,46 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
 @Environment(EnvType.CLIENT)
-public class HeldItemRenderer implements FeatureRenderer {
-    private final LivingEntityRenderer entityRenderer;
+public class HeldItemRenderer implements FeatureRenderer<LivingEntity> {
+    private final LivingEntityRenderer<?> entityRenderer;
 
-    public HeldItemRenderer(LivingEntityRenderer var1) {
-        this.entityRenderer = var1;
+    public HeldItemRenderer(LivingEntityRenderer<?> livingEntityRenderer) {
+        this.entityRenderer = livingEntityRenderer;
     }
 
     @Override
-    public void render(LivingEntity var1, float var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        ItemStack var9 = var1.getStackInHand();
-        if (var9 != null) {
+    public void render(LivingEntity entity, float handSwing, float handSwingAmount, float tickDelta, float age, float headYaw, float headPitch, float scale) {
+        ItemStack itemStack = entity.getStackInHand();
+        if (itemStack != null) {
             GlStateManager.pushMatrix();
             if (this.entityRenderer.getModel().child) {
-                float var10 = 0.5F;
+                float f = 0.5F;
                 GlStateManager.translate(0.0F, 0.625F, 0.0F);
                 GlStateManager.rotate(-20.0F, -1.0F, 0.0F, 0.0F);
-                GlStateManager.scale(var10, var10, var10);
+                GlStateManager.scale(f, f, f);
             }
 
             ((BiPedModel)this.entityRenderer.getModel()).setArmAngle(0.0625F);
             GlStateManager.translate(-0.0625F, 0.4375F, 0.0625F);
-            if (var1 instanceof PlayerEntity && ((PlayerEntity)var1).fishHook != null) {
-                var9 = new ItemStack(Items.FISHING_ROD, 0);
+            if (entity instanceof PlayerEntity && ((PlayerEntity)entity).fishHook != null) {
+                itemStack = new ItemStack(Items.FISHING_ROD, 0);
             }
 
-            Item var13 = var9.getItem();
-            MinecraftClient var11 = MinecraftClient.getInstance();
-            if (var13 instanceof BlockItem && Block.getBlockFromItem(var13).getBlockType() == 2) {
+            Item item = itemStack.getItem();
+            MinecraftClient minecraftClient = MinecraftClient.getInstance();
+            if (item instanceof BlockItem && Block.getBlockFromItem(item).getBlockType() == 2) {
                 GlStateManager.translate(0.0F, 0.1875F, -0.3125F);
                 GlStateManager.rotate(20.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotate(45.0F, 0.0F, 1.0F, 0.0F);
-                float var12 = 0.375F;
-                GlStateManager.scale(-var12, -var12, var12);
+                float g = 0.375F;
+                GlStateManager.scale(-g, -g, g);
             }
 
-            if (var1.isSneaking()) {
+            if (entity.isSneaking()) {
                 GlStateManager.translate(0.0F, 0.203125F, 0.0F);
             }
 
-            var11.getHeldItemRenderer().method_9872(var1, var9, class_2464.THIRD_PERSON);
+            minecraftClient.getHeldItemRenderer().renderItem(entity, itemStack, ModelTransformation.Mode.THIRD_PERSON);
             GlStateManager.popMatrix();
         }
     }

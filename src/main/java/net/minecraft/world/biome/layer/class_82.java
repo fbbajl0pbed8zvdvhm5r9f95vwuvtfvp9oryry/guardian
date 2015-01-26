@@ -4,33 +4,33 @@ import net.minecraft.util.collection.IntArrayCache;
 import net.minecraft.world.biome.Biome;
 
 public class class_82 extends Layer {
-    public class_82(long var1, Layer var3) {
-        super(var1);
-        this.field_172 = var3;
+    public class_82(long l, Layer layer) {
+        super(l);
+        this.field_172 = layer;
     }
 
     @Override
-    public int[] method_143(int var1, int var2, int var3, int var4) {
-        int[] var5 = this.field_172.method_143(var1 - 1, var2 - 1, var3 + 2, var4 + 2);
-        int[] var6 = IntArrayCache.get(var3 * var4);
+    public int[] method_143(int i, int j, int k, int l) {
+        int[] is = this.field_172.method_143(i - 1, j - 1, k + 2, l + 2);
+        int[] js = IntArrayCache.get(k * l);
 
-        for (int var7 = 0; var7 < var4; var7++) {
-            for (int var8 = 0; var8 < var3; var8++) {
-                this.method_145(var8 + var1, var7 + var2);
-                int var9 = var5[var8 + 1 + (var7 + 1) * (var3 + 2)];
+        for (int m = 0; m < l; m++) {
+            for (int n = 0; n < k; n++) {
+                this.method_145(n + i, m + j);
+                int o = is[n + 1 + (m + 1) * (k + 2)];
                 if (this.nextInt(57) == 0) {
-                    if (var9 == Biome.PLAINS.id) {
-                        var6[var8 + var7 * var3] = Biome.PLAINS.id + 128;
+                    if (o == Biome.PLAINS.id) {
+                        js[n + m * k] = Biome.PLAINS.id + 128;
                     } else {
-                        var6[var8 + var7 * var3] = var9;
+                        js[n + m * k] = o;
                     }
                 } else {
-                    var6[var8 + var7 * var3] = var9;
+                    js[n + m * k] = o;
                 }
             }
         }
 
-        return var6;
+        return js;
     }
 }
 

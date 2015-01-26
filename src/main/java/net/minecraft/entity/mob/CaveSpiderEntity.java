@@ -11,8 +11,8 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class CaveSpiderEntity extends SpiderEntity {
-    public CaveSpiderEntity(World var1) {
-        super(var1);
+    public CaveSpiderEntity(World world) {
+        super(world);
         this.setBounds(0.7F, 0.5F);
     }
 
@@ -23,18 +23,18 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public boolean tryAttack(Entity var1) {
-        if (super.tryAttack(var1)) {
-            if (var1 instanceof LivingEntity) {
-                byte var2 = 0;
+    public boolean tryAttack(Entity target) {
+        if (super.tryAttack(target)) {
+            if (target instanceof LivingEntity) {
+                int i = 0;
                 if (this.world.getGlobalDifficulty() == Difficulty.NORMAL) {
-                    var2 = 7;
+                    i = 7;
                 } else if (this.world.getGlobalDifficulty() == Difficulty.HARD) {
-                    var2 = 15;
+                    i = 15;
                 }
 
-                if (var2 > 0) {
-                    ((LivingEntity)var1).addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, var2 * 20, 0));
+                if (i > 0) {
+                    ((LivingEntity)target).addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, i * 20, 0));
                 }
             }
 
@@ -45,8 +45,8 @@ public class CaveSpiderEntity extends SpiderEntity {
     }
 
     @Override
-    public EntityData initialize(LocalDifficulty var1, EntityData var2) {
-        return var2;
+    public EntityData initialize(LocalDifficulty difficulty, EntityData data) {
+        return data;
     }
 
     @Override

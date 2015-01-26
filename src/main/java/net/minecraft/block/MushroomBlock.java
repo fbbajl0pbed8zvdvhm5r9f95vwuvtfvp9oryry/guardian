@@ -3,35 +3,35 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_2195;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.material.MaterialColor;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.Item;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.EnumProperty;
+import net.minecraft.util.StringIdentifiable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class MushroomBlock extends Block {
-    public static final EnumProperty VARIANT = EnumProperty.of("variant", class_2195.class);
+    public static final EnumProperty<MushroomBlock.MushroomType> VARIANT = EnumProperty.of("variant", MushroomBlock.MushroomType.class);
     private final Block block;
 
-    public MushroomBlock(Material var1, MaterialColor var2, Block var3) {
-        super(var1, var2);
-        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, class_2195.ALL_OUTSIDE));
-        this.block = var3;
+    public MushroomBlock(Material material, MaterialColor materialColor, Block block) {
+        super(material, materialColor);
+        this.setDefaultState(this.stateManager.getDefaultState().with(VARIANT, MushroomBlock.MushroomType.ALL_OUTSIDE));
+        this.block = block;
     }
 
     @Override
-    public int getDropCount(Random var1) {
-        return Math.max(0, var1.nextInt(10) - 7);
+    public int getDropCount(Random rand) {
+        return Math.max(0, rand.nextInt(10) - 7);
     }
 
     @Override
-    public MaterialColor getMaterialColor(BlockState var1) {
-        switch ((class_2195)var1.get(VARIANT)) {
+    public MaterialColor getMaterialColor(BlockState state) {
+        switch ((MushroomBlock.MushroomType)state.get(VARIANT)) {
             case ALL_STEM:
                 return MaterialColor.WEB;
             case ALL_INSIDE:
@@ -39,39 +39,93 @@ public class MushroomBlock extends Block {
             case STEM:
                 return MaterialColor.SAND;
             default:
-                return super.getMaterialColor(var1);
+                return super.getMaterialColor(state);
         }
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
+    public Item getDropItem(BlockState state, Random random, int id) {
         return Item.fromBlock(this.block);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return Item.fromBlock(this.block);
     }
 
     @Override
-    public BlockState getStateFromData(World var1, BlockPos var2, Direction var3, float var4, float var5, float var6, int var7, LivingEntity var8) {
+    public BlockState getStateFromData(World world, BlockPos pos, Direction dir, float x, float y, float z, int id, LivingEntity entity) {
         return this.getDefaultState();
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(VARIANT, class_2195.method_8800(var1));
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(VARIANT, MushroomBlock.MushroomType.getById(data));
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return ((class_2195)var1.get(VARIANT)).method_8799();
+    public int getData(BlockState state) {
+        return state.get(VARIANT).getId();
     }
 
     @Override
     protected StateManager appendProperties() {
         return new StateManager(this, VARIANT);
+    }
+
+    public enum MushroomType implements StringIdentifiable {
+        NORTH_WEST(1, "north_west"),
+        NORTH(2, "north"),
+        NORTH_EAST(3, "north_east"),
+        WEST(4, "west"),
+        CENTER(5, "center"),
+        EAST(6, "east"),
+        SOUTH_WEST(7, "south_west"),
+        SOUTH(8, "south"),
+        SOUTH_EAST(9, "south_east"),
+        STEM(10, "stem"),
+        ALL_INSIDE(0, "all_inside"),
+        ALL_OUTSIDE(14, "all_outside"),
+        ALL_STEM(15, "all_stem");
+
+        private static final MushroomBlock.MushroomType[] TYPES = new MushroomBlock.MushroomType[16];
+        private final int id;
+        private final String name;
+
+        MushroomType(int i, String string) {
+            this.id = i;
+            this.name = string;
+        }
+
+        public int getId() {
+            return this.id;
+        }
+
+        @Override
+        public String toString() {
+            return this.name;
+        }
+
+        public static MushroomBlock.MushroomType getById(int id) {
+            if (id < 0 || id >= TYPES.length) {
+                id = 0;
+            }
+
+            MushroomBlock.MushroomType mushroomType = TYPES[id];
+            return mushroomType == null ? TYPES[0] : mushroomType;
+        }
+
+        @Override
+        public String asString() {
+            return this.name;
+        }
+
+        static {
+            for (MushroomBlock.MushroomType mushroomType : values()) {
+                TYPES[mushroomType.getId()] = mushroomType;
+            }
+        }
     }
 }
 

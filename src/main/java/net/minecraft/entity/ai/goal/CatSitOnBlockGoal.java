@@ -6,7 +6,6 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.block.enums.BedPart;
 import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -14,9 +13,9 @@ import net.minecraft.world.World;
 public class CatSitOnBlockGoal extends MoveToTargetPosGoal {
     private final OcelotEntity ocelot;
 
-    public CatSitOnBlockGoal(OcelotEntity var1, double var2) {
-        super(var1, var2, 8);
-        this.ocelot = var1;
+    public CatSitOnBlockGoal(OcelotEntity ocelotEntity, double d) {
+        super(ocelotEntity, d, 8);
+        this.ocelot = ocelotEntity;
     }
 
     @Override
@@ -53,24 +52,24 @@ public class CatSitOnBlockGoal extends MoveToTargetPosGoal {
     }
 
     @Override
-    protected boolean isTargetPos(World var1, BlockPos var2) {
-        if (!var1.isAir(var2.up())) {
+    protected boolean isTargetPos(World world, BlockPos pos) {
+        if (!world.isAir(pos.up())) {
             return false;
         }
 
-        BlockState var3 = var1.getBlockState(var2);
-        Block var4 = var3.getBlock();
-        if (var4 == Blocks.CHEST) {
-            BlockEntity var5 = var1.getBlockEntity(var2);
-            if (var5 instanceof ChestBlockEntity && ((ChestBlockEntity)var5).viewerCount < 1) {
+        BlockState blockState = world.getBlockState(pos);
+        Block block = blockState.getBlock();
+        if (block == Blocks.CHEST) {
+            BlockEntity blockEntity = world.getBlockEntity(pos);
+            if (blockEntity instanceof ChestBlockEntity && ((ChestBlockEntity)blockEntity).viewerCount < 1) {
                 return true;
             }
         } else {
-            if (var4 == Blocks.LIT_FURNACE) {
+            if (block == Blocks.LIT_FURNACE) {
                 return true;
             }
 
-            if (var4 == Blocks.BED && var3.get(BedBlock.BED_TYPE) != BedPart.HEAD) {
+            if (block == Blocks.BED && blockState.get(BedBlock.BED_TYPE) != BedBlock.BedBlockType.HEAD) {
                 return true;
             }
         }

@@ -9,14 +9,14 @@ import net.minecraft.realms.RealmsButton;
 public class DelegatingRealmsButtonWidget extends ButtonWidget {
     private RealmsButton realmsButton;
 
-    public DelegatingRealmsButtonWidget(RealmsButton var1, int var2, int var3, int var4, String var5) {
-        super(var2, var3, var4, var5);
-        this.realmsButton = var1;
+    public DelegatingRealmsButtonWidget(RealmsButton realmsButton, int i, int j, int k, String string) {
+        super(i, j, k, string);
+        this.realmsButton = realmsButton;
     }
 
-    public DelegatingRealmsButtonWidget(RealmsButton var1, int var2, int var3, int var4, String var5, int var6, int var7) {
-        super(var2, var3, var4, var6, var7, var5);
-        this.realmsButton = var1;
+    public DelegatingRealmsButtonWidget(RealmsButton realmsButton, int i, int j, int k, String string, int l, int m) {
+        super(i, j, k, l, m, string);
+        this.realmsButton = realmsButton;
     }
 
     public int getId() {
@@ -27,12 +27,12 @@ public class DelegatingRealmsButtonWidget extends ButtonWidget {
         return super.active;
     }
 
-    public void setActive(boolean var1) {
-        super.active = var1;
+    public void setActive(boolean value) {
+        super.active = value;
     }
 
-    public void setMessage(String var1) {
-        super.message = var1;
+    public void setMessage(String message) {
+        super.message = message;
     }
 
     @Override
@@ -45,22 +45,22 @@ public class DelegatingRealmsButtonWidget extends ButtonWidget {
     }
 
     @Override
-    public boolean isMouseOver(MinecraftClient var1, int var2, int var3) {
-        if (super.isMouseOver(var1, var2, var3)) {
-            this.realmsButton.clicked(var2, var3);
+    public boolean isMouseOver(MinecraftClient client, int mouseX, int mouseY) {
+        if (super.isMouseOver(client, mouseX, mouseY)) {
+            this.realmsButton.clicked(mouseX, mouseY);
         }
 
-        return super.isMouseOver(var1, var2, var3);
+        return super.isMouseOver(client, mouseX, mouseY);
     }
 
     @Override
-    public void mouseReleased(int var1, int var2) {
-        this.realmsButton.released(var1, var2);
+    public void mouseReleased(int mouseX, int mouseY) {
+        this.realmsButton.released(mouseX, mouseY);
     }
 
     @Override
-    public void mouseDragged(MinecraftClient var1, int var2, int var3) {
-        this.realmsButton.renderBg(var2, var3);
+    public void mouseDragged(MinecraftClient client, int mouseX, int mouseY) {
+        this.realmsButton.renderBg(mouseX, mouseY);
     }
 
     public RealmsButton getDelegate() {
@@ -68,12 +68,12 @@ public class DelegatingRealmsButtonWidget extends ButtonWidget {
     }
 
     @Override
-    public int getYImage(boolean var1) {
-        return this.realmsButton.getYImage(var1);
+    public int getYImage(boolean isHovered) {
+        return this.realmsButton.getYImage(isHovered);
     }
 
-    public int getDelegateYImage(boolean var1) {
-        return super.getYImage(var1);
+    public int getDelegateYImage(boolean isHovered) {
+        return super.getYImage(isHovered);
     }
 
     public int getHeight() {

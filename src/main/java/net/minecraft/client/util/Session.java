@@ -1,7 +1,9 @@
 package net.minecraft.client.util;
 
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -11,13 +13,13 @@ public class Session {
     private final String username;
     private final String uuid;
     private final String accessToken;
-    private final AccountType field_7700;
+    private final Session.AccountType accountType;
 
-    public Session(String var1, String var2, String var3, String var4) {
-        this.username = var1;
-        this.uuid = var2;
-        this.accessToken = var3;
-        this.field_7700 = AccountType.get(var4);
+    public Session(String string, String string2, String string3, String string4) {
+        this.username = string;
+        this.uuid = string2;
+        this.accessToken = string3;
+        this.accountType = Session.AccountType.byName(string4);
     }
 
     public String getSessionId() {
@@ -38,15 +40,38 @@ public class Session {
 
     public GameProfile getProfile() {
         try {
-            UUID var1 = UUIDTypeAdapter.fromString(this.getUuid());
-            return new GameProfile(var1, this.getUsername());
-        } catch (IllegalArgumentException var2) {
+            UUID uUID = UUIDTypeAdapter.fromString(this.getUuid());
+            return new GameProfile(uUID, this.getUsername());
+        } catch (IllegalArgumentException illegalArgumentException) {
             return new GameProfile(null, this.getUsername());
         }
     }
 
-    public AccountType method_6670() {
-        return this.field_7700;
+    public Session.AccountType getAccountType() {
+        return this.accountType;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum AccountType {
+        LEGACY("legacy"),
+        MOJANG("mojang");
+
+        private static final Map<String, Session.AccountType> BY_NAME = Maps.newHashMap();
+        private final String name;
+
+        AccountType(String string) {
+            this.name = string;
+        }
+
+        public static Session.AccountType byName(String string) {
+            return BY_NAME.get(string.toLowerCase());
+        }
+
+        static {
+            for (Session.AccountType accountType : values()) {
+                BY_NAME.put(accountType.name, accountType);
+            }
+        }
     }
 }
 

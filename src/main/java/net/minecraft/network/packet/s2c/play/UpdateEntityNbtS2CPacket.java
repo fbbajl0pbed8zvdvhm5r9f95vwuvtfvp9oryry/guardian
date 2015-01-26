@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -9,32 +10,32 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.util.PacketByteBuf;
 import net.minecraft.world.World;
 
-public class UpdateEntityNbtS2CPacket implements Packet {
+public class UpdateEntityNbtS2CPacket implements Packet<ClientPlayPacketListener> {
     private int id;
     private NbtCompound nbt;
 
     public UpdateEntityNbtS2CPacket() {
     }
 
-    public UpdateEntityNbtS2CPacket(int var1, NbtCompound var2) {
-        this.id = var1;
-        this.nbt = var2;
+    public UpdateEntityNbtS2CPacket(int i, NbtCompound nbtCompound) {
+        this.id = i;
+        this.nbt = nbtCompound;
     }
 
     @Override
-    public void read(PacketByteBuf var1) {
-        this.id = var1.readVarInt();
-        this.nbt = var1.readNbtCompound();
+    public void read(PacketByteBuf buf) throws IOException {
+        this.id = buf.readVarInt();
+        this.nbt = buf.readNbtCompound();
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeVarInt(this.id);
-        var1.writeNbtCompound(this.nbt);
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeVarInt(this.id);
+        buf.writeNbtCompound(this.nbt);
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onUpdateEntityNbt(this);
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onUpdateEntityNbt(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -43,8 +44,8 @@ public class UpdateEntityNbtS2CPacket implements Packet {
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getEntity(World var1) {
-        return var1.getEntityById(this.id);
+    public Entity getEntity(World world) {
+        return world.getEntityById(this.id);
     }
 }
 

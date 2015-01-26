@@ -1,17 +1,17 @@
 package net.minecraft.entity.ai.pathing;
 
-import net.minecraft.class_2553;
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.BlockView;
 
 public class WaterPathNodeMaker extends PathNodeMaker {
     @Override
-    public void init(BlockView var1, Entity var2) {
-        super.init(var1, var2);
+    public void init(BlockView blockView, Entity entity) {
+        super.init(blockView, entity);
     }
 
     @Override
@@ -20,44 +20,48 @@ public class WaterPathNodeMaker extends PathNodeMaker {
     }
 
     @Override
-    public PathNode getStart(Entity var1) {
+    public PathNode getStart(Entity entity) {
         return this.getNode(
-            MathHelper.floor(var1.getBoundingBox().minX), MathHelper.floor(var1.getBoundingBox().minY + 0.5), MathHelper.floor(var1.getBoundingBox().minZ)
+            MathHelper.floor(entity.getBoundingBox().minX),
+            MathHelper.floor(entity.getBoundingBox().minY + 0.5),
+            MathHelper.floor(entity.getBoundingBox().minZ)
         );
     }
 
     @Override
-    public PathNode getNode(Entity var1, double var2, double var4, double var6) {
-        return this.getNode(MathHelper.floor(var2 - var1.width / 2.0F), MathHelper.floor(var4 + 0.5), MathHelper.floor(var6 - var1.width / 2.0F));
+    public PathNode getNode(Entity entity, double x, double y, double z) {
+        return this.getNode(MathHelper.floor(x - entity.width / 2.0F), MathHelper.floor(y + 0.5), MathHelper.floor(z - entity.width / 2.0F));
     }
 
     @Override
-    public int getSuccessors(PathNode[] var1, Entity var2, PathNode var3, PathNode var4, float var5) {
-        int var6 = 0;
+    public int getSuccessors(PathNode[] nodes, Entity entity, PathNode currentNode, PathNode endNode, float maxDistance) {
+        int i = 0;
 
-        for (Direction var10 : Direction.values()) {
-            PathNode var11 = this.getNodeInWater(var2, var3.posX + var10.getOffsetX(), var3.posY + var10.getOffsetY(), var3.posZ + var10.getOffsetZ());
-            if (var11 != null && !var11.visited && var11.getDistance(var4) < var5) {
-                var1[var6++] = var11;
+        for (Direction direction : Direction.values()) {
+            PathNode pathNode = this.getNodeInWater(
+                entity, currentNode.posX + direction.getOffsetX(), currentNode.posY + direction.getOffsetY(), currentNode.posZ + direction.getOffsetZ()
+            );
+            if (pathNode != null && !pathNode.visited && pathNode.getDistance(endNode) < maxDistance) {
+                nodes[i++] = pathNode;
             }
         }
 
-        return var6;
+        return i;
     }
 
-    private PathNode getNodeInWater(Entity var1, int var2, int var3, int var4) {
-        int var5 = this.getNodeType(var1, var2, var3, var4);
-        return var5 == -1 ? this.getNode(var2, var3, var4) : null;
+    private PathNode getNodeInWater(Entity entity, int x, int y, int z) {
+        int i = this.getNodeType(entity, x, y, z);
+        return i == -1 ? this.getNode(x, y, z) : null;
     }
 
-    private int getNodeType(Entity var1, int var2, int var3, int var4) {
-        class_2553 var5 = new class_2553();
+    private int getNodeType(Entity entity, int x, int y, int z) {
+        BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int var6 = var2; var6 < var2 + this.entityBlockXSize; var6++) {
-            for (int var7 = var3; var7 < var3 + this.entityBlockYSize; var7++) {
-                for (int var8 = var4; var8 < var4 + this.entityBlockZSize; var8++) {
-                    Block var9 = this.blockView.getBlockState(var5.method_10512(var6, var7, var8)).getBlock();
-                    if (var9.getMaterial() != Material.WATER) {
+        for (int i = x; i < x + this.entityBlockXSize; i++) {
+            for (int j = y; j < y + this.entityBlockYSize; j++) {
+                for (int k = z; k < z + this.entityBlockZSize; k++) {
+                    Block block = this.blockView.getBlockState(mutable.setPosition(i, j, k)).getBlock();
+                    if (block.getMaterial() != Material.WATER) {
                         return 0;
                     }
                 }

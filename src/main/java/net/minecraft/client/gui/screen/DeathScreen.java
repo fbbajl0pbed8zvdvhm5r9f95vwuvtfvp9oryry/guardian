@@ -26,38 +26,38 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
             this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
             this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
             if (this.client.getSession() == null) {
-                ((ButtonWidget)this.buttons.get(1)).active = false;
+                this.buttons.get(1).active = false;
             }
         }
 
-        for (ButtonWidget var2 : this.buttons) {
-            var2.active = false;
+        for (ButtonWidget buttonWidget : this.buttons) {
+            buttonWidget.active = false;
         }
     }
 
     @Override
-    protected void keyPressed(char var1, int var2) {
+    protected void keyPressed(char id, int code) {
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        switch (var1.id) {
+    protected void buttonClicked(ButtonWidget button) {
+        switch (button.id) {
             case 0:
                 this.client.player.requestRespawn();
                 this.client.setScreen(null);
                 break;
             case 1:
-                ConfirmScreen var2 = new ConfirmScreen(
+                ConfirmScreen confirmScreen = new ConfirmScreen(
                     this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
                 );
-                this.client.setScreen(var2);
-                var2.disableButtons(20);
+                this.client.setScreen(confirmScreen);
+                confirmScreen.disableButtons(20);
         }
     }
 
     @Override
-    public void confirmResult(boolean var1, int var2) {
-        if (var1) {
+    public void confirmResult(boolean confirmed, int id) {
+        if (confirmed) {
             this.client.world.disconnect();
             this.client.connect(null);
             this.client.setScreen(new TitleScreen());
@@ -68,22 +68,22 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
+    public void render(int mouseX, int mouseY, float tickDelta) {
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GlStateManager.pushMatrix();
         GlStateManager.scale(2.0F, 2.0F, 2.0F);
-        boolean var4 = this.client.world.getLevelProperties().isHardcore();
-        String var5 = var4 ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
-        this.drawCenteredString(this.textRenderer, var5, this.width / 2 / 2, 30, 16777215);
+        boolean bl = this.client.world.getLevelProperties().isHardcore();
+        String string = bl ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
+        this.drawCenteredString(this.textRenderer, string, this.width / 2 / 2, 30, 16777215);
         GlStateManager.popMatrix();
-        if (var4) {
+        if (bl) {
             this.drawCenteredString(this.textRenderer, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }
 
         this.drawCenteredString(
             this.textRenderer, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.client.player.getScore(), this.width / 2, 100, 16777215
         );
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
     }
 
     @Override
@@ -96,8 +96,8 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
         super.tick();
         this.ticksSinceDeath++;
         if (this.ticksSinceDeath == 20) {
-            for (ButtonWidget var2 : this.buttons) {
-                var2.active = true;
+            for (ButtonWidget buttonWidget : this.buttons) {
+                buttonWidget.active = true;
             }
         }
     }

@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.network.Packet;
@@ -7,36 +8,36 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.text.Text;
 import net.minecraft.util.PacketByteBuf;
 
-public class ChatMessageS2CPacket implements Packet {
+public class ChatMessageS2CPacket implements Packet<ClientPlayPacketListener> {
     private Text text;
     private byte type;
 
     public ChatMessageS2CPacket() {
     }
 
-    public ChatMessageS2CPacket(Text var1) {
-        this(var1, (byte)1);
+    public ChatMessageS2CPacket(Text text) {
+        this(text, (byte)1);
     }
 
-    public ChatMessageS2CPacket(Text var1, byte var2) {
-        this.text = var1;
-        this.type = var2;
-    }
-
-    @Override
-    public void read(PacketByteBuf var1) {
-        this.text = var1.readText();
-        this.type = var1.readByte();
+    public ChatMessageS2CPacket(Text text, byte b) {
+        this.text = text;
+        this.type = b;
     }
 
     @Override
-    public void write(PacketByteBuf var1) {
-        var1.writeText(this.text);
-        var1.writeByte(this.type);
+    public void read(PacketByteBuf buf) throws IOException {
+        this.text = buf.readText();
+        this.type = buf.readByte();
     }
 
-    public void apply(ClientPlayPacketListener var1) {
-        var1.onChatMessage(this);
+    @Override
+    public void write(PacketByteBuf buf) throws IOException {
+        buf.writeText(this.text);
+        buf.writeByte(this.type);
+    }
+
+    public void apply(ClientPlayPacketListener clientPlayPacketListener) {
+        clientPlayPacketListener.onChatMessage(this);
     }
 
     @Environment(EnvType.CLIENT)

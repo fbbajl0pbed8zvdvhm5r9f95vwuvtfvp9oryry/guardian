@@ -13,15 +13,15 @@ public class StayIndoorsGoal extends Goal {
     private int x = -1;
     private int y = -1;
 
-    public StayIndoorsGoal(PathAwareEntity var1) {
-        this.entity = var1;
+    public StayIndoorsGoal(PathAwareEntity pathAwareEntity) {
+        this.entity = pathAwareEntity;
         this.setCategoryBits(1);
     }
 
     @Override
     public boolean canStart() {
-        BlockPos var1 = new BlockPos(this.entity);
-        if ((!this.entity.world.isDay() || this.entity.world.isRaining() && !this.entity.world.getBiome(var1).method_3830())
+        BlockPos blockPos = new BlockPos(this.entity);
+        if ((!this.entity.world.isDay() || this.entity.world.isRaining() && !this.entity.world.getBiome(blockPos).method_3830())
             && !this.entity.world.dimension.hasNoSkylight()) {
             if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
@@ -31,12 +31,12 @@ public class StayIndoorsGoal extends Goal {
                 return false;
             }
 
-            Village var2 = this.entity.world.getVillageState().method_11062(var1, 14);
-            if (var2 == null) {
+            Village village = this.entity.world.getVillageState().method_11062(blockPos, 14);
+            if (village == null) {
                 return false;
             }
 
-            this.door = var2.method_11056(var1);
+            this.door = village.method_11056(blockPos);
             return this.door != null;
         } else {
             return false;
@@ -51,17 +51,17 @@ public class StayIndoorsGoal extends Goal {
     @Override
     public void start() {
         this.x = -1;
-        BlockPos var1 = this.door.getPos2();
-        int var2 = var1.getX();
-        int var3 = var1.getY();
-        int var4 = var1.getZ();
-        if (this.entity.squaredDistanceTo(var1) > 256.0) {
-            Vec3d var5 = RandomVectorGenerator.method_2800(this.entity, 14, 3, new Vec3d(var2 + 0.5, var3, var4 + 0.5));
-            if (var5 != null) {
-                this.entity.getNavigation().startMovingTo(var5.x, var5.y, var5.z, 1.0);
+        BlockPos blockPos = this.door.getPos2();
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        if (this.entity.squaredDistanceTo(blockPos) > 256.0) {
+            Vec3d vec3d = RandomVectorGenerator.method_2800(this.entity, 14, 3, new Vec3d(i + 0.5, j, k + 0.5));
+            if (vec3d != null) {
+                this.entity.getNavigation().startMovingTo(vec3d.x, vec3d.y, vec3d.z, 1.0);
             }
         } else {
-            this.entity.getNavigation().startMovingTo(var2 + 0.5, var3, var4 + 0.5, 1.0);
+            this.entity.getNavigation().startMovingTo(i + 0.5, j, k + 0.5, 1.0);
         }
     }
 

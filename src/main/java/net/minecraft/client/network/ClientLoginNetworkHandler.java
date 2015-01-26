@@ -5,12 +5,13 @@ import com.mojang.authlib.exceptions.AuthenticationException;
 import com.mojang.authlib.exceptions.AuthenticationUnavailableException;
 import com.mojang.authlib.exceptions.InvalidCredentialsException;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
+import io.netty.util.concurrent.Future;
+import io.netty.util.concurrent.GenericFutureListener;
 import java.math.BigInteger;
 import java.security.PublicKey;
 import javax.crypto.SecretKey;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4754;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.Screen;
@@ -36,42 +37,47 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     private final ClientConnection connection;
     private GameProfile profile;
 
-    public ClientLoginNetworkHandler(ClientConnection var1, MinecraftClient var2, Screen var3) {
-        this.connection = var1;
-        this.client = var2;
-        this.parent = var3;
+    public ClientLoginNetworkHandler(ClientConnection clientConnection, MinecraftClient minecraftClient, Screen screen) {
+        this.connection = clientConnection;
+        this.client = minecraftClient;
+        this.parent = screen;
     }
 
     @Override
-    public void onHello(LoginHelloS2CPacket var1) {
-        SecretKey var2 = NetworkEncryptionUtils.generateKey();
-        String var3 = var1.getServerId();
-        PublicKey var4 = var1.getPublicKey();
-        String var5 = new BigInteger(NetworkEncryptionUtils.generateServerId(var3, var4, var2)).toString(16);
+    public void onHello(LoginHelloS2CPacket packet) {
+        final SecretKey secretKey = NetworkEncryptionUtils.generateKey();
+        String string = packet.getServerId();
+        PublicKey publicKey = packet.getPublicKey();
+        String string2 = new BigInteger(NetworkEncryptionUtils.generateServerId(string, publicKey, secretKey)).toString(16);
         if (this.client.getCurrentServerEntry() != null && this.client.getCurrentServerEntry().isLocal()) {
             try {
-                this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), var5);
-            } catch (AuthenticationException var10) {
+                this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), string2);
+            } catch (AuthenticationException authenticationException) {
                 LOGGER.warn("Couldn't connect to auth servers but will continue to join LAN");
             }
         } else {
             try {
-                this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), var5);
-            } catch (AuthenticationUnavailableException var7) {
+                this.getSessionService().joinServer(this.client.getSession().getProfile(), this.client.getSession().getAccessToken(), string2);
+            } catch (AuthenticationUnavailableException authenticationUnavailableException) {
                 this.connection
                     .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.serversUnavailable")));
                 return;
-            } catch (InvalidCredentialsException var8) {
+            } catch (InvalidCredentialsException invalidCredentialsException) {
                 this.connection
                     .disconnect(new TranslatableText("disconnect.loginFailedInfo", new TranslatableText("disconnect.loginFailedInfo.invalidSession")));
                 return;
-            } catch (AuthenticationException var9) {
-                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", var9.getMessage()));
+            } catch (AuthenticationException authenticationException2) {
+                this.connection.disconnect(new TranslatableText("disconnect.loginFailedInfo", authenticationException2.getMessage()));
                 return;
             }
         }
 
-        this.connection.send(new LoginKeyC2SPacket(var2, var4, var1.getNonce()), new class_4754(this, var2));
+        this.connection.send(new LoginKeyC2SPacket(secretKey, publicKey, packet.getNonce()), new GenericFutureListener<Future<? super Void>>() {
+            @Override
+            public void operationComplete(Future<? super Void> future) throws Exception {
+                ClientLoginNetworkHandler.this.connection.setupEncryption(secretKey);
+            }
+        });
     }
 
     private MinecraftSessionService getSessionService() {
@@ -79,26 +85,26 @@ public class ClientLoginNetworkHandler implements ClientLoginPacketListener {
     }
 
     @Override
-    public void onLoginSuccess(LoginSuccessS2CPacket var1) {
-        this.profile = var1.getProfile();
+    public void onLoginSuccess(LoginSuccessS2CPacket packet) {
+        this.profile = packet.getProfile();
         this.connection.setState(NetworkState.PLAY);
         this.connection.setPacketListener(new ClientPlayNetworkHandler(this.client, this.parent, this.connection, this.profile));
     }
 
     @Override
-    public void onDisconnected(Text var1) {
-        this.client.setScreen(new DisconnectedScreen(this.parent, "connect.failed", var1));
+    public void onDisconnected(Text reason) {
+        this.client.setScreen(new DisconnectedScreen(this.parent, "connect.failed", reason));
     }
 
     @Override
-    public void onDisconnect(LoginDisconnectS2CPacket var1) {
-        this.connection.disconnect(var1.getReason());
+    public void onDisconnect(LoginDisconnectS2CPacket packet) {
+        this.connection.disconnect(packet.getReason());
     }
 
     @Override
-    public void onCompression(LoginCompressionS2CPacket var1) {
+    public void onCompression(LoginCompressionS2CPacket packet) {
         if (!this.connection.isLocal()) {
-            this.connection.setCompressionThreshold(var1.getCompressionThreshold());
+            this.connection.setCompressionThreshold(packet.getCompressionThreshold());
         }
     }
 }

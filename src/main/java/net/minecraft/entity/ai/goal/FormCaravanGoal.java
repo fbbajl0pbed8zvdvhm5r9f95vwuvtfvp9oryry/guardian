@@ -12,9 +12,9 @@ public class FormCaravanGoal extends Goal {
     private double speed;
     private int counter;
 
-    public FormCaravanGoal(VillagerEntity var1, double var2) {
-        this.villager = var1;
-        this.speed = var2;
+    public FormCaravanGoal(VillagerEntity villagerEntity, double d) {
+        this.villager = villagerEntity;
+        this.speed = d;
         this.setCategoryBits(1);
     }
 
@@ -28,22 +28,22 @@ public class FormCaravanGoal extends Goal {
             return false;
         }
 
-        List var1 = this.villager.world.getEntitiesInBox(VillagerEntity.class, this.villager.getBoundingBox().expand(6.0, 3.0, 6.0));
-        double var2 = Double.MAX_VALUE;
+        List<VillagerEntity> list = this.villager.world.getEntitiesInBox(VillagerEntity.class, this.villager.getBoundingBox().expand(6.0, 3.0, 6.0));
+        double d = Double.MAX_VALUE;
 
-        for (VillagerEntity var5 : var1) {
-            if (var5 != this.villager && !var5.method_3117() && var5.age() < 0) {
-                double var6 = var5.squaredDistanceTo(this.villager);
-                if (!(var6 > var2)) {
-                    var2 = var6;
-                    this.field_6854 = var5;
+        for (VillagerEntity villagerEntity : list) {
+            if (villagerEntity != this.villager && !villagerEntity.method_3117() && villagerEntity.age() < 0) {
+                double e = villagerEntity.squaredDistanceTo(this.villager);
+                if (!(e > d)) {
+                    d = e;
+                    this.field_6854 = villagerEntity;
                 }
             }
         }
 
         if (this.field_6854 == null) {
-            Vec3d var8 = RandomVectorGenerator.method_2799(this.villager, 16, 3);
-            if (var8 == null) {
+            Vec3d vec3d = RandomVectorGenerator.method_2799(this.villager, 16, 3);
+            if (vec3d == null) {
                 return false;
             }
         }
@@ -79,12 +79,12 @@ public class FormCaravanGoal extends Goal {
                 this.villager.getNavigation().startMovingTo(this.field_6854, this.speed);
             }
         } else if (this.villager.getNavigation().isIdle()) {
-            Vec3d var1 = RandomVectorGenerator.method_2799(this.villager, 16, 3);
-            if (var1 == null) {
+            Vec3d vec3d = RandomVectorGenerator.method_2799(this.villager, 16, 3);
+            if (vec3d == null) {
                 return;
             }
 
-            this.villager.getNavigation().startMovingTo(var1.x, var1.y, var1.z, this.speed);
+            this.villager.getNavigation().startMovingTo(vec3d.x, vec3d.y, vec3d.z, this.speed);
         }
     }
 }

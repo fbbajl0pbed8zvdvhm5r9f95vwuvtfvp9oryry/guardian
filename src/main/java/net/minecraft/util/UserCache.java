@@ -7,14 +7,24 @@ import com.google.common.collect.Maps;
 import com.google.common.io.Files;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
 import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.ProfileLookupCallback;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -24,178 +34,269 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.class_2119;
-import net.minecraft.class_4958;
-import net.minecraft.class_4959;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.class_2120;
 import org.apache.commons.io.IOUtils;
 
 public class UserCache {
     public static final SimpleDateFormat EXPIRATION_DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
-    private final Map byName = Maps.newHashMap();
-    private final Map byUuid = Maps.newHashMap();
-    private final LinkedList profiles = Lists.newLinkedList();
+    private final Map<String, UserCache.Entry> byName = Maps.newHashMap();
+    private final Map<UUID, UserCache.Entry> byUuid = Maps.newHashMap();
+    private final LinkedList<GameProfile> profiles = Lists.newLinkedList();
     private final MinecraftServer server;
     protected final Gson gson;
     private final File cacheFile;
-    private static final ParameterizedType ENTRY_LIST_TYPE = new class_4959();
+    private static final ParameterizedType ENTRY_LIST_TYPE = new ParameterizedType() {
+        @Override
+        public Type[] getActualTypeArguments() {
+            return new Type[]{UserCache.Entry.class};
+        }
 
-    public UserCache(MinecraftServer var1, File var2) {
-        this.server = var1;
-        this.cacheFile = var2;
-        GsonBuilder var3 = new GsonBuilder();
-        var3.registerTypeHierarchyAdapter(class_2119.class, new class_2120(this, null));
-        this.gson = var3.create();
+        @Override
+        public Type getRawType() {
+            return List.class;
+        }
+
+        @Override
+        public Type getOwnerType() {
+            return null;
+        }
+    };
+
+    public UserCache(MinecraftServer minecraftServer, File file) {
+        this.server = minecraftServer;
+        this.cacheFile = file;
+        GsonBuilder gsonBuilder = new GsonBuilder();
+        gsonBuilder.registerTypeHierarchyAdapter(UserCache.Entry.class, new UserCache.JsonConverter());
+        this.gson = gsonBuilder.create();
         this.load();
     }
 
-    private static GameProfile method_8188(MinecraftServer var0, String var1) {
-        GameProfile[] var2 = new GameProfile[1];
-        class_4958 var3 = new class_4958(var2);
-        var0.getGameProfileRepo().findProfilesByNames(new String[]{var1}, Agent.MINECRAFT, var3);
-        if (!var0.isOnlineMode() && var2[0] == null) {
-            UUID var4 = PlayerEntity.getUuidFromProfile(new GameProfile(null, var1));
-            GameProfile var5 = new GameProfile(var4, var1);
-            var3.onProfileLookupSucceeded(var5);
+    private static GameProfile method_8188(MinecraftServer minecraftServer, String string) {
+        final GameProfile[] gameProfiles = new GameProfile[1];
+        ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
+            @Override
+            public void onProfileLookupSucceeded(GameProfile gameProfile) {
+                gameProfiles[0] = gameProfile;
+            }
+
+            @Override
+            public void onProfileLookupFailed(GameProfile gameProfile, Exception exception) {
+                gameProfiles[0] = null;
+            }
+        };
+        minecraftServer.getGameProfileRepo().findProfilesByNames(new String[]{string}, Agent.MINECRAFT, profileLookupCallback);
+        if (!minecraftServer.isOnlineMode() && gameProfiles[0] == null) {
+            UUID uUID = PlayerEntity.getUuidFromProfile(new GameProfile(null, string));
+            GameProfile gameProfile = new GameProfile(uUID, string);
+            profileLookupCallback.onProfileLookupSucceeded(gameProfile);
         }
 
-        return var2[0];
+        return gameProfiles[0];
     }
 
-    public void add(GameProfile var1) {
-        this.add(var1, null);
+    public void add(GameProfile profile) {
+        this.add(profile, null);
     }
 
-    private void add(GameProfile var1, Date var2) {
-        UUID var3 = var1.getId();
-        if (var2 == null) {
-            Calendar var4 = Calendar.getInstance();
-            var4.setTime(new Date());
-            var4.add(2, 1);
-            var2 = var4.getTime();
+    private void add(GameProfile profile, Date expirationDate) {
+        UUID uUID = profile.getId();
+        if (expirationDate == null) {
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(new Date());
+            calendar.add(2, 1);
+            expirationDate = calendar.getTime();
         }
 
-        String var7 = var1.getName().toLowerCase(Locale.ROOT);
-        class_2119 var5 = new class_2119(this, var1, var2, null);
-        if (this.byUuid.containsKey(var3)) {
-            class_2119 var6 = (class_2119)this.byUuid.get(var3);
-            this.byName.remove(var6.method_8192().getName().toLowerCase(Locale.ROOT));
-            this.byName.put(var1.getName().toLowerCase(Locale.ROOT), var5);
-            this.profiles.remove(var1);
+        String string = profile.getName().toLowerCase(Locale.ROOT);
+        UserCache.Entry entry = new UserCache.Entry(profile, expirationDate);
+        if (this.byUuid.containsKey(uUID)) {
+            UserCache.Entry entry2 = this.byUuid.get(uUID);
+            this.byName.remove(entry2.getProfile().getName().toLowerCase(Locale.ROOT));
+            this.byName.put(profile.getName().toLowerCase(Locale.ROOT), entry);
+            this.profiles.remove(profile);
         } else {
-            this.byUuid.put(var3, var5);
-            this.byName.put(var7, var5);
+            this.byUuid.put(uUID, entry);
+            this.byName.put(string, entry);
         }
 
-        this.profiles.addFirst(var1);
+        this.profiles.addFirst(profile);
     }
 
-    public GameProfile findByName(String var1) {
-        String var2 = var1.toLowerCase(Locale.ROOT);
-        class_2119 var3 = (class_2119)this.byName.get(var2);
-        if (var3 != null && new Date().getTime() >= class_2119.method_8193(var3).getTime()) {
-            this.byUuid.remove(var3.method_8192().getId());
-            this.byName.remove(var3.method_8192().getName().toLowerCase(Locale.ROOT));
-            this.profiles.remove(var3.method_8192());
-            var3 = null;
+    public GameProfile findByName(String name) {
+        String string = name.toLowerCase(Locale.ROOT);
+        UserCache.Entry entry = this.byName.get(string);
+        if (entry != null && new Date().getTime() >= entry.expirationDate.getTime()) {
+            this.byUuid.remove(entry.getProfile().getId());
+            this.byName.remove(entry.getProfile().getName().toLowerCase(Locale.ROOT));
+            this.profiles.remove(entry.getProfile());
+            entry = null;
         }
 
-        if (var3 != null) {
-            GameProfile var4 = var3.method_8192();
-            this.profiles.remove(var4);
-            this.profiles.addFirst(var4);
+        if (entry != null) {
+            GameProfile gameProfile = entry.getProfile();
+            this.profiles.remove(gameProfile);
+            this.profiles.addFirst(gameProfile);
         } else {
-            GameProfile var5 = method_8188(this.server, var2);
-            if (var5 != null) {
-                this.add(var5);
-                var3 = (class_2119)this.byName.get(var2);
+            GameProfile gameProfile2 = method_8188(this.server, string);
+            if (gameProfile2 != null) {
+                this.add(gameProfile2);
+                entry = this.byName.get(string);
             }
         }
 
         this.save();
-        return var3 == null ? null : var3.method_8192();
+        return entry == null ? null : entry.getProfile();
     }
 
     public String[] getNames() {
-        ArrayList var1 = Lists.newArrayList(this.byName.keySet());
-        return var1.toArray(new String[var1.size()]);
+        List<String> list = Lists.newArrayList(this.byName.keySet());
+        return list.toArray(new String[list.size()]);
     }
 
-    public GameProfile getByUuid(UUID var1) {
-        class_2119 var2 = (class_2119)this.byUuid.get(var1);
-        return var2 == null ? null : var2.method_8192();
+    public GameProfile getByUuid(UUID uuid) {
+        UserCache.Entry entry = this.byUuid.get(uuid);
+        return entry == null ? null : entry.getProfile();
     }
 
-    private class_2119 method_8190(UUID var1) {
-        class_2119 var2 = (class_2119)this.byUuid.get(var1);
-        if (var2 != null) {
-            GameProfile var3 = var2.method_8192();
-            this.profiles.remove(var3);
-            this.profiles.addFirst(var3);
+    private UserCache.Entry getEntry(UUID uuid) {
+        UserCache.Entry entry = this.byUuid.get(uuid);
+        if (entry != null) {
+            GameProfile gameProfile = entry.getProfile();
+            this.profiles.remove(gameProfile);
+            this.profiles.addFirst(gameProfile);
         }
 
-        return var2;
+        return entry;
     }
 
     public void load() {
-        List var1 = null;
-        BufferedReader var2 = null;
+        List<UserCache.Entry> list = null;
+        BufferedReader bufferedReader = null;
 
         label53: {
             try {
-                var2 = Files.newReader(this.cacheFile, Charsets.UTF_8);
-                var1 = this.gson.fromJson(var2, ENTRY_LIST_TYPE);
+                bufferedReader = Files.newReader(this.cacheFile, Charsets.UTF_8);
+                list = this.gson.fromJson(bufferedReader, ENTRY_LIST_TYPE);
                 break label53;
-            } catch (FileNotFoundException var7) {
+            } catch (FileNotFoundException fileNotFoundException) {
             } finally {
-                IOUtils.closeQuietly(var2);
+                IOUtils.closeQuietly(bufferedReader);
             }
 
             return;
         }
 
-        if (var1 != null) {
+        if (list != null) {
             this.byName.clear();
             this.byUuid.clear();
             this.profiles.clear();
 
-            for (class_2119 var4 : Lists.reverse(var1)) {
-                if (var4 != null) {
-                    this.add(var4.method_8192(), var4.method_8194());
+            for (UserCache.Entry entry : Lists.reverse(list)) {
+                if (entry != null) {
+                    this.add(entry.getProfile(), entry.getExpirationDate());
                 }
             }
         }
     }
 
     public void save() {
-        String var1 = this.gson.toJson(this.getLastAccessedEntries(1000));
-        BufferedWriter var2 = null;
+        String string = this.gson.toJson(this.getLastAccessedEntries(1000));
+        BufferedWriter bufferedWriter = null;
 
         try {
-            var2 = Files.newWriter(this.cacheFile, Charsets.UTF_8);
-            var2.write(var1);
+            bufferedWriter = Files.newWriter(this.cacheFile, Charsets.UTF_8);
+            bufferedWriter.write(string);
             return;
-        } catch (FileNotFoundException var8) {
+        } catch (FileNotFoundException fileNotFoundException) {
             return;
-        } catch (IOException var9) {
+        } catch (IOException iOException) {
         } finally {
-            IOUtils.closeQuietly(var2);
+            IOUtils.closeQuietly(bufferedWriter);
         }
     }
 
-    private List getLastAccessedEntries(int var1) {
-        ArrayList var2 = Lists.newArrayList();
+    private List<UserCache.Entry> getLastAccessedEntries(int limit) {
+        ArrayList<UserCache.Entry> arrayList = Lists.newArrayList();
 
-        for (GameProfile var5 : Lists.newArrayList(Iterators.limit(this.profiles.iterator(), var1))) {
-            class_2119 var6 = this.method_8190(var5.getId());
-            if (var6 != null) {
-                var2.add(var6);
+        for (GameProfile gameProfile : Lists.newArrayList(Iterators.limit(this.profiles.iterator(), limit))) {
+            UserCache.Entry entry = this.getEntry(gameProfile.getId());
+            if (entry != null) {
+                arrayList.add(entry);
             }
         }
 
-        return var2;
+        return arrayList;
+    }
+
+    class Entry {
+        private final GameProfile profile;
+        private final Date expirationDate;
+
+        private Entry(GameProfile gameProfile, Date date) {
+            this.profile = gameProfile;
+            this.expirationDate = date;
+        }
+
+        public GameProfile getProfile() {
+            return this.profile;
+        }
+
+        public Date getExpirationDate() {
+            return this.expirationDate;
+        }
+    }
+
+    class JsonConverter implements JsonDeserializer<UserCache.Entry>, JsonSerializer<UserCache.Entry> {
+        private JsonConverter() {
+        }
+
+        public JsonElement serialize(UserCache.Entry entry, Type type, JsonSerializationContext jsonSerializationContext) {
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("name", entry.getProfile().getName());
+            UUID uUID = entry.getProfile().getId();
+            jsonObject.addProperty("uuid", uUID == null ? "" : uUID.toString());
+            jsonObject.addProperty("expiresOn", UserCache.EXPIRATION_DATE_FORMAT.format(entry.getExpirationDate()));
+            return jsonObject;
+        }
+
+        public UserCache.Entry deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            if (jsonElement.isJsonObject()) {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                JsonElement jsonElement2 = jsonObject.get("name");
+                JsonElement jsonElement3 = jsonObject.get("uuid");
+                JsonElement jsonElement4 = jsonObject.get("expiresOn");
+                if (jsonElement2 != null && jsonElement3 != null) {
+                    String string = jsonElement3.getAsString();
+                    String string2 = jsonElement2.getAsString();
+                    Date date = null;
+                    if (jsonElement4 != null) {
+                        try {
+                            date = UserCache.EXPIRATION_DATE_FORMAT.parse(jsonElement4.getAsString());
+                        } catch (ParseException parseException) {
+                            date = null;
+                        }
+                    }
+
+                    if (string2 != null && string != null) {
+                        UUID uUID;
+                        try {
+                            uUID = UUID.fromString(string);
+                        } catch (Throwable throwable) {
+                            return null;
+                        }
+
+                        return UserCache.this.new Entry(new GameProfile(uUID, string2), date);
+                    } else {
+                        return null;
+                    }
+                } else {
+                    return null;
+                }
+            } else {
+                return null;
+            }
+        }
     }
 }
 

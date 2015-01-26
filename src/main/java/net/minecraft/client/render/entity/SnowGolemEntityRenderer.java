@@ -8,15 +8,15 @@ import net.minecraft.entity.passive.SnowGolemEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class SnowGolemEntityRenderer extends MobEntityRenderer {
+public class SnowGolemEntityRenderer extends MobEntityRenderer<SnowGolemEntity> {
     private static final Identifier SNOW_GOLEM_TEX = new Identifier("textures/entity/snowman.png");
 
-    public SnowGolemEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new SnowmanEntityModel(), 0.5F);
+    public SnowGolemEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new SnowmanEntityModel(), 0.5F);
         this.addFeature(new SnowGolemPumpkinFeatureRenderer(this));
     }
 
-    protected Identifier getTexture(SnowGolemEntity var1) {
+    protected Identifier getTexture(SnowGolemEntity snowGolemEntity) {
         return SNOW_GOLEM_TEX;
     }
 

@@ -1,30 +1,35 @@
 package net.minecraft.client.gui.screen.options;
 
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.class_381;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.ListWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
-import net.minecraft.client.option.GameOption;
 import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.resource.language.LanguageDefinition;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.util.Window;
 
 @Environment(EnvType.CLIENT)
 public class LanguageOptionsScreen extends Screen {
     protected Screen parent;
-    private class_381 field_1205;
+    private LanguageOptionsScreen.LanguageSelectionListWidget languageSelectionList;
     private final GameOptions options;
     private final LanguageManager languageManager;
     private OptionButtonWidget forceUnicodeButton;
     private OptionButtonWidget doneButton;
 
-    public LanguageOptionsScreen(Screen var1, GameOptions var2, LanguageManager var3) {
-        this.parent = var1;
-        this.options = var2;
-        this.languageManager = var3;
+    public LanguageOptionsScreen(Screen screen, GameOptions gameOptions, LanguageManager languageManager) {
+        this.parent = screen;
+        this.options = gameOptions;
+        this.languageManager = languageManager;
     }
 
     @Override
@@ -32,51 +37,117 @@ public class LanguageOptionsScreen extends Screen {
         this.buttons
             .add(
                 this.forceUnicodeButton = new OptionButtonWidget(
-                    100, this.width / 2 - 155, this.height - 38, GameOption.FORCE_UNICODE_FONT, this.options.getStringOption(GameOption.FORCE_UNICODE_FONT)
+                    100,
+                    this.width / 2 - 155,
+                    this.height - 38,
+                    GameOptions.Option.FORCE_UNICODE,
+                    this.options.getValueMessage(GameOptions.Option.FORCE_UNICODE)
                 )
             );
         this.buttons.add(this.doneButton = new OptionButtonWidget(6, this.width / 2 - 155 + 160, this.height - 38, I18n.translate("gui.done")));
-        this.field_1205 = new class_381(this, this.client);
-        this.field_1205.setButtonIds(7, 8);
+        this.languageSelectionList = new LanguageOptionsScreen.LanguageSelectionListWidget(this.client);
+        this.languageSelectionList.setButtonIds(7, 8);
     }
 
     @Override
     public void handleMouse() {
         super.handleMouse();
-        this.field_1205.handleMouse();
+        this.languageSelectionList.handleMouse();
     }
 
     @Override
-    protected void buttonClicked(ButtonWidget var1) {
-        if (var1.active) {
-            switch (var1.id) {
+    protected void buttonClicked(ButtonWidget button) {
+        if (button.active) {
+            switch (button.id) {
                 case 5:
                     break;
                 case 6:
                     this.client.setScreen(this.parent);
                     break;
                 case 100:
-                    if (var1 instanceof OptionButtonWidget) {
-                        this.options.setOption(((OptionButtonWidget)var1).method_1088(), 1);
-                        var1.message = this.options.getStringOption(GameOption.FORCE_UNICODE_FONT);
-                        Window var2 = new Window(this.client);
-                        int var3 = var2.getWidth();
-                        int var4 = var2.getHeight();
-                        this.init(this.client, var3, var4);
+                    if (button instanceof OptionButtonWidget) {
+                        this.options.getBooleanValue(((OptionButtonWidget)button).getOption(), 1);
+                        button.message = this.options.getValueMessage(GameOptions.Option.FORCE_UNICODE);
+                        Window window = new Window(this.client);
+                        int i = window.getWidth();
+                        int j = window.getHeight();
+                        this.init(this.client, i, j);
                     }
                     break;
                 default:
-                    this.field_1205.buttonClicked(var1);
+                    this.languageSelectionList.buttonClicked(button);
             }
         }
     }
 
     @Override
-    public void render(int var1, int var2, float var3) {
-        this.field_1205.render(var1, var2, var3);
+    public void render(int mouseX, int mouseY, float tickDelta) {
+        this.languageSelectionList.render(mouseX, mouseY, tickDelta);
         this.drawCenteredString(this.textRenderer, I18n.translate("options.language"), this.width / 2, 16, 16777215);
         this.drawCenteredString(this.textRenderer, "(" + I18n.translate("options.languageWarning") + ")", this.width / 2, this.height - 56, 8421504);
-        super.render(var1, var2, var3);
+        super.render(mouseX, mouseY, tickDelta);
+    }
+
+    @Environment(EnvType.CLIENT)
+    class LanguageSelectionListWidget extends ListWidget {
+        private final List<String> languageCodes = Lists.newArrayList();
+        private final Map<String, LanguageDefinition> languageDefinitions = Maps.newHashMap();
+
+        public LanguageSelectionListWidget(MinecraftClient minecraftClient) {
+            super(minecraftClient, LanguageOptionsScreen.this.width, LanguageOptionsScreen.this.height, 32, LanguageOptionsScreen.this.height - 65 + 4, 18);
+
+            for (LanguageDefinition languageDefinition : LanguageOptionsScreen.this.languageManager.getAllLanguages()) {
+                this.languageDefinitions.put(languageDefinition.getCode(), languageDefinition);
+                this.languageCodes.add(languageDefinition.getCode());
+            }
+        }
+
+        @Override
+        protected int getEntryCount() {
+            return this.languageCodes.size();
+        }
+
+        @Override
+        protected void selectEntry(int index, boolean doubleClick, int lastMouseX, int lastMouseY) {
+            LanguageDefinition languageDefinition = this.languageDefinitions.get(this.languageCodes.get(index));
+            LanguageOptionsScreen.this.languageManager.setLanguage(languageDefinition);
+            LanguageOptionsScreen.this.options.language = languageDefinition.getCode();
+            this.client.reloadResources();
+            LanguageOptionsScreen.this.textRenderer
+                .setUnicode(LanguageOptionsScreen.this.languageManager.forcesUnicodeFont() || LanguageOptionsScreen.this.options.forcesUnicodeFont);
+            LanguageOptionsScreen.this.textRenderer.setRightToLeft(LanguageOptionsScreen.this.languageManager.isRightToLeft());
+            LanguageOptionsScreen.this.doneButton.message = I18n.translate("gui.done");
+            LanguageOptionsScreen.this.forceUnicodeButton.message = LanguageOptionsScreen.this.options.getValueMessage(GameOptions.Option.FORCE_UNICODE);
+            LanguageOptionsScreen.this.options.save();
+        }
+
+        @Override
+        protected boolean isEntrySelected(int index) {
+            return this.languageCodes.get(index).equals(LanguageOptionsScreen.this.languageManager.getLanguage().getCode());
+        }
+
+        @Override
+        protected int getMaxPosition() {
+            return this.getEntryCount() * 18;
+        }
+
+        @Override
+        protected void renderBackground() {
+            LanguageOptionsScreen.this.renderBackground();
+        }
+
+        @Override
+        protected void renderEntry(int index, int x, int y, int rowHeight, int mouseX, int mouseY) {
+            LanguageOptionsScreen.this.textRenderer.setRightToLeft(true);
+            LanguageOptionsScreen.this.drawCenteredString(
+                LanguageOptionsScreen.this.textRenderer,
+                this.languageDefinitions.get(this.languageCodes.get(index)).toString(),
+                this.width / 2,
+                y + 1,
+                16777215
+            );
+            LanguageOptionsScreen.this.textRenderer.setRightToLeft(LanguageOptionsScreen.this.languageManager.getLanguage().isRightToLeft());
+        }
     }
 }
 

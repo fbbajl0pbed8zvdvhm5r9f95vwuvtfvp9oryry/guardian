@@ -3,12 +3,12 @@ package net.minecraft.stat;
 import net.minecraft.text.Text;
 
 public class SimpleStat extends Stat {
-    public SimpleStat(String var1, Text var2, StatTypeProvider var3) {
-        super(var1, var2, var3);
+    public SimpleStat(String string, Text text, StatTypeProvider statTypeProvider) {
+        super(string, text, statTypeProvider);
     }
 
-    public SimpleStat(String var1, Text var2) {
-        super(var1, var2);
+    public SimpleStat(String string, Text text) {
+        super(string, text);
     }
 
     @Override

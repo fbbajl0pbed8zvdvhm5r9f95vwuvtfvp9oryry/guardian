@@ -13,23 +13,23 @@ import net.minecraft.text.Text;
 import net.minecraft.util.JsonHelper;
 
 @Environment(EnvType.CLIENT)
-public class PackFormatMetadataSerializer extends ResourceMetadataSerializer implements JsonSerializer {
-    public ResourcePackMetadata deserialize(JsonElement var1, Type var2, JsonDeserializationContext var3) {
-        JsonObject var4 = var1.getAsJsonObject();
-        Text var5 = var3.deserialize(var4.get("description"), Text.class);
-        if (var5 == null) {
+public class PackFormatMetadataSerializer extends ResourceMetadataSerializer<ResourcePackMetadata> implements JsonSerializer<ResourcePackMetadata> {
+    public ResourcePackMetadata deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+        JsonObject jsonObject = jsonElement.getAsJsonObject();
+        Text text = jsonDeserializationContext.deserialize(jsonObject.get("description"), Text.class);
+        if (text == null) {
             throw new JsonParseException("Invalid/missing description!");
         }
 
-        int var6 = JsonHelper.getInt(var4, "pack_format");
-        return new ResourcePackMetadata(var5, var6);
+        int i = JsonHelper.getInt(jsonObject, "pack_format");
+        return new ResourcePackMetadata(text, i);
     }
 
-    public JsonElement serialize(ResourcePackMetadata var1, Type var2, JsonSerializationContext var3) {
-        JsonObject var4 = new JsonObject();
-        var4.addProperty("pack_format", var1.getPackFormat());
-        var4.add("description", var3.serialize(var1.getDescription()));
-        return var4;
+    public JsonElement serialize(ResourcePackMetadata resourcePackMetadata, Type type, JsonSerializationContext jsonSerializationContext) {
+        JsonObject jsonObject = new JsonObject();
+        jsonObject.addProperty("pack_format", resourcePackMetadata.getPackFormat());
+        jsonObject.add("description", jsonSerializationContext.serialize(resourcePackMetadata.getDescription()));
+        return jsonObject;
     }
 
     @Override

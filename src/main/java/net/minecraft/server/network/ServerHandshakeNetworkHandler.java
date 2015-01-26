@@ -13,24 +13,24 @@ public class ServerHandshakeNetworkHandler implements ServerHandshakePacketListe
     private final MinecraftServer server;
     private final ClientConnection connection;
 
-    public ServerHandshakeNetworkHandler(MinecraftServer var1, ClientConnection var2) {
-        this.server = var1;
-        this.connection = var2;
+    public ServerHandshakeNetworkHandler(MinecraftServer minecraftServer, ClientConnection clientConnection) {
+        this.server = minecraftServer;
+        this.connection = clientConnection;
     }
 
     @Override
-    public void onHandshake(HandshakeC2SPacket var1) {
-        switch (var1.getIntendedState()) {
+    public void onHandshake(HandshakeC2SPacket packet) {
+        switch (packet.getIntendedState()) {
             case LOGIN:
                 this.connection.setState(NetworkState.LOGIN);
-                if (var1.getProtocolVersion() > 47) {
-                    LiteralText var2 = new LiteralText("Outdated server! I'm still on 1.8.2-pre4");
-                    this.connection.send(new LoginDisconnectS2CPacket(var2));
-                    this.connection.disconnect(var2);
-                } else if (var1.getProtocolVersion() < 47) {
-                    LiteralText var3 = new LiteralText("Outdated client! Please use 1.8.2-pre4");
-                    this.connection.send(new LoginDisconnectS2CPacket(var3));
-                    this.connection.disconnect(var3);
+                if (packet.getProtocolVersion() > 47) {
+                    LiteralText literalText = new LiteralText("Outdated server! I'm still on 1.8.2-pre5");
+                    this.connection.send(new LoginDisconnectS2CPacket(literalText));
+                    this.connection.disconnect(literalText);
+                } else if (packet.getProtocolVersion() < 47) {
+                    LiteralText literalText2 = new LiteralText("Outdated client! Please use 1.8.2-pre5");
+                    this.connection.send(new LoginDisconnectS2CPacket(literalText2));
+                    this.connection.disconnect(literalText2);
                 } else {
                     this.connection.setPacketListener(new ServerLoginNetworkHandler(this.server, this.connection));
                 }
@@ -40,12 +40,12 @@ public class ServerHandshakeNetworkHandler implements ServerHandshakePacketListe
                 this.connection.setPacketListener(new ServerQueryNetworkHandler(this.server, this.connection));
                 break;
             default:
-                throw new UnsupportedOperationException("Invalid intention " + var1.getIntendedState());
+                throw new UnsupportedOperationException("Invalid intention " + packet.getIntendedState());
         }
     }
 
     @Override
-    public void onDisconnected(Text var1) {
+    public void onDisconnected(Text reason) {
     }
 }
 

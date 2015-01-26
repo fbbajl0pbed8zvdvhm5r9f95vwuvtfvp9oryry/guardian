@@ -8,16 +8,20 @@ import net.minecraft.world.World;
 public class MushroomFeature extends Feature {
     private PlantBlock block;
 
-    public MushroomFeature(PlantBlock var1) {
-        this.block = var1;
+    public MushroomFeature(PlantBlock plantBlock) {
+        this.block = plantBlock;
     }
 
     @Override
-    public boolean generate(World var1, Random var2, BlockPos var3) {
-        for (int var4 = 0; var4 < 64; var4++) {
-            BlockPos var5 = var3.add(var2.nextInt(8) - var2.nextInt(8), var2.nextInt(4) - var2.nextInt(4), var2.nextInt(8) - var2.nextInt(8));
-            if (var1.isAir(var5) && (!var1.dimension.hasNoSkylight() || var5.getY() < 255) && this.block.canPlantAt(var1, var5, this.block.getDefaultState())) {
-                var1.setBlockState(var5, this.block.getDefaultState(), 2);
+    public boolean generate(World world, Random random, BlockPos blockPos) {
+        for (int i = 0; i < 64; i++) {
+            BlockPos blockPos2 = blockPos.add(
+                random.nextInt(8) - random.nextInt(8), random.nextInt(4) - random.nextInt(4), random.nextInt(8) - random.nextInt(8)
+            );
+            if (world.isAir(blockPos2)
+                && (!world.dimension.hasNoSkylight() || blockPos2.getY() < 255)
+                && this.block.canPlantAt(world, blockPos2, this.block.getDefaultState())) {
+                world.setBlockState(blockPos2, this.block.getDefaultState(), 2);
             }
         }
 

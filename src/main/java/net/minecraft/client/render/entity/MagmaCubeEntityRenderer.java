@@ -8,23 +8,23 @@ import net.minecraft.entity.mob.MagmaCubeEntity;
 import net.minecraft.util.Identifier;
 
 @Environment(EnvType.CLIENT)
-public class MagmaCubeEntityRenderer extends MobEntityRenderer {
+public class MagmaCubeEntityRenderer extends MobEntityRenderer<MagmaCubeEntity> {
     private static final Identifier MAGMA_CUBE_TEX = new Identifier("textures/entity/slime/magmacube.png");
 
-    public MagmaCubeEntityRenderer(EntityRenderDispatcher var1) {
-        super(var1, new MagmaCubeEntityModel(), 0.25F);
+    public MagmaCubeEntityRenderer(EntityRenderDispatcher entityRenderDispatcher) {
+        super(entityRenderDispatcher, new MagmaCubeEntityModel(), 0.25F);
     }
 
-    protected Identifier getTexture(MagmaCubeEntity var1) {
+    protected Identifier getTexture(MagmaCubeEntity magmaCubeEntity) {
         return MAGMA_CUBE_TEX;
     }
 
-    protected void scale(MagmaCubeEntity var1, float var2) {
-        int var3 = var1.getSize();
-        float var4 = (var1.lastStretch + (var1.stretch - var1.lastStretch) * var2) / (var3 * 0.5F + 1.0F);
-        float var5 = 1.0F / (var4 + 1.0F);
-        float var6 = var3;
-        GlStateManager.scale(var5 * var6, 1.0F / var5 * var6, var5 * var6);
+    protected void scale(MagmaCubeEntity magmaCubeEntity, float f) {
+        int i = magmaCubeEntity.getSize();
+        float g = (magmaCubeEntity.lastStretch + (magmaCubeEntity.stretch - magmaCubeEntity.lastStretch) * f) / (i * 0.5F + 1.0F);
+        float h = 1.0F / (g + 1.0F);
+        float j = i;
+        GlStateManager.scale(h * j, 1.0F / h * j, h * j);
     }
 }
 

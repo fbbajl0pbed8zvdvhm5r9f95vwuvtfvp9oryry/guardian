@@ -11,35 +11,35 @@ import net.minecraft.world.World;
 public class DamageParticle extends Particle {
     float field_10610;
 
-    protected DamageParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12) {
-        this(var1, var2, var4, var6, var8, var10, var12, 1.0F);
+    protected DamageParticle(World world, double d, double e, double f, double g, double h, double i) {
+        this(world, d, e, f, g, h, i, 1.0F);
     }
 
-    protected DamageParticle(World var1, double var2, double var4, double var6, double var8, double var10, double var12, float var14) {
-        super(var1, var2, var4, var6, 0.0, 0.0, 0.0);
+    protected DamageParticle(World world, double d, double e, double f, double g, double h, double i, float j) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
         this.velocityX *= 0.1F;
         this.velocityY *= 0.1F;
         this.velocityZ *= 0.1F;
-        this.velocityX += var8 * 0.4;
-        this.velocityY += var10 * 0.4;
-        this.velocityZ += var12 * 0.4;
+        this.velocityX += g * 0.4;
+        this.velocityY += h * 0.4;
+        this.velocityZ += i * 0.4;
         this.red = this.green = this.blue = (float)(Math.random() * 0.3F + 0.6F);
         this.scale *= 0.75F;
-        this.scale *= var14;
+        this.scale *= j;
         this.field_10610 = this.scale;
         this.maxAge = (int)(6.0 / (Math.random() * 0.8 + 0.6));
-        this.maxAge = (int)(this.maxAge * var14);
+        this.maxAge = (int)(this.maxAge * j);
         this.noClip = false;
         this.setMiscTexture(65);
         this.tick();
     }
 
     @Override
-    public void draw(BufferBuilder var1, Entity var2, float var3, float var4, float var5, float var6, float var7, float var8) {
-        float var9 = (this.age + var3) / this.maxAge * 32.0F;
-        var9 = MathHelper.clamp(var9, 0.0F, 1.0F);
-        this.scale = this.field_10610 * var9;
-        super.draw(var1, var2, var3, var4, var5, var6, var7, var8);
+    public void draw(BufferBuilder builder, Entity entity, float tickDelta, float g, float h, float i, float j, float k) {
+        float f = (this.age + tickDelta) / this.maxAge * 32.0F;
+        f = MathHelper.clamp(f, 0.0F, 1.0F);
+        this.scale = this.field_10610 * f;
+        super.draw(builder, entity, tickDelta, g, h, i, j, k);
     }
 
     @Override
@@ -61,6 +61,25 @@ public class DamageParticle extends Particle {
         if (this.onGround) {
             this.velocityX *= 0.7F;
             this.velocityZ *= 0.7F;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class CritFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            return new DamageParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class CritMagicFactory implements ParticleFactory {
+        @Override
+        public Particle createParticle(int id, World world, double x, double y, double z, double velocityX, double velocityY, double velocityZ, int... arr) {
+            Particle particle = new DamageParticle(world, x, y, z, velocityX, velocityY, velocityZ);
+            particle.setColor(particle.getRed() * 0.3F, particle.getGreen() * 0.8F, particle.getBlue());
+            particle.method_5133();
+            return particle;
         }
     }
 }

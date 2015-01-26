@@ -18,89 +18,89 @@ public class CropBlock extends PlantBlock implements Growable {
     protected CropBlock() {
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE, 0));
         this.setTickRandomly(true);
-        float var1 = 0.5F;
-        this.setBoundingBox(0.5F - var1, 0.0F, 0.5F - var1, 0.5F + var1, 0.25F, 0.5F + var1);
+        float f = 0.5F;
+        this.setBoundingBox(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
         this.setItemGroup(null);
         this.setStrength(0.0F);
-        this.setBlockSoundGroup(GRASS_SOUND_GROUP);
+        this.setSound(GRASS);
         this.disableStats();
     }
 
     @Override
-    protected boolean canPlantOnTop(Block var1) {
-        return var1 == Blocks.FARMLAND;
+    protected boolean canPlantOnTop(Block block) {
+        return block == Blocks.FARMLAND;
     }
 
     @Override
-    public void onScheduledTick(World var1, BlockPos var2, BlockState var3, Random var4) {
-        super.onScheduledTick(var1, var2, var3, var4);
-        if (var1.getLightLevelWithNeighbours(var2.up()) >= 9) {
-            int var5 = (Integer)var3.get(AGE);
-            if (var5 < 7) {
-                float var6 = getAvailableMoisture(this, var1, var2);
-                if (var4.nextInt((int)(25.0F / var6) + 1) == 0) {
-                    var1.setBlockState(var2, var3.with(AGE, var5 + 1), 2);
+    public void onScheduledTick(World world, BlockPos pos, BlockState state, Random rand) {
+        super.onScheduledTick(world, pos, state, rand);
+        if (world.getLightLevelWithNeighbours(pos.up()) >= 9) {
+            int i = state.get(AGE);
+            if (i < 7) {
+                float f = getAvailableMoisture(this, world, pos);
+                if (rand.nextInt((int)(25.0F / f) + 1) == 0) {
+                    world.setBlockState(pos, state.with(AGE, i + 1), 2);
                 }
             }
         }
     }
 
-    public void applyGrowth(World var1, BlockPos var2, BlockState var3) {
-        int var4 = (Integer)var3.get(AGE) + MathHelper.nextInt(var1.random, 2, 5);
-        if (var4 > 7) {
-            var4 = 7;
+    public void applyGrowth(World world, BlockPos pos, BlockState state) {
+        int i = state.get(AGE) + MathHelper.nextInt(world.random, 2, 5);
+        if (i > 7) {
+            i = 7;
         }
 
-        var1.setBlockState(var2, var3.with(AGE, var4), 2);
+        world.setBlockState(pos, state.with(AGE, i), 2);
     }
 
-    protected static float getAvailableMoisture(Block var0, World var1, BlockPos var2) {
-        float var3 = 1.0F;
-        BlockPos var4 = var2.down();
+    protected static float getAvailableMoisture(Block block, World world, BlockPos pos) {
+        float f = 1.0F;
+        BlockPos blockPos = pos.down();
 
-        for (int var5 = -1; var5 <= 1; var5++) {
-            for (int var6 = -1; var6 <= 1; var6++) {
-                float var7 = 0.0F;
-                BlockState var8 = var1.getBlockState(var4.add(var5, 0, var6));
-                if (var8.getBlock() == Blocks.FARMLAND) {
-                    var7 = 1.0F;
-                    if ((Integer)var8.get(FarmlandBlock.MOISTURE) > 0) {
-                        var7 = 3.0F;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                float g = 0.0F;
+                BlockState blockState = world.getBlockState(blockPos.add(i, 0, j));
+                if (blockState.getBlock() == Blocks.FARMLAND) {
+                    g = 1.0F;
+                    if (blockState.get(FarmlandBlock.MOISTURE) > 0) {
+                        g = 3.0F;
                     }
                 }
 
-                if (var5 != 0 || var6 != 0) {
-                    var7 /= 4.0F;
+                if (i != 0 || j != 0) {
+                    g /= 4.0F;
                 }
 
-                var3 += var7;
+                f += g;
             }
         }
 
-        BlockPos var12 = var2.north();
-        BlockPos var13 = var2.south();
-        BlockPos var14 = var2.west();
-        BlockPos var15 = var2.east();
-        boolean var9 = var0 == var1.getBlockState(var14).getBlock() || var0 == var1.getBlockState(var15).getBlock();
-        boolean var10 = var0 == var1.getBlockState(var12).getBlock() || var0 == var1.getBlockState(var13).getBlock();
-        if (var9 && var10) {
-            var3 /= 2.0F;
+        BlockPos blockPos2 = pos.north();
+        BlockPos blockPos3 = pos.south();
+        BlockPos blockPos4 = pos.west();
+        BlockPos blockPos5 = pos.east();
+        boolean bl = block == world.getBlockState(blockPos4).getBlock() || block == world.getBlockState(blockPos5).getBlock();
+        boolean bl2 = block == world.getBlockState(blockPos2).getBlock() || block == world.getBlockState(blockPos3).getBlock();
+        if (bl && bl2) {
+            f /= 2.0F;
         } else {
-            boolean var11 = var0 == var1.getBlockState(var14.north()).getBlock()
-                || var0 == var1.getBlockState(var15.north()).getBlock()
-                || var0 == var1.getBlockState(var15.south()).getBlock()
-                || var0 == var1.getBlockState(var14.south()).getBlock();
-            if (var11) {
-                var3 /= 2.0F;
+            boolean bl3 = block == world.getBlockState(blockPos4.north()).getBlock()
+                || block == world.getBlockState(blockPos5.north()).getBlock()
+                || block == world.getBlockState(blockPos5.south()).getBlock()
+                || block == world.getBlockState(blockPos4.south()).getBlock();
+            if (bl3) {
+                f /= 2.0F;
             }
         }
 
-        return var3;
+        return f;
     }
 
     @Override
-    public boolean canPlantAt(World var1, BlockPos var2, BlockState var3) {
-        return (var1.getLightLevel(var2) >= 8 || var1.hasDirectSunlight(var2)) && this.canPlantOnTop(var1.getBlockState(var2.down()).getBlock());
+    public boolean canPlantAt(World world, BlockPos pos, BlockState state) {
+        return (world.getLightLevel(pos) >= 8 || world.hasDirectSunlight(pos)) && this.canPlantOnTop(world.getBlockState(pos.down()).getBlock());
     }
 
     protected Item getSeedItem() {
@@ -112,16 +112,16 @@ public class CropBlock extends PlantBlock implements Growable {
     }
 
     @Override
-    public void randomDropAsItem(World var1, BlockPos var2, BlockState var3, float var4, int var5) {
-        super.randomDropAsItem(var1, var2, var3, var4, 0);
-        if (!var1.isClient) {
-            int var6 = (Integer)var3.get(AGE);
-            if (var6 >= 7) {
-                int var7 = 3 + var5;
+    public void randomDropAsItem(World world, BlockPos pos, BlockState state, float chance, int id) {
+        super.randomDropAsItem(world, pos, state, chance, 0);
+        if (!world.isClient) {
+            int i = state.get(AGE);
+            if (i >= 7) {
+                int j = 3 + id;
 
-                for (int var8 = 0; var8 < var7; var8++) {
-                    if (var1.random.nextInt(15) <= var6) {
-                        onBlockBreak(var1, var2, new ItemStack(this.getSeedItem(), 1, 0));
+                for (int k = 0; k < j; k++) {
+                    if (world.random.nextInt(15) <= i) {
+                        onBlockBreak(world, pos, new ItemStack(this.getSeedItem(), 1, 0));
                     }
                 }
             }
@@ -129,39 +129,39 @@ public class CropBlock extends PlantBlock implements Growable {
     }
 
     @Override
-    public Item getDropItem(BlockState var1, Random var2, int var3) {
-        return var1.get(AGE) == 7 ? this.getHarvestItem() : this.getSeedItem();
+    public Item getDropItem(BlockState state, Random random, int id) {
+        return state.get(AGE) == 7 ? this.getHarvestItem() : this.getSeedItem();
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World var1, BlockPos var2) {
+    public Item getPickItem(World world, BlockPos pos) {
         return this.getSeedItem();
     }
 
     @Override
-    public boolean canGrow(World var1, BlockPos var2, BlockState var3, boolean var4) {
-        return (Integer)var3.get(AGE) < 7;
+    public boolean canGrow(World world, BlockPos pos, BlockState state, boolean bl) {
+        return state.get(AGE) < 7;
     }
 
     @Override
-    public boolean canBeFertilized(World var1, Random var2, BlockPos var3, BlockState var4) {
+    public boolean canBeFertilized(World world, Random random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void grow(World var1, Random var2, BlockPos var3, BlockState var4) {
-        this.applyGrowth(var1, var3, var4);
+    public void grow(World world, Random random, BlockPos pos, BlockState state) {
+        this.applyGrowth(world, pos, state);
     }
 
     @Override
-    public BlockState stateFromData(int var1) {
-        return this.getDefaultState().with(AGE, var1);
+    public BlockState stateFromData(int data) {
+        return this.getDefaultState().with(AGE, data);
     }
 
     @Override
-    public int getData(BlockState var1) {
-        return (Integer)var1.get(AGE);
+    public int getData(BlockState state) {
+        return state.get(AGE);
     }
 
     @Override

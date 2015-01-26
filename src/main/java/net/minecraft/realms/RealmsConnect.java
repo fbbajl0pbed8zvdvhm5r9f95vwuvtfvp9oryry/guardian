@@ -1,9 +1,16 @@
 package net.minecraft.realms;
 
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.class_4868;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientLoginNetworkHandler;
 import net.minecraft.network.ClientConnection;
+import net.minecraft.network.NetworkState;
+import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
+import net.minecraft.network.packet.c2s.login.LoginHelloC2SPacket;
+import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -14,12 +21,79 @@ public class RealmsConnect {
     private volatile boolean aborted = false;
     private ClientConnection connection;
 
-    public RealmsConnect(RealmsScreen var1) {
-        this.onlineScreen = var1;
+    public RealmsConnect(RealmsScreen realmsScreen) {
+        this.onlineScreen = realmsScreen;
     }
 
-    public void connect(String var1, int var2) {
-        new class_4868(this, "Realms-connect-task", var1, var2).start();
+    public void connect(final String string, final int i) {
+        (new Thread("Realms-connect-task") {
+                @Override
+                public void run() {
+                    InetAddress inetAddress = null;
+
+                    try {
+                        inetAddress = InetAddress.getByName(string);
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection = ClientConnection.connect(
+                            inetAddress, i, MinecraftClient.getInstance().options.shouldUseNativeTransport()
+                        );
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection
+                            .setPacketListener(
+                                new ClientLoginNetworkHandler(
+                                    RealmsConnect.this.connection, MinecraftClient.getInstance(), RealmsConnect.this.onlineScreen.getProxy()
+                                )
+                            );
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection.send(new HandshakeC2SPacket(47, string, i, NetworkState.LOGIN));
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.this.connection.send(new LoginHelloC2SPacket(MinecraftClient.getInstance().getSession().getProfile()));
+                    } catch (UnknownHostException unknownHostException) {
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
+                        Realms.setScreen(
+                            new DisconnectedRealmsScreen(
+                                RealmsConnect.this.onlineScreen,
+                                "connect.failed",
+                                new TranslatableText("disconnect.genericReason", "Unknown host '" + string + "'")
+                            )
+                        );
+                    } catch (Exception exception) {
+                        if (RealmsConnect.this.aborted) {
+                            return;
+                        }
+
+                        RealmsConnect.LOGGER.error("Couldn't connect to world", exception);
+                        String stringx = exception.toString();
+                        if (inetAddress != null) {
+                            String string2 = inetAddress.toString() + ":" + i;
+                            stringx = stringx.replaceAll(string2, "");
+                        }
+
+                        Realms.setScreen(
+                            new DisconnectedRealmsScreen(
+                                RealmsConnect.this.onlineScreen, "connect.failed", new TranslatableText("disconnect.genericReason", stringx)
+                            )
+                        );
+                    }
+                }
+            })
+            .start();
     }
 
     public void abort() {

@@ -7,15 +7,15 @@ import net.fabricmc.api.Environment;
 public class IntegerStorage {
     private static final Integer[] INTS = new Integer[65535];
 
-    public static Integer get(int var0) {
-        return var0 > 0 && var0 < INTS.length ? INTS[var0] : var0;
+    public static Integer get(int i) {
+        return i > 0 && i < INTS.length ? INTS[i] : i;
     }
 
     static {
-        int var0 = 0;
+        int i = 0;
 
-        for (int var1 = INTS.length; var0 < var1; var0++) {
-            INTS[var0] = var0;
+        for (int j = INTS.length; i < j; i++) {
+            INTS[i] = i;
         }
     }
 }

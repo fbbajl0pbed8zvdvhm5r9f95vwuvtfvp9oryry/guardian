@@ -2,13 +2,15 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
+import net.minecraft.command.CommandException;
 import net.minecraft.command.CommandSource;
 import net.minecraft.command.IncorrectUsageException;
-import net.minecraft.entity.player.ServerPlayerEntity;
+import net.minecraft.command.InvalidNumberException;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.GameMode;
 import net.minecraft.world.level.LevelInfo;
 
 public class GameModeCommand extends AbstractCommand {
@@ -23,52 +25,52 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.gamemode.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length <= 0) {
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length <= 0) {
             throw new IncorrectUsageException("commands.gamemode.usage");
         }
 
-        GameMode var3 = this.method_3540(var1, var2[0]);
-        ServerPlayerEntity var4 = var2.length >= 2 ? getPlayer(var1, var2[1]) : getAsPlayer(var1);
-        var4.method_3170(var3);
-        var4.fallDistance = 0.0F;
-        if (var1.getWorld().getGameRules().getBoolean("sendCommandFeedback")) {
-            var4.sendMessage(new TranslatableText("gameMode.changed"));
+        LevelInfo.GameMode gameMode = this.method_3540(source, args[0]);
+        PlayerEntity playerEntity = args.length >= 2 ? getPlayer(source, args[1]) : getAsPlayer(source);
+        playerEntity.setGameMode(gameMode);
+        playerEntity.fallDistance = 0.0F;
+        if (source.getWorld().getGameRules().getBoolean("sendCommandFeedback")) {
+            playerEntity.sendMessage(new TranslatableText("gameMode.changed"));
         }
 
-        TranslatableText var5 = new TranslatableText("gameMode." + var3.getGameModeName());
-        if (var4 != var1) {
-            run(var1, this, 1, "commands.gamemode.success.other", var4.getTranslationKey(), var5);
+        Text text = new TranslatableText("gameMode." + gameMode.getName());
+        if (playerEntity != source) {
+            run(source, this, 1, "commands.gamemode.success.other", playerEntity.getTranslationKey(), text);
         } else {
-            run(var1, this, 1, "commands.gamemode.success.self", var5);
+            run(source, this, 1, "commands.gamemode.success.self", text);
         }
     }
 
-    protected GameMode method_3540(CommandSource var1, String var2) {
-        if (var2.equalsIgnoreCase(GameMode.SURVIVAL.getGameModeName()) || var2.equalsIgnoreCase("s")) {
-            return GameMode.SURVIVAL;
-        } else if (var2.equalsIgnoreCase(GameMode.CREATIVE.getGameModeName()) || var2.equalsIgnoreCase("c")) {
-            return GameMode.CREATIVE;
-        } else if (var2.equalsIgnoreCase(GameMode.ADVENTURE.getGameModeName()) || var2.equalsIgnoreCase("a")) {
-            return GameMode.ADVENTURE;
+    protected LevelInfo.GameMode method_3540(CommandSource commandSource, String string) throws InvalidNumberException {
+        if (string.equalsIgnoreCase(LevelInfo.GameMode.SURVIVAL.getName()) || string.equalsIgnoreCase("s")) {
+            return LevelInfo.GameMode.SURVIVAL;
+        } else if (string.equalsIgnoreCase(LevelInfo.GameMode.CREATIVE.getName()) || string.equalsIgnoreCase("c")) {
+            return LevelInfo.GameMode.CREATIVE;
+        } else if (string.equalsIgnoreCase(LevelInfo.GameMode.ADVENTURE.getName()) || string.equalsIgnoreCase("a")) {
+            return LevelInfo.GameMode.ADVENTURE;
         } else {
-            return !var2.equalsIgnoreCase(GameMode.SPECTATOR.getGameModeName()) && !var2.equalsIgnoreCase("sp")
-                ? LevelInfo.method_3754(parseClampedInt(var2, 0, GameMode.values().length - 2))
-                : GameMode.SPECTATOR;
+            return !string.equalsIgnoreCase(LevelInfo.GameMode.SPECTATOR.getName()) && !string.equalsIgnoreCase("sp")
+                ? LevelInfo.getGameModeById(parseClampedInt(string, 0, LevelInfo.GameMode.values().length - 2))
+                : LevelInfo.GameMode.SPECTATOR;
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            return method_2894(var2, "survival", "creative", "adventure", "spectator");
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            return method_2894(args, "survival", "creative", "adventure", "spectator");
         } else {
-            return var2.length == 2 ? method_2894(var2, this.method_3541()) : null;
+            return args.length == 2 ? method_2894(args, this.method_3541()) : null;
         }
     }
 
@@ -77,8 +79,8 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean isUsernameAtIndex(String[] var1, int var2) {
-        return var2 == 1;
+    public boolean isUsernameAtIndex(String[] args, int index) {
+        return index == 1;
     }
 }
 

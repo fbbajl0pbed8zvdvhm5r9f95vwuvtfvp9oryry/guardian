@@ -1,28 +1,27 @@
 package net.minecraft.scoreboard;
 
 import java.util.List;
-import net.minecraft.class_2292;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class HealthScoreboardCriteria extends GenericScoreboardCriteria {
-    public HealthScoreboardCriteria(String var1) {
-        super(var1);
+    public HealthScoreboardCriteria(String string) {
+        super(string);
     }
 
     @Override
-    public int method_4918(List var1) {
-        float var2 = 0.0F;
+    public int method_4918(List<PlayerEntity> players) {
+        float f = 0.0F;
 
-        for (PlayerEntity var4 : var1) {
-            var2 += var4.getHealth() + var4.getAbsorption();
+        for (PlayerEntity playerEntity : players) {
+            f += playerEntity.getHealth() + playerEntity.getAbsorption();
         }
 
-        if (var1.size() > 0) {
-            var2 /= var1.size();
+        if (players.size() > 0) {
+            f /= players.size();
         }
 
-        return MathHelper.ceil(var2);
+        return MathHelper.ceil(f);
     }
 
     @Override
@@ -31,8 +30,8 @@ public class HealthScoreboardCriteria extends GenericScoreboardCriteria {
     }
 
     @Override
-    public class_2292 method_9367() {
-        return class_2292.HEARTS;
+    public ScoreboardCriterion.RenderType getRenderType() {
+        return ScoreboardCriterion.RenderType.HEARTS;
     }
 }
 

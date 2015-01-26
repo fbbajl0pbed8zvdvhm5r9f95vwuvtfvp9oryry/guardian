@@ -2,7 +2,6 @@ package net.minecraft.server.dedicated.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
-import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.command.AbstractCommand;
 import net.minecraft.command.CommandException;
@@ -23,39 +22,39 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public String getUsageTranslationKey(CommandSource var1) {
+    public String getUsageTranslationKey(CommandSource source) {
         return "commands.op.usage";
     }
 
     @Override
-    public void execute(CommandSource var1, String[] var2) {
-        if (var2.length == 1 && var2[0].length() > 0) {
-            MinecraftServer var3 = MinecraftServer.getServer();
-            GameProfile var4 = var3.getUserCache().findByName(var2[0]);
-            if (var4 == null) {
-                throw new CommandException("commands.op.failed", var2[0]);
+    public void execute(CommandSource source, String[] args) throws CommandException {
+        if (args.length == 1 && args[0].length() > 0) {
+            MinecraftServer minecraftServer = MinecraftServer.getServer();
+            GameProfile gameProfile = minecraftServer.getUserCache().findByName(args[0]);
+            if (gameProfile == null) {
+                throw new CommandException("commands.op.failed", args[0]);
             }
 
-            var3.getPlayerManager().op(var4);
-            run(var1, this, "commands.op.success", var2[0]);
+            minecraftServer.getPlayerManager().op(gameProfile);
+            run(source, this, "commands.op.success", args[0]);
         } else {
             throw new IncorrectUsageException("commands.op.usage");
         }
     }
 
     @Override
-    public List getAutoCompleteHints(CommandSource var1, String[] var2, BlockPos var3) {
-        if (var2.length == 1) {
-            String var4 = var2[var2.length - 1];
-            ArrayList var5 = Lists.newArrayList();
+    public List<String> getAutoCompleteHints(CommandSource source, String[] args, BlockPos pos) {
+        if (args.length == 1) {
+            String string = args[args.length - 1];
+            List<String> list = Lists.newArrayList();
 
-            for (GameProfile var9 : MinecraftServer.getServer().getProfiles()) {
-                if (!MinecraftServer.getServer().getPlayerManager().isOperator(var9) && method_2883(var4, var9.getName())) {
-                    var5.add(var9.getName());
+            for (GameProfile gameProfile : MinecraftServer.getServer().getProfiles()) {
+                if (!MinecraftServer.getServer().getPlayerManager().isOperator(gameProfile) && method_2883(string, gameProfile.getName())) {
+                    list.add(gameProfile.getName());
                 }
             }
 
-            return var5;
+            return list;
         } else {
             return null;
         }

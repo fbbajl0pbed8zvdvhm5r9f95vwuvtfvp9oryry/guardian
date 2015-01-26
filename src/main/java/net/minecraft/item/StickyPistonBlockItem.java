@@ -3,12 +3,12 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 
 public class StickyPistonBlockItem extends BlockItem {
-    public StickyPistonBlockItem(Block var1) {
-        super(var1);
+    public StickyPistonBlockItem(Block block) {
+        super(block);
     }
 
     @Override
-    public int getMeta(int var1) {
+    public int getMeta(int i) {
         return 7;
     }
 }
