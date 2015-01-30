@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
@@ -15,7 +16,10 @@ import net.minecraft.world.World;
 
 public class GiantSpruceTreeFeature extends GiantTreeFeature {
     private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
-    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.SPRUCE);
+    private static final BlockState LEAVES = Blocks.LEAVES
+        .defaultState()
+        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.SPRUCE)
+        .set(AbstractLeavesBlock.CHECK_DECAY, false);
     private static final BlockState PODZOL = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.PODZOL);
     private boolean sparseLeaves;
 

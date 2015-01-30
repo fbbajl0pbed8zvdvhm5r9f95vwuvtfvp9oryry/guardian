@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import java.io.BufferedReader;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.util.List;
 import java.util.Random;
@@ -75,9 +76,8 @@ public class CreditsScreen extends Screen {
                 String string = "";
                 String string2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 int i = 274;
-                BufferedReader bufferedReader = new BufferedReader(
-                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).asStream(), Charsets.UTF_8)
-                );
+                InputStream inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).asStream();
+                BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
                 Random random = new Random(8124371L);
 
                 while ((string = bufferedReader.readLine()) != null) {
@@ -94,13 +94,14 @@ public class CreditsScreen extends Screen {
                     this.creditTextLines.add("");
                 }
 
+                inputStream.close();
+
                 for (int k = 0; k < 8; k++) {
                     this.creditTextLines.add("");
                 }
 
-                bufferedReader = new BufferedReader(
-                    new InputStreamReader(this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream(), Charsets.UTF_8)
-                );
+                inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/credits.txt")).asStream();
+                bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
 
                 while ((string = bufferedReader.readLine()) != null) {
                     string = string.replaceAll("PLAYERNAME", this.minecraft.getSession().getUsername());
@@ -109,6 +110,7 @@ public class CreditsScreen extends Screen {
                     this.creditTextLines.add("");
                 }
 
+                inputStream.close();
                 this.creditsHeight = this.creditTextLines.size() * 12;
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load credits", exception);
@@ -121,7 +123,6 @@ public class CreditsScreen extends Screen {
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         this.minecraft.getTextureManager().bind(GuiElement.BACKGROUND_LOCATION);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
-        bufferBuilder.color(1.0F, 1.0F, 1.0F, 1.0F);
         int k = this.width;
         float g = 0.0F - (this.ticksOpen + f) * 0.5F * this.speed;
         float h = this.height - (this.ticksOpen + f) * 0.5F * this.speed;
@@ -139,11 +140,10 @@ public class CreditsScreen extends Screen {
 
         m *= m;
         m = m * 96.0F / 255.0F;
-        int p = (int)(m * 96.0F);
-        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * l).color(p, p, p, 255).nextVertex();
-        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * l, g * l).color(p, p, p, 255).nextVertex();
-        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * l, h * l).color(p, p, p, 255).nextVertex();
-        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * l).color(p, p, p, 255).nextVertex();
+        bufferBuilder.vertex(0.0, this.height, this.drawOffset).texture(0.0, g * l).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, this.height, this.drawOffset).texture(k * l, g * l).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(k, 0.0, this.drawOffset).texture(k * l, h * l).color(m, m, m, 1.0F).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, this.drawOffset).texture(0.0, h * l).color(m, m, m, 1.0F).nextVertex();
         tesselator.end();
     }
 

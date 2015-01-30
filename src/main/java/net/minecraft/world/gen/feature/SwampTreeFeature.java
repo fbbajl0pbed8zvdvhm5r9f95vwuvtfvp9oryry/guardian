@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 
 public class SwampTreeFeature extends AbstractTreeFeature {
     private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK).set(LeavesBlock.CHECK_DECAY, false);
 
     public SwampTreeFeature() {
         super(false);

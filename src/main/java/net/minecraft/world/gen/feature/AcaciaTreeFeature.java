@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Leaves2Block;
@@ -14,7 +15,10 @@ import net.minecraft.world.World;
 
 public class AcaciaTreeFeature extends AbstractTreeFeature {
     private static final BlockState LOG = Blocks.LOG2.defaultState().set(Log2Block.VARIANT, PlanksBlock.Variant.ACACIA);
-    private static final BlockState LEAVES = Blocks.LEAVES2.defaultState().set(Leaves2Block.VARIANT, PlanksBlock.Variant.ACACIA);
+    private static final BlockState LEAVES = Blocks.LEAVES2
+        .defaultState()
+        .set(Leaves2Block.VARIANT, PlanksBlock.Variant.ACACIA)
+        .set(AbstractLeavesBlock.CHECK_DECAY, false);
 
     public AcaciaTreeFeature(boolean bl) {
         super(bl);

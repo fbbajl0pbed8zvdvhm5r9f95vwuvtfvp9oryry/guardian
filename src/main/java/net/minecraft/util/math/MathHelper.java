@@ -354,7 +354,7 @@ public class MathHelper {
 
     @Environment(EnvType.CLIENT)
     public static int toRgb(float f, float g, float h) {
-        int i = (int)(f * 6.0F);
+        int i = (int)(f * 6.0F) % 6;
         float j = f * 6.0F - i;
         float k = h * (1.0F - g);
         float l = h * (1.0F - j * g);

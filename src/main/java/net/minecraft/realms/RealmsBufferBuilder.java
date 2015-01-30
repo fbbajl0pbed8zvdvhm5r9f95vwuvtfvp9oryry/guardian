@@ -8,7 +8,7 @@ import net.minecraft.client.render.vertex.VertexFormat;
 
 @Environment(EnvType.CLIENT)
 public class RealmsBufferBuilder {
-    public BufferBuilder f_93408902;
+    private BufferBuilder f_93408902;
 
     public RealmsBufferBuilder(BufferBuilder bufferBuilder) {
         this.f_93408902 = bufferBuilder;
@@ -83,12 +83,8 @@ public class RealmsBufferBuilder {
         return this.of(this.f_93408902.color(f, g, h, i));
     }
 
-    public VertexFormat getFormat() {
-        return this.f_93408902.getFormat();
-    }
-
-    public BufferBuilder.State m_92449593() {
-        return this.f_93408902.getState();
+    public RealmsVertexFormat getFormat() {
+        return new RealmsVertexFormat(this.f_93408902.getFormat());
     }
 
     public void multiplyColor(float f, float g, float h, int i) {

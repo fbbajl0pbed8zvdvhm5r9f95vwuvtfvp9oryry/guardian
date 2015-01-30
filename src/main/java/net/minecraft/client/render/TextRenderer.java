@@ -149,7 +149,7 @@ public class TextRenderer implements ResourceReloadListener {
         }
     }
 
-    private float drawGlyph(int i, char c, boolean bl) {
+    private float drawGlyph(char c, boolean bl) {
         if (c == ' ') {
             return 4.0F;
         } else {
@@ -157,17 +157,18 @@ public class TextRenderer implements ResourceReloadListener {
                             .indexOf(c)
                         != -1
                     && !this.unicode
-                ? this.drawBasicGlyph(i, bl)
+                ? this.drawBasicGlyph(c, bl)
                 : this.drawUnicodeGlyph(c, bl);
         }
     }
 
-    private float drawBasicGlyph(int i, boolean bl) {
-        float f = i % 16 * 8;
-        float g = i / 16 * 8;
+    private float drawBasicGlyph(char c, boolean bl) {
+        float f = c % 16 * 8;
+        float g = c / 16 * 8;
         float h = bl ? 1.0F : 0.0F;
         this.textureManager.bind(this.fontLocation);
-        float j = this.characterWidths[i] - 0.01F;
+        int i = this.getWidth(c);
+        float j = i - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(f / 128.0F, g / 128.0F);
         GL11.glVertex3f(this.x + h, this.y, 0.0F);
@@ -178,7 +179,7 @@ public class TextRenderer implements ResourceReloadListener {
         GL11.glTexCoord2f((f + j - 1.0F) / 128.0F, (g + 7.99F) / 128.0F);
         GL11.glVertex3f(this.x + j - 1.0F - h, this.y + 7.99F, 0.0F);
         GL11.glEnd();
-        return this.characterWidths[i];
+        return i;
     }
 
     private Identifier getFontPage(int i) {
@@ -307,12 +308,20 @@ public class TextRenderer implements ResourceReloadListener {
                 int l = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
                     .indexOf(c);
                 if (this.obfuscated && l != -1) {
-                    int m;
-                    do {
-                        m = this.random.nextInt(this.characterWidths.length);
-                    } while (this.characterWidths[l] != this.characterWidths[m]);
+                    int m = this.getWidth(c);
 
-                    l = m;
+                    char d;
+                    do {
+                        l = this.random
+                            .nextInt(
+                                "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                                    .length()
+                            );
+                        d = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                            .charAt(l);
+                    } while (m != this.getWidth(d));
+
+                    c = d;
                 }
 
                 float f = this.unicode ? 0.5F : 1.0F;
@@ -322,7 +331,7 @@ public class TextRenderer implements ResourceReloadListener {
                     this.y -= f;
                 }
 
-                float g = this.drawGlyph(l, c, this.italic);
+                float g = this.drawGlyph(c, this.italic);
                 if (bl2) {
                     this.x += f;
                     this.y += f;
@@ -335,7 +344,7 @@ public class TextRenderer implements ResourceReloadListener {
                         this.y -= f;
                     }
 
-                    this.drawGlyph(l, c, this.italic);
+                    this.drawGlyph(c, this.italic);
                     this.x -= f;
                     if (bl2) {
                         this.x += f;

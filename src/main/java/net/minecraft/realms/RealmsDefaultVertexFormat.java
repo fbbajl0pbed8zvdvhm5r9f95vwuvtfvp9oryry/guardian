@@ -7,24 +7,36 @@ import net.minecraft.client.render.vertex.VertexFormatElement;
 
 @Environment(EnvType.CLIENT)
 public class RealmsDefaultVertexFormat {
-    public static final VertexFormat BLOCK = new VertexFormat();
-    public static final VertexFormat BLOCK_NORMALS = new VertexFormat();
-    public static final VertexFormat ENTITY = new VertexFormat();
-    public static final VertexFormat PARTICLE = new VertexFormat();
-    public static final VertexFormat POSITION = new VertexFormat();
-    public static final VertexFormat POSITION_COLOR = new VertexFormat();
-    public static final VertexFormat POSITION_TEX = new VertexFormat();
-    public static final VertexFormat POSITION_NORMAL = new VertexFormat();
-    public static final VertexFormat POSITION_TEX_COLOR = new VertexFormat();
-    public static final VertexFormat POSITION_TEX_NORMAL = new VertexFormat();
-    public static final VertexFormat POSITION_TEX2_COLOR = new VertexFormat();
-    public static final VertexFormat POSITION_TEX_COLOR_NORMAL = new VertexFormat();
-    public static final VertexFormatElement POSITION_ELEMENT = new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3);
-    public static final VertexFormatElement COLOR_ELEMENT = new VertexFormatElement(0, VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4);
-    public static final VertexFormatElement UV0_ELEMENT = new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.UV, 2);
-    public static final VertexFormatElement UV1_ELEMENT = new VertexFormatElement(1, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2);
-    public static final VertexFormatElement NORMAL_ELEMENT = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3);
-    public static final VertexFormatElement PADDING_ELEMENT = new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1);
+    public static final RealmsVertexFormat BLOCK = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat BLOCK_NORMALS = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat ENTITY = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat PARTICLE = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_COLOR = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_TEX = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_NORMAL = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_TEX_COLOR = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_TEX_NORMAL = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_TEX2_COLOR = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormat POSITION_TEX_COLOR_NORMAL = new RealmsVertexFormat(new VertexFormat());
+    public static final RealmsVertexFormatElement POSITION_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.POSITION, 3)
+    );
+    public static final RealmsVertexFormatElement COLOR_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(0, VertexFormatElement.Type.UBYTE, VertexFormatElement.Usage.COLOR, 4)
+    );
+    public static final RealmsVertexFormatElement UV0_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(0, VertexFormatElement.Type.FLOAT, VertexFormatElement.Usage.UV, 2)
+    );
+    public static final RealmsVertexFormatElement UV1_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(1, VertexFormatElement.Type.SHORT, VertexFormatElement.Usage.UV, 2)
+    );
+    public static final RealmsVertexFormatElement NORMAL_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.NORMAL, 3)
+    );
+    public static final RealmsVertexFormatElement PADDING_ELEMENT = new RealmsVertexFormatElement(
+        new VertexFormatElement(0, VertexFormatElement.Type.BYTE, VertexFormatElement.Usage.PADDING, 1)
+    );
 
     static {
         BLOCK.addElement(POSITION_ELEMENT);

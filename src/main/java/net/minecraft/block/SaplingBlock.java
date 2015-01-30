@@ -86,17 +86,17 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 feature = new BirchTreeFeature(true, false);
                 break;
             case JUNGLE:
+                BlockState blockState2 = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE);
+                BlockState blockState3 = Blocks.LEAVES
+                    .defaultState()
+                    .set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE)
+                    .set(AbstractLeavesBlock.CHECK_DECAY, false);
+
                 label82:
                 for (i = 0; i >= -1; i--) {
                     for (j = 0; j >= -1; j--) {
                         if (this.isSapling(world, blockPos, i, j, PlanksBlock.Variant.JUNGLE)) {
-                            feature = new GiantJungleTreeFeature(
-                                true,
-                                10,
-                                20,
-                                Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
-                                Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE)
-                            );
+                            feature = new GiantJungleTreeFeature(true, 10, 20, blockState2, blockState3);
                             bl = true;
                             break label82;
                         }
@@ -106,13 +106,7 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
                 if (!bl) {
                     j = 0;
                     i = 0;
-                    feature = new TreeFeature(
-                        true,
-                        4 + random.nextInt(7),
-                        Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
-                        Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.JUNGLE),
-                        false
-                    );
+                    feature = new TreeFeature(true, 4 + random.nextInt(7), blockState2, blockState3, false);
                 }
                 break;
             case ACACIA:
@@ -136,14 +130,14 @@ public class SaplingBlock extends PlantBlock implements Fertilizable {
             case OAK:
         }
 
-        BlockState blockState2 = Blocks.AIR.defaultState();
+        BlockState blockState4 = Blocks.AIR.defaultState();
         if (bl) {
-            world.setBlockState(blockPos.add(i, 0, j), blockState2, 4);
-            world.setBlockState(blockPos.add(i + 1, 0, j), blockState2, 4);
-            world.setBlockState(blockPos.add(i, 0, j + 1), blockState2, 4);
-            world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
+            world.setBlockState(blockPos.add(i, 0, j), blockState4, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j), blockState4, 4);
+            world.setBlockState(blockPos.add(i, 0, j + 1), blockState4, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState4, 4);
         } else {
-            world.setBlockState(blockPos, blockState2, 4);
+            world.setBlockState(blockPos, blockState4, 4);
         }
 
         if (!feature.place(world, random, blockPos.add(i, 0, j))) {

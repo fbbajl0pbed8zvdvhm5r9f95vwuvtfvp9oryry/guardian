@@ -688,7 +688,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 boolean bl4 = false;
                 WorldRenderer.RenderChunkInfo renderChunkInfo = new WorldRenderer.RenderChunkInfo(renderChunk, null, 0);
                 Set<Direction> set = this.getOpenChunkFaces(blockPos);
-                if (!set.isEmpty() && set.size() == 1) {
+                if (set.size() == 1) {
                     Vector3f vector3f = this.getLookVector(entity, d);
                     Direction direction = Direction.getNearest(vector3f.x, vector3f.y, vector3f.z).getOpposite();
                     set.remove(direction);
