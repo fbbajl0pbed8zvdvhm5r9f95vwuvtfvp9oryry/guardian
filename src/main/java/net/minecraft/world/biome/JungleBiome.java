@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Log1Block;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.TallPlantBlock;
@@ -23,8 +24,14 @@ import net.minecraft.world.gen.feature.VineFeature;
 public class JungleBiome extends Biome {
     private boolean field_7243;
     private static final BlockState JUNGLE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.JUNGLE);
-    private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.JUNGLE);
-    private static final BlockState OAK_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK);
+    private static final BlockState JUNGLE_LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.JUNGLE)
+        .with(LeavesBlock.CHECK_DECAY, false);
+    private static final BlockState OAK_LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK)
+        .with(LeavesBlock.CHECK_DECAY, false);
 
     public JungleBiome(int i, boolean bl) {
         super(i);

@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Log1Block;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
@@ -15,7 +16,10 @@ import net.minecraft.world.World;
 
 public class GiantSpruceTreeFeature extends AbstractGiantTreeFeature {
     private static final BlockState SPRUCE_LOGS = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.SPRUCE);
-    private static final BlockState SPRUCE_LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.SPRUCE);
+    private static final BlockState SPRUCE_LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.SPRUCE)
+        .with(LeavesBlock.CHECK_DECAY, false);
     private static final BlockState PODZOL = Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.PODZOL);
     private boolean useBaseHeight;
 

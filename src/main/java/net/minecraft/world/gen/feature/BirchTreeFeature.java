@@ -13,7 +13,10 @@ import net.minecraft.world.World;
 
 public class BirchTreeFeature extends FoliageFeature {
     private static final BlockState LOG = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.BIRCH);
-    private static final BlockState LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.BIRCH);
+    private static final BlockState LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.BIRCH)
+        .with(Leaves1Block.CHECK_DECAY, false);
     private boolean generateTall;
 
     public BirchTreeFeature(boolean bl, boolean bl2) {

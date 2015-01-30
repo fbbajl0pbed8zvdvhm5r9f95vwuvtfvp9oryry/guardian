@@ -6,6 +6,7 @@ import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.LogBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.util.math.BlockPos;
@@ -115,7 +116,7 @@ public class BigTreeFeature extends FoliageFeature {
 
     void generateLeaves(BlockPos blockPos) {
         for (int i = 0; i < this.leafRadius; i++) {
-            this.generateLeaves(blockPos.up(i), this.getLeafRadius(i), Blocks.LEAVES.getDefaultState());
+            this.generateLeaves(blockPos.up(i), this.getLeafRadius(i), Blocks.LEAVES.getDefaultState().with(LeavesBlock.CHECK_DECAY, false));
         }
     }
 

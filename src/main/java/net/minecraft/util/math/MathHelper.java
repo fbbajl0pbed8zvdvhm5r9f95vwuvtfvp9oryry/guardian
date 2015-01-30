@@ -354,7 +354,7 @@ public class MathHelper {
 
     @Environment(EnvType.CLIENT)
     public static int hsvToRgb(float hue, float saturation, float value) {
-        int i = (int)(hue * 6.0F);
+        int i = (int)(hue * 6.0F) % 6;
         float f = hue * 6.0F - i;
         float g = value * (1.0F - saturation);
         float h = value * (1.0F - f * saturation);

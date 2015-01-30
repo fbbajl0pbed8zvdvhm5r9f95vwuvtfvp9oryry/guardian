@@ -15,7 +15,10 @@ import net.minecraft.world.World;
 
 public class OakTreeFeature extends FoliageFeature {
     private static final BlockState LOG = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK)
+        .with(Leaves1Block.CHECK_DECAY, false);
 
     public OakTreeFeature() {
         super(false);

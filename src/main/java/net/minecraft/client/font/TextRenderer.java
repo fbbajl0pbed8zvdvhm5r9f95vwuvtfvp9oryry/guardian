@@ -149,36 +149,37 @@ public class TextRenderer implements ResourceReloadListener {
         }
     }
 
-    private float method_952(int i, char c, boolean bl) {
-        if (c == ' ') {
+    private float drawLayer(char character, boolean italic) {
+        if (character == ' ') {
             return 4.0F;
         } else {
             return "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
-                            .indexOf(c)
+                            .indexOf(character)
                         != -1
                     && !this.unicode
-                ? this.drawLayerNormal(i, bl)
-                : this.drawLayerUnicode(c, bl);
+                ? this.method_953(character, italic)
+                : this.drawLayerUnicode(character, italic);
         }
     }
 
-    private float drawLayerNormal(int characterIndex, boolean italic) {
-        float f = characterIndex % 16 * 8;
-        float g = characterIndex / 16 * 8;
-        float h = italic ? 1.0F : 0.0F;
+    private float method_953(char c, boolean bl) {
+        float f = c % 16 * 8;
+        float g = c / 16 * 8;
+        float h = bl ? 1.0F : 0.0F;
         this.textureManager.bindTexture(this.fontTexture);
-        float i = this.characterWidths[characterIndex] - 0.01F;
+        int i = this.getCharWidth(c);
+        float j = i - 0.01F;
         GL11.glBegin(5);
         GL11.glTexCoord2f(f / 128.0F, g / 128.0F);
         GL11.glVertex3f(this.x + h, this.y, 0.0F);
         GL11.glTexCoord2f(f / 128.0F, (g + 7.99F) / 128.0F);
         GL11.glVertex3f(this.x - h, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((f + i - 1.0F) / 128.0F, g / 128.0F);
-        GL11.glVertex3f(this.x + i - 1.0F + h, this.y, 0.0F);
-        GL11.glTexCoord2f((f + i - 1.0F) / 128.0F, (g + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x + i - 1.0F - h, this.y + 7.99F, 0.0F);
+        GL11.glTexCoord2f((f + j - 1.0F) / 128.0F, g / 128.0F);
+        GL11.glVertex3f(this.x + j - 1.0F + h, this.y, 0.0F);
+        GL11.glTexCoord2f((f + j - 1.0F) / 128.0F, (g + 7.99F) / 128.0F);
+        GL11.glVertex3f(this.x + j - 1.0F - h, this.y + 7.99F, 0.0F);
         GL11.glEnd();
-        return this.characterWidths[characterIndex];
+        return i;
     }
 
     private Identifier getFontPage(int page) {
@@ -307,12 +308,20 @@ public class TextRenderer implements ResourceReloadListener {
                 int l = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
                     .indexOf(c);
                 if (this.obfuscated && l != -1) {
-                    int m;
-                    do {
-                        m = this.random.nextInt(this.characterWidths.length);
-                    } while (this.characterWidths[l] != this.characterWidths[m]);
+                    int m = this.getCharWidth(c);
 
-                    l = m;
+                    char d;
+                    do {
+                        l = this.random
+                            .nextInt(
+                                "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                                    .length()
+                            );
+                        d = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+                            .charAt(l);
+                    } while (m != this.getCharWidth(d));
+
+                    c = d;
                 }
 
                 float f = this.unicode ? 0.5F : 1.0F;
@@ -322,7 +331,7 @@ public class TextRenderer implements ResourceReloadListener {
                     this.y -= f;
                 }
 
-                float g = this.method_952(l, c, this.italic);
+                float g = this.drawLayer(c, this.italic);
                 if (bl) {
                     this.x += f;
                     this.y += f;
@@ -335,7 +344,7 @@ public class TextRenderer implements ResourceReloadListener {
                         this.y -= f;
                     }
 
-                    this.method_952(l, c, this.italic);
+                    this.drawLayer(c, this.italic);
                     this.x -= f;
                     if (bl) {
                         this.x += f;

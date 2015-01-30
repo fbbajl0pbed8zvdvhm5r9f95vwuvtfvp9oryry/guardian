@@ -3,7 +3,6 @@ package net.minecraft.realms;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
 
 @Environment(EnvType.CLIENT)
 public class Tezzelator {
@@ -31,8 +30,8 @@ public class Tezzelator {
         tessellator.getBuffer().normal(x, y, z);
     }
 
-    public void begin(int i, VertexFormat vertexFormat) {
-        tessellator.getBuffer().begin(i, vertexFormat);
+    public void begin(int drawMode, RealmsVertexFormat format) {
+        tessellator.getBuffer().begin(drawMode, format.getVertexFormat());
     }
 
     public void endVertex() {

@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Leaves2Block;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Log2Block;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
@@ -14,7 +15,10 @@ import net.minecraft.world.World;
 
 public class DarkOakTreeFeature extends FoliageFeature {
     private static final BlockState LOG = Blocks.LOG2.getDefaultState().with(Log2Block.VARIANT, PlanksBlock.WoodType.DARK_OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES2.getDefaultState().with(Leaves2Block.VARIANT, PlanksBlock.WoodType.DARK_OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES2
+        .getDefaultState()
+        .with(Leaves2Block.VARIANT, PlanksBlock.WoodType.DARK_OAK)
+        .with(LeavesBlock.CHECK_DECAY, false);
 
     public DarkOakTreeFeature(boolean bl) {
         super(bl);

@@ -194,13 +194,13 @@ public class BufferBuilder {
                 break;
             case UNSIGNED_SHORT:
             case SHORT:
-                this.buffer.putShort(i, (short)u);
-                this.buffer.putShort(i + 2, (short)v);
+                this.buffer.putShort(i, (short)v);
+                this.buffer.putShort(i + 2, (short)u);
                 break;
             case UNSIGNED_BYTE:
             case BYTE:
-                this.buffer.put(i, (byte)u);
-                this.buffer.put(i + 1, (byte)v);
+                this.buffer.put(i, (byte)v);
+                this.buffer.put(i + 1, (byte)u);
         }
 
         this.nextElement();
@@ -221,13 +221,13 @@ public class BufferBuilder {
                 break;
             case UNSIGNED_SHORT:
             case SHORT:
-                this.buffer.putShort(i, (short)u);
-                this.buffer.putShort(i + 2, (short)v);
+                this.buffer.putShort(i, (short)v);
+                this.buffer.putShort(i + 2, (short)u);
                 break;
             case UNSIGNED_BYTE:
             case BYTE:
-                this.buffer.put(i, (byte)u);
-                this.buffer.put(i + 1, (byte)v);
+                this.buffer.put(i, (byte)v);
+                this.buffer.put(i + 1, (byte)u);
         }
 
         this.nextElement();

@@ -85,17 +85,17 @@ public class SaplingBlock extends PlantBlock implements Growable {
                 feature = new BirchTreeFeature(true, false);
                 break;
             case JUNGLE:
+                BlockState blockState2 = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.JUNGLE);
+                BlockState blockState3 = Blocks.LEAVES
+                    .getDefaultState()
+                    .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.JUNGLE)
+                    .with(LeavesBlock.CHECK_DECAY, false);
+
                 label82:
                 for (i = 0; i >= -1; i--) {
                     for (j = 0; j >= -1; j--) {
                         if (this.canSpawnGiantTree(world, blockPos, i, j, PlanksBlock.WoodType.JUNGLE)) {
-                            feature = new GiantJungleTreeFeature(
-                                true,
-                                10,
-                                20,
-                                Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.JUNGLE),
-                                Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.JUNGLE)
-                            );
+                            feature = new GiantJungleTreeFeature(true, 10, 20, blockState2, blockState3);
                             bl = true;
                             break label82;
                         }
@@ -105,13 +105,7 @@ public class SaplingBlock extends PlantBlock implements Growable {
                 if (!bl) {
                     j = 0;
                     i = 0;
-                    feature = new JungleTreeFeature(
-                        true,
-                        4 + random.nextInt(7),
-                        Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.JUNGLE),
-                        Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.JUNGLE),
-                        false
-                    );
+                    feature = new JungleTreeFeature(true, 4 + random.nextInt(7), blockState2, blockState3, false);
                 }
                 break;
             case ACACIA:
@@ -135,14 +129,14 @@ public class SaplingBlock extends PlantBlock implements Growable {
             case OAK:
         }
 
-        BlockState blockState2 = Blocks.AIR.getDefaultState();
+        BlockState blockState4 = Blocks.AIR.getDefaultState();
         if (bl) {
-            world.setBlockState(blockPos.add(i, 0, j), blockState2, 4);
-            world.setBlockState(blockPos.add(i + 1, 0, j), blockState2, 4);
-            world.setBlockState(blockPos.add(i, 0, j + 1), blockState2, 4);
-            world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState2, 4);
+            world.setBlockState(blockPos.add(i, 0, j), blockState4, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j), blockState4, 4);
+            world.setBlockState(blockPos.add(i, 0, j + 1), blockState4, 4);
+            world.setBlockState(blockPos.add(i + 1, 0, j + 1), blockState4, 4);
         } else {
-            world.setBlockState(blockPos, blockState2, 4);
+            world.setBlockState(blockPos, blockState4, 4);
         }
 
         if (!feature.generate(world, random, blockPos.add(i, 0, j))) {

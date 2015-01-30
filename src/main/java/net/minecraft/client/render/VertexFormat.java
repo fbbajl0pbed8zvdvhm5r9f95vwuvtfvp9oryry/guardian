@@ -30,6 +30,15 @@ public class VertexFormat {
     public VertexFormat() {
     }
 
+    public void clear() {
+        this.elements.clear();
+        this.positions.clear();
+        this.colorIndex = -1;
+        this.uvIndices.clear();
+        this.normalIndex = -1;
+        this.size = 0;
+    }
+
     public VertexFormat addElement(VertexFormatElement element) {
         if (element.isPosition() && this.hasPosition()) {
             LOGGER.warn("VertexFormat error: Trying to add a position VertexFormatElement when one already exists, ignoring.");
@@ -53,12 +62,24 @@ public class VertexFormat {
         return this;
     }
 
+    public boolean hasNormal() {
+        return this.normalIndex >= 0;
+    }
+
     public int getNormalIndex() {
         return this.normalIndex;
     }
 
+    public boolean hasColor() {
+        return this.colorIndex >= 0;
+    }
+
     public int getColorIndex() {
         return this.colorIndex;
+    }
+
+    public boolean hasUv(int uvId) {
+        return this.uvIndices.size() - 1 >= uvId;
     }
 
     public int getUvIndex(int uvId) {

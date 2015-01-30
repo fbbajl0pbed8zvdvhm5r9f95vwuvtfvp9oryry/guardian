@@ -6,6 +6,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
 import net.minecraft.block.Leaves1Block;
+import net.minecraft.block.LeavesBlock;
 import net.minecraft.block.Log1Block;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.VineBlock;
@@ -17,7 +18,10 @@ import net.minecraft.world.World;
 
 public class JungleTreeFeature extends FoliageFeature {
     private static final BlockState LOG = Blocks.LOG.getDefaultState().with(Log1Block.VARIANT, PlanksBlock.WoodType.OAK);
-    private static final BlockState LEAVES = Blocks.LEAVES.getDefaultState().with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK);
+    private static final BlockState LEAVES = Blocks.LEAVES
+        .getDefaultState()
+        .with(Leaves1Block.VARIANT, PlanksBlock.WoodType.OAK)
+        .with(LeavesBlock.CHECK_DECAY, false);
     private final int baseHeight;
     private final boolean generateFeatures;
     private final BlockState treeLogState;
