@@ -13,7 +13,10 @@ import net.minecraft.world.World;
 
 public class BirchTreeFeature extends AbstractTreeFeature {
     private static final BlockState LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.BIRCH);
-    private static final BlockState LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.BIRCH);
+    private static final BlockState LEAVES = Blocks.LEAVES
+        .defaultState()
+        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.BIRCH)
+        .set(LeavesBlock.CHECK_DECAY, false);
     private boolean tall;
 
     public BirchTreeFeature(boolean bl, boolean bl2) {

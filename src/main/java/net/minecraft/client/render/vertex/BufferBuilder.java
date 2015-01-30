@@ -194,13 +194,13 @@ public class BufferBuilder {
                 break;
             case USHORT:
             case SHORT:
-                this.byteBuffer.putShort(i, (short)d);
-                this.byteBuffer.putShort(i + 2, (short)e);
+                this.byteBuffer.putShort(i, (short)e);
+                this.byteBuffer.putShort(i + 2, (short)d);
                 break;
             case UBYTE:
             case BYTE:
-                this.byteBuffer.put(i, (byte)d);
-                this.byteBuffer.put(i + 1, (byte)e);
+                this.byteBuffer.put(i, (byte)e);
+                this.byteBuffer.put(i + 1, (byte)d);
         }
 
         this.nextElement();
@@ -221,13 +221,13 @@ public class BufferBuilder {
                 break;
             case USHORT:
             case SHORT:
-                this.byteBuffer.putShort(k, (short)i);
-                this.byteBuffer.putShort(k + 2, (short)j);
+                this.byteBuffer.putShort(k, (short)j);
+                this.byteBuffer.putShort(k + 2, (short)i);
                 break;
             case UBYTE:
             case BYTE:
-                this.byteBuffer.put(k, (byte)i);
-                this.byteBuffer.put(k + 1, (byte)j);
+                this.byteBuffer.put(k, (byte)j);
+                this.byteBuffer.put(k + 1, (byte)i);
         }
 
         this.nextElement();

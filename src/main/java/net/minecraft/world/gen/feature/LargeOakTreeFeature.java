@@ -3,6 +3,7 @@ package net.minecraft.world.gen.feature;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.AbstractLogBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -115,7 +116,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
 
     void placeFoliageCluster(BlockPos blockPos) {
         for (int i = 0; i < this.foliageClusterHeight; i++) {
-            this.placeCluster(blockPos.up(i), this.getClusterShape(i), Blocks.LEAVES.defaultState());
+            this.placeCluster(blockPos.up(i), this.getClusterShape(i), Blocks.LEAVES.defaultState().set(AbstractLeavesBlock.CHECK_DECAY, false));
         }
     }
 

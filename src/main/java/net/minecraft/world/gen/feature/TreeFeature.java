@@ -1,6 +1,7 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
+import net.minecraft.block.AbstractLeavesBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CocoaBlock;
@@ -17,7 +18,10 @@ import net.minecraft.world.World;
 
 public class TreeFeature extends AbstractTreeFeature {
     private static final BlockState DEFAULT_LOG = Blocks.LOG.defaultState().set(LogBlock.VARIANT, PlanksBlock.Variant.OAK);
-    private static final BlockState DEFAULT_LEAVES = Blocks.LEAVES.defaultState().set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK);
+    private static final BlockState DEFAULT_LEAVES = Blocks.LEAVES
+        .defaultState()
+        .set(LeavesBlock.VARIANT, PlanksBlock.Variant.OAK)
+        .set(AbstractLeavesBlock.CHECK_DECAY, false);
     private final int baseHeight;
     private final boolean placeVines;
     private final BlockState log;
