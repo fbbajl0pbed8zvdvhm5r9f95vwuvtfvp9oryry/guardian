@@ -68,11 +68,12 @@ public class NetherChunkGenerator implements ChunkProvider {
         this.field_4811 = new NoiseGenerator(this.random, 4);
         this.field_4798 = new NoiseGenerator(this.random, 10);
         this.field_4799 = new NoiseGenerator(this.random, 16);
+        world.setSeaLevel(63);
     }
 
     public void method_9191(int i, int j, ChunkBlockStateStorage chunkBlockStateStorage) {
         int k = 4;
-        int l = 32;
+        int l = this.world.getSeaLevel() / 2 + 1;
         int m = k + 1;
         int n = 17;
         int o = k + 1;
@@ -135,7 +136,7 @@ public class NetherChunkGenerator implements ChunkProvider {
     }
 
     public void method_9192(int i, int j, ChunkBlockStateStorage chunkBlockStateStorage) {
-        int k = 64;
+        int k = this.world.getSeaLevel() + 1;
         double d = 0.03125;
         this.field_4814 = this.field_4810.method_122(this.field_4814, i * 16, j * 16, 0, 16, 16, 1, d, d, 1.0);
         this.field_4815 = this.field_4810.method_122(this.field_4815, i * 16, 109, j * 16, 16, 1, 16, d, 1.0, d);

@@ -1034,7 +1034,7 @@ public class Chunk {
         this.lightPopulated = true;
         BlockPos blockPos = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
         if (!this.world.dimension.hasNoSkylight()) {
-            if (this.world.isRegionLoaded(blockPos.add(-1, 0, -1), blockPos.add(16, 63, 16))) {
+            if (this.world.isRegionLoaded(blockPos.add(-1, 0, -1), blockPos.add(16, this.world.getSeaLevel(), 16))) {
                 label44:
                 for (int i = 0; i < 16; i++) {
                     for (int j = 0; j < 16; j++) {
@@ -1095,10 +1095,10 @@ public class Chunk {
         boolean bl2 = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable((this.chunkX << 4) + x, 0, (this.chunkZ << 4) + z);
 
-        for (int j = i + 16 - 1; j > 63 || j > 0 && !bl2; j--) {
+        for (int j = i + 16 - 1; j > this.world.getSeaLevel() || j > 0 && !bl2; j--) {
             mutable.setPosition(mutable.getX(), j, mutable.getZ());
             int k = this.getBlockOpacityAtPos(mutable);
-            if (k == 255 && mutable.getY() < 63) {
+            if (k == 255 && mutable.getY() < this.world.getSeaLevel()) {
                 bl2 = true;
             }
 

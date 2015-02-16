@@ -108,10 +108,5 @@ public class ShapedRecipeType implements RecipeType {
     public int getSize() {
         return this.width * this.height;
     }
-
-    public ShapedRecipeType method_21798() {
-        this.copyIngredientsNbt = true;
-        return this;
-    }
 }
 

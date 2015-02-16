@@ -712,6 +712,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyAngle;
     }
 
+    @Override
+    public boolean collides() {
+        return super.collides() && !this.shouldShowName();
+    }
+
     @Environment(EnvType.CLIENT)
     public EulerAngle getLeftArmAngle() {
         return this.leftArmAngle;

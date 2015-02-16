@@ -63,6 +63,11 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
+    public boolean canMobSpawnInside() {
+        return true;
+    }
+
+    @Override
     public boolean canBePlacedAtPos(World world, BlockPos pos) {
         return this.canBePlacedOnBlockBelow(world, pos.down());
     }

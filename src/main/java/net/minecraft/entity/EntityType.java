@@ -50,6 +50,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
+import net.minecraft.entity.thrown.EggEntity;
 import net.minecraft.entity.thrown.EnderPearlEntity;
 import net.minecraft.entity.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.thrown.EyeOfEnderEntity;
@@ -227,6 +228,7 @@ public class EntityType {
     static {
         registerEntity(ItemEntity.class, "Item", 1);
         registerEntity(ExperienceOrbEntity.class, "XPOrb", 2);
+        registerEntity(EggEntity.class, "ThrownEgg", 7);
         registerEntity(LeashKnotEntity.class, "LeashKnot", 8);
         registerEntity(PaintingEntity.class, "Painting", 9);
         registerEntity(AbstractArrowEntity.class, "Arrow", 10);

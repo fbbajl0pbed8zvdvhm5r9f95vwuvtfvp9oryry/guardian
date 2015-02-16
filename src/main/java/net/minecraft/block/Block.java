@@ -1317,6 +1317,15 @@ public class Block {
     }
 
     /**
+     * Returns whether mobs can spawn inside the block.
+     * Used for Air.
+     * @return Whether mobs can spawn inside the block
+     */
+    public boolean canMobSpawnInside() {
+        return !this.material.isSolid() && !this.material.isFluid();
+    }
+
+    /**
      * Sets the block's localization key. Used in registering blocks.
      * @return The Current block
      * 
@@ -1382,16 +1391,6 @@ public class Block {
     }
 
     /**
-     * Returns the block's ambient occlusion light level on the basis of whether it is a normal block.
-     * Only called on the client.
-     * @return The block's ambient occlusion light level
-     */
-    @Environment(EnvType.CLIENT)
-    public float getAmbientOcclusionLightLevel() {
-        return this.isNormalBlock() ? 0.2F : 1.0F;
-    }
-
-    /**
      * Runs when an entity falls on the block.
      * 
      * @param world the world that the block is placed in
@@ -1404,6 +1403,16 @@ public class Block {
     }
 
     /**
+     * Returns the block's ambient occlusion light level on the basis of whether it is a normal block.
+     * Only called on the client.
+     * @return The block's ambient occlusion light level
+     */
+    @Environment(EnvType.CLIENT)
+    public float getAmbientOcclusionLightLevel() {
+        return this.isNormalBlock() ? 0.2F : 1.0F;
+    }
+
+    /**
      * Sets the speed of an entity moving on the block
      * 
      * @param world the world that the block is placed in
@@ -1411,16 +1420,6 @@ public class Block {
      */
     public void setEntityVelocity(World world, Entity entity) {
         entity.velocityY = 0.0;
-    }
-
-    /**
-     * Called when a player presses the pick block key while facing the block.
-     * It returns the item that must be placed into the player's inventory.
-     * @return The Item that must be placed into the player's inventory
-     */
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World world, BlockPos pos) {
-        return Item.fromBlock(this);
     }
 
     /**
@@ -1435,14 +1434,13 @@ public class Block {
     }
 
     /**
-     * Sets the block's ItemGroup. Used in registering blocks.
-     * @return The current block
-     * 
-     * @param group the itemgroup that the block must be added to
+     * Called when a player presses the pick block key while facing the block.
+     * It returns the item that must be placed into the player's inventory.
+     * @return The Item that must be placed into the player's inventory
      */
-    public Block setItemGroup(ItemGroup group) {
-        this.itemGroup = group;
-        return this;
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World world, BlockPos pos) {
+        return Item.fromBlock(this);
     }
 
     /**
@@ -1469,6 +1467,17 @@ public class Block {
     }
 
     /**
+     * Sets the block's ItemGroup. Used in registering blocks.
+     * @return The current block
+     * 
+     * @param group the itemgroup that the block must be added to
+     */
+    public Block setItemGroup(ItemGroup group) {
+        this.itemGroup = group;
+        return this;
+    }
+
+    /**
      * Runs when the block is broken by a player.
      * 
      * @param world the world that the block is placed in
@@ -1489,17 +1498,17 @@ public class Block {
     public void onRainTick(World world, BlockPos pos) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isFlowerPot() {
-        return false;
-    }
-
     /**
      * Returns whether the block's onScheduledTick should be called directly if ServerWorld.immediateUpdates is true, or to schedule it and call it later.
      * Used by Fire (with false) for some reason.
      */
     public boolean doImmediateUpdates() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isFlowerPot() {
+        return false;
     }
 
     /**
@@ -1552,17 +1561,17 @@ public class Block {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
-    public BlockState getRenderState(BlockState state) {
-        return state;
-    }
-
     /**
      * Returns a new state manager with a property array.
      * @return New state manager
      */
     protected StateManager appendProperties() {
         return new StateManager(this);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockState getRenderState(BlockState state) {
+        return state;
     }
 
     /**
@@ -1590,6 +1599,11 @@ public class Block {
         return this.defaultState;
     }
 
+    @Override
+    public String toString() {
+        return "Block{" + REGISTRY.getIdentifier(this) + "}";
+    }
+
     /**
      * Returns the block's offset type.
      * Used by grass and flowers.
@@ -1598,11 +1612,6 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.NONE;
-    }
-
-    @Override
-    public String toString() {
-        return "Block{" + REGISTRY.getIdentifier(this) + "}";
     }
 
     /**

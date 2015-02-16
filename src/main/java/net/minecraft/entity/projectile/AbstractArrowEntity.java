@@ -293,9 +293,9 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.blockX = blockPos2.getX();
                     this.blockY = blockPos2.getY();
                     this.blockZ = blockPos2.getZ();
-                    blockState = this.world.getBlockState(blockPos2);
-                    this.block = blockState.getBlock();
-                    this.blockData = this.block.getData(blockState);
+                    BlockState blockState2 = this.world.getBlockState(blockPos2);
+                    this.block = blockState2.getBlock();
+                    this.blockData = this.block.getData(blockState2);
                     this.velocityX = (float)(blockHitResult.pos.x - this.x);
                     this.velocityY = (float)(blockHitResult.pos.y - this.y);
                     this.velocityZ = (float)(blockHitResult.pos.z - this.z);
@@ -308,7 +308,7 @@ public class AbstractArrowEntity extends Entity implements Projectile {
                     this.shake = 7;
                     this.setCritical(false);
                     if (this.block.getMaterial() != Material.AIR) {
-                        this.block.onEntityCollision(this.world, blockPos2, blockState, this);
+                        this.block.onEntityCollision(this.world, blockPos2, blockState2, this);
                     }
                 }
             }

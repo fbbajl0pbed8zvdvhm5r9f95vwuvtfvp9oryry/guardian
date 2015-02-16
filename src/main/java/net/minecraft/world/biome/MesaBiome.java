@@ -101,7 +101,7 @@ public class MesaBiome extends Biome {
 
         int n = i & 15;
         int o = j & 15;
-        int p = 63;
+        int p = world.getSeaLevel();
         BlockState blockState = Blocks.STAINED_TERRACOTTA.getDefaultState();
         BlockState blockState2 = this.baseBlock;
         int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
@@ -126,37 +126,37 @@ public class MesaBiome extends Biome {
                         if (q <= 0) {
                             blockState = null;
                             blockState2 = Blocks.STONE.getDefaultState();
-                        } else if (s >= 59 && s <= 64) {
+                        } else if (s >= p - 4 && s <= p + 1) {
                             blockState = Blocks.STAINED_TERRACOTTA.getDefaultState();
                             blockState2 = this.baseBlock;
                         }
 
-                        if (s < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                        if (s < p && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
                             blockState = Blocks.WATER.getDefaultState();
                         }
 
-                        r = q + Math.max(0, s - 63);
-                        if (s >= 62) {
-                            if (this.field_7250 && s > 86 + q * 2) {
-                                if (bl) {
-                                    chunkStorage.set(o, s, n, Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.COARSE_DIRT));
-                                } else {
-                                    chunkStorage.set(o, s, n, Blocks.GRASS.getDefaultState());
-                                }
-                            } else if (s > 66 + q) {
-                                BlockState blockState4;
-                                if (s < 64 || s > 127) {
-                                    blockState4 = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
-                                } else if (bl) {
-                                    blockState4 = Blocks.TERRACOTTA.getDefaultState();
-                                } else {
-                                    blockState4 = this.calculateLayerBlockState(i, s, j);
-                                }
+                        r = q + Math.max(0, s - p);
+                        if (s >= p - 1) {
+                            if (!this.field_7250 || s <= 86 + q * 2) {
+                                if (s > p + 3 + q) {
+                                    BlockState blockState4;
+                                    if (s < 64 || s > 127) {
+                                        blockState4 = Blocks.STAINED_TERRACOTTA.getDefaultState().with(WoolBlock.COLOR, DyeColor.ORANGE);
+                                    } else if (bl) {
+                                        blockState4 = Blocks.TERRACOTTA.getDefaultState();
+                                    } else {
+                                        blockState4 = this.calculateLayerBlockState(i, s, j);
+                                    }
 
-                                chunkStorage.set(o, s, n, blockState4);
+                                    chunkStorage.set(o, s, n, blockState4);
+                                } else {
+                                    chunkStorage.set(o, s, n, this.topBlock);
+                                    bl2 = true;
+                                }
+                            } else if (bl) {
+                                chunkStorage.set(o, s, n, Blocks.DIRT.getDefaultState().with(DirtBlock.VARIANT, DirtBlock.DirtType.COARSE_DIRT));
                             } else {
-                                chunkStorage.set(o, s, n, this.topBlock);
-                                bl2 = true;
+                                chunkStorage.set(o, s, n, Blocks.GRASS.getDefaultState());
                             }
                         } else {
                             chunkStorage.set(o, s, n, blockState2);

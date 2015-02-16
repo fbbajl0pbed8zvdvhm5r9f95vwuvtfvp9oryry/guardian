@@ -83,6 +83,7 @@ public class SurfaceChunkGenerator implements ChunkProvider {
         if (string != null) {
             this.properties = CustomizedWorldProperties.Builder.fromJson(string).build();
             this.underwaterBlock = this.properties.useLavaOceans ? Blocks.LAVA : Blocks.WATER;
+            world.setSeaLevel(this.properties.seaLevel);
         }
     }
 
@@ -368,7 +369,7 @@ public class SurfaceChunkGenerator implements ChunkProvider {
             int p = this.random.nextInt(16) + 8;
             int q = this.random.nextInt(this.random.nextInt(248) + 8);
             int r = this.random.nextInt(16) + 8;
-            if (q < 63 || this.random.nextInt(this.properties.lavaLakeChance / 8) == 0) {
+            if (q < this.world.getSeaLevel() || this.random.nextInt(this.properties.lavaLakeChance / 8) == 0) {
                 new LakesFeature(Blocks.LAVA).generate(this.world, this.random, blockPos.add(p, q, r));
             }
         }

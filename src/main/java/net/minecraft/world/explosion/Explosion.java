@@ -138,7 +138,7 @@ public class Explosion {
                         entity.velocityX += ab * gb;
                         entity.velocityY += bb * gb;
                         entity.velocityZ += cb * gb;
-                        if (entity instanceof PlayerEntity) {
+                        if (entity instanceof PlayerEntity && !((PlayerEntity)entity).abilities.invulnerable) {
                             this.affectedPlayers.put((PlayerEntity)entity, new Vec3d(ab * fb, bb * fb, cb * fb));
                         }
                     }

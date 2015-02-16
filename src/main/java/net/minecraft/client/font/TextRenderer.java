@@ -152,34 +152,31 @@ public class TextRenderer implements ResourceReloadListener {
     private float drawLayer(char character, boolean italic) {
         if (character == ' ') {
             return 4.0F;
-        } else {
-            return "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
-                            .indexOf(character)
-                        != -1
-                    && !this.unicode
-                ? this.method_953(character, italic)
-                : this.drawLayerUnicode(character, italic);
         }
+
+        int i = "ÀÁÂÈÊËÍÓÔÕÚßãõğİıŒœŞşŴŵžȇ\u0000\u0000\u0000\u0000\u0000\u0000\u0000 !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u0000ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αβΓπΣσμτΦΘΩδ∞∅∈∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u0000"
+            .indexOf(character);
+        return i != -1 && !this.unicode ? this.drawLayerNormal(i, italic) : this.drawLayerUnicode(character, italic);
     }
 
-    private float method_953(char c, boolean bl) {
-        float f = c % 16 * 8;
-        float g = c / 16 * 8;
-        float h = bl ? 1.0F : 0.0F;
+    private float drawLayerNormal(int characterIndex, boolean italic) {
+        int i = characterIndex % 16 * 8;
+        int j = characterIndex / 16 * 8;
+        int k = italic ? 1 : 0;
         this.textureManager.bindTexture(this.fontTexture);
-        int i = this.getCharWidth(c);
-        float j = i - 0.01F;
+        int l = this.characterWidths[characterIndex];
+        float f = l - 0.01F;
         GL11.glBegin(5);
-        GL11.glTexCoord2f(f / 128.0F, g / 128.0F);
-        GL11.glVertex3f(this.x + h, this.y, 0.0F);
-        GL11.glTexCoord2f(f / 128.0F, (g + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x - h, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((f + j - 1.0F) / 128.0F, g / 128.0F);
-        GL11.glVertex3f(this.x + j - 1.0F + h, this.y, 0.0F);
-        GL11.glTexCoord2f((f + j - 1.0F) / 128.0F, (g + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x + j - 1.0F - h, this.y + 7.99F, 0.0F);
+        GL11.glTexCoord2f(i / 128.0F, j / 128.0F);
+        GL11.glVertex3f(this.x + k, this.y, 0.0F);
+        GL11.glTexCoord2f(i / 128.0F, (j + 7.99F) / 128.0F);
+        GL11.glVertex3f(this.x - k, this.y + 7.99F, 0.0F);
+        GL11.glTexCoord2f((i + f - 1.0F) / 128.0F, j / 128.0F);
+        GL11.glVertex3f(this.x + f - 1.0F + k, this.y, 0.0F);
+        GL11.glTexCoord2f((i + f - 1.0F) / 128.0F, (j + 7.99F) / 128.0F);
+        GL11.glVertex3f(this.x + f - 1.0F - k, this.y + 7.99F, 0.0F);
         GL11.glEnd();
-        return i;
+        return l;
     }
 
     private Identifier getFontPage(int page) {

@@ -1198,15 +1198,14 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public static BlockPos findRespawnPosition(World world, BlockPos pos, boolean bl) {
-        if (world.getBlockState(pos).getBlock() != Blocks.BED) {
+        Block block = world.getBlockState(pos).getBlock();
+        if (block != Blocks.BED) {
             if (!bl) {
                 return null;
             }
 
-            Material material = world.getBlockState(pos).getBlock().getMaterial();
-            Material material2 = world.getBlockState(pos.up()).getBlock().getMaterial();
-            boolean bl2 = !material.isSolid() && !material.isFluid();
-            boolean bl3 = !material2.isSolid() && !material2.isFluid();
+            boolean bl2 = block.canMobSpawnInside();
+            boolean bl3 = world.getBlockState(pos.up()).getBlock().canMobSpawnInside();
             return bl2 && bl3 ? pos : null;
         } else {
             return BedBlock.findSpawnablePos(world, pos, 0);

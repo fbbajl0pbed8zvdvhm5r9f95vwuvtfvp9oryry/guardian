@@ -2,6 +2,7 @@ package net.minecraft.client.gui.screen;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
 
@@ -37,10 +38,15 @@ public class GameMenuScreen extends Screen {
                 this.client.setScreen(new SettingsScreen(this, this.client.options));
                 break;
             case 1:
+                boolean bl = this.client.isIntegratedServerRunning();
                 button.active = false;
                 this.client.world.disconnect();
                 this.client.connect(null);
-                this.client.setScreen(new TitleScreen());
+                if (bl) {
+                    this.client.setScreen(new TitleScreen());
+                } else {
+                    this.client.setScreen(new MultiplayerScreen(new TitleScreen()));
+                }
             case 2:
             case 3:
             default:

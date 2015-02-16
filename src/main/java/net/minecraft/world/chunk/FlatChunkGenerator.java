@@ -76,18 +76,28 @@ public class FlatChunkGenerator implements ChunkProvider {
         }
 
         this.field_4943 = this.field_4940.getStructures().containsKey("dungeon");
+        int i = 0;
+        int j = 0;
         boolean bl2 = true;
 
         for (FlatWorldLayer flatWorldLayer : this.field_4940.getLayers()) {
-            for (int i = flatWorldLayer.method_4111(); i < flatWorldLayer.method_4111() + flatWorldLayer.getThickness(); i++) {
+            for (int k = flatWorldLayer.method_4111(); k < flatWorldLayer.method_4111() + flatWorldLayer.getThickness(); k++) {
                 BlockState blockState = flatWorldLayer.getBlockState();
                 if (blockState.getBlock() != Blocks.AIR) {
                     bl2 = false;
-                    this.field_10123[i] = blockState;
+                    this.field_10123[k] = blockState;
                 }
+            }
+
+            if (flatWorldLayer.getBlockState().getBlock() == Blocks.AIR) {
+                j += flatWorldLayer.getThickness();
+            } else {
+                i += flatWorldLayer.getThickness() + j;
+                j = 0;
             }
         }
 
+        world.setSeaLevel(i);
         this.field_4942 = bl2 ? false : this.field_4940.getStructures().containsKey("decoration");
     }
 
@@ -153,7 +163,7 @@ public class FlatChunkGenerator implements ChunkProvider {
 
         if (this.field_4945 != null && !bl && this.random.nextInt(8) == 0) {
             BlockPos blockPos2 = blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(this.random.nextInt(248) + 8), this.random.nextInt(16) + 8);
-            if (blockPos2.getY() < 63 || this.random.nextInt(10) == 0) {
+            if (blockPos2.getY() < this.world.getSeaLevel() || this.random.nextInt(10) == 0) {
                 this.field_4945.generate(this.world, this.random, blockPos2);
             }
         }

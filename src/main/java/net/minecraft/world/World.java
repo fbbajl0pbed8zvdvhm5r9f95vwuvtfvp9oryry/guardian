@@ -60,6 +60,7 @@ import net.minecraft.world.level.LevelProperties;
 import net.minecraft.world.level.storage.WorldSaveException;
 
 public abstract class World implements BlockView {
+    private int seaLevel = 63;
     protected boolean immediateUpdates;
     public final List<Entity> loadedEntities = Lists.newArrayList();
     protected final List<Entity> unloadedEntities = Lists.newArrayList();
@@ -151,7 +152,7 @@ public abstract class World implements BlockView {
     }
 
     public Block getBlockAt(BlockPos pos) {
-        BlockPos blockPos = new BlockPos(pos.getX(), 63, pos.getZ());
+        BlockPos blockPos = new BlockPos(pos.getX(), this.getSeaLevel(), pos.getZ());
 
         while (!this.isAir(blockPos.up())) {
             blockPos = blockPos.up();
@@ -413,11 +414,11 @@ public abstract class World implements BlockView {
     }
 
     public boolean receivesSunlight(BlockPos pos) {
-        if (pos.getY() >= 63) {
+        if (pos.getY() >= this.getSeaLevel()) {
             return this.hasDirectSunlight(pos);
         }
 
-        BlockPos blockPos = new BlockPos(pos.getX(), 63, pos.getZ());
+        BlockPos blockPos = new BlockPos(pos.getX(), this.getSeaLevel(), pos.getZ());
         if (!this.hasDirectSunlight(blockPos)) {
             return false;
         }
@@ -499,7 +500,7 @@ public abstract class World implements BlockView {
                 j = 0;
             }
         } else {
-            j = 64;
+            j = this.getSeaLevel() + 1;
         }
 
         return new BlockPos(pos.getX(), j, pos.getZ());
@@ -514,7 +515,7 @@ public abstract class World implements BlockView {
             Chunk chunk = this.getChunk(x >> 4, z >> 4);
             return chunk.getMinimumHeightMap();
         } else {
-            return 64;
+            return this.getSeaLevel() + 1;
         }
     }
 
@@ -2281,6 +2282,14 @@ public abstract class World implements BlockView {
                 ? true
                 : block2.getMaterial().isReplaceable() && block.canBeReplaced(this, pos, direction, item);
         }
+    }
+
+    public int getSeaLevel() {
+        return this.seaLevel;
+    }
+
+    public void setSeaLevel(int seaLevel) {
+        this.seaLevel = seaLevel;
     }
 
     @Override

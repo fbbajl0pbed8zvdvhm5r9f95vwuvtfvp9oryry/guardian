@@ -280,7 +280,7 @@ public class ServerWorld extends World implements ThreadExecutor {
     @Override
     public void setDefaultSpawnClient() {
         if (this.levelProperties.getSpawnY() <= 0) {
-            this.levelProperties.setSpawnY(64);
+            this.levelProperties.setSpawnY(this.getSeaLevel() + 1);
         }
 
         int i = this.levelProperties.getSpawnX();

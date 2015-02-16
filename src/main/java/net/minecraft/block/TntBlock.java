@@ -45,7 +45,7 @@ public class TntBlock extends Block {
     @Override
     public void onDestroyedByExplosion(World world, BlockPos pos, Explosion explosion) {
         if (!world.isClient) {
-            TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, explosion.getCausingEntity());
+            TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, explosion.getCausingEntity());
             tntEntity.fuseTimer = world.random.nextInt(tntEntity.fuseTimer / 4) + tntEntity.fuseTimer / 8;
             world.spawnEntity(tntEntity);
         }
@@ -59,7 +59,7 @@ public class TntBlock extends Block {
     public void activateTnt(World world, BlockPos pos, BlockState state, LivingEntity entity) {
         if (!world.isClient) {
             if (state.get(EXPLODE)) {
-                TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5F, pos.getY() + 0.5F, pos.getZ() + 0.5F, entity);
+                TntEntity tntEntity = new TntEntity(world, pos.getX() + 0.5F, pos.getY(), pos.getZ() + 0.5F, entity);
                 world.spawnEntity(tntEntity);
                 world.playSound(tntEntity, "game.tnt.primed", 1.0F, 1.0F);
             }

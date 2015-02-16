@@ -37,7 +37,8 @@ public class SkullBlock extends BlockWithEntity {
     public static final BooleanProperty NO_DROP = BooleanProperty.of("nodrop");
     private static final Predicate<CachedBlockPosition> IS_WITHER_SKULL_PREDICATE = new Predicate<CachedBlockPosition>() {
         public boolean apply(CachedBlockPosition cachedBlockPosition) {
-            return cachedBlockPosition.getBlockState().getBlock() == Blocks.SKULL
+            return cachedBlockPosition.getBlockState() != null
+                && cachedBlockPosition.getBlockState().getBlock() == Blocks.SKULL
                 && cachedBlockPosition.getBlockEntity() instanceof SkullBlockEntity
                 && ((SkullBlockEntity)cachedBlockPosition.getBlockEntity()).getSkullType() == 1;
         }

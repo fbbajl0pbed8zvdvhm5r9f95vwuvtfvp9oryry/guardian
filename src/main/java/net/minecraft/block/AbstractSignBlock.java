@@ -51,12 +51,23 @@ public class AbstractSignBlock extends BlockWithEntity {
     }
 
     @Override
+    public boolean canMobSpawnInside() {
+        return true;
+    }
+
+    @Override
     public BlockEntity createBlockEntity(World world, int id) {
         return new SignBlockEntity();
     }
 
     @Override
     public Item getDropItem(BlockState state, Random random, int id) {
+        return Items.SIGN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos pos) {
         return Items.SIGN;
     }
 
@@ -68,12 +79,6 @@ public class AbstractSignBlock extends BlockWithEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(pos);
         return blockEntity instanceof SignBlockEntity ? ((SignBlockEntity)blockEntity).onActivate(player) : false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos pos) {
-        return Items.SIGN;
     }
 
     @Override

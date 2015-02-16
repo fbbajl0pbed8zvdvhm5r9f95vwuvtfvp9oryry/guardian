@@ -16,9 +16,9 @@ public class FlameParticle extends Particle {
         this.velocityX = this.velocityX * 0.01F + g;
         this.velocityY = this.velocityY * 0.01F + h;
         this.velocityZ = this.velocityZ * 0.01F + i;
-        d += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
-        e += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
-        f += (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+        this.x = this.x + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+        this.y = this.y + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
+        this.z = this.z + (this.random.nextFloat() - this.random.nextFloat()) * 0.05F;
         this.prevScale = this.scale;
         this.red = this.green = this.blue = 1.0F;
         this.maxAge = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;

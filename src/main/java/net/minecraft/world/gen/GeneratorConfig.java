@@ -92,7 +92,7 @@ public abstract class GeneratorConfig {
     }
 
     protected void method_80(World world, Random random, int i) {
-        int j = 63 - i;
+        int j = world.getSeaLevel() - i;
         int k = this.boundingBox.getBlockCountY() + 1;
         if (k < j) {
             k += random.nextInt(j - k);

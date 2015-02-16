@@ -160,7 +160,7 @@ public abstract class Dimension {
     }
 
     public int getAverageYLevel() {
-        return this.generatorType == LevelGeneratorType.FLAT ? 4 : 64;
+        return this.generatorType == LevelGeneratorType.FLAT ? 4 : this.world.getSeaLevel() + 1;
     }
 
     @Environment(EnvType.CLIENT)

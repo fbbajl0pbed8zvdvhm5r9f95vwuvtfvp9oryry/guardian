@@ -42,10 +42,6 @@ public class BlockItem extends Item {
             return false;
         }
 
-        if (pos.getY() == 255 && this.block.getMaterial().isSolid()) {
-            return false;
-        }
-
         if (world.canBlockBePlaced(this.block, pos, false, direction, null, itemStack)) {
             int i = this.getMeta(itemStack.getData());
             BlockState blockState2 = this.block.getStateFromData(world, pos, direction, facingX, facingY, facingZ, i, player);

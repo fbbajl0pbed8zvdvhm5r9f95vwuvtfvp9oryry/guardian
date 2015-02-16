@@ -11,7 +11,7 @@ public class OutOfMemoryScreen extends Screen {
     @Override
     public void init() {
         this.buttons.clear();
-        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.translate("gui.toMenu")));
+        this.buttons.add(new OptionButtonWidget(0, this.width / 2 - 155, this.height / 4 + 120 + 12, I18n.translate("gui.toTitle")));
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 - 155 + 160, this.height / 4 + 120 + 12, I18n.translate("menu.quit")));
     }
 

@@ -160,7 +160,7 @@ public class SquidEntity extends WaterCreatureEntity {
 
     @Override
     public boolean canSpawn() {
-        return this.y > 45.0 && this.y < 63.0 && super.canSpawn();
+        return this.y > 45.0 && this.y < this.world.getSeaLevel() && super.canSpawn();
     }
 
     @Environment(EnvType.CLIENT)

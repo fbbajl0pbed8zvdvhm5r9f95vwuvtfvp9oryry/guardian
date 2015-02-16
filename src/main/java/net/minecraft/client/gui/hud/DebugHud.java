@@ -94,7 +94,7 @@ public class DebugHud extends DrawableHelper {
         BlockPos blockPos = new BlockPos(this.client.getCameraEntity().x, this.client.getCameraEntity().getBoundingBox().minY, this.client.getCameraEntity().z);
         if (this.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.8.2-pre6 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.8.2-pre7 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.client.fpsDebugString,
                 this.client.worldRenderer.getChunksDebugString(),
                 this.client.worldRenderer.getEntitiesDebugString(),
@@ -123,7 +123,7 @@ public class DebugHud extends DrawableHelper {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.8.2-pre6 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 1.8.2-pre7 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.client.fpsDebugString,
             this.client.worldRenderer.getChunksDebugString(),
             this.client.worldRenderer.getEntitiesDebugString(),

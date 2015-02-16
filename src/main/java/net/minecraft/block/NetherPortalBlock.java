@@ -247,7 +247,7 @@ public class NetherPortalBlock extends TransparentBlock {
             for (int k = 0; k < areaHelper.getWidth(); k++) {
                 for (int l = 0; l < areaHelper.getHeight(); l++) {
                     CachedBlockPosition cachedBlockPosition = result.translate(k, l, 1);
-                    if (cachedBlockPosition.getBlockState().getBlock().getMaterial() != Material.AIR) {
+                    if (cachedBlockPosition.getBlockState() != null && cachedBlockPosition.getBlockState().getBlock().getMaterial() != Material.AIR) {
                         is[axisDirection.ordinal()]++;
                     }
                 }

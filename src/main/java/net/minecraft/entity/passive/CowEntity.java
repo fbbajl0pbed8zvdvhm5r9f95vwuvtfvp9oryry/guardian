@@ -92,7 +92,7 @@ public class CowEntity extends AnimalEntity {
     @Override
     public boolean method_2537(PlayerEntity playerEntity) {
         ItemStack itemStack = playerEntity.inventory.getMainHandStack();
-        if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode) {
+        if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode && !this.isBaby()) {
             if (itemStack.count-- == 1) {
                 playerEntity.inventory.setInvStack(playerEntity.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
             } else if (!playerEntity.inventory.insertStack(new ItemStack(Items.MILK_BUCKET))) {

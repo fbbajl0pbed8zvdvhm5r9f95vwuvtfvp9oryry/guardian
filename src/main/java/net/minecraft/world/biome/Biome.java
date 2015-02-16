@@ -448,7 +448,7 @@ public abstract class Biome {
     }
 
     public final void method_8590(World world, Random random, ChunkBlockStateStorage chunkStorage, int i, int j, double d) {
-        int k = 63;
+        int k = world.getSeaLevel();
         BlockState blockState = this.topBlock;
         BlockState blockState2 = this.baseBlock;
         int l = -1;
@@ -469,12 +469,12 @@ public abstract class Biome {
                         if (m <= 0) {
                             blockState = null;
                             blockState2 = Blocks.STONE.getDefaultState();
-                        } else if (p >= 59 && p <= 64) {
+                        } else if (p >= k - 4 && p <= k + 1) {
                             blockState = this.topBlock;
                             blockState2 = this.baseBlock;
                         }
 
-                        if (p < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                        if (p < k && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
                             if (this.getTemperature(mutable.setPosition(i, p, j)) < 0.15F) {
                                 blockState = Blocks.ICE.getDefaultState();
                             } else {
@@ -483,9 +483,9 @@ public abstract class Biome {
                         }
 
                         l = m;
-                        if (p >= 62) {
+                        if (p >= k - 1) {
                             chunkStorage.set(o, p, n, blockState);
-                        } else if (p < 56 - m) {
+                        } else if (p < k - 7 - m) {
                             blockState = null;
                             blockState2 = Blocks.STONE.getDefaultState();
                             chunkStorage.set(o, p, n, Blocks.GRAVEL.getDefaultState());

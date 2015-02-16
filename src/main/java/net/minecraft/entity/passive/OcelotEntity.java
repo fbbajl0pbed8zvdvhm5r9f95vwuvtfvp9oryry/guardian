@@ -245,7 +245,7 @@ public class OcelotEntity extends TameableEntity {
             && this.world.doesBoxCollide(this, this.getBoundingBox()).isEmpty()
             && !this.world.containsFluid(this.getBoundingBox())) {
             BlockPos blockPos = new BlockPos(this.x, this.getBoundingBox().minY, this.z);
-            if (blockPos.getY() < 63) {
+            if (blockPos.getY() < this.world.getSeaLevel()) {
                 return false;
             }
 

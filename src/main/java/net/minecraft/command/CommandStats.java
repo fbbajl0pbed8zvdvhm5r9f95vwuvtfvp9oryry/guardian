@@ -1,9 +1,14 @@
 package net.minecraft.command;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardPlayerScore;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public class CommandStats {
     private static final int SIZE = CommandStats.Type.values().length;
@@ -11,12 +16,64 @@ public class CommandStats {
     private String[] names = BLANK;
     private String[] objectives = BLANK;
 
-    public void execute(CommandSource source, CommandStats.Type type, int value) {
+    public void execute(final CommandSource source, CommandStats.Type type, int value) {
         String string = this.names[type.getIndex()];
         if (string != null) {
+            CommandSource commandSource = new CommandSource() {
+                @Override
+                public String getTranslationKey() {
+                    return source.getTranslationKey();
+                }
+
+                @Override
+                public Text getName() {
+                    return source.getName();
+                }
+
+                @Override
+                public void sendMessage(Text text) {
+                    source.sendMessage(text);
+                }
+
+                @Override
+                public boolean canUseCommand(int permissionLevel, String commandLiteral) {
+                    return true;
+                }
+
+                @Override
+                public BlockPos getBlockPos() {
+                    return source.getBlockPos();
+                }
+
+                @Override
+                public Vec3d getPos() {
+                    return source.getPos();
+                }
+
+                @Override
+                public World getWorld() {
+                    return source.getWorld();
+                }
+
+                @Override
+                public Entity getEntity() {
+                    return source.getEntity();
+                }
+
+                @Override
+                public boolean sendCommandFeedback() {
+                    return source.sendCommandFeedback();
+                }
+
+                @Override
+                public void setStat(CommandStats.Type statsType, int valuex) {
+                    source.setStat(statsType, valuex);
+                }
+            };
+
             String string2;
             try {
-                string2 = AbstractCommand.method_10714(source, string);
+                string2 = AbstractCommand.method_10714(commandSource, string);
             } catch (EntityNotFoundException entityNotFoundException) {
                 return;
             }
