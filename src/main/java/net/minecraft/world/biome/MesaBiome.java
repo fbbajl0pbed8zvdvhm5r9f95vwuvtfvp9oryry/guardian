@@ -101,7 +101,7 @@ public class MesaBiome extends Biome {
 
         int n = i & 15;
         int o = j & 15;
-        int p = 63;
+        int p = world.getSeaLevel();
         BlockState blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
         BlockState blockState2 = this.subsurfaceBlock;
         int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
@@ -126,37 +126,37 @@ public class MesaBiome extends Biome {
                         if (q <= 0) {
                             blockState = null;
                             blockState2 = Blocks.STONE.defaultState();
-                        } else if (s >= 59 && s <= 64) {
+                        } else if (s >= p - 4 && s <= p + 1) {
                             blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
                             blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (s < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                        if (s < p && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
                             blockState = Blocks.WATER.defaultState();
                         }
 
-                        r = q + Math.max(0, s - 63);
-                        if (s >= 62) {
-                            if (this.hasTrees && s > 86 + q * 2) {
-                                if (bl) {
-                                    blockStateStorage.set(o, s, n, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT));
-                                } else {
-                                    blockStateStorage.set(o, s, n, Blocks.GRASS.defaultState());
-                                }
-                            } else if (s > 66 + q) {
-                                BlockState blockState4;
-                                if (s < 64 || s > 127) {
-                                    blockState4 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
-                                } else if (bl) {
-                                    blockState4 = Blocks.HARDENED_CLAY.defaultState();
-                                } else {
-                                    blockState4 = this.getClayLayer(i, s, j);
-                                }
+                        r = q + Math.max(0, s - p);
+                        if (s >= p - 1) {
+                            if (!this.hasTrees || s <= 86 + q * 2) {
+                                if (s > p + 3 + q) {
+                                    BlockState blockState4;
+                                    if (s < 64 || s > 127) {
+                                        blockState4 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+                                    } else if (bl) {
+                                        blockState4 = Blocks.HARDENED_CLAY.defaultState();
+                                    } else {
+                                        blockState4 = this.getClayLayer(i, s, j);
+                                    }
 
-                                blockStateStorage.set(o, s, n, blockState4);
+                                    blockStateStorage.set(o, s, n, blockState4);
+                                } else {
+                                    blockStateStorage.set(o, s, n, this.surfaceBlock);
+                                    bl2 = true;
+                                }
+                            } else if (bl) {
+                                blockStateStorage.set(o, s, n, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT));
                             } else {
-                                blockStateStorage.set(o, s, n, this.surfaceBlock);
-                                bl2 = true;
+                                blockStateStorage.set(o, s, n, Blocks.GRASS.defaultState());
                             }
                         } else {
                             blockStateStorage.set(o, s, n, blockState2);

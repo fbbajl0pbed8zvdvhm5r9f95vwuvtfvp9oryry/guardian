@@ -3,6 +3,7 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.menu.AchievementsScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
@@ -39,10 +40,15 @@ public class GameMenuScreen extends Screen {
                 this.minecraft.openScreen(new OptionsScreen(this, this.minecraft.options));
                 break;
             case 1:
+                boolean bl = this.minecraft.isIntegratedServerRunning();
                 buttonWidget.active = false;
                 this.minecraft.world.disconnect();
                 this.minecraft.setWorld(null);
-                this.minecraft.openScreen(new TitleScreen());
+                if (bl) {
+                    this.minecraft.openScreen(new TitleScreen());
+                } else {
+                    this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
+                }
             case 2:
             case 3:
             default:

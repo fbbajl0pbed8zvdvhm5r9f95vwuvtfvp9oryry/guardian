@@ -46,9 +46,7 @@ public class TntBlock extends Block {
     @Override
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
         if (!world.isClient) {
-            PrimedTntEntity primedTntEntity = new PrimedTntEntity(
-                world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, explosion.getSource()
-            );
+            PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, explosion.getSource());
             primedTntEntity.fuseTimer = world.random.nextInt(primedTntEntity.fuseTimer / 4) + primedTntEntity.fuseTimer / 8;
             world.addEntity(primedTntEntity);
         }
@@ -62,9 +60,7 @@ public class TntBlock extends Block {
     public void ignite(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity) {
         if (!world.isClient) {
             if (blockState.get(EXPLODE)) {
-                PrimedTntEntity primedTntEntity = new PrimedTntEntity(
-                    world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, livingEntity
-                );
+                PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, livingEntity);
                 world.addEntity(primedTntEntity);
                 world.playSound(primedTntEntity, "game.tnt.primed", 1.0F, 1.0F);
             }

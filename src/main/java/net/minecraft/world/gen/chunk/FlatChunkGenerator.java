@@ -77,18 +77,28 @@ public class FlatChunkGenerator implements ChunkSource {
         }
 
         this.hasDungeons = this.settings.getFeatures().containsKey("dungeon");
+        int i = 0;
+        int j = 0;
         boolean bl2 = true;
 
         for (FlatWorldLayer flatWorldLayer : this.settings.getLayers()) {
-            for (int i = flatWorldLayer.getY(); i < flatWorldLayer.getY() + flatWorldLayer.getSize(); i++) {
+            for (int k = flatWorldLayer.getY(); k < flatWorldLayer.getY() + flatWorldLayer.getSize(); k++) {
                 BlockState blockState = flatWorldLayer.getBlockState();
                 if (blockState.getBlock() != Blocks.AIR) {
                     bl2 = false;
-                    this.blocks[i] = blockState;
+                    this.blocks[k] = blockState;
                 }
+            }
+
+            if (flatWorldLayer.getBlockState().getBlock() == Blocks.AIR) {
+                j += flatWorldLayer.getSize();
+            } else {
+                i += flatWorldLayer.getSize() + j;
+                j = 0;
             }
         }
 
+        world.setSeaLevel(i);
         this.hasDecoration = bl2 ? false : this.settings.getFeatures().containsKey("decoration");
     }
 
@@ -154,7 +164,7 @@ public class FlatChunkGenerator implements ChunkSource {
 
         if (this.lavaLake != null && !bl && this.random.nextInt(8) == 0) {
             BlockPos blockPos2 = blockPos.add(this.random.nextInt(16) + 8, this.random.nextInt(this.random.nextInt(248) + 8), this.random.nextInt(16) + 8);
-            if (blockPos2.getY() < 63 || this.random.nextInt(10) == 0) {
+            if (blockPos2.getY() < this.world.getSeaLevel() || this.random.nextInt(10) == 0) {
                 this.lavaLake.place(this.world, this.random, blockPos2);
             }
         }

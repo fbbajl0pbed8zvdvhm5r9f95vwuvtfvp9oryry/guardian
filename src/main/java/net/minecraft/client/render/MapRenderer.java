@@ -116,10 +116,11 @@ public class MapRenderer {
                     float l = (b % 4 + 1) / 4.0F;
                     float m = (b / 4 + 1) / 4.0F;
                     bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
-                    bufferBuilder.vertex(-1.0, 1.0, k * 0.001F).texture(g, h).nextVertex();
-                    bufferBuilder.vertex(1.0, 1.0, k * 0.001F).texture(l, h).nextVertex();
-                    bufferBuilder.vertex(1.0, -1.0, k * 0.001F).texture(l, m).nextVertex();
-                    bufferBuilder.vertex(-1.0, -1.0, k * 0.001F).texture(g, m).nextVertex();
+                    float n = -0.001F;
+                    bufferBuilder.vertex(-1.0, 1.0, k * -0.001F).texture(g, h).nextVertex();
+                    bufferBuilder.vertex(1.0, 1.0, k * -0.001F).texture(l, h).nextVertex();
+                    bufferBuilder.vertex(1.0, -1.0, k * -0.001F).texture(l, m).nextVertex();
+                    bufferBuilder.vertex(-1.0, -1.0, k * -0.001F).texture(g, m).nextVertex();
                     tesselator.end();
                     GlStateManager.popMatrix();
                     k++;

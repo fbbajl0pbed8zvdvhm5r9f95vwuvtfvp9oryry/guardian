@@ -89,7 +89,7 @@ public abstract class StructureStart {
     }
 
     protected void moveBelowSeaLevel(World world, Random random, int i) {
-        int j = 63 - i;
+        int j = world.getSeaLevel() - i;
         int k = this.bounds.getSpanY() + 1;
         if (k < j) {
             k += random.nextInt(j - k);

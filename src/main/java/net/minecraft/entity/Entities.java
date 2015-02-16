@@ -48,6 +48,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.FireballEntity;
@@ -227,6 +228,7 @@ public class Entities {
     static {
         register(ItemEntity.class, "Item", 1);
         register(ExperienceOrbEntity.class, "XPOrb", 2);
+        register(EggEntity.class, "ThrownEgg", 7);
         register(LeadKnotEntity.class, "LeashKnot", 8);
         register(PaintingEntity.class, "Painting", 9);
         register(ArrowEntity.class, "Arrow", 10);

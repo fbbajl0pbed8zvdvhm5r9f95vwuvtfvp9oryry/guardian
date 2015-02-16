@@ -711,6 +711,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
+    @Override
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
+    }
+
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;

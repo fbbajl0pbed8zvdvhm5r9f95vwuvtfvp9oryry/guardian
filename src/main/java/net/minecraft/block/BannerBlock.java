@@ -66,12 +66,23 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean canRespawnIn() {
+        return true;
+    }
+
+    @Override
     public BlockEntity createBlockEntity(World world, int i) {
         return new BannerBlockEntity();
     }
 
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Items.BANNER;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.BANNER;
     }
 
@@ -91,12 +102,6 @@ public class BannerBlock extends BlockWithBlockEntity {
         } else {
             super.dropItems(world, blockPos, blockState, f, i);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.BANNER;
     }
 
     @Override

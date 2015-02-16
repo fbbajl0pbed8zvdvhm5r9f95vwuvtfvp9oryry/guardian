@@ -1031,7 +1031,7 @@ public class WorldChunk {
         this.lightPopulated = true;
         BlockPos blockPos = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
         if (!this.world.dimension.hasNoSky()) {
-            if (this.world.isAreaLoaded(blockPos.add(-1, 0, -1), blockPos.add(16, 63, 16))) {
+            if (this.world.isAreaLoaded(blockPos.add(-1, 0, -1), blockPos.add(16, this.world.getSeaLevel(), 16))) {
                 label44:
                 for (int i = 0; i < 16; i++) {
                     for (int j = 0; j < 16; j++) {
@@ -1092,10 +1092,10 @@ public class WorldChunk {
         boolean bl2 = false;
         BlockPos.Mutable mutable = new BlockPos.Mutable((this.chunkX << 4) + i, 0, (this.chunkZ << 4) + j);
 
-        for (int l = k + 16 - 1; l > 63 || l > 0 && !bl2; l--) {
+        for (int l = k + 16 - 1; l > this.world.getSeaLevel() || l > 0 && !bl2; l--) {
             mutable.set(mutable.getX(), l, mutable.getZ());
             int m = this.getOpacity(mutable);
-            if (m == 255 && mutable.getY() < 63) {
+            if (m == 255 && mutable.getY() < this.world.getSeaLevel()) {
                 bl2 = true;
             }
 

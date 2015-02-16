@@ -187,7 +187,7 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     public boolean canSpawn() {
         BlockPos blockPos = new BlockPos(this.x, this.getShape().minY, this.z);
-        if (blockPos.getY() >= 63) {
+        if (blockPos.getY() >= this.world.getSeaLevel()) {
             return false;
         }
 

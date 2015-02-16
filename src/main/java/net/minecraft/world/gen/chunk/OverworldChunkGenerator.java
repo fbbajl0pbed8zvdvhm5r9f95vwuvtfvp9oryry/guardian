@@ -85,6 +85,7 @@ public class OverworldChunkGenerator implements ChunkSource {
         if (string != null) {
             this.options = OverworldGeneratorOptions.Builder.fromJson(string).build();
             this.defaultLiquid = this.options.useLavaOceans ? Blocks.LAVA : Blocks.WATER;
+            world.setSeaLevel(this.options.seaLevel);
         }
     }
 
@@ -357,7 +358,7 @@ public class OverworldChunkGenerator implements ChunkSource {
             int r = this.random.nextInt(16) + 8;
             int s = this.random.nextInt(this.random.nextInt(248) + 8);
             int t = this.random.nextInt(16) + 8;
-            if (s < 63 || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
+            if (s < this.world.getSeaLevel() || this.random.nextInt(this.options.lavaLakeChance / 8) == 0) {
                 new LakeFeature(Blocks.LAVA).place(this.world, this.random, blockPos.add(r, s, t));
             }
         }

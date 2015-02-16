@@ -61,6 +61,7 @@ import net.minecraft.world.storage.exception.SessionLockException;
 import net.minecraft.world.village.SavedVillageData;
 
 public abstract class World implements WorldView {
+    private int seaLevel = 63;
     protected boolean doTicksImmediately;
     public final List<Entity> entities = Lists.newArrayList();
     protected final List<Entity> entitiesToRemove = Lists.newArrayList();
@@ -152,7 +153,7 @@ public abstract class World implements WorldView {
     }
 
     public Block getSurfaceBlock(BlockPos blockPos) {
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), 63, blockPos.getZ());
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ());
 
         while (!this.isAir(blockPos2.up())) {
             blockPos2 = blockPos2.up();
@@ -408,11 +409,11 @@ public abstract class World implements WorldView {
     }
 
     public boolean hasSkyAccessIgnoreLiquids(BlockPos blockPos) {
-        if (blockPos.getY() >= 63) {
+        if (blockPos.getY() >= this.getSeaLevel()) {
             return this.hasSkyAccess(blockPos);
         }
 
-        BlockPos blockPos2 = new BlockPos(blockPos.getX(), 63, blockPos.getZ());
+        BlockPos blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ());
         if (!this.hasSkyAccess(blockPos2)) {
             return false;
         }
@@ -494,7 +495,7 @@ public abstract class World implements WorldView {
                 j = 0;
             }
         } else {
-            j = 64;
+            j = this.getSeaLevel() + 1;
         }
 
         return new BlockPos(blockPos.getX(), j, blockPos.getZ());
@@ -509,7 +510,7 @@ public abstract class World implements WorldView {
             WorldChunk worldChunk = this.getChunkAt(i >> 4, j >> 4);
             return worldChunk.getLowestHeight();
         } else {
-            return 64;
+            return this.getSeaLevel() + 1;
         }
     }
 
@@ -2277,6 +2278,14 @@ public abstract class World implements WorldView {
                 ? true
                 : block2.getMaterial().isReplaceable() && block.canBePlaced(this, blockPos, direction, itemStack);
         }
+    }
+
+    public int getSeaLevel() {
+        return this.seaLevel;
+    }
+
+    public void setSeaLevel(int i) {
+        this.seaLevel = i;
     }
 
     @Override
