@@ -275,7 +275,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public void resetSpawnPoint() {
         if (this.data.getSpawnY() <= 0) {
-            this.data.setSpawnY(64);
+            this.data.setSpawnY(this.getSeaLevel() + 1);
         }
 
         int i = this.data.getSpawnX();

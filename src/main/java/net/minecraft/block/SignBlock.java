@@ -52,12 +52,23 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean canRespawnIn() {
+        return true;
+    }
+
+    @Override
     public BlockEntity createBlockEntity(World world, int i) {
         return new SignBlockEntity();
     }
 
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Items.SIGN;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos blockPos) {
         return Items.SIGN;
     }
 
@@ -69,12 +80,6 @@ public class SignBlock extends BlockWithBlockEntity {
 
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         return blockEntity instanceof SignBlockEntity ? ((SignBlockEntity)blockEntity).onUse(playerEntity) : false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.SIGN;
     }
 
     @Override

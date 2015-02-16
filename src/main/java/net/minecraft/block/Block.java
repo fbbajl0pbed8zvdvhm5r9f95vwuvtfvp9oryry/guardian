@@ -711,6 +711,10 @@ public class Block {
     public void onPlaced(World world, BlockPos blockPos, BlockState blockState, LivingEntity livingEntity, ItemStack itemStack) {
     }
 
+    public boolean canRespawnIn() {
+        return !this.material.isSolid() && !this.material.isLiquid();
+    }
+
     public Block setKey(String string) {
         this.key = string;
         return this;
@@ -741,31 +745,26 @@ public class Block {
         return this.material.getPistonMoveBehavior();
     }
 
+    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
+        entity.takeFallDamage(f, 1.0F);
+    }
+
     @Environment(EnvType.CLIENT)
     public float getAmbientOcclusionLight() {
         return this.blocksAmbientLight() ? 0.2F : 1.0F;
-    }
-
-    public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        entity.takeFallDamage(f, 1.0F);
     }
 
     public void beforeCollision(World world, Entity entity) {
         entity.velocityY = 0.0;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(this);
-    }
-
     public int getPickItemMetadata(World world, BlockPos blockPos) {
         return this.getDropItemMetadata(world.getBlockState(blockPos));
     }
 
-    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
-        this.creativeModeTab = creativeModeTab;
-        return this;
+    @Environment(EnvType.CLIENT)
+    public Item getPickItem(World world, BlockPos blockPos) {
+        return Item.byBlock(this);
     }
 
     @Environment(EnvType.CLIENT)
@@ -778,19 +777,24 @@ public class Block {
         return this.creativeModeTab;
     }
 
+    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
+        return this;
+    }
+
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
     }
 
     public void randomPrecipitationTick(World world, BlockPos blockPos) {
     }
 
+    public boolean acceptsImmediateTicks() {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasPickItemMetadata() {
         return false;
-    }
-
-    public boolean acceptsImmediateTicks() {
-        return true;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion explosion) {
@@ -817,13 +821,13 @@ public class Block {
         return 0;
     }
 
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this);
+    }
+
     @Environment(EnvType.CLIENT)
     public BlockState getStateForRendering(BlockState blockState) {
         return blockState;
-    }
-
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this);
     }
 
     public StateDefinition stateDefinition() {
@@ -838,14 +842,14 @@ public class Block {
         return this.defaultState;
     }
 
-    @Environment(EnvType.CLIENT)
-    public Block.OffsetType getOffsetType() {
-        return Block.OffsetType.NONE;
-    }
-
     @Override
     public String toString() {
         return "Block{" + REGISTRY.getKey(this) + "}";
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Block.OffsetType getOffsetType() {
+        return Block.OffsetType.NONE;
     }
 
     public static void init() {

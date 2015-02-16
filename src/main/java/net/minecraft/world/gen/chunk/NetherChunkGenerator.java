@@ -71,11 +71,12 @@ public class NetherChunkGenerator implements ChunkSource {
         this.perlinNoise3 = new PerlinNoise(this.random, 4);
         this.scaleNoise = new PerlinNoise(this.random, 10);
         this.depthNoise = new PerlinNoise(this.random, 16);
+        world.setSeaLevel(63);
     }
 
     public void buildTerrain(int i, int j, BlockStateStorage blockStateStorage) {
         int k = 4;
-        int l = 32;
+        int l = this.world.getSeaLevel() / 2 + 1;
         int m = k + 1;
         int n = 17;
         int o = k + 1;
@@ -138,7 +139,7 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     public void buildSurfaces(int i, int j, BlockStateStorage blockStateStorage) {
-        int k = 64;
+        int k = this.world.getSeaLevel() + 1;
         double d = 0.03125;
         this.sandBuffer = this.perlinNoise2.getRegion(this.sandBuffer, i * 16, j * 16, 0, 16, 16, 1, d, d, 1.0);
         this.gravelBuffer = this.perlinNoise2.getRegion(this.gravelBuffer, i * 16, 109, j * 16, 16, 1, 16, d, 1.0, d);

@@ -108,10 +108,5 @@ public class ShapedRecipe implements Recipe {
     public int size() {
         return this.width * this.height;
     }
-
-    public ShapedRecipe setCopyNbt() {
-        this.copyNbt = true;
-        return this;
-    }
 }
 

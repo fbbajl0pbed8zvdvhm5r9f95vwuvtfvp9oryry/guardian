@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PrismarineBlock;
+import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -268,51 +269,51 @@ public class OceanMonumentPieces {
             this.setBlockState(world, LIGHT_SOURCE, 10, 4, 2, structureBox);
             this.setBlockState(world, LIGHT_SOURCE, 10, 4, 5, structureBox);
             if (pieceDefinition2.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 7, 4, 2, 7, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 3, 0, 2, 4, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 1, 0, 12, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 1, 0, 12, 2, 0, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 1, 7, 12, 2, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 1, 7, 12, 2, 7, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 15, 1, 3, 15, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 15, 1, 3, 15, 2, 4, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 5, 0, 4, 6, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 5, 0, 4, 6, 0, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 5, 7, 4, 6, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 5, 7, 4, 6, 7, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 5, 3, 0, 6, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 5, 3, 0, 6, 4, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 5, 0, 12, 6, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 5, 0, 12, 6, 0, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 5, 7, 12, 6, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 5, 7, 12, 6, 7, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 15, 5, 3, 15, 6, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 15, 5, 3, 15, 6, 4, false);
             }
 
             return true;
@@ -395,60 +396,60 @@ public class OceanMonumentPieces {
             }
 
             if (pieceDefinition2.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 1, 3, 7, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 3, 7, 2, 4, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 3, 0, 2, 4, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 15, 4, 2, 15, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 15, 4, 2, 15, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 11, 0, 2, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 11, 0, 2, 12, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 1, 11, 7, 2, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 11, 7, 2, 12, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 5, 0, 4, 6, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 5, 0, 4, 6, 0, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 5, 3, 7, 6, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 5, 3, 7, 6, 4, false);
                 this.fillWithOutline(world, structureBox, 5, 4, 2, 6, 4, 5, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 6, 1, 2, 6, 3, 2, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 6, 1, 5, 6, 3, 5, BASE_LIGHT, BASE_LIGHT, false);
             }
 
             if (pieceDefinition4.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 5, 3, 0, 6, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 5, 3, 0, 6, 4, false);
                 this.fillWithOutline(world, structureBox, 1, 4, 2, 2, 4, 5, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 1, 1, 2, 1, 3, 2, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 1, 1, 5, 1, 3, 5, BASE_LIGHT, BASE_LIGHT, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 5, 15, 4, 6, 15, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 5, 15, 4, 6, 15, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 5, 11, 0, 6, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 5, 11, 0, 6, 12, false);
                 this.fillWithOutline(world, structureBox, 1, 4, 10, 2, 4, 13, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 1, 1, 10, 1, 3, 10, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 1, 1, 13, 1, 3, 13, BASE_LIGHT, BASE_LIGHT, false);
             }
 
             if (pieceDefinition3.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 5, 11, 7, 6, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 5, 11, 7, 6, 12, false);
                 this.fillWithOutline(world, structureBox, 5, 4, 10, 6, 4, 13, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 6, 1, 10, 6, 3, 10, BASE_LIGHT, BASE_LIGHT, false);
                 this.fillWithOutline(world, structureBox, 6, 1, 13, 6, 3, 13, BASE_LIGHT, BASE_LIGHT, false);
@@ -528,27 +529,27 @@ public class OceanMonumentPieces {
             this.setBlockState(world, LIGHT_SOURCE, 6, 2, 3, structureBox);
             this.setBlockState(world, LIGHT_SOURCE, 9, 2, 3, structureBox);
             if (pieceDefinition2.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 7, 4, 2, 7, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 3, 0, 2, 4, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 1, 0, 12, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 1, 0, 12, 2, 0, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 11, 1, 7, 12, 2, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 11, 1, 7, 12, 2, 7, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 15, 1, 3, 15, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 15, 1, 3, 15, 2, 4, false);
             }
 
             return true;
@@ -635,27 +636,27 @@ public class OceanMonumentPieces {
             this.setBlockState(world, BASE_LIGHT, 2, 3, 10, structureBox);
             this.setBlockState(world, BASE_LIGHT, 5, 3, 10, structureBox);
             if (pieceDefinition2.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 1, 3, 7, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 3, 7, 2, 4, false);
             }
 
             if (pieceDefinition2.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 3, 0, 2, 4, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 15, 4, 2, 15, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 15, 4, 2, 15, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 11, 0, 2, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 11, 0, 2, 12, false);
             }
 
             if (pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 7, 1, 11, 7, 2, 12, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 11, 7, 2, 12, false);
             }
 
             return true;
@@ -704,15 +705,15 @@ public class OceanMonumentPieces {
             this.fillWithOutline(world, structureBox, 1, 1, 0, 2, 3, 0, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(world, structureBox, 5, 1, 0, 6, 3, 0, BASE_LIGHT, BASE_LIGHT, false);
             if (this.pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 7, 4, 2, 7, false);
             }
 
             if (this.pieceDefinition.hasEntrance[Direction.WEST.getId()]) {
-                this.fillWithOutline(world, structureBox, 0, 1, 3, 1, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 3, 1, 2, 4, false);
             }
 
             if (this.pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                this.fillWithOutline(world, structureBox, 6, 1, 3, 7, 2, 4, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 6, 1, 3, 7, 2, 4, false);
             }
 
             return true;
@@ -901,6 +902,8 @@ public class OceanMonumentPieces {
 
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
+            int i = Math.max(world.getSeaLevel(), 64) - this.bounds.minY;
+            this.fillWater(world, structureBox, 0, 0, 0, 58, i, 58, false);
             this.generateWing(false, 0, world, random, structureBox);
             this.generateWing(true, 33, world, random, structureBox);
             this.generateEntranceArch(world, random, structureBox);
@@ -910,37 +913,37 @@ public class OceanMonumentPieces {
             this.generateMiddleWall(world, random, structureBox);
             this.generateUpperWall(world, random, structureBox);
 
-            for (int i = 0; i < 7; i++) {
-                int j = 0;
+            for (int j = 0; j < 7; j++) {
+                int k = 0;
 
-                while (j < 7) {
-                    if (j == 0 && i == 3) {
-                        j = 6;
+                while (k < 7) {
+                    if (k == 0 && j == 3) {
+                        k = 6;
                     }
 
-                    int k = i * 9;
                     int l = j * 9;
+                    int m = k * 9;
 
-                    for (int m = 0; m < 4; m++) {
-                        for (int n = 0; n < 4; n++) {
-                            this.setBlockState(world, BASE_LIGHT, k + m, 0, l + n, structureBox);
-                            this.fillColumnDown(world, BASE_LIGHT, k + m, -1, l + n, structureBox);
+                    for (int n = 0; n < 4; n++) {
+                        for (int o = 0; o < 4; o++) {
+                            this.setBlockState(world, BASE_LIGHT, l + n, 0, m + o, structureBox);
+                            this.fillColumnDown(world, BASE_LIGHT, l + n, -1, m + o, structureBox);
                         }
                     }
 
-                    if (i != 0 && i != 6) {
-                        j += 6;
+                    if (j != 0 && j != 6) {
+                        k += 6;
                     } else {
-                        j++;
+                        k++;
                     }
                 }
             }
 
-            for (int o = 0; o < 5; o++) {
-                this.fillWithOutline(world, structureBox, -1 - o, 0 + o * 2, -1 - o, -1 - o, 23, 58 + o, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 58 + o, 0 + o * 2, -1 - o, 58 + o, 23, 58 + o, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 0 - o, 0 + o * 2, -1 - o, 57 + o, 23, -1 - o, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 0 - o, 0 + o * 2, 58 + o, 57 + o, 23, 58 + o, FILLER, FILLER, false);
+            for (int p = 0; p < 5; p++) {
+                this.fillWater(world, structureBox, -1 - p, 0 + p * 2, -1 - p, -1 - p, 23, 58 + p, false);
+                this.fillWater(world, structureBox, 58 + p, 0 + p * 2, -1 - p, 58 + p, 23, 58 + p, false);
+                this.fillWater(world, structureBox, 0 - p, 0 + p * 2, -1 - p, 57 + p, 23, -1 - p, false);
+                this.fillWater(world, structureBox, 0 - p, 0 + p * 2, 58 + p, 57 + p, 23, 58 + p, false);
             }
 
             for (OceanMonumentPieces.OceanMonumentPiece oceanMonumentPiece : this.children) {
@@ -956,7 +959,7 @@ public class OceanMonumentPieces {
             int j = 24;
             if (this.intersects(structureBox, i, 0, i + 23, 20)) {
                 this.fillWithOutline(world, structureBox, i + 0, 0, 0, i + 24, 0, 20, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, i + 0, 1, 0, i + 24, 10, 20, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, i + 0, 1, 0, i + 24, 10, 20, false);
 
                 for (int k = 0; k < 4; k++) {
                     this.fillWithOutline(world, structureBox, i + k, k + 1, k, i + k, k + 1, 20, BASE_LIGHT, BASE_LIGHT, false);
@@ -998,7 +1001,7 @@ public class OceanMonumentPieces {
 
         private void generateEntranceArch(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 22, 5, 35, 17)) {
-                this.fillWithOutline(world, structureBox, 25, 0, 0, 32, 8, 20, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 25, 0, 0, 32, 8, 20, false);
 
                 for (int i = 0; i < 4; i++) {
                     this.fillWithOutline(world, structureBox, 24, 2, 5 + i * 4, 24, 4, 5 + i * 4, BASE_LIGHT, BASE_LIGHT, false);
@@ -1019,7 +1022,7 @@ public class OceanMonumentPieces {
         private void generateEntranceWall(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 15, 20, 42, 21)) {
                 this.fillWithOutline(world, structureBox, 15, 0, 21, 42, 0, 21, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 26, 1, 21, 31, 3, 21, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 26, 1, 21, 31, 3, 21, false);
                 this.fillWithOutline(world, structureBox, 21, 12, 21, 36, 12, 21, BASE, BASE, false);
                 this.fillWithOutline(world, structureBox, 17, 11, 21, 40, 11, 21, BASE, BASE, false);
                 this.fillWithOutline(world, structureBox, 16, 10, 21, 41, 10, 21, BASE, BASE, false);
@@ -1059,26 +1062,26 @@ public class OceanMonumentPieces {
                     this.setBlockState(world, BASE_DARK, 35 + k * 2, 9, 21, structureBox);
                 }
 
-                this.fillWithOutline(world, structureBox, 15, 13, 21, 42, 15, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 15, 1, 21, 15, 6, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 16, 1, 21, 16, 5, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 17, 1, 21, 20, 4, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 21, 1, 21, 21, 3, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 22, 1, 21, 22, 2, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 23, 1, 21, 24, 1, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 42, 1, 21, 42, 6, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 41, 1, 21, 41, 5, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 37, 1, 21, 40, 4, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 36, 1, 21, 36, 3, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 35, 1, 21, 35, 2, 21, FILLER, FILLER, false);
-                this.fillWithOutline(world, structureBox, 33, 1, 21, 34, 1, 21, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 15, 13, 21, 42, 15, 21, false);
+                this.fillWater(world, structureBox, 15, 1, 21, 15, 6, 21, false);
+                this.fillWater(world, structureBox, 16, 1, 21, 16, 5, 21, false);
+                this.fillWater(world, structureBox, 17, 1, 21, 20, 4, 21, false);
+                this.fillWater(world, structureBox, 21, 1, 21, 21, 3, 21, false);
+                this.fillWater(world, structureBox, 22, 1, 21, 22, 2, 21, false);
+                this.fillWater(world, structureBox, 23, 1, 21, 24, 1, 21, false);
+                this.fillWater(world, structureBox, 42, 1, 21, 42, 6, 21, false);
+                this.fillWater(world, structureBox, 41, 1, 21, 41, 5, 21, false);
+                this.fillWater(world, structureBox, 37, 1, 21, 40, 4, 21, false);
+                this.fillWater(world, structureBox, 36, 1, 21, 36, 3, 21, false);
+                this.fillWater(world, structureBox, 33, 1, 21, 34, 1, 21, false);
+                this.fillWater(world, structureBox, 35, 1, 21, 35, 2, 21, false);
             }
         }
 
         private void generateRoof(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 21, 21, 36, 36)) {
                 this.fillWithOutline(world, structureBox, 21, 0, 22, 36, 0, 36, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 21, 1, 22, 36, 23, 36, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 21, 1, 22, 36, 23, 36, false);
 
                 for (int i = 0; i < 4; i++) {
                     this.fillWithOutline(world, structureBox, 21 + i, 13 + i, 21 + i, 36 - i, 13 + i, 21 + i, BASE_LIGHT, BASE_LIGHT, false);
@@ -1114,7 +1117,7 @@ public class OceanMonumentPieces {
         private void generateLowerWall(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 0, 21, 6, 58)) {
                 this.fillWithOutline(world, structureBox, 0, 0, 21, 6, 0, 57, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 0, 1, 21, 6, 7, 57, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 0, 1, 21, 6, 7, 57, false);
                 this.fillWithOutline(world, structureBox, 4, 4, 21, 6, 4, 53, BASE, BASE, false);
 
                 for (int i = 0; i < 4; i++) {
@@ -1137,7 +1140,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 51, 21, 58, 58)) {
                 this.fillWithOutline(world, structureBox, 51, 0, 21, 57, 0, 57, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 51, 1, 21, 57, 7, 57, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 51, 1, 21, 57, 7, 57, false);
                 this.fillWithOutline(world, structureBox, 51, 4, 21, 53, 4, 53, BASE, BASE, false);
 
                 for (int l = 0; l < 4; l++) {
@@ -1155,7 +1158,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 0, 51, 57, 57)) {
                 this.fillWithOutline(world, structureBox, 7, 0, 51, 50, 0, 57, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 7, 1, 51, 50, 10, 57, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 51, 50, 10, 57, false);
 
                 for (int n = 0; n < 4; n++) {
                     this.fillWithOutline(world, structureBox, n + 1, n + 1, 57 - n, 56 - n, n + 1, 57 - n, BASE_LIGHT, BASE_LIGHT, false);
@@ -1166,7 +1169,7 @@ public class OceanMonumentPieces {
         private void generateMiddleWall(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 7, 21, 13, 50)) {
                 this.fillWithOutline(world, structureBox, 7, 0, 21, 13, 0, 50, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 7, 1, 21, 13, 10, 50, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 7, 1, 21, 13, 10, 50, false);
                 this.fillWithOutline(world, structureBox, 11, 8, 21, 13, 8, 53, BASE, BASE, false);
 
                 for (int i = 0; i < 4; i++) {
@@ -1180,7 +1183,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 44, 21, 50, 54)) {
                 this.fillWithOutline(world, structureBox, 44, 0, 21, 50, 0, 50, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 44, 1, 21, 50, 10, 50, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 44, 1, 21, 50, 10, 50, false);
                 this.fillWithOutline(world, structureBox, 44, 8, 21, 46, 8, 53, BASE, BASE, false);
 
                 for (int k = 0; k < 4; k++) {
@@ -1194,7 +1197,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 8, 44, 49, 54)) {
                 this.fillWithOutline(world, structureBox, 14, 0, 44, 43, 0, 50, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 14, 1, 44, 43, 10, 50, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 14, 1, 44, 43, 10, 50, false);
 
                 for (int m = 12; m <= 45; m += 3) {
                     this.setBlockState(world, BASE_DECO, m, 9, 45, structureBox);
@@ -1225,7 +1228,7 @@ public class OceanMonumentPieces {
         private void generateUpperWall(World world, Random random, StructureBox structureBox) {
             if (this.intersects(structureBox, 14, 21, 20, 43)) {
                 this.fillWithOutline(world, structureBox, 14, 0, 21, 20, 0, 43, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 14, 1, 22, 20, 14, 43, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 14, 1, 22, 20, 14, 43, false);
                 this.fillWithOutline(world, structureBox, 18, 12, 22, 20, 12, 39, BASE, BASE, false);
                 this.fillWithOutline(world, structureBox, 18, 12, 21, 20, 12, 21, BASE_LIGHT, BASE_LIGHT, false);
 
@@ -1240,7 +1243,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 37, 21, 43, 43)) {
                 this.fillWithOutline(world, structureBox, 37, 0, 21, 43, 0, 43, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 37, 1, 22, 43, 14, 43, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 37, 1, 22, 43, 14, 43, false);
                 this.fillWithOutline(world, structureBox, 37, 12, 22, 39, 12, 39, BASE, BASE, false);
                 this.fillWithOutline(world, structureBox, 37, 12, 21, 39, 12, 21, BASE_LIGHT, BASE_LIGHT, false);
 
@@ -1255,7 +1258,7 @@ public class OceanMonumentPieces {
 
             if (this.intersects(structureBox, 15, 37, 42, 43)) {
                 this.fillWithOutline(world, structureBox, 21, 0, 37, 36, 0, 43, BASE, BASE, false);
-                this.fillWithOutline(world, structureBox, 21, 1, 37, 36, 14, 43, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 21, 1, 37, 36, 14, 43, false);
                 this.fillWithOutline(world, structureBox, 21, 12, 37, 36, 12, 39, BASE, BASE, false);
 
                 for (int m = 0; m < 4; m++) {
@@ -1335,6 +1338,22 @@ public class OceanMonumentPieces {
 
         @Override
         protected void readNbt(NbtCompound nbtCompound) {
+        }
+
+        protected void fillWater(World world, StructureBox structureBox, int i, int j, int k, int l, int m, int n, boolean bl) {
+            for (int o = j; o <= m; o++) {
+                for (int p = i; p <= l; p++) {
+                    for (int q = k; q <= n; q++) {
+                        if (!bl || this.getBlockState(world, p, o, q, structureBox).getBlock().getMaterial() != Material.AIR) {
+                            if (this.transformY(o) >= world.getSeaLevel()) {
+                                this.setBlockState(world, Blocks.AIR.defaultState(), p, o, q, structureBox);
+                            } else {
+                                this.setBlockState(world, FILLER, p, o, q, structureBox);
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         protected void generateFloor(World world, StructureBox structureBox, int i, int j, boolean bl) {
@@ -1439,7 +1458,7 @@ public class OceanMonumentPieces {
             this.fillWithOutline(world, structureBox, 5, 0, 10, 5, 2, 10, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(world, structureBox, 8, 0, 10, 8, 2, 10, BASE_LIGHT, BASE_LIGHT, false);
             this.fillWithOutline(world, structureBox, 6, -1, 7, 7, -1, 8, BASE_DARK, BASE_DARK, false);
-            this.fillWithOutline(world, structureBox, 6, -1, 3, 7, -1, 4, FILLER, FILLER, false);
+            this.fillWater(world, structureBox, 6, -1, 3, 7, -1, 4, false);
             this.spawnElderGuardian(world, structureBox, 6, 1, 6);
             return true;
         }
@@ -1651,19 +1670,19 @@ public class OceanMonumentPieces {
                 this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, BASE_DARK, BASE_DARK, false);
                 this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, BASE_DARK, BASE_DARK, false);
                 if (this.pieceDefinition.hasEntrance[Direction.SOUTH.getId()]) {
-                    this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                    this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
                 }
 
                 if (this.pieceDefinition.hasEntrance[Direction.NORTH.getId()]) {
-                    this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, FILLER, FILLER, false);
+                    this.fillWater(world, structureBox, 3, 1, 7, 4, 2, 7, false);
                 }
 
                 if (this.pieceDefinition.hasEntrance[Direction.WEST.getId()]) {
-                    this.fillWithOutline(world, structureBox, 0, 1, 3, 0, 2, 4, FILLER, FILLER, false);
+                    this.fillWater(world, structureBox, 0, 1, 3, 0, 2, 4, false);
                 }
 
                 if (this.pieceDefinition.hasEntrance[Direction.EAST.getId()]) {
-                    this.fillWithOutline(world, structureBox, 7, 1, 3, 7, 2, 4, FILLER, FILLER, false);
+                    this.fillWater(world, structureBox, 7, 1, 3, 7, 2, 4, false);
                 }
             }
 
@@ -1739,7 +1758,7 @@ public class OceanMonumentPieces {
             this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, BASE_DARK, BASE_DARK, false);
             this.fillWithOutline(world, structureBox, 3, 1, 7, 4, 2, 7, BASE_DARK, BASE_DARK, false);
             if (this.pieceDefinition.hasEntrance[Direction.SOUTH.getId()]) {
-                this.fillWithOutline(world, structureBox, 3, 1, 0, 4, 2, 0, FILLER, FILLER, false);
+                this.fillWater(world, structureBox, 3, 1, 0, 4, 2, 0, false);
             }
 
             return true;

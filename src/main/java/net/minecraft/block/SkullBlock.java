@@ -38,7 +38,8 @@ public class SkullBlock extends BlockWithBlockEntity {
     public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
     private static final Predicate<BlockPointer> WITHER_SKULL_PREDICATE = new Predicate<BlockPointer>() {
         public boolean apply(BlockPointer blockPointer) {
-            return blockPointer.getState().getBlock() == Blocks.SKULL
+            return blockPointer.getState() != null
+                && blockPointer.getState().getBlock() == Blocks.SKULL
                 && blockPointer.getBlockEntity() instanceof SkullBlockEntity
                 && ((SkullBlockEntity)blockPointer.getBlockEntity()).getType() == 1;
         }

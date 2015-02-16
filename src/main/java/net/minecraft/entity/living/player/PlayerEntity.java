@@ -1201,15 +1201,14 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public static BlockPos loadSpawnPoint(World world, BlockPos blockPos, boolean bl) {
-        if (world.getBlockState(blockPos).getBlock() != Blocks.BED) {
+        Block block = world.getBlockState(blockPos).getBlock();
+        if (block != Blocks.BED) {
             if (!bl) {
                 return null;
             }
 
-            Material material = world.getBlockState(blockPos).getBlock().getMaterial();
-            Material material2 = world.getBlockState(blockPos.up()).getBlock().getMaterial();
-            boolean bl2 = !material.isSolid() && !material.isLiquid();
-            boolean bl3 = !material2.isSolid() && !material2.isLiquid();
+            boolean bl2 = block.canRespawnIn();
+            boolean bl3 = world.getBlockState(blockPos.up()).getBlock().canRespawnIn();
             return bl2 && bl3 ? blockPos : null;
         } else {
             return BedBlock.getSpawnPoint(world, blockPos, 0);

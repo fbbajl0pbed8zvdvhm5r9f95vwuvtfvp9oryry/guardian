@@ -293,9 +293,9 @@ public class ArrowEntity extends Entity implements Dispensable {
                     this.blockX = blockPos2.getX();
                     this.blockY = blockPos2.getY();
                     this.blockZ = blockPos2.getZ();
-                    blockState = this.world.getBlockState(blockPos2);
-                    this.block = blockState.getBlock();
-                    this.blockData = this.block.getMetadataFromState(blockState);
+                    BlockState blockState2 = this.world.getBlockState(blockPos2);
+                    this.block = blockState2.getBlock();
+                    this.blockData = this.block.getMetadataFromState(blockState2);
                     this.velocityX = (float)(hitResult.facePos.x - this.x);
                     this.velocityY = (float)(hitResult.facePos.y - this.y);
                     this.velocityZ = (float)(hitResult.facePos.z - this.z);
@@ -308,7 +308,7 @@ public class ArrowEntity extends Entity implements Dispensable {
                     this.shake = 7;
                     this.setCritical(false);
                     if (this.block.getMaterial() != Material.AIR) {
-                        this.block.onEntityCollision(this.world, blockPos2, blockState, this);
+                        this.block.onEntityCollision(this.world, blockPos2, blockState2, this);
                     }
                 }
             }

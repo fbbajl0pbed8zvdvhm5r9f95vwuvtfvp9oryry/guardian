@@ -1,11 +1,16 @@
 package net.minecraft.server.command.source;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.EntityNotFoundException;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
 
 public class CommandResults {
     private static final int TYPE_COUNT = CommandResults.Type.values().length;
@@ -13,12 +18,64 @@ public class CommandResults {
     private String[] lastSourceByType = EMPTY;
     private String[] lastObjectiveByType = EMPTY;
 
-    public void add(CommandSource commandSource, CommandResults.Type type, int i) {
+    public void add(final CommandSource commandSource, CommandResults.Type type, int i) {
         String string = this.lastSourceByType[type.getId()];
         if (string != null) {
+            CommandSource commandSource2 = new CommandSource() {
+                @Override
+                public String getName() {
+                    return commandSource.getName();
+                }
+
+                @Override
+                public Text getDisplayName() {
+                    return commandSource.getDisplayName();
+                }
+
+                @Override
+                public void sendMessage(Text text) {
+                    commandSource.sendMessage(text);
+                }
+
+                @Override
+                public boolean canUseCommand(int i, String stringx) {
+                    return true;
+                }
+
+                @Override
+                public BlockPos getCommandSourceBlockPos() {
+                    return commandSource.getCommandSourceBlockPos();
+                }
+
+                @Override
+                public Vec3d getCommandSourcePos() {
+                    return commandSource.getCommandSourcePos();
+                }
+
+                @Override
+                public World getCommandSourceWorld() {
+                    return commandSource.getCommandSourceWorld();
+                }
+
+                @Override
+                public Entity asEntity() {
+                    return commandSource.asEntity();
+                }
+
+                @Override
+                public boolean sendCommandSuccessToOps() {
+                    return commandSource.sendCommandSuccessToOps();
+                }
+
+                @Override
+                public void addResult(CommandResults.Type type, int ix) {
+                    commandSource.addResult(type, ix);
+                }
+            };
+
             String string2;
             try {
-                string2 = AbstractCommand.parseEntityName(commandSource, string);
+                string2 = AbstractCommand.parseEntityName(commandSource2, string);
             } catch (EntityNotFoundException entityNotFoundException) {
                 return;
             }

@@ -450,7 +450,7 @@ public abstract class Biome {
     }
 
     public final void buildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {
-        int k = 63;
+        int k = world.getSeaLevel();
         BlockState blockState = this.surfaceBlock;
         BlockState blockState2 = this.subsurfaceBlock;
         int l = -1;
@@ -471,12 +471,12 @@ public abstract class Biome {
                         if (m <= 0) {
                             blockState = null;
                             blockState2 = Blocks.STONE.defaultState();
-                        } else if (p >= 59 && p <= 64) {
+                        } else if (p >= k - 4 && p <= k + 1) {
                             blockState = this.surfaceBlock;
                             blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (p < 63 && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                        if (p < k && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
                             if (this.getTemperature(mutable.set(i, p, j)) < 0.15F) {
                                 blockState = Blocks.ICE.defaultState();
                             } else {
@@ -485,9 +485,9 @@ public abstract class Biome {
                         }
 
                         l = m;
-                        if (p >= 62) {
+                        if (p >= k - 1) {
                             blockStateStorage.set(o, p, n, blockState);
-                        } else if (p < 56 - m) {
+                        } else if (p < k - 7 - m) {
                             blockState = null;
                             blockState2 = Blocks.STONE.defaultState();
                             blockStateStorage.set(o, p, n, Blocks.GRAVEL.defaultState());

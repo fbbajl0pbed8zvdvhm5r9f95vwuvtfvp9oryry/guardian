@@ -64,6 +64,11 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
+    public boolean canRespawnIn() {
+        return true;
+    }
+
+    @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return this.canSitOnTop(world, blockPos.down());
     }
