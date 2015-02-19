@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.realms.RealmsBridge;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
@@ -39,11 +40,15 @@ public class GameMenuScreen extends Screen {
                 break;
             case 1:
                 boolean bl = this.client.isIntegratedServerRunning();
+                boolean bl2 = this.client.isConnectedToRealms();
                 button.active = false;
                 this.client.world.disconnect();
                 this.client.connect(null);
                 if (bl) {
                     this.client.setScreen(new TitleScreen());
+                } else if (bl2) {
+                    RealmsBridge realmsBridge = new RealmsBridge();
+                    realmsBridge.switchToRealms(new TitleScreen());
                 } else {
                     this.client.setScreen(new MultiplayerScreen(new TitleScreen()));
                 }

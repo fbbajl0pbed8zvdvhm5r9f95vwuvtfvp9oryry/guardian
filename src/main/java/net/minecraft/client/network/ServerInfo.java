@@ -14,7 +14,7 @@ public class ServerInfo {
     public String label;
     public long ping;
     public int protocolVersion = 47;
-    public String version = "1.8.2-pre7";
+    public String version = "1.8.2";
     public boolean online;
     public String playerListSummary;
     private ServerInfo.ResourcePackState resourcePackState = ServerInfo.ResourcePackState.PROMPT;

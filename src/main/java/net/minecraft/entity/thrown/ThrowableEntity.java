@@ -1,6 +1,7 @@
 package net.minecraft.entity.thrown;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -11,6 +12,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.Projectile;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -279,6 +281,7 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
 
         this.shake = nbt.getByte("shake") & 255;
         this.inGround = nbt.getByte("inGround") == 1;
+        this.field_6932 = null;
         this.ownerName = nbt.getString("ownerName");
         if (this.ownerName != null && this.ownerName.length() == 0) {
             this.ownerName = null;
@@ -290,6 +293,12 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
     public LivingEntity getOwner() {
         if (this.field_6932 == null && this.ownerName != null && this.ownerName.length() > 0) {
             this.field_6932 = this.world.getPlayerByName(this.ownerName);
+            if (this.field_6932 == null && this.world instanceof ServerWorld) {
+                Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.ownerName));
+                if (entity instanceof LivingEntity) {
+                    this.field_6932 = (LivingEntity)entity;
+                }
+            }
         }
 
         return this.field_6932;

@@ -204,6 +204,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
     private CrashReport crashReport;
     public int width;
     public int height;
+    private boolean connectedToRealms = false;
     private ClientTickTracker ticker = new ClientTickTracker(20.0F);
     private Snooper snooper = new Snooper("client", this, MinecraftServer.getTimeMillis());
     public ClientWorld world;
@@ -492,7 +493,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.2-pre7");
+        Display.setTitle("Minecraft 1.8.2");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -2452,8 +2453,16 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.2-pre7");
+        map.put("X-Minecraft-Version", "1.8.2");
         return map;
+    }
+
+    public boolean isConnectedToRealms() {
+        return this.connectedToRealms;
+    }
+
+    public void setConnectedToRealms(boolean connectedToRealms) {
+        this.connectedToRealms = connectedToRealms;
     }
 }
 

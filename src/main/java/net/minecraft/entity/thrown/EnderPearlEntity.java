@@ -12,12 +12,15 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.world.World;
 
 public class EnderPearlEntity extends ThrowableEntity {
+    private LivingEntity owner;
+
     public EnderPearlEntity(World world) {
         super(world);
     }
 
     public EnderPearlEntity(World world, LivingEntity livingEntity) {
         super(world, livingEntity);
+        this.owner = livingEntity;
     }
 
     @Environment(EnvType.CLIENT)
@@ -29,6 +32,10 @@ public class EnderPearlEntity extends ThrowableEntity {
     protected void onCollision(BlockHitResult result) {
         LivingEntity livingEntity = this.getOwner();
         if (result.entity != null) {
+            if (result.entity == this.owner) {
+                return;
+            }
+
             result.entity.damage(DamageSource.thrownProjectile(this, livingEntity), 0.0F);
         }
 
@@ -64,6 +71,9 @@ public class EnderPearlEntity extends ThrowableEntity {
                     livingEntity.fallDistance = 0.0F;
                     livingEntity.damage(DamageSource.FALL, 5.0F);
                 }
+            } else if (livingEntity != null) {
+                livingEntity.refreshPositionAfterTeleport(this.x, this.y, this.z);
+                livingEntity.fallDistance = 0.0F;
             }
 
             this.remove();

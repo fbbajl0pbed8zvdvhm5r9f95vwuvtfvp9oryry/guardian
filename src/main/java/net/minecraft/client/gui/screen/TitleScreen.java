@@ -170,6 +170,8 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
             this.oldGlRight = this.oldGlLeft + k;
             this.oldGlBottom = this.oldGlTop + 24;
         }
+
+        this.client.setConnectedToRealms(false);
     }
 
     private void initWidgetsNormal(int y, int spacingY) {
@@ -424,7 +426,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         GlStateManager.scale(f, f, f);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.8.2-pre7";
+        String string = "Minecraft 1.8.2";
         if (this.client.isDemo()) {
             string = string + " Demo";
         }

@@ -20,6 +20,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
 
     @Override
     public void init() {
+        Realms.setConnectedToRealms(false);
         this.buttonsClear();
         this.buttonsAdd(newButton(0, this.width() / 2 - 100, this.height() / 4 + 120 + 12, getLocalizedString("gui.back")));
         this.lines = this.fontSplit(this.reason.asFormattedString(), this.width() - 50);
