@@ -170,6 +170,8 @@ public class TitleScreen extends Screen implements ConfirmationListener {
             this.x2 = this.x1 + k;
             this.y2 = this.y1 + 24;
         }
+
+        this.minecraft.setConnectedToRealms(false);
     }
 
     private void initWidgetsNormal(int i, int j) {
@@ -424,7 +426,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.8.2-pre7";
+        String string = "Minecraft 1.8.2";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }
