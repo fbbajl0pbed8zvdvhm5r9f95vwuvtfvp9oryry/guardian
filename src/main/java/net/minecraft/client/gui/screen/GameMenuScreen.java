@@ -7,6 +7,7 @@ import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.realms.RealmsBridge;
 
 @Environment(EnvType.CLIENT)
 public class GameMenuScreen extends Screen {
@@ -41,11 +42,15 @@ public class GameMenuScreen extends Screen {
                 break;
             case 1:
                 boolean bl = this.minecraft.isIntegratedServerRunning();
+                boolean bl2 = this.minecraft.isConnectedToRealms();
                 buttonWidget.active = false;
                 this.minecraft.world.disconnect();
                 this.minecraft.setWorld(null);
                 if (bl) {
                     this.minecraft.openScreen(new TitleScreen());
+                } else if (bl2) {
+                    RealmsBridge realmsBridge = new RealmsBridge();
+                    realmsBridge.switchToRealms(new TitleScreen());
                 } else {
                     this.minecraft.openScreen(new MultiplayerScreen(new TitleScreen()));
                 }

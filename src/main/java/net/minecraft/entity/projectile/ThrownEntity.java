@@ -1,6 +1,7 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -12,6 +13,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -278,6 +280,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         this.shake = nbtCompound.getByte("shake") & 255;
         this.inGround = nbtCompound.getByte("inGround") == 1;
+        this.thrower = null;
         this.throwerName = nbtCompound.getString("ownerName");
         if (this.throwerName != null && this.throwerName.length() == 0) {
             this.throwerName = null;
@@ -289,6 +292,12 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     public LivingEntity getThrower() {
         if (this.thrower == null && this.throwerName != null && this.throwerName.length() > 0) {
             this.thrower = this.world.getPlayer(this.throwerName);
+            if (this.thrower == null && this.world instanceof ServerWorld) {
+                Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.throwerName));
+                if (entity instanceof LivingEntity) {
+                    this.thrower = (LivingEntity)entity;
+                }
+            }
         }
 
         return this.thrower;

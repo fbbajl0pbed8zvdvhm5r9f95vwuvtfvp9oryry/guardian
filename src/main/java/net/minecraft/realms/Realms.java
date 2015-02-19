@@ -72,5 +72,9 @@ public class Realms {
     public static int spectatorId() {
         return WorldSettings.GameMode.SPECTATOR.getId();
     }
+
+    public static void setConnectedToRealms(boolean bl) {
+        Minecraft.getInstance().setConnectedToRealms(bl);
+    }
 }
 
