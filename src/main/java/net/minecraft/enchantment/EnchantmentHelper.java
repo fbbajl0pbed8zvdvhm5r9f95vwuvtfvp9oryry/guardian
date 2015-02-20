@@ -147,6 +147,8 @@ public class EnchantmentHelper {
         method_3527(PROTECTION_CONSUMER, stacks);
         if (PROTECTION_CONSUMER.protection > 25) {
             PROTECTION_CONSUMER.protection = 25;
+        } else if (PROTECTION_CONSUMER.protection < 0) {
+            PROTECTION_CONSUMER.protection = 0;
         }
 
         return (PROTECTION_CONSUMER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_CONSUMER.protection >> 1) + 1);

@@ -47,11 +47,20 @@ public class DeathScreen extends Screen implements IdentifiableBooleanConsumer {
                 this.client.setScreen(null);
                 break;
             case 1:
-                ConfirmScreen confirmScreen = new ConfirmScreen(
-                    this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
-                );
-                this.client.setScreen(confirmScreen);
-                confirmScreen.disableButtons(20);
+                if (this.client.world.getLevelProperties().isHardcore()) {
+                    this.client.setScreen(new TitleScreen());
+                } else {
+                    ConfirmScreen confirmScreen = new ConfirmScreen(
+                        this,
+                        I18n.translate("deathScreen.quit.confirm"),
+                        "",
+                        I18n.translate("deathScreen.titleScreen"),
+                        I18n.translate("deathScreen.respawn"),
+                        0
+                    );
+                    this.client.setScreen(confirmScreen);
+                    confirmScreen.disableButtons(20);
+                }
         }
     }
 

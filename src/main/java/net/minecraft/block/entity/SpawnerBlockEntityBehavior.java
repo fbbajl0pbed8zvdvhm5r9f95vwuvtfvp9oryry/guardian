@@ -35,7 +35,7 @@ public abstract class SpawnerBlockEntityBehavior {
 
     private String getEntityId() {
         if (this.setSpawnEntry() == null) {
-            if (this.entityId.equals("Minecart")) {
+            if (this.entityId != null && this.entityId.equals("Minecart")) {
                 this.entityId = "MinecartRideable";
             }
 
@@ -164,7 +164,10 @@ public abstract class SpawnerBlockEntityBehavior {
                 nbtCompound = nbtCompound2;
             }
         } else if (entity instanceof LivingEntity && entity.world != null && spawnEntity) {
-            ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
+            if (entity instanceof MobEntity) {
+                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
+            }
+
             entity.world.spawnEntity(entity);
         }
 

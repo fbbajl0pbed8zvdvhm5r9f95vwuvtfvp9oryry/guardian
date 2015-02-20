@@ -294,9 +294,13 @@ public abstract class ThrowableEntity extends Entity implements Projectile {
         if (this.field_6932 == null && this.ownerName != null && this.ownerName.length() > 0) {
             this.field_6932 = this.world.getPlayerByName(this.ownerName);
             if (this.field_6932 == null && this.world instanceof ServerWorld) {
-                Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.ownerName));
-                if (entity instanceof LivingEntity) {
-                    this.field_6932 = (LivingEntity)entity;
+                try {
+                    Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.ownerName));
+                    if (entity instanceof LivingEntity) {
+                        this.field_6932 = (LivingEntity)entity;
+                    }
+                } catch (Throwable throwable) {
+                    this.field_6932 = null;
                 }
             }
         }
