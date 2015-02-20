@@ -46,11 +46,20 @@ public class DeathScreen extends Screen implements ConfirmationListener {
                 this.minecraft.openScreen(null);
                 break;
             case 1:
-                ConfirmScreen confirmScreen = new ConfirmScreen(
-                    this, I18n.translate("deathScreen.quit.confirm"), "", I18n.translate("deathScreen.titleScreen"), I18n.translate("deathScreen.respawn"), 0
-                );
-                this.minecraft.openScreen(confirmScreen);
-                confirmScreen.disableButtons(20);
+                if (this.minecraft.world.getData().isHardcore()) {
+                    this.minecraft.openScreen(new TitleScreen());
+                } else {
+                    ConfirmScreen confirmScreen = new ConfirmScreen(
+                        this,
+                        I18n.translate("deathScreen.quit.confirm"),
+                        "",
+                        I18n.translate("deathScreen.titleScreen"),
+                        I18n.translate("deathScreen.respawn"),
+                        0
+                    );
+                    this.minecraft.openScreen(confirmScreen);
+                    confirmScreen.disableButtons(20);
+                }
         }
     }
 

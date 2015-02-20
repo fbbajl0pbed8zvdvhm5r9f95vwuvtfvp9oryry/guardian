@@ -129,6 +129,8 @@ public class EnchantmentHelper {
         applyAttackModifier(PROTECTION_MODIFIER, itemStacks);
         if (PROTECTION_MODIFIER.protection > 25) {
             PROTECTION_MODIFIER.protection = 25;
+        } else if (PROTECTION_MODIFIER.protection < 0) {
+            PROTECTION_MODIFIER.protection = 0;
         }
 
         return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);

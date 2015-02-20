@@ -39,8 +39,11 @@ public class ThornsEnchantment extends Enchantment {
         Random random = livingEntity.getRandom();
         ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, livingEntity);
         if (shouldDamageAttacker(i, random)) {
-            entity.takeDamage(DamageSource.thorns(livingEntity), getDamageAmount(i, random));
-            entity.playSound("damage.thorns", 0.5F, 1.0F);
+            if (entity != null) {
+                entity.takeDamage(DamageSource.thorns(livingEntity), getDamageAmount(i, random));
+                entity.playSound("damage.thorns", 0.5F, 1.0F);
+            }
+
             if (itemStack != null) {
                 itemStack.takeDamageAndBreak(3, livingEntity);
             }
