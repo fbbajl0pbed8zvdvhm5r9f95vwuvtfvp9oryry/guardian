@@ -35,7 +35,7 @@ public abstract class MobSpawner {
 
     private String getType() {
         if (this.getNextEntry() == null) {
-            if (this.type.equals("Minecart")) {
+            if (this.type != null && this.type.equals("Minecart")) {
                 this.type = "MinecartRideable";
             }
 
@@ -164,7 +164,10 @@ public abstract class MobSpawner {
                 nbtCompound = nbtCompound2;
             }
         } else if (entity instanceof LivingEntity && entity.world != null && bl) {
-            ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
+            if (entity instanceof MobEntity) {
+                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
+            }
+
             entity.world.addEntity(entity);
         }
 

@@ -91,7 +91,7 @@ public class CommandRegistry implements CommandHandler {
             TranslatableText translatableText3 = new TranslatableText("commands.generic.exception");
             translatableText3.getStyle().setColor(Formatting.RED);
             commandSource.sendMessage(translatableText3);
-            LOGGER.error("Couldn't process command: '" + string + "'", throwable);
+            LOGGER.warn("Couldn't process command: '" + string + "'");
         }
 
         return false;

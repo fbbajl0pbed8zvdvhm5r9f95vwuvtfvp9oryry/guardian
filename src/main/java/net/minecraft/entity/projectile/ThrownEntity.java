@@ -293,9 +293,13 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         if (this.thrower == null && this.throwerName != null && this.throwerName.length() > 0) {
             this.thrower = this.world.getPlayer(this.throwerName);
             if (this.thrower == null && this.world instanceof ServerWorld) {
-                Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.throwerName));
-                if (entity instanceof LivingEntity) {
-                    this.thrower = (LivingEntity)entity;
+                try {
+                    Entity entity = ((ServerWorld)this.world).getEntity(UUID.fromString(this.throwerName));
+                    if (entity instanceof LivingEntity) {
+                        this.thrower = (LivingEntity)entity;
+                    }
+                } catch (Throwable throwable) {
+                    this.thrower = null;
                 }
             }
         }
