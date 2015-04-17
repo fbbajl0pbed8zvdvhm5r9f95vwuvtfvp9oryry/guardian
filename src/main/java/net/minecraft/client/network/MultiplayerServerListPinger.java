@@ -58,75 +58,81 @@ public class MultiplayerServerListPinger {
         clientConnection.setPacketListener(
             new ClientQueryPacketListener() {
                 private boolean sentQuery = false;
+                private boolean received = false;
                 private long startTime = 0L;
 
                 @Override
                 public void onResponse(QueryResponseS2CPacket packet) {
-                    ServerMetadata serverMetadata = packet.getServerMetadata();
-                    if (serverMetadata.getDescription() != null) {
-                        entry.label = serverMetadata.getDescription().asFormattedString();
+                    if (this.received) {
+                        clientConnection.disconnect(new LiteralText("Received unrequested status"));
                     } else {
-                        entry.label = "";
-                    }
-
-                    if (serverMetadata.getVersion() != null) {
-                        entry.version = serverMetadata.getVersion().getGameVersion();
-                        entry.protocolVersion = serverMetadata.getVersion().getProtocolVersion();
-                    } else {
-                        entry.version = "Old";
-                        entry.protocolVersion = 0;
-                    }
-
-                    if (serverMetadata.getPlayers() != null) {
-                        entry.playerCountLabel = Formatting.GRAY
-                            + ""
-                            + serverMetadata.getPlayers().getOnlinePlayerCount()
-                            + ""
-                            + Formatting.DARK_GRAY
-                            + "/"
-                            + Formatting.GRAY
-                            + serverMetadata.getPlayers().getPlayerLimit();
-                        if (ArrayUtils.isNotEmpty(serverMetadata.getPlayers().getSample())) {
-                            StringBuilder stringBuilder = new StringBuilder();
-
-                            for (GameProfile gameProfile : serverMetadata.getPlayers().getSample()) {
-                                if (stringBuilder.length() > 0) {
-                                    stringBuilder.append("\n");
-                                }
-
-                                stringBuilder.append(gameProfile.getName());
-                            }
-
-                            if (serverMetadata.getPlayers().getSample().length < serverMetadata.getPlayers().getOnlinePlayerCount()) {
-                                if (stringBuilder.length() > 0) {
-                                    stringBuilder.append("\n");
-                                }
-
-                                stringBuilder.append("... and ")
-                                    .append(serverMetadata.getPlayers().getOnlinePlayerCount() - serverMetadata.getPlayers().getSample().length)
-                                    .append(" more ...");
-                            }
-
-                            entry.playerListSummary = stringBuilder.toString();
-                        }
-                    } else {
-                        entry.playerCountLabel = Formatting.DARK_GRAY + "???";
-                    }
-
-                    if (serverMetadata.getFavicon() != null) {
-                        String string = serverMetadata.getFavicon();
-                        if (string.startsWith("data:image/png;base64,")) {
-                            entry.setIcon(string.substring("data:image/png;base64,".length()));
+                        this.received = true;
+                        ServerMetadata serverMetadata = packet.getServerMetadata();
+                        if (serverMetadata.getDescription() != null) {
+                            entry.label = serverMetadata.getDescription().asFormattedString();
                         } else {
-                            MultiplayerServerListPinger.LOGGER.error("Invalid server icon (unknown format)");
+                            entry.label = "";
                         }
-                    } else {
-                        entry.setIcon(null);
-                    }
 
-                    this.startTime = MinecraftClient.getTime();
-                    clientConnection.send(new QueryPingC2SPacket(this.startTime));
-                    this.sentQuery = true;
+                        if (serverMetadata.getVersion() != null) {
+                            entry.version = serverMetadata.getVersion().getGameVersion();
+                            entry.protocolVersion = serverMetadata.getVersion().getProtocolVersion();
+                        } else {
+                            entry.version = "Old";
+                            entry.protocolVersion = 0;
+                        }
+
+                        if (serverMetadata.getPlayers() != null) {
+                            entry.playerCountLabel = Formatting.GRAY
+                                + ""
+                                + serverMetadata.getPlayers().getOnlinePlayerCount()
+                                + ""
+                                + Formatting.DARK_GRAY
+                                + "/"
+                                + Formatting.GRAY
+                                + serverMetadata.getPlayers().getPlayerLimit();
+                            if (ArrayUtils.isNotEmpty(serverMetadata.getPlayers().getSample())) {
+                                StringBuilder stringBuilder = new StringBuilder();
+
+                                for (GameProfile gameProfile : serverMetadata.getPlayers().getSample()) {
+                                    if (stringBuilder.length() > 0) {
+                                        stringBuilder.append("\n");
+                                    }
+
+                                    stringBuilder.append(gameProfile.getName());
+                                }
+
+                                if (serverMetadata.getPlayers().getSample().length < serverMetadata.getPlayers().getOnlinePlayerCount()) {
+                                    if (stringBuilder.length() > 0) {
+                                        stringBuilder.append("\n");
+                                    }
+
+                                    stringBuilder.append("... and ")
+                                        .append(serverMetadata.getPlayers().getOnlinePlayerCount() - serverMetadata.getPlayers().getSample().length)
+                                        .append(" more ...");
+                                }
+
+                                entry.playerListSummary = stringBuilder.toString();
+                            }
+                        } else {
+                            entry.playerCountLabel = Formatting.DARK_GRAY + "???";
+                        }
+
+                        if (serverMetadata.getFavicon() != null) {
+                            String string = serverMetadata.getFavicon();
+                            if (string.startsWith("data:image/png;base64,")) {
+                                entry.setIcon(string.substring("data:image/png;base64,".length()));
+                            } else {
+                                MultiplayerServerListPinger.LOGGER.error("Invalid server icon (unknown format)");
+                            }
+                        } else {
+                            entry.setIcon(null);
+                        }
+
+                        this.startTime = MinecraftClient.getTime();
+                        clientConnection.send(new QueryPingC2SPacket(this.startTime));
+                        this.sentQuery = true;
+                    }
                 }
 
                 @Override

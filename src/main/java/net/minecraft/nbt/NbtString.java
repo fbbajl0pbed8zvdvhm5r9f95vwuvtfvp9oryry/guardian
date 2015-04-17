@@ -25,6 +25,7 @@ public class NbtString extends NbtElement {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(288L);
         this.value = input.readUTF();
         tracker.add(16 * this.value.length());
     }

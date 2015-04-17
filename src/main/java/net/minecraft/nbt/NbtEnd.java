@@ -10,6 +10,7 @@ public class NbtEnd extends NbtElement {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(64L);
     }
 
     @Override

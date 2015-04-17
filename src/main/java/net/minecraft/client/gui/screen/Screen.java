@@ -490,19 +490,19 @@ public abstract class Screen extends DrawableHelper implements IdentifiableBoole
     }
 
     public static boolean isCut(int code) {
-        return code == 45 && hasControlDown();
+        return code == 45 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isPaste(int code) {
-        return code == 47 && hasControlDown();
+        return code == 47 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isCopy(int code) {
-        return code == 46 && hasControlDown();
+        return code == 46 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public static boolean isSelectAll(int code) {
-        return code == 30 && hasControlDown();
+        return code == 30 && hasControlDown() && !hasShiftDown() && !hasAltDown();
     }
 
     public void resize(MinecraftClient client, int width, int height) {

@@ -623,7 +623,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Tradable {
         int i = this.career - 1;
         int j = this.careerLevel - 1;
         VillagerEntity.TradeProvider[][] tradeProviders2 = tradeProviders[i];
-        if (j < tradeProviders2.length) {
+        if (j >= 0 && j < tradeProviders2.length) {
             VillagerEntity.TradeProvider[] tradeProviders3 = tradeProviders2[j];
 
             for (VillagerEntity.TradeProvider tradeProvider : tradeProviders3) {

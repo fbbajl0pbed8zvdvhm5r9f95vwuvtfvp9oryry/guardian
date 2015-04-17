@@ -287,25 +287,25 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
                 double v = q - this.player.x;
                 double w = r - this.player.y;
                 double x = s - this.player.z;
-                double y = Math.min(Math.abs(v), Math.abs(this.player.velocityX));
-                double z = Math.min(Math.abs(w), Math.abs(this.player.velocityY));
-                double ab = Math.min(Math.abs(x), Math.abs(this.player.velocityZ));
-                double bb = y * y + z * z + ab * ab;
-                if (bb > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.getTranslationKey()))) {
-                    LOGGER.warn(this.player.getTranslationKey() + " moved too quickly! " + v + "," + w + "," + x + " (" + y + ", " + z + ", " + ab + ")");
+                double y = this.player.velocityX * this.player.velocityX
+                    + this.player.velocityY * this.player.velocityY
+                    + this.player.velocityZ * this.player.velocityZ;
+                double z = v * v + w * w + x * x;
+                if (z - y > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.getTranslationKey()))) {
+                    LOGGER.warn(this.player.getTranslationKey() + " moved too quickly! " + v + "," + w + "," + x + " (" + v + ", " + w + ", " + x + ")");
                     this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch);
                     return;
                 }
 
-                float cb = 0.0625F;
-                boolean bl = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(cb, cb, cb)).isEmpty();
+                float ab = 0.0625F;
+                boolean bl = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
                 if (this.player.onGround && !packet.isOnGround() && w > 0.0) {
                     this.player.jump();
                 }
 
                 this.player.move(v, w, x);
                 this.player.onGround = packet.isOnGround();
-                double db = w;
+                double bb = w;
                 v = q - this.player.x;
                 w = r - this.player.y;
                 if (w > -0.5 || w < 0.5) {
@@ -313,9 +313,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
                 }
 
                 x = s - this.player.z;
-                bb = v * v + w * w + x * x;
+                z = v * v + w * w + x * x;
                 boolean bl2 = false;
-                if (bb > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
+                if (z > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
                     bl2 = true;
                     LOGGER.warn(this.player.getTranslationKey() + " moved wrongly!");
                 }
@@ -323,17 +323,17 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
                 this.player.updatePositionAndAngles(q, r, s, t, u);
                 this.player.method_3209(this.player.x - d, this.player.y - e, this.player.z - f);
                 if (!this.player.noClip) {
-                    boolean bl3 = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(cb, cb, cb)).isEmpty();
+                    boolean bl3 = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
                     if (bl && (bl2 || !bl3) && !this.player.isSleeping()) {
                         this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, t, u);
                         return;
                     }
                 }
 
-                Box box = this.player.getBoundingBox().expand(cb, cb, cb).stretch(0.0, -0.55, 0.0);
+                Box box = this.player.getBoundingBox().expand(ab, ab, ab).stretch(0.0, -0.55, 0.0);
                 if (this.server.isFlightEnabled() || this.player.abilities.allowFlying || serverWorld.isBoxNotEmpty(box)) {
                     this.field_8932 = 0;
-                } else if (db >= -0.03125) {
+                } else if (bb >= -0.03125) {
                     this.field_8932++;
                     if (this.field_8932 > 80) {
                         LOGGER.warn(this.player.getTranslationKey() + " was kicked for floating too long!");

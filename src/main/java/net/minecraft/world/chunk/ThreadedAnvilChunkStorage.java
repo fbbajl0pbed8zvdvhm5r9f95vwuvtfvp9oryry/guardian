@@ -1,13 +1,14 @@
 package net.minecraft.world.chunk;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
@@ -28,9 +29,8 @@ import org.apache.logging.log4j.Logger;
 
 public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     private static final Logger LOGGER = LogManager.getLogger();
-    private List<ThreadedAnvilChunkStorage.class_4530> field_22360 = Lists.newArrayList();
-    private Set<ChunkPos> chunksBeingSaved = Sets.newHashSet();
-    private Object field_22361 = new Object();
+    private Map<ChunkPos, NbtCompound> chunksToSave = new ConcurrentHashMap<>();
+    private Set<ChunkPos> chunksBeingSaved = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final File saveLocation;
 
     public ThreadedAnvilChunkStorage(File file) {
@@ -39,19 +39,8 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
 
     @Override
     public Chunk loadChunk(World world, int x, int z) throws IOException {
-        NbtCompound nbtCompound = null;
         ChunkPos chunkPos = new ChunkPos(x, z);
-        synchronized (this.field_22361) {
-            if (this.chunksBeingSaved.contains(chunkPos)) {
-                for (int i = 0; i < this.field_22360.size(); i++) {
-                    if (this.field_22360.get(i).field_22362.equals(chunkPos)) {
-                        nbtCompound = this.field_22360.get(i).field_22363;
-                        break;
-                    }
-                }
-            }
-        }
-
+        NbtCompound nbtCompound = this.chunksToSave.get(chunkPos);
         if (nbtCompound == null) {
             DataInputStream dataInputStream = RegionIo.read(this.saveLocation, x, z);
             if (dataInputStream == null) {
@@ -117,48 +106,41 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     }
 
     protected void registerChunkChecker(ChunkPos pos, NbtCompound nbt) {
-        synchronized (this.field_22361) {
-            if (this.chunksBeingSaved.contains(pos)) {
-                for (int i = 0; i < this.field_22360.size(); i++) {
-                    if (this.field_22360.get(i).field_22362.equals(pos)) {
-                        this.field_22360.set(i, new ThreadedAnvilChunkStorage.class_4530(pos, nbt));
-                        return;
-                    }
-                }
-            }
-
-            this.field_22360.add(new ThreadedAnvilChunkStorage.class_4530(pos, nbt));
-            this.chunksBeingSaved.add(pos);
-            FileIoThread.getInstance().registerCallback(this);
+        if (!this.chunksBeingSaved.contains(pos)) {
+            this.chunksToSave.put(pos, nbt);
         }
+
+        FileIoThread.getInstance().registerCallback(this);
     }
 
     @Override
     public boolean saveNextChunk() {
-        ThreadedAnvilChunkStorage.class_4530 lvt1 = null;
-        synchronized (this.field_22361) {
-            if (this.field_22360.isEmpty()) {
-                return false;
-            }
-
-            lvt1 = this.field_22360.remove(0);
-            this.chunksBeingSaved.remove(lvt1.field_22362);
+        if (this.chunksToSave.isEmpty()) {
+            return false;
         }
 
-        if (lvt1 != null) {
-            try {
-                this.method_9173(lvt1);
-            } catch (Exception exception) {
-                exception.printStackTrace();
-            }
-        }
+        ChunkPos chunkPos = this.chunksToSave.keySet().iterator().next();
 
-        return true;
+        try {
+            this.chunksBeingSaved.add(chunkPos);
+            NbtCompound nbtCompound = this.chunksToSave.remove(chunkPos);
+            if (nbtCompound != null) {
+                try {
+                    this.write(chunkPos, nbtCompound);
+                } catch (Exception exception) {
+                    exception.printStackTrace();
+                }
+            }
+
+            return true;
+        } finally {
+            this.chunksBeingSaved.remove(chunkPos);
+        }
     }
 
-    private void method_9173(ThreadedAnvilChunkStorage.class_4530 lvt1) throws IOException {
-        DataOutputStream dataOutputStream = RegionIo.write(this.saveLocation, lvt1.field_22362.x, lvt1.field_22362.z);
-        NbtIo.write(lvt1.field_22363, dataOutputStream);
+    private void write(ChunkPos chunkPos, NbtCompound nbt) throws IOException {
+        DataOutputStream dataOutputStream = RegionIo.write(this.saveLocation, chunkPos.x, chunkPos.z);
+        NbtIo.write(nbt, dataOutputStream);
         dataOutputStream.close();
     }
 
@@ -379,16 +361,6 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
         }
 
         return chunk;
-    }
-
-    static class class_4530 {
-        public final ChunkPos field_22362;
-        public final NbtCompound field_22363;
-
-        public class_4530(ChunkPos chunkPos, NbtCompound nbtCompound) {
-            this.field_22362 = chunkPos;
-            this.field_22363 = nbtCompound;
-        }
     }
 }
 

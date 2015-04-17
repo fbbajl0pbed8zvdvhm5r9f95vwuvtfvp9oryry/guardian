@@ -667,6 +667,10 @@ public class ScoreboardCommand extends AbstractCommand {
         String string = strings[i - 1];
         int j = i;
         String string2 = method_10714(commandSource, strings[i++]);
+        if (string2.length() > 40) {
+            throw new SyntaxException("commands.scoreboard.players.name.tooLong", string2, 40);
+        }
+
         ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], true);
         int k = string.equalsIgnoreCase("set") ? parseInt(strings[i++]) : parseClampedInt(strings[i++], 0);
         if (strings.length > i) {
@@ -713,6 +717,10 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void method_9648(CommandSource commandSource, String[] strings, int i) throws CommandException {
         Scoreboard scoreboard = this.method_5309();
         String string = method_5468(commandSource, strings[i++]);
+        if (string.length() > 40) {
+            throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
+        }
+
         ScoreboardObjective scoreboardObjective = this.method_5305(strings[i], false);
         if (scoreboardObjective.getCriterion() != ScoreboardCriterion.TRIGGER) {
             throw new CommandException("commands.scoreboard.players.enable.noTrigger", scoreboardObjective.getName());
@@ -726,6 +734,10 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void method_9649(CommandSource commandSource, String[] strings, int i) throws CommandException {
         Scoreboard scoreboard = this.method_5309();
         String string = method_10714(commandSource, strings[i++]);
+        if (string.length() > 40) {
+            throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
+        }
+
         ScoreboardObjective scoreboardObjective = this.method_5305(strings[i++], false);
         if (!scoreboard.playerHasObjective(string, scoreboardObjective)) {
             throw new CommandException("commands.scoreboard.players.test.notFound", scoreboardObjective.getName(), string);
@@ -748,6 +760,14 @@ public class ScoreboardCommand extends AbstractCommand {
         String string2 = strings[i++];
         String string3 = method_10714(commandSource, strings[i++]);
         ScoreboardObjective scoreboardObjective2 = this.method_5305(strings[i], false);
+        if (string.length() > 40) {
+            throw new SyntaxException("commands.scoreboard.players.name.tooLong", string, 40);
+        }
+
+        if (string3.length() > 40) {
+            throw new SyntaxException("commands.scoreboard.players.name.tooLong", string3, 40);
+        }
+
         ScoreboardPlayerScore scoreboardPlayerScore = scoreboard.getPlayerScore(string, scoreboardObjective);
         if (!scoreboard.playerHasObjective(string3, scoreboardObjective2)) {
             throw new CommandException("commands.scoreboard.players.operation.notFound", scoreboardObjective2.getName(), string3);

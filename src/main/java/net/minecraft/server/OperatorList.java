@@ -26,6 +26,11 @@ public class OperatorList extends ServerConfigList<GameProfile, OperatorEntry> {
         return strings;
     }
 
+    public boolean isOp(GameProfile profile) {
+        OperatorEntry operatorEntry = this.get(profile);
+        return operatorEntry != null ? operatorEntry.canBypassPlayerLimit() : false;
+    }
+
     protected String toString(GameProfile gameProfile) {
         return gameProfile.getId().toString();
     }

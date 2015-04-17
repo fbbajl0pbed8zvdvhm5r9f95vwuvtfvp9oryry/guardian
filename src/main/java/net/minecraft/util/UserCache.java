@@ -113,14 +113,13 @@ public class UserCache {
         if (this.byUuid.containsKey(uUID)) {
             UserCache.Entry entry2 = this.byUuid.get(uUID);
             this.byName.remove(entry2.getProfile().getName().toLowerCase(Locale.ROOT));
-            this.byName.put(profile.getName().toLowerCase(Locale.ROOT), entry);
             this.profiles.remove(profile);
-        } else {
-            this.byUuid.put(uUID, entry);
-            this.byName.put(string, entry);
         }
 
+        this.byName.put(profile.getName().toLowerCase(Locale.ROOT), entry);
+        this.byUuid.put(uUID, entry);
         this.profiles.addFirst(profile);
+        this.save();
     }
 
     public GameProfile findByName(String name) {
@@ -171,23 +170,11 @@ public class UserCache {
     }
 
     public void load() {
-        List<UserCache.Entry> list = null;
         BufferedReader bufferedReader = null;
 
-        label53: {
-            try {
-                bufferedReader = Files.newReader(this.cacheFile, Charsets.UTF_8);
-                list = this.gson.fromJson(bufferedReader, ENTRY_LIST_TYPE);
-                break label53;
-            } catch (FileNotFoundException fileNotFoundException) {
-            } finally {
-                IOUtils.closeQuietly(bufferedReader);
-            }
-
-            return;
-        }
-
-        if (list != null) {
+        try {
+            bufferedReader = Files.newReader(this.cacheFile, Charsets.UTF_8);
+            List<UserCache.Entry> list = this.gson.fromJson(bufferedReader, ENTRY_LIST_TYPE);
             this.byName.clear();
             this.byUuid.clear();
             this.profiles.clear();
@@ -197,6 +184,10 @@ public class UserCache {
                     this.add(entry.getProfile(), entry.getExpirationDate());
                 }
             }
+        } catch (FileNotFoundException var9) {
+        } catch (JsonParseException var10) {
+        } finally {
+            IOUtils.closeQuietly(bufferedReader);
         }
     }
 

@@ -24,6 +24,10 @@ public class Scoreboard {
     }
 
     public ScoreboardObjective method_4884(String objectiveName, ScoreboardCriterion criterion) {
+        if (objectiveName.length() > 16) {
+            throw new IllegalArgumentException("The objective name '" + objectiveName + "' is too long!");
+        }
+
         ScoreboardObjective scoreboardObjective = this.getNullableObjective(objectiveName);
         if (scoreboardObjective != null) {
             throw new IllegalArgumentException("An objective with the name '" + objectiveName + "' already exists!");
@@ -58,6 +62,10 @@ public class Scoreboard {
     }
 
     public ScoreboardPlayerScore getPlayerScore(String player, ScoreboardObjective objective) {
+        if (player.length() > 40) {
+            throw new IllegalArgumentException("The player name '" + player + "' is too long!");
+        }
+
         Map<ScoreboardObjective, ScoreboardPlayerScore> map = this.playerObjectives.get(player);
         if (map == null) {
             map = Maps.newHashMap();
@@ -171,6 +179,10 @@ public class Scoreboard {
     }
 
     public Team addTeam(String teamName) {
+        if (teamName.length() > 16) {
+            throw new IllegalArgumentException("The team name '" + teamName + "' is too long!");
+        }
+
         Team team = this.getTeam(teamName);
         if (team != null) {
             throw new IllegalArgumentException("A team with the name '" + teamName + "' already exists!");
@@ -193,6 +205,10 @@ public class Scoreboard {
     }
 
     public boolean addPlayerToTeam(String playerName, String teamName) {
+        if (playerName.length() > 40) {
+            throw new IllegalArgumentException("The player name '" + playerName + "' is too long!");
+        }
+
         if (!this.teams.containsKey(teamName)) {
             return false;
         }

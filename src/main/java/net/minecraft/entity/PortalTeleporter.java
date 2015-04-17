@@ -115,7 +115,6 @@ public class PortalTeleporter {
             }
 
             if (result.getForwards().getAxis() == Direction.Axis.X) {
-                g += result.getForwards().getOffsetX();
                 o = p
                     + (1.0 - entity.getLastNetherPortalDirectionVector().x)
                         * result.getWidth()
@@ -125,7 +124,6 @@ public class PortalTeleporter {
                     + (1.0 - entity.getLastNetherPortalDirectionVector().x)
                         * result.getWidth()
                         * result.getForwards().rotateYClockwise().getAxisDirection().offset();
-                o += result.getForwards().getOffsetZ();
             }
 
             float q = 0.0F;

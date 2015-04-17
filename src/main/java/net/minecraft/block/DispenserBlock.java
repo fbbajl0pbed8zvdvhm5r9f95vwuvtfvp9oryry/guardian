@@ -106,7 +106,7 @@ public class DispenserBlock extends BlockWithEntity {
                 DispenserBehavior dispenserBehavior = this.getBehaviorForItem(itemStack);
                 if (dispenserBehavior != DispenserBehavior.INSTANCE) {
                     ItemStack itemStack2 = dispenserBehavior.dispense(blockPointerImpl, itemStack);
-                    dispenserBlockEntity.setInvStack(i, itemStack2.count == 0 ? null : itemStack2);
+                    dispenserBlockEntity.setInvStack(i, itemStack2.count <= 0 ? null : itemStack2);
                 }
             }
         }

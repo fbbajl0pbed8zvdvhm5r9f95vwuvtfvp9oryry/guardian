@@ -48,8 +48,18 @@ public class ScoreboardState extends PersistentState {
     protected void deserializeTeams(NbtList nbtList) {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Team team = this.scoreboard.addTeam(nbtCompound.getString("Name"));
-            team.setDisplayName(nbtCompound.getString("DisplayName"));
+            String string = nbtCompound.getString("Name");
+            if (string.length() > 16) {
+                string = string.substring(0, 16);
+            }
+
+            Team team = this.scoreboard.addTeam(string);
+            String string2 = nbtCompound.getString("DisplayName");
+            if (string2.length() > 32) {
+                string2 = string2.substring(0, 32);
+            }
+
+            team.setDisplayName(string2);
             if (nbtCompound.contains("TeamColor", 8)) {
                 team.setFormatting(Formatting.byName(nbtCompound.getString("TeamColor")));
             }
@@ -103,7 +113,12 @@ public class ScoreboardState extends PersistentState {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.OBJECTIVES.get(nbtCompound.getString("CriteriaName"));
             if (scoreboardCriterion != null) {
-                ScoreboardObjective scoreboardObjective = this.scoreboard.method_4884(nbtCompound.getString("Name"), scoreboardCriterion);
+                String string = nbtCompound.getString("Name");
+                if (string.length() > 40) {
+                    string = string.substring(0, 40);
+                }
+
+                ScoreboardObjective scoreboardObjective = this.scoreboard.method_4884(string, scoreboardCriterion);
                 scoreboardObjective.setDisplayName(nbtCompound.getString("DisplayName"));
                 scoreboardObjective.setRenderType(ScoreboardCriterion.RenderType.getByName(nbtCompound.getString("RenderType")));
             }
@@ -114,7 +129,12 @@ public class ScoreboardState extends PersistentState {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardObjective scoreboardObjective = this.scoreboard.getNullableObjective(nbtCompound.getString("Objective"));
-            ScoreboardPlayerScore scoreboardPlayerScore = this.scoreboard.getPlayerScore(nbtCompound.getString("Name"), scoreboardObjective);
+            String string = nbtCompound.getString("Name");
+            if (string.length() > 16) {
+                string = string.substring(0, 16);
+            }
+
+            ScoreboardPlayerScore scoreboardPlayerScore = this.scoreboard.getPlayerScore(string, scoreboardObjective);
             scoreboardPlayerScore.setScore(nbtCompound.getInt("Score"));
             if (nbtCompound.contains("Locked")) {
                 scoreboardPlayerScore.setLocked(nbtCompound.getBoolean("Locked"));

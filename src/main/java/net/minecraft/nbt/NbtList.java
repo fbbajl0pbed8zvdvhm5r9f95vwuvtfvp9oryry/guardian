@@ -31,14 +31,19 @@ public class NbtList extends NbtElement {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(296L);
         if (depth > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
 
-        tracker.add(8L);
         this.type = input.readByte();
         int i = input.readInt();
-        this.value = Lists.newArrayList();
+        if (this.type == 0 && i > 0) {
+            throw new RuntimeException("Missing type on ListTag");
+        }
+
+        tracker.add(32L * i);
+        this.value = Lists.newArrayListWithCapacity(i);
 
         for (int j = 0; j < i; j++) {
             NbtElement nbtElement = NbtElement.createFromType(this.type);
@@ -68,18 +73,24 @@ public class NbtList extends NbtElement {
     }
 
     public void add(NbtElement nbt) {
-        if (this.type == 0) {
-            this.type = nbt.getType();
-        } else if (this.type != nbt.getType()) {
-            LOGGER.warn("Adding mismatching tag types to tag list");
-            return;
-        }
+        if (nbt.getType() == 0) {
+            LOGGER.warn("Invalid TagEnd added to ListTag");
+        } else {
+            if (this.type == 0) {
+                this.type = nbt.getType();
+            } else if (this.type != nbt.getType()) {
+                LOGGER.warn("Adding mismatching tag types to tag list");
+                return;
+            }
 
-        this.value.add(nbt);
+            this.value.add(nbt);
+        }
     }
 
     public void set(int id, NbtElement nbt) {
-        if (id >= 0 && id < this.value.size()) {
+        if (nbt.getType() == 0) {
+            LOGGER.warn("Invalid TagEnd added to ListTag");
+        } else if (id >= 0 && id < this.value.size()) {
             if (this.type == 0) {
                 this.type = nbt.getType();
             } else if (this.type != nbt.getType()) {

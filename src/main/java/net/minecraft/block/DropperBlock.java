@@ -43,14 +43,14 @@ public class DropperBlock extends DispenserBlock {
                     ItemStack itemStack2;
                     if (inventory == null) {
                         itemStack2 = this.BEHAVIOR.dispense(blockPointerImpl, itemStack);
-                        if (itemStack2 != null && itemStack2.count == 0) {
+                        if (itemStack2 != null && itemStack2.count <= 0) {
                             itemStack2 = null;
                         }
                     } else {
                         itemStack2 = HopperBlockEntity.transfer(inventory, itemStack.copy().split(1), direction.getOpposite());
                         if (itemStack2 == null) {
                             itemStack2 = itemStack.copy();
-                            if (--itemStack2.count == 0) {
+                            if (--itemStack2.count <= 0) {
                                 itemStack2 = null;
                             }
                         } else {

@@ -105,11 +105,12 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
         text.getStyle().setItalic(true);
         if (bl) {
             for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getPlayers()) {
-                if (playerEntity != sender
-                    && minecraftServer.getPlayerManager().isOperator(playerEntity.getGameProfile())
-                    && command.isAccessible(sender)
-                    && (!(sender instanceof Console) || MinecraftServer.getServer().shouldBroadcastRconToOps())) {
-                    playerEntity.sendMessage(text);
+                if (playerEntity != sender && minecraftServer.getPlayerManager().isOperator(playerEntity.getGameProfile()) && command.isAccessible(sender)) {
+                    boolean bl2 = sender instanceof MinecraftServer && MinecraftServer.getServer().shouldBroadcastConsoleToIps();
+                    boolean bl3 = sender instanceof Console && MinecraftServer.getServer().shouldBroadcastRconToOps();
+                    if (bl2 || bl3 || !(sender instanceof Console) && !(sender instanceof MinecraftServer)) {
+                        playerEntity.sendMessage(text);
+                    }
                 }
             }
         }
@@ -118,12 +119,12 @@ public class CommandManager extends CommandRegistry implements CommandProvider {
             minecraftServer.sendMessage(text);
         }
 
-        boolean bl2 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        boolean bl4 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
         if (sender instanceof CommandBlockExecutor) {
-            bl2 = ((CommandBlockExecutor)sender).isTrackingOutput();
+            bl4 = ((CommandBlockExecutor)sender).isTrackingOutput();
         }
 
-        if ((permissionLevel & 1) != 1 && bl2) {
+        if ((permissionLevel & 1) != 1 && bl4 || sender instanceof MinecraftServer) {
             sender.sendMessage(new TranslatableText(label, args));
         }
     }

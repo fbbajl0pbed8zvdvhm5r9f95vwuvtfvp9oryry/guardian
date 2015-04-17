@@ -142,5 +142,10 @@ public class DedicatedPlayerManager extends PlayerManager {
     public MinecraftDedicatedServer getServer() {
         return (MinecraftDedicatedServer)super.getServer();
     }
+
+    @Override
+    public boolean canBypassPlayerLimit(GameProfile profile) {
+        return this.getOpList().isOp(profile);
+    }
 }
 

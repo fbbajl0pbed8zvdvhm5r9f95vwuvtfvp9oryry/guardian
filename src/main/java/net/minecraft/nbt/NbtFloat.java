@@ -22,7 +22,7 @@ public class NbtFloat extends NbtElement.AbstractNbtNumber {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
-        tracker.add(32L);
+        tracker.add(96L);
         this.value = input.readFloat();
     }
 

@@ -36,6 +36,7 @@ import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.render.model.BakedQuad;
 import net.minecraft.client.render.model.MeshDefinition;
 import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.Transformation;
 import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.texture.TextureManager;
 import net.minecraft.client.texture.TextureUtil;
@@ -262,13 +263,23 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
-        model.getTransformation().apply(transformation);
+        ModelTransformation modelTransformation = model.getTransformation();
+        modelTransformation.apply(transformation);
+        if (this.isNegativeScale(modelTransformation.getTransformation(transformation))) {
+            GlStateManager.cullFace(1028);
+        }
+
         this.renderItem(stack, model);
+        GlStateManager.cullFace(1029);
         GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
         this.textureManager.bindTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX);
         this.textureManager.getTexture(SpriteAtlasTexture.BLOCK_ATLAS_TEX).pop();
+    }
+
+    private boolean isNegativeScale(Transformation transformation) {
+        return transformation.scale.x < 0.0F ^ transformation.scale.y < 0.0F ^ transformation.scale.z < 0.0F;
     }
 
     public void renderGuiItemModel(ItemStack stack, int x, int y) {

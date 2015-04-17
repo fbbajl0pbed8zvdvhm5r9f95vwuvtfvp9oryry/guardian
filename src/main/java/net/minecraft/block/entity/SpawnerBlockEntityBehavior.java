@@ -13,6 +13,7 @@ import net.minecraft.entity.vehicle.AbstractMinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.collection.Weighting;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -227,29 +228,32 @@ public abstract class SpawnerBlockEntityBehavior {
     }
 
     public void serialize(NbtCompound nbt) {
-        nbt.putString("EntityId", this.getEntityId());
-        nbt.putShort("Delay", (short)this.spawnDelay);
-        nbt.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        nbt.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        nbt.putShort("SpawnCount", (short)this.spawnCount);
-        nbt.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        nbt.putShort("SpawnRange", (short)this.spawnRange);
-        if (this.setSpawnEntry() != null) {
-            nbt.put("SpawnData", this.setSpawnEntry().properties.copy());
-        }
-
-        if (this.setSpawnEntry() != null || this.spawnPotentials.size() > 0) {
-            NbtList nbtList = new NbtList();
-            if (this.spawnPotentials.size() > 0) {
-                for (SpawnerBlockEntityBehavior.SpawnEntry spawnEntry : this.spawnPotentials) {
-                    nbtList.add(spawnEntry.getNbt());
-                }
-            } else {
-                nbtList.add(this.setSpawnEntry().getNbt());
+        String string = this.getEntityId();
+        if (!ChatUtil.isEmpty(string)) {
+            nbt.putString("EntityId", string);
+            nbt.putShort("Delay", (short)this.spawnDelay);
+            nbt.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+            nbt.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+            nbt.putShort("SpawnCount", (short)this.spawnCount);
+            nbt.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+            nbt.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+            nbt.putShort("SpawnRange", (short)this.spawnRange);
+            if (this.setSpawnEntry() != null) {
+                nbt.put("SpawnData", this.setSpawnEntry().properties.copy());
             }
 
-            nbt.put("SpawnPotentials", nbtList);
+            if (this.setSpawnEntry() != null || this.spawnPotentials.size() > 0) {
+                NbtList nbtList = new NbtList();
+                if (this.spawnPotentials.size() > 0) {
+                    for (SpawnerBlockEntityBehavior.SpawnEntry spawnEntry : this.spawnPotentials) {
+                        nbtList.add(spawnEntry.getNbt());
+                    }
+                } else {
+                    nbtList.add(this.setSpawnEntry().getNbt());
+                }
+
+                nbt.put("SpawnPotentials", nbtList);
+            }
         }
     }
 

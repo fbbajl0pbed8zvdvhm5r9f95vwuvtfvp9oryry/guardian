@@ -26,6 +26,7 @@ public class NbtIntArray extends NbtElement {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
+        tracker.add(192L);
         int i = input.readInt();
         tracker.add(32 * i);
         this.value = new int[i];

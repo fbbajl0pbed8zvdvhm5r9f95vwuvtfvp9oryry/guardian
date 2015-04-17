@@ -21,7 +21,7 @@ public class NbtShort extends NbtElement.AbstractNbtNumber {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
-        tracker.add(16L);
+        tracker.add(80L);
         this.value = input.readShort();
     }
 

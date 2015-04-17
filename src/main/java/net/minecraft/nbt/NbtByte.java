@@ -21,7 +21,7 @@ public class NbtByte extends NbtElement.AbstractNbtNumber {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
-        tracker.add(8L);
+        tracker.add(72L);
         this.value = input.readByte();
     }
 

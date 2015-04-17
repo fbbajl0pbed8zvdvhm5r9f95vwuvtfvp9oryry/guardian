@@ -142,7 +142,7 @@ public class SpriteAtlasTexture extends AbstractTexture implements TickableTextu
         int p = Math.min(j, k);
         int q = MathHelper.log2(p);
         if (q < this.maxTextureSize) {
-            LOGGER.debug("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.name, this.maxTextureSize, q, p);
+            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.name, this.maxTextureSize, q, p);
             this.maxTextureSize = q;
         }
 

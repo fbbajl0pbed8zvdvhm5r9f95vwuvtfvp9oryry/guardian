@@ -211,7 +211,7 @@ public class ServerConfigHandler {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile profile) {
                         server.getUserCache().add(profile);
-                        operatorList.add(new OperatorEntry(profile, server.getOpPermissionLevel()));
+                        operatorList.add(new OperatorEntry(profile, server.getOpPermissionLevel(), false));
                     }
 
                     @Override

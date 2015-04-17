@@ -22,7 +22,7 @@ public class NbtDouble extends NbtElement.AbstractNbtNumber {
 
     @Override
     void read(DataInput input, int depth, PositionTracker tracker) throws IOException {
-        tracker.add(64L);
+        tracker.add(128L);
         this.value = input.readDouble();
     }
 
