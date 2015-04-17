@@ -26,6 +26,7 @@ public class NbtIntArray extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(192L);
         int j = dataInput.readInt();
         nbtReadLimiter.read(32 * j);
         this.value = new int[j];

@@ -115,11 +115,9 @@ public class PortalForcer {
             }
 
             if (match.getForward().getAxis() == Direction.Axis.X) {
-                g += match.getForward().getOffsetX();
                 o = p + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
             } else {
                 g = p + (1.0 - entity.getLastPortalOffset().x) * match.getWidth() * match.getForward().clockwiseY().getAxisDirection().getOffset();
-                o += match.getForward().getOffsetZ();
             }
 
             float q = 0.0F;

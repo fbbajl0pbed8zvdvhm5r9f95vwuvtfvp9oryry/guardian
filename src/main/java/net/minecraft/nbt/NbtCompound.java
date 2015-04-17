@@ -11,11 +11,8 @@ import java.util.concurrent.Callable;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class NbtCompound extends NbtElement {
-    private static final Logger LOGGER = LogManager.getLogger();
     private Map<String, NbtElement> elements = Maps.newHashMap();
 
     @Override
@@ -30,6 +27,7 @@ public class NbtCompound extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(384L);
         if (i > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
@@ -39,9 +37,11 @@ public class NbtCompound extends NbtElement {
         byte b;
         while ((b = readByte(dataInput, nbtReadLimiter)) != 0) {
             String string = readString(dataInput, nbtReadLimiter);
-            nbtReadLimiter.read(16 * string.length());
+            nbtReadLimiter.read(224 + 16 * string.length());
             NbtElement nbtElement = createElement(b, string, dataInput, i + 1, nbtReadLimiter);
-            this.elements.put(string, nbtElement);
+            if (this.elements.put(string, nbtElement) != null) {
+                nbtReadLimiter.read(288L);
+            }
         }
     }
 

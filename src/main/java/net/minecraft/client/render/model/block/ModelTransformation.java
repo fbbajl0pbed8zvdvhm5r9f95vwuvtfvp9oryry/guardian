@@ -64,9 +64,9 @@ public class ModelTransformation {
             vector3f2.y = MathHelper.clamp(vector3f2.y, -1.5F, 1.5F);
             vector3f2.z = MathHelper.clamp(vector3f2.z, -1.5F, 1.5F);
             Vector3f vector3f3 = this.deserializeVector3f(jsonObject, "scale", DEFAULT_SCALE);
-            vector3f3.x = MathHelper.clamp(vector3f3.x, 0.0F, 4.0F);
-            vector3f3.y = MathHelper.clamp(vector3f3.y, 0.0F, 4.0F);
-            vector3f3.z = MathHelper.clamp(vector3f3.z, 0.0F, 4.0F);
+            vector3f3.x = MathHelper.clamp(vector3f3.x, -4.0F, 4.0F);
+            vector3f3.y = MathHelper.clamp(vector3f3.y, -4.0F, 4.0F);
+            vector3f3.z = MathHelper.clamp(vector3f3.z, -4.0F, 4.0F);
             return new ModelTransformation(vector3f, vector3f2, vector3f3);
         }
 

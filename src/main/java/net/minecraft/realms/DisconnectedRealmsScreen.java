@@ -11,6 +11,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     private Text reason;
     private List<String> lines;
     private final RealmsScreen parent;
+    private int textHeight;
 
     public DisconnectedRealmsScreen(RealmsScreen realmsScreen, String string, Text text) {
         this.parent = realmsScreen;
@@ -22,8 +23,9 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     public void init() {
         Realms.setConnectedToRealms(false);
         this.buttonsClear();
-        this.buttonsAdd(newButton(0, this.width() / 2 - 100, this.height() / 4 + 120 + 12, getLocalizedString("gui.back")));
         this.lines = this.fontSplit(this.reason.getFormattedString(), this.width() - 50);
+        this.textHeight = this.lines.size() * this.fontLineHeight();
+        this.buttonsAdd(newButton(0, this.width() / 2 - 100, this.height() / 2 + this.textHeight / 2 + this.fontLineHeight(), getLocalizedString("gui.back")));
     }
 
     @Override
@@ -43,8 +45,8 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.title, this.width() / 2, this.height() / 2 - 50, 11184810);
-        int k = this.height() / 2 - 30;
+        this.drawCenteredString(this.title, this.width() / 2, this.height() / 2 - this.textHeight / 2 - this.fontLineHeight() * 2, 11184810);
+        int k = this.height() / 2 - this.textHeight / 2;
         if (this.lines != null) {
             for (String string : this.lines) {
                 this.drawCenteredString(string, this.width() / 2, k, 16777215);

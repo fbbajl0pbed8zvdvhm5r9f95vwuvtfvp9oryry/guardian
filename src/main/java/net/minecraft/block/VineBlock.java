@@ -207,37 +207,38 @@ public class VineBlock extends Block {
                 int j = 5;
                 boolean bl = false;
 
-                label191:
+                label189:
                 for (int k = -i; k <= i; k++) {
                     for (int l = -i; l <= i; l++) {
                         for (int m = -1; m <= 1; m++) {
                             if (world.getBlockState(blockPos.add(k, m, l)).getBlock() == this && --j <= 0) {
                                 bl = true;
-                                break label191;
+                                break label189;
                             }
                         }
                     }
                 }
 
                 Direction direction = Direction.pick(random);
-                if (direction == Direction.UP && blockPos.getY() < 255 && world.isAir(blockPos.up())) {
+                BlockPos blockPos2 = blockPos.up();
+                if (direction == Direction.UP && blockPos.getY() < 255 && world.isAir(blockPos2)) {
                     if (!bl) {
                         BlockState blockState2 = blockState;
 
                         for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                            if (random.nextBoolean() || !this.canGrowOn(world.getBlockState(blockPos.offset(direction2).up()).getBlock())) {
+                            if (random.nextBoolean() || !this.canGrowOn(world.getBlockState(blockPos2.offset(direction2)).getBlock())) {
                                 blockState2 = blockState2.set(getPropertyForDirection(direction2), false);
                             }
                         }
 
                         if (blockState2.get(NORTH) || blockState2.get(EAST) || blockState2.get(SOUTH) || blockState2.get(WEST)) {
-                            world.setBlockState(blockPos.up(), blockState2, 2);
+                            world.setBlockState(blockPos2, blockState2, 2);
                         }
                     }
                 } else if (!direction.getAxis().isHorizontal() || blockState.get(getPropertyForDirection(direction))) {
                     if (blockPos.getY() > 1) {
-                        BlockPos blockPos5 = blockPos.down();
-                        BlockState blockState3 = world.getBlockState(blockPos5);
+                        BlockPos blockPos6 = blockPos.down();
+                        BlockState blockState3 = world.getBlockState(blockPos6);
                         Block block2 = blockState3.getBlock();
                         if (block2.material == Material.AIR) {
                             BlockState blockState4 = blockState;
@@ -249,43 +250,43 @@ public class VineBlock extends Block {
                             }
 
                             if (blockState4.get(NORTH) || blockState4.get(EAST) || blockState4.get(SOUTH) || blockState4.get(WEST)) {
-                                world.setBlockState(blockPos5, blockState4, 2);
+                                world.setBlockState(blockPos6, blockState4, 2);
                             }
                         } else if (block2 == this) {
                             BlockState blockState5 = blockState3;
 
                             for (Direction direction6 : Direction.Plane.HORIZONTAL) {
                                 BooleanProperty booleanProperty = getPropertyForDirection(direction6);
-                                if (random.nextBoolean() || !blockState.get(booleanProperty)) {
-                                    blockState5 = blockState5.set(booleanProperty, false);
+                                if (random.nextBoolean() && blockState.get(booleanProperty)) {
+                                    blockState5 = blockState5.set(booleanProperty, true);
                                 }
                             }
 
                             if (blockState5.get(NORTH) || blockState5.get(EAST) || blockState5.get(SOUTH) || blockState5.get(WEST)) {
-                                world.setBlockState(blockPos5, blockState5, 2);
+                                world.setBlockState(blockPos6, blockState5, 2);
                             }
                         }
                     }
                 } else if (!bl) {
-                    BlockPos blockPos2 = blockPos.offset(direction);
-                    Block block = world.getBlockState(blockPos2).getBlock();
+                    BlockPos blockPos3 = blockPos.offset(direction);
+                    Block block = world.getBlockState(blockPos3).getBlock();
                     if (block.material == Material.AIR) {
                         Direction direction3 = direction.clockwiseY();
                         Direction direction4 = direction.counterClockwiseY();
                         boolean bl2 = blockState.get(getPropertyForDirection(direction3));
                         boolean bl3 = blockState.get(getPropertyForDirection(direction4));
-                        BlockPos blockPos3 = blockPos2.offset(direction3);
-                        BlockPos blockPos4 = blockPos2.offset(direction4);
-                        if (bl2 && this.canGrowOn(world.getBlockState(blockPos3).getBlock())) {
-                            world.setBlockState(blockPos2, this.defaultState().set(getPropertyForDirection(direction3), true), 2);
-                        } else if (bl3 && this.canGrowOn(world.getBlockState(blockPos4).getBlock())) {
-                            world.setBlockState(blockPos2, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
-                        } else if (bl2 && world.isAir(blockPos3) && this.canGrowOn(world.getBlockState(blockPos.offset(direction3)).getBlock())) {
-                            world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (bl3 && world.isAir(blockPos4) && this.canGrowOn(world.getBlockState(blockPos.offset(direction4)).getBlock())) {
+                        BlockPos blockPos4 = blockPos3.offset(direction3);
+                        BlockPos blockPos5 = blockPos3.offset(direction4);
+                        if (bl2 && this.canGrowOn(world.getBlockState(blockPos4).getBlock())) {
+                            world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction3), true), 2);
+                        } else if (bl3 && this.canGrowOn(world.getBlockState(blockPos5).getBlock())) {
+                            world.setBlockState(blockPos3, this.defaultState().set(getPropertyForDirection(direction4), true), 2);
+                        } else if (bl2 && world.isAir(blockPos4) && this.canGrowOn(world.getBlockState(blockPos.offset(direction3)).getBlock())) {
                             world.setBlockState(blockPos4, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
-                        } else if (this.canGrowOn(world.getBlockState(blockPos2.up()).getBlock())) {
-                            world.setBlockState(blockPos2, this.defaultState(), 2);
+                        } else if (bl3 && world.isAir(blockPos5) && this.canGrowOn(world.getBlockState(blockPos.offset(direction4)).getBlock())) {
+                            world.setBlockState(blockPos5, this.defaultState().set(getPropertyForDirection(direction.getOpposite()), true), 2);
+                        } else if (this.canGrowOn(world.getBlockState(blockPos3.up()).getBlock())) {
+                            world.setBlockState(blockPos3, this.defaultState(), 2);
                         }
                     } else if (block.material.isSolidBlocking() && block.isCube()) {
                         world.setBlockState(blockPos, blockState.set(getPropertyForDirection(direction), true), 2);

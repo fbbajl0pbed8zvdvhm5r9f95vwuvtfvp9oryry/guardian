@@ -151,11 +151,12 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         text.getStyle().setItalic(true);
         if (bl) {
             for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getAll()) {
-                if (playerEntity != commandSource
-                    && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())
-                    && command.canUse(commandSource)
-                    && (!(commandSource instanceof Console) || MinecraftServer.getInstance().broadcastRconToOps())) {
-                    playerEntity.sendMessage(text);
+                if (playerEntity != commandSource && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()) && command.canUse(commandSource)) {
+                    boolean bl2 = commandSource instanceof MinecraftServer && MinecraftServer.getInstance().broacastConsoleToOps();
+                    boolean bl3 = commandSource instanceof Console && MinecraftServer.getInstance().broadcastRconToOps();
+                    if (bl2 || bl3 || !(commandSource instanceof Console) && !(commandSource instanceof MinecraftServer)) {
+                        playerEntity.sendMessage(text);
+                    }
                 }
             }
         }
@@ -164,12 +165,12 @@ public class CommandManager extends CommandRegistry implements CommandListener {
             minecraftServer.sendMessage(text);
         }
 
-        boolean bl2 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+        boolean bl4 = minecraftServer.worlds[0].getGameRules().getBoolean("sendCommandFeedback");
         if (commandSource instanceof CommandExecutor) {
-            bl2 = ((CommandExecutor)commandSource).trackOutput();
+            bl4 = ((CommandExecutor)commandSource).trackOutput();
         }
 
-        if ((i & 1) != 1 && bl2) {
+        if ((i & 1) != 1 && bl4 || commandSource instanceof MinecraftServer) {
             commandSource.sendMessage(new TranslatableText(string, objects));
         }
     }

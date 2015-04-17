@@ -334,7 +334,7 @@ public abstract class PlayerManager {
 
                 return string2;
             } else {
-                return this.players.size() >= this.maxPlayerCount ? "The server is full!" : null;
+                return this.players.size() >= this.maxPlayerCount && !this.canBypassPlayerLimit(gameProfile) ? "The server is full!" : null;
             }
         }
     }
@@ -614,7 +614,7 @@ public abstract class PlayerManager {
     }
 
     public void addOp(GameProfile gameProfile) {
-        this.ops.add(new OpEntry(gameProfile, this.server.getOpPermissionLevel()));
+        this.ops.add(new OpEntry(gameProfile, this.server.getOpPermissionLevel(), this.ops.bypassesPlayerLimit(gameProfile)));
     }
 
     public void removeOp(GameProfile gameProfile) {
@@ -831,6 +831,10 @@ public abstract class PlayerManager {
 
     public ServerPlayerEntity get(UUID uUID) {
         return this.playersByUuid.get(uUID);
+    }
+
+    public boolean canBypassPlayerLimit(GameProfile gameProfile) {
+        return false;
     }
 }
 
