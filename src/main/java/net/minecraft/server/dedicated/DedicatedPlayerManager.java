@@ -142,5 +142,10 @@ public class DedicatedPlayerManager extends PlayerManager {
     public DedicatedServer getServer() {
         return (DedicatedServer)super.getServer();
     }
+
+    @Override
+    public boolean canBypassPlayerLimit(GameProfile gameProfile) {
+        return this.getOps().bypassesPlayerLimit(gameProfile);
+    }
 }
 

@@ -27,6 +27,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
+import net.minecraft.client.render.model.block.ModelTransformation;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
@@ -262,13 +263,23 @@ public class ItemRenderer implements ResourceReloadListener {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
-        bakedModel.getTransformations().apply(type);
+        ModelTransformations modelTransformations = bakedModel.getTransformations();
+        modelTransformations.apply(type);
+        if (this.shouldCullFrontFace(modelTransformations.get(type))) {
+            GlStateManager.cullFace(1028);
+        }
+
         this.renderItem(itemStack, bakedModel);
+        GlStateManager.cullFace(1029);
         GlStateManager.popMatrix();
         GlStateManager.disableRescaleNormal();
         GlStateManager.disableBlend();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
+    }
+
+    private boolean shouldCullFrontFace(ModelTransformation modelTransformation) {
+        return modelTransformation.scale.x < 0.0F ^ modelTransformation.scale.y < 0.0F ^ modelTransformation.scale.z < 0.0F;
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {

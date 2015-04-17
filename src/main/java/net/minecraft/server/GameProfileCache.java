@@ -112,14 +112,13 @@ public class GameProfileCache {
         if (this.profilesByUuid.containsKey(uUID)) {
             GameProfileCache.Entry entry2 = this.profilesByUuid.get(uUID);
             this.profilesByName.remove(entry2.getProfile().getName().toLowerCase(Locale.ROOT));
-            this.profilesByName.put(gameProfile.getName().toLowerCase(Locale.ROOT), entry);
             this.saveQueue.remove(gameProfile);
-        } else {
-            this.profilesByUuid.put(uUID, entry);
-            this.profilesByName.put(string, entry);
         }
 
+        this.profilesByName.put(gameProfile.getName().toLowerCase(Locale.ROOT), entry);
+        this.profilesByUuid.put(uUID, entry);
         this.saveQueue.addFirst(gameProfile);
+        this.save();
     }
 
     public GameProfile get(String string) {
@@ -170,23 +169,11 @@ public class GameProfileCache {
     }
 
     public void load() {
-        List<GameProfileCache.Entry> list = null;
         BufferedReader bufferedReader = null;
 
-        label53: {
-            try {
-                bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
-                list = this.gson.fromJson(bufferedReader, ENTRY_TYPE);
-                break label53;
-            } catch (FileNotFoundException fileNotFoundException) {
-            } finally {
-                IOUtils.closeQuietly(bufferedReader);
-            }
-
-            return;
-        }
-
-        if (list != null) {
+        try {
+            bufferedReader = Files.newReader(this.file, Charsets.UTF_8);
+            List<GameProfileCache.Entry> list = this.gson.fromJson(bufferedReader, ENTRY_TYPE);
             this.profilesByName.clear();
             this.profilesByUuid.clear();
             this.saveQueue.clear();
@@ -196,6 +183,10 @@ public class GameProfileCache {
                     this.add(entry.getProfile(), entry.getExpirationDate());
                 }
             }
+        } catch (FileNotFoundException var9) {
+        } catch (JsonParseException var10) {
+        } finally {
+            IOUtils.closeQuietly(bufferedReader);
         }
     }
 

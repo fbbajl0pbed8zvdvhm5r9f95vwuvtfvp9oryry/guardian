@@ -22,7 +22,7 @@ public class NbtDouble extends NbtElement.Number {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
-        nbtReadLimiter.read(64L);
+        nbtReadLimiter.read(128L);
         this.value = dataInput.readDouble();
     }
 

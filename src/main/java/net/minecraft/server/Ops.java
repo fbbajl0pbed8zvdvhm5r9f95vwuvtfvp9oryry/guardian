@@ -26,6 +26,11 @@ public class Ops extends StoredUserList<GameProfile, OpEntry> {
         return strings;
     }
 
+    public boolean bypassesPlayerLimit(GameProfile gameProfile) {
+        OpEntry opEntry = this.get(gameProfile);
+        return opEntry != null ? opEntry.bypassesPlayerLimit() : false;
+    }
+
     protected String getKey(GameProfile gameProfile) {
         return gameProfile.getId().toString();
     }

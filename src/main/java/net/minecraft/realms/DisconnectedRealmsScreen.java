@@ -11,6 +11,7 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     private Text rawMessage;
     private List<String> message;
     private final RealmsScreen parent;
+    private int messageHeight;
 
     public DisconnectedRealmsScreen(RealmsScreen realmsScreen, String string, Text text) {
         this.parent = realmsScreen;
@@ -22,8 +23,9 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     public void init() {
         Realms.setConnectedToRealms(false);
         this.clear();
-        this.addButton(newButton(0, this.getWidth() / 2 - 100, this.getHeight() / 4 + 120 + 12, translate("gui.back")));
         this.message = this.wrapLines(this.rawMessage.getFormattedString(), this.getWidth() - 50);
+        this.messageHeight = this.message.size() * this.getFontHeight();
+        this.addButton(newButton(0, this.getWidth() / 2 - 100, this.getHeight() / 2 + this.messageHeight / 2 + this.getFontHeight(), translate("gui.back")));
     }
 
     @Override
@@ -43,8 +45,8 @@ public class DisconnectedRealmsScreen extends RealmsScreen {
     @Override
     public void render(int i, int j, float f) {
         this.renderBackground();
-        this.drawCenteredString(this.title, this.getWidth() / 2, this.getHeight() / 2 - 50, 11184810);
-        int k = this.getHeight() / 2 - 30;
+        this.drawCenteredString(this.title, this.getWidth() / 2, this.getHeight() / 2 - this.messageHeight / 2 - this.getFontHeight() * 2, 11184810);
+        int k = this.getHeight() / 2 - this.messageHeight / 2;
         if (this.message != null) {
             for (String string : this.message) {
                 this.drawCenteredString(string, this.getWidth() / 2, k, 16777215);

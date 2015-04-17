@@ -13,6 +13,7 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.text.StringUtils;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -227,29 +228,32 @@ public abstract class MobSpawner {
     }
 
     public void writeNbt(NbtCompound nbtCompound) {
-        nbtCompound.putString("EntityId", this.getType());
-        nbtCompound.putShort("Delay", (short)this.delay);
-        nbtCompound.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
-        nbtCompound.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
-        nbtCompound.putShort("SpawnCount", (short)this.spawnCount);
-        nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
-        nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
-        nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
-        if (this.getNextEntry() != null) {
-            nbtCompound.put("SpawnData", this.getNextEntry().properties.copy());
-        }
-
-        if (this.getNextEntry() != null || this.spawnPotentials.size() > 0) {
-            NbtList nbtList = new NbtList();
-            if (this.spawnPotentials.size() > 0) {
-                for (MobSpawner.Entry entry : this.spawnPotentials) {
-                    nbtList.addElement(entry.toNbt());
-                }
-            } else {
-                nbtList.addElement(this.getNextEntry().toNbt());
+        String string = this.getType();
+        if (!StringUtils.isStringEmpty(string)) {
+            nbtCompound.putString("EntityId", string);
+            nbtCompound.putShort("Delay", (short)this.delay);
+            nbtCompound.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
+            nbtCompound.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
+            nbtCompound.putShort("SpawnCount", (short)this.spawnCount);
+            nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
+            nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
+            nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
+            if (this.getNextEntry() != null) {
+                nbtCompound.put("SpawnData", this.getNextEntry().properties.copy());
             }
 
-            nbtCompound.put("SpawnPotentials", nbtList);
+            if (this.getNextEntry() != null || this.spawnPotentials.size() > 0) {
+                NbtList nbtList = new NbtList();
+                if (this.spawnPotentials.size() > 0) {
+                    for (MobSpawner.Entry entry : this.spawnPotentials) {
+                        nbtList.addElement(entry.toNbt());
+                    }
+                } else {
+                    nbtList.addElement(this.getNextEntry().toNbt());
+                }
+
+                nbtCompound.put("SpawnPotentials", nbtList);
+            }
         }
     }
 

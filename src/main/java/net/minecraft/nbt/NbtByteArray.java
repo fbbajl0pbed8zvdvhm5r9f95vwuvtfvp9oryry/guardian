@@ -23,6 +23,7 @@ public class NbtByteArray extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(192L);
         int j = dataInput.readInt();
         nbtReadLimiter.read(8 * j);
         this.value = new byte[j];

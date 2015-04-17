@@ -21,7 +21,7 @@ public class NbtShort extends NbtElement.Number {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
-        nbtReadLimiter.read(16L);
+        nbtReadLimiter.read(80L);
         this.value = dataInput.readShort();
     }
 

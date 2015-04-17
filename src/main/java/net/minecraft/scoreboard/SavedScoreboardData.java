@@ -51,8 +51,18 @@ public class SavedScoreboardData extends SavedData {
     protected void readTeamsFromNbt(NbtList nbtList) {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            Team team = this.scoreboard.addTeam(nbtCompound.getString("Name"));
-            team.setDisplayName(nbtCompound.getString("DisplayName"));
+            String string = nbtCompound.getString("Name");
+            if (string.length() > 16) {
+                string = string.substring(0, 16);
+            }
+
+            Team team = this.scoreboard.addTeam(string);
+            String string2 = nbtCompound.getString("DisplayName");
+            if (string2.length() > 32) {
+                string2 = string2.substring(0, 32);
+            }
+
+            team.setDisplayName(string2);
             if (nbtCompound.contains("TeamColor", 8)) {
                 team.setColor(Formatting.byName(nbtCompound.getString("TeamColor")));
             }
@@ -106,7 +116,12 @@ public class SavedScoreboardData extends SavedData {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.BY_NAME.get(nbtCompound.getString("CriteriaName"));
             if (scoreboardCriterion != null) {
-                ScoreboardObjective scoreboardObjective = this.scoreboard.createObjective(nbtCompound.getString("Name"), scoreboardCriterion);
+                String string = nbtCompound.getString("Name");
+                if (string.length() > 40) {
+                    string = string.substring(0, 40);
+                }
+
+                ScoreboardObjective scoreboardObjective = this.scoreboard.createObjective(string, scoreboardCriterion);
                 scoreboardObjective.setDisplayName(nbtCompound.getString("DisplayName"));
                 scoreboardObjective.setRenderType(ScoreboardCriterion.RenderType.byKey(nbtCompound.getString("RenderType")));
             }
@@ -117,7 +132,12 @@ public class SavedScoreboardData extends SavedData {
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardObjective scoreboardObjective = this.scoreboard.getObjective(nbtCompound.getString("Objective"));
-            ScoreboardScore scoreboardScore = this.scoreboard.getScore(nbtCompound.getString("Name"), scoreboardObjective);
+            String string = nbtCompound.getString("Name");
+            if (string.length() > 16) {
+                string = string.substring(0, 16);
+            }
+
+            ScoreboardScore scoreboardScore = this.scoreboard.getScore(string, scoreboardObjective);
             scoreboardScore.set(nbtCompound.getInt("Score"));
             if (nbtCompound.contains("Locked")) {
                 scoreboardScore.setLocked(nbtCompound.getBoolean("Locked"));

@@ -10,6 +10,7 @@ public class NbtEnd extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(64L);
     }
 
     @Override

@@ -489,19 +489,19 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public static boolean isCut(int i) {
-        return i == 45 && isControlDown();
+        return i == 45 && isControlDown() && !isShiftDown() && !isAltDown();
     }
 
     public static boolean isPaste(int i) {
-        return i == 47 && isControlDown();
+        return i == 47 && isControlDown() && !isShiftDown() && !isAltDown();
     }
 
     public static boolean isCopy(int i) {
-        return i == 46 && isControlDown();
+        return i == 46 && isControlDown() && !isShiftDown() && !isAltDown();
     }
 
     public static boolean isSelectAll(int i) {
-        return i == 30 && isControlDown();
+        return i == 30 && isControlDown() && !isShiftDown() && !isAltDown();
     }
 
     public void resize(Minecraft minecraft, int i, int j) {

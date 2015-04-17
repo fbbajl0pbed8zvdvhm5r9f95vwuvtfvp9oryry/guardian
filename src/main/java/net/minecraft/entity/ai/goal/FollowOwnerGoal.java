@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -39,6 +40,10 @@ public class FollowOwnerGoal extends Goal {
     public boolean canStart() {
         LivingEntity livingEntity = this.pet.getOwner();
         if (livingEntity == null) {
+            return false;
+        }
+
+        if (livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).isSpectator()) {
             return false;
         }
 

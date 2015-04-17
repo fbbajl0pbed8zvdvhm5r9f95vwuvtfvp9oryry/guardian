@@ -31,14 +31,19 @@ public class NbtList extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(296L);
         if (i > 512) {
             throw new RuntimeException("Tried to read NBT tag with too high complexity, depth > 512");
         }
 
-        nbtReadLimiter.read(8L);
         this.type = dataInput.readByte();
         int j = dataInput.readInt();
-        this.elements = Lists.newArrayList();
+        if (this.type == 0 && j > 0) {
+            throw new RuntimeException("Missing type on ListTag");
+        }
+
+        nbtReadLimiter.read(32L * j);
+        this.elements = Lists.newArrayListWithCapacity(j);
 
         for (int k = 0; k < j; k++) {
             NbtElement nbtElement = NbtElement.create(this.type);
@@ -68,18 +73,24 @@ public class NbtList extends NbtElement {
     }
 
     public void addElement(NbtElement nbtElement) {
-        if (this.type == 0) {
-            this.type = nbtElement.getType();
-        } else if (this.type != nbtElement.getType()) {
-            LOGGER.warn("Adding mismatching tag types to tag list");
-            return;
-        }
+        if (nbtElement.getType() == 0) {
+            LOGGER.warn("Invalid TagEnd added to ListTag");
+        } else {
+            if (this.type == 0) {
+                this.type = nbtElement.getType();
+            } else if (this.type != nbtElement.getType()) {
+                LOGGER.warn("Adding mismatching tag types to tag list");
+                return;
+            }
 
-        this.elements.add(nbtElement);
+            this.elements.add(nbtElement);
+        }
     }
 
     public void setElement(int i, NbtElement nbtElement) {
-        if (i >= 0 && i < this.elements.size()) {
+        if (nbtElement.getType() == 0) {
+            LOGGER.warn("Invalid TagEnd added to ListTag");
+        } else if (i >= 0 && i < this.elements.size()) {
             if (this.type == 0) {
                 this.type = nbtElement.getType();
             } else if (this.type != nbtElement.getType()) {

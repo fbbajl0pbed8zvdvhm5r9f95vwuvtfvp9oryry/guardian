@@ -141,7 +141,7 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
         int p = Math.min(j, k);
         int q = MathHelper.log2(p);
         if (q < this.maxMipLevel) {
-            LOGGER.debug("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.path, this.maxMipLevel, q, p);
+            LOGGER.warn("{}: dropping miplevel from {} to {}, because of minimum power of two: {}", this.path, this.maxMipLevel, q, p);
             this.maxMipLevel = q;
         }
 

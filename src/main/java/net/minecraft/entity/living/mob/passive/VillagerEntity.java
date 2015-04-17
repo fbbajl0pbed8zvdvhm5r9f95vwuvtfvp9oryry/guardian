@@ -657,7 +657,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         int i = this.career - 1;
         int j = this.careerLevel - 1;
         VillagerEntity.TradeSource[][] tradeSources2 = tradeSources[i];
-        if (j < tradeSources2.length) {
+        if (j >= 0 && j < tradeSources2.length) {
             VillagerEntity.TradeSource[] tradeSources3 = tradeSources2[j];
 
             for (VillagerEntity.TradeSource tradeSource : tradeSources3) {

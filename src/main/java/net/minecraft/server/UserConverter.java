@@ -209,7 +209,7 @@ public class UserConverter {
                     @Override
                     public void onProfileLookupSucceeded(GameProfile gameProfile) {
                         minecraftServer.getGameProfileCache().add(gameProfile);
-                        ops.add(new OpEntry(gameProfile, minecraftServer.getOpPermissionLevel()));
+                        ops.add(new OpEntry(gameProfile, minecraftServer.getOpPermissionLevel(), false));
                     }
 
                     @Override

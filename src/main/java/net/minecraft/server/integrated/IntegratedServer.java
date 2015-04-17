@@ -111,7 +111,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 1.8.3");
+        LOGGER.info("Starting integrated minecraft server version 1.8.4");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -190,7 +190,12 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     public boolean broadcastRconToOps() {
-        return false;
+        return true;
+    }
+
+    @Override
+    public boolean broacastConsoleToOps() {
+        return true;
     }
 
     @Override

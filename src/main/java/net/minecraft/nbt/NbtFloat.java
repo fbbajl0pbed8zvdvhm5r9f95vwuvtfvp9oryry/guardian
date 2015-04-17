@@ -22,7 +22,7 @@ public class NbtFloat extends NbtElement.Number {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
-        nbtReadLimiter.read(32L);
+        nbtReadLimiter.read(96L);
         this.value = dataInput.readFloat();
     }
 

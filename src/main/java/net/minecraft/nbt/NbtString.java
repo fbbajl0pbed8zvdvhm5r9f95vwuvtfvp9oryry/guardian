@@ -25,6 +25,7 @@ public class NbtString extends NbtElement {
 
     @Override
     void read(DataInput dataInput, int i, NbtReadLimiter nbtReadLimiter) throws IOException {
+        nbtReadLimiter.read(288L);
         this.value = dataInput.readUTF();
         nbtReadLimiter.read(16 * this.value.length());
     }
