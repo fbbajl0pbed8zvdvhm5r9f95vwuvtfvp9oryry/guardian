@@ -128,5 +128,11 @@ public class BlockItem extends Item {
     public Block getBlock() {
         return this.block;
     }
+
+    public static void m_28980341(ItemStack itemStack) {
+        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
+            itemStack.getNbt().remove("BlockEntityTag");
+        }
+    }
 }
 

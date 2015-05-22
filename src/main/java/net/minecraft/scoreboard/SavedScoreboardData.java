@@ -117,8 +117,8 @@ public class SavedScoreboardData extends SavedData {
             ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.BY_NAME.get(nbtCompound.getString("CriteriaName"));
             if (scoreboardCriterion != null) {
                 String string = nbtCompound.getString("Name");
-                if (string.length() > 40) {
-                    string = string.substring(0, 40);
+                if (string.length() > 16) {
+                    string = string.substring(0, 16);
                 }
 
                 ScoreboardObjective scoreboardObjective = this.scoreboard.createObjective(string, scoreboardCriterion);
@@ -133,8 +133,8 @@ public class SavedScoreboardData extends SavedData {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardObjective scoreboardObjective = this.scoreboard.getObjective(nbtCompound.getString("Objective"));
             String string = nbtCompound.getString("Name");
-            if (string.length() > 16) {
-                string = string.substring(0, 16);
+            if (string.length() > 40) {
+                string = string.substring(0, 40);
             }
 
             ScoreboardScore scoreboardScore = this.scoreboard.getScore(string, scoreboardObjective);

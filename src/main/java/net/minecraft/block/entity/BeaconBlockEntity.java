@@ -203,18 +203,34 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
-    @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
-        this.primaryEffect = nbtCompound.getInt("Primary");
-        this.secondaryEffect = nbtCompound.getInt("Secondary");
-        this.levels = nbtCompound.getInt("Levels");
+    private int getBeaconEffect(int i) {
+        if (i >= 0 && i < StatusEffect.BY_ID.length && StatusEffect.BY_ID[i] != null) {
+            StatusEffect statusEffect = StatusEffect.BY_ID[i];
+            return statusEffect != StatusEffect.SPEED
+                    && statusEffect != StatusEffect.HASTE
+                    && statusEffect != StatusEffect.RESISTANCE
+                    && statusEffect != StatusEffect.JUMP_BOOST
+                    && statusEffect != StatusEffect.STRENGTH
+                    && statusEffect != StatusEffect.REGENERATION
+                ? 0
+                : i;
+        } else {
+            return 0;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public double getSquaredViewDistance() {
         return 65536.0;
+    }
+
+    @Override
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.primaryEffect = this.getBeaconEffect(nbtCompound.getInt("Primary"));
+        this.secondaryEffect = this.getBeaconEffect(nbtCompound.getInt("Secondary"));
+        this.levels = nbtCompound.getInt("Levels");
     }
 
     @Override
@@ -340,10 +356,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                 this.levels = j;
                 break;
             case 1:
-                this.primaryEffect = j;
+                this.primaryEffect = this.getBeaconEffect(j);
                 break;
             case 2:
-                this.secondaryEffect = j;
+                this.secondaryEffect = this.getBeaconEffect(j);
         }
     }
 

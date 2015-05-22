@@ -6,6 +6,7 @@ import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -54,6 +55,18 @@ public class SignItem extends Item {
         }
 
         return true;
+    }
+
+    public void m_96930865(ItemStack itemStack) {
+        if (itemStack.getItem() == this) {
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound != null) {
+                if (nbtCompound.contains("BlockEntityTag", 10)) {
+                    NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockEntityTag");
+                    SignBlockEntity.m_72689010(nbtCompound2);
+                }
+            }
+        }
     }
 }
 
