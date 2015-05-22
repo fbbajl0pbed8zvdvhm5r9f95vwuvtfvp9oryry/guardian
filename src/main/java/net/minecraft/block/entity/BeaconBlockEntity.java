@@ -203,18 +203,34 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
         return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
-    @Override
-    public void fromNbt(NbtCompound nbt) {
-        super.fromNbt(nbt);
-        this.primary = nbt.getInt("Primary");
-        this.secondary = nbt.getInt("Secondary");
-        this.levels = nbt.getInt("Levels");
+    private int getFixedEffectId(int id) {
+        if (id >= 0 && id < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[id] != null) {
+            StatusEffect statusEffect = StatusEffect.STATUS_EFFECTS[id];
+            return statusEffect != StatusEffect.SPEED
+                    && statusEffect != StatusEffect.HASTE
+                    && statusEffect != StatusEffect.RESISTANCE
+                    && statusEffect != StatusEffect.JUMP_BOOST
+                    && statusEffect != StatusEffect.STRENGTH
+                    && statusEffect != StatusEffect.REGENERATION
+                ? 0
+                : id;
+        } else {
+            return 0;
+        }
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public double getSquaredRenderDistance() {
         return 65536.0;
+    }
+
+    @Override
+    public void fromNbt(NbtCompound nbt) {
+        super.fromNbt(nbt);
+        this.primary = this.getFixedEffectId(nbt.getInt("Primary"));
+        this.secondary = this.getFixedEffectId(nbt.getInt("Secondary"));
+        this.levels = nbt.getInt("Levels");
     }
 
     @Override
@@ -340,10 +356,10 @@ public class BeaconBlockEntity extends LockableContainerBlockEntity implements T
                 this.levels = value;
                 break;
             case 1:
-                this.primary = value;
+                this.primary = this.getFixedEffectId(value);
                 break;
             case 2:
-                this.secondary = value;
+                this.secondary = this.getFixedEffectId(value);
         }
     }
 

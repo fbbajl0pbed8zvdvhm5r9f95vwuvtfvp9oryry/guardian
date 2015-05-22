@@ -138,11 +138,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         this.backgroundTextureId = this.client.getTextureManager().registerDynamicTexture("background", this.backgroundTexture);
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(new Date());
-        if (calendar.get(2) + 1 == 11 && calendar.get(5) == 9) {
-            this.splashText = "Happy birthday, ez!";
-        } else if (calendar.get(2) + 1 == 6 && calendar.get(5) == 1) {
-            this.splashText = "Happy birthday, Notch!";
-        } else if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
+        if (calendar.get(2) + 1 == 12 && calendar.get(5) == 24) {
             this.splashText = "Merry X-mas!";
         } else if (calendar.get(2) + 1 == 1 && calendar.get(5) == 1) {
             this.splashText = "Happy new year!";
@@ -426,7 +422,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         GlStateManager.scale(f, f, f);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.8.4";
+        String string = "Minecraft 1.8.5";
         if (this.client.isDemo()) {
             string = string + " Demo";
         }

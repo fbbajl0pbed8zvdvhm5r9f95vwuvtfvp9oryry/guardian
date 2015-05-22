@@ -114,8 +114,8 @@ public class ScoreboardState extends PersistentState {
             ScoreboardCriterion scoreboardCriterion = ScoreboardCriterion.OBJECTIVES.get(nbtCompound.getString("CriteriaName"));
             if (scoreboardCriterion != null) {
                 String string = nbtCompound.getString("Name");
-                if (string.length() > 40) {
-                    string = string.substring(0, 40);
+                if (string.length() > 16) {
+                    string = string.substring(0, 16);
                 }
 
                 ScoreboardObjective scoreboardObjective = this.scoreboard.method_4884(string, scoreboardCriterion);
@@ -130,8 +130,8 @@ public class ScoreboardState extends PersistentState {
             NbtCompound nbtCompound = nbtList.getCompound(i);
             ScoreboardObjective scoreboardObjective = this.scoreboard.getNullableObjective(nbtCompound.getString("Objective"));
             String string = nbtCompound.getString("Name");
-            if (string.length() > 16) {
-                string = string.substring(0, 16);
+            if (string.length() > 40) {
+                string = string.substring(0, 40);
             }
 
             ScoreboardPlayerScore scoreboardPlayerScore = this.scoreboard.getPlayerScore(string, scoreboardObjective);

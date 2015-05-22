@@ -1,6 +1,8 @@
 package net.minecraft.server.network;
 
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Doubles;
+import com.google.common.primitives.Floats;
 import com.google.common.util.concurrent.Futures;
 import io.netty.buffer.Unpooled;
 import io.netty.util.concurrent.Future;
@@ -11,6 +13,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import net.minecraft.advancement.AchievementsAndCriterions;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -26,8 +29,11 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.Slot;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SignItem;
 import net.minecraft.item.WritableBookItem;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
@@ -178,175 +184,189 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
         this.player.setVehicleInput(packet.getSideways(), packet.getForward(), packet.isJumping(), packet.isSneaking());
     }
 
+    private boolean validatePlayerMove(PlayerMoveC2SPacket playerMoveC2SPacket) {
+        return !Doubles.isFinite(playerMoveC2SPacket.getX())
+            || !Doubles.isFinite(playerMoveC2SPacket.getY())
+            || !Doubles.isFinite(playerMoveC2SPacket.getZ())
+            || !Floats.isFinite(playerMoveC2SPacket.getPitch())
+            || !Floats.isFinite(playerMoveC2SPacket.getYaw());
+    }
+
     @Override
     public void onPlayerMove(PlayerMoveC2SPacket packet) {
         NetworkThreadUtils.forceMainThread(packet, this, this.player.getServerWorld());
-        ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
-        this.field_8933 = true;
-        if (!this.player.killedEnderdragon) {
-            double d = this.player.x;
-            double e = this.player.y;
-            double f = this.player.z;
-            double g = 0.0;
-            double h = packet.getX() - this.requestedTeleportPosX;
-            double i = packet.getY() - this.requestedTeleportPosY;
-            double j = packet.getZ() - this.requestedTeleportPosZ;
-            if (packet.isPositionChanged()) {
-                g = h * h + i * i + j * j;
-                if (!this.field_8944 && g < 0.25) {
-                    this.field_8944 = true;
+        if (this.validatePlayerMove(packet)) {
+            this.disconnect("Invalid move packet received");
+        } else {
+            ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
+            this.field_8933 = true;
+            if (!this.player.killedEnderdragon) {
+                double d = this.player.x;
+                double e = this.player.y;
+                double f = this.player.z;
+                double g = 0.0;
+                double h = packet.getX() - this.requestedTeleportPosX;
+                double i = packet.getY() - this.requestedTeleportPosY;
+                double j = packet.getZ() - this.requestedTeleportPosZ;
+                if (packet.isPositionChanged()) {
+                    g = h * h + i * i + j * j;
+                    if (!this.field_8944 && g < 0.25) {
+                        this.field_8944 = true;
+                    }
                 }
-            }
 
-            if (this.field_8944) {
-                this.field_11776 = this.lastTickMovePacketsCount;
-                if (this.player.vehicle != null) {
-                    float k = this.player.yaw;
-                    float l = this.player.pitch;
-                    this.player.vehicle.updatePassengerPosition();
-                    double m = this.player.x;
-                    double n = this.player.y;
-                    double o = this.player.z;
+                if (this.field_8944) {
+                    this.field_11776 = this.lastTickMovePacketsCount;
+                    if (this.player.vehicle != null) {
+                        float k = this.player.yaw;
+                        float l = this.player.pitch;
+                        this.player.vehicle.updatePassengerPosition();
+                        double m = this.player.x;
+                        double n = this.player.y;
+                        double o = this.player.z;
+                        if (packet.isLookChanged()) {
+                            k = packet.getYaw();
+                            l = packet.getPitch();
+                        }
+
+                        this.player.onGround = packet.isOnGround();
+                        this.player.tickPlayer();
+                        this.player.updatePositionAndAngles(m, n, o, k, l);
+                        if (this.player.vehicle != null) {
+                            this.player.vehicle.updatePassengerPosition();
+                        }
+
+                        this.server.getPlayerManager().method_2003(this.player);
+                        if (this.player.vehicle != null) {
+                            if (g > 4.0) {
+                                Entity entity = this.player.vehicle;
+                                this.player.networkHandler.sendPacket(new EntityPositionS2CPacket(entity));
+                                this.requestTeleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
+                            }
+
+                            this.player.vehicle.velocityDirty = true;
+                        }
+
+                        if (this.field_8944) {
+                            this.requestedTeleportPosX = this.player.x;
+                            this.requestedTeleportPosY = this.player.y;
+                            this.requestedTeleportPosZ = this.player.z;
+                        }
+
+                        serverWorld.checkChunk(this.player);
+                        return;
+                    }
+
+                    if (this.player.isSleeping()) {
+                        this.player.tickPlayer();
+                        this.player
+                            .updatePositionAndAngles(
+                                this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch
+                            );
+                        serverWorld.checkChunk(this.player);
+                        return;
+                    }
+
+                    double p = this.player.y;
+                    this.requestedTeleportPosX = this.player.x;
+                    this.requestedTeleportPosY = this.player.y;
+                    this.requestedTeleportPosZ = this.player.z;
+                    double q = this.player.x;
+                    double r = this.player.y;
+                    double s = this.player.z;
+                    float t = this.player.yaw;
+                    float u = this.player.pitch;
+                    if (packet.isPositionChanged() && packet.getY() == -999.0) {
+                        packet.setPositionChanged(false);
+                    }
+
+                    if (packet.isPositionChanged()) {
+                        q = packet.getX();
+                        r = packet.getY();
+                        s = packet.getZ();
+                        if (Math.abs(packet.getX()) > 3.0E7 || Math.abs(packet.getZ()) > 3.0E7) {
+                            this.disconnect("Illegal position");
+                            return;
+                        }
+                    }
+
                     if (packet.isLookChanged()) {
-                        k = packet.getYaw();
-                        l = packet.getPitch();
+                        t = packet.getYaw();
+                        u = packet.getPitch();
+                    }
+
+                    this.player.tickPlayer();
+                    this.player.updatePositionAndAngles(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, t, u);
+                    if (!this.field_8944) {
+                        return;
+                    }
+
+                    double v = q - this.player.x;
+                    double w = r - this.player.y;
+                    double x = s - this.player.z;
+                    double y = this.player.velocityX * this.player.velocityX
+                        + this.player.velocityY * this.player.velocityY
+                        + this.player.velocityZ * this.player.velocityZ;
+                    double z = v * v + w * w + x * x;
+                    if (z - y > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.getTranslationKey()))) {
+                        LOGGER.warn(this.player.getTranslationKey() + " moved too quickly! " + v + "," + w + "," + x + " (" + v + ", " + w + ", " + x + ")");
+                        this.requestTeleport(
+                            this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch
+                        );
+                        return;
+                    }
+
+                    float ab = 0.0625F;
+                    boolean bl = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
+                    if (this.player.onGround && !packet.isOnGround() && w > 0.0) {
+                        this.player.jump();
+                    }
+
+                    this.player.move(v, w, x);
+                    this.player.onGround = packet.isOnGround();
+                    double bb = w;
+                    v = q - this.player.x;
+                    w = r - this.player.y;
+                    if (w > -0.5 || w < 0.5) {
+                        w = 0.0;
+                    }
+
+                    x = s - this.player.z;
+                    z = v * v + w * w + x * x;
+                    boolean bl2 = false;
+                    if (z > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
+                        bl2 = true;
+                        LOGGER.warn(this.player.getTranslationKey() + " moved wrongly!");
+                    }
+
+                    this.player.updatePositionAndAngles(q, r, s, t, u);
+                    this.player.method_3209(this.player.x - d, this.player.y - e, this.player.z - f);
+                    if (!this.player.noClip) {
+                        boolean bl3 = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
+                        if (bl && (bl2 || !bl3) && !this.player.isSleeping()) {
+                            this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, t, u);
+                            return;
+                        }
+                    }
+
+                    Box box = this.player.getBoundingBox().expand(ab, ab, ab).stretch(0.0, -0.55, 0.0);
+                    if (this.server.isFlightEnabled() || this.player.abilities.allowFlying || serverWorld.isBoxNotEmpty(box)) {
+                        this.field_8932 = 0;
+                    } else if (bb >= -0.03125) {
+                        this.field_8932++;
+                        if (this.field_8932 > 80) {
+                            LOGGER.warn(this.player.getTranslationKey() + " was kicked for floating too long!");
+                            this.disconnect("Flying is not enabled on this server");
+                            return;
+                        }
                     }
 
                     this.player.onGround = packet.isOnGround();
-                    this.player.tickPlayer();
-                    this.player.updatePositionAndAngles(m, n, o, k, l);
-                    if (this.player.vehicle != null) {
-                        this.player.vehicle.updatePassengerPosition();
-                    }
-
                     this.server.getPlayerManager().method_2003(this.player);
-                    if (this.player.vehicle != null) {
-                        if (g > 4.0) {
-                            Entity entity = this.player.vehicle;
-                            this.player.networkHandler.sendPacket(new EntityPositionS2CPacket(entity));
-                            this.requestTeleport(this.player.x, this.player.y, this.player.z, this.player.yaw, this.player.pitch);
-                        }
-
-                        this.player.vehicle.velocityDirty = true;
-                    }
-
-                    if (this.field_8944) {
-                        this.requestedTeleportPosX = this.player.x;
-                        this.requestedTeleportPosY = this.player.y;
-                        this.requestedTeleportPosZ = this.player.z;
-                    }
-
-                    serverWorld.checkChunk(this.player);
-                    return;
-                }
-
-                if (this.player.isSleeping()) {
-                    this.player.tickPlayer();
-                    this.player
-                        .updatePositionAndAngles(
-                            this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch
-                        );
-                    serverWorld.checkChunk(this.player);
-                    return;
-                }
-
-                double p = this.player.y;
-                this.requestedTeleportPosX = this.player.x;
-                this.requestedTeleportPosY = this.player.y;
-                this.requestedTeleportPosZ = this.player.z;
-                double q = this.player.x;
-                double r = this.player.y;
-                double s = this.player.z;
-                float t = this.player.yaw;
-                float u = this.player.pitch;
-                if (packet.isPositionChanged() && packet.getY() == -999.0) {
-                    packet.setPositionChanged(false);
-                }
-
-                if (packet.isPositionChanged()) {
-                    q = packet.getX();
-                    r = packet.getY();
-                    s = packet.getZ();
-                    if (Math.abs(packet.getX()) > 3.0E7 || Math.abs(packet.getZ()) > 3.0E7) {
-                        this.disconnect("Illegal position");
-                        return;
-                    }
-                }
-
-                if (packet.isLookChanged()) {
-                    t = packet.getYaw();
-                    u = packet.getPitch();
-                }
-
-                this.player.tickPlayer();
-                this.player.updatePositionAndAngles(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, t, u);
-                if (!this.field_8944) {
-                    return;
-                }
-
-                double v = q - this.player.x;
-                double w = r - this.player.y;
-                double x = s - this.player.z;
-                double y = this.player.velocityX * this.player.velocityX
-                    + this.player.velocityY * this.player.velocityY
-                    + this.player.velocityZ * this.player.velocityZ;
-                double z = v * v + w * w + x * x;
-                if (z - y > 100.0 && (!this.server.isSinglePlayer() || !this.server.getUserName().equals(this.player.getTranslationKey()))) {
-                    LOGGER.warn(this.player.getTranslationKey() + " moved too quickly! " + v + "," + w + "," + x + " (" + v + ", " + w + ", " + x + ")");
+                    this.player.handleFall(this.player.y - p, packet.isOnGround());
+                } else if (this.lastTickMovePacketsCount - this.field_11776 > 20) {
                     this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch);
-                    return;
                 }
-
-                float ab = 0.0625F;
-                boolean bl = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
-                if (this.player.onGround && !packet.isOnGround() && w > 0.0) {
-                    this.player.jump();
-                }
-
-                this.player.move(v, w, x);
-                this.player.onGround = packet.isOnGround();
-                double bb = w;
-                v = q - this.player.x;
-                w = r - this.player.y;
-                if (w > -0.5 || w < 0.5) {
-                    w = 0.0;
-                }
-
-                x = s - this.player.z;
-                z = v * v + w * w + x * x;
-                boolean bl2 = false;
-                if (z > 0.0625 && !this.player.isSleeping() && !this.player.interactionManager.isCreative()) {
-                    bl2 = true;
-                    LOGGER.warn(this.player.getTranslationKey() + " moved wrongly!");
-                }
-
-                this.player.updatePositionAndAngles(q, r, s, t, u);
-                this.player.method_3209(this.player.x - d, this.player.y - e, this.player.z - f);
-                if (!this.player.noClip) {
-                    boolean bl3 = serverWorld.doesBoxCollide(this.player, this.player.getBoundingBox().increment(ab, ab, ab)).isEmpty();
-                    if (bl && (bl2 || !bl3) && !this.player.isSleeping()) {
-                        this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, t, u);
-                        return;
-                    }
-                }
-
-                Box box = this.player.getBoundingBox().expand(ab, ab, ab).stretch(0.0, -0.55, 0.0);
-                if (this.server.isFlightEnabled() || this.player.abilities.allowFlying || serverWorld.isBoxNotEmpty(box)) {
-                    this.field_8932 = 0;
-                } else if (bb >= -0.03125) {
-                    this.field_8932++;
-                    if (this.field_8932 > 80) {
-                        LOGGER.warn(this.player.getTranslationKey() + " was kicked for floating too long!");
-                        this.disconnect("Flying is not enabled on this server");
-                        return;
-                    }
-                }
-
-                this.player.onGround = packet.isOnGround();
-                this.server.getPlayerManager().method_2003(this.player);
-                this.player.handleFall(this.player.y - p, packet.isOnGround());
-            } else if (this.lastTickMovePacketsCount - this.field_11776 > 20) {
-                this.requestTeleport(this.requestedTeleportPosX, this.requestedTeleportPosY, this.requestedTeleportPosZ, this.player.yaw, this.player.pitch);
             }
         }
     }
@@ -835,6 +855,17 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
                         nbtCompound2.remove("z");
                         itemStack.putSubNbt("BlockEntityTag", nbtCompound2);
                     }
+                }
+            }
+
+            if (itemStack != null && !this.server.getPlayerManager().isOperator(this.player.getGameProfile())) {
+                Item item = itemStack.getItem();
+                if (item instanceof SignItem) {
+                    ((SignItem)item).method_21794(itemStack);
+                }
+
+                if (item instanceof BlockItem && ((BlockItem)item).getBlock() == Blocks.COMMAND_BLOCK) {
+                    BlockItem.method_21797(itemStack);
                 }
             }
 

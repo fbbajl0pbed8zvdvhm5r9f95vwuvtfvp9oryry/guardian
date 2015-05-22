@@ -158,7 +158,7 @@ public class SignBlockEntity extends BlockEntity {
 
             @Override
             public boolean canUseCommand(int permissionLevel, String commandLiteral) {
-                return true;
+                return permissionLevel <= 2;
             }
 
             @Override
@@ -207,6 +207,23 @@ public class SignBlockEntity extends BlockEntity {
 
     public CommandStats getCommandStats() {
         return this.commandStats;
+    }
+
+    public static void method_21795(NbtCompound nbtCompound) {
+        for (int i = 0; i < 4; i++) {
+            String string = nbtCompound.getString("Text" + (i + 1));
+
+            Text text2;
+            try {
+                Text text = Text.Serializer.deserialize(string);
+                text2 = new LiteralText(text.asUnformattedString());
+            } catch (JsonParseException jsonParseException) {
+                text2 = new LiteralText(string);
+            }
+
+            String string2 = Text.Serializer.serialize(text2);
+            nbtCompound.putString("Text" + (i + 1), string2);
+        }
     }
 }
 

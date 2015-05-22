@@ -9,17 +9,17 @@ import org.apache.logging.log4j.Logger;
 
 public class EntityAttributes {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final EntityAttribute GENERIC_MAX_HEALTH = new ClampedEntityAttribute(null, "generic.maxHealth", 20.0, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute GENERIC_MAX_HEALTH = new ClampedEntityAttribute(null, "generic.maxHealth", 20.0, 0.0, 1024.0)
         .setName("Max Health")
         .setTracked(true);
     public static final EntityAttribute GENERIC_FOLLOW_RANGE = new ClampedEntityAttribute(null, "generic.followRange", 32.0, 0.0, 2048.0)
         .setName("Follow Range");
     public static final EntityAttribute GENERIC_KNOCKBACK_RESISTANCE = new ClampedEntityAttribute(null, "generic.knockbackResistance", 0.0, 0.0, 1.0)
         .setName("Knockback Resistance");
-    public static final EntityAttribute GENERIC_MOVEMENT_SPEED = new ClampedEntityAttribute(null, "generic.movementSpeed", 0.7F, 0.0, Double.MAX_VALUE)
+    public static final EntityAttribute GENERIC_MOVEMENT_SPEED = new ClampedEntityAttribute(null, "generic.movementSpeed", 0.7F, 0.0, 1024.0)
         .setName("Movement Speed")
         .setTracked(true);
-    public static final EntityAttribute GENERIC_ATTACK_DAMAGE = new ClampedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, Double.MAX_VALUE);
+    public static final EntityAttribute GENERIC_ATTACK_DAMAGE = new ClampedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, 2048.0);
 
     public static NbtList toNbt(AbstractEntityAttributeContainer container) {
         NbtList nbtList = new NbtList();
