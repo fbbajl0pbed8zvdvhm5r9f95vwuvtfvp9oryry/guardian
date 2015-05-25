@@ -39,7 +39,7 @@ public class PlaceableItem extends Item {
             if (world.setBlockState(blockPos, blockState2, 3)) {
                 blockState2 = world.getBlockState(blockPos);
                 if (blockState2.getBlock() == this.block) {
-                    BlockItem.setBlockNbt(world, blockPos, itemStack);
+                    BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack);
                     blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
                 }
 

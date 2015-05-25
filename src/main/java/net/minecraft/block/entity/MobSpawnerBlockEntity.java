@@ -65,6 +65,11 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         return this.spawner.doEvent(i) ? true : super.doEvent(i, j);
     }
 
+    @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
+
     public MobSpawner getSpawner() {
         return this.spawner;
     }

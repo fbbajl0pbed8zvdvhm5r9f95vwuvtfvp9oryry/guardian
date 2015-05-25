@@ -9,6 +9,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -47,7 +48,7 @@ public class BlockItem extends Item {
             if (world.setBlockState(blockPos, blockState2, 3)) {
                 blockState2 = world.getBlockState(blockPos);
                 if (blockState2.getBlock() == this.block) {
-                    setBlockNbt(world, blockPos, itemStack);
+                    setBlockNbt(world, playerEntity, blockPos, itemStack);
                     this.block.onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
                 }
 
@@ -68,10 +69,19 @@ public class BlockItem extends Item {
         }
     }
 
-    public static boolean setBlockNbt(World world, BlockPos blockPos, ItemStack itemStack) {
+    public static boolean setBlockNbt(World world, PlayerEntity playerEntity, BlockPos blockPos, ItemStack itemStack) {
+        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        if (minecraftServer == null) {
+            return false;
+        }
+
         if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
+                if (!world.isClient && blockEntity.requireOpForPlacingWithNbt() && !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())) {
+                    return false;
+                }
+
                 NbtCompound nbtCompound = new NbtCompound();
                 NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
                 blockEntity.writeNbt(nbtCompound);
@@ -127,12 +137,6 @@ public class BlockItem extends Item {
 
     public Block getBlock() {
         return this.block;
-    }
-
-    public static void m_8969214(ItemStack itemStack) {
-        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
-            itemStack.getNbt().remove("BlockEntityTag");
-        }
     }
 }
 
