@@ -193,6 +193,10 @@ public abstract class BlockEntity {
         this.pos = blockPos;
     }
 
+    public boolean requireOpForPlacingWithNbt() {
+        return false;
+    }
+
     static {
         register(FurnaceBlockEntity.class, "Furnace");
         register(ChestBlockEntity.class, "Chest");

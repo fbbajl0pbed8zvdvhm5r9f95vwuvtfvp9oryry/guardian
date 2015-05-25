@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
@@ -32,12 +31,9 @@ import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.TraderMenu;
 import net.minecraft.inventory.slot.InventorySlot;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.BookAndQuillItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SignItem;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtString;
@@ -874,17 +870,6 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         nbtCompound2.remove("z");
                         itemStack.addToNbt("BlockEntityTag", nbtCompound2);
                     }
-                }
-            }
-
-            if (itemStack != null && !this.server.getPlayerManager().isOp(this.player.getGameProfile())) {
-                Item item = itemStack.getItem();
-                if (item instanceof SignItem) {
-                    ((SignItem)item).m_96930865(itemStack);
-                }
-
-                if (item instanceof BlockItem && ((BlockItem)item).getBlock() == Blocks.COMMAND_BLOCK) {
-                    BlockItem.m_28980341(itemStack);
                 }
             }
 

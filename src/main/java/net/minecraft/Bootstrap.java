@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CommandBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.LiquidBlock;
@@ -35,7 +34,6 @@ import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
@@ -418,33 +416,6 @@ public class Bootstrap {
                 } else {
                     iBlockSource.getWorld().doEvent(1001, iBlockSource.getPos(), 0);
                 }
-            }
-        });
-        DispenserBlock.BEHAVIORS.put(Item.byBlock(Blocks.COMMAND_BLOCK), new DispenseItemBehavior() {
-            @Override
-            protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                World world = iBlockSource.getWorld();
-                BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
-                if (world.isAir(blockPos)) {
-                    if (!world.isClient) {
-                        BlockState blockState = Blocks.COMMAND_BLOCK.defaultState().set(CommandBlock.TRIGGERED, false);
-                        world.setBlockState(blockPos, blockState, 3);
-                        BlockItem.setBlockNbt(world, blockPos, itemStack);
-                        world.updateNeighbors(iBlockSource.getPos(), iBlockSource.getBlock());
-                    }
-
-                    itemStack.size--;
-                }
-
-                return itemStack;
-            }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-            }
-
-            @Override
-            protected void doWorldEvent(IBlockSource iBlockSource, Direction direction) {
             }
         });
     }

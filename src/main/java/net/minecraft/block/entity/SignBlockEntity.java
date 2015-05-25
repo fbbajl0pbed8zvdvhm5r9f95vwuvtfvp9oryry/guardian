@@ -120,6 +120,11 @@ public class SignBlockEntity extends BlockEntity {
         return new SignUpdateS2CPacket(this.world, this.pos, texts);
     }
 
+    @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
+
     public boolean isEditable() {
         return this.editable;
     }
@@ -207,23 +212,6 @@ public class SignBlockEntity extends BlockEntity {
 
     public CommandResults getCommandResults() {
         return this.commandResults;
-    }
-
-    public static void m_72689010(NbtCompound nbtCompound) {
-        for (int i = 0; i < 4; i++) {
-            String string = nbtCompound.getString("Text" + (i + 1));
-
-            Text text2;
-            try {
-                Text text = Text.Serializer.fromJson(string);
-                text2 = new LiteralText(text.getString());
-            } catch (JsonParseException jsonParseException) {
-                text2 = new LiteralText(string);
-            }
-
-            String string2 = Text.Serializer.toJson(text2);
-            nbtCompound.putString("Text" + (i + 1), string2);
-        }
     }
 }
 
