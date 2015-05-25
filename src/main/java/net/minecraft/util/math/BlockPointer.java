@@ -1,6 +1,5 @@
 package net.minecraft.util.math;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 
 public interface BlockPointer extends WorldPositionPointer {
@@ -14,8 +13,6 @@ public interface BlockPointer extends WorldPositionPointer {
     double getZ();
 
     BlockPos getBlockPos();
-
-    Block method_21796();
 
     int getBlockStateData();
 

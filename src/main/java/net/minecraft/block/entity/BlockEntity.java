@@ -193,6 +193,10 @@ public abstract class BlockEntity {
         this.pos = pos;
     }
 
+    public boolean shouldNotCopyNbtFromItem() {
+        return false;
+    }
+
     static {
         registerBlockEntity(FurnaceBlockEntity.class, "Furnace");
         registerBlockEntity(ChestBlockEntity.class, "Chest");

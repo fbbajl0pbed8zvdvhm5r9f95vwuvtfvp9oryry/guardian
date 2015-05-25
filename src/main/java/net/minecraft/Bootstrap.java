@@ -9,7 +9,6 @@ import net.minecraft.block.AbstractFluidBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.CommandBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.FireBlock;
 import net.minecraft.block.PumpkinBlock;
@@ -35,7 +34,6 @@ import net.minecraft.entity.thrown.ExperienceBottleEntity;
 import net.minecraft.entity.thrown.PotionEntity;
 import net.minecraft.entity.thrown.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -103,7 +101,7 @@ public class Bootstrap {
             }
         });
         DispenserBlock.SPECIAL_ITEMS.put(Items.POTION, new DispenserBehavior() {
-            private final ItemDispenserBehavior field_11739 = new ItemDispenserBehavior();
+            private final ItemDispenserBehavior dispenserBehavior = new ItemDispenserBehavior();
 
             @Override
             public ItemStack dispense(BlockPointer pointer, final ItemStack stack) {
@@ -122,7 +120,7 @@ public class Bootstrap {
                     protected float getForce() {
                         return super.getForce() * 1.25F;
                     }
-                }).dispense(pointer, stack) : this.field_11739.dispense(pointer, stack);
+                }).dispense(pointer, stack) : this.dispenserBehavior.dispense(pointer, stack);
             }
         });
         DispenserBlock.SPECIAL_ITEMS.put(Items.SPAWN_EGG, new ItemDispenserBehavior() {
@@ -183,7 +181,7 @@ public class Bootstrap {
             }
         });
         DispenserBlock.SPECIAL_ITEMS.put(Items.BOAT, new ItemDispenserBehavior() {
-            private final ItemDispenserBehavior field_11742 = new ItemDispenserBehavior();
+            private final ItemDispenserBehavior behavior = new ItemDispenserBehavior();
 
             @Override
             public ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
@@ -199,7 +197,7 @@ public class Bootstrap {
                     g = 1.0;
                 } else {
                     if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getBlock().getMaterial())) {
-                        return this.field_11742.dispense(pointer, stack);
+                        return this.behavior.dispense(pointer, stack);
                     }
 
                     g = 0.0;
@@ -418,33 +416,6 @@ public class Bootstrap {
                 } else {
                     pointer.getWorld().syncGlobalEvent(1001, pointer.getBlockPos(), 0);
                 }
-            }
-        });
-        DispenserBlock.SPECIAL_ITEMS.put(Item.fromBlock(Blocks.COMMAND_BLOCK), new ItemDispenserBehavior() {
-            @Override
-            protected ItemStack dispenseSilently(BlockPointer pointer, ItemStack stack) {
-                World world = pointer.getWorld();
-                BlockPos blockPos = pointer.getBlockPos().offset(DispenserBlock.getDirection(pointer.getBlockStateData()));
-                if (world.isAir(blockPos)) {
-                    if (!world.isClient) {
-                        BlockState blockState = Blocks.COMMAND_BLOCK.getDefaultState().with(CommandBlock.TRIGGERED, false);
-                        world.setBlockState(blockPos, blockState, 3);
-                        BlockItem.method_11270(world, blockPos, stack);
-                        world.updateNeighborsAlways(pointer.getBlockPos(), pointer.method_21796());
-                    }
-
-                    stack.count--;
-                }
-
-                return stack;
-            }
-
-            @Override
-            protected void playSound(BlockPointer pointer) {
-            }
-
-            @Override
-            protected void spawnParticles(BlockPointer pointer, Direction side) {
             }
         });
     }

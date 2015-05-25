@@ -64,6 +64,11 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         return this.behaviorHandler.handleStatus(code) ? true : super.onBlockAction(code, data);
     }
 
+    @Override
+    public boolean shouldNotCopyNbtFromItem() {
+        return true;
+    }
+
     public SpawnerBlockEntityBehavior getLogic() {
         return this.behaviorHandler;
     }

@@ -1,6 +1,5 @@
 package net.minecraft.util.math;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.world.World;
@@ -37,11 +36,6 @@ public class BlockPointerImpl implements BlockPointer {
     @Override
     public BlockPos getBlockPos() {
         return this.pos;
-    }
-
-    @Override
-    public Block method_21796() {
-        return this.world.getBlockState(this.pos).getBlock();
     }
 
     @Override

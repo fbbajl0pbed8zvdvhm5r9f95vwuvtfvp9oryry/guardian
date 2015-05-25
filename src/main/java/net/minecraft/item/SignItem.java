@@ -7,7 +7,6 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -51,23 +50,11 @@ public class SignItem extends Item {
 
         itemStack.count--;
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof SignBlockEntity && !BlockItem.method_11270(world, pos, itemStack)) {
+        if (blockEntity instanceof SignBlockEntity && !BlockItem.setBlockEntityNbt(world, player, pos, itemStack)) {
             player.openEditSignScreen((SignBlockEntity)blockEntity);
         }
 
         return true;
-    }
-
-    public void method_21794(ItemStack itemStack) {
-        if (itemStack.getItem() == this) {
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound != null) {
-                if (nbtCompound.contains("BlockEntityTag", 10)) {
-                    NbtCompound nbtCompound2 = nbtCompound.getCompound("BlockEntityTag");
-                    SignBlockEntity.method_21795(nbtCompound2);
-                }
-            }
-        }
     }
 }
 

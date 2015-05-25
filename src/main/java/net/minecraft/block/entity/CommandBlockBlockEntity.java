@@ -82,6 +82,11 @@ public class CommandBlockBlockEntity extends BlockEntity {
         return new BlockEntityUpdateS2CPacket(this.pos, 2, nbtCompound);
     }
 
+    @Override
+    public boolean shouldNotCopyNbtFromItem() {
+        return true;
+    }
+
     public CommandBlockExecutor getCommandExecutor() {
         return this.executor;
     }

@@ -10,6 +10,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.itemgroup.ItemGroup;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -48,7 +49,7 @@ public class BlockItem extends Item {
             if (world.setBlockState(pos, blockState2, 3)) {
                 blockState2 = world.getBlockState(pos);
                 if (blockState2.getBlock() == this.block) {
-                    method_11270(world, pos, itemStack);
+                    setBlockEntityNbt(world, player, pos, itemStack);
                     this.block.onPlaced(world, pos, blockState2, player, itemStack);
                 }
 
@@ -69,18 +70,27 @@ public class BlockItem extends Item {
         }
     }
 
-    public static boolean method_11270(World world, BlockPos blockPos, ItemStack itemStack) {
+    public static boolean setBlockEntityNbt(World world, PlayerEntity player, BlockPos pos, ItemStack itemStack) {
+        MinecraftServer minecraftServer = MinecraftServer.getServer();
+        if (minecraftServer == null) {
+            return false;
+        }
+
         if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity != null) {
+                if (!world.isClient && blockEntity.shouldNotCopyNbtFromItem() && !minecraftServer.getPlayerManager().isOperator(player.getGameProfile())) {
+                    return false;
+                }
+
                 NbtCompound nbtCompound = new NbtCompound();
                 NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
                 blockEntity.toNbt(nbtCompound);
                 NbtCompound nbtCompound3 = (NbtCompound)itemStack.getNbt().get("BlockEntityTag");
                 nbtCompound.copyFrom(nbtCompound3);
-                nbtCompound.putInt("x", blockPos.getX());
-                nbtCompound.putInt("y", blockPos.getY());
-                nbtCompound.putInt("z", blockPos.getZ());
+                nbtCompound.putInt("x", pos.getX());
+                nbtCompound.putInt("y", pos.getY());
+                nbtCompound.putInt("z", pos.getZ());
                 if (!nbtCompound.equals(nbtCompound2)) {
                     blockEntity.fromNbt(nbtCompound);
                     blockEntity.markDirty();
@@ -128,12 +138,6 @@ public class BlockItem extends Item {
 
     public Block getBlock() {
         return this.block;
-    }
-
-    public static void method_21797(ItemStack itemStack) {
-        if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
-            itemStack.getNbt().remove("BlockEntityTag");
-        }
     }
 }
 
