@@ -17,7 +17,6 @@ import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.URL;
-import java.net.URLConnection;
 import java.net.URLEncoder;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -119,98 +118,120 @@ public class NetworkUtils {
         final ProgressListener progressListener,
         final Proxy clientProxy
     ) {
-        return (ListenableFuture<Object>)downloadExecutor.submit(
-            new Runnable() {
-                @Override
-                public void run() {
-                    InputStream inputStream = null;
-                    OutputStream outputStream = null;
-                    if (progressListener != null) {
-                        progressListener.setTitleAndTask("Downloading Resource Pack");
-                        progressListener.setTask("Making Request...");
+        return (ListenableFuture<Object>)downloadExecutor.submit(new Runnable() {
+            @Override
+            public void run() {
+                HttpURLConnection httpURLConnection = null;
+                InputStream inputStream = null;
+                OutputStream outputStream = null;
+                if (progressListener != null) {
+                    progressListener.setTitleAndTask("Downloading Resource Pack");
+                    progressListener.setTask("Making Request...");
+                }
+
+                try {
+                    byte[] bs = new byte[4096];
+                    URL uRL = new URL(url);
+                    httpURLConnection = (HttpURLConnection)uRL.openConnection(clientProxy);
+                    float f = 0.0F;
+                    float g = sessionInfo.entrySet().size();
+
+                    for (Entry<String, String> entry : sessionInfo.entrySet()) {
+                        httpURLConnection.setRequestProperty(entry.getKey(), entry.getValue());
+                        if (progressListener != null) {
+                            progressListener.setProgressPercentage((int)(++f / g * 100.0F));
+                        }
                     }
 
-                    try {
-                        try {
-                            byte[] bs = new byte[4096];
-                            URL uRL = new URL(url);
-                            URLConnection uRLConnection = uRL.openConnection(clientProxy);
-                            float f = 0.0F;
-                            float g = sessionInfo.entrySet().size();
+                    inputStream = httpURLConnection.getInputStream();
+                    g = httpURLConnection.getContentLength();
+                    int i = httpURLConnection.getContentLength();
+                    if (progressListener != null) {
+                        progressListener.setTask(String.format("Downloading file (%.2f MB)...", g / 1000.0F / 1000.0F));
+                    }
 
-                            for (Entry<String, String> entry : sessionInfo.entrySet()) {
-                                uRLConnection.setRequestProperty(entry.getKey(), entry.getValue());
-                                if (progressListener != null) {
-                                    progressListener.setProgressPercentage((int)(++f / g * 100.0F));
-                                }
-                            }
-
-                            inputStream = uRLConnection.getInputStream();
-                            g = uRLConnection.getContentLength();
-                            int i = uRLConnection.getContentLength();
-                            if (progressListener != null) {
-                                progressListener.setTask(String.format("Downloading file (%.2f MB)...", g / 1000.0F / 1000.0F));
-                            }
-
-                            if (resourcePackFile.exists()) {
-                                long l = resourcePackFile.length();
-                                if (l == i) {
-                                    if (progressListener != null) {
-                                        progressListener.setDone();
-                                    }
-
-                                    return;
-                                }
-
-                                NetworkUtils.LOGGER
-                                    .warn("Deleting " + resourcePackFile + " as it does not match what we currently have (" + i + " vs our " + l + ").");
-                                FileUtils.deleteQuietly(resourcePackFile);
-                            } else if (resourcePackFile.getParentFile() != null) {
-                                resourcePackFile.getParentFile().mkdirs();
-                            }
-
-                            outputStream = new DataOutputStream(new FileOutputStream(resourcePackFile));
-                            if (timeout > 0 && g > timeout) {
-                                if (progressListener != null) {
-                                    progressListener.setDone();
-                                }
-
-                                throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + timeout + ")");
-                            }
-
-                            int j = 0;
-
-                            while ((j = inputStream.read(bs)) >= 0) {
-                                f += j;
-                                if (progressListener != null) {
-                                    progressListener.setProgressPercentage((int)(f / g * 100.0F));
-                                }
-
-                                if (timeout > 0 && f > timeout) {
-                                    if (progressListener != null) {
-                                        progressListener.setDone();
-                                    }
-
-                                    throw new IOException("Filesize was bigger than maximum allowed (got >= " + f + ", limit was " + timeout + ")");
-                                }
-
-                                outputStream.write(bs, 0, j);
-                            }
-
+                    if (resourcePackFile.exists()) {
+                        long l = resourcePackFile.length();
+                        if (l == i) {
                             if (progressListener != null) {
                                 progressListener.setDone();
-                                return;
                             }
-                        } catch (Throwable throwable) {
-                            throwable.printStackTrace();
+
+                            return;
                         }
-                    } finally {
-                        IOUtils.closeQuietly(inputStream);
-                        IOUtils.closeQuietly(outputStream);
+
+                        NetworkUtils.LOGGER.warn("Deleting " + resourcePackFile + " as it does not match what we currently have (" + i + " vs our " + l + ").");
+                        FileUtils.deleteQuietly(resourcePackFile);
+                    } else if (resourcePackFile.getParentFile() != null) {
+                        resourcePackFile.getParentFile().mkdirs();
                     }
+
+                    outputStream = new DataOutputStream(new FileOutputStream(resourcePackFile));
+                    if (timeout > 0 && g > timeout) {
+                        if (progressListener != null) {
+                            progressListener.setDone();
+                        }
+
+                        throw new IOException("Filesize is bigger than maximum allowed (file is " + f + ", limit is " + timeout + ")");
+                    }
+
+                    int j = 0;
+
+                    while (true) {
+                        if ((j = inputStream.read(bs)) < 0) {
+                            if (progressListener != null) {
+                                progressListener.setDone();
+                            }
+
+                            return;
+                        }
+
+                        f += j;
+                        if (progressListener != null) {
+                            progressListener.setProgressPercentage((int)(f / g * 100.0F));
+                        }
+
+                        if (timeout > 0 && f > timeout) {
+                            if (progressListener != null) {
+                                progressListener.setDone();
+                            }
+
+                            throw new IOException("Filesize was bigger than maximum allowed (got >= " + f + ", limit was " + timeout + ")");
+                        }
+
+                        if (Thread.interrupted()) {
+                            NetworkUtils.LOGGER.error("INTERRUPTED");
+                            if (progressListener != null) {
+                                progressListener.setDone();
+                            }
+                            break;
+                        }
+
+                        outputStream.write(bs, 0, j);
+                    }
+                } catch (Throwable throwable) {
+                    throwable.printStackTrace();
+                    if (httpURLConnection != null) {
+                        InputStream inputStream2 = httpURLConnection.getErrorStream();
+
+                        try {
+                            NetworkUtils.LOGGER.error(IOUtils.toString(inputStream2));
+                        } catch (IOException iOException) {
+                            iOException.printStackTrace();
+                        }
+                    }
+
+                    if (progressListener != null) {
+                        progressListener.setDone();
+                    }
+
+                    return;
+                } finally {
+                    IOUtils.closeQuietly(inputStream);
+                    IOUtils.closeQuietly(outputStream);
                 }
             }
-        );
+        });
     }
 
     @Environment(EnvType.CLIENT)

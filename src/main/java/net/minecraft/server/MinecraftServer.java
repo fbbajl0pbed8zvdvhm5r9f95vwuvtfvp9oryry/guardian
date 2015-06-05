@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
                 this.timeReference = getTimeMillis();
                 long l = 0L;
                 this.serverMetadata.setDescription(new LiteralText(this.motd));
-                this.serverMetadata.setVersion(new ServerMetadata.Version("1.8.6", 47));
+                this.serverMetadata.setVersion(new ServerMetadata.Version("1.8.7", 47));
                 this.setServerMeta(this.serverMetadata);
 
                 while (this.running) {
@@ -769,7 +769,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Thread
     }
 
     public String getVersion() {
-        return "1.8.6";
+        return "1.8.7";
     }
 
     public int getCurrentPlayerCount() {

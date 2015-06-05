@@ -493,7 +493,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.6");
+        Display.setTitle("Minecraft 1.8.7");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1768,11 +1768,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         }
 
         if (world == null && this.world != null) {
-            if (this.loader.getServerContainer() != null) {
-                this.loader.clear();
-                this.reloadResourcesConcurrently();
-            }
-
+            this.loader.clear();
             this.inGameHud.resetDebugHudChunk();
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
@@ -2453,7 +2449,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.6");
+        map.put("X-Minecraft-Version", "1.8.7");
         return map;
     }
 

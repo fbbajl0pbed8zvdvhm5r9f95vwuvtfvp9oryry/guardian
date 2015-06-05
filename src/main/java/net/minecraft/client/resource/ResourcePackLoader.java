@@ -33,6 +33,8 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Identifier;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.io.comparator.LastModifiedFileComparator;
+import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -142,16 +144,7 @@ public class ResourcePackLoader {
         if (hash.matches("^[a-f0-9]{40}$")) {
             string = hash;
         } else {
-            string = url.substring(url.lastIndexOf("/") + 1);
-            if (string.contains("?")) {
-                string = string.substring(0, string.indexOf("?"));
-            }
-
-            if (!string.endsWith(".zip")) {
-                return Futures.immediateFailedFuture(new IllegalArgumentException("Invalid filename; must end in .zip"));
-            }
-
-            string = "legacy_" + string.replaceAll("\\W", "");
+            string = "legacy";
         }
 
         final File file = new File(this.serverResourcePackDir, string);
@@ -174,6 +167,7 @@ public class ResourcePackLoader {
                 }
             }
 
+            this.deleteOldServerPack();
             final ProgressScreen progressScreen = new ProgressScreen();
             Map<String, String> map = MinecraftClient.getSessionInfoMap();
             final MinecraftClient minecraftClient = MinecraftClient.getInstance();
@@ -203,6 +197,19 @@ public class ResourcePackLoader {
         }
     }
 
+    private void deleteOldServerPack() {
+        List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverResourcePackDir, TrueFileFilter.TRUE, null));
+        Collections.sort(list, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
+        int i = 0;
+
+        for (File file : list) {
+            if (i++ >= 10) {
+                LOGGER.info("Deleting old server resource pack " + file.getName());
+                FileUtils.deleteQuietly(file);
+            }
+        }
+    }
+
     public ListenableFuture<Object> loadServerPack(File packZip) {
         this.serverContainer = new ZipResourcePack(packZip);
         return MinecraftClient.getInstance().reloadResourcesConcurrently();
@@ -222,6 +229,7 @@ public class ResourcePackLoader {
 
             this.downloadTask = null;
             this.serverContainer = null;
+            MinecraftClient.getInstance().reloadResourcesConcurrently();
         } finally {
             this.lock.unlock();
         }

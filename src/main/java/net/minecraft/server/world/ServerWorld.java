@@ -539,9 +539,6 @@ public class ServerWorld extends World implements ThreadExecutor {
                 iterator = this.scheduledTicks.iterator();
             } else {
                 iterator = this.field_6729.iterator();
-                if (!this.field_6729.isEmpty()) {
-                    LOGGER.debug("toBeTicked = " + this.field_6729.size());
-                }
             }
 
             while (iterator.hasNext()) {

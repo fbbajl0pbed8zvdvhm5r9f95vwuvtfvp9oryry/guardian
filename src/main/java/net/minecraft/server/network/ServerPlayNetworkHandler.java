@@ -909,7 +909,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketListener, Ticka
             Text[] texts = packet.getText();
 
             for (int i = 0; i < texts.length; i++) {
-                signBlockEntity.text[i] = new LiteralText(texts[i].asUnformattedString());
+                signBlockEntity.text[i] = new LiteralText(Formatting.strip(texts[i].asUnformattedString()));
             }
 
             signBlockEntity.markDirty();

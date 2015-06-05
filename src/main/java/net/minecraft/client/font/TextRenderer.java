@@ -9,6 +9,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -263,7 +264,7 @@ public class TextRenderer implements ResourceReloadListener {
         for (int i = 0; i < text.length(); i++) {
             char c = text.charAt(i);
             if (c == 167 && i + 1 < text.length()) {
-                int j = "0123456789abcdefklmnor".indexOf(text.toLowerCase().charAt(i + 1));
+                int j = "0123456789abcdefklmnor".indexOf(text.toLowerCase(Locale.ENGLISH).charAt(i + 1));
                 if (j < 16) {
                     this.obfuscated = false;
                     this.bold = false;

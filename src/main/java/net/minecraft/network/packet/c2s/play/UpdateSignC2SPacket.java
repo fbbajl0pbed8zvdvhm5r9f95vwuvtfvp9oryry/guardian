@@ -28,7 +28,9 @@ public class UpdateSignC2SPacket implements Packet<ServerPlayPacketListener> {
         this.text = new Text[4];
 
         for (int i = 0; i < 4; i++) {
-            this.text[i] = buf.readText();
+            String string = buf.readString(384);
+            Text text = Text.Serializer.deserialize(string);
+            this.text[i] = text;
         }
     }
 
@@ -37,7 +39,9 @@ public class UpdateSignC2SPacket implements Packet<ServerPlayPacketListener> {
         buf.writeBlockPos(this.signPos);
 
         for (int i = 0; i < 4; i++) {
-            buf.writeText(this.text[i]);
+            Text text = this.text[i];
+            String string = Text.Serializer.serialize(text);
+            buf.writeString(string);
         }
     }
 
