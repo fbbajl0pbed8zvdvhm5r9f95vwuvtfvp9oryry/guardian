@@ -928,7 +928,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             Text[] texts = signUpdateC2SPacket.getLines();
 
             for (int i = 0; i < texts.length; i++) {
-                signBlockEntity.lines[i] = new LiteralText(texts[i].getString());
+                signBlockEntity.lines[i] = new LiteralText(Formatting.strip(texts[i].getString()));
             }
 
             signBlockEntity.markDirty();
