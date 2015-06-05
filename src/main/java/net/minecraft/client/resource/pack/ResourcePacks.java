@@ -32,6 +32,8 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.HttpUtil;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.io.comparator.LastModifiedFileComparator;
+import org.apache.commons.io.filefilter.TrueFileFilter;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -141,16 +143,7 @@ public class ResourcePacks {
         if (string2.matches("^[a-f0-9]{40}$")) {
             string3 = string2;
         } else {
-            string3 = string.substring(string.lastIndexOf("/") + 1);
-            if (string3.contains("?")) {
-                string3 = string3.substring(0, string3.indexOf("?"));
-            }
-
-            if (!string3.endsWith(".zip")) {
-                return Futures.immediateFailedFuture(new IllegalArgumentException("Invalid filename; must end in .zip"));
-            }
-
-            string3 = "legacy_" + string3.replaceAll("\\W", "");
+            string3 = "legacy";
         }
 
         final File file = new File(this.serverPackDir, string3);
@@ -173,6 +166,7 @@ public class ResourcePacks {
                 }
             }
 
+            this.clearOldDownloads();
             final ProgressScreen progressScreen = new ProgressScreen();
             Map<String, String> map = Minecraft.getHttpRequestProperties();
             final Minecraft minecraft = Minecraft.getInstance();
@@ -202,6 +196,19 @@ public class ResourcePacks {
         }
     }
 
+    private void clearOldDownloads() {
+        List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, null));
+        Collections.sort(list, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
+        int i = 0;
+
+        for (File file : list) {
+            if (i++ >= 10) {
+                LOGGER.info("Deleting old server resource pack " + file.getName());
+                FileUtils.deleteQuietly(file);
+            }
+        }
+    }
+
     public ListenableFuture<Object> applyServerPack(File file) {
         this.serverPack = new ZippedResourcePack(file);
         return Minecraft.getInstance().reloadResourcesAsync();
@@ -221,6 +228,7 @@ public class ResourcePacks {
 
             this.serverPackFuture = null;
             this.serverPack = null;
+            Minecraft.getInstance().reloadResourcesAsync();
         } finally {
             this.lock.unlock();
         }

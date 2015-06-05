@@ -491,7 +491,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.6");
+        Display.setTitle("Minecraft 1.8.7");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1765,11 +1765,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         if (clientWorld == null && this.world != null) {
-            if (this.resourcePacks.getServerPack() != null) {
-                this.resourcePacks.removeServerPack();
-                this.reloadResourcesAsync();
-            }
-
+            this.resourcePacks.removeServerPack();
             this.gui.resetPlayerTabOverlay();
             this.setCurrentServerEntry(null);
             this.isIntegratedServerRunning = false;
@@ -2450,7 +2446,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.6");
+        map.put("X-Minecraft-Version", "1.8.7");
         return map;
     }
 

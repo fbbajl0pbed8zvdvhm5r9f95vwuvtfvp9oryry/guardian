@@ -28,7 +28,9 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
         this.lines = new Text[4];
 
         for (int i = 0; i < 4; i++) {
-            this.lines[i] = packetByteBuf.readText();
+            String string = packetByteBuf.readString(384);
+            Text text = Text.Serializer.fromJson(string);
+            this.lines[i] = text;
         }
     }
 
@@ -37,7 +39,9 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
         packetByteBuf.writeBlockPos(this.pos);
 
         for (int i = 0; i < 4; i++) {
-            packetByteBuf.writeText(this.lines[i]);
+            Text text = this.lines[i];
+            String string = Text.Serializer.toJson(text);
+            packetByteBuf.writeString(string);
         }
     }
 

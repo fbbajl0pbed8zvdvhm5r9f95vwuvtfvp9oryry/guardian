@@ -534,9 +534,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 iterator = this.scheduledTicksInOrder.iterator();
             } else {
                 iterator = this.scheduledTicksThisTick.iterator();
-                if (!this.scheduledTicksThisTick.isEmpty()) {
-                    LOGGER.debug("toBeTicked = " + this.scheduledTicksThisTick.size());
-                }
             }
 
             while (iterator.hasNext()) {
