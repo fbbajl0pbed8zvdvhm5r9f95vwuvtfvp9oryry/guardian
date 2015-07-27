@@ -5,14 +5,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiElement;
+import net.minecraft.client.gui.screen.ConfirmScreen;
+import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ResourcePacksScreen;
 import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.resource.language.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     private static final Identifier RESOURCE_PACKS_LOCATION = new Identifier("textures/gui/resource_packs.png");
+    private static final Text INCOMPATIBLE_GENERIC = new TranslatableText("resourcePack.incompatible");
+    private static final Text INCOMPATIBLE_TOO_OLD = new TranslatableText("resourcePack.incompatible.old");
+    private static final Text INCOMPATIBLE_TOO_NEW = new TranslatableText("resourcePack.incompatible.new");
     protected final Minecraft minecraft;
     protected final ResourcePacksScreen parent;
 
@@ -23,24 +31,40 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
 
     @Override
     public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
+        int p = this.getFormat();
+        if (p != 1) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GuiElement.fill(j - 1, k - 1, j + l - 9, k + m + 1, -8978432);
+        }
+
         this.bindIcon();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
+        String string = this.getName();
+        String string2 = this.getDescription();
         if ((this.minecraft.options.touchscreen || bl) && this.canMove()) {
             this.minecraft.getTextureManager().bind(RESOURCE_PACKS_LOCATION);
             GuiElement.fill(j, k, j + 32, k + 32, -1601138544);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            int p = n - j;
-            int q = o - k;
+            int q = n - j;
+            int r = o - k;
+            if (p < 1) {
+                string = INCOMPATIBLE_GENERIC.getFormattedString();
+                string2 = INCOMPATIBLE_TOO_OLD.getFormattedString();
+            } else if (p > 1) {
+                string = INCOMPATIBLE_GENERIC.getFormattedString();
+                string2 = INCOMPATIBLE_TOO_NEW.getFormattedString();
+            }
+
             if (this.canMoveRight()) {
-                if (p < 32) {
+                if (q < 32) {
                     GuiElement.drawTexture(j, k, 0.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                 } else {
                     GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 256.0F, 256.0F);
                 }
             } else {
                 if (this.canMoveLeft()) {
-                    if (p < 16) {
+                    if (q < 16) {
                         GuiElement.drawTexture(j, k, 32.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(j, k, 32.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -48,7 +72,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                 }
 
                 if (this.canMoveUp()) {
-                    if (p < 32 && p > 16 && q < 16) {
+                    if (q < 32 && q > 16 && r < 16) {
                         GuiElement.drawTexture(j, k, 96.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(j, k, 96.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -56,7 +80,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                 }
 
                 if (this.canMoveDown()) {
-                    if (p < 32 && p > 16 && q > 16) {
+                    if (q < 32 && q > 16 && r > 16) {
                         GuiElement.drawTexture(j, k, 64.0F, 32.0F, 32, 32, 256.0F, 256.0F);
                     } else {
                         GuiElement.drawTexture(j, k, 64.0F, 0.0F, 32, 32, 256.0F, 256.0F);
@@ -65,19 +89,20 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
             }
         }
 
-        String string = this.getName();
-        int r = this.minecraft.textRenderer.getWidth(string);
-        if (r > 157) {
+        int s = this.minecraft.textRenderer.getWidth(string);
+        if (s > 157) {
             string = this.minecraft.textRenderer.trim(string, 157 - this.minecraft.textRenderer.getWidth("...")) + "...";
         }
 
         this.minecraft.textRenderer.drawWithShadow(string, j + 32 + 2, k + 1, 16777215);
-        List<String> list = this.minecraft.textRenderer.split(this.getDescription(), 157);
+        List<String> list = this.minecraft.textRenderer.split(string2, 157);
 
-        for (int s = 0; s < 2 && s < list.size(); s++) {
-            this.minecraft.textRenderer.drawWithShadow(list.get(s), j + 32 + 2, k + 12 + 10 * s, 8421504);
+        for (int t = 0; t < 2 && t < list.size(); t++) {
+            this.minecraft.textRenderer.drawWithShadow(list.get(t), j + 32 + 2, k + 12 + 10 * t, 8421504);
         }
     }
+
+    protected abstract int getFormat();
 
     protected abstract String getDescription();
 
@@ -113,9 +138,27 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
     public boolean mouseClicked(int i, int j, int k, int l, int m, int n) {
         if (this.canMove() && m <= 32) {
             if (this.canMoveRight()) {
-                this.parent.getSiblingPacks(this).remove(this);
-                this.parent.getAppliedPacks().add(0, this);
                 this.parent.setChanged();
+                int o = this.getFormat();
+                if (o != 1) {
+                    String string = I18n.translate("resourcePack.incompatible.confirm.title");
+                    String string2 = I18n.translate("resourcePack.incompatible.confirm." + (o > 1 ? "new" : "old"));
+                    this.minecraft.openScreen(new ConfirmScreen(new ConfirmationListener() {
+                        @Override
+                        public void confirmResult(boolean bl, int ix) {
+                            List<ResourcePackEntry> list = ResourcePackEntry.this.parent.getSiblingPacks(ResourcePackEntry.this);
+                            ResourcePackEntry.this.minecraft.openScreen(ResourcePackEntry.this.parent);
+                            if (bl) {
+                                list.remove(ResourcePackEntry.this);
+                                ResourcePackEntry.this.parent.getAppliedPacks().add(0, ResourcePackEntry.this);
+                            }
+                        }
+                    }, string, string2, 0));
+                } else {
+                    this.parent.getSiblingPacks(this).remove(this);
+                    this.parent.getAppliedPacks().add(0, this);
+                }
+
                 return true;
             }
 
@@ -128,18 +171,18 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
 
             if (m > 16 && n < 16 && this.canMoveUp()) {
                 List<ResourcePackEntry> list = this.parent.getSiblingPacks(this);
-                int o = list.indexOf(this);
+                int p = list.indexOf(this);
                 list.remove(this);
-                list.add(o - 1, this);
+                list.add(p - 1, this);
                 this.parent.setChanged();
                 return true;
             }
 
             if (m > 16 && n > 16 && this.canMoveDown()) {
                 List<ResourcePackEntry> list2 = this.parent.getSiblingPacks(this);
-                int p = list2.indexOf(this);
+                int q = list2.indexOf(this);
                 list2.remove(this);
-                list2.add(p + 1, this);
+                list2.add(q + 1, this);
                 this.parent.setChanged();
                 return true;
             }

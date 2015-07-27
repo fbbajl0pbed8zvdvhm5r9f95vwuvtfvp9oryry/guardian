@@ -491,7 +491,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.7");
+        Display.setTitle("Minecraft 1.8.8");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -625,6 +625,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.resourcePacks.apply(Collections.emptyList());
             this.resourceManager.reload(list);
             this.options.resourcePacks.clear();
+            this.options.incompatibleResourcePacks.clear();
             this.options.save();
         }
 
@@ -2016,7 +2017,20 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         });
         crashReport.getSystemDetails().add("Resource Packs", new Callable<String>() {
             public String call() throws Exception {
-                return Minecraft.this.options.resourcePacks.toString();
+                StringBuilder stringBuilder = new StringBuilder();
+
+                for (String string : Minecraft.this.options.resourcePacks) {
+                    if (stringBuilder.length() > 0) {
+                        stringBuilder.append(", ");
+                    }
+
+                    stringBuilder.append(string);
+                    if (Minecraft.this.options.incompatibleResourcePacks.contains(string)) {
+                        stringBuilder.append(" (incompatible)");
+                    }
+                }
+
+                return stringBuilder.toString();
             }
         });
         crashReport.getSystemDetails().add("Current Language", new Callable<String>() {
@@ -2027,6 +2041,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         crashReport.getSystemDetails().add("Profiler Position", new Callable<String>() {
             public String call() throws Exception {
                 return Minecraft.this.profiler.profiling ? Minecraft.this.profiler.getCurrentLocation() : "N/A (disabled)";
+            }
+        });
+        crashReport.getSystemDetails().add("CPU", new Callable<String>() {
+            public String call() {
+                return GLX.getCpuInfo();
             }
         });
         if (this.world != null) {
@@ -2446,7 +2465,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.7");
+        map.put("X-Minecraft-Version", "1.8.8");
         return map;
     }
 

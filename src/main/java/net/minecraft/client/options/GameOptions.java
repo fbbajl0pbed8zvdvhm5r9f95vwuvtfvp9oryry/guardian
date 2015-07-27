@@ -82,6 +82,7 @@ public class GameOptions {
     public boolean fancyGraphics = true;
     public int ambientOcclusion = 2;
     public List<String> resourcePacks = Lists.newArrayList();
+    public List<String> incompatibleResourcePacks = Lists.newArrayList();
     public PlayerEntity.ChatVisibility chatVisibility = PlayerEntity.ChatVisibility.FULL;
     public boolean chatColors = true;
     public boolean chatLinks = true;
@@ -743,6 +744,13 @@ public class GameOptions {
                         }
                     }
 
+                    if (strings[0].equals("incompatibleResourcePacks")) {
+                        this.incompatibleResourcePacks = GSON.fromJson(string.substring(string.indexOf(58) + 1), STRING_LIST_TYPE);
+                        if (this.incompatibleResourcePacks == null) {
+                            this.incompatibleResourcePacks = Lists.newArrayList();
+                        }
+                    }
+
                     if (strings[0].equals("lastServer") && strings.length >= 2) {
                         this.lastServer = string.substring(string.indexOf(58) + 1);
                     }
@@ -970,6 +978,7 @@ public class GameOptions {
             }
 
             printWriter.println("resourcePacks:" + GSON.toJson(this.resourcePacks));
+            printWriter.println("incompatibleResourcePacks:" + GSON.toJson(this.incompatibleResourcePacks));
             printWriter.println("lastServer:" + this.lastServer);
             printWriter.println("lang:" + this.language);
             printWriter.println("chatVisibility:" + this.chatVisibility.getIndex());

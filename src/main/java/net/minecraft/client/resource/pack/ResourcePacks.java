@@ -15,6 +15,7 @@ import java.io.FileFilter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
@@ -67,12 +68,20 @@ public class ResourcePacks {
         this.metadataSerializers = resourceMetadataSerializerRegistry;
         this.mkdirs();
         this.load();
+        Iterator<String> iterator = gameOptions.resourcePacks.iterator();
 
-        for (String string : gameOptions.resourcePacks) {
+        while (iterator.hasNext()) {
+            String string = iterator.next();
+
             for (ResourcePacks.Entry entry : this.availablePacks) {
                 if (entry.getName().equals(string)) {
-                    this.appliedPacks.add(entry);
-                    break;
+                    if (entry.getFormat() == 1 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
+                        this.appliedPacks.add(entry);
+                        break;
+                    }
+
+                    iterator.remove();
+                    LOGGER.warn("Removed selected resource pack {} because it's no longer compatible", new Object[]{entry.getName()});
                 }
             }
         }
@@ -227,8 +236,10 @@ public class ResourcePacks {
             }
 
             this.serverPackFuture = null;
-            this.serverPack = null;
-            Minecraft.getInstance().reloadResourcesAsync();
+            if (this.serverPack != null) {
+                this.serverPack = null;
+                Minecraft.getInstance().reloadResourcesAsync();
+            }
         } finally {
             this.lock.unlock();
         }
@@ -288,6 +299,10 @@ public class ResourcePacks {
             return this.metadata == null
                 ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)"
                 : this.metadata.getDescription().getFormattedString();
+        }
+
+        public int getFormat() {
+            return this.metadata.getFormat();
         }
 
         @Override

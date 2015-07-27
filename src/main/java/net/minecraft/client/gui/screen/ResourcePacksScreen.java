@@ -25,7 +25,7 @@ import org.lwjgl.Sys;
 @Environment(EnvType.CLIENT)
 public class ResourcePacksScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Screen parent;
+    private final Screen parent;
     private List<ResourcePackEntry> availablePacks;
     private List<ResourcePackEntry> appliedPacks;
     private AvailableResourcePackListWidget availablePacksWidget;
@@ -40,22 +40,25 @@ public class ResourcePacksScreen extends Screen {
     public void init() {
         this.buttons.add(new OptionButtonWidget(2, this.width / 2 - 154, this.height - 48, I18n.translate("resourcePack.openFolder")));
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
-        this.availablePacks = Lists.newArrayList();
-        this.appliedPacks = Lists.newArrayList();
-        ResourcePacks resourcePacks = this.minecraft.getResourcePacks();
-        resourcePacks.load();
-        List<ResourcePacks.Entry> list = Lists.newArrayList(resourcePacks.getAvailable());
-        list.removeAll(resourcePacks.getApplied());
+        if (!this.changed) {
+            this.availablePacks = Lists.newArrayList();
+            this.appliedPacks = Lists.newArrayList();
+            ResourcePacks resourcePacks = this.minecraft.getResourcePacks();
+            resourcePacks.load();
+            List<ResourcePacks.Entry> list = Lists.newArrayList(resourcePacks.getAvailable());
+            list.removeAll(resourcePacks.getApplied());
 
-        for (ResourcePacks.Entry entry : list) {
-            this.availablePacks.add(new CustomResourcePackEntry(this, entry));
+            for (ResourcePacks.Entry entry : list) {
+                this.availablePacks.add(new CustomResourcePackEntry(this, entry));
+            }
+
+            for (ResourcePacks.Entry entry2 : Lists.reverse(resourcePacks.getApplied())) {
+                this.appliedPacks.add(new CustomResourcePackEntry(this, entry2));
+            }
+
+            this.appliedPacks.add(new DefaultResourcePackEntry(this));
         }
 
-        for (ResourcePacks.Entry entry2 : Lists.reverse(resourcePacks.getApplied())) {
-            this.appliedPacks.add(new CustomResourcePackEntry(this, entry2));
-        }
-
-        this.appliedPacks.add(new DefaultResourcePackEntry(this));
         this.availablePacksWidget = new AvailableResourcePackListWidget(this.minecraft, 200, this.height, this.availablePacks);
         this.availablePacksWidget.setX(this.width / 2 - 4 - 200);
         this.availablePacksWidget.setScrollButtonIds(7, 8);
@@ -140,9 +143,13 @@ public class ResourcePacksScreen extends Screen {
                     Collections.reverse(list);
                     this.minecraft.getResourcePacks().apply(list);
                     this.minecraft.options.resourcePacks.clear();
+                    this.minecraft.options.incompatibleResourcePacks.clear();
 
                     for (ResourcePacks.Entry entry : list) {
                         this.minecraft.options.resourcePacks.add(entry.getName());
+                        if (entry.getFormat() != 1) {
+                            this.minecraft.options.incompatibleResourcePacks.add(entry.getName());
+                        }
                     }
 
                     this.minecraft.options.save();

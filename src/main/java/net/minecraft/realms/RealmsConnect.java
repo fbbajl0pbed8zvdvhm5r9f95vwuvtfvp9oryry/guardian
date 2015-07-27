@@ -58,17 +58,20 @@ public class RealmsConnect {
 
                         RealmsConnect.this.connection.send(new HelloC2SPacket(Minecraft.getInstance().getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
+                        Realms.removeServerPack();
                         if (RealmsConnect.this.shouldStop) {
                             return;
                         }
 
                         RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
+                        Minecraft.getInstance().getResourcePacks().removeServerPack();
                         Realms.setScreen(
                             new DisconnectedRealmsScreen(
                                 RealmsConnect.this.parent, "connect.failed", new TranslatableText("disconnect.genericReason", "Unknown host '" + string + "'")
                             )
                         );
                     } catch (Exception exception) {
+                        Realms.removeServerPack();
                         if (RealmsConnect.this.shouldStop) {
                             return;
                         }

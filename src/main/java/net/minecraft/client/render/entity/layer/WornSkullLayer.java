@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -72,8 +73,11 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                     if (nbtCompound.contains("SkullOwner", 10)) {
                         gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
                     } else if (nbtCompound.contains("SkullOwner", 8)) {
-                        gameProfile = SkullBlockEntity.updateProfile(new GameProfile(null, nbtCompound.getString("SkullOwner")));
-                        nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
+                        String string = nbtCompound.getString("SkullOwner");
+                        if (!StringUtils.isStringEmpty(string)) {
+                            gameProfile = SkullBlockEntity.updateProfile(new GameProfile(null, string));
+                            nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));
+                        }
                     }
                 }
 

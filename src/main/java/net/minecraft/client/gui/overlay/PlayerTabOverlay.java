@@ -2,6 +2,7 @@ package net.minecraft.client.gui.overlay;
 
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Ordering;
+import com.mojang.authlib.GameProfile;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -137,12 +138,20 @@ public class PlayerTabOverlay extends GuiElement {
             if (x < list.size()) {
                 PlayerInfo playerInfo2 = list.get(x);
                 String string4 = this.getDisplayName(playerInfo2);
+                GameProfile gameProfile = playerInfo2.getProfile();
                 if (bl) {
+                    PlayerEntity playerEntity = this.minecraft.world.getPlayer(gameProfile.getId());
+                    boolean bl2 = playerEntity != null
+                        && playerEntity.isModelPartVisible(PlayerModelPart.CAPE)
+                        && (gameProfile.getName().equals("Dinnerbone") || gameProfile.getName().equals("Grumm"));
                     this.minecraft.getTextureManager().bind(playerInfo2.getSkinTexture());
-                    GuiElement.drawTexture(ab, bb, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-                    PlayerEntity playerEntity = this.minecraft.world.getPlayer(playerInfo2.getProfile().getId());
+                    int cb = 8 + (bl2 ? 8 : 0);
+                    int db = 8 * (bl2 ? -1 : 1);
+                    GuiElement.drawTexture(ab, bb, 8.0F, cb, 8, db, 8, 8, 64.0F, 64.0F);
                     if (playerEntity != null && playerEntity.isModelPartVisible(PlayerModelPart.HAT)) {
-                        GuiElement.drawTexture(ab, bb, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                        int eb = 8 + (bl2 ? 8 : 0);
+                        int fb = 8 * (bl2 ? -1 : 1);
+                        GuiElement.drawTexture(ab, bb, 40.0F, eb, 8, fb, 8, 8, 64.0F, 64.0F);
                     }
 
                     ab += 9;
@@ -156,10 +165,10 @@ public class PlayerTabOverlay extends GuiElement {
                 }
 
                 if (scoreboardObjective != null && playerInfo2.getGameMode() != WorldSettings.GameMode.SPECTATOR) {
-                    int cb = ab + j + 1;
-                    int db = cb + p;
-                    if (db - cb > 5) {
-                        this.renderDisplayScore(scoreboardObjective, bb, playerInfo2.getProfile().getName(), cb, db, playerInfo2);
+                    int gb = ab + j + 1;
+                    int hb = gb + p;
+                    if (hb - gb > 5) {
+                        this.renderDisplayScore(scoreboardObjective, bb, gameProfile.getName(), gb, hb, playerInfo2);
                     }
                 }
 
@@ -172,8 +181,8 @@ public class PlayerTabOverlay extends GuiElement {
             fill(i / 2 - v / 2 - 1, u - 1, i / 2 + v / 2 + 1, u + list3.size() * this.minecraft.textRenderer.fontHeight, Integer.MIN_VALUE);
 
             for (String string5 : list3) {
-                int eb = this.minecraft.textRenderer.getWidth(string5);
-                this.minecraft.textRenderer.drawWithShadow(string5, i / 2 - eb / 2, u, -1);
+                int ib = this.minecraft.textRenderer.getWidth(string5);
+                this.minecraft.textRenderer.drawWithShadow(string5, i / 2 - ib / 2, u, -1);
                 u += this.minecraft.textRenderer.fontHeight;
             }
         }

@@ -20,6 +20,11 @@ public class CustomResourcePackEntry extends ResourcePackEntry {
     }
 
     @Override
+    protected int getFormat() {
+        return this.pack.getFormat();
+    }
+
+    @Override
     protected String getDescription() {
         return this.pack.getDescription();
     }

@@ -22,6 +22,8 @@ import org.lwjgl.opengl.GL15;
 import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 import org.lwjgl.opengl.GLContext;
+import oshi.SystemInfo;
+import oshi.hardware.Processor;
 
 @Environment(EnvType.CLIENT)
 public class GLX {
@@ -73,6 +75,7 @@ public class GLX {
     public static boolean openGl21;
     public static boolean usePostProcess;
     private static String glCapsInfo = "";
+    private static String cpuInfo;
     public static boolean useVbos;
     public static boolean useVbosAmd;
     private static boolean useVboArb;
@@ -243,6 +246,12 @@ public class GLX {
             } else {
                 GameOptions.Option.RENDER_DISTANCE.setMax(16.0F);
             }
+        }
+
+        try {
+            Processor[] processors = new SystemInfo().getHardware().getProcessors();
+            cpuInfo = String.format("%dx %s", processors.length, processors[0]).replaceAll("\\s+", " ");
+        } catch (Throwable var3) {
         }
     }
 
@@ -664,6 +673,10 @@ public class GLX {
 
     public static boolean useFbo() {
         return useFramebufferObjects && Minecraft.getInstance().options.fboEnable;
+    }
+
+    public static String getCpuInfo() {
+        return cpuInfo == null ? "<unknown>" : cpuInfo;
     }
 }
 
