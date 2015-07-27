@@ -20,6 +20,11 @@ public class ResourcePackEntryWidget extends ResourcePackWidget {
     }
 
     @Override
+    protected int getFormat() {
+        return this.entry.getFormat();
+    }
+
+    @Override
     protected String getDescription() {
         return this.entry.getDescription();
     }

@@ -2,6 +2,7 @@ package net.minecraft.client.gui.hud;
 
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.GLX;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.List;
 import java.util.Map.Entry;
@@ -19,7 +20,6 @@ import net.minecraft.entity.player.ServerPlayerEntity;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.MetricsData;
-import net.minecraft.util.Util;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -94,7 +94,7 @@ public class DebugHud extends DrawableHelper {
         BlockPos blockPos = new BlockPos(this.client.getCameraEntity().x, this.client.getCameraEntity().getBoundingBox().minY, this.client.getCameraEntity().z);
         if (this.hasReducedDebugInfo()) {
             return Lists.newArrayList(
-                "Minecraft 1.8.7 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 1.8.8 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.client.fpsDebugString,
                 this.client.worldRenderer.getChunksDebugString(),
                 this.client.worldRenderer.getEntitiesDebugString(),
@@ -123,7 +123,7 @@ public class DebugHud extends DrawableHelper {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 1.8.7 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 1.8.8 (" + this.client.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.client.fpsDebugString,
             this.client.worldRenderer.getChunksDebugString(),
             this.client.worldRenderer.getEntitiesDebugString(),
@@ -193,7 +193,7 @@ public class DebugHud extends DrawableHelper {
             String.format("Mem: % 2d%% %03d/%03dMB", o * 100L / l, toMiB(o), toMiB(l)),
             String.format("Allocated: % 2d%% %03dMB", m * 100L / l, toMiB(m)),
             "",
-            String.format("CPU: %s", Util.method_21793()),
+            String.format("CPU: %s", GLX.getProcessor()),
             "",
             String.format("Display: %dx%d (%s)", Display.getWidth(), Display.getHeight(), GL11.glGetString(7936)),
             GL11.glGetString(7937),

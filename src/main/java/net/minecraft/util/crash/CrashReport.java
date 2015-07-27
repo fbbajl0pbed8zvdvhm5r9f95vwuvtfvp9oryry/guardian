@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.Util;
 import net.minecraft.util.collection.IntArrayCache;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ArrayUtils;
@@ -39,17 +38,12 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetailsSection.add("Minecraft Version", new Callable<String>() {
             public String call() {
-                return "1.8.7";
+                return "1.8.8";
             }
         });
         this.systemDetailsSection.add("Operating System", new Callable<String>() {
             public String call() {
                 return System.getProperty("os.name") + " (" + System.getProperty("os.arch") + ") version " + System.getProperty("os.version");
-            }
-        });
-        this.systemDetailsSection.add("CPU", new Callable<String>() {
-            public String call() {
-                return Util.method_21793();
             }
         });
         this.systemDetailsSection.add("Java Version", new Callable<String>() {

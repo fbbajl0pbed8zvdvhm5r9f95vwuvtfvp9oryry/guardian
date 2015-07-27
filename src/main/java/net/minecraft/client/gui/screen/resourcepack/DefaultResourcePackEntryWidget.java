@@ -34,6 +34,11 @@ public class DefaultResourcePackEntryWidget extends ResourcePackWidget {
     }
 
     @Override
+    protected int getFormat() {
+        return 1;
+    }
+
+    @Override
     protected String getDescription() {
         try {
             ResourcePackMetadata resourcePackMetadata = this.pack.parseMetadata(this.client.getResourcePackLoader().metadataSerializer, "pack");

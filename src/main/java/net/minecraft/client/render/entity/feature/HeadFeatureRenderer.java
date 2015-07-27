@@ -18,6 +18,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -72,8 +73,11 @@ public class HeadFeatureRenderer implements FeatureRenderer<LivingEntity> {
                     if (nbtCompound.contains("SkullOwner", 10)) {
                         gameProfile = NbtHelper.toGameProfile(nbtCompound.getCompound("SkullOwner"));
                     } else if (nbtCompound.contains("SkullOwner", 8)) {
-                        gameProfile = SkullBlockEntity.loadProperties(new GameProfile(null, nbtCompound.getString("SkullOwner")));
-                        nbtCompound.put("SkullOwner", NbtHelper.fromGameProfile(new NbtCompound(), gameProfile));
+                        String string = nbtCompound.getString("SkullOwner");
+                        if (!ChatUtil.isEmpty(string)) {
+                            gameProfile = SkullBlockEntity.loadProperties(new GameProfile(null, string));
+                            nbtCompound.put("SkullOwner", NbtHelper.fromGameProfile(new NbtCompound(), gameProfile));
+                        }
                     }
                 }
 

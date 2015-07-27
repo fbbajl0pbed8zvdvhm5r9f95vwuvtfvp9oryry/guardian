@@ -44,6 +44,7 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.stat.Stats;
+import net.minecraft.util.ChatUtil;
 import net.minecraft.util.DyeColor;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPointer;
@@ -360,7 +361,10 @@ public class Bootstrap {
                                 if (nbtCompound.contains("SkullOwner", 10)) {
                                     gameProfile = NbtHelper.toGameProfile(nbtCompound.getCompound("SkullOwner"));
                                 } else if (nbtCompound.contains("SkullOwner", 8)) {
-                                    gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                                    String string = nbtCompound.getString("SkullOwner");
+                                    if (!ChatUtil.isEmpty(string)) {
+                                        gameProfile = new GameProfile(null, string);
+                                    }
                                 }
                             }
 

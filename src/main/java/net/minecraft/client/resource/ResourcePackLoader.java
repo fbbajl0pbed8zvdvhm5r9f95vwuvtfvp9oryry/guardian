@@ -15,6 +15,7 @@ import java.io.FileFilter;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
@@ -68,12 +69,20 @@ public class ResourcePackLoader {
         this.metadataSerializer = metadataSerializer;
         this.initResourcePackDir();
         this.initResourcePacks();
+        Iterator<String> iterator = gameOptions.resourcePacks.iterator();
 
-        for (String string : gameOptions.resourcePacks) {
+        while (iterator.hasNext()) {
+            String string = iterator.next();
+
             for (ResourcePackLoader.Entry entry : this.availableResourcePacks) {
                 if (entry.getName().equals(string)) {
-                    this.selectedResourcePacks.add(entry);
-                    break;
+                    if (entry.getFormat() == 1 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
+                        this.selectedResourcePacks.add(entry);
+                        break;
+                    }
+
+                    iterator.remove();
+                    LOGGER.warn("Removed selected resource pack {} because it's no longer compatible", new Object[]{entry.getName()});
                 }
             }
         }
@@ -228,8 +237,10 @@ public class ResourcePackLoader {
             }
 
             this.downloadTask = null;
-            this.serverContainer = null;
-            MinecraftClient.getInstance().reloadResourcesConcurrently();
+            if (this.serverContainer != null) {
+                this.serverContainer = null;
+                MinecraftClient.getInstance().reloadResourcesConcurrently();
+            }
         } finally {
             this.lock.unlock();
         }
@@ -291,6 +302,10 @@ public class ResourcePackLoader {
             return this.resourcePackData == null
                 ? Formatting.RED + "Invalid pack.mcmeta (or missing 'pack' section)"
                 : this.resourcePackData.getDescription().asFormattedString();
+        }
+
+        public int getFormat() {
+            return this.resourcePackData.getPackFormat();
         }
 
         @Override

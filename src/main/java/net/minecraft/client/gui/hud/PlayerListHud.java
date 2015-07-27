@@ -2,6 +2,7 @@ package net.minecraft.client.gui.hud;
 
 import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Ordering;
+import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.platform.GlStateManager;
 import java.util.Comparator;
 import java.util.List;
@@ -138,12 +139,20 @@ public class PlayerListHud extends DrawableHelper {
             if (w < list.size()) {
                 PlayerListEntry playerListEntry2 = list.get(w);
                 String string4 = this.getPlayerName(playerListEntry2);
+                GameProfile gameProfile = playerListEntry2.getProfile();
                 if (bl) {
+                    PlayerEntity playerEntity = this.client.world.getPlayerByUuid(gameProfile.getId());
+                    boolean bl2 = playerEntity != null
+                        && playerEntity.isPartVisible(PlayerModelPart.CAPE)
+                        && (gameProfile.getName().equals("Dinnerbone") || gameProfile.getName().equals("Grumm"));
                     this.client.getTextureManager().bindTexture(playerListEntry2.getSkinTexture());
-                    DrawableHelper.drawTexture(z, ab, 8.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
-                    PlayerEntity playerEntity = this.client.world.getPlayerByUuid(playerListEntry2.getProfile().getId());
+                    int bb = 8 + (bl2 ? 8 : 0);
+                    int cb = 8 * (bl2 ? -1 : 1);
+                    DrawableHelper.drawTexture(z, ab, 8.0F, bb, 8, cb, 8, 8, 64.0F, 64.0F);
                     if (playerEntity != null && playerEntity.isPartVisible(PlayerModelPart.HAT)) {
-                        DrawableHelper.drawTexture(z, ab, 40.0F, 8.0F, 8, 8, 8, 8, 64.0F, 64.0F);
+                        int db = 8 + (bl2 ? 8 : 0);
+                        int eb = 8 * (bl2 ? -1 : 1);
+                        DrawableHelper.drawTexture(z, ab, 40.0F, db, 8, eb, 8, 8, 64.0F, 64.0F);
                     }
 
                     z += 9;
@@ -157,10 +166,10 @@ public class PlayerListHud extends DrawableHelper {
                 }
 
                 if (playerListScoreboardObjective != null && playerListEntry2.getGameMode() != LevelInfo.GameMode.SPECTATOR) {
-                    int bb = z + i + 1;
-                    int cb = bb + o;
-                    if (cb - bb > 5) {
-                        this.renderScoreboardObjective(playerListScoreboardObjective, ab, playerListEntry2.getProfile().getName(), bb, cb, playerListEntry2);
+                    int fb = z + i + 1;
+                    int gb = fb + o;
+                    if (gb - fb > 5) {
+                        this.renderScoreboardObjective(playerListScoreboardObjective, ab, gameProfile.getName(), fb, gb, playerListEntry2);
                     }
                 }
 
@@ -173,8 +182,8 @@ public class PlayerListHud extends DrawableHelper {
             fill(width / 2 - u / 2 - 1, t - 1, width / 2 + u / 2 + 1, t + list3.size() * this.client.textRenderer.fontHeight, Integer.MIN_VALUE);
 
             for (String string5 : list3) {
-                int db = this.client.textRenderer.getStringWidth(string5);
-                this.client.textRenderer.drawWithShadow(string5, width / 2 - db / 2, t, -1);
+                int hb = this.client.textRenderer.getStringWidth(string5);
+                this.client.textRenderer.drawWithShadow(string5, width / 2 - hb / 2, t, -1);
                 t += this.client.textRenderer.fontHeight;
             }
         }

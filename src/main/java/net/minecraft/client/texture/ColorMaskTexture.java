@@ -44,7 +44,7 @@ public class ColorMaskTexture extends AbstractTexture {
             Graphics graphics = bufferedImage2.getGraphics();
             graphics.drawImage(bufferedImage, 0, 0, null);
 
-            for (int j = 0; j < this.names.size() && j < this.colors.size(); j++) {
+            for (int j = 0; j < 17 && j < this.names.size() && j < this.colors.size(); j++) {
                 String string = this.names.get(j);
                 MaterialColor materialColor = this.colors.get(j).getMaterialColor();
                 if (string != null) {

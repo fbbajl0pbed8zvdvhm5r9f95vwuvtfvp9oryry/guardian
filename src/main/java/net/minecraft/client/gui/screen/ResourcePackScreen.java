@@ -25,7 +25,7 @@ import org.lwjgl.Sys;
 @Environment(EnvType.CLIENT)
 public class ResourcePackScreen extends Screen {
     private static final Logger LOGGER = LogManager.getLogger();
-    private Screen parent;
+    private final Screen parent;
     private List<ResourcePackWidget> availablePackList;
     private List<ResourcePackWidget> selectedPackList;
     private AvailableResourcePackListWidget availablePacks;
@@ -40,22 +40,25 @@ public class ResourcePackScreen extends Screen {
     public void init() {
         this.buttons.add(new OptionButtonWidget(2, this.width / 2 - 154, this.height - 48, I18n.translate("resourcePack.openFolder")));
         this.buttons.add(new OptionButtonWidget(1, this.width / 2 + 4, this.height - 48, I18n.translate("gui.done")));
-        this.availablePackList = Lists.newArrayList();
-        this.selectedPackList = Lists.newArrayList();
-        ResourcePackLoader resourcePackLoader = this.client.getResourcePackLoader();
-        resourcePackLoader.initResourcePacks();
-        List<ResourcePackLoader.Entry> list = Lists.newArrayList(resourcePackLoader.getAvailableResourcePacks());
-        list.removeAll(resourcePackLoader.getSelectedResourcePacks());
+        if (!this.dirty) {
+            this.availablePackList = Lists.newArrayList();
+            this.selectedPackList = Lists.newArrayList();
+            ResourcePackLoader resourcePackLoader = this.client.getResourcePackLoader();
+            resourcePackLoader.initResourcePacks();
+            List<ResourcePackLoader.Entry> list = Lists.newArrayList(resourcePackLoader.getAvailableResourcePacks());
+            list.removeAll(resourcePackLoader.getSelectedResourcePacks());
 
-        for (ResourcePackLoader.Entry entry : list) {
-            this.availablePackList.add(new ResourcePackEntryWidget(this, entry));
+            for (ResourcePackLoader.Entry entry : list) {
+                this.availablePackList.add(new ResourcePackEntryWidget(this, entry));
+            }
+
+            for (ResourcePackLoader.Entry entry2 : Lists.reverse(resourcePackLoader.getSelectedResourcePacks())) {
+                this.selectedPackList.add(new ResourcePackEntryWidget(this, entry2));
+            }
+
+            this.selectedPackList.add(new DefaultResourcePackEntryWidget(this));
         }
 
-        for (ResourcePackLoader.Entry entry2 : Lists.reverse(resourcePackLoader.getSelectedResourcePacks())) {
-            this.selectedPackList.add(new ResourcePackEntryWidget(this, entry2));
-        }
-
-        this.selectedPackList.add(new DefaultResourcePackEntryWidget(this));
         this.availablePacks = new AvailableResourcePackListWidget(this.client, 200, this.height, this.availablePackList);
         this.availablePacks.setXPos(this.width / 2 - 4 - 200);
         this.availablePacks.setButtonIds(7, 8);
@@ -140,9 +143,13 @@ public class ResourcePackScreen extends Screen {
                     Collections.reverse(list);
                     this.client.getResourcePackLoader().setSelectedResourcePacks(list);
                     this.client.options.resourcePacks.clear();
+                    this.client.options.incompatibleResourcePacks.clear();
 
                     for (ResourcePackLoader.Entry entry : list) {
                         this.client.options.resourcePacks.add(entry.getName());
+                        if (entry.getFormat() != 1) {
+                            this.client.options.incompatibleResourcePacks.add(entry.getName());
+                        }
                     }
 
                     this.client.options.save();

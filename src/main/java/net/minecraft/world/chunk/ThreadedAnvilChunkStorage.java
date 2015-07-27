@@ -32,6 +32,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     private Map<ChunkPos, NbtCompound> chunksToSave = new ConcurrentHashMap<>();
     private Set<ChunkPos> chunksBeingSaved = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final File saveLocation;
+    private boolean isSaving = false;
 
     public ThreadedAnvilChunkStorage(File file) {
         this.saveLocation = file;
@@ -101,7 +102,7 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
             this.putChunk(chunk, world, nbtCompound2);
             this.registerChunkChecker(chunk.getChunkPos(), nbtCompound);
         } catch (Exception exception) {
-            exception.printStackTrace();
+            LOGGER.error("Failed to save chunk", exception);
         }
     }
 
@@ -116,25 +117,29 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
     @Override
     public boolean saveNextChunk() {
         if (this.chunksToSave.isEmpty()) {
-            return false;
-        }
-
-        ChunkPos chunkPos = this.chunksToSave.keySet().iterator().next();
-
-        try {
-            this.chunksBeingSaved.add(chunkPos);
-            NbtCompound nbtCompound = this.chunksToSave.remove(chunkPos);
-            if (nbtCompound != null) {
-                try {
-                    this.write(chunkPos, nbtCompound);
-                } catch (Exception exception) {
-                    exception.printStackTrace();
-                }
+            if (this.isSaving) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", new Object[]{this.saveLocation.getName()});
             }
 
-            return true;
-        } finally {
-            this.chunksBeingSaved.remove(chunkPos);
+            return false;
+        } else {
+            ChunkPos chunkPos = this.chunksToSave.keySet().iterator().next();
+
+            try {
+                this.chunksBeingSaved.add(chunkPos);
+                NbtCompound nbtCompound = this.chunksToSave.remove(chunkPos);
+                if (nbtCompound != null) {
+                    try {
+                        this.write(chunkPos, nbtCompound);
+                    } catch (Exception exception) {
+                        LOGGER.error("Failed to save chunk", exception);
+                    }
+                }
+
+                return true;
+            } finally {
+                this.chunksBeingSaved.remove(chunkPos);
+            }
         }
     }
 
@@ -154,7 +159,13 @@ public class ThreadedAnvilChunkStorage implements ChunkStorage, FileIoCallback {
 
     @Override
     public void save() {
-        while (this.saveNextChunk()) {
+        try {
+            this.isSaving = true;
+
+            while (this.saveNextChunk()) {
+            }
+        } finally {
+            this.isSaving = false;
         }
     }
 

@@ -493,7 +493,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
 
     private void setPixelFormat() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.7");
+        Display.setTitle("Minecraft 1.8.8");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -627,6 +627,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
             this.loader.setSelectedResourcePacks(Collections.emptyList());
             this.resourceManager.reload(list);
             this.options.resourcePacks.clear();
+            this.options.incompatibleResourcePacks.clear();
             this.options.save();
         }
 
@@ -2019,7 +2020,20 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         });
         crashReport.getSystemDetailsSection().add("Resource Packs", new Callable<String>() {
             public String call() throws Exception {
-                return MinecraftClient.this.options.resourcePacks.toString();
+                StringBuilder stringBuilder = new StringBuilder();
+
+                for (String string : MinecraftClient.this.options.resourcePacks) {
+                    if (stringBuilder.length() > 0) {
+                        stringBuilder.append(", ");
+                    }
+
+                    stringBuilder.append(string);
+                    if (MinecraftClient.this.options.incompatibleResourcePacks.contains(string)) {
+                        stringBuilder.append(" (incompatible)");
+                    }
+                }
+
+                return stringBuilder.toString();
             }
         });
         crashReport.getSystemDetailsSection().add("Current Language", new Callable<String>() {
@@ -2030,6 +2044,11 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         crashReport.getSystemDetailsSection().add("Profiler Position", new Callable<String>() {
             public String call() throws Exception {
                 return MinecraftClient.this.profiler.enabled ? MinecraftClient.this.profiler.getCurrentLocation() : "N/A (disabled)";
+            }
+        });
+        crashReport.getSystemDetailsSection().add("CPU", new Callable<String>() {
+            public String call() {
+                return GLX.getProcessor();
             }
         });
         if (this.world != null) {
@@ -2449,7 +2468,7 @@ public class MinecraftClient implements ThreadExecutor, Snoopable {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.7");
+        map.put("X-Minecraft-Version", "1.8.8");
         return map;
     }
 

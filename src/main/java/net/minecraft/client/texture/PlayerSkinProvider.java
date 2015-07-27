@@ -57,7 +57,7 @@ public class PlayerSkinProvider {
                 callback.method_7047(type, identifier, profileTexture);
             }
         } else {
-            File file = new File(this.skinCacheDir, profileTexture.getHash().substring(0, 2));
+            File file = new File(this.skinCacheDir, profileTexture.getHash().length() > 2 ? profileTexture.getHash().substring(0, 2) : "xx");
             File file2 = new File(file, profileTexture.getHash());
             final BufferedImageSkinProvider bufferedImageSkinProvider = type == Type.SKIN ? new DownloadedSkinParser() : null;
             PlayerSkinTexture playerSkinTexture = new PlayerSkinTexture(
