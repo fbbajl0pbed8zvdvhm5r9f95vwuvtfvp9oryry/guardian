@@ -1,5 +1,6 @@
 package net.minecraft.realms;
 
+import com.google.common.util.concurrent.ListenableFuture;
 import com.mojang.authlib.GameProfile;
 import com.mojang.util.UUIDTypeAdapter;
 import java.net.Proxy;
@@ -75,6 +76,14 @@ public class Realms {
 
     public static void setConnectedToRealms(boolean bl) {
         Minecraft.getInstance().setConnectedToRealms(bl);
+    }
+
+    public static ListenableFuture<Object> downloadResourcePack(String string, String string2) {
+        return Minecraft.getInstance().getResourcePacks().downloadServerPack(string, string2);
+    }
+
+    public static void clearResourcePack() {
+        Minecraft.getInstance().getResourcePacks().removeServerPack();
     }
 }
 

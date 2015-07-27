@@ -41,7 +41,9 @@ public class ProgressScreen extends Screen implements ProgressListener {
     @Override
     public void render(int i, int j, float f) {
         if (this.done) {
-            this.minecraft.openScreen(null);
+            if (!this.minecraft.isConnectedToRealms()) {
+                this.minecraft.openScreen(null);
+            }
         } else {
             this.renderBackground();
             this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 70, 16777215);

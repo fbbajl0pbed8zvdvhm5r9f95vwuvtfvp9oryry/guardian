@@ -60,11 +60,13 @@ public class RealmsConnect {
 
                         RealmsConnect.this.connection.send(new HelloC2SPacket(Minecraft.getInstance().getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
+                        Realms.clearResourcePack();
                         if (RealmsConnect.this.aborted) {
                             return;
                         }
 
                         RealmsConnect.LOGGER.error("Couldn't connect to world", unknownHostException);
+                        Minecraft.getInstance().getResourcePacks().removeServerPack();
                         Realms.setScreen(
                             new DisconnectedRealmsScreen(
                                 RealmsConnect.this.onlineScreen,
@@ -73,6 +75,7 @@ public class RealmsConnect {
                             )
                         );
                     } catch (Exception exception) {
+                        Realms.clearResourcePack();
                         if (RealmsConnect.this.aborted) {
                             return;
                         }

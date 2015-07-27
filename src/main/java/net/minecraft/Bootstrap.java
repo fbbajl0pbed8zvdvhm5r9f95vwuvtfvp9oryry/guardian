@@ -45,6 +45,7 @@ import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.stat.Stats;
+import net.minecraft.text.StringUtils;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -360,7 +361,10 @@ public class Bootstrap {
                                 if (nbtCompound.contains("SkullOwner", 10)) {
                                     gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
                                 } else if (nbtCompound.contains("SkullOwner", 8)) {
-                                    gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
+                                    String string = nbtCompound.getString("SkullOwner");
+                                    if (!StringUtils.isStringEmpty(string)) {
+                                        gameProfile = new GameProfile(null, string);
+                                    }
                                 }
                             }
 

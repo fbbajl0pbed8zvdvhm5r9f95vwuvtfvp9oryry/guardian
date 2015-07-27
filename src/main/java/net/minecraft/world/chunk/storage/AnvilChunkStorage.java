@@ -35,6 +35,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private Map<ChunkPos, NbtCompound> chunkSaveQueue = new ConcurrentHashMap<>();
     private Set<ChunkPos> queuedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final File dir;
+    private boolean saving = false;
 
     public AnvilChunkStorage(File file) {
         this.dir = file;
@@ -104,7 +105,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
-            exception.printStackTrace();
+            LOGGER.error("Failed to save chunk", exception);
         }
     }
 
@@ -119,25 +120,29 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     @Override
     public boolean run() {
         if (this.chunkSaveQueue.isEmpty()) {
-            return false;
-        }
-
-        ChunkPos chunkPos = this.chunkSaveQueue.keySet().iterator().next();
-
-        try {
-            this.queuedChunks.add(chunkPos);
-            NbtCompound nbtCompound = this.chunkSaveQueue.remove(chunkPos);
-            if (nbtCompound != null) {
-                try {
-                    this.saveChunk(chunkPos, nbtCompound);
-                } catch (Exception exception) {
-                    exception.printStackTrace();
-                }
+            if (this.saving) {
+                LOGGER.info("ThreadedAnvilChunkStorage ({}): All chunks are saved", new Object[]{this.dir.getName()});
             }
 
-            return true;
-        } finally {
-            this.queuedChunks.remove(chunkPos);
+            return false;
+        } else {
+            ChunkPos chunkPos = this.chunkSaveQueue.keySet().iterator().next();
+
+            try {
+                this.queuedChunks.add(chunkPos);
+                NbtCompound nbtCompound = this.chunkSaveQueue.remove(chunkPos);
+                if (nbtCompound != null) {
+                    try {
+                        this.saveChunk(chunkPos, nbtCompound);
+                    } catch (Exception exception) {
+                        LOGGER.error("Failed to save chunk", exception);
+                    }
+                }
+
+                return true;
+            } finally {
+                this.queuedChunks.remove(chunkPos);
+            }
         }
     }
 
@@ -157,7 +162,13 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
 
     @Override
     public void flush() {
-        while (this.run()) {
+        try {
+            this.saving = true;
+
+            while (this.run()) {
+            }
+        } finally {
+            this.saving = false;
         }
     }
 

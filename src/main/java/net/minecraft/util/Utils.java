@@ -5,16 +5,8 @@ import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.logging.log4j.Logger;
-import oshi.SystemInfo;
-import oshi.hardware.Processor;
 
 public class Utils {
-    private static String CPU_INFO;
-
-    public static String getCpuInfo() {
-        return CPU_INFO == null ? "<unknown>" : CPU_INFO;
-    }
-
     @Environment(EnvType.CLIENT)
     public static Utils.OS getOS() {
         String string = System.getProperty("os.name").toLowerCase();
@@ -44,14 +36,6 @@ public class Utils {
         }
 
         return null;
-    }
-
-    static {
-        try {
-            Processor[] processors = new SystemInfo().getHardware().getProcessors();
-            CPU_INFO = String.format("%dx %s", processors.length, processors[0]).replaceAll("\\s+", " ");
-        } catch (Exception var1) {
-        }
     }
 
     @Environment(EnvType.CLIENT)

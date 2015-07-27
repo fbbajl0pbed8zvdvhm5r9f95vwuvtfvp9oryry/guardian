@@ -44,7 +44,7 @@ public class LayeredColorMaskTexture extends AbstractTexture {
             Graphics graphics = bufferedImage2.getGraphics();
             graphics.drawImage(bufferedImage, 0, 0, null);
 
-            for (int j = 0; j < this.layerMaskPaths.size() && j < this.layerColors.size(); j++) {
+            for (int j = 0; j < 17 && j < this.layerMaskPaths.size() && j < this.layerColors.size(); j++) {
                 String string = this.layerMaskPaths.get(j);
                 MapColor mapColor = this.layerColors.get(j).getMapColor();
                 if (string != null) {

@@ -61,7 +61,7 @@ public class SkinManager {
                 skinTextureCallback.textureAvailable(type, identifier, minecraftProfileTexture);
             }
         } else {
-            File file = new File(this.skinsDir, minecraftProfileTexture.getHash().substring(0, 2));
+            File file = new File(this.skinsDir, minecraftProfileTexture.getHash().length() > 2 ? minecraftProfileTexture.getHash().substring(0, 2) : "xx");
             File file2 = new File(file, minecraftProfileTexture.getHash());
             final HttpImageProcessor httpImageProcessor = type == Type.SKIN ? new SkinImageProcessor() : null;
             HttpTexture httpTexture = new HttpTexture(file2, minecraftProfileTexture.getUrl(), DefaultSkinUtils.getDefaultSkin(), new HttpImageProcessor() {
