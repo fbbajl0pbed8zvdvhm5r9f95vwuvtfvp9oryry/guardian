@@ -86,7 +86,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 1.8.8");
+        LOGGER.info("Starting minecraft server version 15w31a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -126,7 +126,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.defaultGameMode = WorldSettings.getGameModeById(i);
         LOGGER.info("Default game type: " + this.defaultGameMode);
         InetAddress inetAddress = null;
-        if (this.getServerIp().length() > 0) {
+        if (!this.getServerIp().isEmpty()) {
             inetAddress = InetAddress.getByName(this.getServerIp());
         }
 
@@ -136,7 +136,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
         LOGGER.info("Generating keypair");
         this.setKeyPair(EncryptionUtils.generateKeyPair());
-        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().length() == 0 ? "*" : this.getServerIp()) + ":" + this.getServerPort());
+        LOGGER.info("Starting Minecraft server on " + (this.getServerIp().isEmpty() ? "*" : this.getServerIp()) + ":" + this.getServerPort());
 
         try {
             this.getConnection().bind(inetAddress, this.getServerPort());
@@ -174,7 +174,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         String string2 = this.properties.getString("level-type", "DEFAULT");
         String string3 = this.properties.getString("generator-settings", "");
         long m = new Random().nextLong();
-        if (string.length() > 0) {
+        if (!string.isEmpty()) {
             try {
                 long n = Long.parseLong(string);
                 if (n != 0L) {
@@ -388,7 +388,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public boolean isSpawnProtected(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        if (world.dimension.getId() != 0) {
+        if (world.dimension.getType().getId() != 0) {
             return false;
         }
 

@@ -115,6 +115,16 @@ public class PumpkinBlock extends HorizontalFacingBlock {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    }
+
+    @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
         return this.defaultState().set(FACING, livingEntity.getHorizontalFacing().getOpposite());
     }

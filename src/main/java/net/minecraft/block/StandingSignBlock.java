@@ -34,6 +34,16 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, rotation.apply(blockState.get(ROTATION), 16));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, mirror.apply(blockState.get(ROTATION), 16));
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, ROTATION);
     }

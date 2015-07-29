@@ -8,6 +8,7 @@ import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.DispenseBehavior;
 import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -15,15 +16,18 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.IBlockSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
-    private static final int[] BASE_DURABILITY = new int[]{11, 16, 15, 13};
+    private static final int[] BASE_DURABILITY = new int[]{13, 15, 16, 11};
     public static final String[] EMPTY_SLOTS = new String[]{
-        "minecraft:items/empty_armor_slot_helmet",
-        "minecraft:items/empty_armor_slot_chestplate",
+        "minecraft:items/empty_armor_slot_boots",
         "minecraft:items/empty_armor_slot_leggings",
-        "minecraft:items/empty_armor_slot_boots"
+        "minecraft:items/empty_armor_slot_chestplate",
+        "minecraft:items/empty_armor_slot_helmet"
     };
     private static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
         @Override
@@ -35,15 +39,14 @@ public class ArmorItem extends Item {
             Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
             List<LivingEntity> list = iBlockSource.getWorld()
                 .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
-            if (list.size() > 0) {
+            if (!list.isEmpty()) {
                 LivingEntity livingEntity = list.get(0);
-                int l = livingEntity instanceof PlayerEntity ? 1 : 0;
-                int m = MobEntity.getEquipmentSlot(itemStack);
+                EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
                 ItemStack itemStack2 = itemStack.copy();
                 itemStack2.size = 1;
-                livingEntity.setEquipment(m - l, itemStack2);
+                livingEntity.setEquipment(equipmentSlot, itemStack2);
                 if (livingEntity instanceof MobEntity) {
-                    ((MobEntity)livingEntity).setInventoryDropChances(m, 2.0F);
+                    ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
                 }
 
                 itemStack.size--;
@@ -53,20 +56,25 @@ public class ArmorItem extends Item {
             }
         }
     };
-    public final int slot;
+    public final EquipmentSlot slot;
     public final int protection;
     public final int material;
     private final ArmorItem.Tier tier;
 
-    public ArmorItem(ArmorItem.Tier tier, int i, int j) {
+    public ArmorItem(ArmorItem.Tier tier, int i, EquipmentSlot equipmentSlot) {
         this.tier = tier;
-        this.slot = j;
+        this.slot = equipmentSlot;
         this.material = i;
-        this.protection = tier.getProtection(j);
-        this.setMaxDamage(tier.getDurability(j));
+        this.protection = tier.getProtection(equipmentSlot);
+        this.setMaxDamage(tier.getDurability(equipmentSlot));
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
         DispenserBlock.BEHAVIORS.put(this, DISPENSE_BEHAVIOR);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public EquipmentSlot getSlot() {
+        return this.slot;
     }
 
     @Environment(EnvType.CLIENT)
@@ -156,23 +164,24 @@ public class ArmorItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        int i = MobEntity.getEquipmentSlot(itemStack) - 1;
-        ItemStack itemStack2 = playerEntity.getArmor(i);
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        ItemStack itemStack2 = playerEntity.getEquipment(equipmentSlot);
         if (itemStack2 == null) {
-            playerEntity.setEquipment(i, itemStack.copy());
+            playerEntity.setEquipment(equipmentSlot, itemStack.copy());
             itemStack.size = 0;
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
         }
-
-        return itemStack;
     }
 
     public enum Tier {
-        CLOTH("leather", 5, new int[]{1, 3, 2, 1}, 15),
-        CHAIN("chainmail", 15, new int[]{2, 5, 4, 1}, 12),
-        IRON("iron", 15, new int[]{2, 6, 5, 2}, 9),
-        GOLD("gold", 7, new int[]{2, 5, 3, 1}, 25),
-        DIAMOND("diamond", 33, new int[]{3, 8, 6, 3}, 10);
+        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15),
+        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12),
+        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9),
+        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25),
+        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10);
 
         private final String key;
         private final int durability;
@@ -186,12 +195,12 @@ public class ArmorItem extends Item {
             this.enchantability = j;
         }
 
-        public int getDurability(int i) {
-            return ArmorItem.BASE_DURABILITY[i] * this.durability;
+        public int getDurability(EquipmentSlot equipmentSlot) {
+            return ArmorItem.BASE_DURABILITY[equipmentSlot.getId()] * this.durability;
         }
 
-        public int getProtection(int i) {
-            return this.protection[i];
+        public int getProtection(EquipmentSlot equipmentSlot) {
+            return this.protection[equipmentSlot.getId()];
         }
 
         public int getEnchantability() {

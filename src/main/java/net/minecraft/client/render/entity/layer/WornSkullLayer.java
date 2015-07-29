@@ -9,10 +9,11 @@ import net.minecraft.client.render.block.entity.SkullRenderer;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
-import net.minecraft.item.BlockItem;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -31,7 +32,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
 
     @Override
     public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
-        ItemStack itemStack = livingEntity.getArmor(3);
+        ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.HEAD);
         if (itemStack != null && itemStack.getItem() != null) {
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();
@@ -50,19 +51,9 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
 
             this.model.transform(0.0625F);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (item instanceof BlockItem) {
-                float o = 0.625F;
-                GlStateManager.translatef(0.0F, -0.25F, 0.0F);
-                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+            if (item == Items.SKULL) {
+                float o = 1.1875F;
                 GlStateManager.scalef(o, -o, -o);
-                if (bl) {
-                    GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
-                }
-
-                minecraft.getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.HEAD);
-            } else if (item == Items.SKULL) {
-                float p = 1.1875F;
-                GlStateManager.scalef(p, -p, -p);
                 if (bl) {
                     GlStateManager.translatef(0.0F, 0.0625F, 0.0F);
                 }
@@ -81,7 +72,17 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
                     }
                 }
 
-                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, itemStack.getMetadata(), gameProfile, -1);
+                SkullRenderer.INSTANCE.render(-0.5F, 0.0F, -0.5F, Direction.UP, 180.0F, itemStack.getMetadata(), gameProfile, -1, f);
+            } else if (!(item instanceof ArmorItem) || ((ArmorItem)item).getSlot() != EquipmentSlot.HEAD) {
+                float p = 0.625F;
+                GlStateManager.translatef(0.0F, -0.25F, 0.0F);
+                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.scalef(p, -p, -p);
+                if (bl) {
+                    GlStateManager.translatef(0.0F, 0.1875F, 0.0F);
+                }
+
+                minecraft.getItemInHandRenderer().render(livingEntity, itemStack, ModelTransformations.Type.HEAD);
             }
 
             GlStateManager.popMatrix();

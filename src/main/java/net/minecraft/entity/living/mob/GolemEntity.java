@@ -14,17 +14,17 @@ public abstract class GolemEntity extends PathFinderMobEntity implements Spawnab
 
     @Override
     protected String getAmbientSound() {
-        return "none";
+        return null;
     }
 
     @Override
     protected String getHurtSound() {
-        return "none";
+        return null;
     }
 
     @Override
     protected String getDeathSound() {
-        return "none";
+        return null;
     }
 
     @Override

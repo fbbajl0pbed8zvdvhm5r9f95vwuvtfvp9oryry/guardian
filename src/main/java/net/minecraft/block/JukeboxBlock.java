@@ -15,6 +15,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class JukeboxBlock extends BlockWithBlockEntity {
@@ -27,7 +28,18 @@ public class JukeboxBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (blockState.get(HAS_RECORD)) {
             this.removeRecord(world, blockPos, blockState);
             blockState = blockState.set(HAS_RECORD, false);
@@ -136,7 +148,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
             if (nbtCompound.contains("RecordItem", 10)) {
                 this.setRecord(ItemStack.fromNbt(nbtCompound.getCompound("RecordItem")));
             } else if (nbtCompound.getInt("Record") > 0) {
-                this.setRecord(new ItemStack(Item.byId(nbtCompound.getInt("Record")), 1, 0));
+                this.setRecord(new ItemStack(Item.byId(nbtCompound.getInt("Record"))));
             }
         }
 

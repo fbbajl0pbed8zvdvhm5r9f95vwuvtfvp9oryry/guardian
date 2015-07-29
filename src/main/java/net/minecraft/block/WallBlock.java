@@ -154,11 +154,12 @@ public class WallBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(UP, !worldView.isAir(blockPos.up()))
-            .set(NORTH, this.shouldConnectTo(worldView, blockPos.north()))
-            .set(EAST, this.shouldConnectTo(worldView, blockPos.east()))
-            .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south()))
-            .set(WEST, this.shouldConnectTo(worldView, blockPos.west()));
+        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
+        boolean bl2 = this.shouldConnectTo(worldView, blockPos.east());
+        boolean bl3 = this.shouldConnectTo(worldView, blockPos.south());
+        boolean bl4 = this.shouldConnectTo(worldView, blockPos.west());
+        boolean bl5 = bl && !bl2 && bl3 && !bl4 || !bl && bl2 && !bl3 && bl4;
+        return blockState.set(UP, !bl5 || !worldView.isAir(blockPos.up())).set(NORTH, bl).set(EAST, bl2).set(SOUTH, bl3).set(WEST, bl4);
     }
 
     @Override

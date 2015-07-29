@@ -13,6 +13,7 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -31,7 +32,6 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
-import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
@@ -214,6 +214,6 @@ public interface ClientPlayPacketHandler extends PacketHandler {
 
     void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket);
 
-    void handleEntitySync(EntitySyncS2CPacket entitySyncS2CPacket);
+    void handleBossEvent(BossEventS2CPacket bossEventS2CPacket);
 }
 

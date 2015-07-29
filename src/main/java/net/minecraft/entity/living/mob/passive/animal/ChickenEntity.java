@@ -1,5 +1,7 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
@@ -22,6 +24,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ChickenEntity extends AnimalEntity {
+    private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
     public float flapProgress;
     public float flapSpeed;
     public float lastFlapSpeed;
@@ -37,7 +40,7 @@ public class ChickenEntity extends AnimalEntity {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));
-        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, Items.WHEAT_SEEDS, false));
+        this.goalSelector.addGoal(3, new TemptGoal(this, 1.0, false, BREEDING_INGREDIENT));
         this.goalSelector.addGoal(4, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -130,7 +133,7 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return itemStack != null && itemStack.getItem() == Items.WHEAT_SEEDS;
+        return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 
     @Override

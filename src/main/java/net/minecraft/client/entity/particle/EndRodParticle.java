@@ -1,0 +1,28 @@
+package net.minecraft.client.entity.particle;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.world.World;
+
+@Environment(EnvType.CLIENT)
+public class EndRodParticle extends AnimatedParticle {
+    public EndRodParticle(World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 176, 8, -5.0E-4F);
+        this.velocityX = g;
+        this.velocityY = h;
+        this.velocityZ = i;
+        this.size *= 0.75F;
+        this.lifetime = 60 + this.random.nextInt(12);
+        this.noClip = true;
+        this.setFadeColor(15916745);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new EndRodParticle(world, d, e, f, g, h, j);
+        }
+    }
+}
+

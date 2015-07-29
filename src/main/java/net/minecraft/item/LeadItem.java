@@ -8,6 +8,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class LeadItem extends Item {
@@ -16,17 +18,27 @@ public class LeadItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         Block block = world.getBlockState(blockPos).getBlock();
         if (block instanceof FenceBlock) {
             if (world.isClient) {
-                return true;
+                return InteractionResult.SUCCESS;
             }
 
             attachLead(playerEntity, world, blockPos);
-            return true;
+            return InteractionResult.SUCCESS;
         } else {
-            return false;
+            return InteractionResult.CANT_USE;
         }
     }
 

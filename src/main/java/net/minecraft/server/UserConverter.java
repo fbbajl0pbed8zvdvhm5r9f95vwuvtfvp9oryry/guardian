@@ -72,7 +72,7 @@ public class UserConverter {
                     }
                 };
                 findProfiles(minecraftServer, Lists.newArrayList(string), profileLookupCallback);
-                return list.size() > 0 && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
+                return !list.isEmpty() && list.get(0).getId() != null ? list.get(0).getId().toString() : "";
             } else {
                 return PlayerEntity.getUuid(new GameProfile(null, string)).toString();
             }
@@ -294,7 +294,7 @@ public class UserConverter {
                 String string = file4.getName();
                 if (string.toLowerCase(Locale.ROOT).endsWith(".dat")) {
                     String string2 = string.substring(0, string.length() - ".dat".length());
-                    if (string2.length() > 0) {
+                    if (!string2.isEmpty()) {
                         list.add(string2);
                     }
                 }

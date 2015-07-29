@@ -23,7 +23,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
     }
 
     public void render(WitchEntity witchEntity, float f, float g, float h, float i, float j, float k, float l) {
-        ItemStack itemStack = witchEntity.getDisplayItemInHand();
+        ItemStack itemStack = witchEntity.getItemInMainHand();
         if (itemStack != null) {
             GlStateManager.color3f(1.0F, 1.0F, 1.0F);
             GlStateManager.pushMatrix();
@@ -74,7 +74,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
 
             GlStateManager.rotatef(-15.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.rotatef(40.0F, 0.0F, 0.0F, 1.0F);
-            minecraft.getItemInHandRenderer().render(witchEntity, itemStack, ModelTransformations.Type.THIRD_PERSON);
+            minecraft.getItemInHandRenderer().render(witchEntity, itemStack, ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND);
             GlStateManager.popMatrix();
         }
     }

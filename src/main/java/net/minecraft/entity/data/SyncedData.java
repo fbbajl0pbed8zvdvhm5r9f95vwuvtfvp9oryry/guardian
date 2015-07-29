@@ -25,13 +25,45 @@ public class SyncedData {
     private static final Map<Class<?>, Integer> DATA_TYPES = Maps.newHashMap();
     private final Map<Integer, SyncedData.Entry> entries = Maps.newHashMap();
     private boolean dirty;
-    private ReadWriteLock lock = new ReentrantReadWriteLock();
+    private final ReadWriteLock lock = new ReentrantReadWriteLock();
+    private static final Map<Class<? extends Entity>, Integer> ENTITY_IDS = Maps.newHashMap();
 
     public SyncedData(Entity entity) {
         this.entity = entity;
     }
 
+    public static int registerEntity(Class<? extends Entity> class_) {
+        int i;
+        if (ENTITY_IDS.containsKey(class_)) {
+            i = ENTITY_IDS.get(class_) + 1;
+        } else {
+            int j = 0;
+            Class<?> class_2 = class_;
+
+            while (class_2 != Entity.class) {
+                class_2 = class_2.getSuperclass();
+                if (ENTITY_IDS.containsKey(class_2)) {
+                    j = ENTITY_IDS.get(class_2) + 1;
+                    break;
+                }
+            }
+
+            i = j;
+        }
+
+        if (i > 31) {
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 31 + ")");
+        }
+
+        ENTITY_IDS.put(class_, i);
+        return i;
+    }
+
     public <T> void register(int i, T object) {
+        if (i > 31) {
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 31 + ")");
+        }
+
         Integer integer = DATA_TYPES.get(object.getClass());
         if (integer == null) {
             throw new IllegalArgumentException("Unknown data type: " + object.getClass());
@@ -45,15 +77,19 @@ public class SyncedData {
             throw new IllegalArgumentException("Duplicate id value for " + i + "!");
         }
 
-        SyncedData.Entry entry = new SyncedData.Entry(integer, i, object);
-        this.lock.writeLock().lock();
-        this.entries.put(i, entry);
-        this.lock.writeLock().unlock();
-        this.empty = false;
+        this.add(i, integer, object);
     }
 
-    public void add(int i, int j) {
-        SyncedData.Entry entry = new SyncedData.Entry(j, i, null);
+    public void register(int i, int j) {
+        if (i > 31) {
+            throw new IllegalArgumentException("Data value id is too big with " + i + "! (Max is " + 31 + ")");
+        }
+
+        this.add(i, j, null);
+    }
+
+    private void add(int i, int j, Object object) {
+        SyncedData.Entry entry = new SyncedData.Entry(j, i, object);
         this.lock.writeLock().lock();
         this.entries.put(i, entry);
         this.lock.writeLock().unlock();
@@ -99,6 +135,10 @@ public class SyncedData {
 
         this.lock.readLock().unlock();
         return entry;
+    }
+
+    public BlockPos getBlockPos(int i) {
+        return (BlockPos)this.getEntry(i).getValue();
     }
 
     public Rotation getRotation(int i) {

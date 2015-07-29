@@ -48,7 +48,7 @@ public class FilledMapItem extends NetworkSyncedItem {
             savedMapData = new SavedMapData(string);
             savedMapData.scale = 3;
             savedMapData.updateCenter(world.getData().getSpawnX(), world.getData().getSpawnZ(), savedMapData.scale);
-            savedMapData.dimension = (byte)world.dimension.getId();
+            savedMapData.dimension = (byte)world.dimension.getType().getId();
             savedMapData.markDirty();
             world.setSavedData(string, savedMapData);
         }
@@ -57,7 +57,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     public void update(World world, Entity entity, SavedMapData savedMapData) {
-        if (world.dimension.getId() == savedMapData.dimension && entity instanceof PlayerEntity) {
+        if (world.dimension.getType().getId() == savedMapData.dimension && entity instanceof PlayerEntity) {
             int i = 1 << savedMapData.scale;
             int j = savedMapData.centerX;
             int k = savedMapData.centerZ;

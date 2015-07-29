@@ -12,12 +12,10 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.BasicBakedModel;
-import net.minecraft.client.resource.model.WeightedBakedModel;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.WorldGeneratorType;
 
@@ -44,7 +42,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         if (i == 3) {
             blockState = block.resolveVirtualProperties(blockState, worldView, blockPos);
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
-            BakedModel bakedModel2 = new BasicBakedModel.Builder(bakedModel, textureAtlasSprite).build();
+            BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, blockPos).build();
             this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer());
         }
     }
@@ -56,14 +54,20 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
                 return false;
             }
 
+            if (worldView.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
+                try {
+                    blockState = blockState.getBlock().resolveVirtualProperties(blockState, worldView, blockPos);
+                } catch (Exception var8) {
+                }
+            }
+
             switch (i) {
                 case 1:
                     return this.liquidRenderer.render(worldView, blockState, blockPos, bufferBuilder);
                 case 2:
                     return false;
                 case 3:
-                    BakedModel bakedModel = this.getModel(blockState, worldView, blockPos);
-                    return this.modelRenderer.render(worldView, bakedModel, blockState, blockPos, bufferBuilder);
+                    return this.modelRenderer.render(worldView, this.getModel(blockState, worldView, blockPos), blockState, blockPos, bufferBuilder);
                 default:
                     return false;
             }
@@ -79,30 +83,12 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelRenderer;
     }
 
-    private BakedModel getModel(BlockState blockState, BlockPos blockPos) {
-        BakedModel bakedModel = this.modelShaper.getModel(blockState);
-        if (blockPos != null && this.options.allowBlockAlternatives && bakedModel instanceof WeightedBakedModel) {
-            bakedModel = ((WeightedBakedModel)bakedModel).pick(MathHelper.hashCode(blockPos));
-        }
-
-        return bakedModel;
+    private BakedModel getModel(BlockState blockState) {
+        return this.modelShaper.getModel(blockState);
     }
 
     public BakedModel getModel(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        Block block = blockState.getBlock();
-        if (worldView.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            try {
-                blockState = block.resolveVirtualProperties(blockState, worldView, blockPos);
-            } catch (Exception var6) {
-            }
-        }
-
-        BakedModel bakedModel = this.modelShaper.getModel(blockState);
-        if (blockPos != null && this.options.allowBlockAlternatives && bakedModel instanceof WeightedBakedModel) {
-            bakedModel = ((WeightedBakedModel)bakedModel).pick(MathHelper.hashCode(blockPos));
-        }
-
-        return bakedModel;
+        return this.getModel(blockState);
     }
 
     public void renderAsItem(BlockState blockState, float f) {
@@ -116,7 +102,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
                     this.blockEntityRenderer.render(blockState.getBlock(), f);
                     break;
                 case 3:
-                    BakedModel bakedModel = this.getModel(blockState, null);
+                    BakedModel bakedModel = this.getModel(blockState);
                     this.modelRenderer.render(bakedModel, blockState, f, true);
             }
         }

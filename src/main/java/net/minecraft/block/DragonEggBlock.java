@@ -10,8 +10,10 @@ import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -57,7 +59,18 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         this.tryTeleport(world, blockPos);
         return true;
     }

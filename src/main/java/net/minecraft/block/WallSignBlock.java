@@ -9,7 +9,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class WallSignBlock extends SignBlock {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 
     public WallSignBlock() {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
@@ -63,6 +63,16 @@ public class WallSignBlock extends SignBlock {
     @Override
     public int getMetadataFromState(BlockState blockState) {
         return blockState.get(FACING).getId();
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

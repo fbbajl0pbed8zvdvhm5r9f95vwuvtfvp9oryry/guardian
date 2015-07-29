@@ -11,6 +11,9 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class EnderEyeItem extends Item {
@@ -19,16 +22,26 @@ public class EnderEyeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
             || blockState.getBlock() != Blocks.END_PORTAL_FRAME
             || blockState.get(EndPortalFrameBlock.EYE)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         world.setBlockState(blockPos, blockState.set(EndPortalFrameBlock.EYE, true), 2);
@@ -106,14 +119,14 @@ public class EnderEyeItem extends Item {
             }
         }
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         HitResult hitResult = this.getUseTarget(world, playerEntity, false);
         if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && world.getBlockState(hitResult.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
-            return itemStack;
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         }
 
         if (!world.isClient) {
@@ -129,10 +142,11 @@ public class EnderEyeItem extends Item {
                 }
 
                 playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }
 
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 }
 

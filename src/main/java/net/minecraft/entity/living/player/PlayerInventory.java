@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.player;
 
+import java.util.Arrays;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,8 +20,10 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 
 public class PlayerInventory implements Inventory {
-    public ItemStack[] items = new ItemStack[36];
-    public ItemStack[] armor = new ItemStack[4];
+    public final ItemStack[] items = new ItemStack[36];
+    public final ItemStack[] armor = new ItemStack[4];
+    public final ItemStack[] offhand = new ItemStack[1];
+    private final ItemStack[][] compartments = new ItemStack[][]{this.items, this.armor, this.offhand};
     public int selectedSlot;
     public PlayerEntity player;
     private ItemStack cursorItem;
@@ -38,6 +41,7 @@ public class PlayerInventory implements Inventory {
         return 9;
     }
 
+    @Environment(EnvType.CLIENT)
     private int getSlot(Item item) {
         for (int i = 0; i < this.items.length; i++) {
             if (this.items[i] != null && this.items[i].getItem() == item) {
@@ -136,8 +140,8 @@ public class PlayerInventory implements Inventory {
     public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
         int k = 0;
 
-        for (int l = 0; l < this.items.length; l++) {
-            ItemStack itemStack = this.items[l];
+        for (int l = 0; l < this.getSize(); l++) {
+            ItemStack itemStack = this.getItem(l);
             if (itemStack != null
                 && (item == null || itemStack.getItem() == item)
                 && (i <= -1 || itemStack.getMetadata() == i)
@@ -147,28 +151,7 @@ public class PlayerInventory implements Inventory {
                 if (j != 0) {
                     this.items[l].size -= m;
                     if (this.items[l].size == 0) {
-                        this.items[l] = null;
-                    }
-
-                    if (j > 0 && k >= j) {
-                        return k;
-                    }
-                }
-            }
-        }
-
-        for (int n = 0; n < this.armor.length; n++) {
-            ItemStack itemStack2 = this.armor[n];
-            if (itemStack2 != null
-                && (item == null || itemStack2.getItem() == item)
-                && (i <= -1 || itemStack2.getMetadata() == i)
-                && (nbtCompound == null || NbtUtils.matches(nbtCompound, itemStack2.getNbt(), false))) {
-                int o = j <= 0 ? itemStack2.size : Math.min(j - k, itemStack2.size);
-                k += o;
-                if (j != 0) {
-                    this.armor[n].size -= o;
-                    if (this.armor[n].size == 0) {
-                        this.armor[n] = null;
+                        this.setItem(l, null);
                     }
 
                     if (j > 0 && k >= j) {
@@ -187,14 +170,14 @@ public class PlayerInventory implements Inventory {
                 return k;
             }
 
-            if (nbtCompound != null && !NbtUtils.matches(nbtCompound, this.cursorItem.getNbt(), false)) {
+            if (nbtCompound != null && !NbtUtils.matches(nbtCompound, this.cursorItem.getNbt(), true)) {
                 return k;
             }
 
-            int p = j <= 0 ? this.cursorItem.size : Math.min(j - k, this.cursorItem.size);
-            k += p;
+            int n = j <= 0 ? this.cursorItem.size : Math.min(j - k, this.cursorItem.size);
+            k += n;
             if (j != 0) {
-                this.cursorItem.size -= p;
+                this.cursorItem.size -= n;
                 if (this.cursorItem.size == 0) {
                     this.cursorItem = null;
                 }
@@ -247,29 +230,15 @@ public class PlayerInventory implements Inventory {
     }
 
     public void tick() {
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null) {
-                this.items[i].tick(this.player.world, this.player, i, this.selectedSlot == i);
+        for (int i = 0; i < this.compartments.length; i++) {
+            ItemStack[] itemStacks = this.compartments[i];
+
+            for (int j = 0; j < itemStacks.length; j++) {
+                if (itemStacks[j] != null) {
+                    itemStacks[j].tick(this.player.world, this.player, j, this.selectedSlot == j);
+                }
             }
         }
-    }
-
-    public boolean removeOne(Item item) {
-        int i = this.getSlot(item);
-        if (i < 0) {
-            return false;
-        }
-
-        if (--this.items[i].size <= 0) {
-            this.items[i] = null;
-        }
-
-        return true;
-    }
-
-    public boolean contains(Item item) {
-        int i = this.getSlot(item);
-        return i >= 0;
     }
 
     public boolean addItem(final ItemStack itemStack) {
@@ -321,39 +290,49 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        ItemStack[] itemStacks = this.items;
-        if (i >= this.items.length) {
-            itemStacks = this.armor;
-            i -= this.items.length;
+        ItemStack[] itemStacks = null;
+
+        for (ItemStack[] itemStacks3 : this.compartments) {
+            if (i < itemStacks3.length) {
+                itemStacks = itemStacks3;
+                break;
+            }
+
+            i -= itemStacks3.length;
         }
 
-        if (itemStacks[i] != null) {
-            if (itemStacks[i].size <= j) {
-                ItemStack itemStack = itemStacks[i];
-                itemStacks[i] = null;
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = itemStacks[i].split(j);
-            if (itemStacks[i].size == 0) {
-                itemStacks[i] = null;
-            }
-
-            return itemStack2;
-        } else {
+        if (itemStacks == null || itemStacks[i] == null) {
             return null;
         }
+
+        if (itemStacks[i].size <= j) {
+            ItemStack itemStack = itemStacks[i];
+            itemStacks[i] = null;
+            return itemStack;
+        }
+
+        ItemStack itemStack2 = itemStacks[i].split(j);
+        if (itemStacks[i].size == 0) {
+            itemStacks[i] = null;
+        }
+
+        return itemStack2;
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        ItemStack[] itemStacks = this.items;
-        if (i >= this.items.length) {
-            itemStacks = this.armor;
-            i -= this.items.length;
+        ItemStack[] itemStacks = null;
+
+        for (ItemStack[] itemStacks3 : this.compartments) {
+            if (i < itemStacks3.length) {
+                itemStacks = itemStacks3;
+                break;
+            }
+
+            i -= itemStacks3.length;
         }
 
-        if (itemStacks[i] != null) {
+        if (itemStacks != null && itemStacks[i] != null) {
             ItemStack itemStack = itemStacks[i];
             itemStacks[i] = null;
             return itemStack;
@@ -364,13 +343,20 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
-        ItemStack[] itemStacks = this.items;
-        if (i >= itemStacks.length) {
-            i -= itemStacks.length;
-            itemStacks = this.armor;
+        ItemStack[] itemStacks = null;
+
+        for (ItemStack[] itemStacks3 : this.compartments) {
+            if (i < itemStacks3.length) {
+                itemStacks = itemStacks3;
+                break;
+            }
+
+            i -= itemStacks3.length;
         }
 
-        itemStacks[i] = itemStack;
+        if (itemStacks != null) {
+            itemStacks[i] = itemStack;
+        }
     }
 
     public float getMiningSpeed(Block block) {
@@ -401,12 +387,22 @@ public class PlayerInventory implements Inventory {
             }
         }
 
+        for (int k = 0; k < this.offhand.length; k++) {
+            if (this.offhand[k] != null) {
+                NbtCompound nbtCompound3 = new NbtCompound();
+                nbtCompound3.putByte("Slot", (byte)(k + 150));
+                this.offhand[k].writeNbt(nbtCompound3);
+                nbtList.addElement(nbtCompound3);
+            }
+        }
+
         return nbtList;
     }
 
     public void readNbt(NbtList nbtList) {
-        this.items = new ItemStack[36];
-        this.armor = new ItemStack[4];
+        Arrays.fill(this.items, null);
+        Arrays.fill(this.armor, null);
+        Arrays.fill(this.offhand, null);
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
@@ -415,10 +411,10 @@ public class PlayerInventory implements Inventory {
             if (itemStack != null) {
                 if (j >= 0 && j < this.items.length) {
                     this.items[j] = itemStack;
-                }
-
-                if (j >= 100 && j < this.armor.length + 100) {
+                } else if (j >= 100 && j < this.armor.length + 100) {
                     this.armor[j - 100] = itemStack;
+                } else if (j >= 150 && j < this.offhand.length + 150) {
+                    this.offhand[j - 150] = itemStack;
                 }
             }
         }
@@ -426,18 +422,23 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public int getSize() {
-        return this.items.length + 4;
+        return this.items.length + this.armor.length + this.offhand.length;
     }
 
     @Override
     public ItemStack getItem(int i) {
-        ItemStack[] itemStacks = this.items;
-        if (i >= itemStacks.length) {
-            i -= itemStacks.length;
-            itemStacks = this.armor;
+        ItemStack[] itemStacks = null;
+
+        for (ItemStack[] itemStacks3 : this.compartments) {
+            if (i < itemStacks3.length) {
+                itemStacks = itemStacks3;
+                break;
+            }
+
+            i -= itemStacks3.length;
         }
 
-        return itemStacks[i];
+        return itemStacks == null ? null : itemStacks[i];
     }
 
     @Override
@@ -469,10 +470,6 @@ public class PlayerInventory implements Inventory {
         return itemStack != null ? itemStack.canMineBlock(block) : false;
     }
 
-    public ItemStack getArmor(int i) {
-        return this.armor[i];
-    }
-
     public int getArmorProtection() {
         int i = 0;
 
@@ -484,6 +481,11 @@ public class PlayerInventory implements Inventory {
         }
 
         return i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
     }
 
     public void damageArmor(float f) {
@@ -503,17 +505,12 @@ public class PlayerInventory implements Inventory {
     }
 
     public void dropAll() {
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null) {
-                this.player.dropItem(this.items[i], true, false);
-                this.items[i] = null;
-            }
-        }
-
-        for (int j = 0; j < this.armor.length; j++) {
-            if (this.armor[j] != null) {
-                this.player.dropItem(this.armor[j], true, false);
-                this.armor[j] = null;
+        for (ItemStack[] itemStacks2 : this.compartments) {
+            for (int k = 0; k < itemStacks2.length; k++) {
+                if (itemStacks2[k] != null) {
+                    this.player.dropItem(itemStacks2[k], true, false);
+                    itemStacks2[k] = null;
+                }
             }
         }
     }
@@ -537,15 +534,11 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean contains(ItemStack itemStack) {
-        for (int i = 0; i < this.armor.length; i++) {
-            if (this.armor[i] != null && this.armor[i].matchesItem(itemStack)) {
-                return true;
-            }
-        }
-
-        for (int j = 0; j < this.items.length; j++) {
-            if (this.items[j] != null && this.items[j].matchesItem(itemStack)) {
-                return true;
+        for (ItemStack[] itemStacks2 : this.compartments) {
+            for (int k = 0; k < itemStacks2.length; k++) {
+                if (itemStacks2[k] != null && itemStacks2[k].matchesItem(itemStack)) {
+                    return true;
+                }
             }
         }
 
@@ -566,12 +559,8 @@ public class PlayerInventory implements Inventory {
     }
 
     public void copy(PlayerInventory playerInventory) {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = ItemStack.copyOf(playerInventory.items[i]);
-        }
-
-        for (int j = 0; j < this.armor.length; j++) {
-            this.armor[j] = ItemStack.copyOf(playerInventory.armor[j]);
+        for (int i = 0; i < this.getSize(); i++) {
+            this.setItem(i, playerInventory.getItem(i));
         }
 
         this.selectedSlot = playerInventory.selectedSlot;
@@ -593,12 +582,10 @@ public class PlayerInventory implements Inventory {
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.items.length; i++) {
-            this.items[i] = null;
-        }
-
-        for (int j = 0; j < this.armor.length; j++) {
-            this.armor[j] = null;
+        for (ItemStack[] itemStacks2 : this.compartments) {
+            for (int k = 0; k < itemStacks2.length; k++) {
+                itemStacks2[k] = null;
+            }
         }
     }
 }

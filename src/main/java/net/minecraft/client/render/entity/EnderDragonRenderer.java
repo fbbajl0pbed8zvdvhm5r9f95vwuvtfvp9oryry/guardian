@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.entity.layer.EnderDragonDeathLayer;
 import net.minecraft.client.render.entity.layer.EnderDragonEyesLayer;
 import net.minecraft.client.render.model.entity.EnderDragonModel;
@@ -73,7 +72,6 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     }
 
     public void render(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, float h) {
-        BossBar.update(enderDragonEntity, false);
         super.render(enderDragonEntity, d, e, f, g, h);
         if (enderDragonEntity.connectedCrystal != null) {
             this.renderCrystalBeam(enderDragonEntity, d, e, f, h);

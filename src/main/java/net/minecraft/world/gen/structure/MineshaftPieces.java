@@ -3,7 +3,10 @@ package net.minecraft.world.gen.structure;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.RailBlock;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
@@ -111,14 +114,14 @@ public class MineshaftPieces {
 
         public Corridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
             this.hasRails = random.nextInt(3) == 0;
             this.hasCobwebs = !this.hasRails && random.nextInt(23) == 0;
-            if (this.facing != Direction.NORTH && this.facing != Direction.SOUTH) {
-                this.sections = structureBox.getSpanX() / 5;
-            } else {
+            if (this.getFacing().getAxis() == Direction.Axis.Z) {
                 this.sections = structureBox.getSpanZ() / 5;
+            } else {
+                this.sections = structureBox.getSpanX() / 5;
             }
         }
 
@@ -158,12 +161,13 @@ public class MineshaftPieces {
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             int i = this.getGenerationDepth();
             int j = random.nextInt(4);
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         if (j <= 1) {
                             MineshaftPieces.generateNextPiece(
-                                structurePiece, list, random, this.bounds.minX, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ - 1, this.facing, i
+                                structurePiece, list, random, this.bounds.minX, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ - 1, direction, i
                             );
                         } else if (j == 2) {
                             MineshaftPieces.generateNextPiece(
@@ -192,7 +196,7 @@ public class MineshaftPieces {
                     case SOUTH:
                         if (j <= 1) {
                             MineshaftPieces.generateNextPiece(
-                                structurePiece, list, random, this.bounds.minX, this.bounds.minY - 1 + random.nextInt(3), this.bounds.maxZ + 1, this.facing, i
+                                structurePiece, list, random, this.bounds.minX, this.bounds.minY - 1 + random.nextInt(3), this.bounds.maxZ + 1, direction, i
                             );
                         } else if (j == 2) {
                             MineshaftPieces.generateNextPiece(
@@ -221,7 +225,7 @@ public class MineshaftPieces {
                     case WEST:
                         if (j <= 1) {
                             MineshaftPieces.generateNextPiece(
-                                structurePiece, list, random, this.bounds.minX - 1, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ, this.facing, i
+                                structurePiece, list, random, this.bounds.minX - 1, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ, direction, i
                             );
                         } else if (j == 2) {
                             MineshaftPieces.generateNextPiece(
@@ -250,7 +254,7 @@ public class MineshaftPieces {
                     case EAST:
                         if (j <= 1) {
                             MineshaftPieces.generateNextPiece(
-                                structurePiece, list, random, this.bounds.maxX + 1, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ, this.facing, i
+                                structurePiece, list, random, this.bounds.maxX + 1, this.bounds.minY - 1 + random.nextInt(3), this.bounds.minZ, direction, i
                             );
                         } else if (j == 2) {
                             MineshaftPieces.generateNextPiece(
@@ -279,7 +283,7 @@ public class MineshaftPieces {
             }
 
             if (i < 8) {
-                if (this.facing != Direction.NORTH && this.facing != Direction.SOUTH) {
+                if (direction != Direction.NORTH && direction != Direction.SOUTH) {
                     for (int m = this.bounds.minX + 3; m + 3 <= this.bounds.maxX; m += 5) {
                         int n = random.nextInt(5);
                         if (n == 0) {
@@ -305,8 +309,10 @@ public class MineshaftPieces {
         protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, List<LootEntry> list, int l) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
             if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
-                int m = random.nextBoolean() ? 1 : 0;
-                world.setBlockState(blockPos, Blocks.RAIL.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.RAIL, m)), 2);
+                BlockState blockState = Blocks.RAIL
+                    .defaultState()
+                    .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
+                this.setBlockState(world, blockState, i, j, k, structureBox);
                 ChestMinecartEntity chestMinecartEntity = new ChestMinecartEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F);
                 LootEntry.addLoot(random, list, chestMinecartEntity, l);
                 world.addEntity(chestMinecartEntity);
@@ -352,8 +358,12 @@ public class MineshaftPieces {
                 this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 2, 2, o - 2, Blocks.WEB.defaultState());
                 this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 0, 2, o + 2, Blocks.WEB.defaultState());
                 this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 2, 2, o + 2, Blocks.WEB.defaultState());
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 1, 2, o - 1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()));
-                this.setBlockStateWithThreshold(world, structureBox, random, 0.05F, 1, 2, o + 1, Blocks.TORCH.getStateFromMetadata(Direction.UP.getId()));
+                this.setBlockStateWithThreshold(
+                    world, structureBox, random, 0.05F, 1, 2, o - 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH)
+                );
+                this.setBlockStateWithThreshold(
+                    world, structureBox, random, 0.05F, 1, 2, o + 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH)
+                );
                 if (random.nextInt(100) == 0) {
                     this.placeChestWithLoot(
                         world,
@@ -409,12 +419,12 @@ public class MineshaftPieces {
             }
 
             if (this.hasRails) {
+                BlockState blockState2 = Blocks.RAIL.defaultState().set(RailBlock.SHAPE, AbstractRailBlock.Shape.NORTH_SOUTH);
+
                 for (int w = 0; w <= m; w++) {
-                    BlockState blockState2 = this.getBlockState(world, 1, -1, w, structureBox);
-                    if (blockState2.getBlock().getMaterial() != Material.AIR && blockState2.getBlock().isOpaque()) {
-                        this.setBlockStateWithThreshold(
-                            world, structureBox, random, 0.7F, 1, 0, w, Blocks.RAIL.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.RAIL, 0))
-                        );
+                    BlockState blockState3 = this.getBlockState(world, 1, -1, w, structureBox);
+                    if (blockState3.getBlock().getMaterial() != Material.AIR && blockState3.getBlock().isOpaque()) {
+                        this.setBlockStateWithThreshold(world, structureBox, random, 0.7F, 1, 0, w, blockState2);
                     }
                 }
             }
@@ -936,7 +946,7 @@ public class MineshaftPieces {
 
         public Stairs(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -974,8 +984,9 @@ public class MineshaftPieces {
         @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             int i = this.getGenerationDepth();
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         MineshaftPieces.generateNextPiece(
                             structurePiece, list, random, this.bounds.minX, this.bounds.minY, this.bounds.minZ - 1, Direction.NORTH, i

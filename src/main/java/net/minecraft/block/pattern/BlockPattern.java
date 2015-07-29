@@ -32,6 +32,10 @@ public class BlockPattern {
         }
     }
 
+    public int getDepth() {
+        return this.depth;
+    }
+
     public int getWidth() {
         return this.width;
     }

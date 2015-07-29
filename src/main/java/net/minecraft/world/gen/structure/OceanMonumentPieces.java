@@ -730,20 +730,18 @@ public class OceanMonumentPieces {
 
         public OceanMonument(Random random, int i, int j, Direction direction) {
             super(0);
-            this.facing = direction;
-            switch (this.facing) {
-                case NORTH:
-                case SOUTH:
-                    this.bounds = new StructureBox(i, 39, j, i + 58 - 1, 61, j + 58 - 1);
-                    break;
-                default:
-                    this.bounds = new StructureBox(i, 39, j, i + 58 - 1, 61, j + 58 - 1);
+            this.setFacing(direction);
+            Direction direction2 = this.getFacing();
+            if (direction2.getAxis() == Direction.Axis.Z) {
+                this.bounds = new StructureBox(i, 39, j, i + 58 - 1, 61, j + 58 - 1);
+            } else {
+                this.bounds = new StructureBox(i, 39, j, i + 58 - 1, 61, j + 58 - 1);
             }
 
             List<OceanMonumentPieces.PieceDefinition> list = this.createPieceLayout(random);
             this.source.claimed = true;
-            this.children.add(new OceanMonumentPieces.MonumentEntry(this.facing, this.source));
-            this.children.add(new OceanMonumentPieces.CoreRoom(this.facing, this.core, random));
+            this.children.add(new OceanMonumentPieces.MonumentEntry(direction2, this.source));
+            this.children.add(new OceanMonumentPieces.CoreRoom(direction2, this.core, random));
             List<OceanMonumentPieces.RoomFitter> list2 = Lists.newArrayList();
             list2.add(new OceanMonumentPieces.DoubleHeightWidthXRoomFitter());
             list2.add(new OceanMonumentPieces.DoubleHeightWidthZRoomFitter());
@@ -757,7 +755,7 @@ public class OceanMonumentPieces {
                 if (!pieceDefinition.claimed && !pieceDefinition.isSpecial()) {
                     for (OceanMonumentPieces.RoomFitter roomFitter : list2) {
                         if (roomFitter.fits(pieceDefinition)) {
-                            this.children.add(roomFitter.create(this.facing, pieceDefinition, random));
+                            this.children.add(roomFitter.create(direction2, pieceDefinition, random));
                             break;
                         }
                     }
@@ -782,9 +780,9 @@ public class OceanMonumentPieces {
                 this.transformX(22, 22), this.transformY(13), this.transformZ(22, 22), this.transformX(35, 35), this.transformY(17), this.transformZ(35, 35)
             );
             int n = random.nextInt();
-            this.children.add(new OceanMonumentPieces.WingRoom(this.facing, structureBox, n++));
-            this.children.add(new OceanMonumentPieces.WingRoom(this.facing, structureBox2, n++));
-            this.children.add(new OceanMonumentPieces.Penthouse(this.facing, structureBox3));
+            this.children.add(new OceanMonumentPieces.WingRoom(direction2, structureBox, n++));
+            this.children.add(new OceanMonumentPieces.WingRoom(direction2, structureBox2, n++));
+            this.children.add(new OceanMonumentPieces.Penthouse(direction2, structureBox3));
         }
 
         private List<OceanMonumentPieces.PieceDefinition> createPieceLayout(Random random) {
@@ -1299,13 +1297,13 @@ public class OceanMonumentPieces {
 
         public OceanMonumentPiece(Direction direction, StructureBox structureBox) {
             super(1);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         protected OceanMonumentPiece(int i, Direction direction, OceanMonumentPieces.PieceDefinition pieceDefinition, int j, int k, int l) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.pieceDefinition = pieceDefinition;
             int m = pieceDefinition.index;
             int n = m % 5;

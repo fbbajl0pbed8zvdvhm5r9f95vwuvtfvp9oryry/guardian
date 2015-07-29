@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.entity.HumanoidModel;
+import net.minecraft.entity.EquipmentSlot;
 
 @Environment(EnvType.CLIENT)
 public class ArmorLayer extends AbstractArmorLayer<HumanoidModel> {
@@ -17,26 +18,26 @@ public class ArmorLayer extends AbstractArmorLayer<HumanoidModel> {
         this.outerModel = new HumanoidModel(1.0F);
     }
 
-    protected void setVisible(HumanoidModel humanoidModel, int i) {
+    protected void setVisible(HumanoidModel humanoidModel, EquipmentSlot equipmentSlot) {
         this.setInvisible(humanoidModel);
-        switch (i) {
-            case 1:
-                humanoidModel.rightLeg.visible = true;
-                humanoidModel.leftLeg.visible = true;
+        switch (equipmentSlot) {
+            case HEAD:
+                humanoidModel.head.visible = true;
+                humanoidModel.hat.visible = true;
                 break;
-            case 2:
-                humanoidModel.body.visible = true;
-                humanoidModel.rightLeg.visible = true;
-                humanoidModel.leftLeg.visible = true;
-                break;
-            case 3:
+            case CHEST:
                 humanoidModel.body.visible = true;
                 humanoidModel.rightArm.visible = true;
                 humanoidModel.leftArm.visible = true;
                 break;
-            case 4:
-                humanoidModel.head.visible = true;
-                humanoidModel.hat.visible = true;
+            case LEGS:
+                humanoidModel.body.visible = true;
+                humanoidModel.rightLeg.visible = true;
+                humanoidModel.leftLeg.visible = true;
+                break;
+            case FEET:
+                humanoidModel.rightLeg.visible = true;
+                humanoidModel.leftLeg.visible = true;
         }
     }
 

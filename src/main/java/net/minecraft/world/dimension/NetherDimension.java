@@ -15,7 +15,6 @@ public class NetherDimension extends Dimension {
         this.biomeSource = new FixedBiomeSource(Biome.HELL, 0.0F);
         this.yeetsWater = true;
         this.noSky = true;
-        this.id = -1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -66,16 +65,6 @@ public class NetherDimension extends Dimension {
     }
 
     @Override
-    public String getName() {
-        return "Nether";
-    }
-
-    @Override
-    public String getDataSuffix() {
-        return "_nether";
-    }
-
-    @Override
     public WorldBorder createWorldBorder() {
         return new WorldBorder() {
             @Override
@@ -88,6 +77,11 @@ public class NetherDimension extends Dimension {
                 return super.getCenterZ() / 8.0;
             }
         };
+    }
+
+    @Override
+    public DimensionType getType() {
+        return DimensionType.NETHER;
     }
 }
 

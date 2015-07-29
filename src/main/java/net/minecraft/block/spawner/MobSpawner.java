@@ -182,7 +182,7 @@ public abstract class MobSpawner {
             this.delay = this.minSpawnDelay + this.getWorld().random.nextInt(this.maxSpawnDelay - this.minSpawnDelay);
         }
 
-        if (this.spawnPotentials.size() > 0) {
+        if (!this.spawnPotentials.isEmpty()) {
             this.setNextEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
@@ -242,9 +242,9 @@ public abstract class MobSpawner {
                 nbtCompound.put("SpawnData", this.getNextEntry().properties.copy());
             }
 
-            if (this.getNextEntry() != null || this.spawnPotentials.size() > 0) {
+            if (this.getNextEntry() != null || !this.spawnPotentials.isEmpty()) {
                 NbtList nbtList = new NbtList();
-                if (this.spawnPotentials.size() > 0) {
+                if (!this.spawnPotentials.isEmpty()) {
                     for (MobSpawner.Entry entry : this.spawnPotentials) {
                         nbtList.addElement(entry.toNbt());
                     }

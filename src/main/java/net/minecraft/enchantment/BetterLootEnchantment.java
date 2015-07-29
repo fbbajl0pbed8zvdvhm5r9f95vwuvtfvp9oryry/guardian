@@ -1,10 +1,10 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.EquipmentSlot;
 
 public class BetterLootEnchantment extends Enchantment {
-    protected BetterLootEnchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
-        super(i, identifier, j, enchantmentCategory);
+    protected BetterLootEnchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot... equipmentSlots) {
+        super(rarity, enchantmentCategory, equipmentSlots);
         if (enchantmentCategory == EnchantmentCategory.DIGGER) {
             this.setKey("lootBonusDigger");
         } else if (enchantmentCategory == EnchantmentCategory.FISHING_ROD) {
@@ -31,7 +31,7 @@ public class BetterLootEnchantment extends Enchantment {
 
     @Override
     public boolean isCompatible(Enchantment enchantment) {
-        return super.isCompatible(enchantment) && enchantment.id != SILK_TOUCH.id;
+        return super.isCompatible(enchantment) && enchantment != Enchantments.SILK_TOUCH;
     }
 }
 

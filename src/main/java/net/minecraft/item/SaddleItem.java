@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.InteractionHand;
 
 public class SaddleItem extends Item {
     public SaddleItem() {
@@ -11,7 +12,7 @@ public class SaddleItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity) {
+    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (livingEntity instanceof PigEntity) {
             PigEntity pigEntity = (PigEntity)livingEntity;
             if (!pigEntity.isSaddled() && !pigEntity.isBaby()) {
@@ -28,7 +29,7 @@ public class SaddleItem extends Item {
 
     @Override
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
-        this.interact(itemStack, null, livingEntity);
+        this.interact(itemStack, null, livingEntity, InteractionHand.MAIN_HAND);
         return true;
     }
 }

@@ -6,10 +6,14 @@ import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.WeightedPicker;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WeightedBakedModel implements BakedModel {
@@ -23,14 +27,19 @@ public class WeightedBakedModel implements BakedModel {
         this.defaultModel = list.get(0).model;
     }
 
-    @Override
-    public List<BakedQuad> getQuads(Direction direction) {
-        return this.defaultModel.getQuads(direction);
+    private BakedModel pick(BlockPos blockPos) {
+        long l = blockPos == null ? 0L : MathHelper.hashCode(blockPos);
+        return WeightedPicker.pick(this.entries, Math.abs((int)l >> 16) % this.totalWeight).model;
     }
 
     @Override
-    public List<BakedQuad> getQuads() {
-        return this.defaultModel.getQuads();
+    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction) {
+        return this.pick(blockPos).getQuads(blockState, blockPos, direction);
+    }
+
+    @Override
+    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos) {
+        return this.pick(blockPos).getQuads(blockState, blockPos);
     }
 
     @Override
@@ -58,8 +67,9 @@ public class WeightedBakedModel implements BakedModel {
         return this.defaultModel.getTransformations();
     }
 
-    public BakedModel pick(long l) {
-        return WeightedPicker.pick(this.entries, Math.abs((int)l >> 16) % this.totalWeight).model;
+    @Override
+    public ItemOverrides getItemOverrides() {
+        return this.defaultModel.getItemOverrides();
     }
 
     @Environment(EnvType.CLIENT)
@@ -91,17 +101,7 @@ public class WeightedBakedModel implements BakedModel {
         }
 
         public int compareTo(WeightedBakedModel.ModelEntry modelEntry) {
-            return ComparisonChain.start().compare(modelEntry.weight, this.weight).compare(this.size(), modelEntry.size()).result();
-        }
-
-        protected int size() {
-            int i = this.model.getQuads().size();
-
-            for (Direction direction : Direction.values()) {
-                i += this.model.getQuads(direction).size();
-            }
-
-            return i;
+            return ComparisonChain.start().compare(modelEntry.weight, this.weight).result();
         }
 
         @Override

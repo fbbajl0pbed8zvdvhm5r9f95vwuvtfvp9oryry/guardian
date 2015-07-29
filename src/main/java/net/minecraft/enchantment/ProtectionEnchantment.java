@@ -1,33 +1,29 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 public class ProtectionEnchantment extends Enchantment {
-    private static final String[] TYPE_NAMES = new String[]{"all", "fire", "fall", "explosion", "projectile"};
-    private static final int[] MIN_XP = new int[]{1, 10, 5, 5, 3};
-    private static final int[] XP_MODIFIER = new int[]{11, 8, 6, 8, 6};
-    private static final int[] MAX_XP = new int[]{20, 12, 10, 12, 15};
-    public final int type;
+    public final ProtectionEnchantment.Type type;
 
-    public ProtectionEnchantment(int i, Identifier identifier, int j, int k) {
-        super(i, identifier, j, EnchantmentCategory.ARMOR);
-        this.type = k;
-        if (k == 2) {
+    public ProtectionEnchantment(Enchantment.Rarity rarity, ProtectionEnchantment.Type type, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.ARMOR, equipmentSlots);
+        this.type = type;
+        if (type == ProtectionEnchantment.Type.FALL) {
             this.category = EnchantmentCategory.ARMOR_FEET;
         }
     }
 
     @Override
     public int getMinXpRequirement(int i) {
-        return MIN_XP[this.type] + (i - 1) * XP_MODIFIER[this.type];
+        return this.type.getMinXpRequirement() + (i - 1) * this.type.getXpRequirementPerLevel();
     }
 
     @Override
     public int getMaxXpRequirement(int i) {
-        return this.getMinXpRequirement(i) + MAX_XP[this.type];
+        return this.getMinXpRequirement(i) + this.type.getXpRequirementPerLevel();
     }
 
     @Override
@@ -41,37 +37,39 @@ public class ProtectionEnchantment extends Enchantment {
             return 0;
         } else {
             float f = (6 + i * i) / 3.0F;
-            if (this.type == 0) {
+            if (this.type == ProtectionEnchantment.Type.ALL) {
                 return MathHelper.floor(f * 0.75F);
-            } else if (this.type == 1 && damageSource.isFire()) {
+            } else if (this.type == ProtectionEnchantment.Type.FIRE && damageSource.isFire()) {
                 return MathHelper.floor(f * 1.25F);
-            } else if (this.type == 2 && damageSource == DamageSource.FALL) {
+            } else if (this.type == ProtectionEnchantment.Type.FALL && damageSource == DamageSource.FALL) {
                 return MathHelper.floor(f * 2.5F);
-            } else if (this.type == 3 && damageSource.isExplosive()) {
+            } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && damageSource.isExplosive()) {
                 return MathHelper.floor(f * 1.5F);
             } else {
-                return this.type == 4 && damageSource.isProjectile() ? MathHelper.floor(f * 1.5F) : 0;
+                return this.type == ProtectionEnchantment.Type.PROJECTILE && damageSource.isProjectile() ? MathHelper.floor(f * 1.5F) : 0;
             }
         }
     }
 
     @Override
     public String getTranslationKey() {
-        return "enchantment.protect." + TYPE_NAMES[this.type];
+        return "enchantment.protect." + this.type.getKey();
     }
 
     @Override
     public boolean isCompatible(Enchantment enchantment) {
         if (enchantment instanceof ProtectionEnchantment) {
             ProtectionEnchantment protectionEnchantment = (ProtectionEnchantment)enchantment;
-            return protectionEnchantment.type == this.type ? false : this.type == 2 || protectionEnchantment.type == 2;
+            return this.type == protectionEnchantment.type
+                ? false
+                : this.type == ProtectionEnchantment.Type.FALL || protectionEnchantment.type == ProtectionEnchantment.Type.FALL;
         } else {
             return super.isCompatible(enchantment);
         }
     }
 
-    public static int modifyOnFireTimer(Entity entity, int i) {
-        int j = EnchantmentHelper.getHighestEnchantmentLevel(Enchantment.FIRE_PROTECTION.id, entity.getEquipment());
+    public static int modifyOnFireTimer(LivingEntity livingEntity, int i) {
+        int j = EnchantmentHelper.getLevel(Enchantments.FIRE_PROTECTION, livingEntity);
         if (j > 0) {
             i -= MathHelper.floor(i * (j * 0.15F));
         }
@@ -79,13 +77,45 @@ public class ProtectionEnchantment extends Enchantment {
         return i;
     }
 
-    public static double modifyExplosionDamage(Entity entity, double d) {
-        int i = EnchantmentHelper.getHighestEnchantmentLevel(Enchantment.BLAST_PROTECTION.id, entity.getEquipment());
+    public static double modifyExplosionDamage(LivingEntity livingEntity, double d) {
+        int i = EnchantmentHelper.getLevel(Enchantments.BLAST_PROTECTION, livingEntity);
         if (i > 0) {
             d -= MathHelper.floor(d * (i * 0.15F));
         }
 
         return d;
+    }
+
+    public enum Type {
+        ALL("all", 1, 11, 20),
+        FIRE("fire", 10, 8, 12),
+        FALL("fall", 5, 6, 10),
+        EXPLOSION("explosion", 5, 8, 12),
+        PROJECTILE("projectile", 3, 6, 15);
+
+        private final String key;
+        private final int minXpRequirement;
+        private final int xpRequirementPerLevel;
+        private final int maxXpRequirement;
+
+        Type(String string, int i, int j, int k) {
+            this.key = string;
+            this.minXpRequirement = i;
+            this.xpRequirementPerLevel = j;
+            this.maxXpRequirement = k;
+        }
+
+        public String getKey() {
+            return this.key;
+        }
+
+        public int getMinXpRequirement() {
+            return this.minXpRequirement;
+        }
+
+        public int getXpRequirementPerLevel() {
+            return this.xpRequirementPerLevel;
+        }
     }
 }
 

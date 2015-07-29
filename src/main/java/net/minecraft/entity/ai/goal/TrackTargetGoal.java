@@ -99,9 +99,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        AbstractTeam abstractTeam = mobEntity.getScoreboardTeam();
-        AbstractTeam abstractTeam2 = livingEntity.getScoreboardTeam();
-        if (abstractTeam != null && abstractTeam2 == abstractTeam) {
+        if (mobEntity.isInSameTeam(livingEntity)) {
             return false;
         }
 

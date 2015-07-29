@@ -17,6 +17,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -66,7 +67,18 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (playerEntity.canModifyWorld()) {
             if (world.isClient) {
                 return true;
@@ -82,7 +94,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
             return true;
         } else {
-            return super.use(world, blockPos, blockState, playerEntity, direction, f, g, h);
+            return super.use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h);
         }
     }
 

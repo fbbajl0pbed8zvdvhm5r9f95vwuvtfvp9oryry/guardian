@@ -20,6 +20,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -32,10 +33,12 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
+    private static final int COLOR = SyncedData.registerEntity(SheepEntity.class);
     private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu() {
         @Override
         public boolean isValid(PlayerEntity playerEntity) {
@@ -63,8 +66,8 @@ public class SheepEntity extends AnimalEntity {
         this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
-        this.inventory.setItem(0, new ItemStack(Items.DYE, 1, 0));
-        this.inventory.setItem(1, new ItemStack(Items.DYE, 1, 0));
+        this.inventory.setItem(0, new ItemStack(Items.DYE));
+        this.inventory.setItem(1, new ItemStack(Items.DYE));
     }
 
     @Override
@@ -92,7 +95,7 @@ public class SheepEntity extends AnimalEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(COLOR, new Byte((byte)0));
     }
 
     @Override
@@ -149,8 +152,7 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.isBaby()) {
             if (!this.world.isClient) {
                 this.setSheared(true);
@@ -168,7 +170,7 @@ public class SheepEntity extends AnimalEntity {
             this.playSound("mob.sheep.shear", 1.0F, 1.0F);
         }
 
-        return super.interactMob(playerEntity);
+        return super.interactMob(playerEntity, interactionHand, itemStack);
     }
 
     @Override
@@ -206,24 +208,24 @@ public class SheepEntity extends AnimalEntity {
     }
 
     public DyeColor getColor() {
-        return DyeColor.byId(this.syncedData.getByte(16) & 15);
+        return DyeColor.byId(this.syncedData.getByte(COLOR) & 15);
     }
 
     public void setColor(DyeColor dyeColor) {
-        byte b = this.syncedData.getByte(16);
-        this.syncedData.update(16, (byte)(b & 240 | dyeColor.getId() & 15));
+        byte b = this.syncedData.getByte(COLOR);
+        this.syncedData.update(COLOR, (byte)(b & 240 | dyeColor.getId() & 15));
     }
 
     public boolean isSheared() {
-        return (this.syncedData.getByte(16) & 16) != 0;
+        return (this.syncedData.getByte(COLOR) & 16) != 0;
     }
 
     public void setSheared(boolean bl) {
-        byte b = this.syncedData.getByte(16);
+        byte b = this.syncedData.getByte(COLOR);
         if (bl) {
-            this.syncedData.update(16, (byte)(b | 16));
+            this.syncedData.update(COLOR, (byte)(b | 16));
         } else {
-            this.syncedData.update(16, (byte)(b & -17));
+            this.syncedData.update(COLOR, (byte)(b & -17));
         }
     }
 

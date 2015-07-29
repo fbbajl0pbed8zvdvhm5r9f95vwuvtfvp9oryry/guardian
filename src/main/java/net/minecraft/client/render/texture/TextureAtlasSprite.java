@@ -31,28 +31,13 @@ public class TextureAtlasSprite {
     private float vMax;
     protected int activeFrame;
     protected int frameTicks;
-    private static String clockPath = "builtin/clock";
-    private static String compassPath = "builtin/compass";
 
     protected TextureAtlasSprite(String string) {
         this.name = string;
     }
 
     protected static TextureAtlasSprite builtIn(Identifier identifier) {
-        String string = identifier.toString();
-        if (clockPath.equals(string)) {
-            return new ClockSprite(string);
-        } else {
-            return compassPath.equals(string) ? new CompassSprite(string) : new TextureAtlasSprite(string);
-        }
-    }
-
-    public static void setClockPath(String string) {
-        clockPath = string;
-    }
-
-    public static void setCompassPath(String string) {
-        compassPath = string;
+        return new TextureAtlasSprite(identifier.toString());
     }
 
     public void init(int i, int j, int k, int l, boolean bl) {

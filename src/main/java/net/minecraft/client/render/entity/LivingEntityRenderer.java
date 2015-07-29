@@ -16,9 +16,6 @@ import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.texture.DynamicTexture;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
@@ -125,13 +122,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             GlStateManager.enableAlphaTest();
             this.model.prepare(livingEntity, q, p, h);
             this.model.setupAnimation(q, p, n, k, m, 0.0625F, livingEntity);
-            if (this.solidRender) {
-                boolean bl = this.setupSolidState(livingEntity);
-                this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
-                if (bl) {
-                    this.tearDownSolidState();
-                }
-            } else {
+            if (!this.solidRender) {
                 boolean bl2 = this.setupOverlayColor(livingEntity, h);
                 this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
                 if (bl2) {
@@ -141,6 +132,17 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 GlStateManager.depthMask(true);
                 if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
                     this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
+                }
+            } else {
+                boolean bl = this.setupSolidState(livingEntity);
+                this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
+                GlStateManager.depthMask(true);
+                if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
+                    this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
+                }
+
+                if (bl) {
+                    this.tearDownSolidState();
                 }
             }
 
@@ -161,13 +163,11 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
     protected boolean setupSolidState(T livingEntity) {
         int i = 16777215;
-        if (livingEntity instanceof PlayerEntity) {
-            Team team = (Team)livingEntity.getScoreboardTeam();
-            if (team != null) {
-                String string = TextRenderer.isolateFormatting(team.getPrefix());
-                if (string.length() >= 2) {
-                    i = this.getTextRenderer().getColor(string.charAt(1));
-                }
+        Team team = (Team)livingEntity.getScoreboardTeam();
+        if (team != null) {
+            String string = TextRenderer.isolateFormatting(team.getPrefix());
+            if (string.length() >= 2) {
+                i = this.getTextRenderer().getColor(string.charAt(1));
             }
         }
 
@@ -194,7 +194,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected void renderModel(T livingEntity, float f, float g, float h, float i, float j, float k) {
-        boolean bl = !livingEntity.isInvisible();
+        boolean bl = !livingEntity.isInvisible() || this.solidRender;
         boolean bl2 = !bl && !livingEntity.isInvisibleTo(Minecraft.getInstance().player);
         if (bl || bl2) {
             if (!this.bindTexture(livingEntity)) {
@@ -391,48 +391,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     public void renderNameTag(T livingEntity, double d, double e, double f) {
-        if (this.shouldRenderNameTag(livingEntity)) {
+        if (this.shouldRenderNameTag(livingEntity) || livingEntity.isCustomNameVisible()) {
             double g = livingEntity.squaredDistanceTo(this.dispatcher.camera);
             float h = livingEntity.isSneaking() ? 32.0F : 64.0F;
             if (!(g >= h * h)) {
                 String string = livingEntity.getDisplayName().getFormattedString();
-                float i = 0.02666667F;
                 GlStateManager.alphaFunc(516, 0.1F);
-                if (livingEntity.isSneaking()) {
-                    TextRenderer textRenderer = this.getTextRenderer();
-                    GlStateManager.pushMatrix();
-                    GlStateManager.translatef(
-                        (float)d, (float)e + livingEntity.height + 0.5F - (livingEntity.isBaby() ? livingEntity.height / 2.0F : 0.0F), (float)f
-                    );
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.scalef(-0.02666667F, -0.02666667F, 0.02666667F);
-                    GlStateManager.translatef(0.0F, 9.374999F, 0.0F);
-                    GlStateManager.disableLighting();
-                    GlStateManager.depthMask(false);
-                    GlStateManager.enableBlend();
-                    GlStateManager.disableTexture();
-                    GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-                    int j = textRenderer.getWidth(string) / 2;
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder.vertex(-j - 1, -1.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(-j - 1, 8.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(j + 1, 8.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(j + 1, -1.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    tesselator.end();
-                    GlStateManager.enableTexture();
-                    GlStateManager.depthMask(true);
-                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0, 553648127);
-                    GlStateManager.enableLighting();
-                    GlStateManager.disableBlend();
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GlStateManager.popMatrix();
-                } else {
-                    this.renderNameTag(livingEntity, d, e - (livingEntity.isBaby() ? livingEntity.height / 2.0F : 0.0), f, string, 0.02666667F, g);
-                }
+                this.renderNameTag(livingEntity, d, e, f, string, g);
             }
         }
     }

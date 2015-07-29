@@ -6,6 +6,9 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class ExperienceBottleItem extends Item {
@@ -20,18 +23,20 @@ public class ExperienceBottleItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (!playerEntity.abilities.creativeMode) {
             itemStack.size--;
         }
 
         world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
-            world.addEntity(new ExperienceBottleEntity(world, playerEntity));
+            ExperienceBottleEntity experienceBottleEntity = new ExperienceBottleEntity(world, playerEntity);
+            experienceBottleEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.7F, 1.0F);
+            world.addEntity(experienceBottleEntity);
         }
 
         playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }
 

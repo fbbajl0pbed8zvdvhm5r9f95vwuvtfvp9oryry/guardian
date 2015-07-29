@@ -4,15 +4,18 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
+import net.minecraft.world.dimension.end.DragonFight;
 
 public class EnderCrystalEntity extends Entity {
     public int renderTicks;
     public int explosionCountdown;
+    private static final int f_36443800 = SyncedData.registerEntity(EnderCrystalEntity.class);
 
     public EnderCrystalEntity(World world) {
         super(world);
@@ -35,7 +38,7 @@ public class EnderCrystalEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(8, this.explosionCountdown);
+        this.syncedData.register(f_36443800, Integer.valueOf(this.explosionCountdown));
     }
 
     @Override
@@ -44,12 +47,12 @@ public class EnderCrystalEntity extends Entity {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.renderTicks++;
-        this.syncedData.update(8, this.explosionCountdown);
-        int i = MathHelper.floor(this.x);
-        int j = MathHelper.floor(this.y);
-        int k = MathHelper.floor(this.z);
-        if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(new BlockPos(i, j, k)).getBlock() != Blocks.FIRE) {
-            this.world.setBlockState(new BlockPos(i, j, k), Blocks.FIRE.defaultState());
+        this.syncedData.update(f_36443800, this.explosionCountdown);
+        if (!this.world.isClient) {
+            BlockPos blockPos = new BlockPos(this);
+            if (this.world.dimension instanceof TheEndDimension && this.world.getBlockState(blockPos).getBlock() != Blocks.FIRE) {
+                this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+            }
         }
     }
 
@@ -72,12 +75,21 @@ public class EnderCrystalEntity extends Entity {
             return false;
         }
 
+        if (damageSource.getAttacker() instanceof EnderDragonEntity) {
+            return false;
+        }
+
         if (!this.removed && !this.world.isClient) {
             this.explosionCountdown = 0;
-            if (this.explosionCountdown <= 0) {
-                this.remove();
-                if (!this.world.isClient) {
-                    this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
+            this.remove();
+            if (!this.world.isClient) {
+                this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
+                if (this.world.dimension instanceof TheEndDimension) {
+                    TheEndDimension theEndDimension = (TheEndDimension)this.world.dimension;
+                    DragonFight dragonFight = theEndDimension.getDragonFight();
+                    if (dragonFight != null) {
+                        dragonFight.onCrystalDestroyed(this, damageSource);
+                    }
                 }
             }
         }

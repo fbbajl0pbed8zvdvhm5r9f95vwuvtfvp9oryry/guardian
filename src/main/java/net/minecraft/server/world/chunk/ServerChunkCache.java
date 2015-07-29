@@ -53,11 +53,7 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     public void unloadChunk(int i, int j) {
-        if (this.world.dimension.hasSpawnPoint()) {
-            if (!this.world.isSpawnChunk(i, j)) {
-                this.chunksToUnload.add(ChunkPos.toLong(i, j));
-            }
-        } else {
+        if (this.world.dimension.canChunkUnload(i, j)) {
             this.chunksToUnload.add(ChunkPos.toLong(i, j));
         }
     }

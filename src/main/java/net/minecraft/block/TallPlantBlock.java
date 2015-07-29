@@ -75,12 +75,14 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
-        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
+        if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
             dropItem(world, blockPos, new ItemStack(Blocks.TALLGRASS, 1, blockState.get(TYPE).getId()));
         } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         }
     }
 

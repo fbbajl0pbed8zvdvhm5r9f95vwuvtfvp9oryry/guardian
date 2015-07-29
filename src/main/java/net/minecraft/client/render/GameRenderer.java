@@ -19,7 +19,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
-import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -40,7 +39,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.mob.monster.SpiderEntity;
@@ -209,23 +208,6 @@ public class GameRenderer implements ResourceReloadListener {
         }
     }
 
-    public void nextShader() {
-        if (GLX.usePostProcess) {
-            if (this.minecraft.getCamera() instanceof PlayerEntity) {
-                if (this.shaderEffect != null) {
-                    this.shaderEffect.close();
-                }
-
-                this.shaderIndex = (this.shaderIndex + 1) % (SHADERS.length + 1);
-                if (this.shaderIndex != SHADER_NONE) {
-                    this.loadShader(SHADERS[this.shaderIndex]);
-                } else {
-                    this.shaderEffect = null;
-                }
-            }
-        }
-    }
-
     private void loadShader(Identifier identifier) {
         try {
             this.shaderEffect = new PostChain(this.minecraft.getTextureManager(), this.resourceManager, this.minecraft.getRenderTarget(), identifier);
@@ -292,13 +274,11 @@ public class GameRenderer implements ResourceReloadListener {
         this.itemInHandRenderer.tick();
         this.tickRain();
         this.lastSkyDarkness = this.skyDarkness;
-        if (BossBar.modifiesSkyColor) {
+        if (this.minecraft.gui.getBossEventOverlay().hasScreenEffects()) {
             this.skyDarkness += 0.05F;
             if (this.skyDarkness > 1.0F) {
                 this.skyDarkness = 1.0F;
             }
-
-            BossBar.modifiesSkyColor = false;
         } else if (this.skyDarkness > 0.0F) {
             this.skyDarkness -= 0.0125F;
         }
@@ -599,7 +579,7 @@ public class GameRenderer implements ResourceReloadListener {
         float h = this.minecraft.player.lastPortalTime + (this.minecraft.player.portalTime - this.minecraft.player.lastPortalTime) * f;
         if (h > 0.0F) {
             int j = 20;
-            if (this.minecraft.player.hasStatusEffect(StatusEffect.NAUSEA)) {
+            if (this.minecraft.player.hasStatusEffect(StatusEffects.NAUSEA)) {
                 j = 7;
             }
 
@@ -737,13 +717,13 @@ public class GameRenderer implements ResourceReloadListener {
                         t = t * (1.0F - u) + t * 0.6F * u;
                     }
 
-                    if (world.dimension.getId() == 1) {
+                    if (world.dimension.getType().getId() == 1) {
                         r = 0.22F + o * 0.75F;
                         s = 0.28F + p * 0.75F;
                         t = 0.25F + q * 0.75F;
                     }
 
-                    if (this.minecraft.player.hasStatusEffect(StatusEffect.NIGHTVISION)) {
+                    if (this.minecraft.player.hasStatusEffect(StatusEffects.NIGHT_VISION)) {
                         float v = this.getNightVisionScale(this.minecraft.player, f);
                         float w = 1.0F / r;
                         if (w > 1.0F / s) {
@@ -823,7 +803,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private float getNightVisionScale(LivingEntity livingEntity, float f) {
-        int i = livingEntity.getEffectInstance(StatusEffect.NIGHTVISION).getDuration();
+        int i = livingEntity.getEffectInstance(StatusEffects.NIGHT_VISION).getDuration();
         return i > 200 ? 1.0F : 0.7F + MathHelper.sin((i - f) * (float) Math.PI * 0.2F) * 0.3F;
     }
 
@@ -840,7 +820,7 @@ public class GameRenderer implements ResourceReloadListener {
         this.minecraft.profiler.push("mouse");
         if (bl && Minecraft.IS_MAC && this.minecraft.focused && !Mouse.isInsideWindow()) {
             Mouse.setGrabbed(false);
-            Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2);
+            Mouse.setCursorPosition(Display.getWidth() / 2, Display.getHeight() / 2 - 20);
             Mouse.setGrabbed(true);
         }
 
@@ -958,7 +938,6 @@ public class GameRenderer implements ResourceReloadListener {
 
     public void renderStreamOverlay(float f) {
         this.setupGuiState();
-        this.minecraft.gui.renderStreamOverlay(new Window(this.minecraft));
     }
 
     private boolean shouldRenderBlockOutline() {
@@ -969,7 +948,7 @@ public class GameRenderer implements ResourceReloadListener {
         Entity entity = this.minecraft.getCamera();
         boolean bl = entity instanceof PlayerEntity && !this.minecraft.options.hideGui;
         if (bl && !((PlayerEntity)entity).abilities.canModifyWorld) {
-            ItemStack itemStack = ((PlayerEntity)entity).getItemInHand();
+            ItemStack itemStack = ((PlayerEntity)entity).getItemInMainHand();
             if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
                 Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
@@ -982,32 +961,6 @@ public class GameRenderer implements ResourceReloadListener {
         }
 
         return bl;
-    }
-
-    private void renderAxisIndicators(float f) {
-        if (this.minecraft.options.debugEnabled
-            && !this.minecraft.options.hideGui
-            && !this.minecraft.player.hasReducedDebugInfo()
-            && !this.minecraft.options.reducedDebugInfo) {
-            Entity entity = this.minecraft.getCamera();
-            GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            GL11.glLineWidth(1.0F);
-            GlStateManager.disableTexture();
-            GlStateManager.depthMask(false);
-            GlStateManager.pushMatrix();
-            GlStateManager.matrixMode(5888);
-            GlStateManager.loadIdentity();
-            this.transformCamera(f);
-            GlStateManager.translatef(0.0F, entity.getEyeHeight(), 0.0F);
-            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 0.005, 1.0E-4, 1.0E-4), 255, 0, 0, 255);
-            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 1.0E-4, 1.0E-4, 0.005), 0, 0, 255, 255);
-            WorldRenderer.renderOutlineShape(new Box(0.0, 0.0, 0.0, 1.0E-4, 0.0033, 1.0E-4), 0, 255, 0, 255);
-            GlStateManager.popMatrix();
-            GlStateManager.depthMask(true);
-            GlStateManager.enableTexture();
-            GlStateManager.disableBlend();
-        }
     }
 
     public void renderWorld(float f, long l) {
@@ -1180,7 +1133,6 @@ public class GameRenderer implements ResourceReloadListener {
         if (this.newCamPitch) {
             GlStateManager.clear(256);
             this.renderItemInHand(f, i);
-            this.renderAxisIndicators(f);
         }
     }
 
@@ -1504,9 +1456,12 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
         } else if (block.getMaterial() == Material.WATER) {
-            float q = EnchantmentHelper.getRespirationLevel(entity) * 0.2F;
-            if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                q = q * 0.3F + 0.6F;
+            float q = 0.0F;
+            if (entity instanceof LivingEntity) {
+                q = EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.2F;
+                if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
+                    q = q * 0.3F + 0.6F;
+                }
             }
 
             this.fogRed = 0.02F + q;
@@ -1523,8 +1478,8 @@ public class GameRenderer implements ResourceReloadListener {
         this.fogGreen *= r;
         this.fogBlue *= r;
         double e = (entity.prevY + (entity.y - entity.prevY) * f) * world.dimension.getFogSize();
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.BLINDNESS)) {
-            int s = ((LivingEntity)entity).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
+            int s = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
             if (s < 20) {
                 e *= 1.0F - s / 20.0F;
             } else {
@@ -1550,7 +1505,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogBlue = this.fogBlue * (1.0F - t) + this.fogBlue * 0.6F * t;
         }
 
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.NIGHTVISION)) {
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.NIGHT_VISION)) {
             float u = this.getNightVisionScale((LivingEntity)entity, f);
             float v = 1.0F / this.fogRed;
             if (v > 1.0F / this.fogGreen) {
@@ -1580,18 +1535,13 @@ public class GameRenderer implements ResourceReloadListener {
 
     private void setupFog(int i, float f) {
         Entity entity = this.minecraft.getCamera();
-        boolean bl = false;
-        if (entity instanceof PlayerEntity) {
-            bl = ((PlayerEntity)entity).abilities.creativeMode;
-        }
-
         GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
         GL11.glNormal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
-        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.BLINDNESS)) {
+        if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;
-            int j = ((LivingEntity)entity).getEffectInstance(StatusEffect.BLINDNESS).getDuration();
+            int j = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
             if (j < 20) {
                 g = 5.0F + (this.renderDistance - 5.0F) * (1.0F - j / 20.0F);
             }
@@ -1613,10 +1563,14 @@ public class GameRenderer implements ResourceReloadListener {
             GlStateManager.fogDensity(0.1F);
         } else if (block.getMaterial() == Material.WATER) {
             GlStateManager.fogMode(2048);
-            if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                GlStateManager.fogDensity(0.01F);
+            if (entity instanceof LivingEntity) {
+                if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
+                    GlStateManager.fogDensity(0.01F);
+                } else {
+                    GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.03F);
+                }
             } else {
-                GlStateManager.fogDensity(0.1F - EnchantmentHelper.getRespirationLevel(entity) * 0.03F);
+                GlStateManager.fogDensity(0.1F);
             }
         } else if (block.getMaterial() == Material.LAVA) {
             GlStateManager.fogMode(2048);
@@ -1637,8 +1591,6 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z)) {
-                GlStateManager.fogStart(h * 0.05F);
-                GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);
             }
         }
 

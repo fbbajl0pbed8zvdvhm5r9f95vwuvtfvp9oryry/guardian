@@ -12,11 +12,13 @@ import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -79,7 +81,18 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (!world.isClient && world.getBlockEntity(blockPos) == null) {
             world.removeBlock(blockPos);
             return true;
@@ -214,6 +227,16 @@ public class MovingBlock extends BlockWithBlockEntity {
         return this.defaultState()
             .set(FACING, PistonHeadBlock.getFacing(i))
             .set(TYPE, (i & 8) > 0 ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT);
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

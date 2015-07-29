@@ -30,6 +30,15 @@ public final class EntityFilter {
         }
     };
 
+    public static <T extends Entity> Predicate<T> withinRange(final double d, final double e, final double f, double g) {
+        final double h = g * g;
+        return new Predicate<T>() {
+            public boolean apply(T entity) {
+                return entity != null && entity.squaredDistanceTo(d, e, f) <= h;
+            }
+        };
+    }
+
     public static class CanPickUpItemsFilter implements Predicate<Entity> {
         private final ItemStack item;
 

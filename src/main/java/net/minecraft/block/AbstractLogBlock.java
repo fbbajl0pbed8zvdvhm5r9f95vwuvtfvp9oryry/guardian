@@ -36,8 +36,29 @@ public abstract class AbstractLogBlock extends AxisBlock {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return super.getPlacementState(world, blockPos, direction, f, g, h, i, livingEntity)
-            .set(LOG_AXIS, AbstractLogBlock.LogAxis.byAxis(direction.getAxis()));
+        return this.getStateFromMetadata(i).set(LOG_AXIS, AbstractLogBlock.LogAxis.byAxis(direction.getAxis()));
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case COUNTERCLOCKWISE_90:
+            case CLOCKWISE_90:
+                switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {
+                    case X:
+                        return blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.Z);
+                    case Z:
+                        return blockState.set(LOG_AXIS, AbstractLogBlock.LogAxis.X);
+                    default:
+                        return blockState;
+                }
+            default:
+                return blockState;
+        }
     }
 
     public enum LogAxis implements StringSerializable {

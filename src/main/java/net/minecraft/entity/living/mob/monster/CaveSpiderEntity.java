@@ -4,8 +4,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
@@ -34,7 +34,7 @@ public class CaveSpiderEntity extends SpiderEntity {
                 }
 
                 if (i > 0) {
-                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, i * 20, 0));
+                    ((LivingEntity)entity).addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, i * 20, 0));
                 }
             }
 

@@ -2,13 +2,13 @@ package net.minecraft.world.dimension;
 
 public class OverworldDimension extends Dimension {
     @Override
-    public String getName() {
-        return "Overworld";
+    public DimensionType getType() {
+        return DimensionType.OVERWORLD;
     }
 
     @Override
-    public String getDataSuffix() {
-        return "";
+    public boolean canChunkUnload(int i, int j) {
+        return !this.world.isSpawnChunk(i, j);
     }
 }
 

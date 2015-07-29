@@ -45,7 +45,7 @@ public abstract class BlockEntityRenderer<T extends BlockEntity> {
         return this.dispatcher.getTextRenderer();
     }
 
-    public boolean shouldRenderOffScreen() {
+    public boolean shouldRenderOffScreen(T blockEntity) {
         return false;
     }
 }

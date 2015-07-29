@@ -3,14 +3,20 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.TextRenderUtils;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.text.Formatting;
+import net.minecraft.text.Text;
 
 @Environment(EnvType.CLIENT)
 public class DeathScreen extends Screen implements ConfirmationListener {
     private int ticksSinceDeath;
-    private boolean isHardcore = false;
+    private final Text text;
+
+    public DeathScreen(Text text) {
+        this.text = text;
+    }
 
     @Override
     public void init() {
@@ -77,21 +83,56 @@ public class DeathScreen extends Screen implements ConfirmationListener {
 
     @Override
     public void render(int i, int j, float f) {
+        boolean bl = this.minecraft.world.getData().isHardcore();
         this.fillGradient(0, 0, this.width, this.height, 1615855616, -1602211792);
         GlStateManager.pushMatrix();
         GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-        boolean bl = this.minecraft.world.getData().isHardcore();
-        String string = bl ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title");
-        this.drawCenteredString(this.textRenderer, string, this.width / 2 / 2, 30, 16777215);
+        this.drawCenteredString(
+            this.textRenderer, bl ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title"), this.width / 2 / 2, 30, 16777215
+        );
         GlStateManager.popMatrix();
         if (bl) {
             this.drawCenteredString(this.textRenderer, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
         }
 
+        if (this.text != null) {
+            this.drawCenteredString(this.textRenderer, this.text.getFormattedString(), this.width / 2, 85, 16777215);
+        }
+
         this.drawCenteredString(
             this.textRenderer, I18n.translate("deathScreen.score") + ": " + Formatting.YELLOW + this.minecraft.player.getScore(), this.width / 2, 100, 16777215
         );
+        if (this.text != null && j > 85 && j < 85 + this.textRenderer.fontHeight) {
+            Text text = this.getHoverText(i);
+            if (text != null && text.getStyle().getHoverEvent() != null) {
+                this.renderTextHoverEffect(text, i, j);
+            }
+        }
+
         super.render(i, j, f);
+    }
+
+    public Text getHoverText(int i) {
+        if (this.text == null) {
+            return null;
+        }
+
+        int j = this.minecraft.textRenderer.getWidth(this.text.getFormattedString());
+        int k = this.width / 2 - j / 2;
+        int l = this.width / 2 + j / 2;
+        int m = k;
+        if (i >= k && i <= l) {
+            for (Text text : this.text) {
+                m += this.minecraft.textRenderer.getWidth(TextRenderUtils.prepareText(text.getContent(), false));
+                if (m > i) {
+                    return text;
+                }
+            }
+
+            return null;
+        } else {
+            return null;
+        }
     }
 
     @Override

@@ -13,7 +13,7 @@ public class PotionRenderer extends ItemSpriteRenderer<PotionEntity> {
     }
 
     public ItemStack asItem(PotionEntity potionEntity) {
-        return new ItemStack(this.item, 1, potionEntity.getStatusEffect());
+        return potionEntity.getStatusEffect();
     }
 }
 

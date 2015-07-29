@@ -202,9 +202,27 @@ public class Blocks {
     public static final Block RED_SANDSTONE_STAIRS;
     public static final SlabBlock DOUBLE_RED_SANDSTONE_SLAB;
     public static final SlabBlock RED_SANDSTONE_SLAB;
+    public static final Block END_ROD;
+    public static final Block CHORUS_PLANT;
+    public static final Block CHORUS_FLOWER;
+    public static final Block PURPUR_BLOCK;
+    public static final Block PURPUR_PILLAR;
+    public static final Block PURPUR_STAIRS;
+    public static final SlabBlock PURPUR_DOUBLE_SLAB;
+    public static final SlabBlock PURPUR_SLAB;
+    public static final Block END_BRICKS;
+    public static final Block BEETROOTS;
+    public static final Block GRASS_PATH;
+    public static final Block END_GATEWAY;
+    public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
-        return Block.REGISTRY.get(new Identifier(string));
+        Block block = Block.REGISTRY.get(new Identifier(string));
+        if (block == null) {
+            throw new IllegalStateException("Invalid Block requested: " + string);
+        } else {
+            return block;
+        }
     }
 
     static {
@@ -410,6 +428,19 @@ public class Blocks {
         RED_SANDSTONE_STAIRS = getOrThrow("red_sandstone_stairs");
         DOUBLE_RED_SANDSTONE_SLAB = (SlabBlock)getOrThrow("double_stone_slab2");
         RED_SANDSTONE_SLAB = (SlabBlock)getOrThrow("stone_slab2");
+        END_ROD = getOrThrow("end_rod");
+        CHORUS_PLANT = getOrThrow("chorus_plant");
+        CHORUS_FLOWER = getOrThrow("chorus_flower");
+        PURPUR_BLOCK = getOrThrow("purpur_block");
+        PURPUR_PILLAR = getOrThrow("purpur_pillar");
+        PURPUR_STAIRS = getOrThrow("purpur_stairs");
+        PURPUR_DOUBLE_SLAB = (SlabBlock)getOrThrow("purpur_double_slab");
+        PURPUR_SLAB = (SlabBlock)getOrThrow("purpur_slab");
+        END_BRICKS = getOrThrow("end_bricks");
+        BEETROOTS = getOrThrow("beetroots");
+        GRASS_PATH = getOrThrow("grass_path");
+        END_GATEWAY = getOrThrow("end_gateway");
+        STRUCTURE_BLOCK = getOrThrow("structure_block");
     }
 }
 

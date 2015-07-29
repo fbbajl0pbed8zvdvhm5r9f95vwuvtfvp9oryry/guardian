@@ -2,6 +2,7 @@ package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -14,6 +15,7 @@ import net.minecraft.util.math.MathHelper;
 
 public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
+    private UUID uuid;
     private int type;
     private int x;
     private int y;
@@ -32,6 +34,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public AddMobS2CPacket(LivingEntity livingEntity) {
         this.id = livingEntity.getNetworkId();
+        this.uuid = livingEntity.getUuid();
         this.type = (byte)Entities.getId(livingEntity);
         this.x = MathHelper.floor(livingEntity.x * 32.0);
         this.y = MathHelper.floor(livingEntity.y * 32.0);
@@ -76,6 +79,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
+        this.uuid = packetByteBuf.readUuid();
         this.type = packetByteBuf.readByte() & 255;
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
@@ -92,6 +96,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeUuid(this.uuid);
         packetByteBuf.writeByte(this.type & 0xFF);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
@@ -121,6 +126,11 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     @Environment(EnvType.CLIENT)

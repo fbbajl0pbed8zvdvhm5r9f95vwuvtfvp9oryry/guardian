@@ -43,7 +43,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     public boolean isSupported(World world, BlockPos blockPos, BlockState blockState) {
         blockPos = blockPos.offset(blockState.get(FACING));
         BlockState blockState2 = world.getBlockState(blockPos);
-        return blockState2.getBlock() == Blocks.LOG && blockState2.get(PlanksBlock.VARIANT) == PlanksBlock.Variant.JUNGLE;
+        return blockState2.getBlock() == Blocks.LOG && blockState2.get(LogBlock.VARIANT) == PlanksBlock.Variant.JUNGLE;
     }
 
     @Override
@@ -90,6 +90,16 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
             case EAST:
                 this.setShape((15.0F - j) / 16.0F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, 0.9375F, 0.75F, (8.0F + f) / 16.0F);
         }
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

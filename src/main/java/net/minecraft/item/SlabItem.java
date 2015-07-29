@@ -9,6 +9,8 @@ import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class SlabItem extends BlockItem {
@@ -34,13 +36,23 @@ public class SlabItem extends BlockItem {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (itemStack.size == 0) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         Object object = this.singleSlab.getVariant(itemStack);
@@ -64,13 +76,13 @@ public class SlabItem extends BlockItem {
                     itemStack.size--;
                 }
 
-                return true;
+                return InteractionResult.SUCCESS;
             }
         }
 
         return this.combineSlabs(itemStack, world, blockPos.offset(direction), object)
-            ? true
-            : super.useOn(itemStack, playerEntity, world, blockPos, direction, f, g, h);
+            ? InteractionResult.SUCCESS
+            : super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
     }
 
     @Environment(EnvType.CLIENT)

@@ -20,7 +20,7 @@ public class AddServerScreen extends Screen {
     private ButtonWidget resourcePackButton;
     private Predicate<String> addressFilter = new Predicate<String>() {
         public boolean apply(String string) {
-            if (string.length() == 0) {
+            if (string.isEmpty()) {
                 return true;
             }
 
@@ -71,9 +71,9 @@ public class AddServerScreen extends Screen {
         this.addressField.setMaxLength(128);
         this.addressField.setText(this.server.ip);
         this.addressField.setFilter(this.addressFilter);
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
-            && this.serverNameField.getText().length() > 0;
+            && !this.serverNameField.getText().isEmpty();
     }
 
     @Override
@@ -116,9 +116,9 @@ public class AddServerScreen extends Screen {
             this.buttonClicked(this.buttons.get(0));
         }
 
-        this.buttons.get(0).active = this.addressField.getText().length() > 0
+        this.buttons.get(0).active = !this.addressField.getText().isEmpty()
             && this.addressField.getText().split(":").length > 0
-            && this.serverNameField.getText().length() > 0;
+            && !this.serverNameField.getText().isEmpty();
     }
 
     @Override

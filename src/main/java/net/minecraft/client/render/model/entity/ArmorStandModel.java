@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.ArmorStandEntity;
 
 @Environment(EnvType.CLIENT)
@@ -53,6 +54,7 @@ public class ArmorStandModel extends ArmorStandArmorModel {
         this.basePlate = new ModelPart(this, 0, 32);
         this.basePlate.addBox(-6.0F, 11.0F, -6.0F, 12, 1, 12, f);
         this.basePlate.setPos(0.0F, 12.0F, 0.0F);
+        this.hat.visible = false;
     }
 
     @Override
@@ -110,11 +112,12 @@ public class ArmorStandModel extends ArmorStandArmorModel {
     }
 
     @Override
-    public void translateRightArm(float f) {
-        boolean bl = this.rightArm.visible;
-        this.rightArm.visible = true;
-        super.translateRightArm(f);
-        this.rightArm.visible = bl;
+    public void translateArm(float f, Arm arm) {
+        ModelPart modelPart = this.getArmModel(arm);
+        boolean bl = modelPart.visible;
+        modelPart.visible = true;
+        super.translateArm(f, arm);
+        modelPart.visible = bl;
     }
 }
 

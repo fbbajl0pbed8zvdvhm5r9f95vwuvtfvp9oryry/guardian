@@ -6,6 +6,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DoorItem extends Item {
@@ -17,9 +19,19 @@ public class DoorItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (direction != Direction.UP) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -29,16 +41,16 @@ public class DoorItem extends Item {
         }
 
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!this.block.canBePlaced(world, blockPos)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         place(world, blockPos, Direction.byRotation(playerEntity.yaw), this.block);
         itemStack.size--;
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     public static void place(World world, BlockPos blockPos, Direction direction, Block block) {

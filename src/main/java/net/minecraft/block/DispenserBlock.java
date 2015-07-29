@@ -28,10 +28,11 @@ import net.minecraft.util.math.Position;
 import net.minecraft.util.registry.DefaultedRegistry;
 import net.minecraft.world.BlockSource;
 import net.minecraft.world.IBlockSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class DispenserBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+    public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty TRIGGERED = BooleanProperty.of("triggered");
     public static final DefaultedRegistry<Item, DispenseBehavior> BEHAVIORS = new DefaultedRegistry<>(new DispenseItemBehavior());
     protected Random random = new Random();
@@ -77,7 +78,18 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (world.isClient) {
             return true;
         }
@@ -215,6 +227,16 @@ public class DispenserBlock extends BlockWithBlockEntity {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

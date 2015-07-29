@@ -3,17 +3,11 @@ package net.minecraft.client.render.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
-import net.minecraft.client.render.texture.CompassSprite;
 import net.minecraft.client.render.texture.TextureAtlas;
-import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.client.render.vertex.BufferBuilder;
-import net.minecraft.client.render.vertex.DefaultVertexFormat;
-import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.resource.ModelIdentifier;
 import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.client.resource.model.ModelManager;
@@ -25,9 +19,7 @@ import net.minecraft.item.Items;
 import net.minecraft.item.SkullItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.map.SavedMapData;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
@@ -101,31 +93,6 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                     this.minecraft.gameRenderer.getMapRenderer().draw(savedMapData, true);
                 }
             } else {
-                TextureAtlasSprite textureAtlasSprite = null;
-                if (item == Items.COMPASS) {
-                    textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(CompassSprite.name);
-                    this.minecraft.getTextureManager().bind(TextureAtlas.BLOCKS_LOCATION);
-                    if (textureAtlasSprite instanceof CompassSprite) {
-                        CompassSprite compassSprite = (CompassSprite)textureAtlasSprite;
-                        double d = compassSprite.angle;
-                        double e = compassSprite.angleDelta;
-                        compassSprite.angle = 0.0;
-                        compassSprite.angleDelta = 0.0;
-                        compassSprite.tick(
-                            itemFrameEntity.world,
-                            itemFrameEntity.x,
-                            itemFrameEntity.z,
-                            MathHelper.wrapDegrees(180 + itemFrameEntity.dir.getIdHorizontal() * 90),
-                            false,
-                            true
-                        );
-                        compassSprite.angle = d;
-                        compassSprite.angleDelta = e;
-                    } else {
-                        textureAtlasSprite = null;
-                    }
-                }
-
                 GlStateManager.scalef(0.5F, 0.5F, 0.5F);
                 if (!this.itemRenderer.isGui3d(itemEntity.getItem()) || item instanceof SkullItem) {
                     GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
@@ -136,9 +103,6 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
                 this.itemRenderer.renderItemInHand(itemEntity.getItem(), ModelTransformations.Type.FIXED);
                 Lighting.turnOff();
                 GlStateManager.popAttributes();
-                if (textureAtlasSprite != null && textureAtlasSprite.getFrameCount() > 0) {
-                    textureAtlasSprite.tick();
-                }
             }
 
             GlStateManager.enableLighting();
@@ -151,45 +115,11 @@ public class ItemFrameRenderer extends EntityRenderer<ItemFrameEntity> {
             && itemFrameEntity.getDisplayItem() != null
             && itemFrameEntity.getDisplayItem().hasCustomHoverName()
             && this.dispatcher.targetEntity == itemFrameEntity) {
-            float g = 1.6F;
-            float h = 0.016666668F * g;
-            double i = itemFrameEntity.squaredDistanceTo(this.dispatcher.camera);
-            float j = itemFrameEntity.isSneaking() ? 32.0F : 64.0F;
-            if (i < j * j) {
+            double g = itemFrameEntity.squaredDistanceTo(this.dispatcher.camera);
+            float h = itemFrameEntity.isSneaking() ? 32.0F : 64.0F;
+            if (!(g >= h * h)) {
                 String string = itemFrameEntity.getDisplayItem().getHoverName();
-                if (itemFrameEntity.isSneaking()) {
-                    TextRenderer textRenderer = this.getTextRenderer();
-                    GlStateManager.pushMatrix();
-                    GlStateManager.translatef((float)d + 0.0F, (float)e + itemFrameEntity.height + 0.5F, (float)f);
-                    GL11.glNormal3f(0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-                    GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-                    GlStateManager.scalef(-h, -h, h);
-                    GlStateManager.disableLighting();
-                    GlStateManager.translatef(0.0F, 0.25F / h, 0.0F);
-                    GlStateManager.depthMask(false);
-                    GlStateManager.enableBlend();
-                    GlStateManager.blendFunc(770, 771);
-                    Tesselator tesselator = Tesselator.getInstance();
-                    BufferBuilder bufferBuilder = tesselator.getBuffer();
-                    int k = textRenderer.getWidth(string) / 2;
-                    GlStateManager.disableTexture();
-                    bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-                    bufferBuilder.vertex(-k - 1, -1.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(-k - 1, 8.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(k + 1, 8.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    bufferBuilder.vertex(k + 1, -1.0, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-                    tesselator.end();
-                    GlStateManager.enableTexture();
-                    GlStateManager.depthMask(true);
-                    textRenderer.draw(string, -textRenderer.getWidth(string) / 2, 0, 553648127);
-                    GlStateManager.enableLighting();
-                    GlStateManager.disableBlend();
-                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    GlStateManager.popMatrix();
-                } else {
-                    this.renderNameTag(itemFrameEntity, string, d, e, f, 64);
-                }
+                this.renderNameTag(itemFrameEntity, string, d, e, f, 64);
             }
         }
     }

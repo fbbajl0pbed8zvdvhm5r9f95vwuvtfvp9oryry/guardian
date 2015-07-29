@@ -5,6 +5,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class MeleeAttackGoal extends Goal {
@@ -107,8 +108,8 @@ public class MeleeAttackGoal extends Goal {
         this.attackCooldown = Math.max(this.attackCooldown - 1, 0);
         if (d <= e && this.attackCooldown <= 0) {
             this.attackCooldown = 20;
-            if (this.entity.getDisplayItemInHand() != null) {
-                this.entity.swingArm();
+            if (this.entity.getItemInMainHand() != null) {
+                this.entity.swingArm(InteractionHand.MAIN_HAND);
             }
 
             this.entity.tryDamage(livingEntity);

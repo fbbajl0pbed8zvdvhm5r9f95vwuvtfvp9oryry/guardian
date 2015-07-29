@@ -37,7 +37,11 @@ public class LookAroundGoal extends Goal {
         this.entity
             .getLookControl()
             .lookAt(
-                this.entity.x + this.deltaX, this.entity.y + this.entity.getEyeHeight(), this.entity.z + this.deltaZ, 10.0F, this.entity.getLookPitchSpeed()
+                this.entity.x + this.deltaX,
+                this.entity.y + this.entity.getEyeHeight(),
+                this.entity.z + this.deltaZ,
+                this.entity.getMaxHeadRotation(),
+                this.entity.getLookPitchSpeed()
             );
     }
 }

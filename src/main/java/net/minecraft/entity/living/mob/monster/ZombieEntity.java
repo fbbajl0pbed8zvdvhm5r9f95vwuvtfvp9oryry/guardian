@@ -10,6 +10,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
@@ -23,14 +24,15 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -43,6 +45,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
@@ -51,6 +54,9 @@ public class ZombieEntity extends MonsterEntity {
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
+    private static final int BABY = SyncedData.registerEntity(ZombieEntity.class);
+    private static final int TYPE = SyncedData.registerEntity(ZombieEntity.class);
+    private static final int CONVERTING = SyncedData.registerEntity(ZombieEntity.class);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
     private boolean canBreakDoors = false;
@@ -92,9 +98,9 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(12, (byte)0);
-        this.getSyncedData().register(13, (byte)0);
-        this.getSyncedData().register(14, (byte)0);
+        this.getSyncedData().register(BABY, Byte.valueOf((byte)0));
+        this.getSyncedData().register(TYPE, Byte.valueOf((byte)0));
+        this.getSyncedData().register(CONVERTING, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -124,7 +130,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public boolean isBaby() {
-        return this.getSyncedData().getByte(12) == 1;
+        return this.getSyncedData().getByte(BABY) == 1;
     }
 
     @Override
@@ -137,7 +143,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public void setBaby(boolean bl) {
-        this.getSyncedData().update(12, (byte)(bl ? 1 : 0));
+        this.getSyncedData().update(BABY, (byte)(bl ? 1 : 0));
         if (this.world != null && !this.world.isClient) {
             EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_BOOST_MODIFIER);
@@ -150,11 +156,20 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public boolean isVillager() {
-        return this.getSyncedData().getByte(13) == 1;
+        return this.getSyncedData().getByte(TYPE) == 1;
     }
 
     public void setType(boolean bl) {
-        this.getSyncedData().update(13, (byte)(bl ? 1 : 0));
+        this.getSyncedData().update(TYPE, (byte)(bl ? 1 : 0));
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        if (i == BABY) {
+            this.updateDimensions(this.isBaby());
+        }
+
+        super.onDataValueChanged(i);
     }
 
     @Override
@@ -164,13 +179,13 @@ public class ZombieEntity extends MonsterEntity {
             BlockPos blockPos = new BlockPos(this.x, Math.round(this.y), this.z);
             if (f > 0.5F && this.random.nextFloat() * 30.0F < (f - 0.4F) * 2.0F && this.world.hasSkyAccess(blockPos)) {
                 boolean bl = true;
-                ItemStack itemStack = this.getEquipment(4);
+                ItemStack itemStack = this.getEquipment(EquipmentSlot.HEAD);
                 if (itemStack != null) {
                     if (itemStack.isDamageable()) {
                         itemStack.setDamage(itemStack.getDamage() + this.random.nextInt(2));
                         if (itemStack.getDamage() >= itemStack.getMaxDamage()) {
                             this.onBrokenItem(itemStack);
-                            this.setEquipment(4, null);
+                            this.setEquipment(EquipmentSlot.HEAD, null);
                         }
                     }
 
@@ -252,7 +267,7 @@ public class ZombieEntity extends MonsterEntity {
         boolean bl = super.tryDamage(entity);
         if (bl) {
             int i = this.world.getDifficulty().getId();
-            if (this.getDisplayItemInHand() == null && this.isOnFire() && this.random.nextFloat() < i * 0.3F) {
+            if (this.getItemInMainHand() == null && this.isOnFire() && this.random.nextFloat() < i * 0.3F) {
                 entity.setOnFireFor(2 * i);
             }
         }
@@ -310,9 +325,9 @@ public class ZombieEntity extends MonsterEntity {
         if (this.random.nextFloat() < (this.world.getDifficulty() == Difficulty.HARD ? 0.05F : 0.01F)) {
             int i = this.random.nextInt(3);
             if (i == 0) {
-                this.setEquipment(0, new ItemStack(Items.IRON_SWORD));
+                this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
             } else {
-                this.setEquipment(0, new ItemStack(Items.IRON_SHOVEL));
+                this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.IRON_SHOVEL));
             }
         }
     }
@@ -432,11 +447,11 @@ public class ZombieEntity extends MonsterEntity {
         this.setCanBreakDoors(this.random.nextFloat() < f * 0.1F);
         this.addRandomEquipment(localDifficulty);
         this.enchantEquipment(localDifficulty);
-        if (this.getEquipment(4) == null) {
+        if (this.getEquipment(EquipmentSlot.HEAD) == null) {
             Calendar calendar = this.world.getCalendar();
             if (calendar.get(2) + 1 == 10 && calendar.get(5) == 31 && this.random.nextFloat() < 0.25F) {
-                this.setEquipment(4, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN));
-                this.inventoryDropChances[4] = 0.0F;
+                this.setEquipment(EquipmentSlot.HEAD, new ItemStack(this.random.nextFloat() < 0.1F ? Blocks.LIT_PUMPKIN : Blocks.PUMPKIN));
+                this.armorDropChances[EquipmentSlot.HEAD.getId()] = 0.0F;
             }
         }
 
@@ -456,19 +471,14 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.getItemInHand();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null
             && itemStack.getItem() == Items.GOLDEN_APPLE
             && itemStack.getMetadata() == 0
             && this.isVillager()
-            && this.hasStatusEffect(StatusEffect.WEAKNESS)) {
+            && this.hasStatusEffect(StatusEffects.WEAKNESS)) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
-            }
-
-            if (itemStack.size <= 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
 
             if (!this.world.isClient) {
@@ -483,9 +493,9 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void setConversionTime(int i) {
         this.ticksUntilConversion = i;
-        this.getSyncedData().update(14, (byte)1);
-        this.removeStatusEffect(StatusEffect.WEAKNESS.id);
-        this.addStatusEffect(new StatusEffectInstance(StatusEffect.STRENGTH.id, i, Math.min(this.world.getDifficulty().getId() - 1, 0)));
+        this.getSyncedData().update(CONVERTING, (byte)1);
+        this.removeStatusEffect(StatusEffects.WEAKNESS);
+        this.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, i, Math.min(this.world.getDifficulty().getId() - 1, 0)));
         this.world.doEntityEvent(this, (byte)16);
     }
 
@@ -516,7 +526,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public boolean isConverting() {
-        return this.getSyncedData().getByte(14) == 1;
+        return this.getSyncedData().getByte(CONVERTING) == 1;
     }
 
     protected void convertToVillager() {
@@ -536,7 +546,7 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         this.world.addEntity(villagerEntity);
-        villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 200, 0));
+        villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
         this.world.doEvent(null, 1017, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 

@@ -15,10 +15,12 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -29,6 +31,8 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends MonsterEntity {
+    private static final int SPIDER_FLAGS = SyncedData.registerEntity(SpiderEntity.class);
+
     public SpiderEntity(World world) {
         super(world);
         this.setSize(1.4F, 0.9F);
@@ -57,7 +61,7 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(SPIDER_FLAGS, new Byte((byte)0));
     }
 
     @Override
@@ -124,22 +128,22 @@ public class SpiderEntity extends MonsterEntity {
 
     @Override
     public boolean canHaveStatusEffect(StatusEffectInstance statusEffectInstance) {
-        return statusEffectInstance.getId() == StatusEffect.POISON.id ? false : super.canHaveStatusEffect(statusEffectInstance);
+        return statusEffectInstance.getEffect() == StatusEffects.POISON ? false : super.canHaveStatusEffect(statusEffectInstance);
     }
 
     public boolean isClimbingWall() {
-        return (this.syncedData.getByte(16) & 1) != 0;
+        return (this.syncedData.getByte(SPIDER_FLAGS) & 1) != 0;
     }
 
     public void setClimbingWall(boolean bl) {
-        byte b = this.syncedData.getByte(16);
+        byte b = this.syncedData.getByte(SPIDER_FLAGS);
         if (bl) {
             b = (byte)(b | 1);
         } else {
             b = (byte)(b & -2);
         }
 
-        this.syncedData.update(16, b);
+        this.syncedData.update(SPIDER_FLAGS, b);
     }
 
     @Override
@@ -161,9 +165,9 @@ public class SpiderEntity extends MonsterEntity {
         }
 
         if (entityData instanceof SpiderEntity.Data) {
-            int i = ((SpiderEntity.Data)entityData).effect;
-            if (i > 0 && StatusEffect.BY_ID[i] != null) {
-                this.addStatusEffect(new StatusEffectInstance(i, Integer.MAX_VALUE));
+            StatusEffect statusEffect = ((SpiderEntity.Data)entityData).effect;
+            if (statusEffect != null) {
+                this.addStatusEffect(new StatusEffectInstance(statusEffect, Integer.MAX_VALUE));
             }
         }
 
@@ -176,18 +180,18 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     public static class Data implements EntityData {
-        public int effect;
+        public StatusEffect effect;
 
         public void setEffect(Random random) {
             int i = random.nextInt(5);
             if (i <= 1) {
-                this.effect = StatusEffect.SPEED.id;
+                this.effect = StatusEffects.SPEED;
             } else if (i <= 2) {
-                this.effect = StatusEffect.STRENGTH.id;
+                this.effect = StatusEffects.STRENGTH;
             } else if (i <= 3) {
-                this.effect = StatusEffect.REGENERATION.id;
+                this.effect = StatusEffects.REGENERATION;
             } else if (i <= 4) {
-                this.effect = StatusEffect.INVISIBILITY.id;
+                this.effect = StatusEffects.INVISIBILITY;
             }
         }
     }

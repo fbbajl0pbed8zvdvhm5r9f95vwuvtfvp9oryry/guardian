@@ -392,6 +392,49 @@ public class RedstoneWireBlock extends Block {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case CLOCKWISE_180:
+                return blockState.set(NORTH, blockState.get(SOUTH))
+                    .set(EAST, blockState.get(WEST))
+                    .set(SOUTH, blockState.get(NORTH))
+                    .set(WEST, blockState.get(EAST));
+            case COUNTERCLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(EAST))
+                    .set(EAST, blockState.get(SOUTH))
+                    .set(SOUTH, blockState.get(WEST))
+                    .set(WEST, blockState.get(NORTH));
+            case CLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(WEST))
+                    .set(EAST, blockState.get(NORTH))
+                    .set(SOUTH, blockState.get(EAST))
+                    .set(WEST, blockState.get(SOUTH));
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (mirror) {
+            case LEFT_RIGHT:
+                return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
+            case FRONT_BACK:
+                return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
+            default:
+                return super.mirror(blockState, mirror);
+        }
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, NORTH, EAST, SOUTH, WEST, POWER);
     }

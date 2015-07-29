@@ -6,6 +6,7 @@ import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -66,7 +67,7 @@ import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.chunk.WorldChunkSection;
 import net.minecraft.world.chunk.storage.ChunkStorage;
-import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.feature.BonusChestFeature;
@@ -112,7 +113,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private List<ScheduledTick> scheduledTicksThisTick = Lists.newArrayList();
 
     public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
-        super(worldStorage, worldData, Dimension.fromId(i), profiler, false);
+        super(worldStorage, worldData, DimensionType.byId(i).create(), profiler, false);
         this.server = minecraftServer;
         this.entityMap = new EntityMap(this);
         this.chunkMap = new ChunkMap(this);
@@ -442,13 +443,14 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public void tickEntities() {
         if (this.players.isEmpty()) {
-            if (this.idleTimeout++ >= 1200) {
+            if (this.idleTimeout++ >= 300) {
                 return;
             }
         } else {
             this.resetIdleTimeout();
         }
 
+        this.dimension.tick();
         super.tickEntities();
     }
 
@@ -731,6 +733,13 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     protected void saveData() throws SessionLockException {
         this.checkSessionLock();
+
+        for (ServerWorld serverWorld : this.server.worlds) {
+            if (serverWorld instanceof ReadOnlyServerWorld) {
+                ((ReadOnlyServerWorld)serverWorld).saveDimensionData();
+            }
+        }
+
         this.data.setBorderSize(this.getWorldBorder().getLerpSize());
         this.data.setBorderCenterX(this.getWorldBorder().getCenterX());
         this.data.setBorderCenterZ(this.getWorldBorder().getCenterZ());
@@ -742,6 +751,30 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setBorderSizeLerpTime(this.getWorldBorder().getLerpTime());
         this.storage.saveData(this.data, this.server.getPlayerManager().getSingleplayerData());
         this.savedDataStorage.save();
+    }
+
+    @Override
+    public boolean addEntity(Entity entity) {
+        UUID uUID = entity.getUuid();
+        if (this.entitiesByUuid.containsKey(uUID)) {
+            LOGGER.warn("Tried to add entity with duplicate UUID " + uUID.toString());
+            return false;
+        } else {
+            return super.addEntity(entity);
+        }
+    }
+
+    @Override
+    public void loadEntities(Collection<Entity> collection) {
+        for (Entity entity : collection) {
+            UUID uUID = entity.getUuid();
+            if (this.entitiesByUuid.containsKey(uUID)) {
+                LOGGER.warn("Tried to add entity with duplicate UUID " + uUID.toString());
+            } else {
+                this.entities.add(entity);
+                this.notifyEntityAdded(entity);
+            }
+        }
     }
 
     @Override
@@ -773,7 +806,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public boolean addGlobalEntity(Entity entity) {
         if (super.addGlobalEntity(entity)) {
-            this.server.getPlayerManager().sendPacket(entity.x, entity.y, entity.z, 512.0, this.dimension.getId(), new AddGlobalEntityS2CPacket(entity));
+            this.server
+                .getPlayerManager()
+                .sendPacket(entity.x, entity.y, entity.z, 512.0, this.dimension.getType().getId(), new AddGlobalEntityS2CPacket(entity));
             return true;
         } else {
             return false;
@@ -832,7 +867,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                             blockEvent.getPos().getY(),
                             blockEvent.getPos().getZ(),
                             64.0,
-                            this.dimension.getId(),
+                            this.dimension.getType().getId(),
                             new BlockEventS2CPacket(blockEvent.getPos(), blockEvent.getBlock(), blockEvent.getType(), blockEvent.getData())
                         );
                 }
@@ -858,11 +893,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
         boolean bl = this.isRaining();
         super.tickWeather();
         if (this.prevRain != this.rain) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getId());
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain), this.dimension.getType().getId());
         }
 
         if (this.prevThunder != this.thunder) {
-            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getId());
+            this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder), this.dimension.getType().getId());
         }
 
         if (bl != this.isRaining()) {

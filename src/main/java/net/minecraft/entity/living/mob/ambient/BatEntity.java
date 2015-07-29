@@ -4,6 +4,7 @@ import java.util.Calendar;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -11,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class BatEntity extends AmbientMobEntity {
+    private static final int SHARED_FLAGS = SyncedData.registerEntity(BatEntity.class);
     private BlockPos hangPos;
 
     public BatEntity(World world) {
@@ -22,7 +24,7 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(SHARED_FLAGS, new Byte((byte)0));
     }
 
     @Override
@@ -70,15 +72,15 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     public boolean isRoosting() {
-        return (this.syncedData.getByte(16) & 1) != 0;
+        return (this.syncedData.getByte(SHARED_FLAGS) & 1) != 0;
     }
 
     public void setRoosting(boolean bl) {
-        byte b = this.syncedData.getByte(16);
+        byte b = this.syncedData.getByte(SHARED_FLAGS);
         if (bl) {
-            this.syncedData.update(16, (byte)(b | 1));
+            this.syncedData.update(SHARED_FLAGS, (byte)(b | 1));
         } else {
-            this.syncedData.update(16, (byte)(b & -2));
+            this.syncedData.update(SHARED_FLAGS, (byte)(b & -2));
         }
     }
 
@@ -175,13 +177,13 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.syncedData.update(16, nbtCompound.getByte("BatFlags"));
+        this.syncedData.update(SHARED_FLAGS, nbtCompound.getByte("BatFlags"));
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putByte("BatFlags", this.syncedData.getByte(16));
+        nbtCompound.putByte("BatFlags", this.syncedData.getByte(SHARED_FLAGS));
     }
 
     @Override

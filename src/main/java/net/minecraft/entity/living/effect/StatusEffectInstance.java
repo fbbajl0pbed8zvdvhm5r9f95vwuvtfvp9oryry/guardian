@@ -1,5 +1,6 @@
 package net.minecraft.entity.living.effect;
 
+import com.google.common.collect.ComparisonChain;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
@@ -7,9 +8,9 @@ import net.minecraft.nbt.NbtCompound;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class StatusEffectInstance {
+public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     private static final Logger LOGGER = LogManager.getLogger();
-    private int effect;
+    private final StatusEffect effect;
     private int duration;
     private int amplifier;
     private boolean splash;
@@ -18,18 +19,22 @@ public class StatusEffectInstance {
     private boolean permanent;
     private boolean particles;
 
-    public StatusEffectInstance(int i, int j) {
-        this(i, j, 0);
+    public StatusEffectInstance(StatusEffect statusEffect) {
+        this(statusEffect, 0, 0);
     }
 
-    public StatusEffectInstance(int i, int j, int k) {
-        this(i, j, k, false, true);
+    public StatusEffectInstance(StatusEffect statusEffect, int i) {
+        this(statusEffect, i, 0);
     }
 
-    public StatusEffectInstance(int i, int j, int k, boolean bl, boolean bl2) {
-        this.effect = i;
-        this.duration = j;
-        this.amplifier = k;
+    public StatusEffectInstance(StatusEffect statusEffect, int i, int j) {
+        this(statusEffect, i, j, false, true);
+    }
+
+    public StatusEffectInstance(StatusEffect statusEffect, int i, int j, boolean bl, boolean bl2) {
+        this.effect = statusEffect;
+        this.duration = i;
+        this.amplifier = j;
         this.ambient = bl;
         this.particles = bl2;
     }
@@ -59,7 +64,7 @@ public class StatusEffectInstance {
         this.particles = statusEffectInstance.particles;
     }
 
-    public int getId() {
+    public StatusEffect getEffect() {
         return this.effect;
     }
 
@@ -69,10 +74,6 @@ public class StatusEffectInstance {
 
     public int getAmplifier() {
         return this.amplifier;
-    }
-
-    public void setSplash(boolean bl) {
-        this.splash = bl;
     }
 
     public boolean isAmbient() {
@@ -85,7 +86,7 @@ public class StatusEffectInstance {
 
     public boolean tick(LivingEntity livingEntity) {
         if (this.duration > 0) {
-            if (StatusEffect.BY_ID[this.effect].shouldApply(this.duration, this.amplifier)) {
+            if (this.effect.shouldApply(this.duration, this.amplifier)) {
                 this.apply(livingEntity);
             }
 
@@ -101,26 +102,21 @@ public class StatusEffectInstance {
 
     public void apply(LivingEntity livingEntity) {
         if (this.duration > 0) {
-            StatusEffect.BY_ID[this.effect].apply(livingEntity, this.amplifier);
+            this.effect.apply(livingEntity, this.amplifier);
         }
     }
 
     public String getName() {
-        return StatusEffect.BY_ID[this.effect].getTranslationKey();
-    }
-
-    @Override
-    public int hashCode() {
-        return this.effect;
+        return this.effect.getTranslationKey();
     }
 
     @Override
     public String toString() {
         String string = "";
-        if (this.getAmplifier() > 0) {
-            string = this.getName() + " x " + (this.getAmplifier() + 1) + ", Duration: " + this.getDuration();
+        if (this.amplifier > 0) {
+            string = this.getName() + " x " + (this.amplifier + 1) + ", Duration: " + this.duration;
         } else {
-            string = this.getName() + ", Duration: " + this.getDuration();
+            string = this.getName() + ", Duration: " + this.duration;
         }
 
         if (this.splash) {
@@ -131,25 +127,40 @@ public class StatusEffectInstance {
             string = string + ", Particles: false";
         }
 
-        return StatusEffect.BY_ID[this.effect].isUsable() ? "(" + string + ")" : string;
+        return string;
     }
 
     @Override
     public boolean equals(Object object) {
-        if (!(object instanceof StatusEffectInstance)) {
+        if (this == object) {
+            return true;
+        } else if (!(object instanceof StatusEffectInstance)) {
             return false;
+        } else {
+            StatusEffectInstance statusEffectInstance = (StatusEffectInstance)object;
+            if (this.duration != statusEffectInstance.duration) {
+                return false;
+            } else if (this.amplifier != statusEffectInstance.amplifier) {
+                return false;
+            } else if (this.splash != statusEffectInstance.splash) {
+                return false;
+            } else {
+                return this.ambient != statusEffectInstance.ambient ? false : this.effect.equals(statusEffectInstance.effect);
+            }
         }
+    }
 
-        StatusEffectInstance statusEffectInstance = (StatusEffectInstance)object;
-        return this.effect == statusEffectInstance.effect
-            && this.amplifier == statusEffectInstance.amplifier
-            && this.duration == statusEffectInstance.duration
-            && this.splash == statusEffectInstance.splash
-            && this.ambient == statusEffectInstance.ambient;
+    @Override
+    public int hashCode() {
+        int i = this.effect.hashCode();
+        i = 31 * i + this.duration;
+        i = 31 * i + this.amplifier;
+        i = 31 * i + (this.splash ? 1 : 0);
+        return 31 * i + (this.ambient ? 1 : 0);
     }
 
     public NbtCompound toNbt(NbtCompound nbtCompound) {
-        nbtCompound.putByte("Id", (byte)this.getId());
+        nbtCompound.putByte("Id", (byte)StatusEffect.getId(this.getEffect()));
         nbtCompound.putByte("Amplifier", (byte)this.getAmplifier());
         nbtCompound.putInt("Duration", this.getDuration());
         nbtCompound.putBoolean("Ambient", this.isAmbient());
@@ -159,19 +170,20 @@ public class StatusEffectInstance {
 
     public static StatusEffectInstance fromNbt(NbtCompound nbtCompound) {
         int i = nbtCompound.getByte("Id");
-        if (i >= 0 && i < StatusEffect.BY_ID.length && StatusEffect.BY_ID[i] != null) {
-            int j = nbtCompound.getByte("Amplifier");
-            int k = nbtCompound.getInt("Duration");
-            boolean bl = nbtCompound.getBoolean("Ambient");
-            boolean bl2 = true;
-            if (nbtCompound.contains("ShowParticles", 1)) {
-                bl2 = nbtCompound.getBoolean("ShowParticles");
-            }
-
-            return new StatusEffectInstance(i, k, j, bl, bl2);
-        } else {
+        StatusEffect statusEffect = StatusEffect.byId(i);
+        if (statusEffect == null) {
             return null;
         }
+
+        int j = nbtCompound.getByte("Amplifier");
+        int k = nbtCompound.getInt("Duration");
+        boolean bl = nbtCompound.getBoolean("Ambient");
+        boolean bl2 = true;
+        if (nbtCompound.contains("ShowParticles", 1)) {
+            bl2 = nbtCompound.getBoolean("ShowParticles");
+        }
+
+        return new StatusEffectInstance(statusEffect, k, j, bl, bl2);
     }
 
     @Environment(EnvType.CLIENT)
@@ -182,6 +194,13 @@ public class StatusEffectInstance {
     @Environment(EnvType.CLIENT)
     public boolean isPermanent() {
         return this.permanent;
+    }
+
+    public int compareTo(StatusEffectInstance statusEffectInstance) {
+        return ComparisonChain.start()
+            .compare(this.getDuration(), statusEffectInstance.getDuration())
+            .compare(this.getEffect().getPotionColor(), statusEffectInstance.getEffect().getPotionColor())
+            .result();
     }
 }
 

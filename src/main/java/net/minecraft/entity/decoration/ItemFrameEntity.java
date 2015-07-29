@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
@@ -12,10 +13,13 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
 public class ItemFrameEntity extends DecorationEntity {
+    private static final int STACK = SyncedData.registerEntity(ItemFrameEntity.class);
+    private static final int ROTATION = SyncedData.registerEntity(ItemFrameEntity.class);
     private float setDropChance = 1.0F;
 
     public ItemFrameEntity(World world) {
@@ -29,8 +33,8 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().add(8, 5);
-        this.getSyncedData().register(9, (byte)0);
+        this.getSyncedData().register(STACK, 5);
+        this.getSyncedData().register(ROTATION, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -114,7 +118,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public ItemStack getDisplayItem() {
-        return this.getSyncedData().getItem(8);
+        return this.getSyncedData().getItem(STACK);
     }
 
     public void setDisplayItem(ItemStack itemStack) {
@@ -128,15 +132,15 @@ public class ItemFrameEntity extends DecorationEntity {
             itemStack.setItemFrame(this);
         }
 
-        this.getSyncedData().update(8, itemStack);
-        this.getSyncedData().markDirty(8);
+        this.getSyncedData().update(STACK, itemStack);
+        this.getSyncedData().markDirty(STACK);
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
     }
 
     public int rotation() {
-        return this.getSyncedData().getByte(9);
+        return this.getSyncedData().getByte(ROTATION);
     }
 
     public void setItemRotation(int i) {
@@ -144,7 +148,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     private void setItemRotation(int i, boolean bl) {
-        this.getSyncedData().update(9, (byte)(i % 8));
+        this.getSyncedData().update(ROTATION, (byte)(i % 8));
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
@@ -180,13 +184,12 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.getDisplayItem() == null) {
-            ItemStack itemStack = playerEntity.getDisplayItemInHand();
             if (itemStack != null && !this.world.isClient) {
                 this.setDisplayItem(itemStack);
-                if (!playerEntity.abilities.creativeMode && --itemStack.size <= 0) {
-                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.size--;
                 }
             }
         } else if (!this.world.isClient) {

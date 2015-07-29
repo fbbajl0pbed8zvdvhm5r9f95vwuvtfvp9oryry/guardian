@@ -1,78 +1,57 @@
 package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.ArrayList;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.registry.IdRegistry;
 
 public abstract class Enchantment {
-    private static final Enchantment[] BY_ID = new Enchantment[256];
-    public static final Enchantment[] ALL;
-    private static final Map<Identifier, Enchantment> BY_KEY = Maps.newHashMap();
-    public static final Enchantment PROTECTION = new ProtectionEnchantment(0, new Identifier("protection"), 10, 0);
-    public static final Enchantment FIRE_PROTECTION = new ProtectionEnchantment(1, new Identifier("fire_protection"), 5, 1);
-    public static final Enchantment FEATHER_FALLING = new ProtectionEnchantment(2, new Identifier("feather_falling"), 5, 2);
-    public static final Enchantment BLAST_PROTECTION = new ProtectionEnchantment(3, new Identifier("blast_protection"), 2, 3);
-    public static final Enchantment PROJECTILE_PROTECTION = new ProtectionEnchantment(4, new Identifier("projectile_protection"), 5, 4);
-    public static final Enchantment RESPIRATION = new RespirationEnchantment(5, new Identifier("respiration"), 2);
-    public static final Enchantment AQUA_AFFINITY = new AquaAffinityEnchantment(6, new Identifier("aqua_affinity"), 2);
-    public static final Enchantment THORNS = new ThornsEnchantment(7, new Identifier("thorns"), 1);
-    public static final Enchantment DEPTH_STRIDER = new DepthStriderEnchantment(8, new Identifier("depth_strider"), 2);
-    public static final Enchantment SHARPNESS = new DamageEnchantment(16, new Identifier("sharpness"), 10, 0);
-    public static final Enchantment SMITE = new DamageEnchantment(17, new Identifier("smite"), 5, 1);
-    public static final Enchantment BANE_OF_ARTHROPODS = new DamageEnchantment(18, new Identifier("bane_of_arthropods"), 5, 2);
-    public static final Enchantment KNOCKBACK = new KnockbackEnchantment(19, new Identifier("knockback"), 5);
-    public static final Enchantment FIRE_ASPECT = new FireAspectEnchantment(20, new Identifier("fire_aspect"), 2);
-    public static final Enchantment LOOTING = new BetterLootEnchantment(21, new Identifier("looting"), 2, EnchantmentCategory.WEAPON);
-    public static final Enchantment EFFICIENCY = new EfficiencyEnchantment(32, new Identifier("efficiency"), 10);
-    public static final Enchantment SILK_TOUCH = new SilkTouchEnchantment(33, new Identifier("silk_touch"), 1);
-    public static final Enchantment UNBREAKING = new UnbreakingEnchantment(34, new Identifier("unbreaking"), 5);
-    public static final Enchantment FORTUNE = new BetterLootEnchantment(35, new Identifier("fortune"), 2, EnchantmentCategory.DIGGER);
-    public static final Enchantment POWER = new PowerEnchantment(48, new Identifier("power"), 10);
-    public static final Enchantment PUNCH = new PunchEnchantment(49, new Identifier("punch"), 2);
-    public static final Enchantment FLAME = new FlameEnchantment(50, new Identifier("flame"), 2);
-    public static final Enchantment INFINITY = new InfinityEnchantment(51, new Identifier("infinity"), 1);
-    public static final Enchantment LUCK_OF_THE_SEA = new BetterLootEnchantment(61, new Identifier("luck_of_the_sea"), 2, EnchantmentCategory.FISHING_ROD);
-    public static final Enchantment LURE = new LureEnchantment(62, new Identifier("lure"), 2, EnchantmentCategory.FISHING_ROD);
-    public final int id;
-    private final int type;
+    public static final IdRegistry<Identifier, Enchantment> REGISTRY = new IdRegistry<>();
+    private final EquipmentSlot[] slots;
+    private final Enchantment.Rarity rarity;
     public EnchantmentCategory category;
     protected String key;
 
     public static Enchantment byId(int i) {
-        return i >= 0 && i < BY_ID.length ? BY_ID[i] : null;
+        return REGISTRY.get(i);
     }
 
-    protected Enchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
-        this.id = i;
-        this.type = j;
-        this.category = enchantmentCategory;
-        if (BY_ID[i] != null) {
-            throw new IllegalArgumentException("Duplicate enchantment id!");
-        }
-
-        BY_ID[i] = this;
-        BY_KEY.put(identifier, this);
+    public static int getId(Enchantment enchantment) {
+        return REGISTRY.getId(enchantment);
     }
 
     public static Enchantment byKey(String string) {
-        return BY_KEY.get(new Identifier(string));
+        return REGISTRY.get(new Identifier(string));
     }
 
-    public static Set<Identifier> getKeys() {
-        return BY_KEY.keySet();
+    protected Enchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot[] equipmentSlots) {
+        this.rarity = rarity;
+        this.category = enchantmentCategory;
+        this.slots = equipmentSlots;
     }
 
-    public int getType() {
-        return this.type;
+    public Iterable<ItemStack> getEquipment(LivingEntity livingEntity) {
+        ArrayList<ItemStack> arrayList = Lists.newArrayList();
+
+        for (EquipmentSlot equipmentSlot : this.slots) {
+            ItemStack itemStack = livingEntity.getEquipment(equipmentSlot);
+            if (itemStack != null) {
+                arrayList.add(itemStack);
+            }
+        }
+
+        return arrayList.size() > 0 ? arrayList : null;
+    }
+
+    public Enchantment.Rarity getRarity() {
+        return this.rarity;
     }
 
     public int getMinLevel() {
@@ -127,16 +106,73 @@ public abstract class Enchantment {
     public void applyProtectionWildcard(LivingEntity livingEntity, Entity entity, int i) {
     }
 
-    static {
-        List<Enchantment> list = Lists.newArrayList();
+    public static void init() {
+        REGISTRY.register(
+            0, new Identifier("protection"), new ProtectionEnchantment(Enchantment.Rarity.COMMON, ProtectionEnchantment.Type.ALL, EquipmentSlot.values())
+        );
+        REGISTRY.register(
+            1,
+            new Identifier("fire_protection"),
+            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FIRE, EquipmentSlot.values())
+        );
+        REGISTRY.register(
+            2,
+            new Identifier("feather_falling"),
+            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FALL, EquipmentSlot.values())
+        );
+        REGISTRY.register(
+            3,
+            new Identifier("blast_protection"),
+            new ProtectionEnchantment(Enchantment.Rarity.RARE, ProtectionEnchantment.Type.EXPLOSION, EquipmentSlot.values())
+        );
+        REGISTRY.register(
+            4,
+            new Identifier("projectile_protection"),
+            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.PROJECTILE, EquipmentSlot.values())
+        );
+        REGISTRY.register(5, new Identifier("respiration"), new RespirationEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
+        REGISTRY.register(6, new Identifier("aqua_affinity"), new AquaAffinityEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
+        REGISTRY.register(7, new Identifier("thorns"), new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values()));
+        REGISTRY.register(8, new Identifier("depth_strider"), new DepthStriderEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
+        REGISTRY.register(16, new Identifier("sharpness"), new DamageEnchantment(Enchantment.Rarity.COMMON, 0, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(17, new Identifier("smite"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 1, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(18, new Identifier("bane_of_arthropods"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 2, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(19, new Identifier("knockback"), new KnockbackEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(20, new Identifier("fire_aspect"), new FireAspectEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(
+            21, new Identifier("looting"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.WEAPON, EquipmentSlot.MAIN_HAND)
+        );
+        REGISTRY.register(32, new Identifier("efficiency"), new EfficiencyEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(33, new Identifier("silk_touch"), new SilkTouchEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(34, new Identifier("unbreaking"), new UnbreakingEnchantment(Enchantment.Rarity.UNCOMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(
+            35, new Identifier("fortune"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.DIGGER, EquipmentSlot.MAIN_HAND)
+        );
+        REGISTRY.register(48, new Identifier("power"), new PowerEnchantment(Enchantment.Rarity.COMMON, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(49, new Identifier("punch"), new PunchEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(50, new Identifier("flame"), new FlameEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(51, new Identifier("infinity"), new InfinityEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(
+            61, new Identifier("luck_of_the_sea"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND)
+        );
+        REGISTRY.register(62, new Identifier("lure"), new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
+    }
 
-        for (Enchantment enchantment : BY_ID) {
-            if (enchantment != null) {
-                list.add(enchantment);
-            }
+    public enum Rarity {
+        COMMON(10),
+        UNCOMMON(5),
+        RARE(2),
+        VERY_RARE(1);
+
+        private final int weight;
+
+        Rarity(int i) {
+            this.weight = i;
         }
 
-        ALL = list.toArray(new Enchantment[list.size()]);
+        public int getWeight() {
+            return this.weight;
+        }
     }
 }
 

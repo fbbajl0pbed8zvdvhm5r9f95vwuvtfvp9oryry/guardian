@@ -47,7 +47,9 @@ public enum ParticleType {
     BLOCK_DUST("blockdust_", 38, false, 1),
     WATER_DROP("droplet", 39, false),
     ITEM_TAKE("take", 40, false),
-    MOB_APPEARANCE("mobappearance", 41, true);
+    MOB_APPEARANCE("mobappearance", 41, true),
+    DRAGON_BREATH("dragonbreath", 42, false),
+    END_ROD("endRod", 43, false);
 
     private final String key;
     private final int id;

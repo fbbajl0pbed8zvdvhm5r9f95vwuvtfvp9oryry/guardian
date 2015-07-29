@@ -4,6 +4,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
@@ -12,9 +13,11 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class FurnaceMinecartEntity extends MinecartEntity {
+    private static final int LIT = SyncedData.registerEntity(FurnaceMinecartEntity.class);
     private int fuel;
     public double pushX;
     public double pushZ;
@@ -35,7 +38,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(LIT, new Byte((byte)0));
     }
 
     @Override
@@ -110,11 +113,10 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (itemStack != null && itemStack.getItem() == Items.COAL) {
-            if (!playerEntity.abilities.creativeMode && --itemStack.size == 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.size--;
             }
 
             this.fuel += 3600;
@@ -142,14 +144,14 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     protected boolean isLit() {
-        return (this.syncedData.getByte(16) & 1) != 0;
+        return (this.syncedData.getByte(LIT) & 1) != 0;
     }
 
     protected void setLit(boolean bl) {
         if (bl) {
-            this.syncedData.update(16, (byte)(this.syncedData.getByte(16) | 1));
+            this.syncedData.update(LIT, (byte)(this.syncedData.getByte(LIT) | 1));
         } else {
-            this.syncedData.update(16, (byte)(this.syncedData.getByte(16) & -2));
+            this.syncedData.update(LIT, (byte)(this.syncedData.getByte(LIT) & -2));
         }
     }
 

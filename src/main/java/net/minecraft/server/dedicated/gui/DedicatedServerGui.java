@@ -106,7 +106,7 @@ public class DedicatedServerGui extends JComponent {
             @Override
             public void actionPerformed(ActionEvent actionEvent) {
                 String string = jTextField.getText().trim();
-                if (string.length() > 0) {
+                if (!string.isEmpty()) {
                     DedicatedServerGui.this.server.queueCommand(string, MinecraftServer.getInstance());
                 }
 

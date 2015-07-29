@@ -2,20 +2,26 @@ package net.minecraft.world.dimension;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 
 public class TheEndDimension extends Dimension {
+    private DragonFight dragonFight = null;
+
     @Override
     public void initBiomeSource() {
         this.biomeSource = new FixedBiomeSource(Biome.THE_END, 0.0F);
-        this.id = 1;
         this.noSky = true;
+        NbtCompound nbtCompound = this.world.getData().getDimensionData(DimensionType.THE_END);
+        this.dragonFight = this.world instanceof ServerWorld ? new DragonFight((ServerWorld)this.world, nbtCompound.getCompound("DragonFight")) : null;
     }
 
     @Override
@@ -87,8 +93,8 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public String getName() {
-        return "The End";
+    public DimensionType getType() {
+        return DimensionType.THE_END;
     }
 
     @Environment(EnvType.CLIENT)
@@ -98,8 +104,24 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public String getDataSuffix() {
-        return "_end";
+    public void saveData() {
+        NbtCompound nbtCompound = new NbtCompound();
+        if (this.dragonFight != null) {
+            nbtCompound.put("DragonFight", this.dragonFight.toNbt());
+        }
+
+        this.world.getData().setDimensionData(DimensionType.THE_END, nbtCompound);
+    }
+
+    @Override
+    public void tick() {
+        if (this.dragonFight != null) {
+            this.dragonFight.tick();
+        }
+    }
+
+    public DragonFight getDragonFight() {
+        return this.dragonFight;
     }
 }
 

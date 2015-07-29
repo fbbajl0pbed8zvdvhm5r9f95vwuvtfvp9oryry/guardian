@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.Item;
@@ -194,11 +195,13 @@ public class ReplaceItemCommand extends AbstractCommand {
             SLOTS_BY_ID.put("slot.horse." + n, 500 + n);
         }
 
-        SLOTS_BY_ID.put("slot.weapon", 99);
-        SLOTS_BY_ID.put("slot.armor.head", 103);
-        SLOTS_BY_ID.put("slot.armor.chest", 102);
-        SLOTS_BY_ID.put("slot.armor.legs", 101);
-        SLOTS_BY_ID.put("slot.armor.feet", 100);
+        SLOTS_BY_ID.put("slot.weapon", 98);
+        SLOTS_BY_ID.put("slot.weapon.mainhand", 98);
+        SLOTS_BY_ID.put("slot.weapon.offhand", 99);
+        SLOTS_BY_ID.put("slot.armor.head", 98 + EquipmentSlot.HEAD.getId());
+        SLOTS_BY_ID.put("slot.armor.chest", 98 + EquipmentSlot.CHEST.getId());
+        SLOTS_BY_ID.put("slot.armor.legs", 98 + EquipmentSlot.LEGS.getId());
+        SLOTS_BY_ID.put("slot.armor.feet", 98 + EquipmentSlot.FEET.getId());
         SLOTS_BY_ID.put("slot.horse.saddle", 400);
         SLOTS_BY_ID.put("slot.horse.armor", 401);
         SLOTS_BY_ID.put("slot.horse.chest", 499);

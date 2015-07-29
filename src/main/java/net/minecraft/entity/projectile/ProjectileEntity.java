@@ -1,6 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -12,7 +11,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
@@ -104,39 +102,7 @@ public abstract class ProjectileEntity extends Entity {
                 this.inAirTicks++;
             }
 
-            Vec3d vec3d = new Vec3d(this.x, this.y, this.z);
-            Vec3d vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            HitResult hitResult = this.world.rayTrace(vec3d, vec3d2);
-            vec3d = new Vec3d(this.x, this.y, this.z);
-            vec3d2 = new Vec3d(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-            if (hitResult != null) {
-                vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
-            }
-
-            Entity entity = null;
-            List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
-            double d = 0.0;
-
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity2 = list.get(i);
-                if (entity2.hasCollision() && (!entity2.is(this.shooter) || this.inAirTicks >= 25)) {
-                    float f = 0.3F;
-                    Box box = entity2.getShape().grown(f, f, f);
-                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                    if (hitResult2 != null) {
-                        double e = vec3d.squaredDistanceTo(hitResult2.facePos);
-                        if (e < d || d == 0.0) {
-                            entity = entity2;
-                            d = e;
-                        }
-                    }
-                }
-            }
-
-            if (entity != null) {
-                hitResult = new HitResult(entity);
-            }
-
+            HitResult hitResult = ProjectileUtils.getHitResult(this, true, this.inAirTicks >= 25, this.shooter);
             if (hitResult != null) {
                 this.onHit(hitResult);
             }
@@ -144,53 +110,32 @@ public abstract class ProjectileEntity extends Entity {
             this.x = this.x + this.velocityX;
             this.y = this.y + this.velocityY;
             this.z = this.z + this.velocityZ;
-            float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
-            this.yaw = (float)(MathHelper.fastAtan2(this.velocityZ, this.velocityX) * 180.0 / (float) Math.PI) + 90.0F;
-            this.pitch = (float)(MathHelper.fastAtan2(g, this.velocityY) * 180.0 / (float) Math.PI) - 90.0F;
-
-            while (this.pitch - this.lastPitch < -180.0F) {
-                this.lastPitch -= 360.0F;
-            }
-
-            while (this.pitch - this.lastPitch >= 180.0F) {
-                this.lastPitch += 360.0F;
-            }
-
-            while (this.yaw - this.lastYaw < -180.0F) {
-                this.lastYaw -= 360.0F;
-            }
-
-            while (this.yaw - this.lastYaw >= 180.0F) {
-                this.lastYaw += 360.0F;
-            }
-
-            this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
-            this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-            float h = this.getDrag();
+            ProjectileUtils.rotateTowardsMovement(this, 0.2F);
+            float f = this.getDrag();
             if (this.isInWater()) {
-                for (int j = 0; j < 4; j++) {
-                    float k = 0.25F;
+                for (int i = 0; i < 4; i++) {
+                    float g = 0.25F;
                     this.world
                         .addParticle(
                             ParticleType.WATER_BUBBLE,
-                            this.x - this.velocityX * k,
-                            this.y - this.velocityY * k,
-                            this.z - this.velocityZ * k,
+                            this.x - this.velocityX * g,
+                            this.y - this.velocityY * g,
+                            this.z - this.velocityZ * g,
                             this.velocityX,
                             this.velocityY,
                             this.velocityZ
                         );
                 }
 
-                h = 0.8F;
+                f = 0.8F;
             }
 
             this.velocityX = this.velocityX + this.accelerationX;
             this.velocityY = this.velocityY + this.accelerationY;
             this.velocityZ = this.velocityZ + this.accelerationZ;
-            this.velocityX *= h;
-            this.velocityY *= h;
-            this.velocityZ *= h;
+            this.velocityX *= f;
+            this.velocityY *= f;
+            this.velocityZ *= f;
             this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.setPosition(this.x, this.y, this.z);
         } else {

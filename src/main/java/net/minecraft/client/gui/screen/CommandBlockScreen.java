@@ -50,7 +50,7 @@ public class CommandBlockScreen extends Screen {
         this.output.setText("-");
         this.trackOutput = this.executor.trackOutput();
         this.updateToggleOutputButton();
-        this.doneButton.active = this.input.getText().trim().length() > 0;
+        this.doneButton.active = !this.input.getText().trim().isEmpty();
     }
 
     @Override
@@ -87,7 +87,7 @@ public class CommandBlockScreen extends Screen {
     protected void keyPressed(char c, int i) {
         this.input.keyPressed(c, i);
         this.output.keyPressed(c, i);
-        this.doneButton.active = this.input.getText().trim().length() > 0;
+        this.doneButton.active = !this.input.getText().trim().isEmpty();
         if (i == 28 || i == 156) {
             this.buttonClicked(this.doneButton);
         } else if (i == 1) {
@@ -115,7 +115,7 @@ public class CommandBlockScreen extends Screen {
         this.drawString(this.textRenderer, I18n.translate("advMode.allPlayers"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, I18n.translate("advMode.allEntities"), this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
         this.drawString(this.textRenderer, "", this.width / 2 - 150, k + l++ * this.textRenderer.fontHeight, 10526880);
-        if (this.output.getText().length() > 0) {
+        if (!this.output.getText().isEmpty()) {
             k += l * this.textRenderer.fontHeight + 16;
             this.drawString(this.textRenderer, I18n.translate("advMode.previousOutput"), this.width / 2 - 150, k, 10526880);
             this.output.render();

@@ -34,7 +34,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SkullBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+    public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty NODROP = BooleanProperty.of("nodrop");
     private static final Predicate<BlockPointer> WITHER_SKULL_PREDICATE = new Predicate<BlockPointer>() {
         public boolean apply(BlockPointer blockPointer) {
@@ -237,6 +237,16 @@ public class SkullBlock extends BlockWithBlockEntity {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

@@ -254,17 +254,17 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
         }
 
-        for (Enchantment enchantment : Enchantment.ALL) {
+        for (Enchantment enchantment : Enchantment.REGISTRY) {
             if (enchantment != null && enchantment.category != null) {
                 Items.ENCHANTED_BOOK.addToCreativeMenu(enchantment, creativePlayerMenu.items);
             }
         }
 
-        Iterator<ItemStack> iterator2 = creativePlayerMenu.items.iterator();
+        Iterator<ItemStack> iterator3 = creativePlayerMenu.items.iterator();
         String string = this.searchField.getText().toLowerCase();
 
-        while (iterator2.hasNext()) {
-            ItemStack itemStack = iterator2.next();
+        while (iterator3.hasNext()) {
+            ItemStack itemStack = iterator3.next();
             boolean bl = false;
 
             for (String string2 : itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips)) {
@@ -275,7 +275,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             }
 
             if (!bl) {
-                iterator2.remove();
+                iterator3.remove();
             }
         }
 
@@ -353,11 +353,14 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     int k = j - 5;
                     int l = k / 2;
                     int m = k % 2;
-                    inventorySlot.x = 9 + l * 54;
+                    inventorySlot.x = 54 + l * 54;
                     inventorySlot.y = 6 + m * 27;
                 } else if (j >= 0 && j < 5) {
-                    inventorySlot.y = -2000;
                     inventorySlot.x = -2000;
+                    inventorySlot.y = -2000;
+                } else if (j == 45) {
+                    inventorySlot.x = 35;
+                    inventorySlot.y = 20;
                 } else if (j < inventoryMenu.slots.size()) {
                     int n = j - 9;
                     int o = n % 9;
@@ -462,9 +465,9 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
             List<String> list = itemStack.getTooltip(this.minecraft.player, this.minecraft.options.advancedItemTooltips);
             CreativeModeTab creativeModeTab = itemStack.getItem().getCreativeModeTab();
             if (creativeModeTab == null && itemStack.getItem() == Items.ENCHANTED_BOOK) {
-                Map<Integer, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
+                Map<Enchantment, Integer> map = EnchantmentHelper.getEnchantments(itemStack);
                 if (map.size() == 1) {
-                    Enchantment enchantment = Enchantment.byId(map.keySet().iterator().next());
+                    Enchantment enchantment = map.keySet().iterator().next();
 
                     for (CreativeModeTab creativeModeTab2 : CreativeModeTab.ALL) {
                         if (creativeModeTab2.hasEchantmentCategory(enchantment.category)) {
@@ -520,7 +523,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
 
         this.renderTabIcon(creativeModeTab);
         if (creativeModeTab == CreativeModeTab.INVENTORY) {
-            SurvivalInventoryScreen.renderEntity(this.x + 43, this.y + 45, 20, this.x + 43 - i, this.y + 45 - 30 - j, this.minecraft.player);
+            SurvivalInventoryScreen.renderEntity(this.x + 88, this.y + 45, 20, this.x + 88 - i, this.y + 45 - 30 - j, this.minecraft.player);
         }
     }
 
@@ -686,6 +689,21 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         @Override
         public boolean equals(Inventory inventory, int i) {
             return this.slot.equals(inventory, i);
+        }
+
+        @Override
+        public boolean isActive() {
+            return this.slot.isActive();
+        }
+
+        @Override
+        public boolean canPickUp(PlayerEntity playerEntity) {
+            return this.slot.canPickUp(playerEntity);
+        }
+
+        @Override
+        public void onQuickMoved(ItemStack itemStack, ItemStack itemStack2) {
+            super.onQuickMoved(itemStack, itemStack2);
         }
     }
 

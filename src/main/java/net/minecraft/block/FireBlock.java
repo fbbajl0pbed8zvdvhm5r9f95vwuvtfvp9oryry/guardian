@@ -22,55 +22,28 @@ import net.minecraft.world.dimension.TheEndDimension;
 
 public class FireBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
-    public static final BooleanProperty FLIP = BooleanProperty.of("flip");
-    public static final BooleanProperty ALT = BooleanProperty.of("alt");
     public static final BooleanProperty NORTH = BooleanProperty.of("north");
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
-    public static final IntegerProperty UPPER = IntegerProperty.of("upper", 0, 2);
+    public static final BooleanProperty UP = BooleanProperty.of("up");
     private final Map<Block, Integer> flammability = Maps.newIdentityHashMap();
     private final Map<Block, Integer> burnChance = Maps.newIdentityHashMap();
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        if (!World.hasSolidTop(worldView, blockPos.down()) && !Blocks.FIRE.isFlammable(worldView, blockPos.down())) {
-            boolean bl = (i + j + k & 1) == 1;
-            boolean bl2 = (i / 2 + j / 2 + k / 2 & 1) == 1;
-            int l = 0;
-            if (this.isFlammable(worldView, blockPos.up())) {
-                l = bl ? 1 : 2;
-            }
-
-            return blockState.set(NORTH, this.isFlammable(worldView, blockPos.north()))
+        return !World.hasSolidTop(worldView, blockPos.down()) && !Blocks.FIRE.isFlammable(worldView, blockPos.down())
+            ? blockState.set(NORTH, this.isFlammable(worldView, blockPos.north()))
                 .set(EAST, this.isFlammable(worldView, blockPos.east()))
                 .set(SOUTH, this.isFlammable(worldView, blockPos.south()))
                 .set(WEST, this.isFlammable(worldView, blockPos.west()))
-                .set(UPPER, l)
-                .set(FLIP, bl2)
-                .set(ALT, bl);
-        } else {
-            return this.defaultState();
-        }
+                .set(UP, this.isFlammable(worldView, blockPos.up()))
+            : this.defaultState();
     }
 
     protected FireBlock() {
         super(Material.FIRE);
-        this.setDefaultState(
-            this.stateDefinition
-                .any()
-                .set(AGE, 0)
-                .set(FLIP, false)
-                .set(ALT, false)
-                .set(NORTH, false)
-                .set(EAST, false)
-                .set(SOUTH, false)
-                .set(WEST, false)
-                .set(UPPER, 0)
-        );
+        this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(NORTH, false).set(EAST, false).set(SOUTH, false).set(WEST, false).set(UP, false));
         this.setTicksRandomly(true);
     }
 
@@ -318,7 +291,7 @@ public class FireBlock extends Block {
 
     @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        if (world.dimension.getId() > 0 || !Blocks.NETHER_PORTAL.create(world, blockPos)) {
+        if (world.dimension.getType().getId() > 0 || !Blocks.NETHER_PORTAL.create(world, blockPos)) {
             if (!World.hasSolidTop(world, blockPos.down()) && !this.hasFlammableNeighbor(world, blockPos)) {
                 world.removeBlock(blockPos);
             } else {
@@ -420,7 +393,7 @@ public class FireBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UPPER, FLIP, ALT);
+        return new StateDefinition(this, AGE, NORTH, EAST, SOUTH, WEST, UP);
     }
 }
 

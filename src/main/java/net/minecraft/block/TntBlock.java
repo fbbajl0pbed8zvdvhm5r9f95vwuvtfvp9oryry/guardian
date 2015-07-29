@@ -8,12 +8,13 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.CreativeModeTab;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -68,35 +69,43 @@ public class TntBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
-        if (playerEntity.getItemInHand() != null) {
-            Item item = playerEntity.getItemInHand().getItem();
-            if (item == Items.FLINT_AND_STEEL || item == Items.FIRE_CHARGE) {
-                this.ignite(world, blockPos, blockState.set(EXPLODE, true), playerEntity);
-                world.removeBlock(blockPos);
-                if (item == Items.FLINT_AND_STEEL) {
-                    playerEntity.getItemInHand().takeDamageAndBreak(1, playerEntity);
-                } else if (!playerEntity.abilities.creativeMode) {
-                    playerEntity.getItemInHand().size--;
-                }
-
-                return true;
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        if (itemStack != null && (itemStack.getItem() == Items.FLINT_AND_STEEL || itemStack.getItem() == Items.FIRE_CHARGE)) {
+            this.ignite(world, blockPos, blockState.set(EXPLODE, true), playerEntity);
+            world.removeBlock(blockPos);
+            if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
+                itemStack.takeDamageAndBreak(1, playerEntity);
+            } else if (!playerEntity.abilities.creativeMode) {
+                itemStack.size--;
             }
-        }
 
-        return super.use(world, blockPos, blockState, playerEntity, direction, f, g, h);
+            return true;
+        } else {
+            return super.use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h);
+        }
     }
 
     @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!world.isClient && entity instanceof ArrowEntity) {
-            ArrowEntity arrowEntity = (ArrowEntity)entity;
-            if (arrowEntity.isOnFire()) {
+        if (!world.isClient && entity instanceof AbstractArrowEntity) {
+            AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+            if (abstractArrowEntity.isOnFire()) {
                 this.ignite(
                     world,
                     blockPos,
                     world.getBlockState(blockPos).set(EXPLODE, true),
-                    arrowEntity.shooter instanceof LivingEntity ? (LivingEntity)arrowEntity.shooter : null
+                    abstractArrowEntity.shooter instanceof LivingEntity ? (LivingEntity)abstractArrowEntity.shooter : null
                 );
                 world.removeBlock(blockPos);
             }

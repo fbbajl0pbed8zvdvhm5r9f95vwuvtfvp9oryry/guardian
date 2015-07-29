@@ -11,10 +11,12 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.LeadItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -145,7 +147,18 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         return world.isClient ? true : LeadItem.attachLead(playerEntity, world, blockPos);
     }
 
@@ -160,6 +173,49 @@ public class FenceBlock extends Block {
             .set(EAST, this.shouldConnectTo(worldView, blockPos.east()))
             .set(SOUTH, this.shouldConnectTo(worldView, blockPos.south()))
             .set(WEST, this.shouldConnectTo(worldView, blockPos.west()));
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case CLOCKWISE_180:
+                return blockState.set(NORTH, blockState.get(SOUTH))
+                    .set(EAST, blockState.get(WEST))
+                    .set(SOUTH, blockState.get(NORTH))
+                    .set(WEST, blockState.get(EAST));
+            case COUNTERCLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(EAST))
+                    .set(EAST, blockState.get(SOUTH))
+                    .set(SOUTH, blockState.get(WEST))
+                    .set(WEST, blockState.get(NORTH));
+            case CLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(WEST))
+                    .set(EAST, blockState.get(NORTH))
+                    .set(SOUTH, blockState.get(EAST))
+                    .set(WEST, blockState.get(SOUTH));
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (mirror) {
+            case LEFT_RIGHT:
+                return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
+            case FRONT_BACK:
+                return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
+            default:
+                return super.mirror(blockState, mirror);
+        }
     }
 
     @Override

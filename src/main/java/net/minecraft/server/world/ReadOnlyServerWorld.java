@@ -72,5 +72,9 @@ public class ReadOnlyServerWorld extends ServerWorld {
 
         return this;
     }
+
+    public void saveDimensionData() {
+        this.dimension.saveData();
+    }
 }
 

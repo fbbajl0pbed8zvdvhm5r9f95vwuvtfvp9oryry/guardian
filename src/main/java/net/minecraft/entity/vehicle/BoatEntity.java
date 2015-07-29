@@ -9,18 +9,24 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class BoatEntity extends Entity {
+    private static final int DAMAGE_WOBBLE_TICKS = SyncedData.registerEntity(BoatEntity.class);
+    private static final int DAMAGE_WOBBLE_SIDE = SyncedData.registerEntity(BoatEntity.class);
+    private static final int DAMAGE_WOBBLE_STRENGTH = SyncedData.registerEntity(BoatEntity.class);
     private boolean empty = true;
     private double speedBoost = 0.07;
     private int lerpSteps;
@@ -49,9 +55,9 @@ public class BoatEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(17, new Integer(0));
-        this.syncedData.register(18, new Integer(1));
-        this.syncedData.register(19, new Float(0.0F));
+        this.syncedData.register(DAMAGE_WOBBLE_TICKS, new Integer(0));
+        this.syncedData.register(DAMAGE_WOBBLE_SIDE, new Integer(1));
+        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, new Float(0.0F));
     }
 
     @Override
@@ -388,7 +394,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.rider != null && this.rider instanceof PlayerEntity && this.rider != playerEntity) {
             return true;
         }
@@ -426,27 +432,27 @@ public class BoatEntity extends Entity {
     }
 
     public void setDamage(float f) {
-        this.syncedData.update(19, f);
+        this.syncedData.update(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     public float getDamage() {
-        return this.syncedData.getFloat(19);
+        return this.syncedData.getFloat(DAMAGE_WOBBLE_STRENGTH);
     }
 
     public void setDamagedTimer(int i) {
-        this.syncedData.update(17, i);
+        this.syncedData.update(DAMAGE_WOBBLE_TICKS, i);
     }
 
     public int getDamagedTimer() {
-        return this.syncedData.getInt(17);
+        return this.syncedData.getInt(DAMAGE_WOBBLE_TICKS);
     }
 
     public void setDamagedSwingDirection(int i) {
-        this.syncedData.update(18, i);
+        this.syncedData.update(DAMAGE_WOBBLE_SIDE, i);
     }
 
     public int getDamagedSwingDirection() {
-        return this.syncedData.getInt(18);
+        return this.syncedData.getInt(DAMAGE_WOBBLE_SIDE);
     }
 
     @Environment(EnvType.CLIENT)

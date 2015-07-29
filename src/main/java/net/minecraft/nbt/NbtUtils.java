@@ -4,6 +4,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import java.util.UUID;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.math.BlockPos;
 
 public final class NbtUtils {
     public static GameProfile readProfile(NbtCompound nbtCompound) {
@@ -140,6 +141,29 @@ public final class NbtUtils {
         } else {
             return nbtElement.equals(nbtElement2);
         }
+    }
+
+    public static NbtCompound writeUuid(UUID uUID) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putLong("M", uUID.getMostSignificantBits());
+        nbtCompound.putLong("L", uUID.getLeastSignificantBits());
+        return nbtCompound;
+    }
+
+    public static UUID readUuid(NbtCompound nbtCompound) {
+        return new UUID(nbtCompound.getLong("M"), nbtCompound.getLong("L"));
+    }
+
+    public static BlockPos readBlockPos(NbtCompound nbtCompound) {
+        return new BlockPos(nbtCompound.getInt("X"), nbtCompound.getInt("Y"), nbtCompound.getInt("Z"));
+    }
+
+    public static NbtCompound writeBlockPos(BlockPos blockPos) {
+        NbtCompound nbtCompound = new NbtCompound();
+        nbtCompound.putInt("X", blockPos.getX());
+        nbtCompound.putInt("Y", blockPos.getY());
+        nbtCompound.putInt("Z", blockPos.getZ());
+        return nbtCompound;
     }
 }
 

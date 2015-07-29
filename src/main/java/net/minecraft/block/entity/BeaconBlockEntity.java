@@ -12,6 +12,7 @@ import net.minecraft.block.StainedGlassPaneBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -31,7 +32,10 @@ import net.minecraft.util.math.Box;
 
 public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
-        {StatusEffect.SPEED, StatusEffect.HASTE}, {StatusEffect.RESISTANCE, StatusEffect.JUMP_BOOST}, {StatusEffect.STRENGTH}, {StatusEffect.REGENERATION}
+        {StatusEffects.SPEED, StatusEffects.HASTE},
+        {StatusEffects.RESISTANCE, StatusEffects.JUMP_BOOST},
+        {StatusEffects.STRENGTH},
+        {StatusEffects.REGENERATION}
     };
     private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
@@ -40,8 +44,8 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     private float beamAngle;
     private boolean active;
     private int levels = -1;
-    private int primaryEffect;
-    private int secondaryEffect;
+    private StatusEffect primaryEffect;
+    private StatusEffect secondaryEffect;
     private ItemStack inventory;
     private String customName;
 
@@ -58,7 +62,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     }
 
     private void spreadEffects() {
-        if (this.active && this.levels > 0 && !this.world.isClient && this.primaryEffect > 0) {
+        if (this.active && this.levels > 0 && !this.world.isClient && this.primaryEffect != null) {
             double d = this.levels * 10 + 10;
             int i = 0;
             if (this.levels >= 4 && this.primaryEffect == this.secondaryEffect) {
@@ -75,7 +79,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                 playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, i, true, true));
             }
 
-            if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect > 0) {
+            if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect != null) {
                 for (PlayerEntity playerEntity2 : list) {
                     playerEntity2.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true, true));
                 }
@@ -203,20 +207,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         return new BlockEntityUpdateS2CPacket(this.pos, 3, nbtCompound);
     }
 
-    private int getBeaconEffect(int i) {
-        if (i >= 0 && i < StatusEffect.BY_ID.length && StatusEffect.BY_ID[i] != null) {
-            StatusEffect statusEffect = StatusEffect.BY_ID[i];
-            return statusEffect != StatusEffect.SPEED
-                    && statusEffect != StatusEffect.HASTE
-                    && statusEffect != StatusEffect.RESISTANCE
-                    && statusEffect != StatusEffect.JUMP_BOOST
-                    && statusEffect != StatusEffect.STRENGTH
-                    && statusEffect != StatusEffect.REGENERATION
-                ? 0
-                : i;
-        } else {
-            return 0;
-        }
+    private static StatusEffect getBeaconEffect(int i) {
+        StatusEffect statusEffect = StatusEffect.byId(i);
+        return statusEffect != StatusEffects.SPEED
+                && statusEffect != StatusEffects.HASTE
+                && statusEffect != StatusEffects.RESISTANCE
+                && statusEffect != StatusEffects.JUMP_BOOST
+                && statusEffect != StatusEffects.STRENGTH
+                && statusEffect != StatusEffects.REGENERATION
+            ? null
+            : statusEffect;
     }
 
     @Environment(EnvType.CLIENT)
@@ -228,16 +228,16 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.primaryEffect = this.getBeaconEffect(nbtCompound.getInt("Primary"));
-        this.secondaryEffect = this.getBeaconEffect(nbtCompound.getInt("Secondary"));
+        this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
+        this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
         this.levels = nbtCompound.getInt("Levels");
     }
 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.putInt("Primary", this.primaryEffect);
-        nbtCompound.putInt("Secondary", this.secondaryEffect);
+        nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
+        nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
         nbtCompound.putInt("Levels", this.levels);
     }
 
@@ -290,7 +290,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     public void setCustomName(String string) {
@@ -341,9 +341,9 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             case 0:
                 return this.levels;
             case 1:
-                return this.primaryEffect;
+                return StatusEffect.getId(this.primaryEffect);
             case 2:
-                return this.secondaryEffect;
+                return StatusEffect.getId(this.secondaryEffect);
             default:
                 return 0;
         }
@@ -356,10 +356,10 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                 this.levels = j;
                 break;
             case 1:
-                this.primaryEffect = this.getBeaconEffect(j);
+                this.primaryEffect = getBeaconEffect(j);
                 break;
             case 2:
-                this.secondaryEffect = this.getBeaconEffect(j);
+                this.secondaryEffect = getBeaconEffect(j);
         }
     }
 

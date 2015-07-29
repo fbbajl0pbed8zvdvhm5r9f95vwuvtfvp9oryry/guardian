@@ -1,6 +1,9 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.block.Block;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -11,6 +14,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
@@ -22,9 +26,12 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class PigEntity extends AnimalEntity {
+    private static final int SADDLED = SyncedData.registerEntity(PigEntity.class);
+    private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
     private final PlayerControlGoal playerControlGoal;
 
     public PigEntity(World world) {
@@ -36,7 +43,7 @@ public class PigEntity extends AnimalEntity {
         this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));
         this.goalSelector.addGoal(3, new AnimalBreedGoal(this, 1.0));
         this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT_ON_A_STICK, false));
-        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, Items.CARROT, false));
+        this.goalSelector.addGoal(4, new TemptGoal(this, 1.2, false, BREEDING_INGREDIENT));
         this.goalSelector.addGoal(5, new FollowParentGoal(this, 1.1));
         this.goalSelector.addGoal(6, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
@@ -52,14 +59,19 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean canBeControlledByRider() {
-        ItemStack itemStack = ((PlayerEntity)this.rider).getDisplayItemInHand();
+        ItemStack itemStack = ((PlayerEntity)this.rider).getItemInMainHand();
+        if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
+            return true;
+        }
+
+        itemStack = ((PlayerEntity)this.rider).getItemInOffHand();
         return itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK;
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, (byte)0);
+        this.syncedData.register(SADDLED, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -95,8 +107,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        if (super.interactMob(playerEntity)) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+        if (super.interactMob(playerEntity, interactionHand, itemStack)) {
             return true;
         }
 
@@ -131,14 +143,14 @@ public class PigEntity extends AnimalEntity {
     }
 
     public boolean isSaddled() {
-        return (this.syncedData.getByte(16) & 1) != 0;
+        return (this.syncedData.getByte(SADDLED) & 1) != 0;
     }
 
     public void setSaddled(boolean bl) {
         if (bl) {
-            this.syncedData.update(16, (byte)1);
+            this.syncedData.update(SADDLED, (byte)1);
         } else {
-            this.syncedData.update(16, (byte)0);
+            this.syncedData.update(SADDLED, (byte)0);
         }
     }
 
@@ -146,7 +158,7 @@ public class PigEntity extends AnimalEntity {
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         if (!this.world.isClient && !this.removed) {
             ZombiePigmanEntity zombiePigmanEntity = new ZombiePigmanEntity(this.world);
-            zombiePigmanEntity.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
+            zombiePigmanEntity.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
             zombiePigmanEntity.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
             zombiePigmanEntity.setNoAi(this.isNoAi());
             if (this.hasCustomName()) {
@@ -173,7 +185,7 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean isBreedingItem(ItemStack itemStack) {
-        return itemStack != null && itemStack.getItem() == Items.CARROT;
+        return itemStack != null && BREEDING_INGREDIENT.contains(itemStack.getItem());
     }
 
     public PlayerControlGoal getPlayerControlGoal() {

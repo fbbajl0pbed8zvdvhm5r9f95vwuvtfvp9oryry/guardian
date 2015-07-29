@@ -22,7 +22,7 @@ import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public abstract class InventoryMenuScreen extends Screen {
-    protected static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/inventory.png");
+    public static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/inventory.png");
     protected int backgroundWidth = 176;
     protected int backgroundHeight = 166;
     public InventoryMenu menu;
@@ -205,7 +205,7 @@ public abstract class InventoryMenuScreen extends Screen {
 
         this.drawOffset = 100.0F;
         this.itemRenderer.zOffset = 100.0F;
-        if (itemStack == null) {
+        if (itemStack == null && inventorySlot.isActive()) {
             String string2 = inventorySlot.getTexture();
             if (string2 != null) {
                 TextureAtlasSprite textureAtlasSprite = this.minecraft.getBlocksAtlas().getSprite(string2);
@@ -223,7 +223,7 @@ public abstract class InventoryMenuScreen extends Screen {
             }
 
             GlStateManager.enableDepthTest();
-            this.itemRenderer.renderGuiItem(itemStack, i, j);
+            this.itemRenderer.renderGuiItem(this.minecraft.player, itemStack, i, j);
             this.itemRenderer.renderGuiItemDecorations(this.textRenderer, itemStack, i, j, string);
         }
 

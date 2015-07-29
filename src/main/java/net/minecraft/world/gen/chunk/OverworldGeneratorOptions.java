@@ -258,12 +258,12 @@ public class OverworldGeneratorOptions {
         public int lapisMaxHeight = 16;
 
         public static OverworldGeneratorOptions.Builder fromJson(String string) {
-            if (string.length() == 0) {
+            if (string.isEmpty()) {
                 return new OverworldGeneratorOptions.Builder();
             }
 
             try {
-                return GSON.fromJson(string, OverworldGeneratorOptions.Builder.class);
+                return JsonUtils.fromJson(GSON, string, OverworldGeneratorOptions.Builder.class);
             } catch (Exception exception) {
                 return new OverworldGeneratorOptions.Builder();
             }

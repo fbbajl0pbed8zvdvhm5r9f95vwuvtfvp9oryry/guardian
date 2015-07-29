@@ -25,7 +25,7 @@ public class Identifier {
     }
 
     protected static String[] splitIdentifier(String string) {
-        String[] strings = new String[]{null, string};
+        String[] strings = new String[]{"minecraft", string};
         int i = string.indexOf(58);
         if (i >= 0) {
             strings[1] = string.substring(i + 1, string.length());
@@ -41,7 +41,6 @@ public class Identifier {
         return this.path;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getNamespace() {
         return this.namespace;
     }

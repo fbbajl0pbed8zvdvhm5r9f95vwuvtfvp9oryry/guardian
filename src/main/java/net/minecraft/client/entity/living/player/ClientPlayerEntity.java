@@ -97,8 +97,8 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
             f = 1.0F;
         }
 
-        if (this.hasItemInUse() && this.getItemInUse().getItem() == Items.BOW) {
-            int i = this.getRemainingItemUseDuration();
+        if (this.isUsingItem() && this.getItemInUse().getItem() == Items.BOW) {
+            int i = this.getTicksUsingItem();
             float g = i / 20.0F;
             if (g > 1.0F) {
                 g = 1.0F;

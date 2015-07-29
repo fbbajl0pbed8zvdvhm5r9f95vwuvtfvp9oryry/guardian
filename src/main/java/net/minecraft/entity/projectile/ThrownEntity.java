@@ -32,10 +32,22 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     private String throwerName;
     private int ticksInBlock;
     private int ticksInAir;
+    public Entity collidedEntity;
+    private int collidedEntityTime;
 
     public ThrownEntity(World world) {
         super(world);
         this.setSize(0.25F, 0.25F);
+    }
+
+    public ThrownEntity(World world, double d, double e, double f) {
+        this(world);
+        this.setPosition(d, e, f);
+    }
+
+    public ThrownEntity(World world, LivingEntity livingEntity) {
+        this(world, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z);
+        this.thrower = livingEntity;
     }
 
     @Override
@@ -54,35 +66,11 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         return d < e * e;
     }
 
-    public ThrownEntity(World world, LivingEntity livingEntity) {
-        super(world);
-        this.thrower = livingEntity;
-        this.setSize(0.25F, 0.25F);
-        this.setPositionAndAngles(livingEntity.x, livingEntity.y + livingEntity.getEyeHeight(), livingEntity.z, livingEntity.yaw, livingEntity.pitch);
-        this.x = this.x - MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
-        this.y -= 0.1F;
-        this.z = this.z - MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * 0.16F;
-        this.setPosition(this.x, this.y, this.z);
-        float f = 0.4F;
-        this.velocityX = -MathHelper.sin(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
-        this.velocityZ = MathHelper.cos(this.yaw / 180.0F * (float) Math.PI) * MathHelper.cos(this.pitch / 180.0F * (float) Math.PI) * f;
-        this.velocityY = -MathHelper.sin((this.pitch + this.getStartPitchOffset()) / 180.0F * (float) Math.PI) * f;
-        this.dispense(this.velocityX, this.velocityY, this.velocityZ, this.getPower(), 1.0F);
-    }
-
-    public ThrownEntity(World world, double d, double e, double f) {
-        super(world);
-        this.ticksInBlock = 0;
-        this.setSize(0.25F, 0.25F);
-        this.setPosition(d, e, f);
-    }
-
-    protected float getPower() {
-        return 1.5F;
-    }
-
-    protected float getStartPitchOffset() {
-        return 0.0F;
+    public void thrown(float f, float g, float h, float i, float j) {
+        float k = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
+        float l = -MathHelper.sin((f + h) * (float) (Math.PI / 180.0));
+        float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
+        this.dispense(k, l, m, i, j);
     }
 
     @Override
@@ -104,6 +92,19 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
         this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0 / (float) Math.PI);
         this.ticksInBlock = 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
+        }
     }
 
     @Override
@@ -149,21 +150,37 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             Entity entity = null;
             List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
             double d = 0.0;
-            LivingEntity livingEntity = this.getThrower();
+            boolean bl = false;
 
             for (int i = 0; i < list.size(); i++) {
                 Entity entity2 = list.get(i);
-                if (entity2.hasCollision() && (entity2 != livingEntity || this.ticksInAir >= 5)) {
-                    float f = 0.3F;
-                    Box box = entity2.getShape().grown(f, f, f);
-                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                    if (hitResult2 != null) {
-                        double e = vec3d.squaredDistanceTo(hitResult2.facePos);
-                        if (e < d || d == 0.0) {
-                            entity = entity2;
-                            d = e;
+                if (entity2.hasCollision()) {
+                    if (entity2 == this.collidedEntity) {
+                        bl = true;
+                    } else if (this.ticks < 2 && this.collidedEntity == null) {
+                        this.collidedEntity = entity2;
+                        bl = true;
+                    } else {
+                        bl = false;
+                        float f = 0.3F;
+                        Box box = entity2.getShape().grown(f, f, f);
+                        HitResult hitResult2 = box.clip(vec3d, vec3d2);
+                        if (hitResult2 != null) {
+                            double e = vec3d.squaredDistanceTo(hitResult2.facePos);
+                            if (e < d || d == 0.0) {
+                                entity = entity2;
+                                d = e;
+                            }
                         }
                     }
+                }
+            }
+
+            if (this.collidedEntity != null) {
+                if (bl) {
+                    this.collidedEntityTime = 2;
+                } else if (this.collidedEntityTime-- <= 0) {
+                    this.collidedEntity = null;
                 }
             }
 
@@ -232,19 +249,6 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.setPosition(this.x, this.y, this.z);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
-        }
-    }
-
     protected float getGravity() {
         return 0.03F;
     }
@@ -260,7 +264,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("shake", (byte)this.shake);
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
-        if ((this.throwerName == null || this.throwerName.length() == 0) && this.thrower instanceof PlayerEntity) {
+        if ((this.throwerName == null || this.throwerName.isEmpty()) && this.thrower instanceof PlayerEntity) {
             this.throwerName = this.thrower.getName();
         }
 
@@ -282,7 +286,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.inGround = nbtCompound.getByte("inGround") == 1;
         this.thrower = null;
         this.throwerName = nbtCompound.getString("ownerName");
-        if (this.throwerName != null && this.throwerName.length() == 0) {
+        if (this.throwerName != null && this.throwerName.isEmpty()) {
             this.throwerName = null;
         }
 
@@ -290,7 +294,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
     }
 
     public LivingEntity getThrower() {
-        if (this.thrower == null && this.throwerName != null && this.throwerName.length() > 0) {
+        if (this.thrower == null && this.throwerName != null && !this.throwerName.isEmpty()) {
             this.thrower = this.world.getPlayer(this.throwerName);
             if (this.thrower == null && this.world instanceof ServerWorld) {
                 try {

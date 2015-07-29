@@ -1,5 +1,6 @@
 package net.minecraft.client.gui.screen.inventory.menu;
 
+import com.google.common.collect.Ordering;
 import java.util.Collection;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -54,8 +55,8 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 l = 132 / (collection.size() - 1);
             }
 
-            for (StatusEffectInstance statusEffectInstance : this.minecraft.player.getStatusEffects()) {
-                StatusEffect statusEffect = StatusEffect.BY_ID[statusEffectInstance.getId()];
+            for (StatusEffectInstance statusEffectInstance : Ordering.natural().sortedCopy(collection)) {
+                StatusEffect statusEffect = statusEffectInstance.getEffect();
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 this.minecraft.getTextureManager().bind(MENU_LOCATION);
                 this.drawTexture(i, j, 0, 166, 140, 32);

@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -30,6 +31,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.DefaultedIdRegistry;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
@@ -195,6 +197,14 @@ public class Block {
     }
 
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState;
+    }
+
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState;
+    }
+
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
         return blockState;
     }
 
@@ -593,7 +603,18 @@ public class Block {
         return world.getBlockState(blockPos).getBlock().material.isReplaceable();
     }
 
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         return false;
     }
 
@@ -676,16 +697,18 @@ public class Block {
     public void resetShape() {
     }
 
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
         playerEntity.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
         playerEntity.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(playerEntity)) {
-            ItemStack itemStack = this.getSilkTouchDrop(blockState);
-            if (itemStack != null) {
-                dropItem(world, blockPos, itemStack);
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
+            ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
+            if (itemStack2 != null) {
+                dropItem(world, blockPos, itemStack2);
             }
         } else {
-            int i = EnchantmentHelper.getFortuneLevel(playerEntity);
+            int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
             this.dropItems(world, blockPos, blockState, i);
         }
     }
@@ -769,7 +792,7 @@ public class Block {
 
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item));
     }
 
     @Environment(EnvType.CLIENT)
@@ -1327,29 +1350,64 @@ public class Block {
         register(195, "jungle_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorJungle").disableStats());
         register(196, "acacia_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorAcacia").disableStats());
         register(197, "dark_oak_door", new DoorBlock(Material.WOOD).setStrength(3.0F).setSounds(WOOD_SOUNDS).setKey("doorDarkOak").disableStats());
+        register(198, "end_rod", new EndRodBlock().setStrength(0.0F).setLight(0.9375F).setSounds(WOOD_SOUNDS).setKey("endRod"));
+        register(199, "chorus_plant", new ChorusPlantBlock().setStrength(0.4F).setSounds(WOOD_SOUNDS).setKey("chorusPlant"));
+        register(200, "chorus_flower", new ChorusFlowerBlock().setStrength(0.4F).setSounds(WOOD_SOUNDS).setKey("chorusFlower"));
+        Block block14 = new Block(Material.STONE)
+            .setStrength(1.5F)
+            .setBlastResistance(10.0F)
+            .setSounds(STONE_SOUNDS)
+            .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+            .setKey("purpurBlock");
+        register(201, "purpur_block", block14);
+        register(
+            202,
+            "purpur_pillar",
+            new AxisBlock(Material.STONE)
+                .setStrength(1.5F)
+                .setBlastResistance(10.0F)
+                .setSounds(STONE_SOUNDS)
+                .setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS)
+                .setKey("purpurPillar")
+        );
+        register(203, "purpur_stairs", new StairsBlock(block14.defaultState()).setKey("stairsPurpur"));
+        register(
+            204, "purpur_double_slab", new PurpurSlabBlock.Double().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("purpurSlab")
+        );
+        register(205, "purpur_slab", new PurpurSlabBlock.Single().setStrength(2.0F).setBlastResistance(10.0F).setSounds(STONE_SOUNDS).setKey("purpurSlab"));
+        register(
+            206,
+            "end_bricks",
+            new Block(Material.STONE).setSounds(STONE_SOUNDS).setStrength(0.8F).setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS).setKey("endBricks")
+        );
+        register(207, "beetroots", new BeetrootsBlock().setKey("beetroots"));
+        Block block15 = new GrassPathBlock().setStrength(0.65F).setSounds(GRASS_SOUNDS).setKey("grassPath").disableStats();
+        register(208, "grass_path", block15);
+        register(209, "end_gateway", new EndGatewayBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
+        register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
         REGISTRY.validate();
 
-        for (Block block14 : REGISTRY) {
-            if (block14.material == Material.AIR) {
-                block14.useNeighborLight = false;
+        for (Block block16 : REGISTRY) {
+            if (block16.material == Material.AIR) {
+                block16.useNeighborLight = false;
             } else {
                 boolean bl = false;
-                boolean bl2 = block14 instanceof StairsBlock;
-                boolean bl3 = block14 instanceof SlabBlock;
-                boolean bl4 = block14 == block7;
-                boolean bl5 = block14.isTranslucent;
-                boolean bl6 = block14.opacity == 0;
+                boolean bl2 = block16 instanceof StairsBlock;
+                boolean bl3 = block16 instanceof SlabBlock;
+                boolean bl4 = block16 == block7 || block16 == block15;
+                boolean bl5 = block16.isTranslucent;
+                boolean bl6 = block16.opacity == 0;
                 if (bl2 || bl3 || bl4 || bl5 || bl6) {
                     bl = true;
                 }
 
-                block14.useNeighborLight = bl;
+                block16.useNeighborLight = bl;
             }
         }
 
-        for (Block block15 : REGISTRY) {
-            for (BlockState blockState : block15.stateDefinition().all()) {
-                int i = REGISTRY.getId(block15) << 4 | block15.getMetadataFromState(blockState);
+        for (Block block17 : REGISTRY) {
+            for (BlockState blockState : block17.stateDefinition().all()) {
+                int i = REGISTRY.getId(block17) << 4 | block17.getMetadataFromState(blockState);
                 STATE_REGISTRY.put(blockState, i);
             }
         }
@@ -1363,11 +1421,141 @@ public class Block {
         register(i, new Identifier(string), block);
     }
 
+    public enum Mirror {
+        NONE,
+        LEFT_RIGHT,
+        FRONT_BACK;
+
+        public int apply(int i, int j) {
+            int k = j / 2;
+            int l = i > k ? i - j : i;
+            switch (this) {
+                case LEFT_RIGHT:
+                    return (j - l) % j;
+                case FRONT_BACK:
+                    return (k - l + j) % j;
+                default:
+                    return i;
+            }
+        }
+
+        public Block.Rotation rotation(Direction direction) {
+            Direction.Axis axis = direction.getAxis();
+            return (this != LEFT_RIGHT || axis != Direction.Axis.Z) && (this != FRONT_BACK || axis != Direction.Axis.X)
+                ? Block.Rotation.NONE
+                : Block.Rotation.CLOCKWISE_180;
+        }
+
+        public Direction apply(Direction direction) {
+            switch (this) {
+                case LEFT_RIGHT:
+                    if (direction == Direction.WEST) {
+                        return Direction.EAST;
+                    } else {
+                        if (direction == Direction.EAST) {
+                            return Direction.WEST;
+                        }
+
+                        return direction;
+                    }
+                case FRONT_BACK:
+                    if (direction == Direction.NORTH) {
+                        return Direction.SOUTH;
+                    } else {
+                        if (direction == Direction.SOUTH) {
+                            return Direction.NORTH;
+                        }
+
+                        return direction;
+                    }
+                default:
+                    return direction;
+            }
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     public enum OffsetType {
         NONE,
         XZ,
         XYZ;
+    }
+
+    public enum Rotation {
+        NONE,
+        CLOCKWISE_90,
+        CLOCKWISE_180,
+        COUNTERCLOCKWISE_90;
+
+        public Block.Rotation apply(Block.Rotation rotation) {
+            switch (rotation) {
+                case CLOCKWISE_180:
+                    switch (this) {
+                        case NONE:
+                            return CLOCKWISE_180;
+                        case CLOCKWISE_90:
+                            return COUNTERCLOCKWISE_90;
+                        case CLOCKWISE_180:
+                            return NONE;
+                        case COUNTERCLOCKWISE_90:
+                            return CLOCKWISE_90;
+                    }
+                case COUNTERCLOCKWISE_90:
+                    switch (this) {
+                        case NONE:
+                            return COUNTERCLOCKWISE_90;
+                        case CLOCKWISE_90:
+                            return NONE;
+                        case CLOCKWISE_180:
+                            return CLOCKWISE_90;
+                        case COUNTERCLOCKWISE_90:
+                            return CLOCKWISE_180;
+                    }
+                case CLOCKWISE_90:
+                    switch (this) {
+                        case NONE:
+                            return CLOCKWISE_90;
+                        case CLOCKWISE_90:
+                            return CLOCKWISE_180;
+                        case CLOCKWISE_180:
+                            return COUNTERCLOCKWISE_90;
+                        case COUNTERCLOCKWISE_90:
+                            return NONE;
+                    }
+                default:
+                    return this;
+            }
+        }
+
+        public Direction apply(Direction direction) {
+            if (direction.getAxis() == Direction.Axis.Y) {
+                return direction;
+            }
+
+            switch (this) {
+                case CLOCKWISE_90:
+                    return direction.clockwiseY();
+                case CLOCKWISE_180:
+                    return direction.getOpposite();
+                case COUNTERCLOCKWISE_90:
+                    return direction.counterClockwiseY();
+                default:
+                    return direction;
+            }
+        }
+
+        public int apply(int i, int j) {
+            switch (this) {
+                case CLOCKWISE_90:
+                    return (i + j / 4) % j;
+                case CLOCKWISE_180:
+                    return (i + j / 2) % j;
+                case COUNTERCLOCKWISE_90:
+                    return (i + j * 3 / 4) % j;
+                default:
+                    return i;
+            }
+        }
     }
 
     public static class Sounds {

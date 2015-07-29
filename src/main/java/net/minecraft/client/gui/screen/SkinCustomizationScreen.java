@@ -3,6 +3,8 @@ package net.minecraft.client.gui.screen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.resource.language.I18n;
 
@@ -30,7 +32,17 @@ public class SkinCustomizationScreen extends Screen {
             i++;
         }
 
-        if (i % 2 == 1) {
+        this.buttons
+            .add(
+                new OptionButtonWidget(
+                    199,
+                    this.width / 2 - 155 + i % 2 * 160,
+                    this.height / 6 + 24 * (i >> 1),
+                    GameOptions.Option.MAIN_HAND,
+                    this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND)
+                )
+            );
+        if (++i % 2 == 1) {
             i++;
         }
 
@@ -43,6 +55,10 @@ public class SkinCustomizationScreen extends Screen {
             if (buttonWidget.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
+            } else if (buttonWidget.id == 199) {
+                this.minecraft.options.set(GameOptions.Option.MAIN_HAND, 1);
+                buttonWidget.message = this.minecraft.options.getAsString(GameOptions.Option.MAIN_HAND);
+                this.minecraft.options.syncClientSettings();
             } else if (buttonWidget instanceof SkinCustomizationScreen.ModelPartButtonWidget) {
                 PlayerModelPart playerModelPart = ((SkinCustomizationScreen.ModelPartButtonWidget)buttonWidget).part;
                 this.minecraft.options.togglePlayerModelPart(playerModelPart);

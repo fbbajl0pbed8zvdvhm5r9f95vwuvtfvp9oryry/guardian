@@ -1,5 +1,6 @@
 package net.minecraft.util;
 
+import java.util.List;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
 import net.fabricmc.api.EnvType;
@@ -36,6 +37,10 @@ public class Utils {
         }
 
         return null;
+    }
+
+    public static <T> T getLast(List<T> list) {
+        return list.get(list.size() - 1);
     }
 
     @Environment(EnvType.CLIENT)

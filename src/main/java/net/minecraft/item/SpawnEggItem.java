@@ -21,6 +21,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
@@ -52,13 +55,23 @@ public class SpawnEggItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -73,7 +86,7 @@ public class SpawnEggItem extends Item {
                     itemStack.size--;
                 }
 
-                return true;
+                return InteractionResult.SUCCESS;
             }
         }
 
@@ -94,35 +107,35 @@ public class SpawnEggItem extends Item {
             }
         }
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (world.isClient) {
-            return itemStack;
+            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
         }
 
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);
         if (hitResult == null) {
-            return itemStack;
+            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
         }
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
             if (!world.canModify(playerEntity, blockPos)) {
-                return itemStack;
+                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
             }
 
             if (!playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
-                return itemStack;
+                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
             }
 
             if (world.getBlockState(blockPos).getBlock() instanceof LiquidBlock) {
                 Entity entity = spawnEntity(world, itemStack.getMetadata(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 if (entity != null) {
                     if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
-                        ((MobEntity)entity).setCustomName(itemStack.getHoverName());
+                        entity.setCustomName(itemStack.getHoverName());
                     }
 
                     if (!playerEntity.abilities.creativeMode) {
@@ -130,11 +143,12 @@ public class SpawnEggItem extends Item {
                     }
 
                     playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
                 }
             }
         }
 
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 
     public static Entity spawnEntity(World world, int i, double d, double e, double f) {

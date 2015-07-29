@@ -37,7 +37,7 @@ public abstract class Layer {
         OverworldGeneratorOptions overworldGeneratorOptions = null;
         int i = 4;
         int j = i;
-        if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && string.length() > 0) {
+        if (worldGeneratorType == WorldGeneratorType.CUSTOMIZED && !string.isEmpty()) {
             overworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string).build();
             i = overworldGeneratorOptions.biomeSize;
             j = overworldGeneratorOptions.riverSize;

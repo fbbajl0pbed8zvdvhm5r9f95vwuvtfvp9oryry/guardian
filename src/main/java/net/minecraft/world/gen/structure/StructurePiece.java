@@ -4,14 +4,13 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.DoorBlock;
-import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.DoorItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -19,7 +18,9 @@ import net.minecraft.world.World;
 
 public abstract class StructurePiece {
     protected StructureBox bounds;
-    protected Direction facing;
+    private Direction facing;
+    private Block.Mirror mirror;
+    private Block.Rotation rotation;
     protected int generationDepth;
 
     public StructurePiece() {
@@ -29,11 +30,12 @@ public abstract class StructurePiece {
         this.generationDepth = i;
     }
 
-    public NbtCompound toNbt() {
+    public final NbtCompound toNbt() {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("id", StructureRegistry.getId(this));
         nbtCompound.put("BB", this.bounds.toNbt());
-        nbtCompound.putInt("O", this.facing == null ? -1 : this.facing.getIdHorizontal());
+        Direction direction = this.getFacing();
+        nbtCompound.putInt("O", direction == null ? -1 : direction.getIdHorizontal());
         nbtCompound.putInt("GD", this.generationDepth);
         this.writeNbt(nbtCompound);
         return nbtCompound;
@@ -47,7 +49,7 @@ public abstract class StructurePiece {
         }
 
         int i = nbtCompound.getInt("O");
-        this.facing = i == -1 ? null : Direction.byIdHorizontal(i);
+        this.setFacing(i == -1 ? null : Direction.byIdHorizontal(i));
         this.generationDepth = nbtCompound.getInt("GD");
         this.readNbt(nbtCompound);
     }
@@ -130,11 +132,12 @@ public abstract class StructurePiece {
     }
 
     protected int transformX(int i, int j) {
-        if (this.facing == null) {
+        Direction direction = this.getFacing();
+        if (direction == null) {
             return i;
         }
 
-        switch (this.facing) {
+        switch (direction) {
             case NORTH:
             case SOUTH:
                 return this.bounds.minX + i;
@@ -148,15 +151,16 @@ public abstract class StructurePiece {
     }
 
     protected int transformY(int i) {
-        return this.facing == null ? i : i + this.bounds.minY;
+        return this.getFacing() == null ? i : i + this.bounds.minY;
     }
 
     protected int transformZ(int i, int j) {
-        if (this.facing == null) {
+        Direction direction = this.getFacing();
+        if (direction == null) {
             return j;
         }
 
-        switch (this.facing) {
+        switch (direction) {
             case NORTH:
                 return this.bounds.maxZ - j;
             case SOUTH:
@@ -169,248 +173,17 @@ public abstract class StructurePiece {
         }
     }
 
-    protected int postProcessBlockMetadata(Block block, int i) {
-        if (block == Blocks.RAIL) {
-            if (this.facing == Direction.WEST || this.facing == Direction.EAST) {
-                if (i == 1) {
-                    return 0;
-                }
-
-                return 1;
-            }
-        } else if (block instanceof DoorBlock) {
-            if (this.facing == Direction.SOUTH) {
-                if (i == 0) {
-                    return 2;
-                }
-
-                if (i == 2) {
-                    return 0;
-                }
-            } else {
-                if (this.facing == Direction.WEST) {
-                    return i + 1 & 3;
-                }
-
-                if (this.facing == Direction.EAST) {
-                    return i + 3 & 3;
-                }
-            }
-        } else if (block != Blocks.STONE_STAIRS
-            && block != Blocks.OAK_STAIRS
-            && block != Blocks.NETHER_BRICK_STAIRS
-            && block != Blocks.STONE_BRICK_STAIRS
-            && block != Blocks.SANDSTONE_STAIRS) {
-            if (block == Blocks.LADDER) {
-                if (this.facing == Direction.SOUTH) {
-                    if (i == Direction.NORTH.getId()) {
-                        return Direction.SOUTH.getId();
-                    }
-
-                    if (i == Direction.SOUTH.getId()) {
-                        return Direction.NORTH.getId();
-                    }
-                } else if (this.facing == Direction.WEST) {
-                    if (i == Direction.NORTH.getId()) {
-                        return Direction.WEST.getId();
-                    }
-
-                    if (i == Direction.SOUTH.getId()) {
-                        return Direction.EAST.getId();
-                    }
-
-                    if (i == Direction.WEST.getId()) {
-                        return Direction.NORTH.getId();
-                    }
-
-                    if (i == Direction.EAST.getId()) {
-                        return Direction.SOUTH.getId();
-                    }
-                } else if (this.facing == Direction.EAST) {
-                    if (i == Direction.NORTH.getId()) {
-                        return Direction.EAST.getId();
-                    }
-
-                    if (i == Direction.SOUTH.getId()) {
-                        return Direction.WEST.getId();
-                    }
-
-                    if (i == Direction.WEST.getId()) {
-                        return Direction.NORTH.getId();
-                    }
-
-                    if (i == Direction.EAST.getId()) {
-                        return Direction.SOUTH.getId();
-                    }
-                }
-            } else if (block == Blocks.STONE_BUTTON) {
-                if (this.facing == Direction.SOUTH) {
-                    if (i == 3) {
-                        return 4;
-                    }
-
-                    if (i == 4) {
-                        return 3;
-                    }
-                } else if (this.facing == Direction.WEST) {
-                    if (i == 3) {
-                        return 1;
-                    }
-
-                    if (i == 4) {
-                        return 2;
-                    }
-
-                    if (i == 2) {
-                        return 3;
-                    }
-
-                    if (i == 1) {
-                        return 4;
-                    }
-                } else if (this.facing == Direction.EAST) {
-                    if (i == 3) {
-                        return 2;
-                    }
-
-                    if (i == 4) {
-                        return 1;
-                    }
-
-                    if (i == 2) {
-                        return 3;
-                    }
-
-                    if (i == 1) {
-                        return 4;
-                    }
-                }
-            } else if (block == Blocks.TRIPWIRE_HOOK || block instanceof HorizontalFacingBlock) {
-                Direction direction = Direction.byIdHorizontal(i);
-                if (this.facing == Direction.SOUTH) {
-                    if (direction == Direction.SOUTH || direction == Direction.NORTH) {
-                        return direction.getOpposite().getIdHorizontal();
-                    }
-                } else if (this.facing == Direction.WEST) {
-                    if (direction == Direction.NORTH) {
-                        return Direction.WEST.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.SOUTH) {
-                        return Direction.EAST.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.WEST) {
-                        return Direction.NORTH.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.EAST) {
-                        return Direction.SOUTH.getIdHorizontal();
-                    }
-                } else if (this.facing == Direction.EAST) {
-                    if (direction == Direction.NORTH) {
-                        return Direction.EAST.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.SOUTH) {
-                        return Direction.WEST.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.WEST) {
-                        return Direction.NORTH.getIdHorizontal();
-                    }
-
-                    if (direction == Direction.EAST) {
-                        return Direction.SOUTH.getIdHorizontal();
-                    }
-                }
-            } else if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON || block == Blocks.LEVER || block == Blocks.DISPENSER) {
-                if (this.facing == Direction.SOUTH) {
-                    if (i == Direction.NORTH.getId() || i == Direction.SOUTH.getId()) {
-                        return Direction.byId(i).getOpposite().getId();
-                    }
-                } else if (this.facing == Direction.WEST) {
-                    if (i == Direction.NORTH.getId()) {
-                        return Direction.WEST.getId();
-                    }
-
-                    if (i == Direction.SOUTH.getId()) {
-                        return Direction.EAST.getId();
-                    }
-
-                    if (i == Direction.WEST.getId()) {
-                        return Direction.NORTH.getId();
-                    }
-
-                    if (i == Direction.EAST.getId()) {
-                        return Direction.SOUTH.getId();
-                    }
-                } else if (this.facing == Direction.EAST) {
-                    if (i == Direction.NORTH.getId()) {
-                        return Direction.EAST.getId();
-                    }
-
-                    if (i == Direction.SOUTH.getId()) {
-                        return Direction.WEST.getId();
-                    }
-
-                    if (i == Direction.WEST.getId()) {
-                        return Direction.NORTH.getId();
-                    }
-
-                    if (i == Direction.EAST.getId()) {
-                        return Direction.SOUTH.getId();
-                    }
-                }
-            }
-        } else if (this.facing == Direction.SOUTH) {
-            if (i == 2) {
-                return 3;
-            }
-
-            if (i == 3) {
-                return 2;
-            }
-        } else if (this.facing == Direction.WEST) {
-            if (i == 0) {
-                return 2;
-            }
-
-            if (i == 1) {
-                return 3;
-            }
-
-            if (i == 2) {
-                return 0;
-            }
-
-            if (i == 3) {
-                return 1;
-            }
-        } else if (this.facing == Direction.EAST) {
-            if (i == 0) {
-                return 2;
-            }
-
-            if (i == 1) {
-                return 3;
-            }
-
-            if (i == 2) {
-                return 1;
-            }
-
-            if (i == 3) {
-                return 0;
-            }
-        }
-
-        return i;
-    }
-
     protected void setBlockState(World world, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos)) {
+            if (this.mirror != Block.Mirror.NONE) {
+                blockState = blockState.getBlock().mirror(blockState, this.mirror);
+            }
+
+            if (this.rotation != Block.Rotation.NONE) {
+                blockState = blockState.getBlock().rotate(blockState, this.rotation);
+            }
+
             world.setBlockState(blockPos, blockState, 2);
         }
     }
@@ -566,13 +339,15 @@ public abstract class StructurePiece {
         }
     }
 
-    protected boolean placeDispenserWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, int l, List<LootEntry> list, int m) {
+    protected boolean placeDispenserWithLoot(
+        World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction, List<LootEntry> list, int l
+    ) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.DISPENSER) {
-            world.setBlockState(blockPos, Blocks.DISPENSER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.DISPENSER, l)), 2);
+            this.setBlockState(world, Blocks.DISPENSER.defaultState().set(DispenserBlock.FACING, direction), i, j, k, structureBox);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof DispenserBlockEntity) {
-                LootEntry.addLoot(random, list, (DispenserBlockEntity)blockEntity, m);
+                LootEntry.addLoot(random, list, (DispenserBlockEntity)blockEntity, l);
             }
 
             return true;
@@ -582,14 +357,44 @@ public abstract class StructurePiece {
     }
 
     protected void placeWoodenDoor(World world, StructureBox structureBox, Random random, int i, int j, int k, Direction direction) {
-        BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-        if (structureBox.contains(blockPos)) {
-            DoorItem.place(world, blockPos, direction.counterClockwiseY(), Blocks.WOODEN_DOOR);
-        }
+        this.setBlockState(world, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.FACING, direction), i, j, k, structureBox);
+        this.setBlockState(
+            world, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.FACING, direction).set(DoorBlock.HALF, DoorBlock.Half.UPPER), i, j + 1, k, structureBox
+        );
     }
 
     public void move(int i, int j, int k) {
         this.bounds.move(i, j, k);
+    }
+
+    public Direction getFacing() {
+        return this.facing;
+    }
+
+    public void setFacing(Direction direction) {
+        this.facing = direction;
+        if (direction == null) {
+            this.rotation = Block.Rotation.NONE;
+            this.mirror = Block.Mirror.NONE;
+        } else {
+            switch (direction) {
+                case SOUTH:
+                    this.mirror = Block.Mirror.LEFT_RIGHT;
+                    this.rotation = Block.Rotation.NONE;
+                    break;
+                case WEST:
+                    this.mirror = Block.Mirror.LEFT_RIGHT;
+                    this.rotation = Block.Rotation.CLOCKWISE_90;
+                    break;
+                case EAST:
+                    this.mirror = Block.Mirror.NONE;
+                    this.rotation = Block.Rotation.CLOCKWISE_90;
+                    break;
+                default:
+                    this.mirror = Block.Mirror.NONE;
+                    this.rotation = Block.Rotation.NONE;
+            }
+        }
     }
 
     public abstract static class BlockPicker {

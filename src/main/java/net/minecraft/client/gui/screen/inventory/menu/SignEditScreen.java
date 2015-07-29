@@ -72,7 +72,7 @@ public class SignEditScreen extends Screen {
         }
 
         String string = this.sign.lines[this.row].getString();
-        if (i == 14 && string.length() > 0) {
+        if (i == 14 && !string.isEmpty()) {
             string = string.substring(0, string.length() - 1);
         }
 

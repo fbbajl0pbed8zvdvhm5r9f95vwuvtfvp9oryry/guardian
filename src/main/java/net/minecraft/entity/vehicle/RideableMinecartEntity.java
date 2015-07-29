@@ -1,6 +1,8 @@
 package net.minecraft.entity.vehicle;
 
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class RideableMinecartEntity extends MinecartEntity {
@@ -13,7 +15,7 @@ public class RideableMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.rider != null && this.rider instanceof PlayerEntity && this.rider != playerEntity) {
             return true;
         }

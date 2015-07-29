@@ -34,5 +34,18 @@ public class BlockStateStorage {
             throw new IndexOutOfBoundsException("The coordinate is out of range");
         }
     }
+
+    public int getTop(int i, int j) {
+        int k = (i << 12 | j << 8) + 256 - 1;
+
+        for (int l = 255; l >= 0; l--) {
+            BlockState blockState = Block.STATE_REGISTRY.get(this.states[k + l]);
+            if (blockState != null && blockState != this.defaultState) {
+                return l;
+            }
+        }
+
+        return 0;
+    }
 }
 

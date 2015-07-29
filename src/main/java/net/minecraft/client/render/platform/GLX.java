@@ -7,6 +7,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
 import org.lwjgl.opengl.ARBFramebufferObject;
 import org.lwjgl.opengl.ARBMultitexture;
 import org.lwjgl.opengl.ARBShaderObjects;
@@ -677,6 +680,25 @@ public class GLX {
 
     public static String getCpuInfo() {
         return cpuInfo == null ? "<unknown>" : cpuInfo;
+    }
+
+    public static void renderCrosshair(int i) {
+        GlStateManager.disableTexture();
+        GlStateManager.depthMask(false);
+        Tesselator tesselator = Tesselator.getInstance();
+        BufferBuilder bufferBuilder = tesselator.getBuffer();
+        bufferBuilder.begin(1, DefaultVertexFormat.POSITION_COLOR);
+        GL11.glLineWidth(2.0F);
+        bufferBuilder.vertex(0.0, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
+        bufferBuilder.vertex(i, 0.0, 0.0).color(255, 0, 0, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 255, 0, 255).nextVertex();
+        bufferBuilder.vertex(0.0, i, 0.0).color(0, 255, 0, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, 0.0).color(0, 0, 255, 255).nextVertex();
+        bufferBuilder.vertex(0.0, 0.0, i).color(0, 0, 255, 255).nextVertex();
+        tesselator.end();
+        GL11.glLineWidth(1.0F);
+        GlStateManager.depthMask(true);
+        GlStateManager.enableTexture();
     }
 }
 

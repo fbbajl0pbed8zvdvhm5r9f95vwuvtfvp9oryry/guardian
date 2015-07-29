@@ -2,15 +2,15 @@ package net.minecraft.enchantment;
 
 import java.util.Random;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 
 public class ThornsEnchantment extends Enchantment {
-    public ThornsEnchantment(int i, Identifier identifier, int j) {
-        super(i, identifier, j, EnchantmentCategory.ARMOR_TORSO);
+    public ThornsEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.ARMOR_TORSO, equipmentSlots);
         this.setKey("thorns");
     }
 
@@ -37,7 +37,7 @@ public class ThornsEnchantment extends Enchantment {
     @Override
     public void applyProtectionWildcard(LivingEntity livingEntity, Entity entity, int i) {
         Random random = livingEntity.getRandom();
-        ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantment.THORNS, livingEntity);
+        ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.THORNS, livingEntity);
         if (shouldDamageAttacker(i, random)) {
             if (entity != null) {
                 entity.takeDamage(DamageSource.thorns(livingEntity), getDamageAmount(i, random));

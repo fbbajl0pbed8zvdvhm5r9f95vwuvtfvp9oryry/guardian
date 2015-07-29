@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.entity.LivingEntityRenderer;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
@@ -32,10 +33,10 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
     @Override
     public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
-        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 4);
-        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 3);
-        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 2);
-        this.renderArmor(livingEntity, f, g, h, i, j, k, l, 1);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.HEAD);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.CHEST);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.LEGS);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.FEET);
     }
 
     @Override
@@ -43,49 +44,51 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return false;
     }
 
-    private void renderArmor(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l, int m) {
-        ItemStack itemStack = this.getArmor(livingEntity, m);
+    private void renderArmor(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l, EquipmentSlot equipmentSlot) {
+        ItemStack itemStack = this.getArmor(livingEntity, equipmentSlot);
         if (itemStack != null && itemStack.getItem() instanceof ArmorItem) {
             ArmorItem armorItem = (ArmorItem)itemStack.getItem();
-            T model = this.getModel(m);
-            model.copyPropertiesFrom(this.parent.getModel());
-            model.prepare(livingEntity, f, g, h);
-            this.setVisible(model, m);
-            boolean bl = this.usesInnerModel(m);
-            this.parent.bindTexture(this.getArmorTexture(armorItem, bl));
-            switch (armorItem.getTier()) {
-                case CLOTH:
-                    int n = armorItem.getColor(itemStack);
-                    float o = (n >> 16 & 0xFF) / 255.0F;
-                    float p = (n >> 8 & 0xFF) / 255.0F;
-                    float q = (n & 0xFF) / 255.0F;
-                    GlStateManager.color4f(this.red * o, this.green * p, this.blue * q, this.alpha);
-                    model.render(livingEntity, f, g, i, j, k, l);
-                    this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
-                case CHAIN:
-                case IRON:
-                case GOLD:
-                case DIAMOND:
-                    GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
-                    model.render(livingEntity, f, g, i, j, k, l);
-                default:
-                    if (!this.hasColor && itemStack.hasEnchantments()) {
-                        this.renderEnchantmentGlint(livingEntity, model, f, g, h, i, j, k, l);
-                    }
+            if (armorItem.getSlot() == equipmentSlot) {
+                T model = this.getModel(equipmentSlot);
+                model.copyPropertiesFrom(this.parent.getModel());
+                model.prepare(livingEntity, f, g, h);
+                this.setVisible(model, equipmentSlot);
+                boolean bl = this.usesInnerModel(equipmentSlot);
+                this.parent.bindTexture(this.getArmorTexture(armorItem, bl));
+                switch (armorItem.getTier()) {
+                    case CLOTH:
+                        int m = armorItem.getColor(itemStack);
+                        float n = (m >> 16 & 0xFF) / 255.0F;
+                        float o = (m >> 8 & 0xFF) / 255.0F;
+                        float p = (m & 0xFF) / 255.0F;
+                        GlStateManager.color4f(this.red * n, this.green * o, this.blue * p, this.alpha);
+                        model.render(livingEntity, f, g, i, j, k, l);
+                        this.parent.bindTexture(this.getArmorTexture(armorItem, bl, "overlay"));
+                    case CHAIN:
+                    case IRON:
+                    case GOLD:
+                    case DIAMOND:
+                        GlStateManager.color4f(this.red, this.green, this.blue, this.alpha);
+                        model.render(livingEntity, f, g, i, j, k, l);
+                    default:
+                        if (!this.hasColor && itemStack.hasEnchantments()) {
+                            this.renderEnchantmentGlint(livingEntity, model, f, g, h, i, j, k, l);
+                        }
+                }
             }
         }
     }
 
-    public ItemStack getArmor(LivingEntity livingEntity, int i) {
-        return livingEntity.getArmor(i - 1);
+    public ItemStack getArmor(LivingEntity livingEntity, EquipmentSlot equipmentSlot) {
+        return livingEntity.getEquipment(equipmentSlot);
     }
 
-    public T getModel(int i) {
-        return this.usesInnerModel(i) ? this.innerModel : this.outerModel;
+    public T getModel(EquipmentSlot equipmentSlot) {
+        return this.usesInnerModel(equipmentSlot) ? this.innerModel : this.outerModel;
     }
 
-    private boolean usesInnerModel(int i) {
-        return i == 2;
+    private boolean usesInnerModel(EquipmentSlot equipmentSlot) {
+        return equipmentSlot == EquipmentSlot.LEGS;
     }
 
     private void renderEnchantmentGlint(LivingEntity livingEntity, T model, float f, float g, float h, float i, float j, float k, float l) {
@@ -140,6 +143,6 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
     protected abstract void hideAll();
 
-    protected abstract void setVisible(T model, int i);
+    protected abstract void setVisible(T model, EquipmentSlot equipmentSlot);
 }
 

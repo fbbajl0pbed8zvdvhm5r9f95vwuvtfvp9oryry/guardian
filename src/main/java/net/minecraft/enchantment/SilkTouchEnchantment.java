@@ -1,12 +1,12 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.resource.Identifier;
 
 public class SilkTouchEnchantment extends Enchantment {
-    protected SilkTouchEnchantment(int i, Identifier identifier, int j) {
-        super(i, identifier, j, EnchantmentCategory.DIGGER);
+    protected SilkTouchEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.DIGGER, equipmentSlots);
         this.setKey("untouching");
     }
 
@@ -27,7 +27,7 @@ public class SilkTouchEnchantment extends Enchantment {
 
     @Override
     public boolean isCompatible(Enchantment enchantment) {
-        return super.isCompatible(enchantment) && enchantment.id != FORTUNE.id;
+        return super.isCompatible(enchantment) && enchantment != Enchantments.FORTUNE;
     }
 
     @Override

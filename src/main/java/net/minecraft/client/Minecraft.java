@@ -1,6 +1,5 @@
 package net.minecraft.client;
 
-import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Queues;
@@ -42,19 +41,15 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
-import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.ToastGui;
 import net.minecraft.client.gui.screen.ChatScreen;
-import net.minecraft.client.gui.screen.ConfirmScreen;
-import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
-import net.minecraft.client.gui.screen.StreamUnavailableScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
@@ -108,9 +103,6 @@ import net.minecraft.client.resource.pack.ResourcePacks;
 import net.minecraft.client.resource.skin.SkinManager;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.client.twitch.ErrorTwitchStream;
-import net.minecraft.client.twitch.Twitch;
-import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
@@ -136,6 +128,7 @@ import net.minecraft.network.NetworkProtocol;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -144,17 +137,19 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStatFormatter;
 import net.minecraft.stat.achievement.Achievements;
-import net.minecraft.text.LiteralText;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.dimension.NetherDimension;
@@ -253,7 +248,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private final BuiltInResourcePack defaultResourcePack;
     private ResourcePacks resourcePacks;
     private LanguageManager languageManager;
-    private TwitchStream twitchStream;
     private RenderTarget renderTarget;
     private TextureAtlas blocksAtlas;
     private SoundManager soundManager;
@@ -386,7 +380,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.textureManager = new TextureManager(this.resourceManager);
         this.resourceManager.addListener(this.textureManager);
         this.renderLoadingScreen(this.textureManager);
-        this.initTwitchStream();
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
         this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
         this.soundManager = new SoundManager(this.resourceManager, this.options);
@@ -480,18 +473,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceMetadataSerializerRegistry.register(new LanguageMetadataSerializer(), LanguageMetadata.class);
     }
 
-    private void initTwitchStream() {
-        try {
-            this.twitchStream = new Twitch(this, Iterables.getFirst(this.userProperties.get("twitch_access_token"), null));
-        } catch (Throwable throwable) {
-            this.twitchStream = new ErrorTwitchStream(throwable);
-            LOGGER.error("Couldn't initialize twitch stream");
-        }
-    }
-
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 1.8.8");
+        Display.setTitle("Minecraft 15w31a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -755,7 +739,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (screen == null && this.world == null) {
             screen = new TitleScreen();
         } else if (screen == null && this.player.getHealth() <= 0.0F) {
-            screen = new DeathScreen();
+            screen = new DeathScreen(null);
         }
 
         if (screen instanceof TitleScreen) {
@@ -791,7 +775,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public void shutdown() {
         try {
-            this.twitchStream.shutdown();
             LOGGER.info("Stopping!");
 
             try {
@@ -888,13 +871,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.profiler.push("root");
         this.updateDisplay();
         Thread.yield();
-        this.profiler.push("stream");
-        this.profiler.push("update");
-        this.twitchStream.update();
-        this.profiler.swap("submit");
-        this.twitchStream.submit();
-        this.profiler.pop();
-        this.profiler.pop();
         this.logGlError("Post render");
         this.fpsCounter++;
         this.paused = this.isSingleplayer() && this.screen != null && this.screen.shouldPauseGame() && !this.server.isPublished();
@@ -989,14 +965,14 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (list != null && !list.isEmpty()) {
             Profiler.Result result = list.remove(0);
             if (i == 0) {
-                if (result.location.length() > 0) {
+                if (!result.location.isEmpty()) {
                     int j = this.openProfilerSection.lastIndexOf(".");
                     if (j >= 0) {
                         this.openProfilerSection = this.openProfilerSection.substring(0, j);
                     }
                 }
             } else if (--i < list.size() && !list.get(i).location.equals("unspecified")) {
-                if (this.openProfilerSection.length() > 0) {
+                if (!this.openProfilerSection.isEmpty()) {
                     this.openProfilerSection = this.openProfilerSection + ".";
                 }
 
@@ -1073,7 +1049,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 string = string + "[0] ";
             }
 
-            if (result.location.length() == 0) {
+            if (result.location.isEmpty()) {
                 string = string + "ROOT ";
             } else {
                 string = string + result.location + " ";
@@ -1150,13 +1126,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.attackCooldown = 0;
         }
 
-        if (this.attackCooldown <= 0 && !this.player.hasItemInUse()) {
+        if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
             if (bl && this.crosshairTarget != null && this.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.crosshairTarget.getPos();
                 if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR
                     && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
                     this.particleManager.addBlockMiningParticles(blockPos, this.crosshairTarget.face);
-                    this.player.swingArm();
+                    this.player.swingArm(InteractionHand.MAIN_HAND);
                 }
             } else {
                 this.interactionManager.stopMiningBlock();
@@ -1166,7 +1142,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void doAttack() {
         if (this.attackCooldown <= 0) {
-            this.player.swingArm();
+            this.player.swingArm(InteractionHand.MAIN_HAND);
             if (this.crosshairTarget == null) {
                 LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
                 if (this.interactionManager.hasAttackCooldown()) {
@@ -1196,46 +1172,60 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private void doUse() {
         if (!this.interactionManager.isMiningBlock()) {
             this.useKeyCooldown = 4;
-            boolean bl = true;
-            ItemStack itemStack = this.player.inventory.getSelectedItem();
-            if (this.crosshairTarget == null) {
-                LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
-            } else {
-                switch (this.crosshairTarget.type) {
-                    case ENTITY:
-                        if (this.interactionManager.interactEntityAt(this.player, this.crosshairTarget.entity, this.crosshairTarget)) {
-                            bl = false;
-                        } else if (this.interactionManager.interactEntity(this.player, this.crosshairTarget.entity)) {
-                            bl = false;
-                        }
-                        break;
-                    case BLOCK:
-                        BlockPos blockPos = this.crosshairTarget.getPos();
-                        if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
-                            int i = itemStack != null ? itemStack.size : 0;
-                            if (this.interactionManager
-                                .useBlock(this.player, this.world, itemStack, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos)) {
-                                bl = false;
-                                this.player.swingArm();
-                            }
 
-                            if (itemStack == null) {
+            for (InteractionHand interactionHand : InteractionHand.values()) {
+                ItemStack itemStack = this.player.getItemInHand(interactionHand);
+                if (this.crosshairTarget == null) {
+                    LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
+                } else {
+                    switch (this.crosshairTarget.type) {
+                        case ENTITY:
+                            if (this.interactionManager
+                                    .interactEntityAt(
+                                        this.player,
+                                        this.crosshairTarget.entity,
+                                        this.crosshairTarget,
+                                        this.player.getItemInHand(interactionHand),
+                                        interactionHand
+                                    )
+                                == InteractionResult.SUCCESS) {
                                 return;
                             }
 
-                            if (itemStack.size == 0) {
-                                this.player.inventory.items[this.player.inventory.selectedSlot] = null;
-                            } else if (itemStack.size != i || this.interactionManager.hasCreativeInventory()) {
-                                this.gameRenderer.itemInHandRenderer.onBlockUsed();
+                            if (this.interactionManager
+                                    .interactEntity(this.player, this.crosshairTarget.entity, this.player.getItemInHand(interactionHand), interactionHand)
+                                == InteractionResult.SUCCESS) {
+                                return;
                             }
-                        }
-                }
-            }
+                            break;
+                        case BLOCK:
+                            BlockPos blockPos = this.crosshairTarget.getPos();
+                            if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                                int k = itemStack != null ? itemStack.size : 0;
+                                InteractionResult interactionResult = this.interactionManager
+                                    .useBlock(
+                                        this.player, this.world, itemStack, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand
+                                    );
+                                if (interactionResult == InteractionResult.SUCCESS) {
+                                    this.player.swingArm(interactionHand);
+                                    if (itemStack != null) {
+                                        if (itemStack.size == 0) {
+                                            this.player.setItemInHand(interactionHand, null);
+                                        } else if (itemStack.size != k || this.interactionManager.hasCreativeInventory()) {
+                                            this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
+                                        }
+                                    }
 
-            if (bl) {
-                ItemStack itemStack2 = this.player.inventory.getSelectedItem();
-                if (itemStack2 != null && this.interactionManager.useItem(this.player, this.world, itemStack2)) {
-                    this.gameRenderer.itemInHandRenderer.onItemUsed();
+                                    return;
+                                }
+                            }
+                    }
+                }
+
+                ItemStack itemStack2 = this.player.getItemInHand(interactionHand);
+                if (itemStack2 != null && this.interactionManager.useItem(this.player, this.world, itemStack2, interactionHand) == InteractionResult.SUCCESS) {
+                    this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
+                    return;
                 }
             }
         }
@@ -1329,7 +1319,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         if (this.screen == null && this.player != null) {
-            if (this.player.getHealth() <= 0.0F) {
+            if (this.player.getHealth() <= 0.0F && !(this.screen instanceof DeathScreen)) {
                 this.openScreen(null);
             } else if (this.player.isSleeping() && this.world != null) {
                 this.openScreen(new SleepingChatScreen());
@@ -1565,6 +1555,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
             }
 
+            while (this.options.swapHandsKey.consumeClick()) {
+                if (!this.player.isSpectator()) {
+                    this.getNetworkHandler()
+                        .sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.SWAP_HELD_ITEMS, BlockPos.ORIGIN, Direction.DOWN));
+                }
+            }
+
             while (this.options.dropKey.consumeClick()) {
                 if (!this.player.isSpectator()) {
                     this.player.dropItem(Screen.isControlDown());
@@ -1579,7 +1576,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 this.openScreen(new ChatScreen("/"));
             }
 
-            if (this.player.hasItemInUse()) {
+            if (this.player.isUsingItem()) {
                 if (!this.options.useKey.isPressed()) {
                     this.interactionManager.stopUsingHand(this.player);
                 }
@@ -1606,7 +1603,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
             }
 
-            if (this.options.useKey.isPressed() && this.useKeyCooldown == 0 && !this.player.hasItemInUse()) {
+            if (this.options.useKey.isPressed() && this.useKeyCooldown == 0 && !this.player.isUsingItem()) {
                 this.doUse();
             }
 
@@ -1732,7 +1729,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(47, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(49, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1937,12 +1934,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 playerInventory.selectSlot(item, i, bl2, bl);
             } else {
                 ItemStack itemStack2 = this.pickBlockEntity(item, i, blockEntity);
-                playerInventory.setItem(playerInventory.selectedSlot, itemStack2);
+                this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
             }
 
             if (bl) {
-                int j = this.player.playerMenu.slots.size() - 9 + playerInventory.selectedSlot;
-                this.interactionManager.addItemToCreativeMenu(playerInventory.getItem(playerInventory.selectedSlot), j);
+                this.interactionManager.addItemToCreativeMenu(this.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + playerInventory.selectedSlot);
             }
         }
     }
@@ -2275,10 +2271,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         return this.session;
     }
 
-    public PropertyMap getUserProperties() {
-        return this.userProperties;
-    }
-
     public PropertyMap getProfileProperties() {
         if (this.profileProperties.isEmpty()) {
             GameProfile gameProfile = this.getSessionService().fillProfileProperties(this.session.getProfile(), false);
@@ -2329,7 +2321,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             if (this.player.world.dimension instanceof NetherDimension) {
                 return MusicManager.Music.NETHER;
             } else if (this.player.world.dimension instanceof TheEndDimension) {
-                return BossBar.name != null && BossBar.timer > 0 ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
+                return this.gui.getBossEventOverlay().hasMusic() ? MusicManager.Music.END_BOSS : MusicManager.Music.END;
             } else {
                 return this.player.abilities.creativeMode && this.player.abilities.canFly ? MusicManager.Music.CREATIVE : MusicManager.Music.GAME;
             }
@@ -2338,55 +2330,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
     }
 
-    public TwitchStream getTwitchStream() {
-        return this.twitchStream;
-    }
-
     public void handleGuiKeyBindings() {
         int i = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
         if (i != 0 && !Keyboard.isRepeatEvent()) {
             if (!(this.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.screen).time <= getTime() - 20L) {
                 if (Keyboard.getEventKeyState()) {
-                    if (i == this.options.streamStartStopKey.getKeyCode()) {
-                        if (this.getTwitchStream().isBroadcasting()) {
-                            this.getTwitchStream().stop();
-                        } else if (this.getTwitchStream().isReadyToBroadcast()) {
-                            this.openScreen(new ConfirmScreen(new ConfirmationListener() {
-                                @Override
-                                public void confirmResult(boolean bl, int ix) {
-                                    if (bl) {
-                                        Minecraft.this.getTwitchStream().start();
-                                    }
-
-                                    Minecraft.this.openScreen(null);
-                                }
-                            }, I18n.translate("stream.confirm_start"), "", 0));
-                        } else if (!this.getTwitchStream().m_47846141() || !this.getTwitchStream().canBroadcast()) {
-                            StreamUnavailableScreen.m_90754652(this.screen);
-                        } else if (this.world != null) {
-                            this.gui.getChat().addMessage(new LiteralText("Not ready to start streaming yet!"));
-                        }
-                    } else if (i == this.options.streamPauseKey.getKeyCode()) {
-                        if (this.getTwitchStream().isBroadcasting()) {
-                            if (this.getTwitchStream().isPaused()) {
-                                this.getTwitchStream().resume();
-                            } else {
-                                this.getTwitchStream().pause();
-                            }
-                        }
-                    } else if (i == this.options.streamCommercialKey.getKeyCode()) {
-                        if (this.getTwitchStream().isBroadcasting()) {
-                            this.getTwitchStream().runCommercial();
-                        }
-                    } else if (i == this.options.streamToggleMicKey.getKeyCode()) {
-                        this.twitchStream.m_81426620(true);
-                    } else if (i == this.options.fullscreenKey.getKeyCode()) {
+                    if (i == this.options.fullscreenKey.getKeyCode()) {
                         this.toggleFullscreen();
                     } else if (i == this.options.screenshotKey.getKeyCode()) {
                         this.gui.getChat().addMessage(Screenshot.take(this.gameDir, this.width, this.height, this.renderTarget));
                     }
-                } else if (i == this.options.streamToggleMicKey.getKeyCode()) {
-                    this.twitchStream.m_81426620(false);
                 }
             }
         }
@@ -2465,7 +2418,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "1.8.8");
+        map.put("X-Minecraft-Version", "15w31a");
         return map;
     }
 

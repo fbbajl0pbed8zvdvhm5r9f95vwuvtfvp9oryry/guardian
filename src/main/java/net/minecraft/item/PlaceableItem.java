@@ -7,6 +7,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class PlaceableItem extends Item {
@@ -17,7 +19,17 @@ public class PlaceableItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (block == Blocks.SNOW_LAYER && blockState.get(SnowLayerBlock.LAYERS) < 1) {
@@ -27,11 +39,11 @@ public class PlaceableItem extends Item {
         }
 
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (itemStack.size == 0) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
@@ -52,11 +64,11 @@ public class PlaceableItem extends Item {
                     this.block.sounds.getPitch() * 0.8F
                 );
                 itemStack.size--;
-                return true;
+                return InteractionResult.SUCCESS;
             }
         }
 
-        return false;
+        return InteractionResult.CANT_USE;
     }
 }
 

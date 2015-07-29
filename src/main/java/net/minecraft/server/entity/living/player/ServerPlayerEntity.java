@@ -19,11 +19,12 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.ChestMenu;
 import net.minecraft.inventory.menu.HorseMenu;
@@ -37,7 +38,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.NetworkSyncedItem;
-import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -366,6 +366,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void die(DamageSource damageSource) {
+        this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED));
         if (this.world.getGameRules().getBoolean("showDeathMessages")) {
             AbstractTeam abstractTeam = this.getScoreboardTeam();
             if (abstractTeam == null || abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.ALWAYS) {
@@ -418,9 +419,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 return false;
             }
 
-            if (entity instanceof ArrowEntity) {
-                ArrowEntity arrowEntity = (ArrowEntity)entity;
-                if (arrowEntity.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)arrowEntity.shooter)) {
+            if (entity instanceof AbstractArrowEntity) {
+                AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+                if (abstractArrowEntity.shooter instanceof PlayerEntity && !this.canAttack((PlayerEntity)abstractArrowEntity.shooter)) {
                     return false;
                 }
             }
@@ -750,16 +751,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    protected void finishUsingItem() {
-        this.networkHandler.sendPacket(new EntityEventS2CPacket(this, (byte)9));
-        super.finishUsingItem();
-    }
-
-    @Override
-    public void setItemInUse(ItemStack itemStack, int i) {
-        super.setItemInUse(itemStack, i);
-        if (itemStack != null && itemStack.getItem() != null && itemStack.getItem().getUseAction(itemStack) == UseAction.EAT) {
-            this.getServerWorld().getEntityMap().sendPacketToAll(this, new EntityAnimationS2CPacket(this, 3));
+    protected void consumeItem() {
+        if (this.itemInUse != null && this.isUsingItem()) {
+            this.networkHandler.sendPacket(new EntityEventS2CPacket(this, (byte)9));
+            super.consumeItem();
         }
     }
 
@@ -787,7 +782,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     @Override
     protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
         super.onStatusEffectRemoved(statusEffectInstance);
-        this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance));
+        this.networkHandler.sendPacket(new EntityRemoveStatusEffectS2CPacket(this.getNetworkId(), statusEffectInstance.getEffect()));
     }
 
     @Override
@@ -869,7 +864,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.language = clientSettingsC2SPacket.getLanguage();
         this.chatVisibility = clientSettingsC2SPacket.getChatVisibility();
         this.chatColors = clientSettingsC2SPacket.getChatColors();
-        this.getSyncedData().update(10, (byte)clientSettingsC2SPacket.getModelParts());
+        this.getSyncedData().update(MODEL_PARTS, (byte)clientSettingsC2SPacket.getModelParts());
+        this.getSyncedData().update(MAIN_ARM, (byte)(clientSettingsC2SPacket.getMainArm() == Arm.LEFT ? 0 : 1));
     }
 
     public PlayerEntity.ChatVisibility getChatVisibility() {

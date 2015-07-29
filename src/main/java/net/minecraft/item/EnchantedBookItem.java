@@ -26,7 +26,7 @@ public class EnchantedBookItem extends Item {
 
     @Override
     public Rarity getRarity(ItemStack itemStack) {
-        return this.getStoredEnchantments(itemStack).size() > 0 ? Rarity.UNCOMMON : super.getRarity(itemStack);
+        return !this.getStoredEnchantments(itemStack).isEmpty() ? Rarity.UNCOMMON : super.getRarity(itemStack);
     }
 
     public NbtList getStoredEnchantments(ItemStack itemStack) {
@@ -40,7 +40,7 @@ public class EnchantedBookItem extends Item {
 
         for (int i = 0; i < nbtList.size(); i++) {
             NbtCompound nbtCompound = nbtList.getCompound(i);
-            if (nbtCompound.getShort("id") == enchantmentEntry.enchantment.id) {
+            if (Enchantment.byId(nbtCompound.getShort("id")) == enchantmentEntry.enchantment) {
                 if (nbtCompound.getShort("lvl") < enchantmentEntry.level) {
                     nbtCompound.putShort("lvl", (short)enchantmentEntry.level);
                 }
@@ -52,7 +52,7 @@ public class EnchantedBookItem extends Item {
 
         if (bl) {
             NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putShort("id", (short)enchantmentEntry.enchantment.id);
+            nbtCompound2.putShort("id", (short)Enchantment.getId(enchantmentEntry.enchantment));
             nbtCompound2.putShort("lvl", (short)enchantmentEntry.level);
             nbtList.addElement(nbtCompound2);
         }
@@ -98,7 +98,7 @@ public class EnchantedBookItem extends Item {
     }
 
     public LootEntry createLoot(Random random, int i, int j, int k) {
-        ItemStack itemStack = new ItemStack(Items.BOOK, 1, 0);
+        ItemStack itemStack = new ItemStack(Items.BOOK);
         EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
         return new LootEntry(itemStack, i, j, k);
     }

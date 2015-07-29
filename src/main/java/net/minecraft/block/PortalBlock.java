@@ -213,6 +213,28 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case COUNTERCLOCKWISE_90:
+            case CLOCKWISE_90:
+                switch ((Direction.Axis)blockState.get(AXIS)) {
+                    case X:
+                        return blockState.set(AXIS, Direction.Axis.Z);
+                    case Z:
+                        return blockState.set(AXIS, Direction.Axis.X);
+                    default:
+                        return blockState;
+                }
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AXIS);
     }

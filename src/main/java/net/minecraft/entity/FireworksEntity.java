@@ -2,6 +2,7 @@ package net.minecraft.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -9,6 +10,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class FireworksEntity extends Entity {
+    private static final int FIREWORKS_ITEM = SyncedData.registerEntity(FireworksEntity.class);
     private int age;
     private int maxAge;
 
@@ -19,7 +21,7 @@ public class FireworksEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.add(8, 5);
+        this.syncedData.register(FIREWORKS_ITEM, 5);
     }
 
     @Environment(EnvType.CLIENT)
@@ -35,7 +37,7 @@ public class FireworksEntity extends Entity {
         this.setPosition(d, e, f);
         int i = 1;
         if (itemStack != null && itemStack.hasNbt()) {
-            this.syncedData.update(8, itemStack);
+            this.syncedData.update(FIREWORKS_ITEM, itemStack);
             NbtCompound nbtCompound = itemStack.getNbt();
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Fireworks");
             if (nbtCompound2 != null) {
@@ -122,7 +124,7 @@ public class FireworksEntity extends Entity {
     @Override
     public void doEvent(byte b) {
         if (b == 17 && this.world.isClient) {
-            ItemStack itemStack = this.syncedData.getItem(8);
+            ItemStack itemStack = this.syncedData.getItem(FIREWORKS_ITEM);
             NbtCompound nbtCompound = null;
             if (itemStack != null && itemStack.hasNbt()) {
                 nbtCompound = itemStack.getNbt().getCompound("Fireworks");
@@ -138,7 +140,7 @@ public class FireworksEntity extends Entity {
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putInt("Life", this.age);
         nbtCompound.putInt("LifeTime", this.maxAge);
-        ItemStack itemStack = this.syncedData.getItem(8);
+        ItemStack itemStack = this.syncedData.getItem(FIREWORKS_ITEM);
         if (itemStack != null) {
             NbtCompound nbtCompound2 = new NbtCompound();
             itemStack.writeNbt(nbtCompound2);
@@ -154,7 +156,7 @@ public class FireworksEntity extends Entity {
         if (nbtCompound2 != null) {
             ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
             if (itemStack != null) {
-                this.syncedData.update(8, itemStack);
+                this.syncedData.update(FIREWORKS_ITEM, itemStack);
             }
         }
     }

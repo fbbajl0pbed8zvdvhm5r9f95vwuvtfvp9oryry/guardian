@@ -15,6 +15,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DyeItem extends Item {
@@ -35,9 +37,19 @@ public class DyeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         DyeColor dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
@@ -47,18 +59,18 @@ public class DyeItem extends Item {
                     world.doEvent(2005, blockPos, 0);
                 }
 
-                return true;
+                return InteractionResult.SUCCESS;
             }
         } else if (dyeColor == DyeColor.BROWN) {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (block == Blocks.LOG && blockState.get(PlanksBlock.VARIANT) == PlanksBlock.Variant.JUNGLE) {
                 if (direction == Direction.DOWN) {
-                    return false;
+                    return InteractionResult.CANT_USE;
                 }
 
                 if (direction == Direction.UP) {
-                    return false;
+                    return InteractionResult.CANT_USE;
                 }
 
                 blockPos = blockPos.offset(direction);
@@ -70,11 +82,11 @@ public class DyeItem extends Item {
                     }
                 }
 
-                return true;
+                return InteractionResult.SUCCESS;
             }
         }
 
-        return false;
+        return InteractionResult.CANT_USE;
     }
 
     public static boolean fertilize(ItemStack itemStack, World world, BlockPos blockPos) {
@@ -125,7 +137,7 @@ public class DyeItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity) {
+    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (livingEntity instanceof SheepEntity) {
             SheepEntity sheepEntity = (SheepEntity)livingEntity;
             DyeColor dyeColor = DyeColor.byMetadata(itemStack.getMetadata());

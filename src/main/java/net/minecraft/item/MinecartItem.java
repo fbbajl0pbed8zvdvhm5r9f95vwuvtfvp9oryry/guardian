@@ -11,6 +11,8 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.IBlockSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class MinecartItem extends Item {
@@ -77,7 +79,17 @@ public class MinecartItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (AbstractRailBlock.isRail(blockState)) {
             if (!world.isClient) {
@@ -100,9 +112,9 @@ public class MinecartItem extends Item {
             }
 
             itemStack.size--;
-            return true;
+            return InteractionResult.SUCCESS;
         } else {
-            return false;
+            return InteractionResult.CANT_USE;
         }
     }
 }

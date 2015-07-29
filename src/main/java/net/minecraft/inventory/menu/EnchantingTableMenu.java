@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -38,6 +39,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     public int seed;
     public int[] enchantingCosts = new int[3];
     public int[] enchantmentClues = new int[]{-1, -1, -1};
+    public int[] levelClues = new int[]{-1, -1, -1};
 
     @Environment(EnvType.CLIENT)
     public EnchantingTableMenu(PlayerInventory playerInventory, World world) {
@@ -77,9 +79,7 @@ public class EnchantingTableMenu extends InventoryMenu {
         }
     }
 
-    @Override
-    public void addListener(InventoryMenuListener inventoryMenuListener) {
-        super.addListener(inventoryMenuListener);
+    protected void updateListener(InventoryMenuListener inventoryMenuListener) {
         inventoryMenuListener.onDataChanged(this, 0, this.enchantingCosts[0]);
         inventoryMenuListener.onDataChanged(this, 1, this.enchantingCosts[1]);
         inventoryMenuListener.onDataChanged(this, 2, this.enchantingCosts[2]);
@@ -87,6 +87,15 @@ public class EnchantingTableMenu extends InventoryMenu {
         inventoryMenuListener.onDataChanged(this, 4, this.enchantmentClues[0]);
         inventoryMenuListener.onDataChanged(this, 5, this.enchantmentClues[1]);
         inventoryMenuListener.onDataChanged(this, 6, this.enchantmentClues[2]);
+        inventoryMenuListener.onDataChanged(this, 7, this.levelClues[0]);
+        inventoryMenuListener.onDataChanged(this, 8, this.levelClues[1]);
+        inventoryMenuListener.onDataChanged(this, 9, this.levelClues[2]);
+    }
+
+    @Override
+    public void addListener(InventoryMenuListener inventoryMenuListener) {
+        super.addListener(inventoryMenuListener);
+        this.updateListener(inventoryMenuListener);
     }
 
     @Override
@@ -95,13 +104,23 @@ public class EnchantingTableMenu extends InventoryMenu {
 
         for (int i = 0; i < this.listeners.size(); i++) {
             InventoryMenuListener inventoryMenuListener = this.listeners.get(i);
-            inventoryMenuListener.onDataChanged(this, 0, this.enchantingCosts[0]);
-            inventoryMenuListener.onDataChanged(this, 1, this.enchantingCosts[1]);
-            inventoryMenuListener.onDataChanged(this, 2, this.enchantingCosts[2]);
-            inventoryMenuListener.onDataChanged(this, 3, this.seed & -16);
-            inventoryMenuListener.onDataChanged(this, 4, this.enchantmentClues[0]);
-            inventoryMenuListener.onDataChanged(this, 5, this.enchantmentClues[1]);
-            inventoryMenuListener.onDataChanged(this, 6, this.enchantmentClues[2]);
+            this.updateListener(inventoryMenuListener);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setData(int i, int j) {
+        if (i >= 0 && i <= 2) {
+            this.enchantingCosts[i] = j;
+        } else if (i == 3) {
+            this.seed = j;
+        } else if (i >= 4 && i <= 6) {
+            this.enchantmentClues[i - 4] = j;
+        } else if (i >= 7 && i <= 9) {
+            this.levelClues[i - 7] = j;
+        } else {
+            super.setData(i, j);
         }
     }
 
@@ -150,6 +169,7 @@ public class EnchantingTableMenu extends InventoryMenu {
                     for (int m = 0; m < 3; m++) {
                         this.enchantingCosts[m] = EnchantmentHelper.getRequiredXpLevel(this.random, m, j, itemStack);
                         this.enchantmentClues[m] = -1;
+                        this.levelClues[m] = -1;
                         if (this.enchantingCosts[m] < m + 1) {
                             this.enchantingCosts[m] = 0;
                         }
@@ -160,7 +180,8 @@ public class EnchantingTableMenu extends InventoryMenu {
                             List<EnchantmentEntry> list = this.getEnchantments(itemStack, n, this.enchantingCosts[n]);
                             if (list != null && !list.isEmpty()) {
                                 EnchantmentEntry enchantmentEntry = list.get(this.random.nextInt(list.size()));
-                                this.enchantmentClues[n] = enchantmentEntry.enchantment.id | enchantmentEntry.level << 8;
+                                this.enchantmentClues[n] = Enchantment.getId(enchantmentEntry.enchantment);
+                                this.levelClues[n] = enchantmentEntry.level;
                             }
                         }
                     }
@@ -171,22 +192,9 @@ public class EnchantingTableMenu extends InventoryMenu {
                 for (int i = 0; i < 3; i++) {
                     this.enchantingCosts[i] = 0;
                     this.enchantmentClues[i] = -1;
+                    this.levelClues[i] = -1;
                 }
             }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setData(int i, int j) {
-        if (i >= 0 && i <= 2) {
-            this.enchantingCosts[i] = j;
-        } else if (i == 3) {
-            this.seed = j;
-        } else if (i >= 4 && i <= 6) {
-            this.enchantmentClues[i - 4] = j;
-        } else {
-            super.setData(i, j);
         }
     }
 
@@ -250,12 +258,6 @@ public class EnchantingTableMenu extends InventoryMenu {
         return list;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getLapisCount() {
-        ItemStack itemStack = this.inventory.getItem(1);
-        return itemStack == null ? 0 : itemStack.size;
-    }
-
     @Override
     public void close(PlayerEntity playerEntity) {
         super.close(playerEntity);
@@ -267,6 +269,12 @@ public class EnchantingTableMenu extends InventoryMenu {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getLapisCount() {
+        ItemStack itemStack = this.inventory.getItem(1);
+        return itemStack == null ? 0 : itemStack.size;
     }
 
     @Override

@@ -150,7 +150,7 @@ public class StatsScreen extends Screen implements StatsListener {
         this.renderSlot(i + 1, j + 1);
         GlStateManager.enableRescaleNormal();
         Lighting.turnOnGui();
-        this.itemRenderer.renderGuiItemModel(new ItemStack(item, 1, 0), i + 2, j + 2);
+        this.itemRenderer.renderGuiItemModel(new ItemStack(item), i + 2, j + 2);
         Lighting.turnOff();
         GlStateManager.disableRescaleNormal();
     }
@@ -314,7 +314,7 @@ public class StatsScreen extends Screen implements StatsListener {
                     }
 
                     string = ("" + I18n.translate(string)).trim();
-                    if (string.length() > 0) {
+                    if (!string.isEmpty()) {
                         int m = i + 12;
                         int n = j - 12;
                         int o = StatsScreen.this.textRenderer.getWidth(string);
@@ -331,7 +331,7 @@ public class StatsScreen extends Screen implements StatsListener {
                 ItemStack itemStack = new ItemStack(item);
                 String string = itemStack.getTranslationKey();
                 String string2 = ("" + I18n.translate(string + ".name")).trim();
-                if (string2.length() > 0) {
+                if (!string2.isEmpty()) {
                     int k = i + 12;
                     int l = j - 12;
                     int m = StatsScreen.this.textRenderer.getWidth(string2);

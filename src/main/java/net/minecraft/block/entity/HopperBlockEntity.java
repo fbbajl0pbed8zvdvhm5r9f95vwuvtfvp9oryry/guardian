@@ -71,11 +71,6 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
     }
 
     @Override
-    public void markDirty() {
-        super.markDirty();
-    }
-
-    @Override
     public int getSize() {
         return this.inventory.length;
     }
@@ -131,7 +126,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     public void setCustomName(String string) {
@@ -465,7 +460,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
         if (inventory == null) {
             List<Entity> list = world.getEntities(null, new Box(d - 0.5, e - 0.5, f - 0.5, d + 0.5, e + 0.5, f + 0.5), EntityFilter.INVENTORY);
-            if (list.size() > 0) {
+            if (!list.isEmpty()) {
                 inventory = (Inventory)list.get(world.random.nextInt(list.size()));
             }
         }

@@ -2,12 +2,15 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -37,6 +40,22 @@ public class EnderPearlEntity extends ThrownEntity {
             }
 
             hitResult.entity.takeDamage(DamageSource.thrown(this, livingEntity), 0.0F);
+        }
+
+        if (hitResult.type == HitResult.Type.BLOCK) {
+            BlockPos blockPos = hitResult.getPos();
+            BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+            if (blockEntity instanceof EndGatewayBlockEntity) {
+                EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
+                if (livingEntity != null) {
+                    endGatewayBlockEntity.teleport(livingEntity);
+                    this.remove();
+                    return;
+                }
+
+                endGatewayBlockEntity.teleport(this);
+                return;
+            }
         }
 
         for (int i = 0; i < 32; i++) {

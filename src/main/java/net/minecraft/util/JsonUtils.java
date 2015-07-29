@@ -1,10 +1,15 @@
 package net.minecraft.util;
 
+import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import java.io.IOException;
+import java.io.Reader;
+import java.io.StringReader;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
@@ -194,6 +199,18 @@ public class JsonUtils {
         }
 
         return string;
+    }
+
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
+        try {
+            return gson.getAdapter(class_).fromJson(reader);
+        } catch (IOException iOException) {
+            throw new JsonParseException(iOException);
+        }
+    }
+
+    public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
+        return fromJson(gson, new StringReader(string), class_);
     }
 }
 

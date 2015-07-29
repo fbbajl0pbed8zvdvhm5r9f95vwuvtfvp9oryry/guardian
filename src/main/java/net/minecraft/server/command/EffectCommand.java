@@ -43,61 +43,60 @@ public class EffectCommand extends AbstractCommand {
             livingEntity.clearStatusEffects();
             sendSuccess(commandSource, this, "commands.effect.success.removed.all", livingEntity.getName());
         } else {
-            int i;
+            StatusEffect statusEffect;
             try {
-                i = parseInt(strings[1], 1);
+                statusEffect = StatusEffect.byId(parseInt(strings[1], 1));
             } catch (InvalidNumberException invalidNumberException) {
-                StatusEffect statusEffect = StatusEffect.get(strings[1]);
-                if (statusEffect == null) {
-                    throw invalidNumberException;
-                }
-
-                i = statusEffect.id;
+                statusEffect = StatusEffect.get(strings[1]);
             }
 
-            int j = 600;
-            int k = 30;
-            int l = 0;
-            if (i >= 0 && i < StatusEffect.BY_ID.length && StatusEffect.BY_ID[i] != null) {
-                StatusEffect statusEffect2 = StatusEffect.BY_ID[i];
-                if (strings.length >= 3) {
-                    k = parseInt(strings[2], 0, 1000000);
-                    if (statusEffect2.isInstant()) {
-                        j = k;
-                    } else {
-                        j = k * 20;
-                    }
-                } else if (statusEffect2.isInstant()) {
-                    j = 1;
-                }
+            if (statusEffect == null) {
+                throw new InvalidNumberException("commands.effect.notFound", strings[1]);
+            }
 
-                if (strings.length >= 4) {
-                    l = parseInt(strings[3], 0, 255);
-                }
-
-                boolean bl = true;
-                if (strings.length >= 5 && "true".equalsIgnoreCase(strings[4])) {
-                    bl = false;
-                }
-
-                if (k > 0) {
-                    StatusEffectInstance statusEffectInstance = new StatusEffectInstance(i, j, l, false, bl);
-                    livingEntity.addStatusEffect(statusEffectInstance);
-                    sendSuccess(
-                        commandSource, this, "commands.effect.success", new TranslatableText(statusEffectInstance.getName()), i, l, livingEntity.getName(), k
-                    );
-                } else if (livingEntity.hasStatusEffect(i)) {
-                    livingEntity.removeStatusEffect(i);
-                    sendSuccess(
-                        commandSource, this, "commands.effect.success.removed", new TranslatableText(statusEffect2.getTranslationKey()), livingEntity.getName()
-                    );
+            int i = 600;
+            int j = 30;
+            int k = 0;
+            if (strings.length >= 3) {
+                j = parseInt(strings[2], 0, 1000000);
+                if (statusEffect.isInstant()) {
+                    i = j;
                 } else {
-                    throw new CommandException(
-                        "commands.effect.failure.notActive", new TranslatableText(statusEffect2.getTranslationKey()), livingEntity.getName()
-                    );
+                    i = j * 20;
                 }
+            } else if (statusEffect.isInstant()) {
+                i = 1;
+            }
+
+            if (strings.length >= 4) {
+                k = parseInt(strings[3], 0, 255);
+            }
+
+            boolean bl = true;
+            if (strings.length >= 5 && "true".equalsIgnoreCase(strings[4])) {
+                bl = false;
+            }
+
+            if (j > 0) {
+                StatusEffectInstance statusEffectInstance = new StatusEffectInstance(statusEffect, i, k, false, bl);
+                livingEntity.addStatusEffect(statusEffectInstance);
+                sendSuccess(
+                    commandSource,
+                    this,
+                    "commands.effect.success",
+                    new TranslatableText(statusEffectInstance.getName()),
+                    StatusEffect.getId(statusEffect),
+                    k,
+                    livingEntity.getName(),
+                    j
+                );
+            } else if (livingEntity.hasStatusEffect(statusEffect)) {
+                livingEntity.removeStatusEffect(statusEffect);
+                sendSuccess(
+                    commandSource, this, "commands.effect.success.removed", new TranslatableText(statusEffect.getTranslationKey()), livingEntity.getName()
+                );
             } else {
-                throw new InvalidNumberException("commands.effect.notFound", i);
+                throw new CommandException("commands.effect.failure.notActive", new TranslatableText(statusEffect.getTranslationKey()), livingEntity.getName());
             }
         }
     }
@@ -107,7 +106,7 @@ public class EffectCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, this.getPlayerNames());
         } else if (strings.length == 2) {
-            return suggestMatching(strings, StatusEffect.getKeys());
+            return suggestMatching(strings, StatusEffect.REGISTRY.keySet());
         } else {
             return strings.length == 5 ? suggestMatching(strings, "true", "false") : null;
         }

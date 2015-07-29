@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class LeadKnotEntity extends DecorationEntity {
@@ -26,11 +27,6 @@ public class LeadKnotEntity extends DecorationEntity {
         float g = 0.1875F;
         float h = 0.25F;
         this.setShape(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
-    }
-
-    @Override
-    protected void registerSyncedData() {
-        super.registerSyncedData();
     }
 
     @Override
@@ -76,10 +72,13 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.getDisplayItemInHand();
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
+        if (this.world.isClient) {
+            return true;
+        }
+
         boolean bl = false;
-        if (itemStack != null && itemStack.getItem() == Items.LEAD && !this.world.isClient) {
+        if (itemStack != null && itemStack.getItem() == Items.LEAD) {
             double d = 7.0;
 
             for (MobEntity mobEntity : this.world
@@ -91,7 +90,7 @@ public class LeadKnotEntity extends DecorationEntity {
             }
         }
 
-        if (!this.world.isClient && !bl) {
+        if (!bl) {
             this.remove();
             if (playerEntity.abilities.creativeMode) {
                 double e = 7.0;

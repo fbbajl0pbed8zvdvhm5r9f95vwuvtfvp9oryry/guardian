@@ -12,8 +12,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.enchantment.UnbreakingEnchantment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -32,6 +34,9 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public final class ItemStack {
@@ -99,25 +104,27 @@ public final class ItemStack {
         return this.item;
     }
 
-    public boolean useOn(PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
-        boolean bl = this.getItem().useOn(this, playerEntity, world, blockPos, direction, f, g, h);
-        if (bl) {
+    public InteractionResult useOn(
+        PlayerEntity playerEntity, World world, BlockPos blockPos, InteractionHand interactionHand, Direction direction, float f, float g, float h
+    ) {
+        InteractionResult interactionResult = this.getItem().useOn(this, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+        if (interactionResult == InteractionResult.SUCCESS) {
             playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
         }
 
-        return bl;
+        return interactionResult;
     }
 
     public float getMiningSpeed(Block block) {
         return this.getItem().getMiningSpeed(this, block);
     }
 
-    public ItemStack startUsing(World world, PlayerEntity playerEntity) {
-        return this.getItem().startUsing(this, world, playerEntity);
+    public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        return this.getItem().startUsing(this, world, playerEntity, interactionHand);
     }
 
-    public ItemStack finishUsing(World world, PlayerEntity playerEntity) {
-        return this.getItem().finishUsing(this, world, playerEntity);
+    public ItemStack finishUsing(World world, LivingEntity livingEntity) {
+        return this.getItem().finishUsing(this, world, livingEntity);
     }
 
     public NbtCompound writeNbt(NbtCompound nbtCompound) {
@@ -202,7 +209,7 @@ public final class ItemStack {
         }
 
         if (i > 0) {
-            int j = EnchantmentHelper.getLevel(Enchantment.UNBREAKING.id, this);
+            int j = EnchantmentHelper.getLevel(Enchantments.UNBREAKING, this);
             int k = 0;
 
             for (int l = 0; j > 0 && l < i; l++) {
@@ -230,9 +237,6 @@ public final class ItemStack {
                     if (livingEntity instanceof PlayerEntity) {
                         PlayerEntity playerEntity = (PlayerEntity)livingEntity;
                         playerEntity.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)]);
-                        if (this.size == 0 && this.getItem() instanceof BowItem) {
-                            playerEntity.clearItemInHand();
-                        }
                     }
 
                     if (this.size < 0) {
@@ -263,8 +267,8 @@ public final class ItemStack {
         return this.item.canMineBlock(block);
     }
 
-    public boolean interact(PlayerEntity playerEntity, LivingEntity livingEntity) {
-        return this.item.interact(this, playerEntity, livingEntity);
+    public boolean interact(PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
+        return this.item.interact(this, playerEntity, livingEntity, interactionHand);
     }
 
     public ItemStack copy() {
@@ -344,11 +348,6 @@ public final class ItemStack {
         this.item.onResult(this, world, playerEntity);
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isEqualForHoldAnimation(ItemStack itemStack) {
-        return this.matches(itemStack);
-    }
-
     public int getUseDuration() {
         return this.getItem().getUseDuration(this);
     }
@@ -357,8 +356,8 @@ public final class ItemStack {
         return this.getItem().getUseAction(this);
     }
 
-    public void stopUsing(World world, PlayerEntity playerEntity, int i) {
-        this.getItem().stopUsing(this, world, playerEntity, i);
+    public void stopUsing(World world, LivingEntity livingEntity, int i) {
+        this.getItem().stopUsing(this, world, livingEntity, i);
     }
 
     public boolean hasNbt() {
@@ -448,7 +447,7 @@ public final class ItemStack {
         string = string + Formatting.RESET;
         if (bl) {
             String string2 = "";
-            if (string.length() > 0) {
+            if (!string.isEmpty()) {
                 string = string + " (";
                 string2 = ")";
             }
@@ -499,7 +498,7 @@ public final class ItemStack {
 
                 if (nbtCompound.getType("Lore") == 9) {
                     NbtList nbtList2 = nbtCompound.getList("Lore", 8);
-                    if (nbtList2.size() > 0) {
+                    if (!nbtList2.isEmpty()) {
                         for (int n = 0; n < nbtList2.size(); n++) {
                             list.add(Formatting.DARK_PURPLE + "" + Formatting.ITALIC + nbtList2.getString(n));
                         }
@@ -508,43 +507,48 @@ public final class ItemStack {
             }
         }
 
-        Multimap<String, AttributeModifier> multimap = this.getAttributeModifiers();
-        if (!multimap.isEmpty() && (j & 2) == 0) {
-            list.add("");
+        for (EquipmentSlot equipmentSlot : EquipmentSlot.values()) {
+            Multimap<String, AttributeModifier> multimap = this.getAttributeModifiers(equipmentSlot);
+            if (!multimap.isEmpty() && (j & 2) == 0) {
+                list.add("");
+                list.add(I18n.translate("item.modifiers." + equipmentSlot.getKey()));
 
-            for (Entry<String, AttributeModifier> entry : multimap.entries()) {
-                AttributeModifier attributeModifier = entry.getValue();
-                double d = attributeModifier.get();
-                if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
-                    d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
-                }
+                for (Entry<String, AttributeModifier> entry : multimap.entries()) {
+                    AttributeModifier attributeModifier = entry.getValue();
+                    double d = attributeModifier.get();
+                    if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                        d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+                    }
 
-                double f;
-                if (attributeModifier.getOperation() != 1 && attributeModifier.getOperation() != 2) {
-                    f = d;
-                } else {
-                    f = d * 100.0;
-                }
+                    double f;
+                    if (attributeModifier.getOperation() != 1 && attributeModifier.getOperation() != 2) {
+                        f = d;
+                    } else {
+                        f = d * 100.0;
+                    }
 
-                if (d > 0.0) {
-                    list.add(
-                        Formatting.BLUE
-                            + I18n.translate(
-                                "attribute.modifier.plus." + attributeModifier.getOperation(),
-                                MODIFIER_FORMAT.format(f),
-                                I18n.translate("attribute.name." + entry.getKey())
-                            )
-                    );
-                } else if (d < 0.0) {
-                    f *= -1.0;
-                    list.add(
-                        Formatting.RED
-                            + I18n.translate(
-                                "attribute.modifier.take." + attributeModifier.getOperation(),
-                                MODIFIER_FORMAT.format(f),
-                                I18n.translate("attribute.name." + entry.getKey())
-                            )
-                    );
+                    if (d > 0.0) {
+                        list.add(
+                            Formatting.BLUE
+                                + " "
+                                + I18n.translate(
+                                    "attribute.modifier.plus." + attributeModifier.getOperation(),
+                                    MODIFIER_FORMAT.format(f),
+                                    I18n.translate("attribute.name." + entry.getKey())
+                                )
+                        );
+                    } else if (d < 0.0) {
+                        f *= -1.0;
+                        list.add(
+                            Formatting.RED
+                                + " "
+                                + I18n.translate(
+                                    "attribute.modifier.take." + attributeModifier.getOperation(),
+                                    MODIFIER_FORMAT.format(f),
+                                    I18n.translate("attribute.name." + entry.getKey())
+                                )
+                        );
+                    }
                 }
             }
         }
@@ -555,12 +559,12 @@ public final class ItemStack {
 
         if (this.hasNbt() && this.nbt.contains("CanDestroy", 9) && (j & 8) == 0) {
             NbtList nbtList3 = this.nbt.getList("CanDestroy", 8);
-            if (nbtList3.size() > 0) {
+            if (!nbtList3.isEmpty()) {
                 list.add("");
                 list.add(Formatting.GRAY + I18n.translate("item.canBreak"));
 
-                for (int o = 0; o < nbtList3.size(); o++) {
-                    Block block = Block.byKey(nbtList3.getString(o));
+                for (int q = 0; q < nbtList3.size(); q++) {
+                    Block block = Block.byKey(nbtList3.getString(q));
                     if (block != null) {
                         list.add(Formatting.DARK_GRAY + block.getName());
                     } else {
@@ -572,12 +576,12 @@ public final class ItemStack {
 
         if (this.hasNbt() && this.nbt.contains("CanPlaceOn", 9) && (j & 16) == 0) {
             NbtList nbtList4 = this.nbt.getList("CanPlaceOn", 8);
-            if (nbtList4.size() > 0) {
+            if (!nbtList4.isEmpty()) {
                 list.add("");
                 list.add(Formatting.GRAY + I18n.translate("item.canPlace"));
 
-                for (int p = 0; p < nbtList4.size(); p++) {
-                    Block block2 = Block.byKey(nbtList4.getString(p));
+                for (int r = 0; r < nbtList4.size(); r++) {
+                    Block block2 = Block.byKey(nbtList4.getString(r));
                     if (block2 != null) {
                         list.add(Formatting.DARK_GRAY + block2.getName());
                     } else {
@@ -625,7 +629,7 @@ public final class ItemStack {
 
         NbtList nbtList = this.nbt.getList("ench", 10);
         NbtCompound nbtCompound = new NbtCompound();
-        nbtCompound.putShort("id", (short)enchantment.id);
+        nbtCompound.putShort("id", (short)Enchantment.getId(enchantment));
         nbtCompound.putShort("lvl", (byte)i);
         nbtList.addElement(nbtCompound);
     }
@@ -670,7 +674,7 @@ public final class ItemStack {
         this.nbt.putInt("RepairCost", i);
     }
 
-    public Multimap<String, AttributeModifier> getAttributeModifiers() {
+    public Multimap<String, AttributeModifier> getAttributeModifiers(EquipmentSlot equipmentSlot) {
         Multimap<String, AttributeModifier> multimap;
         if (this.hasNbt() && this.nbt.contains("AttributeModifiers", 9)) {
             multimap = HashMultimap.create();
@@ -686,7 +690,7 @@ public final class ItemStack {
                 }
             }
         } else {
-            multimap = this.getItem().getDefaultAttributeModifiers();
+            multimap = this.getItem().getDefaultAttributeModifiers(equipmentSlot);
         }
 
         return multimap;

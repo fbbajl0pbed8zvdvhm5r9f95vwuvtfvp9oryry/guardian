@@ -4,6 +4,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class BookAndQuillItem extends Item {
@@ -12,10 +15,10 @@ public class BookAndQuillItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         playerEntity.openEditBookScreen(itemStack);
         playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
     public static boolean isValid(NbtCompound nbtCompound) {

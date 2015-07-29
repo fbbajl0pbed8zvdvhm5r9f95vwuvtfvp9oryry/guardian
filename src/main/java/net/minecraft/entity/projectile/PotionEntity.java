@@ -1,38 +1,33 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class PotionEntity extends ThrownEntity {
-    private ItemStack statusEffect;
+    private ItemStack statusEffect = PotionItem.setPotion(new ItemStack(Items.POTION), Potions.WATER);
 
     public PotionEntity(World world) {
         super(world);
     }
 
-    public PotionEntity(World world, LivingEntity livingEntity, int i) {
-        this(world, livingEntity, new ItemStack(Items.POTION, 1, i));
-    }
-
     public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack) {
         super(world, livingEntity);
         this.statusEffect = itemStack;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public PotionEntity(World world, double d, double e, double f, int i) {
-        this(world, d, e, f, new ItemStack(Items.POTION, 1, i));
     }
 
     public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
@@ -46,77 +41,65 @@ public class PotionEntity extends ThrownEntity {
     }
 
     @Override
-    protected float getPower() {
-        return 0.5F;
-    }
-
-    @Override
-    protected float getStartPitchOffset() {
-        return -20.0F;
-    }
-
-    public void setPotionValue(int i) {
-        if (this.statusEffect == null) {
-            this.statusEffect = new ItemStack(Items.POTION, 1, 0);
-        }
-
-        this.statusEffect.setDamage(i);
-    }
-
-    public int getStatusEffect() {
-        if (this.statusEffect == null) {
-            this.statusEffect = new ItemStack(Items.POTION, 1, 0);
-        }
-
-        return this.statusEffect.getMetadata();
-    }
-
-    @Override
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
-            List<StatusEffectInstance> list = Items.POTION.getPotionEffects(this.statusEffect);
-            if (list != null && !list.isEmpty()) {
-                Box box = this.getShape().grown(4.0, 2.0, 4.0);
-                List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
-                if (!list2.isEmpty()) {
-                    for (LivingEntity livingEntity : list2) {
-                        double d = this.squaredDistanceTo(livingEntity);
-                        if (d < 16.0) {
-                            double e = 1.0 - Math.sqrt(d) / 4.0;
-                            if (livingEntity == hitResult.entity) {
-                                e = 1.0;
-                            }
+            Potion potion = PotionItem.getPotion(this.statusEffect);
+            if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER) {
+                BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
+                this.extinguishFire(blockPos);
 
-                            for (StatusEffectInstance statusEffectInstance : list) {
-                                int i = statusEffectInstance.getId();
-                                if (StatusEffect.BY_ID[i].isInstant()) {
-                                    StatusEffect.BY_ID[i].affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance.getAmplifier(), e);
-                                } else {
-                                    int j = (int)(e * statusEffectInstance.getDuration() + 0.5);
-                                    if (j > 20) {
-                                        livingEntity.addStatusEffect(new StatusEffectInstance(i, j, statusEffectInstance.getAmplifier()));
+                for (Direction direction : Direction.Plane.HORIZONTAL) {
+                    this.extinguishFire(blockPos.offset(direction));
+                }
+
+                this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));
+                this.remove();
+            } else {
+                List<StatusEffectInstance> list = potion.getEffects();
+                if (!list.isEmpty()) {
+                    Box box = this.getShape().grown(4.0, 2.0, 4.0);
+                    List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, box);
+                    if (!list2.isEmpty()) {
+                        for (LivingEntity livingEntity : list2) {
+                            double d = this.squaredDistanceTo(livingEntity);
+                            if (d < 16.0) {
+                                double e = 1.0 - Math.sqrt(d) / 4.0;
+                                if (livingEntity == hitResult.entity) {
+                                    e = 1.0;
+                                }
+
+                                for (StatusEffectInstance statusEffectInstance : list) {
+                                    StatusEffect statusEffect = statusEffectInstance.getEffect();
+                                    if (statusEffect.isInstant()) {
+                                        statusEffect.affectHealth(this, this.getThrower(), livingEntity, statusEffectInstance.getAmplifier(), e);
+                                    } else {
+                                        int i = (int)(e * statusEffectInstance.getDuration() + 0.5);
+                                        if (i > 20) {
+                                            livingEntity.addStatusEffect(new StatusEffectInstance(statusEffect, i, statusEffectInstance.getAmplifier()));
+                                        }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            this.world.doEvent(2002, new BlockPos(this), this.getStatusEffect());
-            this.remove();
+                this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));
+                this.remove();
+            }
+        }
+    }
+
+    private void extinguishFire(BlockPos blockPos) {
+        if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
+            this.world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState().set(LiquidBlock.LEVEL, 7), 2);
         }
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        if (nbtCompound.contains("Potion", 10)) {
-            this.statusEffect = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
-        } else {
-            this.setPotionValue(nbtCompound.getInt("potionValue"));
-        }
-
+        this.statusEffect = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
         if (this.statusEffect == null) {
             this.remove();
         }
@@ -128,6 +111,10 @@ public class PotionEntity extends ThrownEntity {
         if (this.statusEffect != null) {
             nbtCompound.put("Potion", this.statusEffect.writeNbt(new NbtCompound()));
         }
+    }
+
+    public ItemStack getStatusEffect() {
+        return this.statusEffect;
     }
 }
 

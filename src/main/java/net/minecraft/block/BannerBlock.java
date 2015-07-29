@@ -23,7 +23,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class BannerBlock extends BlockWithBlockEntity {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
 
     protected BannerBlock() {
@@ -110,22 +110,34 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
         if (blockEntity instanceof BannerBlockEntity) {
             BannerBlockEntity bannerBlockEntity = (BannerBlockEntity)blockEntity;
-            ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
+            ItemStack itemStack2 = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
             NbtCompound nbtCompound = new NbtCompound();
             BannerBlockEntity.writeNbt(nbtCompound, bannerBlockEntity.getBase(), bannerBlockEntity.getPatternsNbt());
-            itemStack.addToNbt("BlockEntityTag", nbtCompound);
-            dropItem(world, blockPos, itemStack);
+            itemStack2.addToNbt("BlockEntityTag", nbtCompound);
+            dropItem(world, blockPos, itemStack2);
         } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, null, itemStack);
         }
     }
 
     public static class Standing extends BannerBlock {
         public Standing() {
             this.setDefaultState(this.stateDefinition.any().set(ROTATION, 0));
+        }
+
+        @Override
+        public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+            return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, rotation.apply(blockState.get(ROTATION), 16));
+        }
+
+        @Override
+        public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+            return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, mirror.apply(blockState.get(ROTATION), 16));
         }
 
         @Override
@@ -157,6 +169,16 @@ public class BannerBlock extends BlockWithBlockEntity {
     public static class Wall extends BannerBlock {
         public Wall() {
             this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        }
+
+        @Override
+        public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+            return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+        }
+
+        @Override
+        public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+            return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
         }
 
         @Override

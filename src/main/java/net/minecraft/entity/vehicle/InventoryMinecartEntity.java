@@ -9,6 +9,7 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider {
@@ -155,7 +156,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (!this.world.isClient) {
             playerEntity.openChestMenu(this);
         }

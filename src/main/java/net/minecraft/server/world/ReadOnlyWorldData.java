@@ -8,6 +8,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class ReadOnlyWorldData extends WorldData {
@@ -218,6 +219,16 @@ public class ReadOnlyWorldData extends WorldData {
 
     @Override
     public void setDifficultyLocked(boolean bl) {
+    }
+
+    @Override
+    public void setDimensionData(DimensionType dimensionType, NbtCompound nbtCompound) {
+        this.properties.setDimensionData(dimensionType, nbtCompound);
+    }
+
+    @Override
+    public NbtCompound getDimensionData(DimensionType dimensionType) {
+        return this.properties.getDimensionData(dimensionType);
     }
 }
 

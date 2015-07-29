@@ -197,7 +197,7 @@ public interface Text extends Iterable<Text> {
         }
 
         public static Text fromJson(String string) {
-            return GSON.fromJson(string, Text.class);
+            return JsonUtils.fromJson(GSON, string, Text.class);
         }
 
         static {

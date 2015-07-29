@@ -170,7 +170,7 @@ public class FishingBobberEntity extends Entity {
             this.setRotation(this.yaw, this.pitch);
         } else {
             if (!this.world.isClient) {
-                ItemStack itemStack = this.thrower.getItemInHand();
+                ItemStack itemStack = this.thrower.getItemInMainHand();
                 if (this.thrower.removed
                     || !this.thrower.isAlive()
                     || itemStack == null
@@ -499,7 +499,7 @@ public class FishingBobberEntity extends Entity {
 
     private ItemStack getResult() {
         float f = this.world.random.nextFloat();
-        int i = EnchantmentHelper.getLuckOfTheSeaLevel(this.thrower);
+        int i = EnchantmentHelper.hasSilkTouch(this.thrower);
         int j = EnchantmentHelper.getLureLevel(this.thrower);
         float g = 0.1F - i * 0.025F - j * 0.01F;
         float h = 0.05F + i * 0.01F - j * 0.01F;

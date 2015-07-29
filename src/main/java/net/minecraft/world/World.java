@@ -928,13 +928,14 @@ public abstract class World implements WorldView {
         List<Entity> list2 = this.getEntities(entity, box.grown(d, d, d));
 
         for (int r = 0; r < list2.size(); r++) {
-            if (entity.rider != list2 && entity.vehicle != list2) {
-                Box box2 = list2.get(r).getCollisionShape();
+            Entity entity2 = list2.get(r);
+            if (entity.rider != entity2 && entity.vehicle != entity2) {
+                Box box2 = entity2.getCollisionShape();
                 if (box2 != null && box2.intersects(box)) {
                     list.add(box2);
                 }
 
-                box2 = entity.getCollisionAgainstShape(list2.get(r));
+                box2 = entity.getCollisionAgainstShape(entity2);
                 if (box2 != null && box2.intersects(box)) {
                     list.add(box2);
                 }
@@ -2407,6 +2408,46 @@ public abstract class World implements WorldView {
         return false;
     }
 
+    public PlayerEntity getNearestPlayer(Entity entity, double d, double e) {
+        return this.getNearestPlayer(entity.x, entity.y, entity.z, d, e);
+    }
+
+    public PlayerEntity getNearestPlayer(BlockPos blockPos, double d, double e) {
+        return this.getNearestPlayer(blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, d, e);
+    }
+
+    public PlayerEntity getNearestPlayer(double d, double e, double f, double g, double h) {
+        double i = -1.0;
+        PlayerEntity playerEntity = null;
+
+        for (int j = 0; j < this.players.size(); j++) {
+            PlayerEntity playerEntity2 = this.players.get(j);
+            if (!playerEntity2.abilities.invulnerable && playerEntity2.isAlive() && !playerEntity2.isSpectator()) {
+                double k = playerEntity2.squaredDistanceTo(d, playerEntity2.y, f);
+                double l = g;
+                if (playerEntity2.isSneaking()) {
+                    l *= 0.8F;
+                }
+
+                if (playerEntity2.isInvisible()) {
+                    float m = playerEntity2.getArmorEquippedRatio();
+                    if (m < 0.1F) {
+                        m = 0.1F;
+                    }
+
+                    l *= 0.7F * m;
+                }
+
+                if ((h < 0.0 || Math.abs(playerEntity2.y - e) < h * h) && (g < 0.0 || k < l * l) && (i == -1.0 || k < i)) {
+                    i = k;
+                    playerEntity = playerEntity2;
+                }
+            }
+        }
+
+        return playerEntity;
+    }
+
     public PlayerEntity getPlayer(String string) {
         for (int i = 0; i < this.players.size(); i++) {
             PlayerEntity playerEntity = this.players.get(i);
@@ -2429,21 +2470,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
-    }
-
     public void checkSessionLock() throws SessionLockException {
         this.storage.checkSessionLock();
     }
 
-    public long getSeed() {
-        return this.data.getSeed();
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long l) {
         this.data.setTime(l);
+    }
+
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2471,10 +2512,6 @@ public abstract class World implements WorldView {
         this.data.setSpawnPoint(blockPos);
     }
 
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -2490,6 +2527,10 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
+    }
+
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -2522,24 +2563,24 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    public float getRain(float f) {
-        return this.prevRain + (this.rain - this.prevRain) * f;
-    }
-
-    public boolean isThundering() {
-        return this.getThunder(1.0F) > 0.9;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setRain(float f) {
         this.prevRain = f;
         this.rain = f;
+    }
+
+    public boolean isThundering() {
+        return this.getThunder(1.0F) > 0.9;
     }
 
     public boolean isRaining() {
@@ -2628,17 +2669,6 @@ public abstract class World implements WorldView {
         return this.getChunkSource().findNearestStructure(this, string, blockPos);
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -2662,6 +2692,17 @@ public abstract class World implements WorldView {
         return crashReportCategory;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -2677,12 +2718,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
@@ -2726,13 +2767,13 @@ public abstract class World implements WorldView {
         this.ambientDarkness = i;
     }
 
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
+    }
+
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     public boolean isSearchingSpawnPoint() {

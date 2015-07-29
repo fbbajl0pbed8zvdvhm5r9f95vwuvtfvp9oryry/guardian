@@ -355,7 +355,7 @@ public class CreateWorldScreen extends Screen {
             this.buttonClicked(this.buttons.get(0));
         }
 
-        this.buttons.get(0).active = this.displayNameField.getText().length() > 0;
+        this.buttons.get(0).active = !this.displayNameField.getText().isEmpty();
         this.getSaveDirectoryName();
     }
 

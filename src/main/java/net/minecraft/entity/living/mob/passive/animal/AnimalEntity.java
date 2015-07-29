@@ -14,6 +14,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public abstract class AnimalEntity extends PassiveEntity implements SpawnableEntity {
@@ -117,8 +118,7 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null) {
             if (this.isBreedingItem(itemStack) && this.getBreedingAge() == 0 && this.inLoveTimer <= 0) {
                 this.eat(playerEntity, itemStack);
@@ -133,15 +133,12 @@ public abstract class AnimalEntity extends PassiveEntity implements SpawnableEnt
             }
         }
 
-        return super.interactMob(playerEntity);
+        return super.interactMob(playerEntity, interactionHand, itemStack);
     }
 
     protected void eat(PlayerEntity playerEntity, ItemStack itemStack) {
         if (!playerEntity.abilities.creativeMode) {
             itemStack.size--;
-            if (itemStack.size <= 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
-            }
         }
     }
 

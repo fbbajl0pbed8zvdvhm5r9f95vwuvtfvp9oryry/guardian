@@ -17,7 +17,7 @@ public class HealthCriterion extends GenericCriterion {
             f += playerEntity.getHealth() + playerEntity.getAbsorption();
         }
 
-        if (list.size() > 0) {
+        if (!list.isEmpty()) {
             f /= list.size();
         }
 

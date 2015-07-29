@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
@@ -31,13 +32,15 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
         playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
         playerEntity.addFatigue(0.025F);
-        if (this.hasSilkTouchDrops() && EnchantmentHelper.hasSilkTouch(playerEntity)) {
-            ItemStack itemStack = this.getSilkTouchDrop(blockState);
-            if (itemStack != null) {
-                dropItem(world, blockPos, itemStack);
+        if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
+            ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
+            if (itemStack2 != null) {
+                dropItem(world, blockPos, itemStack2);
             }
         } else {
             if (world.dimension.yeetsWater()) {
@@ -45,7 +48,7 @@ public class IceBlock extends TransparentBlock {
                 return;
             }
 
-            int i = EnchantmentHelper.getFortuneLevel(playerEntity);
+            int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
             this.dropItems(world, blockPos, blockState, i);
             Material material = world.getBlockState(blockPos.down()).getBlock().getMaterial();
             if (material.blocksMovement() || material.isLiquid()) {

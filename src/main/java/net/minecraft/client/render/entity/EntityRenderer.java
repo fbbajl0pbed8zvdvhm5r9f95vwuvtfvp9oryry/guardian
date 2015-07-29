@@ -56,7 +56,7 @@ public abstract class EntityRenderer<T extends Entity> {
         return entity.shouldShowNameTag() && entity.hasCustomName();
     }
 
-    protected void renderNameTag(T entity, double d, double e, double f, String string, float g, double h) {
+    protected void renderNameTag(T entity, double d, double e, double f, String string, double g) {
         this.renderNameTag(entity, string, d, e, f, 64);
     }
 
@@ -261,40 +261,42 @@ public abstract class EntityRenderer<T extends Entity> {
     protected void renderNameTag(T entity, String string, double d, double e, double f, int i) {
         double g = entity.squaredDistanceTo(this.dispatcher.camera);
         if (!(g > i * i)) {
-            TextRenderer textRenderer = this.getTextRenderer();
-            float h = 1.6F;
-            float j = 0.016666668F * h;
+            boolean bl = entity.isSneaking();
             GlStateManager.pushMatrix();
-            GlStateManager.translatef((float)d + 0.0F, (float)e + entity.height + 0.5F, (float)f);
+            float h = bl ? 0.25F : 0.0F;
+            GlStateManager.translatef((float)d, (float)e + entity.height + 0.5F - h, (float)f);
             GL11.glNormal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
-            GlStateManager.scalef(-j, -j, j);
+            GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+            GlStateManager.scalef(-0.025F, -0.025F, 0.025F);
             GlStateManager.disableLighting();
             GlStateManager.depthMask(false);
-            GlStateManager.disableDepthTest();
-            GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            Tesselator tesselator = Tesselator.getInstance();
-            BufferBuilder bufferBuilder = tesselator.getBuffer();
-            int k = 0;
-            if (string.equals("deadmau5")) {
-                k = -10;
+            if (!bl) {
+                GlStateManager.disableDepthTest();
             }
 
-            int l = textRenderer.getWidth(string) / 2;
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            int j = string.equals("deadmau5") ? -10 : 0;
+            TextRenderer textRenderer = this.getTextRenderer();
+            int k = textRenderer.getWidth(string) / 2;
             GlStateManager.disableTexture();
+            Tesselator tesselator = Tesselator.getInstance();
+            BufferBuilder bufferBuilder = tesselator.getBuffer();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_COLOR);
-            bufferBuilder.vertex(-l - 1, -1 + k, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(-l - 1, 8 + k, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(l + 1, 8 + k, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
-            bufferBuilder.vertex(l + 1, -1 + k, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+            bufferBuilder.vertex(-k - 1, -1 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+            bufferBuilder.vertex(-k - 1, 8 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+            bufferBuilder.vertex(k + 1, 8 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
+            bufferBuilder.vertex(k + 1, -1 + j, 0.0).color(0.0F, 0.0F, 0.0F, 0.25F).nextVertex();
             tesselator.end();
             GlStateManager.enableTexture();
-            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, k, 553648127);
-            GlStateManager.enableDepthTest();
+            if (!bl) {
+                textRenderer.draw(string, -textRenderer.getWidth(string) / 2, j, 553648127);
+                GlStateManager.enableDepthTest();
+            }
+
             GlStateManager.depthMask(true);
-            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, k, -1);
+            textRenderer.draw(string, -textRenderer.getWidth(string) / 2, j, bl ? 553648127 : -1);
             GlStateManager.enableLighting();
             GlStateManager.disableBlend();
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);

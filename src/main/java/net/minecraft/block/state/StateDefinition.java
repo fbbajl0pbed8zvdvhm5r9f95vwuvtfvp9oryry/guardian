@@ -1,61 +1,80 @@
 package net.minecraft.block.state;
 
 import com.google.common.base.Function;
-import com.google.common.base.Joiner;
 import com.google.common.base.Objects;
 import com.google.common.collect.HashBasedTable;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSortedMap;
 import com.google.common.collect.ImmutableTable;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Table;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Pattern;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.util.IterableBuilder;
 import net.minecraft.util.MapBuilder;
 
 public class StateDefinition {
-    private static final Joiner PROPERTY_JOINER = Joiner.on(", ");
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
     private static final Function<Property, String> PROPERTY_TO_STRING = new Function<Property, String>() {
         public String apply(Property property) {
             return property == null ? "<NULL>" : property.getName();
         }
     };
     private final Block block;
-    private final ImmutableList<Property> properties;
+    private final ImmutableSortedMap<String, Property> properties;
     private final ImmutableList<BlockState> states;
 
     public StateDefinition(Block block, Property... propertys) {
         this.block = block;
-        Arrays.sort(propertys, new Comparator<Property>() {
-            public int compare(Property property, Property property2) {
-                return property.getName().compareTo(property2.getName());
-            }
-        });
-        this.properties = ImmutableList.copyOf(propertys);
-        Map<Map<Property, Comparable>, StateDefinition.BlockStateImpl> map = Maps.newLinkedHashMap();
+        Map<String, Property> map = Maps.newHashMap();
+
+        for (Property property : propertys) {
+            validateProperty(block, property);
+            map.put(property.getName(), property);
+        }
+
+        this.properties = ImmutableSortedMap.copyOf(map);
+        Map<Map<Property, Comparable>, StateDefinition.BlockStateImpl> map2 = Maps.newLinkedHashMap();
         List<StateDefinition.BlockStateImpl> list = Lists.newArrayList();
 
         for (List<Comparable> list2 : IterableBuilder.iterableIterableToListIterable(this.collectValues())) {
-            Map<Property, Comparable> map2 = MapBuilder.linkedHashMap(this.properties, list2);
-            StateDefinition.BlockStateImpl blockStateImpl = new StateDefinition.BlockStateImpl(block, ImmutableMap.copyOf(map2));
-            map.put(map2, blockStateImpl);
+            Map<Property, Comparable> map3 = MapBuilder.linkedHashMap(this.properties.values(), list2);
+            StateDefinition.BlockStateImpl blockStateImpl = new StateDefinition.BlockStateImpl(block, ImmutableMap.copyOf(map3));
+            map2.put(map3, blockStateImpl);
             list.add(blockStateImpl);
         }
 
         for (StateDefinition.BlockStateImpl blockStateImpl2 : list) {
-            blockStateImpl2.findNeighbors(map);
+            blockStateImpl2.findNeighbors(map2);
         }
 
         this.states = ImmutableList.copyOf(list);
+    }
+
+    public static String validateProperty(Block block, Property property) {
+        String string = property.getName();
+        if (!NAME_PATTERN.matcher(string).matches()) {
+            throw new IllegalArgumentException("Block: " + block.getClass() + " has invalidly named property: " + string);
+        }
+
+        for (Comparable comparable : property.values()) {
+            String string2 = property.getName(comparable);
+            if (!NAME_PATTERN.matcher(string2).matches()) {
+                throw new IllegalArgumentException("Block: " + block.getClass() + " has property: " + string + " with invalidly named value: " + string2);
+            }
+        }
+
+        return string;
     }
 
     public ImmutableList<BlockState> all() {
@@ -65,8 +84,8 @@ public class StateDefinition {
     private List<Iterable<Comparable>> collectValues() {
         List<Iterable<Comparable>> list = Lists.newArrayList();
 
-        for (int i = 0; i < this.properties.size(); i++) {
-            list.add(this.properties.get(i).values());
+        for (Property property : this.properties.values()) {
+            list.add(property.values());
         }
 
         return list;
@@ -81,15 +100,20 @@ public class StateDefinition {
     }
 
     public Collection<Property> properties() {
-        return this.properties;
+        return this.properties.values();
     }
 
     @Override
     public String toString() {
         return Objects.toStringHelper(this)
             .add("block", Block.REGISTRY.getKey(this.block))
-            .add("properties", Iterables.transform(this.properties, PROPERTY_TO_STRING))
+            .add("properties", Iterables.transform(this.properties.values(), PROPERTY_TO_STRING))
             .toString();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public Property getProperty(String string) {
+        return this.properties.get(string);
     }
 
     static class BlockStateImpl extends AbstractBlockState {

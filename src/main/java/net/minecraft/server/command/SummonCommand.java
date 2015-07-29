@@ -91,7 +91,10 @@ public class SummonCommand extends AbstractCommand {
                 ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
             }
 
-            world.addEntity(entity);
+            if (!world.addEntity(entity)) {
+                throw new CommandException("commands.summon.failed");
+            }
+
             Entity entity2 = entity;
 
             for (NbtCompound nbtCompound2 = nbtCompound;

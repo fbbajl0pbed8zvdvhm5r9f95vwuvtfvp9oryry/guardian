@@ -1,7 +1,7 @@
 package net.minecraft.client.render.block;
 
+import com.google.common.collect.Iterables;
 import java.util.BitSet;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -36,10 +36,9 @@ public class BlockModelRenderer {
         boolean bl2 = Minecraft.isAmbientOcclusionEnabled() && blockState.getBlock().getLight() == 0 && bakedModel.useAmbientOcclusion();
 
         try {
-            Block block = blockState.getBlock();
             return bl2
-                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, block, blockPos, bufferBuilder, bl)
-                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, block, blockPos, bufferBuilder, bl);
+                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl)
+                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -50,27 +49,28 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, Block block, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
     ) {
+        Block block = blockState.getBlock();
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(direction);
-            if (!list.isEmpty()) {
+            Iterable<BakedQuad> iterable = bakedModel.getQuads(blockState, blockPos, direction);
+            if (!Iterables.isEmpty(iterable)) {
                 BlockPos blockPos2 = blockPos.offset(direction);
                 if (!bl || block.shouldRenderFace(worldView, blockPos2, direction)) {
-                    this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, list, fs, bitSet, ambientOcclusionFace);
+                    this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, iterable, fs, bitSet, ambientOcclusionFace);
                     bl2 = true;
                 }
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads();
-        if (list2.size() > 0) {
-            this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, list2, fs, bitSet, ambientOcclusionFace);
+        Iterable<BakedQuad> iterable2 = bakedModel.getQuads(blockState, blockPos);
+        if (!Iterables.isEmpty(iterable2)) {
+            this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, iterable2, fs, bitSet, ambientOcclusionFace);
             bl2 = true;
         }
 
@@ -78,26 +78,27 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithoutAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, Block block, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
     ) {
+        Block block = blockState.getBlock();
         boolean bl2 = false;
         BitSet bitSet = new BitSet(3);
 
         for (Direction direction : Direction.values()) {
-            List<BakedQuad> list = bakedModel.getQuads(direction);
-            if (!list.isEmpty()) {
+            Iterable<BakedQuad> iterable = bakedModel.getQuads(blockState, blockPos, direction);
+            if (!Iterables.isEmpty(iterable)) {
                 BlockPos blockPos2 = blockPos.offset(direction);
                 if (!bl || block.shouldRenderFace(worldView, blockPos2, direction)) {
                     int k = block.getLightColor(worldView, blockPos2);
-                    this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, direction, k, false, bufferBuilder, list, bitSet);
+                    this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, direction, k, false, bufferBuilder, iterable, bitSet);
                     bl2 = true;
                 }
             }
         }
 
-        List<BakedQuad> list2 = bakedModel.getQuads();
-        if (list2.size() > 0) {
-            this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, null, -1, true, bufferBuilder, list2, bitSet);
+        Iterable<BakedQuad> iterable2 = bakedModel.getQuads(blockState, blockPos);
+        if (!Iterables.isEmpty(iterable2)) {
+            this.tesselateFaceWithoutAmbientOcclusion(worldView, block, blockPos, null, -1, true, bufferBuilder, iterable2, bitSet);
             bl2 = true;
         }
 
@@ -109,7 +110,7 @@ public class BlockModelRenderer {
         Block block,
         BlockPos blockPos,
         BufferBuilder bufferBuilder,
-        List<BakedQuad> list,
+        Iterable<BakedQuad> iterable,
         float[] fs,
         BitSet bitSet,
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace
@@ -127,7 +128,7 @@ public class BlockModelRenderer {
             }
         }
 
-        for (BakedQuad bakedQuad : list) {
+        for (BakedQuad bakedQuad : iterable) {
             this.computeFaceShape(block, bakedQuad.getVertices(), bakedQuad.getFace(), fs, bitSet);
             ambientOcclusionFace.compute(worldView, block, blockPos, bakedQuad.getFace(), fs, bitSet);
             bufferBuilder.vertices(bakedQuad.getVertices());
@@ -238,7 +239,7 @@ public class BlockModelRenderer {
         int i,
         boolean bl,
         BufferBuilder bufferBuilder,
-        List<BakedQuad> list,
+        Iterable<BakedQuad> iterable,
         BitSet bitSet
     ) {
         double d = blockPos.getX();
@@ -257,7 +258,7 @@ public class BlockModelRenderer {
             }
         }
 
-        for (BakedQuad bakedQuad : list) {
+        for (BakedQuad bakedQuad : iterable) {
             if (bl) {
                 this.computeFaceShape(block, bakedQuad.getVertices(), bakedQuad.getFace(), null, bitSet);
                 i = bitSet.get(0) ? block.getLightColor(worldView, blockPos.offset(bakedQuad.getFace())) : block.getLightColor(worldView, blockPos);
@@ -285,11 +286,15 @@ public class BlockModelRenderer {
     }
 
     public void render(BakedModel bakedModel, float f, float g, float h, float i) {
+        this.render(null, bakedModel, f, g, h, i);
+    }
+
+    public void render(BlockState blockState, BakedModel bakedModel, float f, float g, float h, float i) {
         for (Direction direction : Direction.values()) {
-            this.renderQuads(f, g, h, i, bakedModel.getQuads(direction));
+            this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null, direction));
         }
 
-        this.renderQuads(f, g, h, i, bakedModel.getQuads());
+        this.renderQuads(f, g, h, i, bakedModel.getQuads(blockState, null));
     }
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
@@ -308,14 +313,14 @@ public class BlockModelRenderer {
             GlStateManager.color4f(f, f, f, 1.0F);
         }
 
-        this.render(bakedModel, f, g, h, j);
+        this.render(blockState, bakedModel, f, g, h, j);
     }
 
-    private void renderQuads(float f, float g, float h, float i, List<BakedQuad> list) {
+    private void renderQuads(float f, float g, float h, float i, Iterable<BakedQuad> iterable) {
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
 
-        for (BakedQuad bakedQuad : list) {
+        for (BakedQuad bakedQuad : iterable) {
             bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
             bufferBuilder.vertices(bakedQuad.getVertices());
             if (bakedQuad.hasTint()) {

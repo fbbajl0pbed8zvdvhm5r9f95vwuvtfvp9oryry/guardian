@@ -8,10 +8,12 @@ import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -78,25 +80,6 @@ public class LeverBlock extends Block {
             : blockState;
     }
 
-    public static int getMetadataUnpowered(Direction direction) {
-        switch (direction) {
-            case DOWN:
-                return 0;
-            case UP:
-                return 5;
-            case NORTH:
-                return 4;
-            case SOUTH:
-                return 3;
-            case WEST:
-                return 2;
-            case EAST:
-                return 1;
-            default:
-                return -1;
-        }
-    }
-
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         if (this.canSurviveOrBreak(world, blockPos, blockState) && !canSurvive(world, blockPos, blockState.get(FACING).getAttachmentDirection().getOpposite())) {
@@ -144,7 +127,18 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (world.isClient) {
             return true;
         }
@@ -202,6 +196,74 @@ public class LeverBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case CLOCKWISE_180:
+                switch ((LeverBlock.Facing)blockState.get(FACING)) {
+                    case EAST:
+                        return blockState.set(FACING, LeverBlock.Facing.WEST);
+                    case WEST:
+                        return blockState.set(FACING, LeverBlock.Facing.EAST);
+                    case SOUTH:
+                        return blockState.set(FACING, LeverBlock.Facing.NORTH);
+                    case NORTH:
+                        return blockState.set(FACING, LeverBlock.Facing.SOUTH);
+                    default:
+                        return blockState;
+                }
+            case COUNTERCLOCKWISE_90:
+                switch ((LeverBlock.Facing)blockState.get(FACING)) {
+                    case EAST:
+                        return blockState.set(FACING, LeverBlock.Facing.NORTH);
+                    case WEST:
+                        return blockState.set(FACING, LeverBlock.Facing.SOUTH);
+                    case SOUTH:
+                        return blockState.set(FACING, LeverBlock.Facing.EAST);
+                    case NORTH:
+                        return blockState.set(FACING, LeverBlock.Facing.WEST);
+                    case UP_Z:
+                        return blockState.set(FACING, LeverBlock.Facing.UP_X);
+                    case UP_X:
+                        return blockState.set(FACING, LeverBlock.Facing.UP_Z);
+                    case DOWN_X:
+                        return blockState.set(FACING, LeverBlock.Facing.DOWN_Z);
+                    case DOWN_Z:
+                        return blockState.set(FACING, LeverBlock.Facing.DOWN_X);
+                }
+            case CLOCKWISE_90:
+                switch ((LeverBlock.Facing)blockState.get(FACING)) {
+                    case EAST:
+                        return blockState.set(FACING, LeverBlock.Facing.SOUTH);
+                    case WEST:
+                        return blockState.set(FACING, LeverBlock.Facing.NORTH);
+                    case SOUTH:
+                        return blockState.set(FACING, LeverBlock.Facing.WEST);
+                    case NORTH:
+                        return blockState.set(FACING, LeverBlock.Facing.EAST);
+                    case UP_Z:
+                        return blockState.set(FACING, LeverBlock.Facing.UP_X);
+                    case UP_X:
+                        return blockState.set(FACING, LeverBlock.Facing.UP_Z);
+                    case DOWN_X:
+                        return blockState.set(FACING, LeverBlock.Facing.DOWN_Z);
+                    case DOWN_Z:
+                        return blockState.set(FACING, LeverBlock.Facing.DOWN_X);
+                }
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING).getAttachmentDirection()));
     }
 
     @Override

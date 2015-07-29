@@ -28,7 +28,7 @@ public class ProjectileDamageSource extends EntityDamageSource {
     @Override
     public Text getDeathMessage(LivingEntity livingEntity) {
         Text text = this.shooter == null ? this.source.getDisplayName() : this.shooter.getDisplayName();
-        ItemStack itemStack = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getDisplayItemInHand() : null;
+        ItemStack itemStack = this.shooter instanceof LivingEntity ? ((LivingEntity)this.shooter).getItemInMainHand() : null;
         String string = "death.attack." + this.name;
         String string2 = string + ".item";
         return itemStack != null && itemStack.hasCustomHoverName() && I18n.hasTranslation(string2)

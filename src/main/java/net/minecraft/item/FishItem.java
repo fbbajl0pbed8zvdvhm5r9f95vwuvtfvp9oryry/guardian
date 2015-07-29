@@ -5,9 +5,8 @@ import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.living.effect.PotionHelper;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.world.World;
 
@@ -32,17 +31,12 @@ public class FishItem extends FoodItem {
     }
 
     @Override
-    public String asPotionIngredient(ItemStack itemStack) {
-        return FishItem.Type.byItem(itemStack) == FishItem.Type.PUFFERFISH ? PotionHelper.PUFFERFISH : null;
-    }
-
-    @Override
     protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         FishItem.Type type = FishItem.Type.byItem(itemStack);
         if (type == FishItem.Type.PUFFERFISH) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.POISON.id, 1200, 3));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.HUNGER.id, 300, 2));
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffect.NAUSEA.id, 300, 1));
+            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 1200, 3));
+            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 300, 2));
+            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 300, 1));
         }
 
         super.addEatEffects(itemStack, world, playerEntity);

@@ -4,11 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 
 @Environment(EnvType.CLIENT)
-public class SkeletonModel extends ZombieModel {
+public class SkeletonModel extends HumanoidModel {
     public SkeletonModel() {
         this(0.0F, false);
     }
@@ -35,13 +40,41 @@ public class SkeletonModel extends ZombieModel {
 
     @Override
     public void prepare(LivingEntity livingEntity, float f, float g, float h) {
-        this.aimingBow = ((SkeletonEntity)livingEntity).getType() == 1;
+        this.rightArmPose = HumanoidModel.ArmPose.EMPTY;
+        this.leftArmPose = HumanoidModel.ArmPose.EMPTY;
+        ItemStack itemStack = livingEntity.getItemInHand(InteractionHand.MAIN_HAND);
+        if (itemStack != null && itemStack.getItem() == Items.BOW && ((SkeletonEntity)livingEntity).isAggressive()) {
+            if (livingEntity.getMainArm() == Arm.RIGHT) {
+                this.rightArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+            } else {
+                this.leftArmPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
+            }
+        }
+
         super.prepare(livingEntity, f, g, h);
     }
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
+        ItemStack itemStack = ((LivingEntity)entity).getItemInMainHand();
+        SkeletonEntity skeletonEntity = (SkeletonEntity)entity;
+        if (skeletonEntity.isAggressive() && (itemStack == null || itemStack.getItem() != Items.BOW)) {
+            float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
+            float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
+            this.rightArm.rotationZ = 0.0F;
+            this.leftArm.rotationZ = 0.0F;
+            this.rightArm.rotationY = -(0.1F - l * 0.6F);
+            this.leftArm.rotationY = 0.1F - l * 0.6F;
+            this.rightArm.rotationX = (float) (-Math.PI / 2);
+            this.leftArm.rotationX = (float) (-Math.PI / 2);
+            this.rightArm.rotationX -= l * 1.2F - m * 0.4F;
+            this.leftArm.rotationX -= l * 1.2F - m * 0.4F;
+            this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
+            this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
+            this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
+        }
     }
 }
 

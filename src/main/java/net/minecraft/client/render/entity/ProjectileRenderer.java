@@ -39,7 +39,7 @@ public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
         float n = 0.5F;
         float o = 0.25F;
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
         bufferBuilder.vertex(-0.5, -0.25, 0.0).texture(i, l).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, -0.25, 0.0).texture(j, l).normal(0.0F, 1.0F, 0.0F).nextVertex();

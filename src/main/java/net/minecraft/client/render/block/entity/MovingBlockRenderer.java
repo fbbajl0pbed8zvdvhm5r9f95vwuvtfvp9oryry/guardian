@@ -51,9 +51,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
             World world = this.getWorld();
             if (block == Blocks.PISTON_HEAD && movingBlockEntity.getProgress(g) < 0.5F) {
                 blockState = blockState.set(PistonHeadBlock.SHORT, true);
-                this.blockRenderDispatcher
-                    .getModelRenderer()
-                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, true);
+                this.m_32018801(blockPos, blockState, bufferBuilder, world, true);
             } else if (movingBlockEntity.isSource() && !movingBlockEntity.isExtending()) {
                 PistonHeadBlock.Type type = block == Blocks.STICKY_PISTON ? PistonHeadBlock.Type.STICKY : PistonHeadBlock.Type.DEFAULT;
                 BlockState blockState2 = Blocks.PISTON_HEAD
@@ -61,24 +59,24 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                     .set(PistonHeadBlock.TYPE, type)
                     .set(PistonHeadBlock.FACING, blockState.get(PistonBaseBlock.FACING));
                 blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
-                this.blockRenderDispatcher
-                    .getModelRenderer()
-                    .render(world, this.blockRenderDispatcher.getModel(blockState2, world, blockPos), blockState2, blockPos, bufferBuilder, true);
+                this.m_32018801(blockPos, blockState2, bufferBuilder, world, true);
                 bufferBuilder.offset((float)d - blockPos.getX(), (float)e - blockPos.getY(), (float)f - blockPos.getZ());
                 blockState.set(PistonBaseBlock.EXTENDED, true);
-                this.blockRenderDispatcher
-                    .getModelRenderer()
-                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, true);
+                this.m_32018801(blockPos, blockState, bufferBuilder, world, true);
             } else {
-                this.blockRenderDispatcher
-                    .getModelRenderer()
-                    .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, false);
+                this.m_32018801(blockPos, blockState, bufferBuilder, world, false);
             }
 
             bufferBuilder.offset(0.0, 0.0, 0.0);
             tesselator.end();
             Lighting.turnOn();
         }
+    }
+
+    private boolean m_32018801(BlockPos blockPos, BlockState blockState, BufferBuilder bufferBuilder, World world, boolean bl) {
+        return this.blockRenderDispatcher
+            .getModelRenderer()
+            .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, bl);
     }
 }
 

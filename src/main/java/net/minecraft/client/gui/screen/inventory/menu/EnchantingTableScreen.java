@@ -192,43 +192,33 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
 
         for (int l = 0; l < 3; l++) {
             int m = this.menu.enchantingCosts[l];
-            int n = this.menu.enchantmentClues[l];
+            Enchantment enchantment = Enchantment.byId(this.menu.enchantmentClues[l]);
+            int n = this.menu.levelClues[l];
             int o = l + 1;
-            if (this.isMouseInRegion(60, 14 + 19 * l, 108, 17, i, j) && m > 0 && n >= 0) {
+            if (this.isMouseInRegion(60, 14 + 19 * l, 108, 17, i, j) && m > 0 && n >= 0 && enchantment != null) {
                 List<String> list = Lists.newArrayList();
-                if (n >= 0 && Enchantment.byId(n & 0xFF) != null) {
-                    String string = Enchantment.byId(n & 0xFF).getName((n & 0xFF00) >> 8);
-                    list.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", string));
-                }
-
+                list.add(Formatting.WHITE.toString() + Formatting.ITALIC.toString() + I18n.translate("container.enchant.clue", enchantment.getName(n)));
                 if (!bl) {
-                    if (n >= 0) {
-                        list.add("");
-                    }
-
+                    list.add("");
                     if (this.minecraft.player.xpLevel < m) {
                         list.add(Formatting.RED.toString() + "Level Requirement: " + this.menu.enchantingCosts[l]);
                     } else {
-                        String string2 = "";
+                        String string;
                         if (o == 1) {
-                            string2 = I18n.translate("container.enchant.lapis.one");
+                            string = I18n.translate("container.enchant.lapis.one");
                         } else {
-                            string2 = I18n.translate("container.enchant.lapis.many", o);
+                            string = I18n.translate("container.enchant.lapis.many", o);
                         }
 
-                        if (k >= o) {
-                            list.add(Formatting.GRAY.toString() + "" + string2);
-                        } else {
-                            list.add(Formatting.RED.toString() + "" + string2);
-                        }
-
+                        Formatting formatting = k >= o ? Formatting.GRAY : Formatting.RED;
+                        list.add(formatting.toString() + "" + string);
                         if (o == 1) {
-                            string2 = I18n.translate("container.enchant.level.one");
+                            string = I18n.translate("container.enchant.level.one");
                         } else {
-                            string2 = I18n.translate("container.enchant.level.many", o);
+                            string = I18n.translate("container.enchant.level.many", o);
                         }
 
-                        list.add(Formatting.GRAY.toString() + "" + string2);
+                        list.add(Formatting.GRAY.toString() + "" + string);
                     }
                 }
 

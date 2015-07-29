@@ -118,7 +118,7 @@ public class StatsCommand extends AbstractCommand {
         if ("set".equals(string)) {
             String string2 = strings[i++];
             String string3 = strings[i];
-            if (string2.length() == 0 || string3.length() == 0) {
+            if (string2.isEmpty() || string3.isEmpty()) {
                 throw new CommandException("commands.stats.failed");
             }
 

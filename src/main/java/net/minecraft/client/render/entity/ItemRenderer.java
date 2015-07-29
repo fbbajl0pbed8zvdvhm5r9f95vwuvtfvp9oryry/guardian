@@ -1,6 +1,5 @@
 package net.minecraft.client.render.entity;
 
-import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,6 +22,7 @@ import net.minecraft.block.StoneSlabBlock;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.WallBlock;
+import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
@@ -44,13 +44,11 @@ import net.minecraft.client.resource.model.BakedQuad;
 import net.minecraft.client.resource.model.ItemModelProvider;
 import net.minecraft.client.resource.model.ModelManager;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FishItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.crash.CrashException;
@@ -58,6 +56,7 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3i;
+import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class ItemRenderer implements ResourceReloadListener {
@@ -111,25 +110,22 @@ public class ItemRenderer implements ResourceReloadListener {
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
 
         for (Direction direction : Direction.values()) {
-            this.renderQuads(bufferBuilder, bakedModel.getQuads(direction), i, itemStack);
+            this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, direction), i, itemStack);
         }
 
-        this.renderQuads(bufferBuilder, bakedModel.getQuads(), i, itemStack);
+        this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null), i, itemStack);
         tesselator.end();
     }
 
     public void renderItem(ItemStack itemStack, BakedModel bakedModel) {
         if (itemStack != null) {
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+            GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
             if (bakedModel.isCustomRenderer()) {
-                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-                GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
                 GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
                 GlStateManager.enableRescaleNormal();
                 BlockEntityItemRenderer.INSTANCE.render(itemStack);
             } else {
-                GlStateManager.translatef(-0.5F, -0.5F, -0.5F);
                 this.render(bakedModel, itemStack);
                 if (itemStack.hasEnchantmentGlint()) {
                     this.renderEnchantmentGlint(bakedModel);
@@ -180,23 +176,21 @@ public class ItemRenderer implements ResourceReloadListener {
         this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
+    private void renderQuads(BufferBuilder bufferBuilder, Iterable<BakedQuad> iterable, int i, ItemStack itemStack) {
         boolean bl = i == -1 && itemStack != null;
-        int j = 0;
 
-        for (int k = list.size(); j < k; j++) {
-            BakedQuad bakedQuad = list.get(j);
-            int l = i;
+        for (BakedQuad bakedQuad : iterable) {
+            int j = i;
             if (bl && bakedQuad.hasTint()) {
-                l = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
+                j = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    l = TextureUtil.getAnaglyphColor(l);
+                    j = TextureUtil.getAnaglyphColor(j);
                 }
 
-                l |= -16777216;
+                j |= -16777216;
             }
 
-            this.renderQuad(bufferBuilder, bakedQuad, l);
+            this.renderQuad(bufferBuilder, bakedQuad, j);
         }
     }
 
@@ -205,77 +199,55 @@ public class ItemRenderer implements ResourceReloadListener {
         return bakedModel == null ? false : bakedModel.isGui3d();
     }
 
-    private void prepareInHand(ItemStack itemStack) {
-        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
-        Item item = itemStack.getItem();
-        if (item != null) {
-            boolean bl = bakedModel.isGui3d();
-            if (!bl) {
-                GlStateManager.scalef(2.0F, 2.0F, 2.0F);
-            }
-
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        }
-    }
-
     public void renderItemInHand(ItemStack itemStack, ModelTransformations.Type type) {
         if (itemStack != null) {
-            BakedModel bakedModel = this.modelShaper.getModel(itemStack);
-            this.renderItemInHand(itemStack, bakedModel, type);
+            BakedModel bakedModel = this.getModel(itemStack, null, null);
+            this.renderItemInHand(itemStack, bakedModel, type, false);
         }
     }
 
-    public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type) {
-        if (itemStack != null && livingEntity != null) {
-            BakedModel bakedModel = this.modelShaper.getModel(itemStack);
-            if (livingEntity instanceof PlayerEntity) {
-                PlayerEntity playerEntity = (PlayerEntity)livingEntity;
-                Item item = itemStack.getItem();
-                ModelIdentifier modelIdentifier = null;
-                if (item == Items.FISHING_ROD && playerEntity.fishingBobber != null) {
-                    modelIdentifier = new ModelIdentifier("fishing_rod_cast", "inventory");
-                } else if (item == Items.BOW && playerEntity.getItemInUse() != null) {
-                    int i = itemStack.getUseDuration() - playerEntity.getItemUseTimer();
-                    if (i >= 18) {
-                        modelIdentifier = new ModelIdentifier("bow_pulling_2", "inventory");
-                    } else if (i > 13) {
-                        modelIdentifier = new ModelIdentifier("bow_pulling_1", "inventory");
-                    } else if (i > 0) {
-                        modelIdentifier = new ModelIdentifier("bow_pulling_0", "inventory");
-                    }
-                }
+    public BakedModel getModel(ItemStack itemStack, World world, LivingEntity livingEntity) {
+        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+        Item item = itemStack.getItem();
+        if (item != null && item.hasProperties()) {
+            Identifier identifier = bakedModel.getItemOverrides().resolve(itemStack, world, livingEntity);
+            return identifier == null ? bakedModel : this.modelShaper.getManager().getModel(new ModelIdentifier(identifier, "inventory"));
+        } else {
+            return bakedModel;
+        }
+    }
 
-                if (modelIdentifier != null) {
-                    bakedModel = this.modelShaper.getManager().getModel(modelIdentifier);
-                }
+    public void renderItemInHand(ItemStack itemStack, LivingEntity livingEntity, ModelTransformations.Type type, boolean bl) {
+        if (itemStack != null && livingEntity != null && itemStack.getItem() != null) {
+            BakedModel bakedModel = this.getModel(itemStack, livingEntity.world, livingEntity);
+            this.renderItemInHand(itemStack, bakedModel, type, bl);
+        }
+    }
+
+    protected void renderItemInHand(ItemStack itemStack, BakedModel bakedModel, ModelTransformations.Type type, boolean bl) {
+        if (itemStack.getItem() != null) {
+            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+            this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.enableRescaleNormal();
+            GlStateManager.alphaFunc(516, 0.1F);
+            GlStateManager.enableBlend();
+            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.pushMatrix();
+            ModelTransformations modelTransformations = bakedModel.getTransformations();
+            ModelTransformations.apply(modelTransformations.get(type), bl);
+            if (this.shouldCullFrontFace(modelTransformations.get(type))) {
+                GlStateManager.cullFace(1028);
             }
 
-            this.renderItemInHand(itemStack, bakedModel, type);
+            this.renderItem(itemStack, bakedModel);
+            GlStateManager.cullFace(1029);
+            GlStateManager.popMatrix();
+            GlStateManager.disableRescaleNormal();
+            GlStateManager.disableBlend();
+            this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
+            this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
         }
-    }
-
-    protected void renderItemInHand(ItemStack itemStack, BakedModel bakedModel, ModelTransformations.Type type) {
-        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
-        this.prepareInHand(itemStack);
-        GlStateManager.enableRescaleNormal();
-        GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-        GlStateManager.pushMatrix();
-        ModelTransformations modelTransformations = bakedModel.getTransformations();
-        modelTransformations.apply(type);
-        if (this.shouldCullFrontFace(modelTransformations.get(type))) {
-            GlStateManager.cullFace(1028);
-        }
-
-        this.renderItem(itemStack, bakedModel);
-        GlStateManager.cullFace(1029);
-        GlStateManager.popMatrix();
-        GlStateManager.disableRescaleNormal();
-        GlStateManager.disableBlend();
-        this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
-        this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).popFilter();
     }
 
     private boolean shouldCullFrontFace(ModelTransformation modelTransformation) {
@@ -283,7 +255,10 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItemModel(ItemStack itemStack, int i, int j) {
-        BakedModel bakedModel = this.modelShaper.getModel(itemStack);
+        this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, null));
+    }
+
+    protected void renderGuiItemModel(ItemStack itemStack, int i, int j, BakedModel bakedModel) {
         GlStateManager.pushMatrix();
         this.textureManager.bind(TextureAtlas.BLOCKS_LOCATION);
         this.textureManager.get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
@@ -307,26 +282,25 @@ public class ItemRenderer implements ResourceReloadListener {
     private void prepareGuiItemRender(int i, int j, boolean bl) {
         GlStateManager.translatef(i, j, 100.0F + this.zOffset);
         GlStateManager.translatef(8.0F, 8.0F, 0.0F);
-        GlStateManager.scalef(1.0F, 1.0F, -1.0F);
-        GlStateManager.scalef(0.5F, 0.5F, 0.5F);
+        GlStateManager.scalef(1.0F, -1.0F, 1.0F);
+        GlStateManager.scalef(16.0F, 16.0F, 16.0F);
         if (bl) {
-            GlStateManager.scalef(40.0F, 40.0F, 40.0F);
-            GlStateManager.rotatef(210.0F, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(-135.0F, 0.0F, 1.0F, 0.0F);
             GlStateManager.enableLighting();
         } else {
-            GlStateManager.scalef(64.0F, 64.0F, 64.0F);
-            GlStateManager.rotatef(180.0F, 1.0F, 0.0F, 0.0F);
             GlStateManager.disableLighting();
         }
     }
 
-    public void renderGuiItem(final ItemStack itemStack, int i, int j) {
+    public void renderGuiItem(ItemStack itemStack, int i, int j) {
+        this.renderGuiItem(null, itemStack, i, j);
+    }
+
+    public void renderGuiItem(LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {
         if (itemStack != null && itemStack.getItem() != null) {
             this.zOffset += 50.0F;
 
             try {
-                this.renderGuiItemModel(itemStack, i, j);
+                this.renderGuiItemModel(itemStack, i, j, this.getModel(itemStack, null, livingEntity));
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Rendering item");
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Item being rendered");
@@ -587,6 +561,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.WOOL, DyeColor.SILVER.getId(), "silver_wool");
         this.registerModel(Blocks.WOOL, DyeColor.WHITE.getId(), "white_wool");
         this.registerModel(Blocks.WOOL, DyeColor.YELLOW.getId(), "yellow_wool");
+        this.registerModel(Blocks.FARMLAND, "farmland");
         this.registerModel(Blocks.ACACIA_STAIRS, "acacia_stairs");
         this.registerModel(Blocks.ACTIVATOR_RAIL, "activator_rail");
         this.registerModel(Blocks.BEACON, "beacon");
@@ -636,6 +611,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.GOLD_BLOCK, "gold_block");
         this.registerModel(Blocks.GOLD_ORE, "gold_ore");
         this.registerModel(Blocks.GRASS, "grass");
+        this.registerModel(Blocks.GRASS_PATH, "grass_path");
         this.registerModel(Blocks.GRAVEL, "gravel");
         this.registerModel(Blocks.HARDENED_CLAY, "hardened_clay");
         this.registerModel(Blocks.HAY, "hay_block");
@@ -698,6 +674,15 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.WOODEN_BUTTON, "wooden_button");
         this.registerModel(Blocks.WOODEN_PRESSURE_PLATE, "wooden_pressure_plate");
         this.registerModel(Blocks.YELLOW_FLOWER, FlowerBlock.Type.DANDELION.getId(), "dandelion");
+        this.registerModel(Blocks.END_ROD, "end_rod");
+        this.registerModel(Blocks.CHORUS_PLANT, "chorus_plant");
+        this.registerModel(Blocks.CHORUS_FLOWER, "chorus_flower");
+        this.registerModel(Blocks.PURPUR_BLOCK, "purpur_block");
+        this.registerModel(Blocks.PURPUR_PILLAR, "purpur_pillar");
+        this.registerModel(Blocks.PURPUR_STAIRS, "purpur_stairs");
+        this.registerModel(Blocks.PURPUR_SLAB, "purpur_slab");
+        this.registerModel(Blocks.PURPUR_DOUBLE_SLAB, "purpur_double_slab");
+        this.registerModel(Blocks.END_BRICKS, "end_bricks");
         this.registerModel(Blocks.CHEST, "chest");
         this.registerModel(Blocks.TRAPPED_CHEST, "trapped_chest");
         this.registerModel(Blocks.ENDER_CHEST, "ender_chest");
@@ -706,11 +691,10 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.IRON_AXE, "iron_axe");
         this.registerModel(Items.FLINT_AND_STEEL, "flint_and_steel");
         this.registerModel(Items.APPLE, "apple");
-        this.registerModel(Items.BOW, 0, "bow");
-        this.registerModel(Items.BOW, 1, "bow_pulling_0");
-        this.registerModel(Items.BOW, 2, "bow_pulling_1");
-        this.registerModel(Items.BOW, 3, "bow_pulling_2");
+        this.registerModel(Items.BOW, "bow");
         this.registerModel(Items.ARROW, "arrow");
+        this.registerModel(Items.SPECTRAL_ARROW, "spectral_arrow");
+        this.registerModel(Items.TIPPED_ARROW, "tipped_arrow");
         this.registerModel(Items.COAL, 0, "coal");
         this.registerModel(Items.COAL, 1, "charcoal");
         this.registerModel(Items.DIAMOND, "diamond");
@@ -802,7 +786,6 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.EGG, "egg");
         this.registerModel(Items.COMPASS, "compass");
         this.registerModel(Items.FISHING_ROD, "fishing_rod");
-        this.registerModel(Items.FISHING_ROD, 1, "fishing_rod_cast");
         this.registerModel(Items.CLOCK, "clock");
         this.registerModel(Items.GLOWSTONE_DUST, "glowstone_dust");
         this.registerModel(Items.FISH, FishItem.Type.COD.getId(), "cod");
@@ -854,18 +837,11 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.GHAST_TEAR, "ghast_tear");
         this.registerModel(Items.GOLD_NUGGET, "gold_nugget");
         this.registerModel(Items.NETHER_WART, "nether_wart");
-        this.modelShaper
-            .register(
-                Items.POTION,
-                new ItemModelProvider() {
-                    @Override
-                    public ModelIdentifier provide(ItemStack itemStack) {
-                        return PotionItem.isSplashPotion(itemStack.getMetadata())
-                            ? new ModelIdentifier("bottle_splash", "inventory")
-                            : new ModelIdentifier("bottle_drinkable", "inventory");
-                    }
-                }
-            );
+        this.registerModel(Items.BEETROOT, "beetroot");
+        this.registerModel(Items.BEETROOT_SEEDS, "beetroot_seeds");
+        this.registerModel(Items.BEETROOT_SOUP, "beetroot_soup");
+        this.registerModel(Items.POTION, "bottle_drinkable");
+        this.registerModel(Items.SPLASH_POTION, "bottle_splash");
         this.registerModel(Items.GLASS_BOTTLE, "glass_bottle");
         this.registerModel(Items.SPIDER_EYE, "spider_eye");
         this.registerModel(Items.FERMENTED_SPIDER_EYE, "fermented_spider_eye");
@@ -898,6 +874,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.SKULL, 2, "skull_zombie");
         this.registerModel(Items.SKULL, 3, "skull_char");
         this.registerModel(Items.SKULL, 4, "skull_creeper");
+        this.registerModel(Items.SKULL, 5, "skull_dragon");
         this.registerModel(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
         this.registerModel(Items.NETHER_STAR, "nether_star");
         this.registerModel(Items.PUMPKIN_PIE, "pumpkin_pie");
@@ -919,6 +896,8 @@ public class ItemRenderer implements ResourceReloadListener {
                 return new ModelIdentifier("banner", "inventory");
             }
         });
+        this.registerModel(Items.CHORUS_FRUIT, "chorus_fruit");
+        this.registerModel(Items.CHORUS_FRUIT_POPPED, "chorus_fruit_popped");
         this.registerModel(Items.RECORD_13, "record_13");
         this.registerModel(Items.RECORD_CAT, "record_cat");
         this.registerModel(Items.RECORD_BLOCKS, "record_blocks");
@@ -954,6 +933,10 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
         this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "red_mushroom_block");
         this.registerModel(Blocks.DRAGON_EGG, "dragon_egg");
+        this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.SAVE.getId(), "structure_block");
+        this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.LOAD.getId(), "structure_block");
+        this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.CORNER.getId(), "structure_block");
+        this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.DATA.getId(), "structure_block");
     }
 
     @Override

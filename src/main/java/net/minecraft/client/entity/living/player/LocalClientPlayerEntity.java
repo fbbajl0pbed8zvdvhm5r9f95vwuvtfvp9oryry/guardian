@@ -24,7 +24,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -49,6 +49,7 @@ import net.minecraft.stat.Stat;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.village.trade.Trader;
 
@@ -56,6 +57,7 @@ import net.minecraft.world.village.trade.Trader;
 public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public final ClientPlayNetworkHandler networkHandler;
     private final PlayerStats stats;
+    private int clientPermissionLevel = 0;
     private double sentX;
     private double sentY;
     private double sentZ;
@@ -78,6 +80,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private float horseJumpSize;
     public float portalTime;
     public float lastPortalTime;
+    private boolean usingItem;
+    private InteractionHand activeHand;
 
     public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
         super(world, clientPlayNetworkHandler.getProfile());
@@ -196,9 +200,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void swingArm() {
-        super.swingArm();
-        this.networkHandler.sendPacket(new ArmSwingC2SPacket());
+    public void swingArm(InteractionHand interactionHand) {
+        super.swingArm(interactionHand);
+        this.networkHandler.sendPacket(new ArmSwingC2SPacket(interactionHand));
     }
 
     @Override
@@ -367,7 +371,16 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean canUseCommand(int i, String string) {
-        return i <= 0;
+        return i <= this.clientPermissionLevel;
+    }
+
+    @Override
+    public void doEvent(byte b) {
+        if (b >= 24 && b <= 28) {
+            this.clientPermissionLevel = b - 24;
+        } else {
+            super.doEvent(b);
+        }
     }
 
     @Override
@@ -383,6 +396,46 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public boolean isLocallyControlled() {
         return true;
+    }
+
+    @Override
+    public void setHandInUse(InteractionHand interactionHand) {
+        ItemStack itemStack = this.getItemInHand(interactionHand);
+        if (itemStack != null && !this.isUsingItem()) {
+            super.setHandInUse(interactionHand);
+            this.usingItem = true;
+            this.activeHand = interactionHand;
+        }
+    }
+
+    @Override
+    public boolean isUsingItem() {
+        return this.usingItem;
+    }
+
+    @Override
+    public void clearItemInUse() {
+        super.clearItemInUse();
+        this.usingItem = false;
+    }
+
+    @Override
+    public InteractionHand getHandInUse() {
+        return this.activeHand;
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        super.onDataValueChanged(i);
+        if (i == SHARED_FLAGS) {
+            boolean bl = (this.syncedData.getInt(SHARED_FLAGS) & 1) > 0;
+            InteractionHand interactionHand = (this.syncedData.getInt(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+            if (bl && !this.usingItem) {
+                this.setHandInUse(interactionHand);
+            } else if (!bl && this.usingItem) {
+                this.clearItemInUse();
+            }
+        }
     }
 
     public boolean isRidingRideableMob() {
@@ -516,7 +569,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             }
 
             this.inPortal = false;
-        } else if (this.hasStatusEffect(StatusEffect.NAUSEA) && this.getEffectInstance(StatusEffect.NAUSEA).getDuration() > 60) {
+        } else if (this.hasStatusEffect(StatusEffects.NAUSEA) && this.getEffectInstance(StatusEffects.NAUSEA).getDuration() > 60) {
             this.portalTime += 0.006666667F;
             if (this.portalTime > 1.0F) {
                 this.portalTime = 1.0F;
@@ -540,7 +593,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         float f = 0.8F;
         boolean bl3 = this.input.movementForward >= f;
         this.input.tick();
-        if (this.hasItemInUse() && !this.isRiding()) {
+        if (this.isUsingItem() && !this.isRiding()) {
             this.input.movementSideways *= 0.2F;
             this.input.movementForward *= 0.2F;
             this.doubleTapSprintTime = 0;
@@ -557,8 +610,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             && this.input.movementForward >= f
             && !this.isSprinting()
             && bl4
-            && !this.hasItemInUse()
-            && !this.hasStatusEffect(StatusEffect.BLINDNESS)) {
+            && !this.isUsingItem()
+            && !this.hasStatusEffect(StatusEffects.BLINDNESS)) {
             if (this.doubleTapSprintTime <= 0 && !this.minecraft.options.sprintKey.isPressed()) {
                 this.doubleTapSprintTime = 7;
             } else {
@@ -569,8 +622,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         if (!this.isSprinting()
             && this.input.movementForward >= f
             && bl4
-            && !this.hasItemInUse()
-            && !this.hasStatusEffect(StatusEffect.BLINDNESS)
+            && !this.isUsingItem()
+            && !this.hasStatusEffect(StatusEffects.BLINDNESS)
             && this.minecraft.options.sprintKey.isPressed()) {
             this.setSprinting(true);
         }

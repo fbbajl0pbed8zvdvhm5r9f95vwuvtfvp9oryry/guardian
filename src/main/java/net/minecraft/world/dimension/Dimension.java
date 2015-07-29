@@ -3,6 +3,7 @@ package net.minecraft.world.dimension;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -27,7 +28,6 @@ public abstract class Dimension {
     protected boolean yeetsWater;
     protected boolean noSky;
     protected final float[] brightnessTable = new float[16];
-    protected int id;
     private final float[] sunriseColor = new float[4];
 
     public final void init(World world) {
@@ -135,14 +135,8 @@ public abstract class Dimension {
         return true;
     }
 
-    public static Dimension fromId(int i) {
-        if (i == -1) {
-            return new NetherDimension();
-        } else if (i == 0) {
-            return new OverworldDimension();
-        } else {
-            return i == 1 ? new TheEndDimension() : null;
-        }
+    public BlockPos getForcedSpawnPoint() {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -155,12 +149,12 @@ public abstract class Dimension {
         return true;
     }
 
-    public BlockPos getForcedSpawnPoint() {
-        return null;
-    }
-
     public int getMinSpawnY() {
         return this.generatorType == WorldGeneratorType.FLAT ? 4 : this.world.getSeaLevel() + 1;
+    }
+
+    public BiomeSource getBiomeSource() {
+        return this.biomeSource;
     }
 
     @Environment(EnvType.CLIENT)
@@ -171,14 +165,6 @@ public abstract class Dimension {
     @Environment(EnvType.CLIENT)
     public boolean isFogThick(int i, int j) {
         return false;
-    }
-
-    public abstract String getName();
-
-    public abstract String getDataSuffix();
-
-    public BiomeSource getBiomeSource() {
-        return this.biomeSource;
     }
 
     public boolean yeetsWater() {
@@ -193,12 +179,26 @@ public abstract class Dimension {
         return this.brightnessTable;
     }
 
-    public int getId() {
-        return this.id;
-    }
-
     public WorldBorder createWorldBorder() {
         return new WorldBorder();
+    }
+
+    public void onPlayerAdded(ServerPlayerEntity serverPlayerEntity) {
+    }
+
+    public void onPlayerRemoved(ServerPlayerEntity serverPlayerEntity) {
+    }
+
+    public abstract DimensionType getType();
+
+    public void saveData() {
+    }
+
+    public void tick() {
+    }
+
+    public boolean canChunkUnload(int i, int j) {
+        return true;
     }
 }
 

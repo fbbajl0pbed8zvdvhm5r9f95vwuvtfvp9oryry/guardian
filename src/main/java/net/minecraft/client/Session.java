@@ -47,10 +47,6 @@ public class Session {
         }
     }
 
-    public Session.Type getType() {
-        return this.type;
-    }
-
     @Environment(EnvType.CLIENT)
     public enum Type {
         LEGACY("legacy"),

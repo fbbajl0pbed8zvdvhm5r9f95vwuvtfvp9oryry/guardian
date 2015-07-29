@@ -70,7 +70,13 @@ public class LookAtEntityGoal extends Goal {
     public void tick() {
         this.mob
             .getLookControl()
-            .lookAt(this.targetEntity.x, this.targetEntity.y + this.targetEntity.getEyeHeight(), this.targetEntity.z, 10.0F, this.mob.getLookPitchSpeed());
+            .lookAt(
+                this.targetEntity.x,
+                this.targetEntity.y + this.targetEntity.getEyeHeight(),
+                this.targetEntity.z,
+                this.mob.getMaxHeadRotation(),
+                this.mob.getLookPitchSpeed()
+            );
         this.lookTime--;
     }
 }

@@ -25,12 +25,14 @@ import net.minecraft.block.StoneBlock;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
-import net.minecraft.entity.living.effect.PotionHelper;
-import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.locale.I18n;
@@ -41,12 +43,39 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.registry.IdRegistry;
+import net.minecraft.util.registry.MappedRegistry;
+import net.minecraft.util.registry.Registry;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class Item {
     public static final IdRegistry<Identifier, Item> REGISTRY = new IdRegistry<>();
     private static final Map<Block, Item> BLOCK_ITEMS = Maps.newHashMap();
+    private static final ItemProperty DAMAGED = new ItemProperty() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            return itemStack.isDamaged() ? 1.0F : 0.0F;
+        }
+    };
+    private static final ItemProperty DAMAGE = new ItemProperty() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            return MathHelper.clamp((float)itemStack.getDamage() / itemStack.getMaxDamage(), 0.0F, 1.0F);
+        }
+    };
+    private static final ItemProperty LEFTHANDED = new ItemProperty() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            return livingEntity != null && livingEntity.getMainArm() != Arm.RIGHT ? 1.0F : 0.0F;
+        }
+    };
+    private Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     private CreativeModeTab creativeModeTab;
     protected static Random random = new Random();
@@ -55,7 +84,6 @@ public class Item {
     protected boolean handheld;
     protected boolean hasCustomData;
     private Item recipeRemainder;
-    private String potionIngredient;
     private String key;
 
     public static int getId(Item item) {
@@ -82,8 +110,26 @@ public class Item {
         return item;
     }
 
+    public final void addProperty(Identifier identifier, ItemProperty itemProperty) {
+        this.properties.put(identifier, itemProperty);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemProperty getProperty(Identifier identifier) {
+        return this.properties.get(identifier);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasProperties() {
+        return !this.properties.keySet().isEmpty();
+    }
+
     public boolean validateNbt(NbtCompound nbtCompound) {
         return false;
+    }
+
+    public Item() {
+        this.addProperty(new Identifier("lefthanded"), LEFTHANDED);
     }
 
     public Item setMaxStackSize(int i) {
@@ -91,19 +137,29 @@ public class Item {
         return this;
     }
 
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
-        return false;
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        return InteractionResult.CANT_USE;
     }
 
     public float getMiningSpeed(ItemStack itemStack, Block block) {
         return 1.0F;
     }
 
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        return itemStack;
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 
-    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         return itemStack;
     }
 
@@ -130,6 +186,11 @@ public class Item {
 
     protected Item setMaxDamage(int i) {
         this.maxDamage = i;
+        if (i > 0) {
+            this.addProperty(new Identifier("damaged"), DAMAGED);
+            this.addProperty(new Identifier("damage"), DAMAGE);
+        }
+
         return this;
     }
 
@@ -149,12 +210,17 @@ public class Item {
         return false;
     }
 
-    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity) {
+    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         return false;
     }
 
     public Item setHandheld() {
         this.handheld = true;
+        return this;
+    }
+
+    public Item setKey(String string) {
+        this.key = string;
         return this;
     }
 
@@ -166,11 +232,6 @@ public class Item {
     @Environment(EnvType.CLIENT)
     public boolean shouldRotate() {
         return false;
-    }
-
-    public Item setKey(String string) {
-        this.key = string;
-        return this;
     }
 
     public String getDescription(ItemStack itemStack) {
@@ -203,12 +264,12 @@ public class Item {
         return this.recipeRemainder != null;
     }
 
+    public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
+    }
+
     @Environment(EnvType.CLIENT)
     public int getDisplayColor(ItemStack itemStack, int i) {
         return 16777215;
-    }
-
-    public void tick(ItemStack itemStack, World world, Entity entity, int i, boolean bl) {
     }
 
     public void onResult(ItemStack itemStack, World world, PlayerEntity playerEntity) {
@@ -226,20 +287,7 @@ public class Item {
         return 0;
     }
 
-    public void stopUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, int i) {
-    }
-
-    protected Item setPotionIngredient(String string) {
-        this.potionIngredient = string;
-        return this;
-    }
-
-    public String asPotionIngredient(ItemStack itemStack) {
-        return this.potionIngredient;
-    }
-
-    public boolean isPotionIngredient(ItemStack itemStack) {
-        return this.asPotionIngredient(itemStack) != null;
+    public void stopUsing(ItemStack itemStack, World world, LivingEntity livingEntity, int i) {
     }
 
     public String getName(ItemStack itemStack) {
@@ -288,7 +336,7 @@ public class Item {
 
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item));
     }
 
     @Environment(EnvType.CLIENT)
@@ -309,7 +357,7 @@ public class Item {
         return false;
     }
 
-    public Multimap<String, AttributeModifier> getDefaultAttributeModifiers() {
+    public Multimap<String, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
         return HashMultimap.create();
     }
 
@@ -402,6 +450,13 @@ public class Item {
         register(Blocks.MOSSY_COBBLESTONE);
         register(Blocks.OBSIDIAN);
         register(Blocks.TORCH);
+        register(Blocks.END_ROD);
+        register(Blocks.CHORUS_PLANT);
+        register(Blocks.CHORUS_FLOWER);
+        register(Blocks.PURPUR_BLOCK);
+        register(Blocks.PURPUR_PILLAR);
+        register(Blocks.PURPUR_STAIRS);
+        register(Blocks.PURPUR_SLAB, new SlabItem(Blocks.PURPUR_SLAB, Blocks.PURPUR_SLAB, Blocks.PURPUR_DOUBLE_SLAB).setKey("purpurSlab"));
         register(Blocks.MOB_SPAWNER);
         register(Blocks.OAK_STAIRS);
         register(Blocks.CHEST);
@@ -470,6 +525,7 @@ public class Item {
         register(Blocks.ENCHANTING_TABLE);
         register(Blocks.END_PORTAL_FRAME);
         register(Blocks.END_STONE);
+        register(Blocks.END_BRICKS);
         register(Blocks.DRAGON_EGG);
         register(Blocks.REDSTONE_LAMP);
         register(Blocks.WOODEN_SLAB, new SlabItem(Blocks.WOODEN_SLAB, Blocks.WOODEN_SLAB, Blocks.DOUBLE_WOODEN_SLAB).setKey("woodSlab"));
@@ -515,6 +571,7 @@ public class Item {
         register(Blocks.ACACIA_STAIRS);
         register(Blocks.DARK_OAK_STAIRS);
         register(Blocks.SLIME);
+        register(Blocks.GRASS_PATH);
         register(Blocks.DOUBLE_PLANT, new BushItem(Blocks.DOUBLE_PLANT, Blocks.DOUBLE_PLANT, new Function<ItemStack, String>() {
             public String apply(ItemStack itemStack) {
                 return DoublePlantBlock.Variant.byId(itemStack.getMetadata()).getName();
@@ -544,7 +601,7 @@ public class Item {
         register(259, "flint_and_steel", new FlintAndSteelItem().setKey("flintAndSteel"));
         register(260, "apple", new FoodItem(4, 0.3F, false).setKey("apple"));
         register(261, "bow", new BowItem().setKey("bow"));
-        register(262, "arrow", new Item().setKey("arrow").setCreativeModeTab(CreativeModeTab.COMBAT));
+        register(262, "arrow", new ArrowItem().setKey("arrow"));
         register(263, "coal", new CoalItem().setKey("coal"));
         register(264, "diamond", new Item().setKey("diamond").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(265, "iron_ingot", new Item().setKey("ingotIron").setCreativeModeTab(CreativeModeTab.MATERIALS));
@@ -571,7 +628,7 @@ public class Item {
         register(286, "golden_axe", new AxeItem(Item.Tier.GOLD).setKey("hatchetGold"));
         register(287, "string", new PlaceableItem(Blocks.TRIPWIRE).setKey("string").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(288, "feather", new Item().setKey("feather").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(289, "gunpowder", new Item().setKey("sulphur").setPotionIngredient(PotionHelper.GUNPOWDER).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(289, "gunpowder", new Item().setKey("sulphur").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(290, "wooden_hoe", new HoeItem(Item.Tier.WOOD).setKey("hoeWood"));
         register(291, "stone_hoe", new HoeItem(Item.Tier.STONE).setKey("hoeStone"));
         register(292, "iron_hoe", new HoeItem(Item.Tier.IRON).setKey("hoeIron"));
@@ -580,26 +637,26 @@ public class Item {
         register(295, "wheat_seeds", new WheatSeedsItem(Blocks.WHEAT, Blocks.FARMLAND).setKey("seeds"));
         register(296, "wheat", new Item().setKey("wheat").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(297, "bread", new FoodItem(5, 0.6F, false).setKey("bread"));
-        register(298, "leather_helmet", new ArmorItem(ArmorItem.Tier.CLOTH, 0, 0).setKey("helmetCloth"));
-        register(299, "leather_chestplate", new ArmorItem(ArmorItem.Tier.CLOTH, 0, 1).setKey("chestplateCloth"));
-        register(300, "leather_leggings", new ArmorItem(ArmorItem.Tier.CLOTH, 0, 2).setKey("leggingsCloth"));
-        register(301, "leather_boots", new ArmorItem(ArmorItem.Tier.CLOTH, 0, 3).setKey("bootsCloth"));
-        register(302, "chainmail_helmet", new ArmorItem(ArmorItem.Tier.CHAIN, 1, 0).setKey("helmetChain"));
-        register(303, "chainmail_chestplate", new ArmorItem(ArmorItem.Tier.CHAIN, 1, 1).setKey("chestplateChain"));
-        register(304, "chainmail_leggings", new ArmorItem(ArmorItem.Tier.CHAIN, 1, 2).setKey("leggingsChain"));
-        register(305, "chainmail_boots", new ArmorItem(ArmorItem.Tier.CHAIN, 1, 3).setKey("bootsChain"));
-        register(306, "iron_helmet", new ArmorItem(ArmorItem.Tier.IRON, 2, 0).setKey("helmetIron"));
-        register(307, "iron_chestplate", new ArmorItem(ArmorItem.Tier.IRON, 2, 1).setKey("chestplateIron"));
-        register(308, "iron_leggings", new ArmorItem(ArmorItem.Tier.IRON, 2, 2).setKey("leggingsIron"));
-        register(309, "iron_boots", new ArmorItem(ArmorItem.Tier.IRON, 2, 3).setKey("bootsIron"));
-        register(310, "diamond_helmet", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, 0).setKey("helmetDiamond"));
-        register(311, "diamond_chestplate", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, 1).setKey("chestplateDiamond"));
-        register(312, "diamond_leggings", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, 2).setKey("leggingsDiamond"));
-        register(313, "diamond_boots", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, 3).setKey("bootsDiamond"));
-        register(314, "golden_helmet", new ArmorItem(ArmorItem.Tier.GOLD, 4, 0).setKey("helmetGold"));
-        register(315, "golden_chestplate", new ArmorItem(ArmorItem.Tier.GOLD, 4, 1).setKey("chestplateGold"));
-        register(316, "golden_leggings", new ArmorItem(ArmorItem.Tier.GOLD, 4, 2).setKey("leggingsGold"));
-        register(317, "golden_boots", new ArmorItem(ArmorItem.Tier.GOLD, 4, 3).setKey("bootsGold"));
+        register(298, "leather_helmet", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.HEAD).setKey("helmetCloth"));
+        register(299, "leather_chestplate", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.CHEST).setKey("chestplateCloth"));
+        register(300, "leather_leggings", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.LEGS).setKey("leggingsCloth"));
+        register(301, "leather_boots", new ArmorItem(ArmorItem.Tier.CLOTH, 0, EquipmentSlot.FEET).setKey("bootsCloth"));
+        register(302, "chainmail_helmet", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.HEAD).setKey("helmetChain"));
+        register(303, "chainmail_chestplate", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.CHEST).setKey("chestplateChain"));
+        register(304, "chainmail_leggings", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.LEGS).setKey("leggingsChain"));
+        register(305, "chainmail_boots", new ArmorItem(ArmorItem.Tier.CHAIN, 1, EquipmentSlot.FEET).setKey("bootsChain"));
+        register(306, "iron_helmet", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.HEAD).setKey("helmetIron"));
+        register(307, "iron_chestplate", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.CHEST).setKey("chestplateIron"));
+        register(308, "iron_leggings", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.LEGS).setKey("leggingsIron"));
+        register(309, "iron_boots", new ArmorItem(ArmorItem.Tier.IRON, 2, EquipmentSlot.FEET).setKey("bootsIron"));
+        register(310, "diamond_helmet", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.HEAD).setKey("helmetDiamond"));
+        register(311, "diamond_chestplate", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.CHEST).setKey("chestplateDiamond"));
+        register(312, "diamond_leggings", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.LEGS).setKey("leggingsDiamond"));
+        register(313, "diamond_boots", new ArmorItem(ArmorItem.Tier.DIAMOND, 3, EquipmentSlot.FEET).setKey("bootsDiamond"));
+        register(314, "golden_helmet", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.HEAD).setKey("helmetGold"));
+        register(315, "golden_chestplate", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.CHEST).setKey("chestplateGold"));
+        register(316, "golden_leggings", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.LEGS).setKey("leggingsGold"));
+        register(317, "golden_boots", new ArmorItem(ArmorItem.Tier.GOLD, 4, EquipmentSlot.FEET).setKey("bootsGold"));
         register(318, "flint", new Item().setKey("flint").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(319, "porkchop", new FoodItem(3, 0.3F, true).setKey("porkchopRaw"));
         register(320, "cooked_porkchop", new FoodItem(8, 0.8F, true).setKey("porkchopCooked"));
@@ -607,7 +664,10 @@ public class Item {
         register(
             322,
             "golden_apple",
-            new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible().setStatusEffect(StatusEffect.REGENERATION.id, 5, 1, 1.0F).setKey("appleGold")
+            new GoldenAppleItem(4, 1.2F, false)
+                .setAlwaysEdible()
+                .setStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1), 1.0F)
+                .setKey("appleGold")
         );
         register(323, "sign", new SignItem().setKey("sign"));
         register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorOak"));
@@ -618,7 +678,7 @@ public class Item {
         register(328, "minecart", new MinecartItem(MinecartEntity.Type.RIDEABLE).setKey("minecart"));
         register(329, "saddle", new SaddleItem().setKey("saddle"));
         register(330, "iron_door", new DoorItem(Blocks.IRON_DOOR).setKey("doorIron"));
-        register(331, "redstone", new RedstoneItem().setKey("redstone").setPotionIngredient(PotionHelper.REDSTONE));
+        register(331, "redstone", new RedstoneItem().setKey("redstone"));
         register(332, "snowball", new SnowballItem().setKey("snowball"));
         register(333, "boat", new BoatItem().setKey("boat"));
         register(334, "leather", new Item().setKey("leather").setCreativeModeTab(CreativeModeTab.MATERIALS));
@@ -632,17 +692,15 @@ public class Item {
         register(342, "chest_minecart", new MinecartItem(MinecartEntity.Type.CHEST).setKey("minecartChest"));
         register(343, "furnace_minecart", new MinecartItem(MinecartEntity.Type.FURNACE).setKey("minecartFurnace"));
         register(344, "egg", new EggItem().setKey("egg"));
-        register(345, "compass", new Item().setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS));
+        register(345, "compass", new CompassItem().setKey("compass").setCreativeModeTab(CreativeModeTab.TOOLS));
         register(346, "fishing_rod", new FishingRodItem().setKey("fishingRod"));
-        register(347, "clock", new Item().setKey("clock").setCreativeModeTab(CreativeModeTab.TOOLS));
-        register(
-            348, "glowstone_dust", new Item().setKey("yellowDust").setPotionIngredient(PotionHelper.GLOWSTONE).setCreativeModeTab(CreativeModeTab.MATERIALS)
-        );
+        register(347, "clock", new ClockItem().setKey("clock").setCreativeModeTab(CreativeModeTab.TOOLS));
+        register(348, "glowstone_dust", new Item().setKey("yellowDust").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(349, "fish", new FishItem(false).setKey("fish").setHasCustomData(true));
         register(350, "cooked_fish", new FishItem(true).setKey("fish").setHasCustomData(true));
         register(351, "dye", new DyeItem().setKey("dyePowder"));
         register(352, "bone", new Item().setKey("bone").setHandheld().setCreativeModeTab(CreativeModeTab.MISC));
-        register(353, "sugar", new Item().setKey("sugar").setPotionIngredient(PotionHelper.SUGAR).setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(353, "sugar", new Item().setKey("sugar").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(354, "cake", new PlaceableItem(Blocks.CAKE).setMaxStackSize(1).setKey("cake").setCreativeModeTab(CreativeModeTab.FOOD));
         register(355, "bed", new BedItem().setMaxStackSize(1).setKey("bed"));
         register(356, "repeater", new PlaceableItem(Blocks.REPEATER).setKey("diode").setCreativeModeTab(CreativeModeTab.REDSTONE));
@@ -654,38 +712,30 @@ public class Item {
         register(362, "melon_seeds", new WheatSeedsItem(Blocks.MELON_STEM, Blocks.FARMLAND).setKey("seeds_melon"));
         register(363, "beef", new FoodItem(3, 0.3F, true).setKey("beefRaw"));
         register(364, "cooked_beef", new FoodItem(8, 0.8F, true).setKey("beefCooked"));
-        register(365, "chicken", new FoodItem(2, 0.3F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.3F).setKey("chickenRaw"));
+        register(365, "chicken", new FoodItem(2, 0.3F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.3F).setKey("chickenRaw"));
         register(366, "cooked_chicken", new FoodItem(6, 0.6F, true).setKey("chickenCooked"));
-        register(367, "rotten_flesh", new FoodItem(4, 0.1F, true).setStatusEffect(StatusEffect.HUNGER.id, 30, 0, 0.8F).setKey("rottenFlesh"));
+        register(
+            367,
+            "rotten_flesh",
+            new FoodItem(4, 0.1F, true).setStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 600, 0), 0.8F).setKey("rottenFlesh")
+        );
         register(368, "ender_pearl", new EnderPearlItem().setKey("enderPearl"));
         register(369, "blaze_rod", new Item().setKey("blazeRod").setCreativeModeTab(CreativeModeTab.MATERIALS).setHandheld());
-        register(370, "ghast_tear", new Item().setKey("ghastTear").setPotionIngredient(PotionHelper.GHAST_TEAR).setCreativeModeTab(CreativeModeTab.BREWING));
+        register(370, "ghast_tear", new Item().setKey("ghastTear").setCreativeModeTab(CreativeModeTab.BREWING));
         register(371, "gold_nugget", new Item().setKey("goldNugget").setCreativeModeTab(CreativeModeTab.MATERIALS));
-        register(372, "nether_wart", new WheatSeedsItem(Blocks.NETHER_WART, Blocks.SOUL_SAND).setKey("netherStalkSeeds").setPotionIngredient("+4"));
+        register(372, "nether_wart", new WheatSeedsItem(Blocks.NETHER_WART, Blocks.SOUL_SAND).setKey("netherStalkSeeds"));
         register(373, "potion", new PotionItem().setKey("potion"));
         register(374, "glass_bottle", new GlassBottleItem().setKey("glassBottle"));
         register(
-            375,
-            "spider_eye",
-            new FoodItem(2, 0.8F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 1.0F).setKey("spiderEye").setPotionIngredient(PotionHelper.SPIDER_EYE)
+            375, "spider_eye", new FoodItem(2, 0.8F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 1.0F).setKey("spiderEye")
         );
-        register(
-            376,
-            "fermented_spider_eye",
-            new Item().setKey("fermentedSpiderEye").setPotionIngredient(PotionHelper.FERMENTED_SPIDER_EYE).setCreativeModeTab(CreativeModeTab.BREWING)
-        );
-        register(
-            377, "blaze_powder", new Item().setKey("blazePowder").setPotionIngredient(PotionHelper.BLAZE_POWDER).setCreativeModeTab(CreativeModeTab.BREWING)
-        );
-        register(378, "magma_cream", new Item().setKey("magmaCream").setPotionIngredient(PotionHelper.MAGMA_CREAM).setCreativeModeTab(CreativeModeTab.BREWING));
+        register(376, "fermented_spider_eye", new Item().setKey("fermentedSpiderEye").setCreativeModeTab(CreativeModeTab.BREWING));
+        register(377, "blaze_powder", new Item().setKey("blazePowder").setCreativeModeTab(CreativeModeTab.BREWING));
+        register(378, "magma_cream", new Item().setKey("magmaCream").setCreativeModeTab(CreativeModeTab.BREWING));
         register(379, "brewing_stand", new PlaceableItem(Blocks.BREWING_STAND).setKey("brewingStand").setCreativeModeTab(CreativeModeTab.BREWING));
         register(380, "cauldron", new PlaceableItem(Blocks.CAULDRON).setKey("cauldron").setCreativeModeTab(CreativeModeTab.BREWING));
         register(381, "ender_eye", new EnderEyeItem().setKey("eyeOfEnder"));
-        register(
-            382,
-            "speckled_melon",
-            new Item().setKey("speckledMelon").setPotionIngredient(PotionHelper.GLISTERING_MELON).setCreativeModeTab(CreativeModeTab.BREWING)
-        );
+        register(382, "speckled_melon", new Item().setKey("speckledMelon").setCreativeModeTab(CreativeModeTab.BREWING));
         register(383, "spawn_egg", new SpawnEggItem().setKey("monsterPlacer"));
         register(384, "experience_bottle", new ExperienceBottleItem().setKey("expBottle"));
         register(385, "fire_charge", new FireChargeItem().setKey("fireball"));
@@ -697,13 +747,13 @@ public class Item {
         register(391, "carrot", new CropItem(3, 0.6F, Blocks.CARROTS, Blocks.FARMLAND).setKey("carrots"));
         register(392, "potato", new CropItem(1, 0.3F, Blocks.POTATOES, Blocks.FARMLAND).setKey("potato"));
         register(393, "baked_potato", new FoodItem(5, 0.6F, false).setKey("potatoBaked"));
-        register(394, "poisonous_potato", new FoodItem(2, 0.3F, false).setStatusEffect(StatusEffect.POISON.id, 5, 0, 0.6F).setKey("potatoPoisonous"));
-        register(395, "map", new EmptyMapItem().setKey("emptyMap"));
         register(
-            396,
-            "golden_carrot",
-            new FoodItem(6, 1.2F, false).setKey("carrotGolden").setPotionIngredient(PotionHelper.GOLDEN_CARROT).setCreativeModeTab(CreativeModeTab.BREWING)
+            394,
+            "poisonous_potato",
+            new FoodItem(2, 0.3F, false).setStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100, 0), 0.6F).setKey("potatoPoisonous")
         );
+        register(395, "map", new EmptyMapItem().setKey("emptyMap"));
+        register(396, "golden_carrot", new FoodItem(6, 1.2F, false).setKey("carrotGolden").setCreativeModeTab(CreativeModeTab.BREWING));
         register(397, "skull", new SkullItem().setKey("skull"));
         register(398, "carrot_on_a_stick", new CarrotOnAStickItem().setKey("carrotOnAStick"));
         register(399, "nether_star", new NetherStarItem().setKey("netherStar").setCreativeModeTab(CreativeModeTab.MATERIALS));
@@ -721,7 +771,7 @@ public class Item {
         register(411, "rabbit", new FoodItem(3, 0.3F, true).setKey("rabbitRaw"));
         register(412, "cooked_rabbit", new FoodItem(5, 0.6F, true).setKey("rabbitCooked"));
         register(413, "rabbit_stew", new StewItem(10).setKey("rabbitStew"));
-        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setPotionIngredient(PotionHelper.JUMP_BOOST).setCreativeModeTab(CreativeModeTab.BREWING));
+        register(414, "rabbit_foot", new Item().setKey("rabbitFoot").setCreativeModeTab(CreativeModeTab.BREWING));
         register(415, "rabbit_hide", new Item().setKey("rabbitHide").setCreativeModeTab(CreativeModeTab.MATERIALS));
         register(416, "armor_stand", new ArmorStandItem().setKey("armorStand").setMaxStackSize(16));
         register(417, "iron_horse_armor", new Item().setKey("horsearmormetal").setMaxStackSize(1).setCreativeModeTab(CreativeModeTab.MISC));
@@ -738,6 +788,14 @@ public class Item {
         register(429, "jungle_door", new DoorItem(Blocks.JUNGLE_DOOR).setKey("doorJungle"));
         register(430, "acacia_door", new DoorItem(Blocks.ACACIA_DOOR).setKey("doorAcacia"));
         register(431, "dark_oak_door", new DoorItem(Blocks.DARK_OAK_DOOR).setKey("doorDarkOak"));
+        register(432, "chorus_fruit", new ChorusFruitItem(4, 0.3F).setAlwaysEdible().setKey("chorusFruit").setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(433, "chorus_fruit_popped", new Item().setKey("chorusFruitPopped").setCreativeModeTab(CreativeModeTab.MATERIALS));
+        register(434, "beetroot", new FoodItem(1, 0.6F, false).setKey("beetroot"));
+        register(435, "beetroot_seeds", new WheatSeedsItem(Blocks.BEETROOTS, Blocks.FARMLAND).setKey("beetroot_seeds"));
+        register(436, "beetroot_soup", new StewItem(6).setKey("beetroot_soup"));
+        register(438, "splash_potion", new SplashPotionItem().setKey("splash_potion"));
+        register(439, "spectral_arrow", new SpectralArrowItem().setKey("spectral_arrow"));
+        register(440, "tipped_arrow", new TippedArrowItem().setKey("tipped_arrow"));
         register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));

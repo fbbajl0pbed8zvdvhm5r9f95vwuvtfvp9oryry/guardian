@@ -190,6 +190,11 @@ public abstract class BlockEntity {
     }
 
     public void setPos(BlockPos blockPos) {
+        if (blockPos instanceof BlockPos.Mutable) {
+            LOGGER.warn("Tried to assign a mutable BlockPos to a block entity...", new Error());
+            blockPos = new BlockPos(blockPos);
+        }
+
         this.pos = blockPos;
     }
 
@@ -219,6 +224,8 @@ public abstract class BlockEntity {
         register(ComparatorBlockEntity.class, "Comparator");
         register(FlowerPotBlockEntity.class, "FlowerPot");
         register(BannerBlockEntity.class, "Banner");
+        register(StructureBlockEntity.class, "Structure");
+        register(EndGatewayBlockEntity.class, "EndGateway");
     }
 }
 

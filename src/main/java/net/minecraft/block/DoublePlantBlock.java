@@ -143,13 +143,15 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
         if (world.isClient
-            || playerEntity.getItemInHand() == null
-            || playerEntity.getItemInHand().getItem() != Items.SHEARS
+            || itemStack == null
+            || itemStack.getItem() != Items.SHEARS
             || blockState.get(HALF) != DoublePlantBlock.Half.LOWER
             || !this.onMinedByPlayer(world, blockPos, blockState, playerEntity)) {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         }
     }
 
@@ -163,7 +165,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                     if (variant != DoublePlantBlock.Variant.FERN && variant != DoublePlantBlock.Variant.GRASS) {
                         world.breakBlock(blockPos.down(), true);
                     } else if (!world.isClient) {
-                        if (playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+                        if (playerEntity.getItemInMainHand() != null && playerEntity.getItemInMainHand().getItem() == Items.SHEARS) {
                             this.onMinedByPlayer(world, blockPos, blockState2, playerEntity);
                             world.removeBlock(blockPos.down());
                         } else {

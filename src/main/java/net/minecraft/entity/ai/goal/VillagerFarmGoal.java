@@ -63,7 +63,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
             BlockPos blockPos = this.target.up();
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if (this.harvestDelay == 0 && block instanceof WheatBlock && blockState.get(WheatBlock.AGE) == 7) {
+            if (this.harvestDelay == 0 && block instanceof WheatBlock && ((WheatBlock)block).isMaxAge(blockState)) {
                 world.breakBlock(blockPos, true);
             } else if (this.harvestDelay == 1 && block == Blocks.AIR) {
                 SimpleInventory simpleInventory = this.villager.getVillagerInventory();
@@ -107,7 +107,7 @@ public class VillagerFarmGoal extends GoToBlockGoal {
             BlockState blockState = world.getBlockState(blockPos);
             block = blockState.getBlock();
             if (block instanceof WheatBlock
-                && blockState.get(WheatBlock.AGE) == 7
+                && ((WheatBlock)block).isMaxAge(blockState)
                 && this.hasRoomForHarvest
                 && (this.harvestDelay == 0 || this.harvestDelay < 0)) {
                 this.harvestDelay = 0;

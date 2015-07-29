@@ -1,10 +1,10 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.EquipmentSlot;
 
 public class RespirationEnchantment extends Enchantment {
-    public RespirationEnchantment(int i, Identifier identifier, int j) {
-        super(i, identifier, j, EnchantmentCategory.ARMOR_HEAD);
+    public RespirationEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.ARMOR_HEAD, equipmentSlots);
         this.setKey("oxygen");
     }
 
