@@ -7,11 +7,11 @@ public class PathNode {
     public final int y;
     public final int z;
     private final int hash;
-    int heapIndex = -1;
-    float distanceFromStart;
-    float distanceToTarget;
-    float weight;
-    PathNode prev;
+    public int heapIndex = -1;
+    public float distanceFromStart;
+    public float distanceToTarget;
+    public float weight;
+    public PathNode prev;
     public boolean visited;
 
     public PathNode(int i, int j, int k) {

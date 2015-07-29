@@ -5,6 +5,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class FlintAndSteelItem extends Item {
@@ -15,10 +17,20 @@ public class FlintAndSteelItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         blockPos = blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
@@ -27,7 +39,7 @@ public class FlintAndSteelItem extends Item {
         }
 
         itemStack.takeDamageAndBreak(1, playerEntity);
-        return true;
+        return InteractionResult.SUCCESS;
     }
 }
 

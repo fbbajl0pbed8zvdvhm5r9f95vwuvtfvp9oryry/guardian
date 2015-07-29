@@ -1,5 +1,6 @@
 package net.minecraft.block.state.property;
 
+import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.common.collect.Collections2;
@@ -8,6 +9,8 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.StringSerializable;
 
 public class EnumProperty<T extends Enum<T> & StringSerializable> extends AbstractProperty<T> {
@@ -33,8 +36,33 @@ public class EnumProperty<T extends Enum<T> & StringSerializable> extends Abstra
         return this.values;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Optional<T> getValue(String string) {
+        return Optional.fromNullable(this.valuesByName.get(string));
+    }
+
     public String getName(T enum_) {
         return enum_.serializeToString();
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (object instanceof EnumProperty && super.equals(object)) {
+            EnumProperty<?> enumProperty = (EnumProperty<?>)object;
+            return this.values.equals(enumProperty.values) && this.valuesByName.equals(enumProperty.valuesByName);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        int i = super.hashCode();
+        i = 31 * i + this.values.hashCode();
+        return 31 * i + this.valuesByName.hashCode();
     }
 
     public static <T extends Enum<T> & StringSerializable> EnumProperty<T> of(String string, Class<T> class_) {

@@ -2,6 +2,7 @@ package net.minecraft.entity.living.mob.passive;
 
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -9,9 +10,11 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
+    private static final int CHILD = SyncedData.registerEntity(PassiveEntity.class);
     protected int breedingAge;
     protected int forcedAge;
     protected int happyTicksRemaining;
@@ -25,8 +28,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public abstract PassiveEntity makeChild(PassiveEntity passiveEntity);
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
                 Class<? extends Entity> class_ = Entities.getType(itemStack.getMetadata());
@@ -42,9 +44,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
                         if (!playerEntity.abilities.creativeMode) {
                             itemStack.size--;
-                            if (itemStack.size <= 0) {
-                                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
-                            }
                         }
                     }
                 }
@@ -59,11 +58,11 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(12, (byte)0);
+        this.syncedData.register(CHILD, Byte.valueOf((byte)0));
     }
 
     public int getBreedingAge() {
-        return this.world.isClient ? this.syncedData.getByte(12) : this.breedingAge;
+        return this.world.isClient ? this.syncedData.getByte(CHILD) : this.breedingAge;
     }
 
     public void growUp(int i, boolean bl) {
@@ -96,7 +95,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     public void setBreedingAge(int i) {
-        this.syncedData.update(12, (byte)MathHelper.clamp(i, -1, 1));
+        this.syncedData.update(CHILD, (byte)MathHelper.clamp(i, -1, 1));
         this.breedingAge = i;
         this.setAgeSize(this.isBaby());
     }
@@ -113,6 +112,15 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
         super.readCustomNbt(nbtCompound);
         this.setBreedingAge(nbtCompound.getInt("Age"));
         this.forcedAge = nbtCompound.getInt("ForcedAge");
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        if (i == CHILD) {
+            this.setAgeSize(this.isBaby());
+        }
+
+        super.onDataValueChanged(i);
     }
 
     @Override
@@ -135,8 +143,6 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
                 this.happyTicksRemaining--;
             }
-
-            this.setAgeSize(this.isBaby());
         } else {
             int i = this.getBreedingAge();
             if (i < 0) {

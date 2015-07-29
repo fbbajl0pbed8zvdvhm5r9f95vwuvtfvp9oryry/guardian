@@ -21,11 +21,12 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class AnvilBlock extends FallingBlock {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
 
     protected AnvilBlock() {
@@ -52,7 +53,18 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (!world.isClient) {
             playerEntity.openMenu(new AnvilBlock.MenuProvider(world, blockPos));
         }
@@ -78,7 +90,7 @@ public class AnvilBlock extends FallingBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(new ItemStack(item, 1, 0));
+        list.add(new ItemStack(item));
         list.add(new ItemStack(item, 1, 1));
         list.add(new ItemStack(item, 1, 2));
     }
@@ -115,6 +127,11 @@ public class AnvilBlock extends FallingBlock {
         int i = 0;
         i |= blockState.get(FACING).getIdHorizontal();
         return i | blockState.get(DAMAGE) << 2;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
     }
 
     @Override

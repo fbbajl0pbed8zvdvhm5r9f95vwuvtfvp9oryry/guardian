@@ -1,9 +1,11 @@
 package net.minecraft.util.registry;
 
 import com.google.common.collect.Maps;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.Random;
 import java.util.Set;
 import org.apache.commons.lang3.Validate;
 import org.apache.logging.log4j.LogManager;
@@ -12,6 +14,7 @@ import org.apache.logging.log4j.Logger;
 public class MappedRegistry<K, V> implements Registry<K, V> {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final Map<K, V> entries = this.createMap();
+    private Object[] randomCache;
 
     protected Map<K, V> createMap() {
         return Maps.newHashMap();
@@ -26,6 +29,7 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
     public void put(K object, V object2) {
         Validate.notNull(object);
         Validate.notNull(object2);
+        this.randomCache = null;
         if (this.entries.containsKey(object)) {
             LOGGER.debug("Adding duplicate key '" + object + "' to registry");
         }
@@ -33,8 +37,22 @@ public class MappedRegistry<K, V> implements Registry<K, V> {
         this.entries.put(object, object2);
     }
 
+    @Override
     public Set<K> keySet() {
         return Collections.unmodifiableSet(this.entries.keySet());
+    }
+
+    public V getRandom(Random random) {
+        if (this.randomCache == null) {
+            Collection<?> collection = this.entries.values();
+            if (collection.isEmpty()) {
+                return null;
+            }
+
+            this.randomCache = collection.toArray(new Object[collection.size()]);
+        }
+
+        return (V)this.randomCache[random.nextInt(this.randomCache.length)];
     }
 
     public boolean containsKey(K object) {

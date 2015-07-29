@@ -147,7 +147,7 @@ public class ResourcePacksScreen extends Screen {
 
                     for (ResourcePacks.Entry entry : list) {
                         this.minecraft.options.resourcePacks.add(entry.getName());
-                        if (entry.getFormat() != 1) {
+                        if (entry.getFormat() != 2) {
                             this.minecraft.options.incompatibleResourcePacks.add(entry.getName());
                         }
                     }

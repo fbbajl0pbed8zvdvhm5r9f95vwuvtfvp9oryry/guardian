@@ -4,8 +4,13 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FishingRodItem extends Item {
@@ -13,6 +18,13 @@ public class FishingRodItem extends Item {
         this.setMaxDamage(64);
         this.setMaxStackSize(1);
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
+        this.addProperty(new Identifier("cast"), new ItemProperty() {
+            @Environment(EnvType.CLIENT)
+            @Override
+            public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber == null ? 0.0F : 1.0F;
+            }
+        });
     }
 
     @Environment(EnvType.CLIENT)
@@ -28,22 +40,22 @@ public class FishingRodItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (playerEntity.fishingBobber != null) {
             int i = playerEntity.fishingBobber.retrieve();
             itemStack.takeDamageAndBreak(i, playerEntity);
-            playerEntity.swingArm();
-        } else {
-            world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-            if (!world.isClient) {
-                world.addEntity(new FishingBobberEntity(world, playerEntity));
-            }
-
-            playerEntity.swingArm();
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+            playerEntity.swingArm(interactionHand);
+            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
         }
 
-        return itemStack;
+        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        if (!world.isClient) {
+            world.addEntity(new FishingBobberEntity(world, playerEntity));
+        }
+
+        playerEntity.swingArm(interactionHand);
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
     @Override

@@ -21,18 +21,22 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeColor;
@@ -40,10 +44,11 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.potion.BrewingRecipes;
+import net.minecraft.potion.Potion;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.PrintStreamLogger;
@@ -67,27 +72,43 @@ public class Bootstrap {
     static void registerDispenseBehaviors() {
         DispenserBlock.BEHAVIORS.put(Items.ARROW, new DispenseProjectileBehavior() {
             @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition) {
-                ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
-                arrowEntity.pickup = 1;
-                return arrowEntity;
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                AbstractArrowEntity abstractArrowEntity = new AbstractArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+                abstractArrowEntity.pickup = 1;
+                return abstractArrowEntity;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.TIPPED_ARROW, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                AbstractArrowEntity abstractArrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack);
+                abstractArrowEntity.pickup = 1;
+                return abstractArrowEntity;
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.SPECTRAL_ARROW, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                AbstractArrowEntity abstractArrowEntity = new SpectralArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+                abstractArrowEntity.pickup = 1;
+                return abstractArrowEntity;
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.EGG, new DispenseProjectileBehavior() {
             @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition) {
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new EggEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.SNOWBALL, new DispenseProjectileBehavior() {
             @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition) {
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new SnowballEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.EXPERIENCE_BOTTLE, new DispenseProjectileBehavior() {
             @Override
-            protected Dispensable createProjectile(World world, IPosition iPosition) {
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 return new ExperienceBottleEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
             }
 
@@ -101,14 +122,14 @@ public class Bootstrap {
                 return super.getForce() * 1.25F;
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.POTION, new DispenseBehavior() {
+        DispenserBlock.BEHAVIORS.put(Items.SPLASH_POTION, new DispenseBehavior() {
             private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
             @Override
             public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
-                return PotionItem.isSplashPotion(itemStack.getMetadata()) ? (new DispenseProjectileBehavior() {
+                return (new DispenseProjectileBehavior() {
                     @Override
-                    protected Dispensable createProjectile(World world, IPosition iPosition) {
+                    protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
                         return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
                     }
 
@@ -121,7 +142,7 @@ public class Bootstrap {
                     protected float getForce() {
                         return super.getForce() * 1.25F;
                     }
-                }).dispense(iBlockSource, itemStack) : this.fallback.dispense(iBlockSource, itemStack);
+                }).dispense(iBlockSource, itemStack);
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.SPAWN_EGG, new DispenseItemBehavior() {
@@ -433,7 +454,11 @@ public class Bootstrap {
 
             Block.init();
             FireBlock.init();
+            StatusEffect.init();
+            Enchantment.init();
             Item.init();
+            Potion.init();
+            BrewingRecipes.init();
             Stats.init();
             registerDispenseBehaviors();
         }

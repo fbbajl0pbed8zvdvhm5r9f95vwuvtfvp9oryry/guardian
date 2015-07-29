@@ -247,22 +247,5 @@ public class HttpUtil {
 
         return i;
     }
-
-    @Environment(EnvType.CLIENT)
-    public static String getUrlContents(URL uRL) throws IOException {
-        HttpURLConnection httpURLConnection = (HttpURLConnection)uRL.openConnection();
-        httpURLConnection.setRequestMethod("GET");
-        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(httpURLConnection.getInputStream()));
-        StringBuilder stringBuilder = new StringBuilder();
-
-        String string;
-        while ((string = bufferedReader.readLine()) != null) {
-            stringBuilder.append(string);
-            stringBuilder.append('\r');
-        }
-
-        bufferedReader.close();
-        return stringBuilder.toString();
-    }
 }
 

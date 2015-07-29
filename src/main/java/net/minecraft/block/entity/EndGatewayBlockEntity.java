@@ -1,0 +1,231 @@
+package net.minecraft.block.entity;
+
+import java.util.List;
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.dimension.TheEndDimension;
+import net.minecraft.world.gen.feature.EndGatewayFeature;
+import net.minecraft.world.gen.feature.EndIslandFeature;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private long age = 0L;
+    private int teleportCooldown = 0;
+    private BlockPos exitPos;
+
+    @Override
+    public void writeNbt(NbtCompound nbtCompound) {
+        super.writeNbt(nbtCompound);
+        nbtCompound.putLong("Life", this.age);
+        if (this.exitPos != null) {
+            nbtCompound.put("ExitPortal", NbtUtils.writeBlockPos(this.exitPos));
+        }
+    }
+
+    @Override
+    public void readNbt(NbtCompound nbtCompound) {
+        super.readNbt(nbtCompound);
+        this.age = nbtCompound.getLong("Life");
+        if (nbtCompound.contains("ExitPortal", 10)) {
+            this.exitPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortal"));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public double getSquaredViewDistance() {
+        return this.isSpawning() ? 16384.0 : super.getSquaredViewDistance();
+    }
+
+    @Override
+    public void tick() {
+        boolean bl = this.isSpawning();
+        boolean bl2 = this.isOnCooldown();
+        this.age++;
+        if (bl2) {
+            this.teleportCooldown--;
+        } else if (!this.world.isClient) {
+            List<Entity> list = this.world.getEntitiesOfType(Entity.class, new Box(this.getPos()));
+            if (!list.isEmpty()) {
+                this.teleport(list.get(0));
+            }
+        }
+
+        if (bl != this.isSpawning() || bl2 != this.isOnCooldown()) {
+            this.markDirty();
+        }
+    }
+
+    public boolean isSpawning() {
+        return this.age < 200L;
+    }
+
+    public boolean isOnCooldown() {
+        return this.teleportCooldown > 0;
+    }
+
+    @Override
+    public Packet createUpdatePacket() {
+        NbtCompound nbtCompound = new NbtCompound();
+        this.writeNbt(nbtCompound);
+        return new BlockEntityUpdateS2CPacket(this.pos, 8, nbtCompound);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getBeamAngleWhileSpawning() {
+        return MathHelper.clamp((float)this.age / 200.0F, 0.0F, 1.0F);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getBeamAngle() {
+        return 1.0F - MathHelper.clamp(this.teleportCooldown / 20.0F, 0.0F, 1.0F);
+    }
+
+    public void startCooldown() {
+        if (!this.world.isClient) {
+            this.teleportCooldown = 20;
+            this.world.addBlockEvent(this.getPos(), this.getBlock(), 1, 0);
+            this.markDirty();
+        }
+    }
+
+    @Override
+    public boolean doEvent(int i, int j) {
+        if (i == 1) {
+            this.teleportCooldown = 20;
+            return true;
+        } else {
+            return super.doEvent(i, j);
+        }
+    }
+
+    public void teleport(Entity entity) {
+        if (!this.world.isClient && !this.isOnCooldown()) {
+            this.teleportCooldown = 100;
+            if (this.exitPos == null && this.world.dimension instanceof TheEndDimension) {
+                this.findExitPortal();
+            }
+
+            if (this.exitPos != null) {
+                BlockPos blockPos = this.findExitPos();
+                entity.teleport(blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5);
+            }
+
+            this.startCooldown();
+        }
+    }
+
+    private BlockPos findExitPos() {
+        BlockPos blockPos = findExitPos(this.world, this.exitPos, 5, false);
+        LOGGER.debug("Best exit position for portal at " + this.exitPos + " is " + blockPos);
+        return blockPos.up();
+    }
+
+    private void findExitPortal() {
+        Vec3d vec3d = new Vec3d(this.getPos().getX(), 0.0, this.getPos().getZ()).normalize();
+        Vec3d vec3d2 = vec3d.scale(1024.0);
+
+        for (int i = 16; getChunk(this.world, vec3d2).getHighestSectionOffset() > 0 && i-- > 0; vec3d2 = vec3d2.add(vec3d.scale(-16.0))) {
+            LOGGER.debug("Skipping backwards past nonempty chunk at " + vec3d2);
+        }
+
+        for (int var5 = 16; getChunk(this.world, vec3d2).getHighestSectionOffset() == 0 && var5-- > 0; vec3d2 = vec3d2.add(vec3d.scale(16.0))) {
+            LOGGER.debug("Skipping forward past empty chunk at " + vec3d2);
+        }
+
+        LOGGER.debug("Found chunk at " + vec3d2);
+        WorldChunk worldChunk = getChunk(this.world, vec3d2);
+        this.exitPos = findValidExitPos(worldChunk);
+        if (this.exitPos == null) {
+            this.exitPos = new BlockPos(vec3d2.x + 0.5, 75.0, vec3d2.z + 0.5);
+            LOGGER.debug("Failed to find suitable block, settling on " + this.exitPos);
+            new EndIslandFeature().place(this.world, new Random(this.exitPos.toLong()), this.exitPos);
+        } else {
+            LOGGER.debug("Found block at " + this.exitPos);
+        }
+
+        this.exitPos = findExitPos(this.world, this.exitPos, 16, true);
+        LOGGER.debug("Creating portal at " + this.exitPos);
+        this.exitPos = this.exitPos.up(10);
+        this.placeExitPortal(this.exitPos);
+        this.markDirty();
+    }
+
+    private static BlockPos findExitPos(World world, BlockPos blockPos, int i, boolean bl) {
+        BlockPos blockPos2 = null;
+
+        for (int j = -i; j <= i; j++) {
+            for (int k = -i; k <= i; k++) {
+                if (j != 0 || k != 0 || bl) {
+                    for (int l = 255; l > (blockPos2 == null ? 0 : blockPos2.getY()); l--) {
+                        BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
+                        BlockState blockState = world.getBlockState(blockPos3);
+                        if (blockState.getBlock().blocksAmbientLight() && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
+                            blockPos2 = blockPos3;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        return blockPos2 == null ? blockPos : blockPos2;
+    }
+
+    private static WorldChunk getChunk(World world, Vec3d vec3d) {
+        return world.getChunkAt(MathHelper.floor(vec3d.x / 16.0), MathHelper.floor(vec3d.z / 16.0));
+    }
+
+    private static BlockPos findValidExitPos(WorldChunk worldChunk) {
+        BlockPos blockPos = new BlockPos(worldChunk.chunkX * 16, 30, worldChunk.chunkZ * 16);
+        int i = worldChunk.getHighestSectionOffset() + 16 - 1;
+        BlockPos blockPos2 = new BlockPos(worldChunk.chunkX * 16 + 16 - 1, i, worldChunk.chunkZ * 16 + 16 - 1);
+        BlockPos blockPos3 = null;
+        double d = 0.0;
+
+        for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos, blockPos2)) {
+            BlockState blockState = worldChunk.getBlockState(blockPos4);
+            if (blockState.getBlock() == Blocks.END_STONE
+                && !worldChunk.getBlock(blockPos4.up(1)).blocksAmbientLight()
+                && !worldChunk.getBlock(blockPos4.up(2)).blocksAmbientLight()) {
+                double e = blockPos4.squaredDistanceToCenter(0.0, 0.0, 0.0);
+                if (blockPos3 == null || e < d) {
+                    blockPos3 = blockPos4;
+                    d = e;
+                }
+            }
+        }
+
+        return blockPos3;
+    }
+
+    private void placeExitPortal(BlockPos blockPos) {
+        new EndGatewayFeature().place(this.world, new Random(), blockPos);
+        BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+        if (blockEntity instanceof EndGatewayBlockEntity) {
+            EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;
+            endGatewayBlockEntity.exitPos = new BlockPos(this.getPos());
+            endGatewayBlockEntity.markDirty();
+        } else {
+            LOGGER.warn("Couldn't save exit portal at " + blockPos);
+        }
+    }
+}
+

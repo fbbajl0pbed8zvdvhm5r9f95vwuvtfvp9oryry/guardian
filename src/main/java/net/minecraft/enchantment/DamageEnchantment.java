@@ -1,13 +1,13 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
-import net.minecraft.resource.Identifier;
 
 public class DamageEnchantment extends Enchantment {
     private static final String[] TARGET_NAMES = new String[]{"all", "undead", "arthropods"};
@@ -16,9 +16,9 @@ public class DamageEnchantment extends Enchantment {
     private static final int[] MAX_XP = new int[]{20, 20, 20};
     public final int target;
 
-    public DamageEnchantment(int i, Identifier identifier, int j, int k) {
-        super(i, identifier, j, EnchantmentCategory.WEAPON);
-        this.target = k;
+    public DamageEnchantment(Enchantment.Rarity rarity, int i, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.WEAPON, equipmentSlots);
+        this.target = i;
     }
 
     @Override
@@ -68,7 +68,7 @@ public class DamageEnchantment extends Enchantment {
             LivingEntity livingEntity2 = (LivingEntity)entity;
             if (this.target == 2 && livingEntity2.getMobType() == MobType.ARTHROPOD) {
                 int j = 20 + livingEntity.getRandom().nextInt(10 * i);
-                livingEntity2.addStatusEffect(new StatusEffectInstance(StatusEffect.SLOWNESS.id, j, 3));
+                livingEntity2.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, j, 3));
             }
         }
     }

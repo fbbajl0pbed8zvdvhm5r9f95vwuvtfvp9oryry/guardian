@@ -216,5 +216,28 @@ public abstract class DecorationEntity extends Entity {
     public BlockPos getBlockPos() {
         return this.pos;
     }
+
+    @Override
+    public float rotate(Block.Rotation rotation) {
+        if (this.dir.getAxis() != Direction.Axis.Y) {
+            switch (rotation) {
+                case CLOCKWISE_180:
+                    this.dir = this.dir.getOpposite();
+                    break;
+                case COUNTERCLOCKWISE_90:
+                    this.dir = this.dir.counterClockwiseY();
+                    break;
+                case CLOCKWISE_90:
+                    this.dir = this.dir.clockwiseY();
+            }
+        }
+
+        return super.rotate(rotation);
+    }
+
+    @Override
+    public float mirror(Block.Mirror mirror) {
+        return this.rotate(mirror.rotation(this.dir));
+    }
 }
 

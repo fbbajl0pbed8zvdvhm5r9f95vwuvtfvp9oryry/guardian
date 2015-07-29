@@ -231,6 +231,16 @@ public class TorchBlock extends Block {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
     }

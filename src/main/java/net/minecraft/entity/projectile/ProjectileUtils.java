@@ -1,0 +1,84 @@
+package net.minecraft.entity.projectile;
+
+import java.util.List;
+import net.minecraft.entity.Entity;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
+
+public final class ProjectileUtils {
+    public static final HitResult getHitResult(Entity entity, boolean bl, boolean bl2, Entity entity2) {
+        double d = entity.x;
+        double e = entity.y;
+        double f = entity.z;
+        double g = entity.velocityX;
+        double h = entity.velocityY;
+        double i = entity.velocityZ;
+        World world = entity.world;
+        Vec3d vec3d = new Vec3d(d, e, f);
+        Vec3d vec3d2 = new Vec3d(d + g, e + h, f + i);
+        HitResult hitResult = world.rayTrace(vec3d, vec3d2, false, true, false);
+        if (bl) {
+            if (hitResult != null) {
+                vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
+            }
+
+            Entity entity3 = null;
+            List<Entity> list = world.getEntities(entity, entity.getShape().expanded(g, h, i).grown(1.0, 1.0, 1.0));
+            double j = 0.0;
+
+            for (int k = 0; k < list.size(); k++) {
+                Entity entity4 = list.get(k);
+                if (entity4.hasCollision() && (bl2 || !entity4.is(entity2)) && !entity4.noClip) {
+                    float l = 0.3F;
+                    Box box = entity4.getShape().grown(l, l, l);
+                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
+                    if (hitResult2 != null) {
+                        double m = vec3d.squaredDistanceTo(hitResult2.facePos);
+                        if (m < j || j == 0.0) {
+                            entity3 = entity4;
+                            j = m;
+                        }
+                    }
+                }
+            }
+
+            if (entity3 != null) {
+                hitResult = new HitResult(entity3);
+            }
+        }
+
+        return hitResult;
+    }
+
+    public static final void rotateTowardsMovement(Entity entity, float f) {
+        double d = entity.velocityX;
+        double e = entity.velocityY;
+        double g = entity.velocityZ;
+        float h = MathHelper.sqrt(d * d + g * g);
+        entity.yaw = (float)(MathHelper.fastAtan2(g, d) * 180.0 / (float) Math.PI) + 90.0F;
+        entity.pitch = (float)(MathHelper.fastAtan2(h, e) * 180.0 / (float) Math.PI) - 90.0F;
+
+        while (entity.pitch - entity.lastPitch < -180.0F) {
+            entity.lastPitch -= 360.0F;
+        }
+
+        while (entity.pitch - entity.lastPitch >= 180.0F) {
+            entity.lastPitch += 360.0F;
+        }
+
+        while (entity.yaw - entity.lastYaw < -180.0F) {
+            entity.lastYaw -= 360.0F;
+        }
+
+        while (entity.yaw - entity.lastYaw >= 180.0F) {
+            entity.lastYaw += 360.0F;
+        }
+
+        entity.pitch = entity.lastPitch + (entity.pitch - entity.lastPitch) * f;
+        entity.yaw = entity.lastYaw + (entity.yaw - entity.lastYaw) * f;
+    }
+}
+

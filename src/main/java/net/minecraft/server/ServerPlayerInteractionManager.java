@@ -17,6 +17,9 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldSettings;
 
@@ -115,7 +118,7 @@ public class ServerPlayerInteractionManager {
                 }
 
                 if (!this.player.canModifyWorld()) {
-                    ItemStack itemStack = this.player.getItemInHand();
+                    ItemStack itemStack = this.player.getItemInMainHand();
                     if (itemStack == null) {
                         return;
                     }
@@ -183,7 +186,7 @@ public class ServerPlayerInteractionManager {
     }
 
     public boolean tryMineBlock(BlockPos blockPos) {
-        if (this.gameMode.isCreative() && this.player.getDisplayItemInHand() != null && this.player.getDisplayItemInHand().getItem() instanceof SwordItem) {
+        if (this.gameMode.isCreative() && this.player.getItemInMainHand() != null && this.player.getItemInMainHand().getItem() instanceof SwordItem) {
             return false;
         }
 
@@ -195,7 +198,7 @@ public class ServerPlayerInteractionManager {
             }
 
             if (!this.player.canModifyWorld()) {
-                ItemStack itemStack = this.player.getItemInHand();
+                ItemStack itemStack = this.player.getItemInMainHand();
                 if (itemStack == null) {
                     return false;
                 }
@@ -211,33 +214,35 @@ public class ServerPlayerInteractionManager {
         if (this.isCreative()) {
             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(this.world, blockPos));
         } else {
-            ItemStack itemStack2 = this.player.getItemInHand();
+            ItemStack itemStack2 = this.player.getItemInMainHand();
+            ItemStack itemStack3 = itemStack2 == null ? null : itemStack2.copy();
             boolean bl2 = this.player.canMineBlock(blockState.getBlock());
             if (itemStack2 != null) {
                 itemStack2.mineBlock(this.world, blockState.getBlock(), blockPos, this.player);
                 if (itemStack2.size == 0) {
-                    this.player.clearItemInHand();
+                    this.player.setItemInHand(InteractionHand.MAIN_HAND, null);
                 }
             }
 
             if (bl && bl2) {
-                blockState.getBlock().afterMinedByPlayer(this.world, this.player, blockPos, blockState, blockEntity);
+                blockState.getBlock().afterMinedByPlayer(this.world, this.player, blockPos, blockState, blockEntity, itemStack3);
             }
         }
 
         return bl;
     }
 
-    public boolean useItem(PlayerEntity playerEntity, World world, ItemStack itemStack) {
+    public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         int i = itemStack.size;
         int j = itemStack.getMetadata();
-        ItemStack itemStack2 = itemStack.startUsing(world, playerEntity);
-        if (itemStack2 != itemStack || itemStack2 != null && (itemStack2.size != i || itemStack2.getUseDuration() > 0 || itemStack2.getMetadata() != j)) {
-            playerEntity.inventory.items[playerEntity.inventory.selectedSlot] = itemStack2;
+        InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
+        ItemStack itemStack2 = interactionResultHolder.getObject();
+        if (itemStack2 != itemStack || itemStack2.size != i || itemStack2.getUseDuration() > 0 || itemStack2.getMetadata() != j) {
+            playerEntity.setItemInHand(interactionHand, itemStack2);
             if (this.isCreative()) {
                 itemStack2.size = i;
                 if (itemStack2.isDamageable()) {
@@ -246,20 +251,28 @@ public class ServerPlayerInteractionManager {
             }
 
             if (itemStack2.size == 0) {
-                playerEntity.inventory.items[playerEntity.inventory.selectedSlot] = null;
+                playerEntity.setItemInHand(interactionHand, null);
             }
 
-            if (!playerEntity.hasItemInUse()) {
+            if (!playerEntity.isUsingItem()) {
                 ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
             }
-
-            return true;
-        } else {
-            return false;
         }
+
+        return interactionResultHolder.getResult();
     }
 
-    public boolean useBlock(PlayerEntity playerEntity, World world, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useBlock(
+        PlayerEntity playerEntity,
+        World world,
+        ItemStack itemStack,
+        InteractionHand interactionHand,
+        BlockPos blockPos,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof LockableMenuProvider) {
@@ -271,33 +284,33 @@ public class ServerPlayerInteractionManager {
 
                 if (lockableMenuProvider != null) {
                     playerEntity.openChestMenu(lockableMenuProvider);
-                    return true;
+                    return InteractionResult.SUCCESS;
                 }
             } else if (blockEntity instanceof Inventory) {
                 playerEntity.openChestMenu((Inventory)blockEntity);
-                return true;
+                return InteractionResult.SUCCESS;
             }
 
-            return false;
+            return InteractionResult.CANT_USE;
         } else {
-            if (!playerEntity.isSneaking() || playerEntity.getDisplayItemInHand() == null) {
+            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand() == null) {
                 BlockState blockState = world.getBlockState(blockPos);
-                if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, direction, f, g, h)) {
-                    return true;
+                if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h)) {
+                    return InteractionResult.SUCCESS;
                 }
             }
 
             if (itemStack == null) {
-                return false;
+                return InteractionResult.CANT_USE;
             } else if (this.isCreative()) {
                 int i = itemStack.getMetadata();
                 int j = itemStack.size;
-                boolean bl = itemStack.useOn(playerEntity, world, blockPos, direction, f, g, h);
+                InteractionResult interactionResult = itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
                 itemStack.setDamage(i);
                 itemStack.size = j;
-                return bl;
+                return interactionResult;
             } else {
-                return itemStack.useOn(playerEntity, world, blockPos, direction, f, g, h);
+                return itemStack.useOn(playerEntity, world, blockPos, interactionHand, direction, f, g, h);
             }
         }
     }

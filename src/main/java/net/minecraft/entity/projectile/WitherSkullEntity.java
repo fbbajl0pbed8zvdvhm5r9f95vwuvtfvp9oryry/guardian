@@ -5,9 +5,10 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Difficulty;
@@ -16,6 +17,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class WitherSkullEntity extends ProjectileEntity {
+    private static final int CHARGED = SyncedData.registerEntity(WitherSkullEntity.class);
+
     public WitherSkullEntity(World world) {
         super(world);
         this.setSize(0.3125F, 0.3125F);
@@ -78,7 +81,7 @@ public class WitherSkullEntity extends ProjectileEntity {
                     }
 
                     if (i > 0) {
-                        ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffect.WITHER.id, 20 * i, 1));
+                        ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 20 * i, 1));
                     }
                 }
             }
@@ -100,15 +103,15 @@ public class WitherSkullEntity extends ProjectileEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(10, (byte)0);
+        this.syncedData.register(CHARGED, Byte.valueOf((byte)0));
     }
 
     public boolean isCharged() {
-        return this.syncedData.getByte(10) == 1;
+        return this.syncedData.getByte(CHARGED) == 1;
     }
 
     public void setCharged(boolean bl) {
-        this.syncedData.update(10, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.update(CHARGED, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
 }
 

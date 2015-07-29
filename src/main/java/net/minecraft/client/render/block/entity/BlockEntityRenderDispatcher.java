@@ -9,12 +9,14 @@ import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnchantingTableBlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.EndPortalBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -51,9 +53,11 @@ public class BlockEntityRenderDispatcher {
         this.renderers.put(EnderChestBlockEntity.class, new EnderChestRenderer());
         this.renderers.put(EnchantingTableBlockEntity.class, new EnchantingTableRenderer());
         this.renderers.put(EndPortalBlockEntity.class, new EndPortalRenderer());
+        this.renderers.put(EndGatewayBlockEntity.class, new EndGatewayRenderer());
         this.renderers.put(BeaconBlockEntity.class, new BeaconRenderer());
         this.renderers.put(SkullBlockEntity.class, new SkullRenderer());
         this.renderers.put(BannerBlockEntity.class, new BannerRenderer());
+        this.renderers.put(StructureBlockEntity.class, new StructureBlockRenderer());
 
         for (BlockEntityRenderer<?> blockEntityRenderer : this.renderers.values()) {
             blockEntityRenderer.init(this);

@@ -222,7 +222,7 @@ public class TargetSelector {
     private static List<Predicate<Entity>> getScoreboardPredicates(Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
         final Map<String, Integer> map2 = parseScoreboardScores(map);
-        if (map2 != null && map2.size() > 0) {
+        if (map2 != null && !map2.isEmpty()) {
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
                     Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
@@ -521,7 +521,7 @@ public class TargetSelector {
                     string2 = "r";
             }
 
-            if (string2 != null && matcher.group(1).length() > 0) {
+            if (string2 != null && !matcher.group(1).isEmpty()) {
                 map.put(string2, matcher.group(1));
             }
         }

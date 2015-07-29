@@ -9,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -70,8 +69,7 @@ public class FireworksParticles {
     }
 
     @Environment(EnvType.CLIENT)
-    public static class Spark extends Particle {
-        private int texture = 160;
+    public static class Spark extends AnimatedParticle {
         private boolean trail;
         private boolean flicker;
         private final ParticleManager manager;
@@ -81,7 +79,7 @@ public class FireworksParticles {
         private boolean fade;
 
         public Spark(World world, double d, double e, double f, double g, double h, double i, ParticleManager particleManager) {
-            super(world, d, e, f);
+            super(world, d, e, f, 160, 8, -0.004F);
             this.velocityX = g;
             this.velocityY = h;
             this.velocityZ = i;
@@ -99,31 +97,6 @@ public class FireworksParticles {
             this.flicker = bl;
         }
 
-        public void setColor(int i) {
-            float f = ((i & 0xFF0000) >> 16) / 255.0F;
-            float g = ((i & 0xFF00) >> 8) / 255.0F;
-            float h = ((i & 0xFF) >> 0) / 255.0F;
-            float j = 1.0F;
-            this.setColor(f * j, g * j, h * j);
-        }
-
-        public void setFade(int i) {
-            this.fadeRed = ((i & 0xFF0000) >> 16) / 255.0F;
-            this.fadeGreen = ((i & 0xFF00) >> 8) / 255.0F;
-            this.fadeBlue = ((i & 0xFF) >> 0) / 255.0F;
-            this.fade = true;
-        }
-
-        @Override
-        public Box getCollisionShape() {
-            return null;
-        }
-
-        @Override
-        public boolean isPushable() {
-            return false;
-        }
-
         @Override
         public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
             if (!this.flicker || this.age < this.lifetime / 3 || (this.age + this.lifetime) / 3 % 2 == 0) {
@@ -133,33 +106,7 @@ public class FireworksParticles {
 
         @Override
         public void tick() {
-            this.lastX = this.x;
-            this.lastY = this.y;
-            this.lastZ = this.z;
-            if (this.age++ >= this.lifetime) {
-                this.remove();
-            }
-
-            if (this.age > this.lifetime / 2) {
-                this.setAlpha(1.0F - ((float)this.age - this.lifetime / 2) / this.lifetime);
-                if (this.fade) {
-                    this.red = this.red + (this.fadeRed - this.red) * 0.2F;
-                    this.green = this.green + (this.fadeGreen - this.green) * 0.2F;
-                    this.blue = this.blue + (this.fadeBlue - this.blue) * 0.2F;
-                }
-            }
-
-            this.setTextureCoordinates(this.texture + (7 - this.age * 8 / this.lifetime));
-            this.velocityY -= 0.004;
-            this.move(this.velocityX, this.velocityY, this.velocityZ);
-            this.velocityX *= 0.91F;
-            this.velocityY *= 0.91F;
-            this.velocityZ *= 0.91F;
-            if (this.onGround) {
-                this.velocityX *= 0.7F;
-                this.velocityZ *= 0.7F;
-            }
-
+            super.tick();
             if (this.trail && this.age < this.lifetime / 2 && (this.age + this.lifetime) % 2 == 0) {
                 FireworksParticles.Spark spark = new FireworksParticles.Spark(this.world, this.x, this.y, this.z, 0.0, 0.0, 0.0, this.manager);
                 spark.setAlpha(0.99F);
@@ -175,16 +122,6 @@ public class FireworksParticles {
                 spark.flicker = this.flicker;
                 this.manager.add(spark);
             }
-        }
-
-        @Override
-        public int getLightLevel(float f) {
-            return 15728880;
-        }
-
-        @Override
-        public float getBrightness(float f) {
-            return 1.0F;
         }
     }
 
@@ -204,7 +141,7 @@ public class FireworksParticles {
             this.lifetime = 8;
             if (nbtCompound != null) {
                 this.explosions = nbtCompound.getList("Explosions", 10);
-                if (this.explosions.size() == 0) {
+                if (this.explosions.isEmpty()) {
                     this.explosions = null;
                 } else {
                     this.lifetime = this.explosions.size() * 2 - 1;
@@ -340,7 +277,7 @@ public class FireworksParticles {
             int j = this.random.nextInt(is.length);
             spark.setColor(is[j]);
             if (js != null && js.length > 0) {
-                spark.setFade(js[this.random.nextInt(js.length)]);
+                spark.setFadeColor(js[this.random.nextInt(js.length)]);
             }
 
             this.manager.add(spark);

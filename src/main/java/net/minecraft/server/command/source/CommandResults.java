@@ -128,7 +128,7 @@ public class CommandResults {
     }
 
     public static void updateSourceAndObjective(CommandResults commandResults, CommandResults.Type type, String string, String string2) {
-        if (string != null && string.length() != 0 && string2 != null && string2.length() != 0) {
+        if (string != null && !string.isEmpty() && string2 != null && !string2.isEmpty()) {
             if (commandResults.lastSourceByType == EMPTY || commandResults.lastObjectiveByType == EMPTY) {
                 commandResults.lastSourceByType = new String[TYPE_COUNT];
                 commandResults.lastObjectiveByType = new String[TYPE_COUNT];

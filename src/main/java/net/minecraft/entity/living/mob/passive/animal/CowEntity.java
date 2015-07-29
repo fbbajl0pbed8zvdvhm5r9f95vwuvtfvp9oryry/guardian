@@ -17,6 +17,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CowEntity extends AnimalEntity {
@@ -91,18 +92,17 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode && !this.isBaby()) {
-            if (itemStack.size-- == 1) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, new ItemStack(Items.MILK_BUCKET));
+            if (--itemStack.size == 0) {
+                playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MILK_BUCKET));
             } else if (!playerEntity.inventory.addItem(new ItemStack(Items.MILK_BUCKET))) {
-                playerEntity.dropItem(new ItemStack(Items.MILK_BUCKET, 1, 0), false);
+                playerEntity.dropItem(new ItemStack(Items.MILK_BUCKET), false);
             }
 
             return true;
         } else {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
     }
 

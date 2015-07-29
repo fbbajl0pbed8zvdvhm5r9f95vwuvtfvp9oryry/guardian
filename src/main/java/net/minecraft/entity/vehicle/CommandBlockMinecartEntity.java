@@ -6,20 +6,25 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CommandBlockMinecartEntity extends MinecartEntity {
+    private static final int COMMAND = SyncedData.registerEntity(CommandBlockMinecartEntity.class);
+    private static final int LAST_OUTPUT = SyncedData.registerEntity(CommandBlockMinecartEntity.class);
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
         public void markDirty() {
-            CommandBlockMinecartEntity.this.getSyncedData().update(23, this.getCommand());
-            CommandBlockMinecartEntity.this.getSyncedData().update(24, Text.Serializer.toJson(this.getLastOutput()));
+            CommandBlockMinecartEntity.this.getSyncedData().update(CommandBlockMinecartEntity.COMMAND, this.getCommand());
+            CommandBlockMinecartEntity.this.getSyncedData().update(CommandBlockMinecartEntity.LAST_OUTPUT, Text.Serializer.toJson(this.getLastOutput()));
         }
 
         @Environment(EnvType.CLIENT)
@@ -67,16 +72,16 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(23, "");
-        this.getSyncedData().register(24, "");
+        this.getSyncedData().register(COMMAND, "");
+        this.getSyncedData().register(LAST_OUTPUT, "");
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
-        this.getSyncedData().update(23, this.getCommandExecutor().getCommand());
-        this.getSyncedData().update(24, Text.Serializer.toJson(this.getCommandExecutor().getLastOutput()));
+        this.getSyncedData().update(COMMAND, this.getCommandExecutor().getCommand());
+        this.getSyncedData().update(LAST_OUTPUT, Text.Serializer.toJson(this.getCommandExecutor().getLastOutput()));
     }
 
     @Override
@@ -108,7 +113,7 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         this.executor.openScreen(playerEntity);
         return false;
     }
@@ -116,13 +121,13 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     @Override
     public void onDataValueChanged(int i) {
         super.onDataValueChanged(i);
-        if (i == 24) {
+        if (i == LAST_OUTPUT) {
             try {
-                this.executor.setLastOutput(Text.Serializer.fromJson(this.getSyncedData().getString(24)));
+                this.executor.setLastOutput(Text.Serializer.fromJson(this.getSyncedData().getString(LAST_OUTPUT)));
             } catch (Throwable var3) {
             }
-        } else if (i == 23) {
-            this.executor.setCommand(this.getSyncedData().getString(23));
+        } else if (i == COMMAND) {
+            this.executor.setCommand(this.getSyncedData().getString(COMMAND));
         }
     }
 }

@@ -2,6 +2,7 @@ package net.minecraft.client.render.model.block;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Sets;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializationContext;
@@ -12,15 +13,15 @@ import com.google.gson.JsonParseException;
 import java.io.Reader;
 import java.io.StringReader;
 import java.lang.reflect.Type;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.JsonUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -34,34 +35,34 @@ public class BlockModel {
         .registerTypeAdapter(BlockElementTexture.class, new BlockElementTexture.Serializer())
         .registerTypeAdapter(ModelTransformation.class, new ModelTransformation.Serializer())
         .registerTypeAdapter(ModelTransformations.class, new ModelTransformations.Serializer())
+        .registerTypeAdapter(ItemOverride.class, new ItemOverride.Serializer())
         .create();
     private final List<BlockElement> elements;
     private final boolean gui3d;
     private final boolean ambientOcclusion;
     private ModelTransformations transformations;
+    private final List<ItemOverride> overrides;
     public String name = "";
     protected final Map<String, String> textures;
     protected BlockModel parent;
     protected Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
-        return GSON.fromJson(reader, BlockModel.class);
+        return JsonUtils.fromJson(GSON, reader, BlockModel.class);
     }
 
     public static BlockModel fromJson(String string) {
         return fromJson(new StringReader(string));
     }
 
-    protected BlockModel(List<BlockElement> list, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations) {
-        this(null, list, map, bl, bl2, modelTransformations);
-    }
-
-    protected BlockModel(Identifier identifier, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations) {
-        this(identifier, Collections.emptyList(), map, bl, bl2, modelTransformations);
-    }
-
-    private BlockModel(
-        Identifier identifier, List<BlockElement> list, Map<String, String> map, boolean bl, boolean bl2, ModelTransformations modelTransformations
+    public BlockModel(
+        Identifier identifier,
+        List<BlockElement> list,
+        Map<String, String> map,
+        boolean bl,
+        boolean bl2,
+        ModelTransformations modelTransformations,
+        List<ItemOverride> list2
     ) {
         this.elements = list;
         this.ambientOcclusion = bl;
@@ -69,10 +70,11 @@ public class BlockModel {
         this.textures = map;
         this.parentLocation = identifier;
         this.transformations = modelTransformations;
+        this.overrides = list2;
     }
 
     public List<BlockElement> getElements() {
-        return this.hasParent() ? this.parent.getElements() : this.elements;
+        return this.elements.isEmpty() && this.hasParent() ? this.parent.getElements() : this.elements;
     }
 
     private boolean hasParent() {
@@ -95,6 +97,24 @@ public class BlockModel {
         if (this.parentLocation != null) {
             this.parent = map.get(this.parentLocation);
         }
+    }
+
+    public Collection<Identifier> getOverrideModels() {
+        Set<Identifier> set = Sets.newHashSet();
+
+        for (ItemOverride itemOverride : this.overrides) {
+            set.add(itemOverride.getModel());
+        }
+
+        return set;
+    }
+
+    protected List<ItemOverride> getOverrides() {
+        return this.overrides;
+    }
+
+    public ItemOverrides getItemOverrides() {
+        return this.overrides.isEmpty() ? ItemOverrides.EMPTY : new ItemOverrides(this.overrides);
     }
 
     public boolean hasTexture(String string) {
@@ -145,14 +165,23 @@ public class BlockModel {
     }
 
     public ModelTransformations getTransformations() {
-        ModelTransformation modelTransformation = this.getTransformation(ModelTransformations.Type.THIRD_PERSON);
-        ModelTransformation modelTransformation2 = this.getTransformation(ModelTransformations.Type.FIRST_PERSON);
-        ModelTransformation modelTransformation3 = this.getTransformation(ModelTransformations.Type.HEAD);
-        ModelTransformation modelTransformation4 = this.getTransformation(ModelTransformations.Type.GUI);
-        ModelTransformation modelTransformation5 = this.getTransformation(ModelTransformations.Type.GROUND);
-        ModelTransformation modelTransformation6 = this.getTransformation(ModelTransformations.Type.FIXED);
+        ModelTransformation modelTransformation = this.getTransformation(ModelTransformations.Type.THIRD_PERSON_LEFT_HAND);
+        ModelTransformation modelTransformation2 = this.getTransformation(ModelTransformations.Type.THIRD_PERSON_RIGHT_HAND);
+        ModelTransformation modelTransformation3 = this.getTransformation(ModelTransformations.Type.FIRST_PERSON_LEFT_HAND);
+        ModelTransformation modelTransformation4 = this.getTransformation(ModelTransformations.Type.FIRST_PERSON_RIGHT_HAND);
+        ModelTransformation modelTransformation5 = this.getTransformation(ModelTransformations.Type.HEAD);
+        ModelTransformation modelTransformation6 = this.getTransformation(ModelTransformations.Type.GUI);
+        ModelTransformation modelTransformation7 = this.getTransformation(ModelTransformations.Type.GROUND);
+        ModelTransformation modelTransformation8 = this.getTransformation(ModelTransformations.Type.FIXED);
         return new ModelTransformations(
-            modelTransformation, modelTransformation2, modelTransformation3, modelTransformation4, modelTransformation5, modelTransformation6
+            modelTransformation,
+            modelTransformation2,
+            modelTransformation3,
+            modelTransformation4,
+            modelTransformation5,
+            modelTransformation6,
+            modelTransformation7,
+            modelTransformation8
         );
     }
 
@@ -185,27 +214,28 @@ public class BlockModel {
             JsonObject jsonObject = jsonElement.getAsJsonObject();
             List<BlockElement> list = this.deserializeElements(jsonDeserializationContext, jsonObject);
             String string = this.getParentName(jsonObject);
-            boolean bl = StringUtils.isEmpty(string);
-            boolean bl2 = list.isEmpty();
-            if (bl2 && bl) {
-                throw new JsonParseException("BlockModel requires either elements or parent, found neither");
-            }
-
-            if (!bl && !bl2) {
-                throw new JsonParseException("BlockModel requires either elements or parent, found both");
-            }
-
             Map<String, String> map = this.deserializeTextures(jsonObject);
-            boolean bl3 = this.getAmbientOcclusion(jsonObject);
+            boolean bl = this.getAmbientOcclusion(jsonObject);
             ModelTransformations modelTransformations = ModelTransformations.NONE;
             if (jsonObject.has("display")) {
                 JsonObject jsonObject2 = JsonUtils.getJsonObject(jsonObject, "display");
                 modelTransformations = jsonDeserializationContext.deserialize(jsonObject2, ModelTransformations.class);
             }
 
-            return bl2
-                ? new BlockModel(new Identifier(string), map, bl3, true, modelTransformations)
-                : new BlockModel(list, map, bl3, true, modelTransformations);
+            List<ItemOverride> list2 = this.deserializeOverrides(jsonDeserializationContext, jsonObject);
+            Identifier identifier = string.isEmpty() ? null : new Identifier(string);
+            return new BlockModel(identifier, list, map, bl, true, modelTransformations, list2);
+        }
+
+        protected List<ItemOverride> deserializeOverrides(JsonDeserializationContext jsonDeserializationContext, JsonObject jsonObject) {
+            List<ItemOverride> list = Lists.newArrayList();
+            if (jsonObject.has("overrides")) {
+                for (JsonElement jsonElement : JsonUtils.getJsonArray(jsonObject, "overrides")) {
+                    list.add(jsonDeserializationContext.deserialize(jsonElement, ItemOverride.class));
+                }
+            }
+
+            return list;
         }
 
         private Map<String, String> deserializeTextures(JsonObject jsonObject) {

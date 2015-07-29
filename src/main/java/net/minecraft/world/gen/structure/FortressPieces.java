@@ -4,8 +4,10 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -94,7 +96,7 @@ public class FortressPieces {
 
         public BlazeSpawner(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -173,20 +175,17 @@ public class FortressPieces {
 
         public BridgeCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         protected BridgeCrossing(Random random, int i, int j) {
             super(0);
-            this.facing = Direction.Plane.HORIZONTAL.pick(random);
-            switch (this.facing) {
-                case NORTH:
-                case SOUTH:
-                    this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
-                    break;
-                default:
-                    this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
+            this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
+            if (this.getFacing().getAxis() == Direction.Axis.Z) {
+                this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
+            } else {
+                this.bounds = new StructureBox(i, 64, j, i + 19 - 1, 73, j + 19 - 1);
             }
         }
 
@@ -254,7 +253,7 @@ public class FortressPieces {
 
         public BridgeEnd(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
             this.seed = random.nextInt();
         }
@@ -316,7 +315,7 @@ public class FortressPieces {
 
         public BridgeStairs(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -378,7 +377,7 @@ public class FortressPieces {
 
         public CastleEntrance(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -488,14 +487,15 @@ public class FortressPieces {
 
         public CorridorBalcony(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
         @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             int i = 1;
-            if (this.facing == Direction.WEST || this.facing == Direction.NORTH) {
+            Direction direction = this.getFacing();
+            if (direction == Direction.WEST || direction == Direction.NORTH) {
                 i = 5;
             }
 
@@ -667,23 +667,24 @@ public class FortressPieces {
         }
 
         protected StructurePiece generatePieceForward(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return this.generateNextPiece(
-                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.minZ - 1, this.facing, this.getGenerationDepth(), bl
+                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.minZ - 1, direction, this.getGenerationDepth(), bl
                         );
                     case SOUTH:
                         return this.generateNextPiece(
-                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth(), bl
+                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.maxZ + 1, direction, this.getGenerationDepth(), bl
                         );
                     case WEST:
                         return this.generateNextPiece(
-                            start, list, random, this.bounds.minX - 1, this.bounds.minY + j, this.bounds.minZ + i, this.facing, this.getGenerationDepth(), bl
+                            start, list, random, this.bounds.minX - 1, this.bounds.minY + j, this.bounds.minZ + i, direction, this.getGenerationDepth(), bl
                         );
                     case EAST:
                         return this.generateNextPiece(
-                            start, list, random, this.bounds.maxX + 1, this.bounds.minY + j, this.bounds.minZ + i, this.facing, this.getGenerationDepth(), bl
+                            start, list, random, this.bounds.maxX + 1, this.bounds.minY + j, this.bounds.minZ + i, direction, this.getGenerationDepth(), bl
                         );
                 }
             }
@@ -692,8 +693,9 @@ public class FortressPieces {
         }
 
         protected StructurePiece generatePieceLeft(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return this.generateNextPiece(
                             start,
@@ -749,8 +751,9 @@ public class FortressPieces {
         }
 
         protected StructurePiece generatePieceRight(FortressPieces.Start start, List<StructurePiece> list, Random random, int i, int j, boolean bl) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return this.generateNextPiece(
                             start,
@@ -843,7 +846,7 @@ public class FortressPieces {
 
         public LargeCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -906,7 +909,7 @@ public class FortressPieces {
 
         public NetherwartFarm(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -974,32 +977,32 @@ public class FortressPieces {
                 );
             }
 
-            int k = this.postProcessBlockMetadata(Blocks.NETHER_BRICK_STAIRS, 3);
+            BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
 
-            for (int l = 0; l <= 6; l++) {
-                int m = l + 4;
+            for (int k = 0; k <= 6; k++) {
+                int l = k + 4;
 
-                for (int n = 5; n <= 7; n++) {
-                    this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(k), n, 5 + l, m, structureBox);
+                for (int m = 5; m <= 7; m++) {
+                    this.setBlockState(world, blockState, m, 5 + k, l, structureBox);
                 }
 
-                if (m >= 5 && m <= 8) {
+                if (l >= 5 && l <= 8) {
                     this.fillWithOutline(
-                        world, structureBox, 5, 5, m, 7, l + 4, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
+                        world, structureBox, 5, 5, l, 7, k + 4, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
                     );
-                } else if (m >= 9 && m <= 10) {
+                } else if (l >= 9 && l <= 10) {
                     this.fillWithOutline(
-                        world, structureBox, 5, 8, m, 7, l + 4, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
+                        world, structureBox, 5, 8, l, 7, k + 4, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
                     );
                 }
 
-                if (l >= 1) {
-                    this.fillWithOutline(world, structureBox, 5, 6 + l, m, 7, 9 + l, m, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+                if (k >= 1) {
+                    this.fillWithOutline(world, structureBox, 5, 6 + k, l, 7, 9 + k, l, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
                 }
             }
 
-            for (int o = 5; o <= 7; o++) {
-                this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(k), o, 12, 11, structureBox);
+            for (int n = 5; n <= 7; n++) {
+                this.setBlockState(world, blockState, n, 12, 11, structureBox);
             }
 
             this.fillWithOutline(
@@ -1015,16 +1018,16 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 9, 5, 2, 10, 5, 3, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 9, 5, 9, 10, 5, 10, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 10, 5, 4, 10, 5, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-            int p = this.postProcessBlockMetadata(Blocks.NETHER_BRICK_STAIRS, 0);
-            int q = this.postProcessBlockMetadata(Blocks.NETHER_BRICK_STAIRS, 1);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(q), 4, 5, 2, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(q), 4, 5, 3, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(q), 4, 5, 9, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(q), 4, 5, 10, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(p), 8, 5, 2, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(p), 8, 5, 3, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(p), 8, 5, 9, structureBox);
-            this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(p), 8, 5, 10, structureBox);
+            BlockState blockState2 = blockState.set(StairsBlock.FACING, Direction.EAST);
+            BlockState blockState3 = blockState.set(StairsBlock.FACING, Direction.WEST);
+            this.setBlockState(world, blockState3, 4, 5, 2, structureBox);
+            this.setBlockState(world, blockState3, 4, 5, 3, structureBox);
+            this.setBlockState(world, blockState3, 4, 5, 9, structureBox);
+            this.setBlockState(world, blockState3, 4, 5, 10, structureBox);
+            this.setBlockState(world, blockState2, 8, 5, 2, structureBox);
+            this.setBlockState(world, blockState2, 8, 5, 3, structureBox);
+            this.setBlockState(world, blockState2, 8, 5, 9, structureBox);
+            this.setBlockState(world, blockState2, 8, 5, 10, structureBox);
             this.fillWithOutline(world, structureBox, 3, 4, 4, 4, 4, 8, Blocks.SOUL_SAND.defaultState(), Blocks.SOUL_SAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 8, 4, 4, 9, 4, 8, Blocks.SOUL_SAND.defaultState(), Blocks.SOUL_SAND.defaultState(), false);
             this.fillWithOutline(world, structureBox, 3, 5, 4, 4, 5, 8, Blocks.NETHER_WART.defaultState(), Blocks.NETHER_WART.defaultState(), false);
@@ -1036,17 +1039,17 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 0, 0, 4, 3, 1, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             this.fillWithOutline(world, structureBox, 9, 0, 4, 12, 1, 8, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
 
-            for (int r = 4; r <= 8; r++) {
-                for (int s = 0; s <= 2; s++) {
-                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), r, -1, s, structureBox);
-                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), r, -1, 12 - s, structureBox);
+            for (int o = 4; o <= 8; o++) {
+                for (int p = 0; p <= 2; p++) {
+                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), o, -1, p, structureBox);
+                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), o, -1, 12 - p, structureBox);
                 }
             }
 
-            for (int t = 0; t <= 2; t++) {
-                for (int u = 4; u <= 8; u++) {
-                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), t, -1, u, structureBox);
-                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), 12 - t, -1, u, structureBox);
+            for (int q = 0; q <= 2; q++) {
+                for (int r = 4; r <= 8; r++) {
+                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), q, -1, r, structureBox);
+                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), 12 - q, -1, r, structureBox);
                 }
             }
 
@@ -1060,7 +1063,7 @@ public class FortressPieces {
 
         public SmallCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -1112,7 +1115,7 @@ public class FortressPieces {
 
         public SmallCorridorCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -1158,7 +1161,7 @@ public class FortressPieces {
 
         public SmallCorridorLeftTurn(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
             this.hasChest = random.nextInt(3) == 0;
         }
@@ -1227,7 +1230,7 @@ public class FortressPieces {
 
         public SmallCorridorRightTurn(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
             this.hasLootChest = random.nextInt(3) == 0;
         }
@@ -1294,7 +1297,7 @@ public class FortressPieces {
 
         public StairsCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -1312,37 +1315,37 @@ public class FortressPieces {
 
         @Override
         public boolean postProcess(World world, Random random, StructureBox structureBox) {
-            int i = this.postProcessBlockMetadata(Blocks.NETHER_BRICK_STAIRS, 2);
+            BlockState blockState = Blocks.NETHER_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
 
-            for (int j = 0; j <= 9; j++) {
-                int k = Math.max(1, 7 - j);
-                int l = Math.min(Math.max(k + 5, 14 - j), 13);
-                int m = j;
-                this.fillWithOutline(world, structureBox, 0, 0, m, 4, k, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
-                this.fillWithOutline(world, structureBox, 1, k + 1, m, 3, l - 1, m, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-                if (j <= 6) {
-                    this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(i), 1, k + 1, m, structureBox);
-                    this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(i), 2, k + 1, m, structureBox);
-                    this.setBlockState(world, Blocks.NETHER_BRICK_STAIRS.getStateFromMetadata(i), 3, k + 1, m, structureBox);
+            for (int i = 0; i <= 9; i++) {
+                int j = Math.max(1, 7 - i);
+                int k = Math.min(Math.max(j + 5, 14 - i), 13);
+                int l = i;
+                this.fillWithOutline(world, structureBox, 0, 0, l, 4, j, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+                this.fillWithOutline(world, structureBox, 1, j + 1, l, 3, k - 1, l, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
+                if (i <= 6) {
+                    this.setBlockState(world, blockState, 1, j + 1, l, structureBox);
+                    this.setBlockState(world, blockState, 2, j + 1, l, structureBox);
+                    this.setBlockState(world, blockState, 3, j + 1, l, structureBox);
                 }
 
-                this.fillWithOutline(world, structureBox, 0, l, m, 4, l, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
+                this.fillWithOutline(world, structureBox, 0, k, l, 4, k, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
                 this.fillWithOutline(
-                    world, structureBox, 0, k + 1, m, 0, l - 1, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
+                    world, structureBox, 0, j + 1, l, 0, k - 1, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
                 );
                 this.fillWithOutline(
-                    world, structureBox, 4, k + 1, m, 4, l - 1, m, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
+                    world, structureBox, 4, j + 1, l, 4, k - 1, l, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false
                 );
-                if ((j & 1) == 0) {
+                if ((i & 1) == 0) {
                     this.fillWithOutline(
                         world,
                         structureBox,
                         0,
-                        k + 2,
-                        m,
+                        j + 2,
+                        l,
                         0,
-                        k + 3,
-                        m,
+                        j + 3,
+                        l,
                         Blocks.NETHER_BRICK_FENCE.defaultState(),
                         Blocks.NETHER_BRICK_FENCE.defaultState(),
                         false
@@ -1351,19 +1354,19 @@ public class FortressPieces {
                         world,
                         structureBox,
                         4,
-                        k + 2,
-                        m,
+                        j + 2,
+                        l,
                         4,
-                        k + 3,
-                        m,
+                        j + 3,
+                        l,
                         Blocks.NETHER_BRICK_FENCE.defaultState(),
                         Blocks.NETHER_BRICK_FENCE.defaultState(),
                         false
                     );
                 }
 
-                for (int n = 0; n <= 4; n++) {
-                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), n, -1, m, structureBox);
+                for (int m = 0; m <= 4; m++) {
+                    this.fillColumnDown(world, Blocks.NETHER_BRICKS.defaultState(), m, -1, l, structureBox);
                 }
             }
 
@@ -1414,7 +1417,7 @@ public class FortressPieces {
 
         public StraightBridge(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 

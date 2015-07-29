@@ -119,7 +119,7 @@ public class BookEditScreen extends Screen {
             this.signButton.visible = !this.signing;
             this.cancelButton.visible = this.signing;
             this.finalizeButton.visible = this.signing;
-            this.finalizeButton.active = this.title.trim().length() > 0;
+            this.finalizeButton.active = !this.title.trim().isEmpty();
         }
     }
 
@@ -128,7 +128,7 @@ public class BookEditScreen extends Screen {
             if (this.pagesNbt != null) {
                 while (this.pagesNbt.size() > 1) {
                     String string = this.pagesNbt.getString(this.pagesNbt.size() - 1);
-                    if (string.length() != 0) {
+                    if (!string.isEmpty()) {
                         break;
                     }
 
@@ -224,7 +224,7 @@ public class BookEditScreen extends Screen {
             switch (i) {
                 case 14:
                     String string = this.getCurrentPageContent();
-                    if (string.length() > 0) {
+                    if (!string.isEmpty()) {
                         this.setPageContent(string.substring(0, string.length() - 1));
                     }
 

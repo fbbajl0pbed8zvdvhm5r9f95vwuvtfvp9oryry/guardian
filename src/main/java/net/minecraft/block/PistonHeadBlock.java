@@ -8,7 +8,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -20,8 +19,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class PistonHeadBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+public class PistonHeadBlock extends FacingBlock {
     public static final EnumProperty<PistonHeadBlock.Type> TYPE = EnumProperty.of("type", PistonHeadBlock.Type.class);
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
 
@@ -195,6 +193,16 @@ public class PistonHeadBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

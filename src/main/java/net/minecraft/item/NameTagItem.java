@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.world.InteractionHand;
 
 public class NameTagItem extends Item {
     public NameTagItem() {
@@ -10,7 +11,7 @@ public class NameTagItem extends Item {
     }
 
     @Override
-    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity) {
+    public boolean interact(ItemStack itemStack, PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {
         if (!itemStack.hasCustomHoverName()) {
             return false;
         } else if (livingEntity instanceof MobEntity) {
@@ -20,7 +21,7 @@ public class NameTagItem extends Item {
             itemStack.size--;
             return true;
         } else {
-            return super.interact(itemStack, playerEntity, livingEntity);
+            return super.interact(itemStack, playerEntity, livingEntity, interactionHand);
         }
     }
 }

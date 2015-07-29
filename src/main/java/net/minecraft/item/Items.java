@@ -11,6 +11,8 @@ public class Items {
     public static final Item APPLE;
     public static final BowItem BOW;
     public static final Item ARROW;
+    public static final Item SPECTRAL_ARROW;
+    public static final Item TIPPED_ARROW;
     public static final Item COAL;
     public static final Item DIAMOND;
     public static final Item IRON_INGOT;
@@ -134,6 +136,7 @@ public class Items {
     public static final Item GOLD_NUGGET;
     public static final Item NETHER_WART;
     public static final PotionItem POTION;
+    public static final PotionItem SPLASH_POTION;
     public static final Item GLASS_BOTTLE;
     public static final Item SPIDER_EYE;
     public static final Item FERMENTED_SPIDER_EYE;
@@ -191,9 +194,19 @@ public class Items {
     public static final Item PRISMARINE_SHARD;
     public static final Item PRISMARINE_CRYSTALS;
     public static final Item BANNER;
+    public static final Item CHORUS_FRUIT;
+    public static final Item CHORUS_FRUIT_POPPED;
+    public static final Item BEETROOT_SEEDS;
+    public static final Item BEETROOT;
+    public static final Item BEETROOT_SOUP;
 
     private static Item getOrThrow(String string) {
-        return Item.REGISTRY.get(new Identifier(string));
+        Item item = Item.REGISTRY.get(new Identifier(string));
+        if (item == null) {
+            throw new IllegalStateException("Invalid Item requested: " + string);
+        } else {
+            return item;
+        }
     }
 
     static {
@@ -208,6 +221,8 @@ public class Items {
         APPLE = getOrThrow("apple");
         BOW = (BowItem)getOrThrow("bow");
         ARROW = getOrThrow("arrow");
+        SPECTRAL_ARROW = getOrThrow("spectral_arrow");
+        TIPPED_ARROW = getOrThrow("tipped_arrow");
         COAL = getOrThrow("coal");
         DIAMOND = getOrThrow("diamond");
         IRON_INGOT = getOrThrow("iron_ingot");
@@ -331,6 +346,7 @@ public class Items {
         GOLD_NUGGET = getOrThrow("gold_nugget");
         NETHER_WART = getOrThrow("nether_wart");
         POTION = (PotionItem)getOrThrow("potion");
+        SPLASH_POTION = (PotionItem)getOrThrow("splash_potion");
         GLASS_BOTTLE = getOrThrow("glass_bottle");
         SPIDER_EYE = getOrThrow("spider_eye");
         FERMENTED_SPIDER_EYE = getOrThrow("fermented_spider_eye");
@@ -388,6 +404,11 @@ public class Items {
         PRISMARINE_SHARD = getOrThrow("prismarine_shard");
         PRISMARINE_CRYSTALS = getOrThrow("prismarine_crystals");
         BANNER = getOrThrow("banner");
+        CHORUS_FRUIT = getOrThrow("chorus_fruit");
+        CHORUS_FRUIT_POPPED = getOrThrow("chorus_fruit_popped");
+        BEETROOT_SEEDS = getOrThrow("beetroot_seeds");
+        BEETROOT = getOrThrow("beetroot");
+        BEETROOT_SOUP = getOrThrow("beetroot_soup");
     }
 }
 

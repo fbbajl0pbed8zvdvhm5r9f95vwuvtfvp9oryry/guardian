@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.gui.BossBar;
 import net.minecraft.client.render.entity.layer.WitherChargeLayer;
 import net.minecraft.client.render.model.entity.WitherModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -17,11 +16,6 @@ public class WitherRenderer extends MobRenderer<WitherEntity> {
     public WitherRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher, new WitherModel(0.0F), 1.0F);
         this.addLayer(new WitherChargeLayer(this));
-    }
-
-    public void render(WitherEntity witherEntity, double d, double e, double f, float g, float h) {
-        BossBar.update(witherEntity, true);
-        super.render(witherEntity, d, e, f, g, h);
     }
 
     protected Identifier getTextureLocation(WitherEntity witherEntity) {

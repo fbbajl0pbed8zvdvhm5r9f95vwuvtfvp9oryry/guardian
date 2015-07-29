@@ -77,7 +77,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
                 if (signBlockEntity.lines[o] != null) {
                     Text text = signBlockEntity.lines[o];
                     List<Text> list = TextRenderUtils.wrapText(text, 90, textRenderer, false, true);
-                    String string = list != null && list.size() > 0 ? list.get(0).getFormattedString() : "";
+                    String string = list != null && !list.isEmpty() ? list.get(0).getFormattedString() : "";
                     if (o == signBlockEntity.currentRow) {
                         string = "> " + string + " <";
                         textRenderer.draw(string, -textRenderer.getWidth(string) / 2, o * 10 - signBlockEntity.lines.length * 5, n);

@@ -4,6 +4,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class WolfBegGoal extends Goal {
@@ -60,12 +61,20 @@ public class WolfBegGoal extends Goal {
     }
 
     private boolean isAttractive(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
-        if (itemStack == null) {
-            return false;
-        } else {
-            return !this.wolfEntity.isTamed() && itemStack.getItem() == Items.BONE ? true : this.wolfEntity.isBreedingItem(itemStack);
+        for (InteractionHand interactionHand : InteractionHand.values()) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (itemStack != null) {
+                if (this.wolfEntity.isTamed() && itemStack.getItem() == Items.BONE) {
+                    return true;
+                }
+
+                if (this.wolfEntity.isBreedingItem(itemStack)) {
+                    return true;
+                }
+            }
         }
+
+        return false;
     }
 }
 

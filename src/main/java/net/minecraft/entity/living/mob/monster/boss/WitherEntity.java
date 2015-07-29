@@ -5,8 +5,6 @@ import com.google.common.base.Predicates;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.fabricmc.api.EnvironmentInterface;
-import net.fabricmc.api.EnvironmentInterfaces;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
@@ -23,6 +21,7 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -31,18 +30,24 @@ import net.minecraft.entity.living.mob.monster.MonsterEntity;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
-@EnvironmentInterfaces(@EnvironmentInterface(value = EnvType.CLIENT, itf = Boss.class))
-public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob {
+public class WitherEntity extends MonsterEntity implements RangedAttackMob {
+    private static final int TRACKED_ENTITY_ID_1 = SyncedData.registerEntity(WitherEntity.class);
+    private static final int TRACKED_ENTITY_ID_2 = SyncedData.registerEntity(WitherEntity.class);
+    private static final int TRACKED_ENTITY_ID_3 = SyncedData.registerEntity(WitherEntity.class);
+    private static final int INVUL_TIMER = SyncedData.registerEntity(WitherEntity.class);
     private float[] sideHeadPitches = new float[2];
     private float[] sideHeadYaws = new float[2];
     private float[] prevSideHeadPitches = new float[2];
@@ -50,6 +55,9 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     private int[] skullCooldowns = new int[2];
     private int[] chargedSkullCooldowns = new int[2];
     private int blockBreakingCooldown;
+    private final ServerBossEvent bossBar = new ServerBossEvent(
+        this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS, true, false
+    );
     private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD;
@@ -75,10 +83,10 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(17, new Integer(0));
-        this.syncedData.register(18, new Integer(0));
-        this.syncedData.register(19, new Integer(0));
-        this.syncedData.register(20, new Integer(0));
+        this.syncedData.register(TRACKED_ENTITY_ID_1, new Integer(0));
+        this.syncedData.register(TRACKED_ENTITY_ID_2, new Integer(0));
+        this.syncedData.register(TRACKED_ENTITY_ID_3, new Integer(0));
+        this.syncedData.register(INVUL_TIMER, new Integer(0));
     }
 
     @Override
@@ -319,6 +327,8 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
             if (this.ticks % 20 == 0) {
                 this.heal(1.0F);
             }
+
+            this.bossBar.setProgress(this.getHealth() / this.getMaxHealth());
         }
     }
 
@@ -337,6 +347,18 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
     @Override
     public void onCobwebCollision() {
+    }
+
+    @Override
+    public void startTrackedBy(ServerPlayerEntity serverPlayerEntity) {
+        super.startTrackedBy(serverPlayerEntity);
+        this.bossBar.addPlayer(serverPlayerEntity);
+    }
+
+    @Override
+    public void stopTrackedBy(ServerPlayerEntity serverPlayerEntity) {
+        super.stopTrackedBy(serverPlayerEntity);
+        this.bossBar.removePlayer(serverPlayerEntity);
     }
 
     @Override
@@ -425,7 +447,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
 
         if (this.isAtHalfHealth()) {
             Entity entity = damageSource.getSource();
-            if (entity instanceof ArrowEntity) {
+            if (entity instanceof AbstractArrowEntity) {
                 return false;
             }
         }
@@ -491,7 +513,7 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     public int getInvulnerabilityTimer() {
-        return this.syncedData.getInt(20);
+        return this.syncedData.getInt(INVUL_TIMER);
     }
 
     @Environment(EnvType.CLIENT)
@@ -505,15 +527,15 @@ public class WitherEntity extends MonsterEntity implements Boss, RangedAttackMob
     }
 
     public void setInvulnerabilityTimer(int i) {
-        this.syncedData.update(20, i);
+        this.syncedData.update(INVUL_TIMER, i);
     }
 
     public int getTrackedEntityId(int i) {
-        return this.syncedData.getInt(17 + i);
+        return this.syncedData.getInt(TRACKED_ENTITY_ID_1 + i);
     }
 
     public void setTrackedEntityId(int i, int j) {
-        this.syncedData.update(17 + i, j);
+        this.syncedData.update(TRACKED_ENTITY_ID_1 + i, j);
     }
 
     public boolean isAtHalfHealth() {

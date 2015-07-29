@@ -25,6 +25,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
@@ -128,7 +129,7 @@ public abstract class PlayerManager {
                 serverPlayerEntity.getNetworkId(),
                 serverPlayerEntity.interactionManager.getGameMode(),
                 worldData.isHardcore(),
-                serverWorld.dimension.getId(),
+                serverWorld.dimension.getType().getId(),
                 serverWorld.getDifficulty(),
                 this.getMaxCount(),
                 worldData.getGeneratorType(),
@@ -142,6 +143,10 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(new SpawnPointS2CPacket(blockPos));
         serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(serverPlayerEntity.abilities));
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
+        int i = this.isOp(gameProfile) ? this.ops.getOpPermissionLevel(gameProfile) : 0;
+        i = this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() ? 4 : i;
+        i = this.allowCommands ? 4 : i;
+        this.updatePermissions(serverPlayerEntity, i);
         serverPlayerEntity.getStats().markAllDirty();
         serverPlayerEntity.getStats().sendAchievements(serverPlayerEntity);
         this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
@@ -158,7 +163,7 @@ public abstract class PlayerManager {
         this.add(serverPlayerEntity);
         serverPlayNetworkHandler.teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
         this.sendWorldInfo(serverPlayerEntity, serverWorld);
-        if (this.server.getResourcePackUrl().length() > 0) {
+        if (!this.server.getResourcePackUrl().isEmpty()) {
             serverPlayerEntity.sendResourcePack(this.server.getResourcePackUrl(), this.server.getResourcePackHash());
         }
 
@@ -614,11 +619,21 @@ public abstract class PlayerManager {
     }
 
     public void addOp(GameProfile gameProfile) {
+        int i = this.server.getOpPermissionLevel();
         this.ops.add(new OpEntry(gameProfile, this.server.getOpPermissionLevel(), this.ops.bypassesPlayerLimit(gameProfile)));
+        this.updatePermissions(this.get(gameProfile.getId()), i);
     }
 
     public void removeOp(GameProfile gameProfile) {
         this.ops.remove(gameProfile);
+        this.updatePermissions(this.get(gameProfile.getId()), 0);
+    }
+
+    private void updatePermissions(ServerPlayerEntity serverPlayerEntity, int i) {
+        if (serverPlayerEntity != null && serverPlayerEntity.networkHandler != null) {
+            byte b = i <= 0 ? 24 : (i >= 4 ? 28 : (byte)(24 + i));
+            serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
+        }
     }
 
     public boolean isWhitelisted(GameProfile gameProfile) {

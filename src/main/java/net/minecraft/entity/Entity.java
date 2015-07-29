@@ -1,5 +1,7 @@
 package net.minecraft.entity;
 
+import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
@@ -47,6 +49,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
@@ -104,6 +108,11 @@ public abstract class Entity implements CommandSource {
     protected boolean firstTick;
     protected boolean immuneToFire;
     protected SyncedData syncedData;
+    private static final int SHARED_FLAGS = SyncedData.registerEntity(Entity.class);
+    private static final int BREATH = SyncedData.registerEntity(Entity.class);
+    private static final int CUSTOM_NAME = SyncedData.registerEntity(Entity.class);
+    private static final int CUSTOM_NAME_VISIBLE = SyncedData.registerEntity(Entity.class);
+    private static final int SILENT = SyncedData.registerEntity(Entity.class);
     private double ridingEntityPitchDelta;
     private double ridingEntityYawDelta;
     public boolean inChunk;
@@ -128,6 +137,8 @@ public abstract class Entity implements CommandSource {
     private boolean invulnerable;
     protected UUID uuid;
     private final CommandResults commandResults;
+    private final List<ItemStack> EMPTY_LIST;
+    protected boolean isGlowing;
 
     public int getNetworkId() {
         return this.networkId;
@@ -153,18 +164,19 @@ public abstract class Entity implements CommandSource {
         this.firstTick = true;
         this.uuid = MathHelper.nextUuid(this.random);
         this.commandResults = new CommandResults();
+        this.EMPTY_LIST = Lists.newArrayList();
         this.world = world;
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
-            this.dimension = world.dimension.getId();
+            this.dimension = world.dimension.getType().getId();
         }
 
         this.syncedData = new SyncedData(this);
-        this.syncedData.register(0, (byte)0);
-        this.syncedData.register(1, (short)300);
-        this.syncedData.register(3, (byte)0);
-        this.syncedData.register(2, "");
-        this.syncedData.register(4, (byte)0);
+        this.syncedData.register(SHARED_FLAGS, Byte.valueOf((byte)0));
+        this.syncedData.register(BREATH, Short.valueOf((short)300));
+        this.syncedData.register(CUSTOM_NAME_VISIBLE, Byte.valueOf((byte)0));
+        this.syncedData.register(CUSTOM_NAME, "");
+        this.syncedData.register(SILENT, Byte.valueOf((byte)0));
         this.registerSyncedData();
     }
 
@@ -252,6 +264,10 @@ public abstract class Entity implements CommandSource {
     }
 
     public void tick() {
+        if (!this.world.isClient) {
+            this.setFlag(6, this.isGlowing());
+        }
+
         this.baseTick();
     }
 
@@ -277,7 +293,7 @@ public abstract class Entity implements CommandSource {
                         this.portalTime = i;
                         this.portalCooldown = this.getPortalCooldown();
                         int j;
-                        if (this.world.dimension.getId() == -1) {
+                        if (this.world.dimension.getType().getId() == -1) {
                             j = 0;
                         } else {
                             j = -1;
@@ -354,7 +370,10 @@ public abstract class Entity implements CommandSource {
 
     public void setOnFireFor(int i) {
         int j = i * 20;
-        j = ProtectionEnchantment.modifyOnFireTimer(this, j);
+        if (this instanceof LivingEntity) {
+            j = ProtectionEnchantment.modifyOnFireTimer((LivingEntity)this, j);
+        }
+
         if (this.onFireTimer < j) {
             this.onFireTimer = j;
         }
@@ -695,11 +714,11 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean isSilent() {
-        return this.syncedData.getByte(4) == 1;
+        return this.syncedData.getByte(SILENT) == 1;
     }
 
     public void setSilent(boolean bl) {
-        this.syncedData.update(4, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.update(SILENT, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
 
     protected boolean makesSteps() {
@@ -1110,9 +1129,8 @@ public abstract class Entity implements CommandSource {
             nbtCompound.putInt("Dimension", this.dimension);
             nbtCompound.putBoolean("Invulnerable", this.invulnerable);
             nbtCompound.putInt("PortalCooldown", this.portalCooldown);
-            nbtCompound.putLong("UUIDMost", this.getUuid().getMostSignificantBits());
-            nbtCompound.putLong("UUIDLeast", this.getUuid().getLeastSignificantBits());
-            if (this.getCustomName() != null && this.getCustomName().length() > 0) {
+            nbtCompound.putUuid("UUID", this.getUuid());
+            if (this.getCustomName() != null && !this.getCustomName().isEmpty()) {
                 nbtCompound.putString("CustomName", this.getCustomName());
                 nbtCompound.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
@@ -1120,6 +1138,10 @@ public abstract class Entity implements CommandSource {
             this.commandResults.writeNbt(nbtCompound);
             if (this.isSilent()) {
                 nbtCompound.putBoolean("Silent", this.isSilent());
+            }
+
+            if (this.isGlowing) {
+                nbtCompound.putBoolean("Glowing", this.isGlowing);
             }
 
             this.writeCustomNbt(nbtCompound);
@@ -1171,21 +1193,23 @@ public abstract class Entity implements CommandSource {
             this.dimension = nbtCompound.getInt("Dimension");
             this.invulnerable = nbtCompound.getBoolean("Invulnerable");
             this.portalCooldown = nbtCompound.getInt("PortalCooldown");
-            if (nbtCompound.contains("UUIDMost", 4) && nbtCompound.contains("UUIDLeast", 4)) {
-                this.uuid = new UUID(nbtCompound.getLong("UUIDMost"), nbtCompound.getLong("UUIDLeast"));
+            UUID uUID = nbtCompound.getUuid("UUID");
+            if (uUID != null) {
+                this.uuid = uUID;
             } else if (nbtCompound.contains("UUID", 8)) {
                 this.uuid = UUID.fromString(nbtCompound.getString("UUID"));
             }
 
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
-            if (nbtCompound.contains("CustomName", 8) && nbtCompound.getString("CustomName").length() > 0) {
+            if (nbtCompound.contains("CustomName", 8) && !nbtCompound.getString("CustomName").isEmpty()) {
                 this.setCustomName(nbtCompound.getString("CustomName"));
             }
 
             this.setCustomNameVisible(nbtCompound.getBoolean("CustomNameVisible"));
             this.commandResults.readNbt(nbtCompound);
             this.setSilent(nbtCompound.getBoolean("Silent"));
+            this.isGlowing = nbtCompound.getBoolean("Glowing");
             this.readCustomNbt(nbtCompound);
             if (this.shouldSetPositionOnLoad()) {
                 this.setPosition(this.x, this.y, this.z);
@@ -1278,7 +1302,7 @@ public abstract class Entity implements CommandSource {
         return false;
     }
 
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         return false;
     }
 
@@ -1390,18 +1414,20 @@ public abstract class Entity implements CommandSource {
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
-        List<Box> list = this.world.getCollisions(this, this.getShape().contract(0.03125, 0.0, 0.03125));
-        if (!list.isEmpty()) {
-            double j = 0.0;
+        if (!this.noClip) {
+            List<Box> list = this.world.getCollisions(this, this.getShape().contract(0.03125, 0.0, 0.03125));
+            if (!list.isEmpty()) {
+                double j = 0.0;
 
-            for (Box box : list) {
-                if (box.maxY > j) {
-                    j = box.maxY;
+                for (Box box : list) {
+                    if (box.maxY > j) {
+                        j = box.maxY;
+                    }
                 }
-            }
 
-            e += j - this.getShape().minY;
-            this.setPosition(d, e, f);
+                e += j - this.getShape().minY;
+                this.setPosition(d, e, f);
+            }
         }
     }
 
@@ -1436,8 +1462,8 @@ public abstract class Entity implements CommandSource {
         return 300;
     }
 
-    public ItemStack[] getEquipment() {
-        return null;
+    public Iterable<ItemStack> getItemsInHands() {
+        return this.EMPTY_LIST;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1455,7 +1481,15 @@ public abstract class Entity implements CommandSource {
     public void animateDamage() {
     }
 
-    public void setEquipment(int i, ItemStack itemStack) {
+    public Iterable<ItemStack> getArmor() {
+        return this.EMPTY_LIST;
+    }
+
+    public Iterable<ItemStack> getAllSlots() {
+        return Iterables.concat(this.getItemsInHands(), this.getArmor());
+    }
+
+    public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
     }
 
     public boolean isOnFire() {
@@ -1483,8 +1517,16 @@ public abstract class Entity implements CommandSource {
         this.setFlag(3, bl);
     }
 
+    public boolean isGlowing() {
+        return this.isGlowing || this.world.isClient && this.getFlag(6);
+    }
+
     public boolean isInvisible() {
         return this.getFlag(5);
+    }
+
+    public void setInvisible(boolean bl) {
+        this.setFlag(5, bl);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1492,38 +1534,25 @@ public abstract class Entity implements CommandSource {
         return playerEntity.isSpectator() ? false : this.isInvisible();
     }
 
-    public void setInvisible(boolean bl) {
-        this.setFlag(5, bl);
-    }
-
-    public void setUsingItem(boolean bl) {
-        this.setFlag(4, bl);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isUsingItem() {
-        return this.getFlag(4);
-    }
-
     protected boolean getFlag(int i) {
-        return (this.syncedData.getByte(0) & 1 << i) != 0;
+        return (this.syncedData.getByte(SHARED_FLAGS) & 1 << i) != 0;
     }
 
     protected void setFlag(int i, boolean bl) {
-        byte b = this.syncedData.getByte(0);
+        byte b = this.syncedData.getByte(SHARED_FLAGS);
         if (bl) {
-            this.syncedData.update(0, (byte)(b | 1 << i));
+            this.syncedData.update(SHARED_FLAGS, (byte)(b | 1 << i));
         } else {
-            this.syncedData.update(0, (byte)(b & ~(1 << i)));
+            this.syncedData.update(SHARED_FLAGS, (byte)(b & ~(1 << i)));
         }
     }
 
     public int getBreath() {
-        return this.syncedData.getShort(1);
+        return this.syncedData.getShort(BREATH);
     }
 
     public void setBreath(int i) {
-        this.syncedData.update(1, (short)i);
+        this.syncedData.update(BREATH, (short)i);
     }
 
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
@@ -1770,6 +1799,11 @@ public abstract class Entity implements CommandSource {
         return this.isOnFire();
     }
 
+    @Environment(EnvType.CLIENT)
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+    }
+
     public UUID getUuid() {
         return this.uuid;
     }
@@ -1787,23 +1821,23 @@ public abstract class Entity implements CommandSource {
     }
 
     public void setCustomName(String string) {
-        this.syncedData.update(2, string);
+        this.syncedData.update(CUSTOM_NAME, string);
     }
 
     public String getCustomName() {
-        return this.syncedData.getString(2);
+        return this.syncedData.getString(CUSTOM_NAME);
     }
 
     public boolean hasCustomName() {
-        return this.syncedData.getString(2).length() > 0;
+        return !this.syncedData.getString(CUSTOM_NAME).isEmpty();
     }
 
     public void setCustomNameVisible(boolean bl) {
-        this.syncedData.update(3, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.update(CUSTOM_NAME_VISIBLE, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
 
     public boolean isCustomNameVisible() {
-        return this.syncedData.getByte(3) == 1;
+        return this.syncedData.getByte(CUSTOM_NAME_VISIBLE) == 1;
     }
 
     public void teleport(double d, double e, double f) {
@@ -1909,16 +1943,8 @@ public abstract class Entity implements CommandSource {
         this.commandResults.copy(entity.getCommandResults());
     }
 
-    public NbtCompound getSyncedNbt() {
-        return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void syncNbt(NbtCompound nbtCompound) {
-    }
-
-    public boolean interactAt(PlayerEntity playerEntity, Vec3d vec3d) {
-        return false;
+    public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, ItemStack itemStack, InteractionHand interactionHand) {
+        return InteractionResult.CANT_USE;
     }
 
     public boolean isImmuneToExplosions() {
@@ -1931,6 +1957,38 @@ public abstract class Entity implements CommandSource {
         }
 
         EnchantmentHelper.applyDamageWildcard(livingEntity, entity);
+    }
+
+    public void startTrackedBy(ServerPlayerEntity serverPlayerEntity) {
+    }
+
+    public void stopTrackedBy(ServerPlayerEntity serverPlayerEntity) {
+    }
+
+    public float rotate(Block.Rotation rotation) {
+        float f = MathHelper.wrapDegrees(this.yaw);
+        switch (rotation) {
+            case CLOCKWISE_180:
+                return f + 180.0F;
+            case COUNTERCLOCKWISE_90:
+                return f + 270.0F;
+            case CLOCKWISE_90:
+                return f + 90.0F;
+            default:
+                return f;
+        }
+    }
+
+    public float mirror(Block.Mirror mirror) {
+        float f = MathHelper.wrapDegrees(this.yaw);
+        switch (mirror) {
+            case LEFT_RIGHT:
+                return -f;
+            case FRONT_BACK:
+                return 180.0F - f;
+            default:
+                return f;
+        }
     }
 }
 

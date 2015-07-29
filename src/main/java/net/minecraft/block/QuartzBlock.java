@@ -83,6 +83,28 @@ public class QuartzBlock extends Block {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case COUNTERCLOCKWISE_90:
+            case CLOCKWISE_90:
+                switch ((QuartzBlock.Variant)blockState.get(VARIANT)) {
+                    case LINES_X:
+                        return blockState.set(VARIANT, QuartzBlock.Variant.LINES_Z);
+                    case LINES_Z:
+                        return blockState.set(VARIANT, QuartzBlock.Variant.LINES_X);
+                    default:
+                        return blockState;
+                }
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
     }

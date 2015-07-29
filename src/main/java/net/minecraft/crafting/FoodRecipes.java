@@ -42,6 +42,7 @@ public class FoodRecipes {
             Items.BOWL
         );
         craftingManager.registerShaped(new ItemStack(Blocks.MELON_BLOCK), "MMM", "MMM", "MMM", 'M', Items.MELON);
+        craftingManager.registerShaped(new ItemStack(Items.BEETROOT_SOUP), "OOO", "OOO", " B ", 'O', Items.BEETROOT, 'B', Items.BOWL);
         craftingManager.registerShaped(new ItemStack(Items.MELON_SEEDS), "M", 'M', Items.MELON);
         craftingManager.registerShaped(new ItemStack(Items.PUMPKIN_SEEDS, 4), "M", 'M', Blocks.PUMPKIN);
         craftingManager.registerShapeless(new ItemStack(Items.PUMPKIN_PIE), Blocks.PUMPKIN, Items.SUGAR, Items.EGG);

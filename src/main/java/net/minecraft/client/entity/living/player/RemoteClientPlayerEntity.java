@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -13,7 +12,6 @@ import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
 public class RemoteClientPlayerEntity extends ClientPlayerEntity {
-    private boolean usingItem;
     private int lerpSteps;
     private double lerpX;
     private double lerpY;
@@ -58,14 +56,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
         this.walkAnimationSpeed = this.walkAnimationSpeed + (f - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
-        if (!this.usingItem && this.isUsingItem() && this.inventory.items[this.inventory.selectedSlot] != null) {
-            ItemStack itemStack = this.inventory.items[this.inventory.selectedSlot];
-            this.setItemInUse(this.inventory.items[this.inventory.selectedSlot], itemStack.getItem().getUseDuration(itemStack));
-            this.usingItem = true;
-        } else if (this.usingItem && !this.isUsingItem()) {
-            this.clearItemInUse();
-            this.usingItem = false;
-        }
     }
 
     @Override
@@ -109,15 +99,6 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
 
         this.bob = this.bob + (h - this.bob) * 0.4F;
         this.tilt = this.tilt + (i - this.tilt) * 0.8F;
-    }
-
-    @Override
-    public void setEquipment(int i, ItemStack itemStack) {
-        if (i == 0) {
-            this.inventory.items[this.inventory.selectedSlot] = itemStack;
-        } else {
-            this.inventory.armor[i - 1] = itemStack;
-        }
     }
 
     @Override

@@ -3,19 +3,24 @@ package net.minecraft.world.gen.chunk;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChorusFlowerBlock;
 import net.minecraft.block.FallingBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.feature.EndIslandFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
+import net.minecraft.world.gen.noise.SimplexNoise;
+import net.minecraft.world.gen.structure.EndCityStructure;
 
 public class TheEndChunkGenerator implements ChunkSource {
     private Random random;
@@ -25,13 +30,14 @@ public class TheEndChunkGenerator implements ChunkSource {
     public PerlinNoise scaleNoise;
     public PerlinNoise depthNoise;
     private World world;
+    private EndCityStructure endCity = new EndCityStructure(this);
+    private SimplexNoise islandNoise;
     private double[] heightMap;
     private Biome[] biomes;
     double[] perlinNoiseBuffer;
     double[] minLimitPerlinNoiseBuffer;
     double[] maxLimitPerlinNoiseBuffer;
-    double[] scaleNoiseBuffer;
-    double[] depthNoiseBuffer;
+    private EndIslandFeature endIsland = new EndIslandFeature();
 
     public TheEndChunkGenerator(World world, long l) {
         this.world = world;
@@ -41,6 +47,7 @@ public class TheEndChunkGenerator implements ChunkSource {
         this.perlinNoise1 = new PerlinNoise(this.random, 8);
         this.scaleNoise = new PerlinNoise(this.random, 10);
         this.depthNoise = new PerlinNoise(this.random, 16);
+        this.islandNoise = new SimplexNoise(this.random);
     }
 
     public void buildTerrain(int i, int j, BlockStateStorage blockStateStorage) {
@@ -144,6 +151,7 @@ public class TheEndChunkGenerator implements ChunkSource {
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, i * 16, j * 16, 16, 16);
         this.buildTerrain(i, j, blockStateStorage);
         this.buildSurfaces(blockStateStorage);
+        this.endCity.place(this, this.world, i, j, blockStateStorage);
         WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
         byte[] bs = worldChunk.getBiomes();
 
@@ -155,6 +163,49 @@ public class TheEndChunkGenerator implements ChunkSource {
         return worldChunk;
     }
 
+    private float getIslandNoise(int i, int j, int k, int l) {
+        float f = i * 2 + k;
+        float g = j * 2 + l;
+        float h = 100.0F - MathHelper.sqrt(f * f + g * g) * 8.0F;
+        if (h > 80.0F) {
+            h = 80.0F;
+        }
+
+        if (h < -100.0F) {
+            h = -100.0F;
+        }
+
+        for (int m = -12; m <= 12; m++) {
+            for (int n = -12; n <= 12; n++) {
+                int o = i + m;
+                int p = j + n;
+                if (o * o + p * p > 4096 && this.islandNoise.getValue(o, p) < -0.9F) {
+                    float q = (MathHelper.abs(o) * 3439 + MathHelper.abs(p) * 147) % 13 + 9;
+                    f = k - m * 2;
+                    g = l - n * 2;
+                    float r = 100.0F - MathHelper.sqrt(f * f + g * g) * q;
+                    if (r > 80.0F) {
+                        r = 80.0F;
+                    }
+
+                    if (r < -100.0F) {
+                        r = -100.0F;
+                    }
+
+                    if (r > h) {
+                        h = r;
+                    }
+                }
+            }
+        }
+
+        return h;
+    }
+
+    public boolean isIsland(int i, int j) {
+        return i * i + j * j > 4096 && this.getIslandNoise(i, j, 1, 1) >= 0.0F;
+    }
+
     private double[] generateHeightMap(double[] ds, int i, int j, int k, int l, int m, int n) {
         if (ds == null) {
             ds = new double[l * m * n];
@@ -162,57 +213,48 @@ public class TheEndChunkGenerator implements ChunkSource {
 
         double d = 684.412;
         double e = 684.412;
-        this.scaleNoiseBuffer = this.scaleNoise.getRegion(this.scaleNoiseBuffer, i, k, l, n, 1.121, 1.121, 0.5);
-        this.depthNoiseBuffer = this.depthNoise.getRegion(this.depthNoiseBuffer, i, k, l, n, 200.0, 200.0, 0.5);
         d *= 2.0;
         this.perlinNoiseBuffer = this.perlinNoise1.getRegion(this.perlinNoiseBuffer, i, j, k, l, m, n, d / 80.0, e / 160.0, d / 80.0);
         this.minLimitPerlinNoiseBuffer = this.minLimitPerlinNoise.getRegion(this.minLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
         this.maxLimitPerlinNoiseBuffer = this.maxLimitPerlinNoise.getRegion(this.maxLimitPerlinNoiseBuffer, i, j, k, l, m, n, d, e, d);
-        int o = 0;
+        int o = i / 2;
+        int p = k / 2;
+        int q = 0;
 
-        for (int p = 0; p < l; p++) {
-            for (int q = 0; q < n; q++) {
-                float f = (p + i) / 1.0F;
-                float g = (q + k) / 1.0F;
-                float h = 100.0F - MathHelper.sqrt(f * f + g * g) * 8.0F;
-                if (h > 80.0F) {
-                    h = 80.0F;
-                }
+        for (int r = 0; r < l; r++) {
+            for (int s = 0; s < n; s++) {
+                float f = this.getIslandNoise(o, p, r, s);
 
-                if (h < -100.0F) {
-                    h = -100.0F;
-                }
-
-                for (int r = 0; r < m; r++) {
-                    double s = 0.0;
-                    double t = this.minLimitPerlinNoiseBuffer[o] / 512.0;
-                    double u = this.maxLimitPerlinNoiseBuffer[o] / 512.0;
-                    double v = (this.perlinNoiseBuffer[o] / 10.0 + 1.0) / 2.0;
+                for (int t = 0; t < m; t++) {
+                    double g = 0.0;
+                    double h = this.minLimitPerlinNoiseBuffer[q] / 512.0;
+                    double u = this.maxLimitPerlinNoiseBuffer[q] / 512.0;
+                    double v = (this.perlinNoiseBuffer[q] / 10.0 + 1.0) / 2.0;
                     if (v < 0.0) {
-                        s = t;
+                        g = h;
                     } else if (v > 1.0) {
-                        s = u;
+                        g = u;
                     } else {
-                        s = t + (u - t) * v;
+                        g = h + (u - h) * v;
                     }
 
-                    s -= 8.0;
-                    s += h;
+                    g -= 8.0;
+                    g += f;
                     int w = 2;
-                    if (r > m / 2 - w) {
-                        double x = (r - (m / 2 - w)) / 64.0F;
+                    if (t > m / 2 - w) {
+                        double x = (t - (m / 2 - w)) / 64.0F;
                         x = MathHelper.clamp(x, 0.0, 1.0);
-                        s = s * (1.0 - x) + -3000.0 * x;
+                        g = g * (1.0 - x) + -3000.0 * x;
                     }
 
                     int var34 = 8;
-                    if (r < var34) {
-                        double y = (var34 - r) / (var34 - 1.0F);
-                        s = s * (1.0 - y) + -30.0 * y;
+                    if (t < var34) {
+                        double y = (var34 - t) / (var34 - 1.0F);
+                        g = g * (1.0 - y) + -30.0 * y;
                     }
 
-                    ds[o] = s;
-                    o++;
+                    ds[q] = g;
+                    q++;
                 }
             }
         }
@@ -229,7 +271,34 @@ public class TheEndChunkGenerator implements ChunkSource {
     public void populateChunk(ChunkSource chunkSource, int i, int j) {
         FallingBlock.fallImmediately = true;
         BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
+        this.endCity.place(this.world, this.random, new ChunkPos(i, j));
         this.world.getBiome(blockPos.add(16, 0, 16)).decorate(this.world, this.world.random, blockPos);
+        if (i * i + j * j > 4096) {
+            float f = this.getIslandNoise(i, j, 1, 1);
+            if (f < -20.0F && this.random.nextInt(14) == 0) {
+                this.endIsland
+                    .place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, 55 + this.random.nextInt(16), this.random.nextInt(16) + 8));
+                if (this.random.nextInt(4) == 0) {
+                    this.endIsland
+                        .place(this.world, this.random, blockPos.add(this.random.nextInt(16) + 8, 55 + this.random.nextInt(16), this.random.nextInt(16) + 8));
+                }
+            }
+
+            int k = this.random.nextInt(5);
+
+            for (int l = 0; l < k; l++) {
+                int m = this.random.nextInt(16) + 8;
+                int n = this.random.nextInt(16) + 8;
+                int o = this.world.getHeight(blockPos.add(m, 0, n)).getY();
+                if (o > 0) {
+                    int p = o - 1;
+                    if (this.world.isAir(blockPos.add(m, p + 1, n)) && this.world.getBlockState(blockPos.add(m, p, n)).getBlock() == Blocks.END_STONE) {
+                        ChorusFlowerBlock.generate(this.world, blockPos.add(m, p + 1, n), this.random, 8);
+                    }
+                }
+            }
+        }
+
         FallingBlock.fallImmediately = false;
     }
 

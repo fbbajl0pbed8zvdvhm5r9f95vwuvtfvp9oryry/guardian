@@ -11,11 +11,14 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.Tickable;
 
-public class SkullBlockEntity extends BlockEntity {
+public class SkullBlockEntity extends BlockEntity implements Tickable {
     private int skullType;
     private int rotation;
     private GameProfile profile = null;
+    private int animationTicks;
+    private boolean isAnimating;
 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
@@ -45,6 +48,23 @@ public class SkullBlockEntity extends BlockEntity {
                 }
             }
         }
+    }
+
+    @Override
+    public void tick() {
+        if (this.skullType == 5) {
+            if (this.world.hasNeighborSignal(this.pos)) {
+                this.isAnimating = true;
+                this.animationTicks++;
+            } else {
+                this.isAnimating = false;
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAnimationTicks(float f) {
+        return this.isAnimating ? this.animationTicks + f : this.animationTicks;
     }
 
     public GameProfile getProfile() {
@@ -104,13 +124,13 @@ public class SkullBlockEntity extends BlockEntity {
         return this.skullType;
     }
 
+    public void setRotation(int i) {
+        this.rotation = i;
+    }
+
     @Environment(EnvType.CLIENT)
     public int getRotation() {
         return this.rotation;
-    }
-
-    public void setRotation(int i) {
-        this.rotation = i;
     }
 }
 

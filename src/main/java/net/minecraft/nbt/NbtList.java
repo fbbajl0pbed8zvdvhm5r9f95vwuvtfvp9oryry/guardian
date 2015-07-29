@@ -122,6 +122,15 @@ public class NbtList extends NbtElement {
         }
     }
 
+    public int getInt(int i) {
+        if (i >= 0 && i < this.elements.size()) {
+            NbtElement nbtElement = this.elements.get(i);
+            return nbtElement.getType() == 3 ? ((NbtInt)nbtElement).getInt() : 0;
+        } else {
+            return 0;
+        }
+    }
+
     public int[] getIntArray(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);

@@ -75,7 +75,7 @@ public class ResourcePacks {
 
             for (ResourcePacks.Entry entry : this.availablePacks) {
                 if (entry.getName().equals(string)) {
-                    if (entry.getFormat() == 1 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
+                    if (entry.getFormat() == 2 || gameOptions.incompatibleResourcePacks.contains(entry.getName())) {
                         this.appliedPacks.add(entry);
                         break;
                     }

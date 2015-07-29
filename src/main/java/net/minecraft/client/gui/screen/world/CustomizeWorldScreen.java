@@ -40,7 +40,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     private Predicate<String> floatValidator = new Predicate<String>() {
         public boolean apply(String string) {
             Float float_ = Floats.tryParse(string);
-            return string.length() == 0 || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
+            return string.isEmpty() || float_ != null && Floats.isFinite(float_) && float_ >= 0.0F;
         }
     };
     private OverworldGeneratorOptions.Builder defaultOverworldGeneratorOptions = new OverworldGeneratorOptions.Builder();
@@ -621,7 +621,7 @@ public class CustomizeWorldScreen extends Screen implements GeneratorOptionSlide
     }
 
     public void selectOverworldGeneratorOptions(String string) {
-        if (string != null && string.length() != 0) {
+        if (string != null && !string.isEmpty()) {
             this.selectedOverworldGeneratorOptions = OverworldGeneratorOptions.Builder.fromJson(string);
         } else {
             this.selectedOverworldGeneratorOptions = new OverworldGeneratorOptions.Builder();

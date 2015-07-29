@@ -29,11 +29,12 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
@@ -54,6 +55,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
@@ -62,6 +64,7 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 
 public class VillagerEntity extends PassiveEntity implements Trader, Npc {
+    private static final int VILLAGER_DATA = SyncedData.registerEntity(VillagerEntity.class);
     private int profession;
     private boolean mating;
     private boolean inCaravan;
@@ -116,9 +119,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                                 new VillagerEntity.EmeraldsForVillagerTypeItem(Items.SHEARS, new VillagerEntity.RandomAmount(3, 4))
                         },
                         {
-                                new VillagerEntity.EmeraldsForVillagerTypeItem(
-                                    new ItemStack(Item.byBlock(Blocks.WOOL), 1, 0), new VillagerEntity.RandomAmount(1, 2)
-                                ),
+                                new VillagerEntity.EmeraldsForVillagerTypeItem(new ItemStack(Item.byBlock(Blocks.WOOL)), new VillagerEntity.RandomAmount(1, 2)),
                                 new VillagerEntity.EmeraldsForVillagerTypeItem(
                                     new ItemStack(Item.byBlock(Blocks.WOOL), 1, 1), new VillagerEntity.RandomAmount(1, 2)
                                 ),
@@ -383,7 +384,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
                     }
                 }
 
-                this.addStatusEffect(new StatusEffectInstance(StatusEffect.REGENERATION.id, 200, 0));
+                this.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 0));
             }
         }
 
@@ -391,11 +392,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         boolean bl = itemStack != null && itemStack.getItem() == Items.SPAWN_EGG;
         if (!bl && this.isAlive() && !this.hasCustomer() && !this.isBaby()) {
-            if (!this.world.isClient && (this.traderOffers == null || this.traderOffers.size() > 0)) {
+            if (!this.world.isClient && (this.traderOffers == null || !this.traderOffers.isEmpty())) {
                 this.setCustomer(playerEntity);
                 playerEntity.openTraderMenu(this);
             }
@@ -403,14 +403,14 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             playerEntity.incrementStat(Stats.TALKED_TO_VILLAGER);
             return true;
         } else {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, 0);
+        this.syncedData.register(VILLAGER_DATA, Integer.valueOf(0));
     }
 
     @Override
@@ -484,11 +484,11 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     public void setProfession(int i) {
-        this.syncedData.update(16, i);
+        this.syncedData.update(VILLAGER_DATA, i);
     }
 
     public int getProfession() {
-        return Math.max(this.syncedData.getInt(16) % 5, 0);
+        return Math.max(this.syncedData.getInt(VILLAGER_DATA) % 5, 0);
     }
 
     public boolean getMating() {
@@ -674,7 +674,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     public Text getDisplayName() {
         String string = this.getCustomName();
-        if (string != null && string.length() > 0) {
+        if (string != null && !string.isEmpty()) {
             LiteralText literalText = new LiteralText(string);
             literalText.getStyle().setHoverEvent(this.getHoverEvent());
             literalText.getStyle().setInsertion(this.getUuid().toString());
@@ -940,7 +940,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             ItemStack itemStack;
             ItemStack itemStack2;
             if (i < 0) {
-                itemStack = new ItemStack(Items.EMERALD, 1, 0);
+                itemStack = new ItemStack(Items.EMERALD);
                 itemStack2 = new ItemStack(this.item.getItem(), -i, this.item.getMetadata());
             } else {
                 itemStack = new ItemStack(Items.EMERALD, i, 0);
@@ -957,7 +957,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
         @Override
         public void provide(TradeOffers tradeOffers, Random random) {
-            Enchantment enchantment = Enchantment.ALL[random.nextInt(Enchantment.ALL.length)];
+            Enchantment enchantment = Enchantment.REGISTRY.getRandom(random);
             int i = MathHelper.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, i));
             int j = 2 + random.nextInt(5 + i * 10) + 3 * i;

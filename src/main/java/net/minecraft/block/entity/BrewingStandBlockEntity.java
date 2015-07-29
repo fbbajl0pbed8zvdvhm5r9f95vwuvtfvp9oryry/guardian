@@ -1,11 +1,8 @@
 package net.minecraft.block.entity;
 
 import java.util.Arrays;
-import java.util.List;
 import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.living.effect.PotionHelper;
-import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.SidedInventory;
@@ -14,9 +11,9 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.Direction;
 
@@ -36,7 +33,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     public void setCustomName(String string) {
@@ -50,19 +47,22 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public void tick() {
-        if (this.timer > 0) {
+        boolean bl = this.canBrew();
+        boolean bl2 = this.timer > 0;
+        if (bl2) {
             this.timer--;
-            if (this.timer == 0) {
+            boolean bl3 = this.timer == 0;
+            if (bl3 && bl) {
                 this.brew();
                 this.markDirty();
-            } else if (!this.canBrew()) {
+            } else if (!bl) {
                 this.timer = 0;
                 this.markDirty();
             } else if (this.ingredient != this.inventory[3].getItem()) {
                 this.timer = 0;
                 this.markDirty();
             }
-        } else if (this.canBrew()) {
+        } else if (bl) {
             this.timer = 400;
             this.ingredient = this.inventory[3].getItem();
         }
@@ -85,75 +85,52 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
     }
 
+    public boolean[] findHasPotion() {
+        boolean[] bls = new boolean[3];
+
+        for (int i = 0; i < 3; i++) {
+            if (this.inventory[i] != null) {
+                bls[i] = true;
+            }
+        }
+
+        return bls;
+    }
+
     private boolean canBrew() {
         if (this.inventory[3] != null && this.inventory[3].size > 0) {
             ItemStack itemStack = this.inventory[3];
-            if (!itemStack.getItem().isPotionIngredient(itemStack)) {
+            if (!BrewingRecipes.isIngredient(itemStack)) {
                 return false;
             }
 
-            boolean bl = false;
-
             for (int i = 0; i < 3; i++) {
-                if (this.inventory[i] != null && this.inventory[i].getItem() == Items.POTION) {
-                    int j = this.inventory[i].getMetadata();
-                    int k = this.applyIngredient(j, itemStack);
-                    if (!PotionItem.isSplashPotion(j) && PotionItem.isSplashPotion(k)) {
-                        bl = true;
-                        break;
-                    }
-
-                    List<StatusEffectInstance> list = Items.POTION.getPotionEffects(j);
-                    List<StatusEffectInstance> list2 = Items.POTION.getPotionEffects(k);
-                    if ((j <= 0 || list != list2) && (list == null || !list.equals(list2) && list2 != null) && j != k) {
-                        bl = true;
-                        break;
-                    }
+                ItemStack itemStack2 = this.inventory[i];
+                if (itemStack2 != null && BrewingRecipes.hasRecipe(itemStack2, itemStack)) {
+                    return true;
                 }
             }
 
-            return bl;
+            return false;
         } else {
             return false;
         }
     }
 
     private void brew() {
-        if (this.canBrew()) {
-            ItemStack itemStack = this.inventory[3];
+        ItemStack itemStack = this.inventory[3];
 
-            for (int i = 0; i < 3; i++) {
-                if (this.inventory[i] != null && this.inventory[i].getItem() == Items.POTION) {
-                    int j = this.inventory[i].getMetadata();
-                    int k = this.applyIngredient(j, itemStack);
-                    List<StatusEffectInstance> list = Items.POTION.getPotionEffects(j);
-                    List<StatusEffectInstance> list2 = Items.POTION.getPotionEffects(k);
-                    if (j > 0 && list == list2 || list != null && (list.equals(list2) || list2 == null)) {
-                        if (!PotionItem.isSplashPotion(j) && PotionItem.isSplashPotion(k)) {
-                            this.inventory[i].setDamage(k);
-                        }
-                    } else if (j != k) {
-                        this.inventory[i].setDamage(k);
-                    }
-                }
-            }
-
-            if (itemStack.getItem().hasRecipeRemainder()) {
-                this.inventory[3] = new ItemStack(itemStack.getItem().getRecipeRemainder());
-            } else {
-                this.inventory[3].size--;
-                if (this.inventory[3].size <= 0) {
-                    this.inventory[3] = null;
-                }
-            }
+        for (int i = 0; i < 3; i++) {
+            this.inventory[i] = BrewingRecipes.applyIngredient(itemStack, this.inventory[i]);
         }
-    }
 
-    private int applyIngredient(int i, ItemStack itemStack) {
-        if (itemStack == null) {
-            return i;
+        if (itemStack.getItem().hasRecipeRemainder()) {
+            this.inventory[3] = new ItemStack(itemStack.getItem().getRecipeRemainder());
         } else {
-            return itemStack.getItem().isPotionIngredient(itemStack) ? PotionHelper.applyIngredient(i, itemStack.getItem().asPotionIngredient(itemStack)) : i;
+            this.inventory[3].size--;
+            if (this.inventory[3].size <= 0) {
+                this.inventory[3] = null;
+            }
         }
     }
 
@@ -254,19 +231,12 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public boolean isItemAllowed(int i, ItemStack itemStack) {
-        return i == 3 ? itemStack.getItem().isPotionIngredient(itemStack) : itemStack.getItem() == Items.POTION || itemStack.getItem() == Items.GLASS_BOTTLE;
-    }
-
-    public boolean[] findHasPotion() {
-        boolean[] bls = new boolean[3];
-
-        for (int i = 0; i < 3; i++) {
-            if (this.inventory[i] != null) {
-                bls[i] = true;
-            }
+        if (i == 3) {
+            return BrewingRecipes.isIngredient(itemStack);
         }
 
-        return bls;
+        Item item = itemStack.getItem();
+        return item == Items.POTION || item == Items.GLASS_BOTTLE;
     }
 
     @Override
@@ -319,9 +289,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public void clear() {
-        for (int i = 0; i < this.inventory.length; i++) {
-            this.inventory[i] = null;
-        }
+        Arrays.fill(this.inventory, null);
     }
 }
 

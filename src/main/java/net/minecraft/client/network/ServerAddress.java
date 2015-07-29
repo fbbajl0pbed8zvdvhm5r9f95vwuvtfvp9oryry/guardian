@@ -37,7 +37,7 @@ public class ServerAddress {
             if (i > 0) {
                 String string2 = string.substring(1, i);
                 String string3 = string.substring(i + 1).trim();
-                if (string3.startsWith(":") && string3.length() > 0) {
+                if (string3.startsWith(":") && !string3.isEmpty()) {
                     string3 = string3.substring(1);
                     strings = new String[]{string2, string3};
                 } else {

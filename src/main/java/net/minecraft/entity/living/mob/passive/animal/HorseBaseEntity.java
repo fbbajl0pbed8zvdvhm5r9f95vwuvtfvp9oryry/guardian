@@ -18,12 +18,13 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
-import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -39,6 +40,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.UserConverter;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
@@ -51,6 +53,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
+    private static final int HORSE_FLAGS = SyncedData.registerEntity(HorseBaseEntity.class);
+    private static final int TYPE = SyncedData.registerEntity(HorseBaseEntity.class);
+    private static final int VARIANT = SyncedData.registerEntity(HorseBaseEntity.class);
+    private static final int OWNER = SyncedData.registerEntity(HorseBaseEntity.class);
+    private static final int ARMOR_TIER = SyncedData.registerEntity(HorseBaseEntity.class);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
         null,
         "textures/entity/horse/armor/horse_armor_iron.png",
@@ -119,29 +126,29 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, 0);
-        this.syncedData.register(19, (byte)0);
-        this.syncedData.register(20, 0);
-        this.syncedData.register(21, String.valueOf(""));
-        this.syncedData.register(22, 0);
+        this.syncedData.register(HORSE_FLAGS, Integer.valueOf(0));
+        this.syncedData.register(TYPE, Byte.valueOf((byte)0));
+        this.syncedData.register(VARIANT, Integer.valueOf(0));
+        this.syncedData.register(OWNER, String.valueOf(""));
+        this.syncedData.register(ARMOR_TIER, Integer.valueOf(0));
     }
 
     public void setType(int i) {
-        this.syncedData.update(19, (byte)i);
+        this.syncedData.update(TYPE, (byte)i);
         this.deleteName();
     }
 
     public int getType() {
-        return this.syncedData.getByte(19);
+        return this.syncedData.getByte(TYPE);
     }
 
     public void setVariant(int i) {
-        this.syncedData.update(20, i);
+        this.syncedData.update(VARIANT, i);
         this.deleteName();
     }
 
     public int getVariant() {
-        return this.syncedData.getInt(20);
+        return this.syncedData.getInt(VARIANT);
     }
 
     @Override
@@ -167,15 +174,15 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     private boolean getHorseFlag(int i) {
-        return (this.syncedData.getInt(16) & i) != 0;
+        return (this.syncedData.getInt(HORSE_FLAGS) & i) != 0;
     }
 
     private void setHorseFlag(int i, boolean bl) {
-        int j = this.syncedData.getInt(16);
+        int j = this.syncedData.getInt(HORSE_FLAGS);
         if (bl) {
-            this.syncedData.update(16, j | i);
+            this.syncedData.update(HORSE_FLAGS, j | i);
         } else {
-            this.syncedData.update(16, j & ~i);
+            this.syncedData.update(HORSE_FLAGS, j & ~i);
         }
     }
 
@@ -192,11 +199,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public String getOwnerUuid() {
-        return this.syncedData.getString(21);
+        return this.syncedData.getString(OWNER);
     }
 
     public void setOwnerName(String string) {
-        this.syncedData.update(21, string);
+        this.syncedData.update(OWNER, string);
     }
 
     public float getSize() {
@@ -241,7 +248,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public int getArmorTier() {
-        return this.syncedData.getInt(22);
+        return this.syncedData.getInt(ARMOR_TIER);
     }
 
     private int getArmorTier(ItemStack itemStack) {
@@ -276,7 +283,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void setArmor(ItemStack itemStack) {
-        this.syncedData.update(22, this.getArmorTier(itemStack));
+        this.syncedData.update(ARMOR_TIER, this.getArmorTier(itemStack));
         this.deleteName();
     }
 
@@ -654,10 +661,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
 
         if (!this.isTame() && this.isAngryHorse()) {
@@ -670,11 +676,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         if (this.acceptsFoodFromPassenger() && this.rider != null) {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
 
         if (itemStack != null) {
-            boolean bl = false;
             if (this.canHaveArmor()) {
                 int i = -1;
                 if (itemStack.getItem() == Items.IRON_HORSE_ARMOR) {
@@ -696,7 +701,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 }
             }
 
-            if (!bl && !this.isAngryHorse()) {
+            boolean bl = false;
+            if (!this.isAngryHorse()) {
                 float f = 0.0F;
                 int j = 0;
                 int k = 0;
@@ -754,7 +760,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             if (!this.isTame() && !bl) {
-                if (itemStack != null && itemStack.interact(playerEntity, this)) {
+                if (itemStack.interact(playerEntity, this, interactionHand)) {
                     return true;
                 }
 
@@ -775,8 +781,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             if (bl) {
-                if (!playerEntity.abilities.creativeMode && --itemStack.size == 0) {
-                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.size--;
                 }
 
                 return true;
@@ -784,10 +790,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         if (!this.acceptsFoodFromPassenger() || this.rider != null) {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
 
-        if (itemStack != null && itemStack.interact(playerEntity, this)) {
+        if (itemStack != null && itemStack.interact(playerEntity, this, interactionHand)) {
             return true;
         }
 
@@ -971,13 +977,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             && this.isInLove();
     }
 
-    @Override
-    public void setUsingItem(boolean bl) {
-        this.setHorseFlag(32, bl);
-    }
-
     public void setEatingHay(boolean bl) {
-        this.setUsingItem(bl);
+        this.setHorseFlag(32, bl);
     }
 
     public void setAngry(boolean bl) {
@@ -1046,8 +1047,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
             if (this.jumpStrength > 0.0F && !this.isInAir() && this.onGround) {
                 this.velocityY = this.getCustomJumpStrength() * this.jumpStrength;
-                if (this.hasStatusEffect(StatusEffect.JUMP_BOOST)) {
-                    this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffect.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
+                if (this.hasStatusEffect(StatusEffects.JUMP_BOOST)) {
+                    this.velocityY = this.velocityY + (this.getEffectInstance(StatusEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1F;
                 }
 
                 this.setInAir(true);
@@ -1148,7 +1149,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             string = UserConverter.convertMobOwner(string2);
         }
 
-        if (string.length() > 0) {
+        if (!string.isEmpty()) {
             this.setOwnerName(string);
         }
 
@@ -1308,21 +1309,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return entityData;
     }
 
-    @Environment(EnvType.CLIENT)
-    public float getGrassAnimationProgress(float f) {
-        return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * f;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getAngryAnimationProgress(float f) {
-        return this.lastAngryAnimationProgress + (this.angryAnimationProgress - this.lastAngryAnimationProgress) * f;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getEatingAnimationProgress(float f) {
-        return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * f;
-    }
-
     public void setJumpStrength(int i) {
         if (this.isSaddled()) {
             if (i < 0) {
@@ -1340,19 +1326,19 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
     }
 
-    @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.lastAngryAnimationProgress > 0.0F) {
-            float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
-            float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
-            float h = 0.7F * this.lastAngryAnimationProgress;
-            float i = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + h * f, this.y + this.getMountHeight() + this.rider.getRideHeight() + i, this.z - h * g);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
-            }
-        }
+    @Environment(EnvType.CLIENT)
+    public float getGrassAnimationProgress(float f) {
+        return this.lastEatingGrassAnimationProgress + (this.eatingGrassAnimationProgress - this.lastEatingGrassAnimationProgress) * f;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAngryAnimationProgress(float f) {
+        return this.lastAngryAnimationProgress + (this.angryAnimationProgress - this.lastAngryAnimationProgress) * f;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getEatingAnimationProgress(float f) {
+        return this.lastEatingAnimationProgress + (this.eatingAnimationProgress - this.lastEatingAnimationProgress) * f;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1385,6 +1371,21 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             this.addTamingParticles(false);
         } else {
             super.doEvent(b);
+        }
+    }
+
+    @Override
+    public void updateRiderPositon() {
+        super.updateRiderPositon();
+        if (this.lastAngryAnimationProgress > 0.0F) {
+            float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
+            float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
+            float h = 0.7F * this.lastAngryAnimationProgress;
+            float i = 0.15F * this.lastAngryAnimationProgress;
+            this.rider.setPosition(this.x + h * f, this.y + this.getMountHeight() + this.rider.getRideHeight() + i, this.z - h * g);
+            if (this.rider instanceof LivingEntity) {
+                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            }
         }
     }
 

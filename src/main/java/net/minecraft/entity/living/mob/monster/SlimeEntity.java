@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.IronGolemEntity;
@@ -26,6 +27,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class SlimeEntity extends MobEntity implements Monster {
+    private static final int SIZE = SyncedData.registerEntity(SlimeEntity.class);
     public float targetStretch;
     public float stretch;
     public float lastStretch;
@@ -45,11 +47,11 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, (byte)1);
+        this.syncedData.register(SIZE, Byte.valueOf((byte)1));
     }
 
     protected void setSize(int i) {
-        this.syncedData.update(16, (byte)i);
+        this.syncedData.update(SIZE, (byte)i);
         this.setSize(0.51000005F * i, 0.51000005F * i);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
@@ -59,7 +61,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public int getSize() {
-        return this.syncedData.getByte(16);
+        return this.syncedData.getByte(SIZE);
     }
 
     @Override
@@ -140,7 +142,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void onDataValueChanged(int i) {
-        if (i == 16) {
+        if (i == SIZE) {
             int j = this.getSize();
             this.setSize(0.51000005F * j, 0.51000005F * j);
             this.yaw = this.headYaw;

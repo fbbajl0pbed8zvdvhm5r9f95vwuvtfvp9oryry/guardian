@@ -1,0 +1,90 @@
+package net.minecraft.block;
+
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.item.Item;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public class EndGatewayBlock extends BlockWithBlockEntity {
+    protected EndGatewayBlock(Material material) {
+        super(material);
+        this.setLight(1.0F);
+    }
+
+    @Override
+    public BlockEntity createBlockEntity(World world, int i) {
+        return new EndGatewayBlockEntity();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : false;
+    }
+
+    @Override
+    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+        return null;
+    }
+
+    @Override
+    public boolean isSolidRender() {
+        return false;
+    }
+
+    @Override
+    public boolean isCube() {
+        return false;
+    }
+
+    @Override
+    public int getBaseDropCount(Random random) {
+        return 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+        for (int i = 0; i < 5; i++) {
+            double d = blockPos.getX() + random.nextFloat();
+            double e = blockPos.getY() + random.nextFloat();
+            double f = blockPos.getZ() + random.nextFloat();
+            double g = (random.nextFloat() - 0.5) * 0.5;
+            double h = (random.nextFloat() - 0.5) * 0.5;
+            double j = (random.nextFloat() - 0.5) * 0.5;
+            int k = random.nextInt(2) * 2 - 1;
+            if (random.nextBoolean()) {
+                f = blockPos.getZ() + 0.5 + 0.25 * k;
+                j = random.nextFloat() * 2.0F * k;
+            } else {
+                d = blockPos.getX() + 0.5 + 0.25 * k;
+                g = random.nextFloat() * 2.0F * k;
+            }
+
+            world.addParticle(ParticleType.PORTAL, d, e, f, g, h, j);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos blockPos) {
+        return null;
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState blockState) {
+        return MapColor.BLACK;
+    }
+}
+

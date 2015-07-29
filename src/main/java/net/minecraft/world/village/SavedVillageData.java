@@ -224,7 +224,7 @@ public class SavedVillageData extends SavedData {
     }
 
     public static String getId(Dimension dimension) {
-        return "villages" + dimension.getDataSuffix();
+        return "villages" + dimension.getType().getSuffix();
     }
 }
 

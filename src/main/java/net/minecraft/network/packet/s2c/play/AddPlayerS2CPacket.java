@@ -8,8 +8,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.MathHelper;
@@ -22,7 +20,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int z;
     private byte yaw;
     private byte pitch;
-    private int itemInHand;
     private SyncedData syncedData;
     private List<SyncedData.Entry> dataEntries;
 
@@ -37,8 +34,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.z = MathHelper.floor(playerEntity.z * 32.0);
         this.yaw = (byte)(playerEntity.yaw * 256.0F / 360.0F);
         this.pitch = (byte)(playerEntity.pitch * 256.0F / 360.0F);
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
-        this.itemInHand = itemStack == null ? 0 : Item.getId(itemStack.getItem());
         this.syncedData = playerEntity.getSyncedData();
     }
 
@@ -51,7 +46,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.z = packetByteBuf.readInt();
         this.yaw = packetByteBuf.readByte();
         this.pitch = packetByteBuf.readByte();
-        this.itemInHand = packetByteBuf.readShort();
         this.dataEntries = SyncedData.read(packetByteBuf);
     }
 
@@ -64,7 +58,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.z);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeByte(this.pitch);
-        packetByteBuf.writeShort(this.itemInHand);
         this.syncedData.write(packetByteBuf);
     }
 
@@ -114,11 +107,6 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public byte getPitch() {
         return this.pitch;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getMainHandItem() {
-        return this.itemInHand;
     }
 }
 

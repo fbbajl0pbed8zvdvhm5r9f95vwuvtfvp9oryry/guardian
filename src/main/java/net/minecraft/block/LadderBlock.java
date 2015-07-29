@@ -16,7 +16,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
 
     protected LadderBlock() {
         super(Material.DECORATION);
@@ -41,7 +41,7 @@ public class LadderBlock extends Block {
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         BlockState blockState = worldView.getBlockState(blockPos);
         if (blockState.getBlock() == this) {
-            float f = 0.125F;
+            float f = 0.1875F;
             switch ((Direction)blockState.get(FACING)) {
                 case NORTH:
                     this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
@@ -129,6 +129,16 @@ public class LadderBlock extends Block {
     @Override
     public int getMetadataFromState(BlockState blockState) {
         return blockState.get(FACING).getId();
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

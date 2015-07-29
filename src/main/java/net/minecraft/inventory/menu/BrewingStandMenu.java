@@ -8,6 +8,9 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
+import net.minecraft.potion.BrewingRecipes;
+import net.minecraft.potion.Potions;
 import net.minecraft.stat.achievement.Achievements;
 
 public class BrewingStandMenu extends InventoryMenu {
@@ -115,14 +118,14 @@ public class BrewingStandMenu extends InventoryMenu {
         return itemStack;
     }
 
-    class IngredientSlot extends InventorySlot {
+    static class IngredientSlot extends InventorySlot {
         public IngredientSlot(Inventory inventory, int i, int j, int k) {
             super(inventory, i, j, k);
         }
 
         @Override
         public boolean isItemAllowed(ItemStack itemStack) {
-            return itemStack != null ? itemStack.getItem().isPotionIngredient(itemStack) : false;
+            return itemStack != null && BrewingRecipes.isIngredient(itemStack);
         }
 
         @Override
@@ -151,7 +154,7 @@ public class BrewingStandMenu extends InventoryMenu {
 
         @Override
         public void onItemRemoved(PlayerEntity playerEntity, ItemStack itemStack) {
-            if (itemStack.getItem() == Items.POTION && itemStack.getMetadata() > 0) {
+            if (PotionItem.getPotion(itemStack) != Potions.WATER) {
                 this.player.incrementStat(Achievements.BREW_POTION);
             }
 

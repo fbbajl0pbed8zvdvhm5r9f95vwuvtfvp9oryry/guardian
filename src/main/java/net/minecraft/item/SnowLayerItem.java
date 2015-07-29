@@ -7,6 +7,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class SnowLayerItem extends BlockItem {
@@ -17,13 +19,23 @@ public class SnowLayerItem extends BlockItem {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (itemStack.size == 0) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -50,12 +62,12 @@ public class SnowLayerItem extends BlockItem {
                         this.block.sounds.getPitch() * 0.8F
                     );
                     itemStack.size--;
-                    return true;
+                    return InteractionResult.SUCCESS;
                 }
             }
         }
 
-        return super.useOn(itemStack, playerEntity, world, blockPos2, direction, f, g, h);
+        return super.useOn(itemStack, playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
     }
 
     @Override

@@ -4,6 +4,7 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -20,7 +21,7 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandl
 
     public EntityStatusEffectS2CPacket(int i, StatusEffectInstance statusEffectInstance) {
         this.id = i;
-        this.effect = (byte)(statusEffectInstance.getId() & 0xFF);
+        this.effect = (byte)(StatusEffect.getId(statusEffectInstance.getEffect()) & 0xFF);
         this.amplifier = (byte)(statusEffectInstance.getAmplifier() & 0xFF);
         if (statusEffectInstance.getDuration() > 32767) {
             this.duration = 32767;

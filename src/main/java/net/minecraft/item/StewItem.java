@@ -1,6 +1,6 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.world.World;
 
 public class StewItem extends FoodItem {
@@ -10,8 +10,8 @@ public class StewItem extends FoodItem {
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        super.finishUsing(itemStack, world, playerEntity);
+    public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
+        super.finishUsing(itemStack, world, livingEntity);
         return new ItemStack(Items.BOWL);
     }
 }

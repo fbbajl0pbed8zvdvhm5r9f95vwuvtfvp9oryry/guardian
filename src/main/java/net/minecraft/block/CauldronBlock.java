@@ -11,19 +11,21 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
+import net.minecraft.potion.Potions;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CauldronBlock extends Block {
@@ -76,12 +78,22 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (world.isClient) {
             return true;
         }
 
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
         if (itemStack == null) {
             return true;
         }
@@ -91,7 +103,7 @@ public class CauldronBlock extends Block {
         if (item == Items.WATER_BUCKET) {
             if (i < 3) {
                 if (!playerEntity.abilities.creativeMode) {
-                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, new ItemStack(Items.BUCKET));
+                    playerEntity.setItemInHand(interactionHand, new ItemStack(Items.BUCKET));
                 }
 
                 playerEntity.incrementStat(Stats.CAULDRONS_FILLED);
@@ -102,17 +114,14 @@ public class CauldronBlock extends Block {
         } else if (item == Items.GLASS_BOTTLE) {
             if (i > 0) {
                 if (!playerEntity.abilities.creativeMode) {
-                    ItemStack itemStack2 = new ItemStack(Items.POTION, 1, 0);
-                    if (!playerEntity.inventory.addItem(itemStack2)) {
-                        world.addEntity(new ItemEntity(world, blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5, itemStack2));
+                    ItemStack itemStack2 = PotionItem.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+                    playerEntity.incrementStat(Stats.CAULDRONS_USED);
+                    if (--itemStack.size == 0) {
+                        playerEntity.setItemInHand(interactionHand, itemStack2);
+                    } else if (!playerEntity.inventory.addItem(itemStack2)) {
+                        playerEntity.dropItem(itemStack2, false);
                     } else if (playerEntity instanceof ServerPlayerEntity) {
                         ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
-                    }
-
-                    playerEntity.incrementStat(Stats.CAULDRONS_USED);
-                    itemStack.size--;
-                    if (itemStack.size <= 0) {
-                        playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
                     }
                 }
 
@@ -135,19 +144,17 @@ public class CauldronBlock extends Block {
                 ItemStack itemStack3 = itemStack.copy();
                 itemStack3.size = 1;
                 BannerBlockEntity.removeLastPattern(itemStack3);
-                if (itemStack.size <= 1 && !playerEntity.abilities.creativeMode) {
-                    playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, itemStack3);
-                } else {
-                    if (!playerEntity.inventory.addItem(itemStack3)) {
-                        world.addEntity(new ItemEntity(world, blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5, itemStack3));
-                    } else if (playerEntity instanceof ServerPlayerEntity) {
-                        ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
-                    }
+                playerEntity.incrementStat(Stats.BANNER_CLEANED);
+                if (playerEntity.abilities.creativeMode) {
+                    itemStack.size--;
+                }
 
-                    playerEntity.incrementStat(Stats.BANNER_CLEANED);
-                    if (!playerEntity.abilities.creativeMode) {
-                        itemStack.size--;
-                    }
+                if (itemStack.size == 0) {
+                    playerEntity.setItemInHand(interactionHand, itemStack3);
+                } else if (!playerEntity.inventory.addItem(itemStack3)) {
+                    playerEntity.dropItem(itemStack3, false);
+                } else if (playerEntity instanceof ServerPlayerEntity) {
+                    ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
                 }
 
                 if (!playerEntity.abilities.creativeMode) {

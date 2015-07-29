@@ -4,35 +4,36 @@ import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class EntityEquipmentS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private int slot;
+    private EquipmentSlot slot;
     private ItemStack item;
 
     public EntityEquipmentS2CPacket() {
     }
 
-    public EntityEquipmentS2CPacket(int i, int j, ItemStack itemStack) {
+    public EntityEquipmentS2CPacket(int i, EquipmentSlot equipmentSlot, ItemStack itemStack) {
         this.id = i;
-        this.slot = j;
+        this.slot = equipmentSlot;
         this.item = itemStack == null ? null : itemStack.copy();
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
-        this.slot = packetByteBuf.readShort();
+        this.slot = packetByteBuf.readEnum(EquipmentSlot.class);
         this.item = packetByteBuf.readItem();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
-        packetByteBuf.writeShort(this.slot);
+        packetByteBuf.writeEnum(this.slot);
         packetByteBuf.writeItem(this.item);
     }
 
@@ -51,7 +52,7 @@ public class EntityEquipmentS2CPacket implements Packet<ClientPlayPacketHandler>
     }
 
     @Environment(EnvType.CLIENT)
-    public int getEquipmentSlot() {
+    public EquipmentSlot getEquipmentSlot() {
         return this.slot;
     }
 }

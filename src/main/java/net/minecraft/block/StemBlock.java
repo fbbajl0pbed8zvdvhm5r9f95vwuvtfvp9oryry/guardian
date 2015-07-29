@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import com.google.common.base.Predicate;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,11 +19,7 @@ import net.minecraft.world.WorldView;
 
 public class StemBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
-        public boolean apply(Direction direction) {
-            return direction != Direction.DOWN;
-        }
-    });
+    public static final DirectionProperty FACING = TorchBlock.FACING;
     private final Block plant;
 
     protected StemBlock(Block block) {

@@ -89,7 +89,7 @@ public class TextFieldWidget extends GuiElement {
         int j = this.selectionStart < this.selectionEnd ? this.selectionEnd : this.selectionStart;
         int k = this.maxLength - this.text.length() - (i - j);
         int l = 0;
-        if (this.text.length() > 0) {
+        if (!this.text.isEmpty()) {
             string2 = string2 + this.text.substring(0, i);
         }
 
@@ -101,7 +101,7 @@ public class TextFieldWidget extends GuiElement {
             l = string3.length();
         }
 
-        if (this.text.length() > 0 && j < this.text.length()) {
+        if (!this.text.isEmpty() && j < this.text.length()) {
             string2 = string2 + this.text.substring(j);
         }
 
@@ -115,7 +115,7 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public void eraseWords(int i) {
-        if (this.text.length() != 0) {
+        if (!this.text.isEmpty()) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
@@ -125,7 +125,7 @@ public class TextFieldWidget extends GuiElement {
     }
 
     public void eraseCharacters(int i) {
-        if (this.text.length() != 0) {
+        if (!this.text.isEmpty()) {
             if (this.selectionEnd != this.selectionStart) {
                 this.write("");
             } else {
@@ -362,7 +362,7 @@ public class TextFieldWidget extends GuiElement {
                 k = string.length();
             }
 
-            if (string.length() > 0) {
+            if (!string.isEmpty()) {
                 String string2 = bl ? string.substring(0, j) : string;
                 n = this.textRenderer.drawWithShadow(string2, n, m, i);
             }
@@ -376,7 +376,7 @@ public class TextFieldWidget extends GuiElement {
                 n--;
             }
 
-            if (string.length() > 0 && bl && j < string.length()) {
+            if (!string.isEmpty() && bl && j < string.length()) {
                 n = this.textRenderer.drawWithShadow(string.substring(j), n, m, i);
             }
 

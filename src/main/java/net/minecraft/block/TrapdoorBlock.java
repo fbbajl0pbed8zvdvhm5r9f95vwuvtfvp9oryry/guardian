@@ -12,17 +12,19 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TrapdoorBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
     public static final EnumProperty<TrapdoorBlock.Half> HALF = EnumProperty.of("half", TrapdoorBlock.Half.class);
 
@@ -107,7 +109,18 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (this.material == Material.IRON) {
             return true;
         }
@@ -121,18 +134,12 @@ public class TrapdoorBlock extends Block {
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         if (!world.isClient) {
-            BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
-            if (!canBePlacedOn(world.getBlockState(blockPos2).getBlock())) {
-                world.removeBlock(blockPos);
-                this.dropItems(world, blockPos, blockState, 0);
-            } else {
-                boolean bl = world.hasNeighborSignal(blockPos);
-                if (bl || block.isSignalSource()) {
-                    boolean bl2 = blockState.get(OPEN);
-                    if (bl2 != bl) {
-                        world.setBlockState(blockPos, blockState.set(OPEN, bl), 2);
-                        world.doEvent(null, bl ? 1003 : 1006, blockPos, 0);
-                    }
+            boolean bl = world.hasNeighborSignal(blockPos);
+            if (bl || block.isSignalSource()) {
+                boolean bl2 = blockState.get(OPEN);
+                if (bl2 != bl) {
+                    world.setBlockState(blockPos, blockState.set(OPEN, bl), 2);
+                    world.doEvent(null, bl ? 1003 : 1006, blockPos, 0);
                 }
             }
         }
@@ -157,7 +164,7 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
-        return !direction.getAxis().isVertical() && canBePlacedOn(world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock());
+        return true;
     }
 
     protected static Direction getFacing(int i) {
@@ -188,22 +195,18 @@ public class TrapdoorBlock extends Block {
         }
     }
 
-    private static boolean canBePlacedOn(Block block) {
-        return block.material.isSolidBlocking() && block.isCube() || block == Blocks.GLOWSTONE || block instanceof SlabBlock || block instanceof StairsBlock;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
     @Override
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState()
             .set(FACING, getFacing(i))
             .set(OPEN, (i & 4) != 0)
             .set(HALF, (i & 8) == 0 ? TrapdoorBlock.Half.BOTTOM : TrapdoorBlock.Half.TOP);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override
@@ -219,6 +222,16 @@ public class TrapdoorBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

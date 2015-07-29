@@ -45,7 +45,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
-import tv.twitch.chat.ChatUserInfo;
 
 @Environment(EnvType.CLIENT)
 public abstract class Screen extends GuiElement implements ConfirmationListener {
@@ -301,13 +300,6 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
                 this.insertText(clickEvent.getValue(), true);
             } else if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
                 this.sendChatMessage(clickEvent.getValue(), false);
-            } else if (clickEvent.getAction() == ClickEvent.Action.TWITCH_USER_INFO) {
-                ChatUserInfo chatUserInfo = this.minecraft.getTwitchStream().m_8560465(clickEvent.getValue());
-                if (chatUserInfo != null) {
-                    this.minecraft.openScreen(new TwitchUserInfoScreen(this.minecraft.getTwitchStream(), chatUserInfo));
-                } else {
-                    LOGGER.error("Tried to handle twitch user but couldn't find them!");
-                }
             } else {
                 LOGGER.error("Don't know how to handle " + clickEvent);
             }

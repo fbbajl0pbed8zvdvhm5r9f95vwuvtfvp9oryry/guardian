@@ -37,7 +37,7 @@ public class ItemModelGenerator {
         }
 
         map.put("particle", blockModel.hasTexture("particle") ? blockModel.getTexture("particle") : map.get("layer0"));
-        return new BlockModel(list, map, false, false, blockModel.getTransformations());
+        return new BlockModel(null, list, map, false, false, blockModel.getTransformations(), blockModel.getOverrides());
     }
 
     private List<BlockElement> processFrames(int i, String string, TextureAtlasSprite textureAtlasSprite) {

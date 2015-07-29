@@ -30,12 +30,14 @@ public abstract class AbstractProperty<T extends Comparable<T>> implements Prope
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (object != null && this.getClass() == object.getClass()) {
-            AbstractProperty abstractProperty = (AbstractProperty)object;
-            return this.type.equals(abstractProperty.type) && this.name.equals(abstractProperty.name);
-        } else {
+        }
+
+        if (!(object instanceof AbstractProperty)) {
             return false;
         }
+
+        AbstractProperty<?> abstractProperty = (AbstractProperty<?>)object;
+        return this.type.equals(abstractProperty.type) && this.name.equals(abstractProperty.name);
     }
 
     @Override

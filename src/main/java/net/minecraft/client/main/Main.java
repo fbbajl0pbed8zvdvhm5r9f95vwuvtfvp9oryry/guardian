@@ -18,6 +18,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.util.JsonUtils;
 
 @Environment(EnvType.CLIENT)
 public class Main {
@@ -81,8 +82,8 @@ public class Main {
         boolean bl3 = optionSet.has("demo");
         String string4 = optionSet.valueOf(optionSpec13);
         Gson gson = new GsonBuilder().registerTypeAdapter(PropertyMap.class, new Serializer()).create();
-        PropertyMap propertyMap = gson.fromJson(optionSet.valueOf(optionSpec16), PropertyMap.class);
-        PropertyMap propertyMap2 = gson.fromJson(optionSet.valueOf(optionSpec17), PropertyMap.class);
+        PropertyMap propertyMap = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec16), PropertyMap.class);
+        PropertyMap propertyMap2 = JsonUtils.fromJson(gson, optionSet.valueOf(optionSpec17), PropertyMap.class);
         File file = optionSet.valueOf(optionSpec3);
         File file2 = optionSet.has(optionSpec4) ? optionSet.valueOf(optionSpec4) : new File(file, "assets/");
         File file3 = optionSet.has(optionSpec5) ? optionSet.valueOf(optionSpec5) : new File(file, "resourcepacks/");

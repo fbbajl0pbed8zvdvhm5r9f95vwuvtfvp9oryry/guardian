@@ -109,7 +109,7 @@ public class EnchantingTableBlockEntity extends BlockEntity implements Tickable,
 
     @Override
     public boolean hasCustomName() {
-        return this.customName != null && this.customName.length() > 0;
+        return this.customName != null && !this.customName.isEmpty();
     }
 
     public void setCustomName(String string) {

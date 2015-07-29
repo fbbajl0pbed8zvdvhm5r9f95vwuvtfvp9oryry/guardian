@@ -7,6 +7,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class MooshroomEntity extends CowEntity {
@@ -17,21 +18,16 @@ public class MooshroomEntity extends CowEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
-        if (itemStack != null && itemStack.getItem() == Items.BOWL && this.getBreedingAge() >= 0) {
-            if (itemStack.size == 1) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, new ItemStack(Items.MUSHROOM_STEW));
-                return true;
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+        if (itemStack != null && itemStack.getItem() == Items.BOWL && this.getBreedingAge() >= 0 && !playerEntity.abilities.creativeMode) {
+            if (--itemStack.size == 0) {
+                playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MUSHROOM_STEW));
+            } else if (!playerEntity.inventory.addItem(new ItemStack(Items.MUSHROOM_STEW))) {
+                playerEntity.dropItem(new ItemStack(Items.MUSHROOM_STEW), false);
             }
 
-            if (playerEntity.inventory.addItem(new ItemStack(Items.MUSHROOM_STEW)) && !playerEntity.abilities.creativeMode) {
-                playerEntity.inventory.removeItem(playerEntity.inventory.selectedSlot, 1);
-                return true;
-            }
-        }
-
-        if (itemStack != null && itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
+            return true;
+        } else if (itemStack != null && itemStack.getItem() == Items.SHEARS && this.getBreedingAge() >= 0) {
             this.remove();
             this.world.addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y + this.height / 2.0F, this.z, 0.0, 0.0, 0.0);
             if (!this.world.isClient) {
@@ -55,7 +51,7 @@ public class MooshroomEntity extends CowEntity {
 
             return true;
         } else {
-            return super.interactMob(playerEntity);
+            return super.interactMob(playerEntity, interactionHand, itemStack);
         }
     }
 

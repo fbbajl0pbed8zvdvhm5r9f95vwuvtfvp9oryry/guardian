@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
 
 @Environment(EnvType.CLIENT)
 public class PlayerModel extends HumanoidModel {
@@ -118,16 +119,6 @@ public class PlayerModel extends HumanoidModel {
         }
     }
 
-    public void renderRightArm() {
-        this.rightArm.render(0.0625F);
-        this.rightSleeve.render(0.0625F);
-    }
-
-    public void renderLeftArm() {
-        this.leftArm.render(0.0625F);
-        this.leftSleeve.render(0.0625F);
-    }
-
     @Override
     public void setVisible(boolean bl) {
         super.setVisible(bl);
@@ -141,13 +132,14 @@ public class PlayerModel extends HumanoidModel {
     }
 
     @Override
-    public void translateRightArm(float f) {
+    public void translateArm(float f, Arm arm) {
+        ModelPart modelPart = this.getArmModel(arm);
         if (this.thinArms) {
-            this.rightArm.x++;
-            this.rightArm.transform(f);
-            this.rightArm.x--;
+            modelPart.x++;
+            modelPart.transform(f);
+            modelPart.x--;
         } else {
-            this.rightArm.transform(f);
+            modelPart.transform(f);
         }
     }
 }

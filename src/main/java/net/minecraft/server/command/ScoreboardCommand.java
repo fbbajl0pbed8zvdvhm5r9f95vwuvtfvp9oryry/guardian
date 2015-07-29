@@ -237,7 +237,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
         strings[i] = string;
         commandSource.addResult(CommandResults.Type.AFFECTED_ENTITIES, list2.size());
-        if (list2.size() == 0) {
+        if (list2.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.allMatchesFailed");
         } else {
             return true;
@@ -287,7 +287,7 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandSyntaxException("commands.scoreboard.objectives.add.tooLong", string, 16);
         }
 
-        if (string.length() == 0) {
+        if (string.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.objectives.add.usage");
         }
 
@@ -297,7 +297,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandSyntaxException("commands.scoreboard.objectives.add.displayTooLong", string3, 32);
             }
 
-            if (string3.length() > 0) {
+            if (!string3.isEmpty()) {
                 scoreboard.createObjective(string, scoreboardCriterion).setDisplayName(string3);
             } else {
                 scoreboard.createObjective(string, scoreboardCriterion);
@@ -320,7 +320,7 @@ public class ScoreboardCommand extends AbstractCommand {
             throw new CommandSyntaxException("commands.scoreboard.teams.add.tooLong", string, 16);
         }
 
-        if (string.length() == 0) {
+        if (string.isEmpty()) {
             throw new IncorrectUsageException("commands.scoreboard.teams.add.usage");
         }
 
@@ -330,7 +330,7 @@ public class ScoreboardCommand extends AbstractCommand {
                 throw new CommandSyntaxException("commands.scoreboard.teams.add.displayTooLong", string2, 32);
             }
 
-            if (string2.length() > 0) {
+            if (!string2.isEmpty()) {
                 scoreboard.addTeam(string).setDisplayName(string2);
             } else {
                 scoreboard.addTeam(string);
@@ -427,7 +427,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
             Collection<String> collection = team.getMembers();
             commandSource.addResult(CommandResults.Type.QUERY_RESULT, collection.size());
-            if (collection.size() <= 0) {
+            if (collection.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.list.player.empty", team.getName());
             }
 
@@ -438,7 +438,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             Collection<Team> collection2 = scoreboard.getTeams();
             commandSource.addResult(CommandResults.Type.QUERY_RESULT, collection2.size());
-            if (collection2.size() <= 0) {
+            if (collection2.isEmpty()) {
                 throw new CommandException("commands.scoreboard.teams.list.empty");
             }
 
@@ -571,7 +571,7 @@ public class ScoreboardCommand extends AbstractCommand {
     protected void listObjectives(CommandSource commandSource) throws CommandException {
         Scoreboard scoreboard = this.getScoreboard();
         Collection<ScoreboardObjective> collection = scoreboard.getObjectives();
-        if (collection.size() <= 0) {
+        if (collection.isEmpty()) {
             throw new CommandException("commands.scoreboard.objectives.list.empty");
         }
 
@@ -620,7 +620,7 @@ public class ScoreboardCommand extends AbstractCommand {
             String string = parseEntityName(commandSource, strings[i]);
             Map<ScoreboardObjective, ScoreboardScore> map = scoreboard.getScores(string);
             commandSource.addResult(CommandResults.Type.QUERY_RESULT, map.size());
-            if (map.size() <= 0) {
+            if (map.isEmpty()) {
                 throw new CommandException("commands.scoreboard.players.list.player.empty", string);
             }
 
@@ -641,7 +641,7 @@ public class ScoreboardCommand extends AbstractCommand {
         } else {
             Collection<String> collection = scoreboard.getScoreOwners();
             commandSource.addResult(CommandResults.Type.QUERY_RESULT, collection.size());
-            if (collection.size() <= 0) {
+            if (collection.isEmpty()) {
                 throw new CommandException("commands.scoreboard.players.list.empty");
             }
 

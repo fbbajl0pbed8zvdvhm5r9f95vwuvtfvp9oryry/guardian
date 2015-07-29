@@ -30,7 +30,6 @@ public class VideoOptionsScreen extends Screen {
         GameOptions.Option.USE_FULLSCREEN,
         GameOptions.Option.ENABLE_VSYNC,
         GameOptions.Option.MAPMAP_LEVELS,
-        GameOptions.Option.BLOCK_ALTERNATIVES,
         GameOptions.Option.USE_VBO,
         GameOptions.Option.ENTITY_SHADOWS
     };

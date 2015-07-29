@@ -23,7 +23,7 @@ import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.client.twitch.Twitch;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.util.math.MathHelper;
@@ -59,17 +59,7 @@ public class GameOptions {
         "options.guiScale.auto", "options.guiScale.small", "options.guiScale.normal", "options.guiScale.large"
     };
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
-    private static final String[] AMBIENT_OCCLUSION_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
-    private static final String[] STREAM_COMPRESSION_SETTINGS = new String[]{
-        "options.stream.compression.low", "options.stream.compression.medium", "options.stream.compression.high"
-    };
-    private static final String[] STREAM_CHAT_ENABLED_SETTINGS = new String[]{
-        "options.stream.chat.enabled.streaming", "options.stream.chat.enabled.always", "options.stream.chat.enabled.never"
-    };
-    private static final String[] STREAM_USER_FILTER_SETTINGS = new String[]{
-        "options.stream.chat.userFilter.all", "options.stream.chat.userFilter.subs", "options.stream.chat.userFilter.mods"
-    };
-    private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.stream.mic_toggle.mute", "options.stream.mic_toggle.talk"};
+    private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     private static final String[] GRAPHICS_SETTINGS = new String[]{"options.off", "options.graphics.fast", "options.graphics.fancy"};
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
@@ -92,13 +82,13 @@ public class GameOptions {
     public boolean fullscreen;
     public boolean vsync = true;
     public boolean useVbo = false;
-    public boolean allowBlockAlternatives = true;
     public boolean reducedDebugInfo = false;
     public boolean hideServerAddress;
     public boolean advancedItemTooltips;
     public boolean pauseOnUnfocus = true;
     private final Set<PlayerModelPart> playerModelParts = Sets.newHashSet(PlayerModelPart.values());
     public boolean touchscreen;
+    public Arm mainArm = Arm.RIGHT;
     public int overrideWidth;
     public int overrideHeight;
     public boolean itemInHandTooltips = true;
@@ -109,17 +99,6 @@ public class GameOptions {
     public boolean showInventoryAchievementHint = true;
     public int mipmapLevels = 4;
     private Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
-    public float streamBytesPerPixel = 0.5F;
-    public float streamMicVolume = 1.0F;
-    public float streamSystemVolume = 1.0F;
-    public float streamKbps = 0.5412844F;
-    public float streamFps = 0.31690142F;
-    public int streamCompression = 1;
-    public boolean streamSendMetadata = true;
-    public String streamPreferredServer = "";
-    public int streamChatEnabled = 0;
-    public int streamChatUserFilter = 0;
-    public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
@@ -130,8 +109,9 @@ public class GameOptions {
     public KeyBinding sneakKey = new KeyBinding("key.sneak", 42, "key.categories.movement");
     public KeyBinding sprintKey = new KeyBinding("key.sprint", 29, "key.categories.movement");
     public KeyBinding inventoryKey = new KeyBinding("key.inventory", 18, "key.categories.inventory");
+    public KeyBinding swapHandsKey = new KeyBinding("key.swapHands", 33, "key.categories.inventory");
+    public KeyBinding dropKey = new KeyBinding("key.drop", 16, "key.categories.inventory");
     public KeyBinding useKey = new KeyBinding("key.use", -99, "key.categories.gameplay");
-    public KeyBinding dropKey = new KeyBinding("key.drop", 16, "key.categories.gameplay");
     public KeyBinding attackKey = new KeyBinding("key.attack", -100, "key.categories.gameplay");
     public KeyBinding pickItemKey = new KeyBinding("key.pickItem", -98, "key.categories.gameplay");
     public KeyBinding chatKey = new KeyBinding("key.chat", 20, "key.categories.multiplayer");
@@ -142,10 +122,6 @@ public class GameOptions {
     public KeyBinding smoothCameraKey = new KeyBinding("key.smoothCamera", 0, "key.categories.misc");
     public KeyBinding fullscreenKey = new KeyBinding("key.fullscreen", 87, "key.categories.misc");
     public KeyBinding spectatorOutlinesKey = new KeyBinding("key.spectatorOutlines", 0, "key.categories.misc");
-    public KeyBinding streamStartStopKey = new KeyBinding("key.streamStartStop", 64, "key.categories.stream");
-    public KeyBinding streamPauseKey = new KeyBinding("key.streamPauseUnpause", 65, "key.categories.stream");
-    public KeyBinding streamCommercialKey = new KeyBinding("key.streamCommercial", 0, "key.categories.stream");
-    public KeyBinding streamToggleMicKey = new KeyBinding("key.streamToggleMic", 0, "key.categories.stream");
     public KeyBinding[] hotbarKeyBindings = new KeyBinding[]{
         new KeyBinding("key.hotbar.1", 2, "key.categories.inventory"),
         new KeyBinding("key.hotbar.2", 3, "key.categories.inventory"),
@@ -177,12 +153,9 @@ public class GameOptions {
             this.screenshotKey,
             this.togglePerspectiveKey,
             this.smoothCameraKey,
-            this.streamStartStopKey,
-            this.streamPauseKey,
-            this.streamCommercialKey,
-            this.streamToggleMicKey,
             this.fullscreenKey,
-            this.spectatorOutlinesKey
+            this.spectatorOutlinesKey,
+            this.swapHandsKey
         },
         this.hotbarKeyBindings
     );
@@ -295,40 +268,17 @@ public class GameOptions {
             }
         }
 
-        if (option == GameOptions.Option.BLOCK_ALTERNATIVES) {
-            this.allowBlockAlternatives = !this.allowBlockAlternatives;
-            this.minecraft.worldRenderer.reload();
-        }
-
         if (option == GameOptions.Option.RENDER_DISTANCE) {
             this.viewDistance = (int)f;
             this.minecraft.worldRenderer.onViewChanged();
         }
-
-        if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
-            this.streamBytesPerPixel = f;
-        }
-
-        if (option == GameOptions.Option.STREAM_VOLUME_MIC) {
-            this.streamMicVolume = f;
-            this.minecraft.getTwitchStream().updateVolume();
-        }
-
-        if (option == GameOptions.Option.STREAM_VOLUME_SYSTEM) {
-            this.streamSystemVolume = f;
-            this.minecraft.getTwitchStream().updateVolume();
-        }
-
-        if (option == GameOptions.Option.STREAM_KBPS) {
-            this.streamKbps = f;
-        }
-
-        if (option == GameOptions.Option.STREAM_FPS) {
-            this.streamFps = f;
-        }
     }
 
     public void set(GameOptions.Option option, int i) {
+        if (option == GameOptions.Option.MAIN_HAND) {
+            this.mainArm = this.mainArm.opposite();
+        }
+
         if (option == GameOptions.Option.INVERT_MOUSE) {
             this.invertMouseY = !this.invertMouseY;
         }
@@ -377,26 +327,6 @@ public class GameOptions {
             this.chatVisibility = PlayerEntity.ChatVisibility.byIndex((this.chatVisibility.getIndex() + i) % 3);
         }
 
-        if (option == GameOptions.Option.STREAM_COMPRESSION) {
-            this.streamCompression = (this.streamCompression + i) % 3;
-        }
-
-        if (option == GameOptions.Option.STREAM_SEND_METADATA) {
-            this.streamSendMetadata = !this.streamSendMetadata;
-        }
-
-        if (option == GameOptions.Option.STREAM_CHAT_ENABLED) {
-            this.streamChatEnabled = (this.streamChatEnabled + i) % 3;
-        }
-
-        if (option == GameOptions.Option.STREAM_CHAT_USER_FILTER) {
-            this.streamChatUserFilter = (this.streamChatUserFilter + i) % 3;
-        }
-
-        if (option == GameOptions.Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
-            this.streamMicToggleBehavior = (this.streamMicToggleBehavior + i) % 2;
-        }
-
         if (option == GameOptions.Option.CHAT_COLOR) {
             this.chatColors = !this.chatColors;
         }
@@ -434,11 +364,6 @@ public class GameOptions {
             this.minecraft.worldRenderer.reload();
         }
 
-        if (option == GameOptions.Option.BLOCK_ALTERNATIVES) {
-            this.allowBlockAlternatives = !this.allowBlockAlternatives;
-            this.minecraft.worldRenderer.reload();
-        }
-
         if (option == GameOptions.Option.REDUCED_DEBUG_INFO) {
             this.reducedDebugInfo = !this.reducedDebugInfo;
         }
@@ -473,18 +398,8 @@ public class GameOptions {
             return this.fpsLimit;
         } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
             return this.mipmapLevels;
-        } else if (option == GameOptions.Option.RENDER_DISTANCE) {
-            return this.viewDistance;
-        } else if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
-            return this.streamBytesPerPixel;
-        } else if (option == GameOptions.Option.STREAM_VOLUME_MIC) {
-            return this.streamMicVolume;
-        } else if (option == GameOptions.Option.STREAM_VOLUME_SYSTEM) {
-            return this.streamSystemVolume;
-        } else if (option == GameOptions.Option.STREAM_KBPS) {
-            return this.streamKbps;
         } else {
-            return option == GameOptions.Option.STREAM_FPS ? this.streamFps : 0.0F;
+            return option == GameOptions.Option.RENDER_DISTANCE ? this.viewDistance : 0.0F;
         }
     }
 
@@ -514,12 +429,8 @@ public class GameOptions {
                 return this.useVbo;
             case TOUCHSCREEN:
                 return this.touchscreen;
-            case STREAM_SEND_METADATA:
-                return this.streamSendMetadata;
             case FORCE_UNICODE_FONT:
                 return this.forceUnicodeFont;
-            case BLOCK_ALTERNATIVES:
-                return this.allowBlockAlternatives;
             case REDUCED_DEBUG_INFO:
                 return this.reducedDebugInfo;
             case ENTITY_SHADOWS:
@@ -583,12 +494,6 @@ public class GameOptions {
                     return string + (int)f + " chunks";
                 } else if (option == GameOptions.Option.MAPMAP_LEVELS) {
                     return f == 0.0F ? string + I18n.translate("options.off") : string + (int)f;
-                } else if (option == GameOptions.Option.STREAM_FPS) {
-                    return string + Twitch.m_7422955(g) + " fps";
-                } else if (option == GameOptions.Option.STREAM_KBPS) {
-                    return string + Twitch.m_1012270(g) + " Kbps";
-                } else if (option == GameOptions.Option.STREAM_BYTES_PER_PIXEL) {
-                    return string + String.format("%.3f bpp", Twitch.m_2187119(g));
                 } else {
                     return g == 0.0F ? string + I18n.translate("options.off") : string + (int)(g * 100.0F) + "%";
                 }
@@ -597,6 +502,10 @@ public class GameOptions {
             if (option.isBoolean()) {
                 boolean bl = this.getBoolean(option);
                 return bl ? string + I18n.translate("options.on") : string + I18n.translate("options.off");
+            }
+
+            if (option == GameOptions.Option.MAIN_HAND) {
+                return string + this.mainArm;
             }
 
             if (option == GameOptions.Option.GUI_SCALE) {
@@ -612,23 +521,7 @@ public class GameOptions {
             }
 
             if (option == GameOptions.Option.AMBIENT_OCCLUSION) {
-                return string + translateIntegerValue(AMBIENT_OCCLUSION_SETTINGS, this.ambientOcclusion);
-            }
-
-            if (option == GameOptions.Option.STREAM_COMPRESSION) {
-                return string + translateIntegerValue(STREAM_COMPRESSION_SETTINGS, this.streamCompression);
-            }
-
-            if (option == GameOptions.Option.STREAM_CHAT_ENABLED) {
-                return string + translateIntegerValue(STREAM_CHAT_ENABLED_SETTINGS, this.streamChatEnabled);
-            }
-
-            if (option == GameOptions.Option.STREAM_CHAT_USER_FILTER) {
-                return string + translateIntegerValue(STREAM_USER_FILTER_SETTINGS, this.streamChatUserFilter);
-            }
-
-            if (option == GameOptions.Option.STREAM_MIC_TOGGLE_BEHAVIOR) {
-                return string + translateIntegerValue(STREAM_MIC_TOGGLE_SETTINGS, this.streamMicToggleBehavior);
+                return string + translateIntegerValue(STREAM_MIC_TOGGLE_SETTINGS, this.ambientOcclusion);
             }
 
             if (option == GameOptions.Option.RENDER_CLOUDS) {
@@ -847,56 +740,8 @@ public class GameOptions {
                         this.mipmapLevels = Integer.parseInt(strings[1]);
                     }
 
-                    if (strings[0].equals("streamBytesPerPixel")) {
-                        this.streamBytesPerPixel = this.parseFloat(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamMicVolume")) {
-                        this.streamMicVolume = this.parseFloat(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamSystemVolume")) {
-                        this.streamSystemVolume = this.parseFloat(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamKbps")) {
-                        this.streamKbps = this.parseFloat(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamFps")) {
-                        this.streamFps = this.parseFloat(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamCompression")) {
-                        this.streamCompression = Integer.parseInt(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamSendMetadata")) {
-                        this.streamSendMetadata = strings[1].equals("true");
-                    }
-
-                    if (strings[0].equals("streamPreferredServer") && strings.length >= 2) {
-                        this.streamPreferredServer = string.substring(string.indexOf(58) + 1);
-                    }
-
-                    if (strings[0].equals("streamChatEnabled")) {
-                        this.streamChatEnabled = Integer.parseInt(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamChatUserFilter")) {
-                        this.streamChatUserFilter = Integer.parseInt(strings[1]);
-                    }
-
-                    if (strings[0].equals("streamMicToggleBehavior")) {
-                        this.streamMicToggleBehavior = Integer.parseInt(strings[1]);
-                    }
-
                     if (strings[0].equals("forceUnicodeFont")) {
                         this.forceUnicodeFont = strings[1].equals("true");
-                    }
-
-                    if (strings[0].equals("allowBlockAlternatives")) {
-                        this.allowBlockAlternatives = strings[1].equals("true");
                     }
 
                     if (strings[0].equals("reducedDebugInfo")) {
@@ -909,6 +754,10 @@ public class GameOptions {
 
                     if (strings[0].equals("entityShadows")) {
                         this.renderClouds = strings[1].equals("true");
+                    }
+
+                    if (strings[0].equals("mainHand")) {
+                        this.mainArm = strings[1].equals("left") ? Arm.LEFT : Arm.RIGHT;
                     }
 
                     for (KeyBinding keyBinding : this.keyBindings) {
@@ -1003,22 +852,11 @@ public class GameOptions {
             printWriter.println("chatWidth:" + this.chatWidth);
             printWriter.println("showInventoryAchievementHint:" + this.showInventoryAchievementHint);
             printWriter.println("mipmapLevels:" + this.mipmapLevels);
-            printWriter.println("streamBytesPerPixel:" + this.streamBytesPerPixel);
-            printWriter.println("streamMicVolume:" + this.streamMicVolume);
-            printWriter.println("streamSystemVolume:" + this.streamSystemVolume);
-            printWriter.println("streamKbps:" + this.streamKbps);
-            printWriter.println("streamFps:" + this.streamFps);
-            printWriter.println("streamCompression:" + this.streamCompression);
-            printWriter.println("streamSendMetadata:" + this.streamSendMetadata);
-            printWriter.println("streamPreferredServer:" + this.streamPreferredServer);
-            printWriter.println("streamChatEnabled:" + this.streamChatEnabled);
-            printWriter.println("streamChatUserFilter:" + this.streamChatUserFilter);
-            printWriter.println("streamMicToggleBehavior:" + this.streamMicToggleBehavior);
             printWriter.println("forceUnicodeFont:" + this.forceUnicodeFont);
-            printWriter.println("allowBlockAlternatives:" + this.allowBlockAlternatives);
             printWriter.println("reducedDebugInfo:" + this.reducedDebugInfo);
             printWriter.println("useNativeTransport:" + this.useNativeTransport);
             printWriter.println("entityShadows:" + this.renderClouds);
+            printWriter.println("mainHand:" + (this.mainArm == Arm.LEFT ? "left" : "right"));
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
@@ -1060,7 +898,7 @@ public class GameOptions {
             this.minecraft
                 .player
                 .networkHandler
-                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, i));
+                .sendPacket(new ClientSettingsC2SPacket(this.language, this.viewDistance, this.chatVisibility, this.chatColors, i, this.mainArm));
         }
     }
 
@@ -1129,19 +967,9 @@ public class GameOptions {
         CHAT_HEIGHT_UNFOCUSED("options.chat.height.unfocused", true, false),
         MAPMAP_LEVELS("options.mipmapLevels", true, false, 0.0F, 4.0F, 1.0F),
         FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true),
-        STREAM_BYTES_PER_PIXEL("options.stream.bytesPerPixel", true, false),
-        STREAM_VOLUME_MIC("options.stream.micVolumne", true, false),
-        STREAM_VOLUME_SYSTEM("options.stream.systemVolume", true, false),
-        STREAM_KBPS("options.stream.kbps", true, false),
-        STREAM_FPS("options.stream.fps", true, false),
-        STREAM_COMPRESSION("options.stream.compression", false, false),
-        STREAM_SEND_METADATA("options.stream.sendMetadata", false, true),
-        STREAM_CHAT_ENABLED("options.stream.chat.enabled", false, false),
-        STREAM_CHAT_USER_FILTER("options.stream.chat.userFilter", false, false),
-        STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
-        BLOCK_ALTERNATIVES("options.blockAlternatives", false, true),
         REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
-        ENTITY_SHADOWS("options.entityShadows", false, true);
+        ENTITY_SHADOWS("options.entityShadows", false, true),
+        MAIN_HAND("options.mainHand", false, false);
 
         private final boolean isFloat;
         private final boolean isBoolean;

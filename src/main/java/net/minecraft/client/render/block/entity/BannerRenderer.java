@@ -1,27 +1,18 @@
 package net.minecraft.client.render.block.entity;
 
-import com.google.common.collect.Lists;
-import com.google.common.collect.Maps;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.BannerTextureCache;
 import net.minecraft.client.render.model.block.entity.BannerModel;
 import net.minecraft.client.render.platform.GlStateManager;
-import net.minecraft.client.render.texture.LayeredColorMaskTexture;
-import net.minecraft.item.DyeColor;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
-    private static final Map<String, BannerRenderer.CachedTexture> TEXTURE_CACHE = Maps.newHashMap();
-    private static final Identifier BASE_TEXTURE = new Identifier("textures/entity/banner_base.png");
     private BannerModel model = new BannerModel();
 
     public void render(BannerBlockEntity bannerBlockEntity, double d, double e, double f, float g, int i) {
@@ -75,56 +66,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
     }
 
     private Identifier getTexture(BannerBlockEntity bannerBlockEntity) {
-        String string = bannerBlockEntity.getTexture();
-        if (string.isEmpty()) {
-            return null;
-        }
-
-        BannerRenderer.CachedTexture cachedTexture = TEXTURE_CACHE.get(string);
-        if (cachedTexture == null) {
-            if (TEXTURE_CACHE.size() >= 256) {
-                long l = System.currentTimeMillis();
-                Iterator<String> iterator = TEXTURE_CACHE.keySet().iterator();
-
-                while (iterator.hasNext()) {
-                    String string2 = iterator.next();
-                    BannerRenderer.CachedTexture cachedTexture2 = TEXTURE_CACHE.get(string2);
-                    if (l - cachedTexture2.cachedTime > 60000L) {
-                        Minecraft.getInstance().getTextureManager().close(cachedTexture2.texture);
-                        iterator.remove();
-                    }
-                }
-
-                if (TEXTURE_CACHE.size() >= 256) {
-                    return null;
-                }
-            }
-
-            List<BannerBlockEntity.Pattern> list = bannerBlockEntity.getPatterns();
-            List<DyeColor> list2 = bannerBlockEntity.getColors();
-            List<String> list3 = Lists.newArrayList();
-
-            for (BannerBlockEntity.Pattern pattern : list) {
-                list3.add("textures/entity/banner/" + pattern.getKey() + ".png");
-            }
-
-            cachedTexture = new BannerRenderer.CachedTexture();
-            cachedTexture.texture = new Identifier(string);
-            Minecraft.getInstance().getTextureManager().register(cachedTexture.texture, new LayeredColorMaskTexture(BASE_TEXTURE, list3, list2));
-            TEXTURE_CACHE.put(string, cachedTexture);
-        }
-
-        cachedTexture.cachedTime = System.currentTimeMillis();
-        return cachedTexture.texture;
-    }
-
-    @Environment(EnvType.CLIENT)
-    static class CachedTexture {
-        public long cachedTime;
-        public Identifier texture;
-
-        private CachedTexture() {
-        }
+        return BannerTextureCache.get(bannerBlockEntity.getTexture(), bannerBlockEntity.getPatterns(), bannerBlockEntity.getColors());
     }
 }
 

@@ -10,6 +10,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class HoeItem extends Item {
@@ -23,15 +25,25 @@ public class HoeItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR) {
-            if (block == Blocks.GRASS) {
+            if (block == Blocks.GRASS || block == Blocks.GRASS_PATH) {
                 return this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
             }
 
@@ -47,10 +59,10 @@ public class HoeItem extends Item {
             }
         }
 
-        return false;
+        return InteractionResult.CANT_USE;
     }
 
-    protected boolean tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
+    protected InteractionResult tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
         world.playSound(
             blockPos.getX() + 0.5F,
             blockPos.getY() + 0.5F,
@@ -60,12 +72,12 @@ public class HoeItem extends Item {
             blockState.getBlock().sounds.getPitch() * 0.8F
         );
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         world.setBlockState(blockPos, blockState);
         itemStack.takeDamageAndBreak(1, playerEntity);
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

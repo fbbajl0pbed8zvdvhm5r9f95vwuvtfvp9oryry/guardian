@@ -5,6 +5,9 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class CarrotOnAStickItem extends Item {
@@ -27,7 +30,7 @@ public class CarrotOnAStickItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (playerEntity.isRiding() && playerEntity.vehicle instanceof PigEntity) {
             PigEntity pigEntity = (PigEntity)playerEntity.vehicle;
             if (pigEntity.getPlayerControlGoal().canStartMoving() && itemStack.getMaxDamage() - itemStack.getMetadata() >= 7) {
@@ -36,13 +39,15 @@ public class CarrotOnAStickItem extends Item {
                 if (itemStack.size == 0) {
                     ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
                     itemStack2.setNbt(itemStack.getNbt());
-                    return itemStack2;
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack2);
                 }
+
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }
 
         playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 }
 

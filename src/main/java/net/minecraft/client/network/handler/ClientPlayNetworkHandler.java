@@ -20,10 +20,12 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.block.entity.EndGatewayBlockEntity;
 import net.minecraft.block.entity.FlowerPotBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
@@ -34,6 +36,7 @@ import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.CreditsScreen;
+import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.DemoScreen;
 import net.minecraft.client.gui.screen.DisconnectedScreen;
 import net.minecraft.client.gui.screen.DownloadingTerrainScreen;
@@ -50,9 +53,6 @@ import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
-import net.minecraft.client.twitch.AchievementMetadata;
-import net.minecraft.client.twitch.PlayerCombatMetadata;
-import net.minecraft.client.twitch.PlayerDeathMetadata;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.EnderCrystalEntity;
@@ -76,6 +76,7 @@ import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.RangedEntityAttribute;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
@@ -83,14 +84,17 @@ import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.entity.projectile.PotionEntity;
+import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
@@ -101,9 +105,9 @@ import net.minecraft.inventory.menu.EmptyMenuProvider;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
@@ -125,6 +129,7 @@ import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.BossEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -143,7 +148,6 @@ import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
-import net.minecraft.network.packet.s2c.play.EntitySyncS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
@@ -184,6 +188,7 @@ import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
+import net.minecraft.potion.Potion;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.scoreboard.Scoreboard;
@@ -203,6 +208,7 @@ import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.OverworldDimension;
@@ -278,6 +284,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 60) {
+            entity = new AbstractArrowEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 91) {
+            entity = new SpectralArrowEntity(this.world, d, e, f);
+        } else if (addEntityS2CPacket.getType() == 92) {
             entity = new ArrowEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 61) {
             entity = new SnowballEntity(this.world, d, e, f);
@@ -328,10 +338,21 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 addEntityS2CPacket.getVelocityZ() / 8000.0
             );
             addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 67) {
+            entity = new ShulkerBulletEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
+            );
+            addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 62) {
             entity = new EggEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 73) {
-            entity = new PotionEntity(this.world, d, e, f, addEntityS2CPacket.getData());
+            entity = new PotionEntity(this.world, d, e, f, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())));
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
@@ -367,12 +388,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             }
 
             entity.setNetworkId(addEntityS2CPacket.getId());
+            entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
-                if (addEntityS2CPacket.getType() == 60) {
+                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91 || addEntityS2CPacket.getType() == 92) {
                     Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
-                    if (entity3 instanceof LivingEntity && entity instanceof ArrowEntity) {
-                        ((ArrowEntity)entity).shooter = entity3;
+                    if (entity3 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
+                        ((AbstractArrowEntity)entity).shooter = entity3;
                     }
                 }
 
@@ -469,13 +491,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         remoteClientPlayerEntity.lastX = remoteClientPlayerEntity.prevX = remoteClientPlayerEntity.lastKnownX = addPlayerS2CPacket.getX();
         remoteClientPlayerEntity.lastY = remoteClientPlayerEntity.prevY = remoteClientPlayerEntity.lastKnownY = addPlayerS2CPacket.getY();
         remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = remoteClientPlayerEntity.lastKnownZ = addPlayerS2CPacket.getZ();
-        int i = addPlayerS2CPacket.getMainHandItem();
-        if (i == 0) {
-            remoteClientPlayerEntity.inventory.items[remoteClientPlayerEntity.inventory.selectedSlot] = null;
-        } else {
-            remoteClientPlayerEntity.inventory.items[remoteClientPlayerEntity.inventory.selectedSlot] = new ItemStack(Item.byId(i), 1, 0);
-        }
-
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
         this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
         List<SyncedData.Entry> list = addPlayerS2CPacket.getDataEntries();
@@ -717,7 +732,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (entity != null) {
             if (entityAnimationS2CPacket.getAction() == 0) {
                 LivingEntity livingEntity = (LivingEntity)entity;
-                livingEntity.swingArm();
+                livingEntity.swingArm(InteractionHand.MAIN_HAND);
+            } else if (entityAnimationS2CPacket.getAction() == 3) {
+                LivingEntity livingEntity2 = (LivingEntity)entity;
+                livingEntity2.swingArm(InteractionHand.OFF_HAND);
             } else if (entityAnimationS2CPacket.getAction() == 1) {
                 entity.animateDamage();
             } else if (entityAnimationS2CPacket.getAction() == 2) {
@@ -760,6 +778,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         livingEntity.setNetworkId(addMobS2CPacket.getId());
+        livingEntity.setUuid(addMobS2CPacket.getUuid());
         livingEntity.updatePositionAndAngles(d, e, f, g, h);
         livingEntity.velocityX = addMobS2CPacket.getVelocityX() / 8000.0F;
         livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
@@ -1035,7 +1054,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 3 && blockEntity instanceof BeaconBlockEntity
                 || i == 4 && blockEntity instanceof SkullBlockEntity
                 || i == 5 && blockEntity instanceof FlowerPotBlockEntity
-                || i == 6 && blockEntity instanceof BannerBlockEntity) {
+                || i == 6 && blockEntity instanceof BannerBlockEntity
+                || i == 7 && blockEntity instanceof StructureBlockEntity
+                || i == 8 && blockEntity instanceof EndGatewayBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
             }
         }
@@ -1189,7 +1210,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 if (this.hasAchievements && this.minecraft.player.getStats().get(stat) == 0) {
                     AchievementStat achievementStat = (AchievementStat)stat;
                     this.minecraft.toast.set(achievementStat);
-                    this.minecraft.getTwitchStream().sendActionMetadata(new AchievementMetadata(achievementStat), 0L);
                     if (stat == Achievements.OPEN_INVENTORY) {
                         this.minecraft.options.showInventoryAchievementHint = false;
                         this.minecraft.options.save();
@@ -1217,33 +1237,28 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PacketUtils.ensureOnSameThread(entityStatusEffectS2CPacket, this, this.minecraft);
         Entity entity = this.world.getEntity(entityStatusEffectS2CPacket.getId());
         if (entity instanceof LivingEntity) {
-            StatusEffectInstance statusEffectInstance = new StatusEffectInstance(
-                entityStatusEffectS2CPacket.getEffect(),
-                entityStatusEffectS2CPacket.getDuration(),
-                entityStatusEffectS2CPacket.getAmplifier(),
-                false,
-                entityStatusEffectS2CPacket.getParticles()
-            );
-            statusEffectInstance.setPermanent(entityStatusEffectS2CPacket.isPermanent());
-            ((LivingEntity)entity).addStatusEffect(statusEffectInstance);
+            StatusEffect statusEffect = StatusEffect.byId(entityStatusEffectS2CPacket.getEffect());
+            if (statusEffect != null) {
+                StatusEffectInstance statusEffectInstance = new StatusEffectInstance(
+                    statusEffect,
+                    entityStatusEffectS2CPacket.getDuration(),
+                    entityStatusEffectS2CPacket.getAmplifier(),
+                    false,
+                    entityStatusEffectS2CPacket.getParticles()
+                );
+                statusEffectInstance.setPermanent(entityStatusEffectS2CPacket.isPermanent());
+                ((LivingEntity)entity).addStatusEffect(statusEffectInstance);
+            }
         }
     }
 
     @Override
     public void handlePlayerCombat(PlayerCombatS2CPacket playerCombatS2CPacket) {
         PacketUtils.ensureOnSameThread(playerCombatS2CPacket, this, this.minecraft);
-        Entity entity = this.world.getEntity(playerCombatS2CPacket.killerId);
-        LivingEntity livingEntity = entity instanceof LivingEntity ? (LivingEntity)entity : null;
-        if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.END_COMBAT) {
-            long l = 1000 * playerCombatS2CPacket.duration / 20;
-            PlayerCombatMetadata playerCombatMetadata = new PlayerCombatMetadata(this.minecraft.player, livingEntity);
-            this.minecraft.getTwitchStream().sendSpanMetadata(playerCombatMetadata, 0L - l, 0L);
-        } else if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
-            Entity entity2 = this.world.getEntity(playerCombatS2CPacket.playerId);
-            if (entity2 instanceof PlayerEntity) {
-                PlayerDeathMetadata playerDeathMetadata = new PlayerDeathMetadata((PlayerEntity)entity2, livingEntity);
-                playerDeathMetadata.setDescription(playerCombatS2CPacket.message);
-                this.minecraft.getTwitchStream().sendActionMetadata(playerDeathMetadata, 0L);
+        if (playerCombatS2CPacket.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
+            Entity entity = this.world.getEntity(playerCombatS2CPacket.playerId);
+            if (entity == this.minecraft.player) {
+                this.minecraft.openScreen(new DeathScreen(playerCombatS2CPacket.message));
             }
         }
     }
@@ -1302,20 +1317,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
     @Override
     public void handleTabList(TabListS2CPacket tabListS2CPacket) {
-        this.minecraft
-            .gui
-            .getPlayerTabOverlay()
-            .setHeader(tabListS2CPacket.getHeader().getFormattedString().length() == 0 ? null : tabListS2CPacket.getHeader());
-        this.minecraft
-            .gui
-            .getPlayerTabOverlay()
-            .setFooter(tabListS2CPacket.getFooter().getFormattedString().length() == 0 ? null : tabListS2CPacket.getFooter());
+        this.minecraft.gui.getPlayerTabOverlay().setHeader(tabListS2CPacket.getHeader().getFormattedString().isEmpty() ? null : tabListS2CPacket.getHeader());
+        this.minecraft.gui.getPlayerTabOverlay().setFooter(tabListS2CPacket.getFooter().getFormattedString().isEmpty() ? null : tabListS2CPacket.getFooter());
     }
 
     @Override
     public void handleEntityRemoveStatusEffect(EntityRemoveStatusEffectS2CPacket entityRemoveStatusEffectS2CPacket) {
         PacketUtils.ensureOnSameThread(entityRemoveStatusEffectS2CPacket, this, this.minecraft);
-        Entity entity = this.world.getEntity(entityRemoveStatusEffectS2CPacket.getId());
+        Entity entity = entityRemoveStatusEffectS2CPacket.getEntity(this.world);
         if (entity instanceof LivingEntity) {
             ((LivingEntity)entity).removeEffect(entityRemoveStatusEffectS2CPacket.getEffect());
         }
@@ -1512,12 +1521,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
-    public void handleEntitySync(EntitySyncS2CPacket entitySyncS2CPacket) {
-        PacketUtils.ensureOnSameThread(entitySyncS2CPacket, this, this.minecraft);
-        Entity entity = entitySyncS2CPacket.getEntity(this.world);
-        if (entity != null) {
-            entity.syncNbt(entitySyncS2CPacket.getNbt());
-        }
+    public void handleBossEvent(BossEventS2CPacket bossEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(bossEventS2CPacket, this, this.minecraft);
+        this.minecraft.gui.getBossEventOverlay().update(bossEventS2CPacket);
     }
 
     @Override
@@ -1542,7 +1548,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if ("MC|Brand".equals(customPayloadS2CPacket.getChannel())) {
             this.minecraft.player.setServerBrand(customPayloadS2CPacket.getData().readString(32767));
         } else if ("MC|BOpen".equals(customPayloadS2CPacket.getChannel())) {
-            ItemStack itemStack = this.minecraft.player.getItemInHand();
+            ItemStack itemStack = this.minecraft.player.getItemInMainHand();
             if (itemStack != null && itemStack.getItem() == Items.WRITTEN_BOOK) {
                 this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
             }
@@ -1589,7 +1595,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleScoreboardDisplay(ScoreboardDisplayS2CPacket scoreboardDisplayS2CPacket) {
         PacketUtils.ensureOnSameThread(scoreboardDisplayS2CPacket, this, this.minecraft);
         Scoreboard scoreboard = this.world.getScoreboard();
-        if (scoreboardDisplayS2CPacket.getObjective().length() == 0) {
+        if (scoreboardDisplayS2CPacket.getObjective().isEmpty()) {
             scoreboard.setDisplayObjective(scoreboardDisplayS2CPacket.getSlot(), null);
         } else {
             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(scoreboardDisplayS2CPacket.getObjective());

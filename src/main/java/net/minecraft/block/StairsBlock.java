@@ -15,18 +15,20 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 import net.minecraft.world.explosion.Explosion;
 
 public class StairsBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final EnumProperty<StairsBlock.Half> HALF = EnumProperty.of("half", StairsBlock.Half.class);
     public static final EnumProperty<StairsBlock.Shape> SHAPE = EnumProperty.of("shape", StairsBlock.Shape.class);
     private static final int[][] ROTATIONS = new int[][]{{4, 5}, {5, 7}, {6, 7}, {4, 6}, {0, 1}, {1, 3}, {2, 3}, {0, 2}};
@@ -481,8 +483,19 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
-        return this.baseBlock.use(world, blockPos, this.baseState, playerEntity, Direction.DOWN, 0.0F, 0.0F, 0.0F);
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
+        return this.baseBlock.use(world, blockPos, this.baseState, playerEntity, interactionHand, itemStack, Direction.DOWN, 0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -583,6 +596,56 @@ public class StairsBlock extends Block {
         }
 
         return blockState;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        Direction direction = blockState.get(FACING);
+        StairsBlock.Shape shape = blockState.get(SHAPE);
+        switch (mirror) {
+            case LEFT_RIGHT:
+                if (direction.getAxis() == Direction.Axis.Z) {
+                    switch (shape) {
+                        case INNER_LEFT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                        case INNER_RIGHT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                        case OUTER_LEFT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                        case OUTER_RIGHT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                        default:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180);
+                    }
+                }
+                break;
+            case FRONT_BACK:
+                if (direction.getAxis() == Direction.Axis.X) {
+                    switch (shape) {
+                        case INNER_LEFT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                        case INNER_RIGHT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                        case OUTER_LEFT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                        case OUTER_RIGHT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                        case STRAIGHT:
+                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180);
+                    }
+                }
+        }
+
+        return super.mirror(blockState, mirror);
     }
 
     @Override

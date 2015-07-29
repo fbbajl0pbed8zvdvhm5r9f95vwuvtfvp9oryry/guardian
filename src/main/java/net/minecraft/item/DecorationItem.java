@@ -6,6 +6,8 @@ import net.minecraft.entity.decoration.PaintingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DecorationItem extends Item {
@@ -17,18 +19,28 @@ public class DecorationItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (direction == Direction.DOWN) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (direction == Direction.UP) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockPos blockPos2 = blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
@@ -40,7 +52,7 @@ public class DecorationItem extends Item {
             itemStack.size--;
         }
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     private DecorationEntity place(World world, BlockPos blockPos, Direction direction) {

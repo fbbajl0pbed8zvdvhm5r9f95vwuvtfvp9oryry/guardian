@@ -1,0 +1,326 @@
+package net.minecraft.world.dimension.end;
+
+import com.google.common.base.Predicate;
+import com.google.common.base.Predicates;
+import com.google.common.collect.ContiguousSet;
+import com.google.common.collect.DiscreteDomain;
+import com.google.common.collect.Lists;
+import com.google.common.collect.Range;
+import com.google.common.collect.Sets;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.EndPortalBlockEntity;
+import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.pattern.BlockPatternBuilder;
+import net.minecraft.block.pattern.BlockPointer;
+import net.minecraft.block.state.predicate.BlockPredicate;
+import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtInt;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.ServerBossEvent;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.world.gen.feature.EndExitPortalFeature;
+import net.minecraft.world.gen.feature.EndGatewayFeature;
+import net.minecraft.world.gen.feature.EndPillarFeature;
+import net.minecraft.world.gen.feature.decorator.EndIslandDecorator;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+public class DragonFight {
+    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Predicate<ServerPlayerEntity> VALID_PLAYER = Predicates.and(EntityFilter.ALIVE, EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
+    private final ServerBossEvent bossEvent = new ServerBossEvent(
+        new TranslatableText("entity.EnderDragon.name"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS, false, true
+    );
+    private final ServerWorld world;
+    private final List<Integer> gateways = Lists.newArrayList();
+    private final BlockPattern exitPortalPattern;
+    private int ticksSinceBossEventUpdate = 0;
+    private int aliveCrystalCount = 0;
+    private int ticksSinceCrystalsUpdate = 0;
+    private int ticksSincePlayersUpdate = 0;
+    private boolean dragonKilled = false;
+    private boolean dragonPreviouslyKilled = false;
+    private UUID dragonId = null;
+    private boolean shouldScanForLegacyFight = false;
+
+    public DragonFight(ServerWorld serverWorld, NbtCompound nbtCompound) {
+        this.world = serverWorld;
+        if (nbtCompound.contains("DragonKilled", 1)) {
+            this.dragonId = nbtCompound.getUuid("DragonUUID");
+            this.dragonKilled = nbtCompound.getBoolean("DragonKilled");
+            this.dragonPreviouslyKilled = nbtCompound.getBoolean("PreviouslyKilled");
+        } else {
+            this.shouldScanForLegacyFight = true;
+            this.dragonKilled = true;
+            this.dragonPreviouslyKilled = true;
+        }
+
+        if (nbtCompound.contains("Gateways", 9)) {
+            NbtList nbtList = nbtCompound.getList("Gateways", 3);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                this.gateways.add(nbtList.getInt(i));
+            }
+        } else {
+            this.gateways.addAll(ContiguousSet.create(Range.closedOpen(0, 20), DiscreteDomain.integers()));
+            Collections.shuffle(this.gateways, new Random(serverWorld.getSeed()));
+        }
+
+        this.exitPortalPattern = BlockPatternBuilder.start()
+            .aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ")
+            .aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ")
+            .aisle("       ", "       ", "       ", "   #   ", "       ", "       ", "       ")
+            .aisle("  ###  ", " #   # ", "#     #", "#  #  #", "#     #", " #   # ", "  ###  ")
+            .aisle("       ", "  ###  ", " ##### ", " ##### ", " ##### ", "  ###  ", "       ")
+            .with('#', BlockPointer.hasState(BlockPredicate.of(Blocks.BEDROCK)))
+            .build();
+    }
+
+    public NbtCompound toNbt() {
+        NbtCompound nbtCompound = new NbtCompound();
+        if (this.dragonId != null) {
+            nbtCompound.putUuid("DragonUUID", this.dragonId);
+        }
+
+        nbtCompound.putBoolean("DragonKilled", this.dragonKilled);
+        nbtCompound.putBoolean("PreviouslyKilled", this.dragonPreviouslyKilled);
+        NbtList nbtList = new NbtList();
+
+        for (int i : this.gateways) {
+            nbtList.addElement(new NbtInt(i));
+        }
+
+        nbtCompound.put("Gateways", nbtList);
+        return nbtCompound;
+    }
+
+    public void tick() {
+        this.bossEvent.setVisible(!this.dragonKilled);
+        if (++this.ticksSincePlayersUpdate >= 20) {
+            this.updatePlayers();
+            this.ticksSincePlayersUpdate = 0;
+        }
+
+        if (!this.bossEvent.getPlayers().isEmpty()) {
+            if (this.shouldScanForLegacyFight) {
+                LOGGER.info("Scanning for legacy world dragon fight...");
+                this.loadArena();
+                this.shouldScanForLegacyFight = false;
+                if (this.hasActiveExitPortal()) {
+                    LOGGER.info("Found that the dragon has been killed in this world already.");
+                    this.dragonPreviouslyKilled = true;
+                } else {
+                    LOGGER.info("Found that the dragon has not yet been killed in this world.");
+                    this.dragonPreviouslyKilled = false;
+                }
+
+                List<EnderDragonEntity> list = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+                if (!list.isEmpty()) {
+                    EnderDragonEntity enderDragonEntity = list.get(0);
+                    this.dragonId = enderDragonEntity.getUuid();
+                    LOGGER.info("Found that there's a dragon still alive (" + enderDragonEntity + ")");
+                    this.dragonKilled = false;
+                } else {
+                    this.dragonKilled = true;
+                }
+
+                if (!this.dragonPreviouslyKilled && this.dragonKilled) {
+                    this.dragonKilled = false;
+                }
+            }
+
+            if (!this.dragonKilled) {
+                if (this.dragonId == null || ++this.ticksSinceBossEventUpdate >= 1200) {
+                    this.loadArena();
+                    List<EnderDragonEntity> list2 = this.world.getEntities(EnderDragonEntity.class, EntityFilter.ALIVE);
+                    if (!list2.isEmpty()) {
+                        this.dragonId = list2.get(0).getUuid();
+                    } else {
+                        this.createDragon();
+                    }
+
+                    this.ticksSinceBossEventUpdate = 0;
+                }
+
+                if (++this.ticksSinceCrystalsUpdate >= 100) {
+                    this.updateAliveCrystalCount();
+                    this.ticksSinceCrystalsUpdate = 0;
+                }
+            }
+        }
+    }
+
+    private boolean hasActiveExitPortal() {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                WorldChunk worldChunk = this.world.getChunkAt(i, j);
+
+                for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
+                    if (blockEntity instanceof EndPortalBlockEntity) {
+                        return true;
+                    }
+                }
+            }
+        }
+
+        return false;
+    }
+
+    private BlockPattern.Match findExitPortal() {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                WorldChunk worldChunk = this.world.getChunkAt(i, j);
+
+                for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
+                    if (blockEntity instanceof EndPortalBlockEntity) {
+                        BlockPattern.Match match = this.exitPortalPattern.find(this.world, blockEntity.getPos());
+                        if (match != null) {
+                            return match;
+                        }
+                    }
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private void loadArena() {
+        for (int i = 0; i < 8; i++) {
+            for (int j = 0; j < 8; j++) {
+                this.world.getChunkAt(i, j);
+            }
+        }
+    }
+
+    private void updatePlayers() {
+        Set<ServerPlayerEntity> set = Sets.newHashSet();
+
+        for (ServerPlayerEntity serverPlayerEntity : this.world.getPlayers(ServerPlayerEntity.class, VALID_PLAYER)) {
+            this.bossEvent.addPlayer(serverPlayerEntity);
+            set.add(serverPlayerEntity);
+        }
+
+        Set<ServerPlayerEntity> set2 = Sets.newHashSet(this.bossEvent.getPlayers());
+        set2.removeAll(set);
+
+        for (ServerPlayerEntity serverPlayerEntity2 : set2) {
+            this.bossEvent.removePlayer(serverPlayerEntity2);
+        }
+    }
+
+    private void updateAliveCrystalCount() {
+        this.ticksSinceCrystalsUpdate = 0;
+        this.aliveCrystalCount = 0;
+
+        for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
+            this.aliveCrystalCount = this.aliveCrystalCount + this.world.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox()).size();
+        }
+
+        LOGGER.debug("Found {} end crystals still alive", new Object[]{this.aliveCrystalCount});
+    }
+
+    public void onDragonKilled(EnderDragonEntity enderDragonEntity) {
+        if (enderDragonEntity.getUuid().equals(this.dragonId)) {
+            this.dragonPreviouslyKilled = true;
+            this.dragonKilled = true;
+            this.bossEvent.setProgress(0.0F);
+            this.bossEvent.setVisible(false);
+            this.placeExitPortal(true);
+            this.placeNextGateway();
+        }
+    }
+
+    private void placeNextGateway() {
+        if (!this.gateways.isEmpty()) {
+            int i = this.gateways.remove(this.gateways.size() - 1);
+            int j = (int)(96.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 20) * i)));
+            int k = (int)(96.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 20) * i)));
+            this.placeGateway(new BlockPos(j, 75, k));
+        }
+    }
+
+    private void placeGateway(BlockPos blockPos) {
+        this.world.doEvent(3000, blockPos, 0);
+        new EndGatewayFeature().place(this.world, new Random(), blockPos);
+    }
+
+    private void placeExitPortal(boolean bl) {
+        EndExitPortalFeature endExitPortalFeature = new EndExitPortalFeature(bl);
+        BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS).down();
+
+        while (this.world.getBlockState(blockPos).getBlock() == Blocks.BEDROCK && blockPos.getY() > this.world.getSeaLevel()) {
+            blockPos = blockPos.down();
+        }
+
+        endExitPortalFeature.place(this.world, new Random(), blockPos);
+    }
+
+    private void createDragon() {
+        this.world.getChunk(new BlockPos(0, 128, 0));
+        EnderDragonEntity enderDragonEntity = new EnderDragonEntity(this.world);
+        enderDragonEntity.setPositionAndAngles(0.0, 128.0, 0.0, this.world.random.nextFloat() * 360.0F, 0.0F);
+        this.world.addEntity(enderDragonEntity);
+        this.dragonId = enderDragonEntity.getUuid();
+    }
+
+    public void updateBossEvent(EnderDragonEntity enderDragonEntity) {
+        if (enderDragonEntity.getUuid().equals(this.dragonId)) {
+            this.bossEvent.setProgress(enderDragonEntity.getHealth() / enderDragonEntity.getMaxHealth());
+            this.ticksSinceBossEventUpdate = 0;
+        }
+    }
+
+    public int getAliveCrystalCount() {
+        return this.aliveCrystalCount;
+    }
+
+    public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, DamageSource damageSource) {
+        this.updateAliveCrystalCount();
+        Entity entity = this.world.getEntity(this.dragonId);
+        if (entity instanceof EnderDragonEntity) {
+            ((EnderDragonEntity)entity).onCrystalDestroyed(new BlockPos(enderCrystalEntity), damageSource);
+        }
+    }
+
+    public boolean wasPreviouslyKilled() {
+        return this.dragonPreviouslyKilled;
+    }
+
+    public void respawn() {
+        if (this.dragonKilled) {
+            for (BlockPattern.Match match = this.findExitPortal(); match != null; match = this.findExitPortal()) {
+                for (int i = 0; i < this.exitPortalPattern.getHeight(); i++) {
+                    for (int j = 0; j < this.exitPortalPattern.getWidth(); j++) {
+                        for (int k = 0; k < this.exitPortalPattern.getDepth(); k++) {
+                            BlockPointer blockPointer = match.getBlock(i, j, k);
+                            if (blockPointer.getState().getBlock() == Blocks.BEDROCK || blockPointer.getState().getBlock() == Blocks.END_PORTAL) {
+                                this.world.setBlockState(blockPointer.getPos(), Blocks.END_STONE.defaultState());
+                            }
+                        }
+                    }
+                }
+            }
+
+            this.createDragon();
+            this.placeExitPortal(false);
+        }
+    }
+}
+

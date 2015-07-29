@@ -1,9 +1,13 @@
 package net.minecraft.item;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class FoodItem extends Item {
@@ -12,9 +16,7 @@ public class FoodItem extends Item {
     private final float saturation;
     private final boolean canBeCooked;
     private boolean alwaysEdible;
-    private int effect;
-    private int duration;
-    private int multiplier;
+    private StatusEffectInstance effect;
     private float effectChance;
 
     public FoodItem(int i, float f, boolean bl) {
@@ -29,18 +31,22 @@ public class FoodItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
         itemStack.size--;
-        playerEntity.getHungerManager().add(this, itemStack);
-        world.playSound((Entity)playerEntity, "random.burp", 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
-        this.addEatEffects(itemStack, world, playerEntity);
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        if (livingEntity instanceof PlayerEntity) {
+            PlayerEntity playerEntity = (PlayerEntity)livingEntity;
+            playerEntity.getHungerManager().add(this, itemStack);
+            world.playSound((Entity)playerEntity, "random.burp", 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
+            this.addEatEffects(itemStack, world, playerEntity);
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        }
+
         return itemStack;
     }
 
     protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        if (!world.isClient && this.effect > 0 && world.random.nextFloat() < this.effectChance) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(this.effect, this.duration * 20, this.multiplier));
+        if (!world.isClient && this.effect != null && world.random.nextFloat() < this.effectChance) {
+            playerEntity.addStatusEffect(new StatusEffectInstance(this.effect));
         }
     }
 
@@ -55,12 +61,13 @@ public class FoodItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (playerEntity.canEat(this.alwaysEdible)) {
-            playerEntity.setItemInUse(itemStack, this.getUseDuration(itemStack));
+            playerEntity.setHandInUse(interactionHand);
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
         }
-
-        return itemStack;
     }
 
     public int getHungerPoints(ItemStack itemStack) {
@@ -75,10 +82,8 @@ public class FoodItem extends Item {
         return this.canBeCooked;
     }
 
-    public FoodItem setStatusEffect(int i, int j, int k, float f) {
-        this.effect = i;
-        this.duration = j;
-        this.multiplier = k;
+    public FoodItem setStatusEffect(StatusEffectInstance statusEffectInstance, float f) {
+        this.effect = statusEffectInstance;
         this.effectChance = f;
         return this;
     }

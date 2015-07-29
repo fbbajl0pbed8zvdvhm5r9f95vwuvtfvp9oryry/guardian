@@ -18,10 +18,12 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -39,6 +41,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GuardianEntity extends MonsterEntity {
+    private static final int SPIKES_RETRACTED = SyncedData.registerEntity(GuardianEntity.class);
+    private static final int BEAM_TARGET_ID = SyncedData.registerEntity(GuardianEntity.class);
     private float tailAngle;
     private float prevTailAngle;
     private float spikesExtensionRate;
@@ -96,20 +100,20 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, 0);
-        this.syncedData.register(17, 0);
+        this.syncedData.register(SPIKES_RETRACTED, Integer.valueOf(0));
+        this.syncedData.register(BEAM_TARGET_ID, Integer.valueOf(0));
     }
 
     private boolean checkDataFlag(int i) {
-        return (this.syncedData.getInt(16) & i) != 0;
+        return (this.syncedData.getInt(SPIKES_RETRACTED) & i) != 0;
     }
 
     private void setDataFlagValue(int i, boolean bl) {
-        int j = this.syncedData.getInt(16);
+        int j = this.syncedData.getInt(SPIKES_RETRACTED);
         if (bl) {
-            this.syncedData.update(16, j | i);
+            this.syncedData.update(SPIKES_RETRACTED, j | i);
         } else {
-            this.syncedData.update(16, j & ~i);
+            this.syncedData.update(SPIKES_RETRACTED, j & ~i);
         }
     }
 
@@ -148,11 +152,11 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     private void setBeamTag(int i) {
-        this.syncedData.update(17, i);
+        this.syncedData.update(BEAM_TARGET_ID, i);
     }
 
     public boolean hasBeamTarget() {
-        return this.syncedData.getInt(17) != 0;
+        return this.syncedData.getInt(BEAM_TARGET_ID) != 0;
     }
 
     public LivingEntity getLaserTarget() {
@@ -164,7 +168,7 @@ public class GuardianEntity extends MonsterEntity {
             if (this.cachedBeamTarget != null) {
                 return this.cachedBeamTarget;
             } else {
-                Entity entity = this.world.getEntity(this.syncedData.getInt(17));
+                Entity entity = this.world.getEntity(this.syncedData.getInt(BEAM_TARGET_ID));
                 if (entity instanceof LivingEntity) {
                     this.cachedBeamTarget = (LivingEntity)entity;
                     return this.cachedBeamTarget;
@@ -180,11 +184,11 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     public void onDataValueChanged(int i) {
         super.onDataValueChanged(i);
-        if (i == 16) {
+        if (i == SPIKES_RETRACTED) {
             if (this.isElder() && this.width < 1.0F) {
                 this.setSize(1.9975F, 1.9975F);
             }
-        } else if (i == 17) {
+        } else if (i == BEAM_TARGET_ID) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
         }
@@ -355,7 +359,7 @@ public class GuardianEntity extends MonsterEntity {
             int k = 6000;
             int l = 2;
             if ((this.ticks + this.getNetworkId()) % 1200 == 0) {
-                StatusEffect statusEffect = StatusEffect.MINING_FATIGUE;
+                StatusEffect statusEffect = StatusEffects.MINING_FATIGUE;
 
                 for (ServerPlayerEntity serverPlayerEntity : this.world.getPlayers(ServerPlayerEntity.class, new Predicate<ServerPlayerEntity>() {
                     public boolean apply(ServerPlayerEntity serverPlayerEntity) {
@@ -366,7 +370,7 @@ public class GuardianEntity extends MonsterEntity {
                         || serverPlayerEntity.getEffectInstance(statusEffect).getAmplifier() < 2
                         || serverPlayerEntity.getEffectInstance(statusEffect).getDuration() < 1200) {
                         serverPlayerEntity.networkHandler.sendPacket(new GameEventS2CPacket(10, 0.0F));
-                        serverPlayerEntity.addStatusEffect(new StatusEffectInstance(statusEffect.id, 6000, 2));
+                        serverPlayerEntity.addStatusEffect(new StatusEffectInstance(statusEffect, 6000, 2));
                     }
                 }
             }
@@ -387,7 +391,7 @@ public class GuardianEntity extends MonsterEntity {
         if (this.random.nextInt(3 + i) > 1) {
             this.dropItem(new ItemStack(Items.FISH, 1, FishItem.Type.COD.getId()), 1.0F);
         } else if (this.random.nextInt(3 + i) > 1) {
-            this.dropItem(new ItemStack(Items.PRISMARINE_CRYSTALS, 1, 0), 1.0F);
+            this.dropItem(new ItemStack(Items.PRISMARINE_CRYSTALS), 1.0F);
         }
 
         if (bl && this.isElder()) {

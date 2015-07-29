@@ -38,7 +38,7 @@ public class CrashReport {
     private void fillSystemDetails() {
         this.systemDetails.add("Minecraft Version", new Callable<String>() {
             public String call() {
-                return "1.8.8";
+                return "15w31a";
             }
         });
         this.systemDetails.add("Operating System", new Callable<String>() {
@@ -104,7 +104,7 @@ public class CrashReport {
     }
 
     public void addDetails(StringBuilder stringBuilder) {
-        if ((this.stackTrace == null || this.stackTrace.length <= 0) && this.details.size() > 0) {
+        if ((this.stackTrace == null || this.stackTrace.length <= 0) && !this.details.isEmpty()) {
             this.stackTrace = ArrayUtils.subarray(this.details.get(0).getStackTrace(), 0, 1);
         }
 

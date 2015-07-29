@@ -17,7 +17,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
 
     protected WheatBlock() {
-        this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
+        this.setDefaultState(this.stateDefinition.any().set(this.getAgeProperty(), 0));
         this.setTicksRandomly(true);
         float f = 0.5F;
         this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
@@ -32,27 +32,52 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         return block == Blocks.FARMLAND;
     }
 
+    protected IntegerProperty getAgeProperty() {
+        return AGE;
+    }
+
+    public int getMaxAge() {
+        return 7;
+    }
+
+    protected int getAge(BlockState blockState) {
+        return blockState.get(this.getAgeProperty());
+    }
+
+    public BlockState setAge(int i) {
+        return this.defaultState().set(this.getAgeProperty(), i);
+    }
+
+    public boolean isMaxAge(BlockState blockState) {
+        return blockState.get(this.getAgeProperty()) >= this.getMaxAge();
+    }
+
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         super.tick(world, blockPos, blockState, random);
         if (world.getRawBrightness(blockPos.up()) >= 9) {
-            int i = blockState.get(AGE);
-            if (i < 7) {
+            int i = this.getAge(blockState);
+            if (i < this.getMaxAge()) {
                 float f = getGrowthSpeed(this, world, blockPos);
                 if (random.nextInt((int)(25.0F / f) + 1) == 0) {
-                    world.setBlockState(blockPos, blockState.set(AGE, i + 1), 2);
+                    world.setBlockState(blockPos, this.setAge(i + 1), 2);
                 }
             }
         }
     }
 
     public void growFully(World world, BlockPos blockPos, BlockState blockState) {
-        int i = blockState.get(AGE) + MathHelper.nextInt(world.random, 2, 5);
-        if (i > 7) {
-            i = 7;
+        int i = this.getAge(blockState) + this.getRandomAgeIncrease(world);
+        int j = this.getMaxAge();
+        if (i > j) {
+            i = j;
         }
 
-        world.setBlockState(blockPos, blockState.set(AGE, i), 2);
+        world.setBlockState(blockPos, this.setAge(i), 2);
+    }
+
+    protected int getRandomAgeIncrease(World world) {
+        return MathHelper.nextInt(world.random, 2, 5);
     }
 
     protected static float getGrowthSpeed(Block block, World world, BlockPos blockPos) {
@@ -116,13 +141,13 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
         super.dropItems(world, blockPos, blockState, f, 0);
         if (!world.isClient) {
-            int j = blockState.get(AGE);
-            if (j >= 7) {
+            int j = this.getAge(blockState);
+            if (j >= this.getMaxAge()) {
                 int k = 3 + i;
 
                 for (int l = 0; l < k; l++) {
                     if (world.random.nextInt(15) <= j) {
-                        dropItem(world, blockPos, new ItemStack(this.getSeedItem(), 1, 0));
+                        dropItem(world, blockPos, new ItemStack(this.getSeedItem()));
                     }
                 }
             }
@@ -131,7 +156,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public Item getDropItem(BlockState blockState, Random random, int i) {
-        return blockState.get(AGE) == 7 ? this.getPlantItem() : this.getSeedItem();
+        return this.isMaxAge(blockState) ? this.getPlantItem() : this.getSeedItem();
     }
 
     @Environment(EnvType.CLIENT)
@@ -142,7 +167,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return blockState.get(AGE) < 7;
+        return !this.isMaxAge(blockState);
     }
 
     @Override
@@ -157,12 +182,12 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, i);
+        return this.setAge(i);
     }
 
     @Override
     public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(AGE);
+        return this.getAge(blockState);
     }
 
     @Override

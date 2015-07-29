@@ -26,26 +26,34 @@ public class ServerWorldEventListener implements WorldEventListener {
     @Override
     public void notifyEntityAdded(Entity entity) {
         this.world.getEntityMap().onEntityAdded(entity);
+        if (entity instanceof ServerPlayerEntity) {
+            this.world.dimension.onPlayerAdded((ServerPlayerEntity)entity);
+        }
     }
 
     @Override
     public void notifyEntityRemoved(Entity entity) {
         this.world.getEntityMap().onEntityRemoved(entity);
         this.world.getScoreboard().onEntityRemoved(entity);
+        if (entity instanceof ServerPlayerEntity) {
+            this.world.dimension.onPlayerRemoved((ServerPlayerEntity)entity);
+        }
     }
 
     @Override
     public void playSound(String string, double d, double e, double f, float g, float h) {
         this.server
             .getPlayerManager()
-            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
+            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
     }
 
     @Override
     public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
         this.server
             .getPlayerManager()
-            .sendPacket(playerEntity, d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
+            .sendPacket(
+                playerEntity, d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(string, d, e, f, g, h)
+            );
     }
 
     @Override
@@ -75,7 +83,7 @@ public class ServerWorldEventListener implements WorldEventListener {
                 blockPos.getY(),
                 blockPos.getZ(),
                 64.0,
-                this.world.dimension.getId(),
+                this.world.dimension.getType().getId(),
                 new WorldEventS2CPacket(i, blockPos, j, false)
             );
     }

@@ -9,7 +9,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SkinCustomizationScreen;
 import net.minecraft.client.gui.screen.SnooperScreen;
 import net.minecraft.client.gui.screen.SoundsScreen;
-import net.minecraft.client.gui.screen.StreamUnavailableScreen;
 import net.minecraft.client.gui.screen.VideoOptionsScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LockButtonWidget;
@@ -17,11 +16,6 @@ import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.gui.widget.OptionSliderWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.language.I18n;
-import net.minecraft.client.sound.SoundCategory;
-import net.minecraft.client.sound.SoundPool;
-import net.minecraft.client.sound.instance.SimpleSoundInstance;
-import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.client.twitch.TwitchStream;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -78,28 +72,13 @@ public class OptionsScreen extends Screen implements ConfirmationListener {
         }
 
         this.buttons.add(new ButtonWidget(110, this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")));
-        this.buttons
-            .add(
-                new ButtonWidget(8675309, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, "Super Secret Settings...") {
-                    @Override
-                    public void playClickSound(SoundManager soundManager) {
-                        SoundPool soundPool = soundManager.getRandom(
-                            SoundCategory.ANIMALS, SoundCategory.BLOCKS, SoundCategory.MOBS, SoundCategory.PLAYERS, SoundCategory.WEATHER
-                        );
-                        if (soundPool != null) {
-                            soundManager.play(SimpleSoundInstance.of(soundPool.getLocation(), 0.5F));
-                        }
-                    }
-                }
-            );
-        this.buttons.add(new ButtonWidget(106, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.sounds")));
-        this.buttons.add(new ButtonWidget(107, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.stream")));
-        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.video")));
-        this.buttons.add(new ButtonWidget(100, this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.controls")));
-        this.buttons.add(new ButtonWidget(102, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.language")));
-        this.buttons.add(new ButtonWidget(103, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.chat.title")));
-        this.buttons.add(new ButtonWidget(105, this.width / 2 - 155, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.resourcepack")));
-        this.buttons.add(new ButtonWidget(104, this.width / 2 + 5, this.height / 6 + 144 - 6, 150, 20, I18n.translate("options.snooper.view")));
+        this.buttons.add(new ButtonWidget(106, this.width / 2 + 5, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.sounds")));
+        this.buttons.add(new ButtonWidget(101, this.width / 2 - 155, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.video")));
+        this.buttons.add(new ButtonWidget(100, this.width / 2 + 5, this.height / 6 + 72 - 6, 150, 20, I18n.translate("options.controls")));
+        this.buttons.add(new ButtonWidget(102, this.width / 2 - 155, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.language")));
+        this.buttons.add(new ButtonWidget(103, this.width / 2 + 5, this.height / 6 + 96 - 6, 150, 20, I18n.translate("options.chat.title")));
+        this.buttons.add(new ButtonWidget(105, this.width / 2 - 155, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.resourcepack")));
+        this.buttons.add(new ButtonWidget(104, this.width / 2 + 5, this.height / 6 + 120 - 6, 150, 20, I18n.translate("options.snooper.view")));
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
@@ -154,10 +133,6 @@ public class OptionsScreen extends Screen implements ConfirmationListener {
                 this.minecraft.openScreen(new SkinCustomizationScreen(this));
             }
 
-            if (buttonWidget.id == 8675309) {
-                this.minecraft.gameRenderer.nextShader();
-            }
-
             if (buttonWidget.id == 101) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(new VideoOptionsScreen(this, this.options));
@@ -196,16 +171,6 @@ public class OptionsScreen extends Screen implements ConfirmationListener {
             if (buttonWidget.id == 106) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(new SoundsScreen(this, this.options));
-            }
-
-            if (buttonWidget.id == 107) {
-                this.minecraft.options.save();
-                TwitchStream twitchStream = this.minecraft.getTwitchStream();
-                if (twitchStream.canBroadcast() && twitchStream.m_2070231()) {
-                    this.minecraft.openScreen(new TwitchOptionsScreen(this, this.options));
-                } else {
-                    StreamUnavailableScreen.m_8434758(this);
-                }
             }
         }
     }

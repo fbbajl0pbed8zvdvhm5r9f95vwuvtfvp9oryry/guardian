@@ -202,7 +202,7 @@ public class FlatWorldGeneratorSettings {
                     for (String string2 : strings2) {
                         String[] strings4 = string2.split("\\(", 2);
                         Map<String, String> map = Maps.newHashMap();
-                        if (strings4[0].length() > 0) {
+                        if (!strings4[0].isEmpty()) {
                             flatWorldGeneratorSettings.getFeatures().put(strings4[0], map);
                             if (strings4.length > 1 && strings4[1].endsWith(")") && strings4[1].length() > 1) {
                                 String[] strings5 = strings4[1].substring(0, strings4[1].length() - 1).split(" ");

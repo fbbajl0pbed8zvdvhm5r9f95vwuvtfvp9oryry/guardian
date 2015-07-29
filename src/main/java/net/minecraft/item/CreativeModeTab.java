@@ -237,12 +237,12 @@ public abstract class CreativeModeTab {
 
     @Environment(EnvType.CLIENT)
     public void addEnchantedBooks(List<ItemStack> list, EnchantmentCategory... enchantmentCategorys) {
-        for (Enchantment enchantment : Enchantment.ALL) {
+        for (Enchantment enchantment : Enchantment.REGISTRY) {
             if (enchantment != null && enchantment.category != null) {
                 boolean bl = false;
 
-                for (int k = 0; k < enchantmentCategorys.length && !bl; k++) {
-                    if (enchantment.category == enchantmentCategorys[k]) {
+                for (int i = 0; i < enchantmentCategorys.length && !bl; i++) {
+                    if (enchantment.category == enchantmentCategorys[i]) {
                         bl = true;
                     }
                 }

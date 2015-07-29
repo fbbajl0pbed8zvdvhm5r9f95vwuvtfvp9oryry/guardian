@@ -6,13 +6,14 @@ import net.minecraft.entity.damage.DamageTracker;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.text.Text;
 
 public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
     public PlayerCombatS2CPacket.Event event;
     public int playerId;
     public int killerId;
     public int duration;
-    public String message;
+    public Text message;
 
     public PlayerCombatS2CPacket() {
     }
@@ -28,7 +29,7 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
             case ENTITY_DIED:
                 this.playerId = damageTracker.getPlayer().getNetworkId();
                 this.killerId = livingEntity == null ? -1 : livingEntity.getNetworkId();
-                this.message = damageTracker.getDeathMessage().getString();
+                this.message = damageTracker.getDeathMessage();
         }
     }
 
@@ -41,7 +42,7 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
         } else if (this.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
             this.playerId = packetByteBuf.readVarInt();
             this.killerId = packetByteBuf.readInt();
-            this.message = packetByteBuf.readString(32767);
+            this.message = packetByteBuf.readText();
         }
     }
 
@@ -54,7 +55,7 @@ public class PlayerCombatS2CPacket implements Packet<ClientPlayPacketHandler> {
         } else if (this.event == PlayerCombatS2CPacket.Event.ENTITY_DIED) {
             packetByteBuf.writeVarInt(this.playerId);
             packetByteBuf.writeInt(this.killerId);
-            packetByteBuf.writeString(this.message);
+            packetByteBuf.writeText(this.message);
         }
     }
 

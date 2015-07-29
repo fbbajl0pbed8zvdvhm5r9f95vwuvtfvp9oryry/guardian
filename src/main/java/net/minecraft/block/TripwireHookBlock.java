@@ -20,7 +20,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class TripwireHookBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing", Direction.Plane.HORIZONTAL);
+    public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
     public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
@@ -282,6 +282,16 @@ public class TripwireHookBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

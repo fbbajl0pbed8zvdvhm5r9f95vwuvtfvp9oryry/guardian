@@ -83,7 +83,7 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         GlStateManager.enableBlend();
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
-        BakedModel bakedModel = this.itemRenderer.getModelShaper().getModel(itemStack);
+        BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
         int i = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
 
         for (int j = 0; j < i; j++) {
@@ -96,7 +96,6 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                     GlStateManager.translatef(k, l, m);
                 }
 
-                GlStateManager.scalef(0.5F, 0.5F, 0.5F);
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
                 this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();

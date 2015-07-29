@@ -6,6 +6,8 @@ import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -17,10 +19,9 @@ public class HumanoidModel extends Model {
     public ModelPart leftArm;
     public ModelPart rightLeg;
     public ModelPart leftLeg;
-    public int itemInLeftHand;
-    public int itemInRightHand;
+    public HumanoidModel.ArmPose leftArmPose = HumanoidModel.ArmPose.EMPTY;
+    public HumanoidModel.ArmPose rightArmPose = HumanoidModel.ArmPose.EMPTY;
     public boolean sneaking;
-    public boolean aimingBow;
 
     public HumanoidModel() {
         this(0.0F);
@@ -115,29 +116,44 @@ public class HumanoidModel extends Model {
             this.leftLeg.rotationY = (float) (-Math.PI / 10);
         }
 
-        if (this.itemInLeftHand != 0) {
-            this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInLeftHand;
-        }
-
         this.rightArm.rotationY = 0.0F;
         this.rightArm.rotationZ = 0.0F;
-        switch (this.itemInRightHand) {
-            case 0:
-            case 2:
-            default:
+        switch (this.leftArmPose) {
+            case EMPTY:
+                this.leftArm.rotationY = 0.0F;
                 break;
-            case 1:
-                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInRightHand;
+            case BLOCK:
+                this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - 0.9424779F;
+                this.leftArm.rotationY = (float) (Math.PI / 6);
                 break;
-            case 3:
-                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10) * this.itemInRightHand;
-                this.rightArm.rotationY = (float) (-Math.PI / 6);
+            case ITEM:
+                this.leftArm.rotationX = this.leftArm.rotationX * 0.5F - (float) (Math.PI / 10);
+                this.leftArm.rotationY = 0.0F;
         }
 
-        this.leftArm.rotationY = 0.0F;
-        if (this.attackAnimationProgress > -9990.0F) {
+        switch (this.rightArmPose) {
+            case EMPTY:
+                this.rightArm.rotationY = 0.0F;
+                break;
+            case BLOCK:
+                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - 0.9424779F;
+                this.rightArm.rotationY = (float) (-Math.PI / 6);
+                break;
+            case ITEM:
+                this.rightArm.rotationX = this.rightArm.rotationX * 0.5F - (float) (Math.PI / 10);
+                this.rightArm.rotationY = 0.0F;
+        }
+
+        if (this.attackAnimationProgress > 0.0F) {
+            Arm arm = this.getMainArm(entity);
+            ModelPart modelPart = this.getArmModel(arm);
+            ModelPart modelPart2 = this.getArmModel(arm.opposite());
             float l = this.attackAnimationProgress;
             this.body.rotationY = MathHelper.sin(MathHelper.sqrt(l) * (float) Math.PI * 2.0F) * 0.2F;
+            if (arm == Arm.LEFT) {
+                this.body.rotationY *= -1.0F;
+            }
+
             this.rightArm.z = MathHelper.sin(this.body.rotationY) * 5.0F;
             this.rightArm.x = -MathHelper.cos(this.body.rotationY) * 5.0F;
             this.leftArm.z = -MathHelper.sin(this.body.rotationY) * 5.0F;
@@ -151,9 +167,9 @@ public class HumanoidModel extends Model {
             l = 1.0F - l;
             float m = MathHelper.sin(l * (float) Math.PI);
             float n = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
-            this.rightArm.rotationX = (float)(this.rightArm.rotationX - (m * 1.2 + n));
-            this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY * 2.0F;
-            this.rightArm.rotationZ = this.rightArm.rotationZ + MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
+            modelPart.rotationX = (float)(modelPart.rotationX - (m * 1.2 + n));
+            modelPart.rotationY = modelPart.rotationY + this.body.rotationY * 2.0F;
+            modelPart.rotationZ = modelPart.rotationZ + MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
         }
 
         if (this.sneaking) {
@@ -178,21 +194,16 @@ public class HumanoidModel extends Model {
         this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
         this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
         this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
-        if (this.aimingBow) {
-            float o = 0.0F;
-            float p = 0.0F;
-            this.rightArm.rotationZ = 0.0F;
-            this.leftArm.rotationZ = 0.0F;
-            this.rightArm.rotationY = -(0.1F - o * 0.6F) + this.head.rotationY;
-            this.leftArm.rotationY = 0.1F - o * 0.6F + this.head.rotationY + 0.4F;
+        if (this.rightArmPose == HumanoidModel.ArmPose.BOW_AND_ARROW) {
+            this.rightArm.rotationY = -0.1F + this.head.rotationY;
+            this.leftArm.rotationY = 0.1F + this.head.rotationY + 0.4F;
             this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
             this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
-            this.rightArm.rotationX -= o * 1.2F - p * 0.4F;
-            this.leftArm.rotationX -= o * 1.2F - p * 0.4F;
-            this.rightArm.rotationZ = this.rightArm.rotationZ + (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
-            this.leftArm.rotationZ = this.leftArm.rotationZ - (MathHelper.cos(h * 0.09F) * 0.05F + 0.05F);
-            this.rightArm.rotationX = this.rightArm.rotationX + MathHelper.sin(h * 0.067F) * 0.05F;
-            this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
+        } else if (this.leftArmPose == HumanoidModel.ArmPose.BOW_AND_ARROW) {
+            this.rightArm.rotationY = -0.1F + this.head.rotationY - 0.4F;
+            this.leftArm.rotationY = 0.1F + this.head.rotationY;
+            this.rightArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
+            this.leftArm.rotationX = (float) (-Math.PI / 2) + this.head.rotationX;
         }
 
         copyRotation(this.head, this.hat);
@@ -203,10 +214,9 @@ public class HumanoidModel extends Model {
         super.copyPropertiesFrom(model);
         if (model instanceof HumanoidModel) {
             HumanoidModel humanoidModel = (HumanoidModel)model;
-            this.itemInLeftHand = humanoidModel.itemInLeftHand;
-            this.itemInRightHand = humanoidModel.itemInRightHand;
+            this.leftArmPose = humanoidModel.leftArmPose;
+            this.rightArmPose = humanoidModel.rightArmPose;
             this.sneaking = humanoidModel.sneaking;
-            this.aimingBow = humanoidModel.aimingBow;
         }
     }
 
@@ -220,8 +230,24 @@ public class HumanoidModel extends Model {
         this.leftLeg.visible = bl;
     }
 
-    public void translateRightArm(float f) {
-        this.rightArm.transform(f);
+    public void translateArm(float f, Arm arm) {
+        this.getArmModel(arm).transform(f);
+    }
+
+    protected ModelPart getArmModel(Arm arm) {
+        return arm == Arm.LEFT ? this.leftArm : this.rightArm;
+    }
+
+    protected Arm getMainArm(Entity entity) {
+        return entity instanceof LivingEntity ? ((LivingEntity)entity).getMainArm() : Arm.RIGHT;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum ArmPose {
+        EMPTY,
+        ITEM,
+        BLOCK,
+        BOW_AND_ARROW;
     }
 }
 

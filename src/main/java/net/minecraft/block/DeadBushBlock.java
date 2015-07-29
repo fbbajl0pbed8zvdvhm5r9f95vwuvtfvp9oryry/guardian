@@ -36,17 +36,24 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    public Item getDropItem(BlockState blockState, Random random, int i) {
-        return null;
+    public int getBaseDropCount(Random random) {
+        return random.nextInt(3);
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
-        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Items.STICK;
+    }
+
+    @Override
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
+        if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
             dropItem(world, blockPos, new ItemStack(Blocks.DEADBUSH, 1, 0));
         } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         }
     }
 }

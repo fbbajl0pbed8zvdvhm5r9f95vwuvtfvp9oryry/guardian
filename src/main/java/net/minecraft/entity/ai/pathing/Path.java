@@ -56,6 +56,11 @@ public class Path {
         return this.getPos(entity, this.currentIndex);
     }
 
+    public Vec3d getCurrentPos() {
+        PathNode pathNode = this.nodes[this.currentIndex];
+        return new Vec3d(pathNode.x, pathNode.y, pathNode.z);
+    }
+
     public boolean equals(Path path) {
         if (path == null) {
             return false;

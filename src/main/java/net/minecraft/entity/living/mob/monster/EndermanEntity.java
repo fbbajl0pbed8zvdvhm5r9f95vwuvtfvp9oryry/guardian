@@ -23,6 +23,8 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -43,6 +45,10 @@ public class EndermanEntity extends MonsterEntity {
     private static final AttributeModifier ATTACK_SPEED_BOOST = new AttributeModifier(ATTACK_SPEED_BOOST_UUID, "Attacking speed boost", 0.15F, 0)
         .setSerialized(false);
     private static final Set<Block> HOLDABLE_BLOCKS = Sets.newIdentityHashSet();
+    private static final BlockState AIR = Blocks.AIR.defaultState();
+    private static final int CARRIED_BLOCK = SyncedData.registerEntity(EndermanEntity.class);
+    private static final int CARRIED_BLOCK_METADATA = SyncedData.registerEntity(EndermanEntity.class);
+    private static final int ANGRY = SyncedData.registerEntity(EndermanEntity.class);
     private boolean attackedByPlayer;
 
     public EndermanEntity(World world) {
@@ -65,6 +71,10 @@ public class EndermanEntity extends MonsterEntity {
         }));
     }
 
+    private boolean isCarryingBlock() {
+        return this.getCarriedBlock() != AIR;
+    }
+
     @Override
     protected void initAttributes() {
         super.initAttributes();
@@ -77,9 +87,9 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Short((short)0));
-        this.syncedData.register(17, new Byte((byte)0));
-        this.syncedData.register(18, new Byte((byte)0));
+        this.syncedData.register(CARRIED_BLOCK, new Short((short)0));
+        this.syncedData.register(CARRIED_BLOCK_METADATA, new Byte((byte)0));
+        this.syncedData.register(ANGRY, new Byte((byte)0));
     }
 
     @Override
@@ -172,7 +182,7 @@ public class EndermanEntity extends MonsterEntity {
         double d = this.x + (this.random.nextDouble() - 0.5) * 64.0;
         double e = this.y + (this.random.nextInt(64) - 32);
         double f = this.z + (this.random.nextDouble() - 0.5) * 64.0;
-        return this.teleportTo(d, e, f);
+        return teleportTo(this, d, e, f);
     }
 
     protected boolean teleportTo(Entity entity) {
@@ -182,42 +192,44 @@ public class EndermanEntity extends MonsterEntity {
         double e = this.x + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.x * d;
         double f = this.y + (this.random.nextInt(16) - 8) - vec3d.y * d;
         double g = this.z + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.z * d;
-        return this.teleportTo(e, f, g);
+        return teleportTo(this, e, f, g);
     }
 
-    protected boolean teleportTo(double d, double e, double f) {
-        double g = this.x;
-        double h = this.y;
-        double i = this.z;
-        this.x = d;
-        this.y = e;
-        this.z = f;
+    public static boolean teleportTo(LivingEntity livingEntity, double d, double e, double f) {
+        double g = livingEntity.x;
+        double h = livingEntity.y;
+        double i = livingEntity.z;
+        livingEntity.x = d;
+        livingEntity.y = e;
+        livingEntity.z = f;
         boolean bl = false;
-        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
-        if (this.world.isChunkLoaded(blockPos)) {
+        BlockPos blockPos = new BlockPos(livingEntity);
+        World world = livingEntity.world;
+        Random random = livingEntity.getRandom();
+        if (world.isChunkLoaded(blockPos)) {
             boolean bl2 = false;
 
             while (!bl2 && blockPos.getY() > 0) {
                 BlockPos blockPos2 = blockPos.down();
-                Block block = this.world.getBlockState(blockPos2).getBlock();
+                Block block = world.getBlockState(blockPos2).getBlock();
                 if (block.getMaterial().blocksMovement()) {
                     bl2 = true;
                 } else {
-                    this.y--;
+                    livingEntity.y--;
                     blockPos = blockPos2;
                 }
             }
 
             if (bl2) {
-                super.teleport(this.x, this.y, this.z);
-                if (this.world.getCollisions(this, this.getShape()).isEmpty() && !this.world.containsLiquid(this.getShape())) {
+                livingEntity.teleport(livingEntity.x, livingEntity.y, livingEntity.z);
+                if (world.getCollisions(livingEntity, livingEntity.getShape()).isEmpty() && !world.containsLiquid(livingEntity.getShape())) {
                     bl = true;
                 }
             }
         }
 
         if (!bl) {
-            this.setPosition(g, h, i);
+            livingEntity.teleport(g, h, i);
             return false;
         }
 
@@ -225,17 +237,17 @@ public class EndermanEntity extends MonsterEntity {
 
         for (int k = 0; k < j; k++) {
             double l = k / (j - 1.0);
-            float m = (this.random.nextFloat() - 0.5F) * 0.2F;
-            float n = (this.random.nextFloat() - 0.5F) * 0.2F;
-            float o = (this.random.nextFloat() - 0.5F) * 0.2F;
-            double p = g + (this.x - g) * l + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            double q = h + (this.y - h) * l + this.random.nextDouble() * this.height;
-            double r = i + (this.z - i) * l + (this.random.nextDouble() - 0.5) * this.width * 2.0;
-            this.world.addParticle(ParticleType.PORTAL, p, q, r, m, n, o);
+            float m = (random.nextFloat() - 0.5F) * 0.2F;
+            float n = (random.nextFloat() - 0.5F) * 0.2F;
+            float o = (random.nextFloat() - 0.5F) * 0.2F;
+            double p = g + (livingEntity.x - g) * l + (random.nextDouble() - 0.5) * livingEntity.width * 2.0;
+            double q = h + (livingEntity.y - h) * l + random.nextDouble() * livingEntity.height;
+            double r = i + (livingEntity.z - i) * l + (random.nextDouble() - 0.5) * livingEntity.width * 2.0;
+            world.addParticle(ParticleType.PORTAL, p, q, r, m, n, o);
         }
 
-        this.world.playSound(g, h, i, "mob.endermen.portal", 1.0F, 1.0F);
-        this.playSound("mob.endermen.portal", 1.0F, 1.0F);
+        world.playSound(g, h, i, "mob.endermen.portal", 1.0F, 1.0F);
+        livingEntity.playSound("mob.endermen.portal", 1.0F, 1.0F);
         return true;
     }
 
@@ -269,14 +281,19 @@ public class EndermanEntity extends MonsterEntity {
                 this.dropItem(item, 1);
             }
         }
+
+        BlockState blockState = this.getCarriedBlock();
+        if (blockState != AIR) {
+            this.dropItem(new ItemStack(blockState.getBlock(), 1, blockState.getBlock().getMetadataFromState(blockState)), 0.0F);
+        }
     }
 
     public void setCarriedBlock(BlockState blockState) {
-        this.syncedData.update(16, (short)(Block.serialize(blockState) & 65535));
+        this.syncedData.update(CARRIED_BLOCK, (short)(Block.serialize(blockState) & 65535));
     }
 
     public BlockState getCarriedBlock() {
-        return Block.deserialize(this.syncedData.getShort(16) & 65535);
+        return Block.deserialize(this.syncedData.getShort(CARRIED_BLOCK) & 65535);
     }
 
     @Override
@@ -321,11 +338,11 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public boolean isAngry() {
-        return this.syncedData.getByte(18) > 0;
+        return this.syncedData.getByte(ANGRY) > 0;
     }
 
     public void setAngry(boolean bl) {
-        this.syncedData.update(18, (byte)(bl ? 1 : 0));
+        this.syncedData.update(ANGRY, (byte)(bl ? 1 : 0));
     }
 
     static {
@@ -440,10 +457,10 @@ public class EndermanEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            if (!this.enderman.world.getGameRules().getBoolean("mobGriefing")) {
+            if (this.enderman.isCarryingBlock()) {
                 return false;
             } else {
-                return this.enderman.getCarriedBlock().getBlock().getMaterial() != Material.AIR ? false : this.enderman.getRandom().nextInt(20) == 0;
+                return !this.enderman.world.getGameRules().getBoolean("mobGriefing") ? false : this.enderman.getRandom().nextInt(20) == 0;
             }
         }
 
@@ -459,7 +476,7 @@ public class EndermanEntity extends MonsterEntity {
             Block block = blockState.getBlock();
             if (EndermanEntity.HOLDABLE_BLOCKS.contains(block)) {
                 this.enderman.setCarriedBlock(blockState);
-                world.setBlockState(blockPos, Blocks.AIR.defaultState());
+                world.setBlockState(blockPos, EndermanEntity.AIR);
             }
         }
     }
@@ -473,10 +490,10 @@ public class EndermanEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
-            if (!this.enderman.world.getGameRules().getBoolean("mobGriefing")) {
+            if (!this.enderman.isCarryingBlock()) {
                 return false;
             } else {
-                return this.enderman.getCarriedBlock().getBlock().getMaterial() == Material.AIR ? false : this.enderman.getRandom().nextInt(2000) == 0;
+                return !this.enderman.world.getGameRules().getBoolean("mobGriefing") ? false : this.enderman.getRandom().nextInt(2000) == 0;
             }
         }
 
@@ -492,7 +509,7 @@ public class EndermanEntity extends MonsterEntity {
             Block block2 = world.getBlockState(blockPos.down()).getBlock();
             if (this.canPlaceBlock(world, blockPos, this.enderman.getCarriedBlock().getBlock(), block, block2)) {
                 world.setBlockState(blockPos, this.enderman.getCarriedBlock(), 3);
-                this.enderman.setCarriedBlock(Blocks.AIR.defaultState());
+                this.enderman.setCarriedBlock(EndermanEntity.AIR);
             }
         }
 

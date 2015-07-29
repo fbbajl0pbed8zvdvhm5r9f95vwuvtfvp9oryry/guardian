@@ -5,6 +5,7 @@ import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
@@ -13,18 +14,22 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.Potions;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -32,6 +37,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
         .setSerialized(false);
+    private static final int DRINKING = SyncedData.registerEntity(WitchEntity.class);
     private static final Item[] LOOT = new Item[]{
         Items.GLOWSTONE_DUST, Items.SUGAR, Items.REDSTONE, Items.SPIDER_EYE, Items.GLASS_BOTTLE, Items.GUNPOWDER, Items.STICK, Items.STICK
     };
@@ -52,7 +58,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(21, (byte)0);
+        this.getSyncedData().register(DRINKING, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -71,11 +77,11 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public void setAgressive(boolean bl) {
-        this.getSyncedData().update(21, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.getSyncedData().update(DRINKING, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
 
     public boolean isAgressive() {
-        return this.getSyncedData().getByte(21) == 1;
+        return this.getSyncedData().getByte(DRINKING) == 1;
     }
 
     @Override
@@ -91,10 +97,10 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
             if (this.isAgressive()) {
                 if (this.drinkTimeLeft-- <= 0) {
                     this.setAgressive(false);
-                    ItemStack itemStack = this.getDisplayItemInHand();
-                    this.setEquipment(0, null);
+                    ItemStack itemStack = this.getItemInMainHand();
+                    this.setEquipment(EquipmentSlot.MAIN_HAND, null);
                     if (itemStack != null && itemStack.getItem() == Items.POTION) {
-                        List<StatusEffectInstance> list = Items.POTION.getPotionEffects(itemStack);
+                        List<StatusEffectInstance> list = PotionItem.getPotionEffects(itemStack);
                         if (list != null) {
                             for (StatusEffectInstance statusEffectInstance : list) {
                                 this.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
@@ -105,28 +111,23 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.getAttribute(EntityAttributes.MOVEMENT_SPEED).removeModifier(DRINKING_SPEED_PENALTY);
                 }
             } else {
-                int i = -1;
-                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Material.WATER) && !this.hasStatusEffect(StatusEffect.WATER_BREATHING)) {
-                    i = 8237;
-                } else if (this.random.nextFloat() < 0.15F && this.isOnFire() && !this.hasStatusEffect(StatusEffect.FIRE_RESISTANCE)) {
-                    i = 16307;
+                Potion potion = null;
+                if (this.random.nextFloat() < 0.15F && this.isSubmergedIn(Material.WATER) && !this.hasStatusEffect(StatusEffects.WATER_BREATHING)) {
+                    potion = Potions.WATER_BREATHING;
+                } else if (this.random.nextFloat() < 0.15F && this.isOnFire() && !this.hasStatusEffect(StatusEffects.FIRE_RESISTANCE)) {
+                    potion = Potions.FIRE_RESISTANCE;
                 } else if (this.random.nextFloat() < 0.05F && this.getHealth() < this.getMaxHealth()) {
-                    i = 16341;
-                } else if (this.random.nextFloat() < 0.25F
+                    potion = Potions.HEALING;
+                } else if (this.random.nextFloat() < 0.5F
                     && this.getAttackTarget() != null
-                    && !this.hasStatusEffect(StatusEffect.SPEED)
+                    && !this.hasStatusEffect(StatusEffects.SPEED)
                     && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
-                    i = 16274;
-                } else if (this.random.nextFloat() < 0.25F
-                    && this.getAttackTarget() != null
-                    && !this.hasStatusEffect(StatusEffect.SPEED)
-                    && this.getAttackTarget().squaredDistanceTo(this) > 121.0) {
-                    i = 16274;
+                    potion = Potions.SWIFTNESS;
                 }
 
-                if (i > -1) {
-                    this.setEquipment(0, new ItemStack(Items.POTION, 1, i));
-                    this.drinkTimeLeft = this.getDisplayItemInHand().getUseDuration();
+                if (potion != null) {
+                    this.setEquipment(EquipmentSlot.MAIN_HAND, PotionItem.setPotion(new ItemStack(Items.POTION), potion));
+                    this.drinkTimeLeft = this.getItemInMainHand().getUseDuration();
                     this.setAgressive(true);
                     EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
                     entityAttributeInstance.removeModifier(DRINKING_SPEED_PENALTY);
@@ -197,21 +198,22 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         if (!this.isAgressive()) {
-            PotionEntity potionEntity = new PotionEntity(this.world, this, 32732);
             double d = livingEntity.y + livingEntity.getEyeHeight() - 1.1F;
-            potionEntity.pitch -= -20.0F;
             double e = livingEntity.x + livingEntity.velocityX - this.x;
             double g = d - this.y;
             double h = livingEntity.z + livingEntity.velocityZ - this.z;
             float i = MathHelper.sqrt(e * e + h * h);
-            if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffect.SLOWNESS)) {
-                potionEntity.setPotionValue(32698);
-            } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasStatusEffect(StatusEffect.POISON)) {
-                potionEntity.setPotionValue(32660);
-            } else if (i <= 3.0F && !livingEntity.hasStatusEffect(StatusEffect.WEAKNESS) && this.random.nextFloat() < 0.25F) {
-                potionEntity.setPotionValue(32696);
+            Potion potion = Potions.HARMING;
+            if (i >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.SLOWNESS)) {
+                potion = Potions.SLOWNESS;
+            } else if (livingEntity.getHealth() >= 8.0F && !livingEntity.hasStatusEffect(StatusEffects.POISON)) {
+                potion = Potions.POISON;
+            } else if (i <= 3.0F && !livingEntity.hasStatusEffect(StatusEffects.WEAKNESS) && this.random.nextFloat() < 0.25F) {
+                potion = Potions.WEAKNESS;
             }
 
+            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
+            potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
             this.world.addEntity(potionEntity);
         }

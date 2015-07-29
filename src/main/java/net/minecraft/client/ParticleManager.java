@@ -17,9 +17,11 @@ import net.minecraft.client.entity.particle.BlockParticle;
 import net.minecraft.client.entity.particle.CloudParticle;
 import net.minecraft.client.entity.particle.CriticalHitParticle;
 import net.minecraft.client.entity.particle.DepthSuspendParticle;
+import net.minecraft.client.entity.particle.DragonBreathParticle;
 import net.minecraft.client.entity.particle.EmitterParticle;
 import net.minecraft.client.entity.particle.EmotionParticle;
 import net.minecraft.client.entity.particle.EnchantingParticle;
+import net.minecraft.client.entity.particle.EndRodParticle;
 import net.minecraft.client.entity.particle.ExplosionParticle;
 import net.minecraft.client.entity.particle.FireworksParticles;
 import net.minecraft.client.entity.particle.FlameParticle;
@@ -129,6 +131,8 @@ public class ParticleManager {
         this.register(ParticleType.EXPLOSION_LARGE.getId(), new LargeExplosionParticle.Factory());
         this.register(ParticleType.FIREWORKS_SPARK.getId(), new FireworksParticles.Factory());
         this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle.Factory());
+        this.register(ParticleType.DRAGON_BREATH.getId(), new DragonBreathParticle.Factory());
+        this.register(ParticleType.END_ROD.getId(), new EndRodParticle.Factory());
     }
 
     public void register(int i, ParticleFactory particleFactory) {

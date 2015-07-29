@@ -15,6 +15,8 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class BannerItem extends BlockItem {
@@ -27,26 +29,36 @@ public class BannerItem extends BlockItem {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (direction == Direction.DOWN) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         blockPos = blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         if (direction == Direction.UP) {
@@ -62,7 +74,7 @@ public class BannerItem extends BlockItem {
             ((BannerBlockEntity)blockEntity).set(itemStack);
         }
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Override

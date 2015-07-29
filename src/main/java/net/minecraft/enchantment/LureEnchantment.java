@@ -1,10 +1,10 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.EquipmentSlot;
 
 public class LureEnchantment extends Enchantment {
-    protected LureEnchantment(int i, Identifier identifier, int j, EnchantmentCategory enchantmentCategory) {
-        super(i, identifier, j, enchantmentCategory);
+    protected LureEnchantment(Enchantment.Rarity rarity, EnchantmentCategory enchantmentCategory, EquipmentSlot... equipmentSlots) {
+        super(rarity, enchantmentCategory, equipmentSlots);
         this.setKey("fishingSpeed");
     }
 

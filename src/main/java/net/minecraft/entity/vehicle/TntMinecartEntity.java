@@ -8,7 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -57,13 +57,13 @@ public class TntMinecartEntity extends MinecartEntity {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         Entity entity = damageSource.getSource();
-        if (entity instanceof ArrowEntity) {
-            ArrowEntity arrowEntity = (ArrowEntity)entity;
-            if (arrowEntity.isOnFire()) {
+        if (entity instanceof AbstractArrowEntity) {
+            AbstractArrowEntity abstractArrowEntity = (AbstractArrowEntity)entity;
+            if (abstractArrowEntity.isOnFire()) {
                 this.explode(
-                    arrowEntity.velocityX * arrowEntity.velocityX
-                        + arrowEntity.velocityY * arrowEntity.velocityY
-                        + arrowEntity.velocityZ * arrowEntity.velocityZ
+                    abstractArrowEntity.velocityX * abstractArrowEntity.velocityX
+                        + abstractArrowEntity.velocityY * abstractArrowEntity.velocityY
+                        + abstractArrowEntity.velocityZ * abstractArrowEntity.velocityZ
                 );
             }
         }

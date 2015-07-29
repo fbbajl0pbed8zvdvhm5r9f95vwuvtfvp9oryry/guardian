@@ -6,6 +6,7 @@ import java.io.DataOutput;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 import net.minecraft.util.crash.CrashException;
@@ -72,6 +73,17 @@ public class NbtCompound extends NbtElement {
 
     public void putLong(String string, long l) {
         this.elements.put(string, new NbtLong(l));
+    }
+
+    public void putUuid(String string, UUID uUID) {
+        this.putLong(string + "Most", uUID.getMostSignificantBits());
+        this.putLong(string + "Least", uUID.getLeastSignificantBits());
+    }
+
+    public UUID getUuid(String string) {
+        return this.contains(string + "Most", 99) && this.contains(string + "Least", 99)
+            ? new UUID(this.getLong(string + "Most"), this.getLong(string + "Least"))
+            : null;
     }
 
     public void putFloat(String string, float f) {

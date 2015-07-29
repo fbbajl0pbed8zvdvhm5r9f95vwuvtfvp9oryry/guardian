@@ -13,6 +13,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -21,9 +22,13 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CreeperEntity extends MonsterEntity {
+    private static final int FUSE_SPEED = SyncedData.registerEntity(CreeperEntity.class);
+    private static final int CHARGED = SyncedData.registerEntity(CreeperEntity.class);
+    private static final int IGNITED = SyncedData.registerEntity(CreeperEntity.class);
     private int lastFuse;
     private int fuse;
     private int fuseTime = 30;
@@ -66,15 +71,15 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, (byte)-1);
-        this.syncedData.register(17, (byte)0);
-        this.syncedData.register(18, (byte)0);
+        this.syncedData.register(FUSE_SPEED, Byte.valueOf((byte)-1));
+        this.syncedData.register(CHARGED, Byte.valueOf((byte)0));
+        this.syncedData.register(IGNITED, Byte.valueOf((byte)0));
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        if (this.syncedData.getByte(17) == 1) {
+        if (this.syncedData.getByte(CHARGED) == 1) {
             nbtCompound.putBoolean("powered", true);
         }
 
@@ -86,7 +91,7 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.syncedData.update(17, (byte)(nbtCompound.getBoolean("powered") ? 1 : 0));
+        this.syncedData.update(CHARGED, (byte)(nbtCompound.getBoolean("powered") ? 1 : 0));
         if (nbtCompound.contains("Fuse", 99)) {
             this.fuseTime = nbtCompound.getShort("Fuse");
         }
@@ -160,7 +165,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean isCharged() {
-        return this.syncedData.getByte(17) == 1;
+        return this.syncedData.getByte(CHARGED) == 1;
     }
 
     @Environment(EnvType.CLIENT)
@@ -174,25 +179,24 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public int getFuseDirection() {
-        return this.syncedData.getByte(16);
+        return this.syncedData.getByte(FUSE_SPEED);
     }
 
     public void setFuseDirection(int i) {
-        this.syncedData.update(16, (byte)i);
+        this.syncedData.update(FUSE_SPEED, (byte)i);
     }
 
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         super.struckByLightning(lightningBoltEntity);
-        this.syncedData.update(17, (byte)1);
+        this.syncedData.update(CHARGED, (byte)1);
     }
 
     @Override
-    protected boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
             this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
-            playerEntity.swingArm();
+            playerEntity.swingArm(interactionHand);
             if (!this.world.isClient) {
                 this.setIgnited();
                 itemStack.takeDamageAndBreak(1, playerEntity);
@@ -200,7 +204,7 @@ public class CreeperEntity extends MonsterEntity {
             }
         }
 
-        return super.interactMob(playerEntity);
+        return super.interactMob(playerEntity, interactionHand, itemStack);
     }
 
     private void explode() {
@@ -213,11 +217,11 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean getIgnited() {
-        return this.syncedData.getByte(18) != 0;
+        return this.syncedData.getByte(IGNITED) != 0;
     }
 
     public void setIgnited() {
-        this.syncedData.update(18, (byte)1);
+        this.syncedData.update(IGNITED, (byte)1);
     }
 
     public boolean shouldDropMobHead() {

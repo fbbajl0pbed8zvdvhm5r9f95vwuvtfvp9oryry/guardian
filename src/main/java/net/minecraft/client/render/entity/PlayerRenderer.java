@@ -11,8 +11,10 @@ import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.StuckArrowLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
 import net.minecraft.client.render.model.PlayerModelPart;
+import net.minecraft.client.render.model.entity.HumanoidModel;
 import net.minecraft.client.render.model.entity.PlayerModel;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.UseAction;
 import net.minecraft.resource.Identifier;
@@ -62,7 +64,8 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             playerModel.head.visible = true;
             playerModel.hat.visible = true;
         } else {
-            ItemStack itemStack = clientPlayerEntity.inventory.getSelectedItem();
+            ItemStack itemStack = clientPlayerEntity.getItemInMainHand();
+            ItemStack itemStack2 = clientPlayerEntity.getItemInOffHand();
             playerModel.setVisible(true);
             playerModel.hat.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.HAT);
             playerModel.jacket.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.JACKET);
@@ -70,21 +73,37 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             playerModel.rightPants.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_PANTS_LEG);
             playerModel.leftSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.LEFT_SLEEVE);
             playerModel.rightSleeve.visible = clientPlayerEntity.isModelPartVisible(PlayerModelPart.RIGHT_SLEEVE);
-            playerModel.itemInLeftHand = 0;
-            playerModel.aimingBow = false;
             playerModel.sneaking = clientPlayerEntity.isSneaking();
-            if (itemStack == null) {
-                playerModel.itemInRightHand = 0;
-            } else {
-                playerModel.itemInRightHand = 1;
-                if (clientPlayerEntity.getItemUseTimer() > 0) {
+            HumanoidModel.ArmPose armPose = HumanoidModel.ArmPose.EMPTY;
+            HumanoidModel.ArmPose armPose2 = HumanoidModel.ArmPose.EMPTY;
+            if (itemStack != null) {
+                armPose = HumanoidModel.ArmPose.ITEM;
+                if (clientPlayerEntity.getItemInUseDuration() > 0) {
                     UseAction useAction = itemStack.getUseAction();
                     if (useAction == UseAction.BLOCK) {
-                        playerModel.itemInRightHand = 3;
+                        armPose = HumanoidModel.ArmPose.BLOCK;
                     } else if (useAction == UseAction.BOW) {
-                        playerModel.aimingBow = true;
+                        armPose = HumanoidModel.ArmPose.BOW_AND_ARROW;
                     }
                 }
+            }
+
+            if (itemStack2 != null) {
+                armPose2 = HumanoidModel.ArmPose.ITEM;
+                if (clientPlayerEntity.getItemInUseDuration() > 0) {
+                    UseAction useAction2 = itemStack2.getUseAction();
+                    if (useAction2 == UseAction.BLOCK) {
+                        armPose2 = HumanoidModel.ArmPose.BLOCK;
+                    }
+                }
+            }
+
+            if (clientPlayerEntity.getMainArm() == Arm.RIGHT) {
+                playerModel.rightArmPose = armPose;
+                playerModel.leftArmPose = armPose2;
+            } else {
+                playerModel.rightArmPose = armPose2;
+                playerModel.leftArmPose = armPose;
             }
         }
     }
@@ -103,40 +122,48 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         GlStateManager.scalef(g, g, g);
     }
 
-    protected void renderNameTag(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, String string, float g, double h) {
-        if (h < 100.0) {
+    protected void renderNameTag(ClientPlayerEntity clientPlayerEntity, double d, double e, double f, String string, double g) {
+        if (g < 100.0) {
             Scoreboard scoreboard = clientPlayerEntity.getScoreboard();
             ScoreboardObjective scoreboardObjective = scoreboard.getDisplayObjective(2);
             if (scoreboardObjective != null) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(clientPlayerEntity.getName(), scoreboardObjective);
                 this.renderNameTag(clientPlayerEntity, scoreboardScore.get() + " " + scoreboardObjective.getDisplayName(), d, e, f, 64);
-                e += this.getTextRenderer().fontHeight * 1.15F * g;
+                e += this.getTextRenderer().fontHeight * 1.15F * 0.025F;
             }
         }
 
-        super.renderNameTag(clientPlayerEntity, d, e, f, string, g, h);
+        super.renderNameTag(clientPlayerEntity, d, e, f, string, g);
     }
 
     public void renderRightHand(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
         GlStateManager.color3f(f, f, f);
+        float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.sneaking = false;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
-        playerModel.renderRightArm();
+        playerModel.rightArm.rotationX = 0.0F;
+        playerModel.rightArm.render(0.0625F);
+        playerModel.rightSleeve.rotationX = 0.0F;
+        playerModel.rightSleeve.render(0.0625F);
     }
 
     public void renderPlayerLeftHandModel(ClientPlayerEntity clientPlayerEntity) {
         float f = 1.0F;
         GlStateManager.color3f(f, f, f);
+        float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
         playerModel.sneaking = false;
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
-        playerModel.renderLeftArm();
+        playerModel.leftArm.rotationX = 0.0F;
+        playerModel.leftArm.render(0.0625F);
+        playerModel.leftSleeve.rotationX = 0.0F;
+        playerModel.leftSleeve.render(0.0625F);
     }
 
     protected void applyTranslation(ClientPlayerEntity clientPlayerEntity, double d, double e, double f) {

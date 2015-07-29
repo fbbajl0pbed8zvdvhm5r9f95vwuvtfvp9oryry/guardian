@@ -1,5 +1,6 @@
 package net.minecraft.util.registry;
 
+import java.util.Random;
 import org.apache.commons.lang3.Validate;
 
 public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
@@ -24,6 +25,18 @@ public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
     }
 
     @Override
+    public int getId(V object) {
+        int i = super.getId(object);
+        return i == -1 ? super.getId(this.defaultValue) : i;
+    }
+
+    @Override
+    public K getKey(V object) {
+        K object2 = super.getKey(object);
+        return object2 == null ? this.defaultKey : object2;
+    }
+
+    @Override
     public V get(K object) {
         V object2 = super.get(object);
         return object2 == null ? this.defaultValue : object2;
@@ -32,6 +45,12 @@ public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
     @Override
     public V get(int i) {
         V object = super.get(i);
+        return object == null ? this.defaultValue : object;
+    }
+
+    @Override
+    public V getRandom(Random random) {
+        V object = super.getRandom(random);
         return object == null ? this.defaultValue : object;
     }
 }

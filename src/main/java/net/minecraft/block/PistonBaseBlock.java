@@ -11,7 +11,6 @@ import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
@@ -23,8 +22,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public class PistonBaseBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+public class PistonBaseBlock extends FacingBlock {
     public static final BooleanProperty EXTENDED = BooleanProperty.of("extended");
     private final boolean sticky;
 
@@ -374,6 +372,16 @@ public class PistonBaseBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

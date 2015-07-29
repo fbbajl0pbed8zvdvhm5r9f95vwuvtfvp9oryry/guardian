@@ -1,5 +1,6 @@
 package net.minecraft.enchantment;
 
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BowItem;
 import net.minecraft.item.FishingRodItem;
@@ -34,14 +35,14 @@ public enum EnchantmentCategory {
                 return true;
             } else {
                 ArmorItem armorItem = (ArmorItem)item;
-                if (armorItem.slot == 0) {
+                if (armorItem.slot == EquipmentSlot.HEAD) {
                     return this == ARMOR_HEAD;
-                } else if (armorItem.slot == 2) {
+                } else if (armorItem.slot == EquipmentSlot.LEGS) {
                     return this == ARMOR_LEGS;
-                } else if (armorItem.slot == 1) {
+                } else if (armorItem.slot == EquipmentSlot.CHEST) {
                     return this == ARMOR_TORSO;
                 } else {
-                    return armorItem.slot == 3 ? this == ARMOR_FEET : false;
+                    return armorItem.slot == EquipmentSlot.FEET ? this == ARMOR_FEET : false;
                 }
             }
         } else if (item instanceof SwordItem) {

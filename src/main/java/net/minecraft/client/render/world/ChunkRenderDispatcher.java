@@ -58,9 +58,9 @@ public class ChunkRenderDispatcher {
     public boolean runTasksUntil(long l) {
         boolean bl = false;
 
-        long m;
+        boolean bl2;
         do {
-            boolean bl2 = false;
+            bl2 = false;
             synchronized (this.pendingUploads) {
                 if (!this.pendingUploads.isEmpty()) {
                     this.pendingUploads.poll().run();
@@ -68,13 +68,7 @@ public class ChunkRenderDispatcher {
                     bl = true;
                 }
             }
-
-            if (l == 0L || !bl2) {
-                break;
-            }
-
-            m = l - System.nanoTime();
-        } while (m >= 0L);
+        } while (l != 0L && bl2 && l >= System.nanoTime());
 
         return bl;
     }

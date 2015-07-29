@@ -44,6 +44,7 @@ public class SmeltingManager {
         this.register(Items.POTATO, new ItemStack(Items.BAKED_POTATO), 0.35F);
         this.register(Blocks.NETHERRACK, new ItemStack(Items.NETHERBRICK), 0.1F);
         this.register(new ItemStack(Blocks.SPONGE, 1, 1), new ItemStack(Blocks.SPONGE, 1, 0), 0.15F);
+        this.register(Items.CHORUS_FRUIT, new ItemStack(Items.CHORUS_FRUIT_POPPED), 0.1F);
 
         for (FishItem.Type type : FishItem.Type.values()) {
             if (type.canBeCooked()) {

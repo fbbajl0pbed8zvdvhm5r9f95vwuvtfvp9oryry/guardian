@@ -10,6 +10,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.model.Model;
+import net.minecraft.client.render.model.block.entity.DragonSkullModel;
 import net.minecraft.client.render.model.block.entity.HumanoidSkullModel;
 import net.minecraft.client.render.model.block.entity.SkullModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -24,14 +25,25 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
     private static final Identifier WITHER_SKELETON_LOCATION = new Identifier("textures/entity/skeleton/wither_skeleton.png");
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
     private static final Identifier CREEPER_LOCATION = new Identifier("textures/entity/creeper/creeper.png");
+    private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
+    private final DragonSkullModel dragonModel = new DragonSkullModel(0.0F);
     public static SkullRenderer INSTANCE;
     private final SkullModel model = new SkullModel(0, 0, 64, 32);
     private final SkullModel humanoidModel = new HumanoidSkullModel();
 
     public void render(SkullBlockEntity skullBlockEntity, double d, double e, double f, float g, int i) {
         Direction direction = Direction.byId(skullBlockEntity.getBlockMetadata() & 7);
+        float h = skullBlockEntity.getAnimationTicks(g);
         this.render(
-            (float)d, (float)e, (float)f, direction, skullBlockEntity.getRotation() * 360 / 16.0F, skullBlockEntity.getType(), skullBlockEntity.getProfile(), i
+            (float)d,
+            (float)e,
+            (float)f,
+            direction,
+            skullBlockEntity.getRotation() * 360 / 16.0F,
+            skullBlockEntity.getType(),
+            skullBlockEntity.getProfile(),
+            i,
+            h
         );
     }
 
@@ -41,7 +53,7 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         INSTANCE = this;
     }
 
-    public void render(float f, float g, float h, Direction direction, float i, int j, GameProfile gameProfile, int k) {
+    public void render(float f, float g, float h, Direction direction, float i, int j, GameProfile gameProfile, int k, float l) {
         Model model = this.model;
         if (k >= 0) {
             this.bindTexture(MINING_PROGRESS_LOCATIONS[k]);
@@ -81,6 +93,10 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
                     break;
                 case 4:
                     this.bindTexture(CREEPER_LOCATION);
+                    break;
+                case 5:
+                    this.bindTexture(DRAGON_LOCATION);
+                    model = this.dragonModel;
             }
         }
 
@@ -108,11 +124,11 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
             GlStateManager.translatef(f + 0.5F, g, h + 0.5F);
         }
 
-        float l = 0.0625F;
+        float m = 0.0625F;
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
-        model.render(null, 0.0F, 0.0F, 0.0F, i, 0.0F, l);
+        model.render(null, l, 0.0F, 0.0F, i, 0.0F, m);
         GlStateManager.popMatrix();
         if (k >= 0) {
             GlStateManager.matrixMode(5890);

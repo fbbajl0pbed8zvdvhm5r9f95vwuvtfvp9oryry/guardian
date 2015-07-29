@@ -1,5 +1,8 @@
 package net.minecraft.world;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
+import java.util.Map.Entry;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,6 +10,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldData {
@@ -46,6 +50,7 @@ public class WorldData {
     private double borderDamagePerBlock = 0.2;
     private int borderWarningBlocks = 5;
     private int borderWarningTime = 15;
+    private final Map<DimensionType, NbtCompound> dimensionData = Maps.newEnumMap(DimensionType.class);
     private GameRules gameRules = new GameRules();
 
     protected WorldData() {
@@ -163,6 +168,14 @@ public class WorldData {
         if (nbtCompound.contains("BorderWarningTime", 99)) {
             this.borderWarningTime = nbtCompound.getInt("BorderWarningTime");
         }
+
+        if (nbtCompound.contains("DimensionData", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("DimensionData");
+
+            for (String string2 : nbtCompound2.getKeys()) {
+                this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound2.getCompound(string2));
+            }
+        }
     }
 
     public WorldData(WorldSettings worldSettings, String string) {
@@ -271,6 +284,13 @@ public class WorldData {
 
         nbtCompound.putBoolean("DifficultyLocked", this.difficultyLocked);
         nbtCompound.put("GameRules", this.gameRules.toNbt());
+        NbtCompound nbtCompound3 = new NbtCompound();
+
+        for (Entry<DimensionType, NbtCompound> entry : this.dimensionData.entrySet()) {
+            nbtCompound3.put(String.valueOf(entry.getKey().getId()), entry.getValue());
+        }
+
+        nbtCompound.put("DimensionData", nbtCompound3);
         if (nbtCompound2 != null) {
             nbtCompound.put("Player", nbtCompound2);
         }
@@ -629,6 +649,15 @@ public class WorldData {
                 }
             }
         );
+    }
+
+    public NbtCompound getDimensionData(DimensionType dimensionType) {
+        NbtCompound nbtCompound = this.dimensionData.get(dimensionType);
+        return nbtCompound == null ? new NbtCompound() : nbtCompound;
+    }
+
+    public void setDimensionData(DimensionType dimensionType, NbtCompound nbtCompound) {
+        this.dimensionData.put(dimensionType, nbtCompound);
     }
 }
 

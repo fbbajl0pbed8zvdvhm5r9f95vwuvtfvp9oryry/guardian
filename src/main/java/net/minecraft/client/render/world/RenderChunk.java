@@ -134,7 +134,7 @@ public class RenderChunk {
                     BlockEntityRenderer<BlockEntity> blockEntityRenderer = BlockEntityRenderDispatcher.INSTANCE.getRenderer(blockEntity);
                     if (blockEntity != null && blockEntityRenderer != null) {
                         compiledChunk.addRenderableBlockEntity(blockEntity);
-                        if (blockEntityRenderer.shouldRenderOffScreen()) {
+                        if (blockEntityRenderer.shouldRenderOffScreen(blockEntity)) {
                             set.add(blockEntity);
                         }
                     }

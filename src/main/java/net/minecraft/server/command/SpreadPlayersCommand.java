@@ -58,7 +58,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
             String string = strings[i++];
             if (TargetSelector.isValid(string)) {
                 List<Entity> list2 = TargetSelector.select(commandSource, string, Entity.class);
-                if (list2.size() == 0) {
+                if (list2.isEmpty()) {
                     throw new EntityNotFoundException();
                 }
 

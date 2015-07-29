@@ -24,7 +24,7 @@ public abstract class StructureFeature extends Generator {
     public abstract String getName();
 
     @Override
-    protected final void place(World world, final int i, final int j, int k, int l, BlockStateStorage blockStateStorage) {
+    protected final synchronized void place(World world, final int i, final int j, int k, int l, BlockStateStorage blockStateStorage) {
         this.loadSavedData(world);
         if (!this.structures.containsKey(ChunkPos.toLong(i, j))) {
             this.random.nextInt();
@@ -33,7 +33,9 @@ public abstract class StructureFeature extends Generator {
                 if (this.isFeatureChunk(i, j)) {
                     StructureStart structureStart = this.createStructure(i, j);
                     this.structures.put(ChunkPos.toLong(i, j), structureStart);
-                    this.saveStructure(i, j, structureStart);
+                    if (structureStart.isValid()) {
+                        this.saveStructure(i, j, structureStart);
+                    }
                 }
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Exception preparing structure feature");
@@ -59,7 +61,7 @@ public abstract class StructureFeature extends Generator {
         }
     }
 
-    public boolean place(World world, Random random, ChunkPos chunkPos) {
+    public synchronized boolean place(World world, Random random, ChunkPos chunkPos) {
         this.loadSavedData(world);
         int i = (chunkPos.x << 4) + 8;
         int j = (chunkPos.z << 4) + 8;

@@ -8,6 +8,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.FishingBobberEntity;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -38,7 +39,7 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
         float p = 0.5F;
         float q = 0.5F;
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(-this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_NORMAL);
         bufferBuilder.vertex(-0.5, -0.5, 0.0).texture(0.0625, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
         bufferBuilder.vertex(0.5, -0.5, 0.0).texture(0.125, 0.1875).normal(0.0F, 1.0F, 0.0F).nextVertex();
@@ -48,9 +49,10 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
         GlStateManager.disableRescaleNormal();
         GlStateManager.popMatrix();
         if (fishingBobberEntity.thrower != null) {
-            float r = fishingBobberEntity.thrower.getAttackAnimationProgress(h);
-            float s = MathHelper.sin(MathHelper.sqrt(r) * (float) Math.PI);
-            Vec3d vec3d = new Vec3d(-0.36, 0.03, 0.35);
+            int r = fishingBobberEntity.thrower.getMainArm() == Arm.RIGHT ? 1 : -1;
+            float s = fishingBobberEntity.thrower.getAttackAnimationProgress(h);
+            float t = MathHelper.sin(MathHelper.sqrt(s) * (float) Math.PI);
+            Vec3d vec3d = new Vec3d(r * -0.36, 0.03, 0.35);
             vec3d = vec3d.rotateX(
                 -(fishingBobberEntity.thrower.lastPitch + (fishingBobberEntity.thrower.pitch - fishingBobberEntity.thrower.lastPitch) * h)
                     * (float) Math.PI
@@ -59,40 +61,40 @@ public class FishingBobberRenderer extends EntityRenderer<FishingBobberEntity> {
             vec3d = vec3d.rotateY(
                 -(fishingBobberEntity.thrower.lastYaw + (fishingBobberEntity.thrower.yaw - fishingBobberEntity.thrower.lastYaw) * h) * (float) Math.PI / 180.0F
             );
-            vec3d = vec3d.rotateY(s * 0.5F);
-            vec3d = vec3d.rotateX(-s * 0.7F);
-            double t = fishingBobberEntity.thrower.lastX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.lastX) * h + vec3d.x;
-            double u = fishingBobberEntity.thrower.lastY + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.lastY) * h + vec3d.y;
-            double v = fishingBobberEntity.thrower.lastZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.lastZ) * h + vec3d.z;
-            double w = fishingBobberEntity.thrower.getEyeHeight();
+            vec3d = vec3d.rotateY(t * 0.5F);
+            vec3d = vec3d.rotateX(-t * 0.7F);
+            double u = fishingBobberEntity.thrower.lastX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.lastX) * h + vec3d.x;
+            double v = fishingBobberEntity.thrower.lastY + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.lastY) * h + vec3d.y;
+            double w = fishingBobberEntity.thrower.lastZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.lastZ) * h + vec3d.z;
+            double x = fishingBobberEntity.thrower.getEyeHeight();
             if (this.dispatcher.options != null && this.dispatcher.options.perspective > 0 || fishingBobberEntity.thrower != Minecraft.getInstance().player) {
-                float x = (fishingBobberEntity.thrower.lastBodyYaw + (fishingBobberEntity.thrower.bodyYaw - fishingBobberEntity.thrower.lastBodyYaw) * h)
+                float y = (fishingBobberEntity.thrower.lastBodyYaw + (fishingBobberEntity.thrower.bodyYaw - fishingBobberEntity.thrower.lastBodyYaw) * h)
                     * (float) Math.PI
                     / 180.0F;
-                double y = MathHelper.sin(x);
-                double z = MathHelper.cos(x);
-                double ab = 0.35;
-                double bb = 0.8;
-                t = fishingBobberEntity.thrower.lastX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.lastX) * h - z * 0.35 - y * 0.8;
-                u = fishingBobberEntity.thrower.lastY + w + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.lastY) * h - 0.45;
-                v = fishingBobberEntity.thrower.lastZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.lastZ) * h - y * 0.35 + z * 0.8;
-                w = fishingBobberEntity.thrower.isSneaking() ? -0.1875 : 0.0;
+                double z = MathHelper.sin(y);
+                double ab = MathHelper.cos(y);
+                double bb = r * 0.35;
+                double cb = 0.8;
+                u = fishingBobberEntity.thrower.lastX + (fishingBobberEntity.thrower.x - fishingBobberEntity.thrower.lastX) * h - ab * bb - z * 0.8;
+                v = fishingBobberEntity.thrower.lastY + x + (fishingBobberEntity.thrower.y - fishingBobberEntity.thrower.lastY) * h - 0.45;
+                w = fishingBobberEntity.thrower.lastZ + (fishingBobberEntity.thrower.z - fishingBobberEntity.thrower.lastZ) * h - z * bb + ab * 0.8;
+                x = fishingBobberEntity.thrower.isSneaking() ? -0.1875 : 0.0;
             }
 
-            double cb = fishingBobberEntity.lastX + (fishingBobberEntity.x - fishingBobberEntity.lastX) * h;
-            double db = fishingBobberEntity.lastY + (fishingBobberEntity.y - fishingBobberEntity.lastY) * h + 0.25;
-            double eb = fishingBobberEntity.lastZ + (fishingBobberEntity.z - fishingBobberEntity.lastZ) * h;
-            double fb = (float)(t - cb);
-            double gb = (float)(u - db) + w;
-            double hb = (float)(v - eb);
+            double db = fishingBobberEntity.lastX + (fishingBobberEntity.x - fishingBobberEntity.lastX) * h;
+            double eb = fishingBobberEntity.lastY + (fishingBobberEntity.y - fishingBobberEntity.lastY) * h + 0.25;
+            double fb = fishingBobberEntity.lastZ + (fishingBobberEntity.z - fishingBobberEntity.lastZ) * h;
+            double gb = (float)(u - db);
+            double hb = (float)(v - eb) + x;
+            double ib = (float)(w - fb);
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             bufferBuilder.begin(3, DefaultVertexFormat.POSITION_COLOR);
-            int ib = 16;
+            int jb = 16;
 
-            for (int jb = 0; jb <= 16; jb++) {
-                float kb = jb / 16.0F;
-                bufferBuilder.vertex(d + fb * kb, e + gb * (kb * kb + kb) * 0.5 + 0.25, f + hb * kb).color(0, 0, 0, 255).nextVertex();
+            for (int kb = 0; kb <= 16; kb++) {
+                float lb = kb / 16.0F;
+                bufferBuilder.vertex(d + gb * lb, e + hb * (lb * lb + lb) * 0.5 + 0.25, f + ib * lb).color(0, 0, 0, 255).nextVertex();
             }
 
             tesselator.end();

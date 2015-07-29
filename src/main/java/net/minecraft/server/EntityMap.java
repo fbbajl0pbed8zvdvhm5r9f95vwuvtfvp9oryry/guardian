@@ -21,12 +21,13 @@ import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.mob.monster.boss.WitherEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -66,7 +67,7 @@ public class EntityMap {
             }
         } else if (entity instanceof FishingBobberEntity) {
             this.startTracking(entity, 64, 5, true);
-        } else if (entity instanceof ArrowEntity) {
+        } else if (entity instanceof AbstractArrowEntity) {
             this.startTracking(entity, 64, 20, false);
         } else if (entity instanceof SmallFireballEntity) {
             this.startTracking(entity, 64, 10, false);
@@ -96,6 +97,8 @@ public class EntityMap {
             this.startTracking(entity, 64, 3, true);
         } else if (entity instanceof WitherEntity) {
             this.startTracking(entity, 80, 3, false);
+        } else if (entity instanceof ShulkerBulletEntity) {
+            this.startTracking(entity, 80, 3, true);
         } else if (entity instanceof BatEntity) {
             this.startTracking(entity, 80, 3, false);
         } else if (entity instanceof EnderDragonEntity) {

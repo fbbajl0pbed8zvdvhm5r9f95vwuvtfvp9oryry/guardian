@@ -313,12 +313,14 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public void afterMinedByPlayer(World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity) {
-        if (!world.isClient && playerEntity.getItemInHand() != null && playerEntity.getItemInHand().getItem() == Items.SHEARS) {
+    public void afterMinedByPlayer(
+        World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
+    ) {
+        if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
             playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
             dropItem(world, blockPos, new ItemStack(Blocks.VINE, 1, 0));
         } else {
-            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity);
+            super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);
         }
     }
 
@@ -358,6 +360,49 @@ public class VineBlock extends Block {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, UP, NORTH, EAST, SOUTH, WEST);
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case CLOCKWISE_180:
+                return blockState.set(NORTH, blockState.get(SOUTH))
+                    .set(EAST, blockState.get(WEST))
+                    .set(SOUTH, blockState.get(NORTH))
+                    .set(WEST, blockState.get(EAST));
+            case COUNTERCLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(EAST))
+                    .set(EAST, blockState.get(SOUTH))
+                    .set(SOUTH, blockState.get(WEST))
+                    .set(WEST, blockState.get(NORTH));
+            case CLOCKWISE_90:
+                return blockState.set(NORTH, blockState.get(WEST))
+                    .set(EAST, blockState.get(NORTH))
+                    .set(SOUTH, blockState.get(EAST))
+                    .set(WEST, blockState.get(SOUTH));
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (mirror) {
+            case LEFT_RIGHT:
+                return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
+            case FRONT_BACK:
+                return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
+            default:
+                return super.mirror(blockState, mirror);
+        }
     }
 
     public static BooleanProperty getPropertyForDirection(Direction direction) {

@@ -17,6 +17,9 @@ import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class WrittenBookItem extends Item {
@@ -69,14 +72,14 @@ public class WrittenBookItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (!world.isClient) {
             this.resolvePages(itemStack, playerEntity);
         }
 
         playerEntity.openEditBookScreen(itemStack);
         playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return itemStack;
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
     private void resolvePages(ItemStack itemStack, PlayerEntity playerEntity) {
@@ -102,7 +105,7 @@ public class WrittenBookItem extends Item {
                     }
 
                     nbtCompound.put("pages", nbtList);
-                    if (playerEntity instanceof ServerPlayerEntity && playerEntity.getItemInHand() == itemStack) {
+                    if (playerEntity instanceof ServerPlayerEntity && playerEntity.getItemInMainHand() == itemStack) {
                         InventorySlot inventorySlot = playerEntity.menu.getSlot(playerEntity.inventory, playerEntity.inventory.selectedSlot);
                         ((ServerPlayerEntity)playerEntity).networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, inventorySlot.index, itemStack));
                     }

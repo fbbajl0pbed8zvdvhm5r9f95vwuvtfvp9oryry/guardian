@@ -11,6 +11,7 @@ import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -31,6 +32,12 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 public abstract class MinecartEntity extends Entity implements Nameable {
+    private static final int DAMAGE_WOBBLE_TICKS = SyncedData.registerEntity(MinecartEntity.class);
+    private static final int DAMAGE_WOBBLE_SIDE = SyncedData.registerEntity(MinecartEntity.class);
+    private static final int DAMAGE_WOBBLE_STRENGTH = SyncedData.registerEntity(MinecartEntity.class);
+    private static final int CUSTOM_BLOCK_ID = SyncedData.registerEntity(MinecartEntity.class);
+    private static final int CUSTOM_BLOCK_OFFSET = SyncedData.registerEntity(MinecartEntity.class);
+    private static final int CUSTOM_BLOCK_PRESENT = SyncedData.registerEntity(MinecartEntity.class);
     private boolean flipped;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
@@ -90,12 +97,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(17, new Integer(0));
-        this.syncedData.register(18, new Integer(1));
-        this.syncedData.register(19, new Float(0.0F));
-        this.syncedData.register(20, new Integer(0));
-        this.syncedData.register(21, new Integer(6));
-        this.syncedData.register(22, (byte)0);
+        this.syncedData.register(DAMAGE_WOBBLE_TICKS, new Integer(0));
+        this.syncedData.register(DAMAGE_WOBBLE_SIDE, new Integer(1));
+        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, new Float(0.0F));
+        this.syncedData.register(CUSTOM_BLOCK_ID, new Integer(0));
+        this.syncedData.register(CUSTOM_BLOCK_OFFSET, new Integer(6));
+        this.syncedData.register(CUSTOM_BLOCK_PRESENT, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -213,7 +220,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                         this.portalTime = i;
                         this.portalCooldown = this.getPortalCooldown();
                         int j;
-                        if (this.world.dimension.getId() == -1) {
+                        if (this.world.dimension.getType().getId() == -1) {
                             j = 0;
                         } else {
                             j = -1;
@@ -632,7 +639,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.setDisplayBlockOffset(nbtCompound.getInt("DisplayOffset"));
         }
 
-        if (nbtCompound.contains("CustomName", 8) && nbtCompound.getString("CustomName").length() > 0) {
+        if (nbtCompound.contains("CustomName", 8) && !nbtCompound.getString("CustomName").isEmpty()) {
             this.customName = nbtCompound.getString("CustomName");
         }
     }
@@ -648,7 +655,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             nbtCompound.putInt("DisplayOffset", this.getDisplayBlockOffset());
         }
 
-        if (this.customName != null && this.customName.length() > 0) {
+        if (this.customName != null && !this.customName.isEmpty()) {
             nbtCompound.putString("CustomName", this.customName);
         }
     }
@@ -738,7 +745,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public void setDamage(float f) {
-        this.syncedData.update(19, f);
+        this.syncedData.update(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -764,29 +771,29 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public float getDamage() {
-        return this.syncedData.getFloat(19);
+        return this.syncedData.getFloat(DAMAGE_WOBBLE_STRENGTH);
     }
 
     public void setDamagedTimer(int i) {
-        this.syncedData.update(17, i);
+        this.syncedData.update(DAMAGE_WOBBLE_TICKS, i);
     }
 
     public int getDamagedTimer() {
-        return this.syncedData.getInt(17);
+        return this.syncedData.getInt(DAMAGE_WOBBLE_TICKS);
     }
 
     public void setDamagedSwingDirection(int i) {
-        this.syncedData.update(18, i);
+        this.syncedData.update(DAMAGE_WOBBLE_SIDE, i);
     }
 
     public int getDamagedSwingDirection() {
-        return this.syncedData.getInt(18);
+        return this.syncedData.getInt(DAMAGE_WOBBLE_SIDE);
     }
 
     public abstract MinecartEntity.Type getMinecartType();
 
     public BlockState getDisplayBlock() {
-        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlock() : Block.deserialize(this.getSyncedData().getInt(20));
+        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlock() : Block.deserialize(this.getSyncedData().getInt(CUSTOM_BLOCK_ID));
     }
 
     public BlockState getDefaultDisplayBlock() {
@@ -794,7 +801,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public int getDisplayBlockOffset() {
-        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlockOffset() : this.getSyncedData().getInt(21);
+        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlockOffset() : this.getSyncedData().getInt(CUSTOM_BLOCK_OFFSET);
     }
 
     public int getDefaultDisplayBlockOffset() {
@@ -802,21 +809,21 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public void setDisplayBlock(BlockState blockState) {
-        this.getSyncedData().update(20, Block.serialize(blockState));
+        this.getSyncedData().update(CUSTOM_BLOCK_ID, Block.serialize(blockState));
         this.setHasCustomDisplayBlock(true);
     }
 
     public void setDisplayBlockOffset(int i) {
-        this.getSyncedData().update(21, i);
+        this.getSyncedData().update(CUSTOM_BLOCK_OFFSET, i);
         this.setHasCustomDisplayBlock(true);
     }
 
     public boolean hasCustomDisplayBlock() {
-        return this.getSyncedData().getByte(22) == 1;
+        return this.getSyncedData().getByte(CUSTOM_BLOCK_PRESENT) == 1;
     }
 
     public void setHasCustomDisplayBlock(boolean bl) {
-        this.getSyncedData().update(22, (byte)(bl ? 1 : 0));
+        this.getSyncedData().update(CUSTOM_BLOCK_PRESENT, (byte)(bl ? 1 : 0));
     }
 
     @Override

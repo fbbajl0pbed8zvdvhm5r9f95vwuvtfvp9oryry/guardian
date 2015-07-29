@@ -422,7 +422,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.8.8";
+        String string = "Minecraft 15w31a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }
@@ -430,7 +430,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         this.drawString(this.textRenderer, string, 2, this.height - 10, -1);
         String string2 = "Copyright Mojang AB. Do not distribute!";
         this.drawString(this.textRenderer, string2, this.width - this.textRenderer.getWidth(string2) - 2, this.height - 10, -1);
-        if (this.outdatedGpuWarning != null && this.outdatedGpuWarning.length() > 0) {
+        if (this.outdatedGpuWarning != null && !this.outdatedGpuWarning.isEmpty()) {
             fill(this.x1 - 2, this.y1 - 2, this.x2 + 2, this.y2 - 1, 1428160512);
             this.drawString(this.textRenderer, this.outdatedGpuWarning, this.x1, this.y1, -1);
             this.drawString(this.textRenderer, this.warningInfo, (this.width - this.warningTextWidth) / 2, this.buttons.get(0).y - 12, -1);
@@ -443,7 +443,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     protected void mouseClicked(int i, int j, int k) {
         super.mouseClicked(i, j, k);
         synchronized (this.threadedLock) {
-            if (this.outdatedGpuWarning.length() > 0 && i >= this.x1 && i <= this.x2 && j >= this.y1 && j <= this.y2) {
+            if (!this.outdatedGpuWarning.isEmpty() && i >= this.x1 && i <= this.x2 && j >= this.y1 && j <= this.y2) {
                 ConfirmChatLinkScreen confirmChatLinkScreen = new ConfirmChatLinkScreen(this, this.warningInfoLink, 13, true);
                 confirmChatLinkScreen.noWarning();
                 this.minecraft.openScreen(confirmChatLinkScreen);

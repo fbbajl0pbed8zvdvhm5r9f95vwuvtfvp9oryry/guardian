@@ -1,7 +1,11 @@
 package net.minecraft.item;
 
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class MilkBucketItem extends Item {
@@ -11,16 +15,19 @@ public class MilkBucketItem extends Item {
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        if (!playerEntity.abilities.creativeMode) {
+    public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {
+        if (livingEntity instanceof PlayerEntity && !((PlayerEntity)livingEntity).abilities.creativeMode) {
             itemStack.size--;
         }
 
         if (!world.isClient) {
-            playerEntity.clearStatusEffects();
+            livingEntity.clearStatusEffects();
         }
 
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        if (livingEntity instanceof PlayerEntity) {
+            ((PlayerEntity)livingEntity).incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        }
+
         return itemStack.size <= 0 ? new ItemStack(Items.BUCKET) : itemStack;
     }
 
@@ -35,9 +42,9 @@ public class MilkBucketItem extends Item {
     }
 
     @Override
-    public ItemStack startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        playerEntity.setItemInUse(itemStack, this.getUseDuration(itemStack));
-        return itemStack;
+    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        playerEntity.setHandInUse(interactionHand);
+        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }
 

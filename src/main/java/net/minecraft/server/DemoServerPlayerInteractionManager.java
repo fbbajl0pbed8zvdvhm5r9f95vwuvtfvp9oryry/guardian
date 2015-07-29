@@ -6,6 +6,8 @@ import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionManager {
@@ -80,22 +82,32 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     }
 
     @Override
-    public boolean useItem(PlayerEntity playerEntity, World world, ItemStack itemStack) {
+    public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.demoEnded) {
             this.sendDemoReminder();
-            return false;
+            return InteractionResult.CANT_USE;
         } else {
-            return super.useItem(playerEntity, world, itemStack);
+            return super.useItem(playerEntity, world, itemStack, interactionHand);
         }
     }
 
     @Override
-    public boolean useBlock(PlayerEntity playerEntity, World world, ItemStack itemStack, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useBlock(
+        PlayerEntity playerEntity,
+        World world,
+        ItemStack itemStack,
+        InteractionHand interactionHand,
+        BlockPos blockPos,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (this.demoEnded) {
             this.sendDemoReminder();
-            return false;
+            return InteractionResult.CANT_USE;
         } else {
-            return super.useBlock(playerEntity, world, itemStack, blockPos, direction, f, g, h);
+            return super.useBlock(playerEntity, world, itemStack, interactionHand, blockPos, direction, f, g, h);
         }
     }
 }

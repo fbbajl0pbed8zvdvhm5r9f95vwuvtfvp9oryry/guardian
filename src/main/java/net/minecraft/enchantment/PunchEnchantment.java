@@ -1,10 +1,10 @@
 package net.minecraft.enchantment;
 
-import net.minecraft.resource.Identifier;
+import net.minecraft.entity.EquipmentSlot;
 
 public class PunchEnchantment extends Enchantment {
-    public PunchEnchantment(int i, Identifier identifier, int j) {
-        super(i, identifier, j, EnchantmentCategory.BOW);
+    public PunchEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
+        super(rarity, EnchantmentCategory.BOW, equipmentSlots);
         this.setKey("arrowKnockback");
     }
 

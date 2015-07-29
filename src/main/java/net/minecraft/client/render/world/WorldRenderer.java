@@ -67,6 +67,8 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
+import net.minecraft.item.PotionItem;
+import net.minecraft.potion.Potion;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.TypeInstanceMultiMap;
 import net.minecraft.util.crash.CrashException;
@@ -223,11 +225,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     protected boolean shouldRenderEntityOutlines() {
-        return this.entityOutlineRenderTarget != null
-            && this.entityOutline != null
-            && this.minecraft.player != null
-            && this.minecraft.player.isSpectator()
-            && this.minecraft.options.spectatorOutlinesKey.isPressed();
+        return this.entityOutlineRenderTarget != null && this.entityOutline != null && this.minecraft.player != null;
     }
 
     private void renderDarkSky() {
@@ -504,12 +502,21 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 for (int l = 0; l < list.size(); l++) {
                     Entity entity4 = list.get(l);
-                    boolean bl = this.minecraft.getCamera() instanceof LivingEntity && ((LivingEntity)this.minecraft.getCamera()).isSleeping();
-                    boolean bl2 = entity4.shouldRender(d, e, g)
-                        && (entity4.ignoreCameraFrustum || culler.isVisible(entity4.getShape()) || entity4.rider == this.minecraft.player)
-                        && entity4 instanceof PlayerEntity;
-                    if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl) && bl2) {
-                        this.entityRenderDispatcher.render(entity4, f);
+                    Entity entity5 = this.minecraft.getCamera();
+                    boolean bl = entity5 instanceof LivingEntity && ((LivingEntity)entity5).isSleeping();
+                    if (entity4 != entity5 || this.minecraft.options.perspective != 0 || bl) {
+                        boolean bl2;
+                        if (this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed()) {
+                            bl2 = entity4 instanceof PlayerEntity
+                                && (entity4.ignoreCameraFrustum || culler.isVisible(entity4.getShape()) || entity4.rider == this.minecraft.player);
+                        } else {
+                            bl2 = false;
+                        }
+
+                        boolean bl4 = entity4.shouldRender(d, e, g) && (bl2 || entity4.isGlowing());
+                        if (bl4) {
+                            this.entityRenderDispatcher.render(entity4, f);
+                        }
                     }
                 }
 
@@ -534,21 +541,21 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
                 TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
                 if (!typeInstanceMultiMap.isEmpty()) {
-                    for (Entity entity5 : typeInstanceMultiMap) {
-                        boolean bl3 = this.entityRenderDispatcher.shouldRender(entity5, culler, d, e, g) || entity5.rider == this.minecraft.player;
-                        if (bl3) {
-                            boolean bl4 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                            if (entity5 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl4
-                                || entity5.y >= 0.0 && entity5.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity5))) {
+                    for (Entity entity6 : typeInstanceMultiMap) {
+                        boolean bl5 = this.entityRenderDispatcher.shouldRender(entity6, culler, d, e, g) || entity6.rider == this.minecraft.player;
+                        if (bl5) {
+                            boolean bl6 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                            if (entity6 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl6
+                                || entity6.y >= 0.0 && entity6.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity6))) {
                                 continue;
                             }
 
                             this.renderedEntityCount++;
-                            this.entityRenderDispatcher.render(entity5, f);
+                            this.entityRenderDispatcher.render(entity6, f);
                         }
 
-                        if (!bl3 && entity5 instanceof WitherSkullEntity) {
-                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity5, f);
+                        if (!bl5 && entity6 instanceof WitherSkullEntity) {
+                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity6, f);
                         }
                     }
                 }
@@ -997,7 +1004,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     public void renderSky(float f, int i) {
-        if (this.minecraft.world.dimension.getId() == 1) {
+        if (this.minecraft.world.dimension.getType().getId() == 1) {
             this.renderEndSky();
         } else if (this.minecraft.world.dimension.isNatural()) {
             GlStateManager.disableTexture();
@@ -1190,7 +1197,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 this.renderFancyClouds(f, i);
             } else {
                 GlStateManager.disableCull();
-                float g = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * f);
+                Entity entity = this.minecraft.getCamera();
+                float g = (float)(entity.prevY + (entity.y - entity.prevY) * f);
                 int j = 32;
                 int k = 8;
                 Tesselator tesselator = Tesselator.getInstance();
@@ -1213,8 +1221,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
                 float q = 4.8828125E-4F;
                 double d = this.ticks + f;
-                double e = this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * f + d * 0.03F;
-                double r = this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * f;
+                double e = entity.lastX + (entity.x - entity.lastX) * f + d * 0.03F;
+                double r = entity.lastZ + (entity.z - entity.lastZ) * f;
                 int s = MathHelper.floor(e / 2048.0);
                 int t = MathHelper.floor(r / 2048.0);
                 e -= s * 2048;
@@ -1259,14 +1267,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     private void renderFancyClouds(float f, int i) {
         GlStateManager.disableCull();
-        float g = (float)(this.minecraft.getCamera().prevY + (this.minecraft.getCamera().y - this.minecraft.getCamera().prevY) * f);
+        Entity entity = this.minecraft.getCamera();
+        float g = (float)(entity.prevY + (entity.y - entity.prevY) * f);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         float h = 12.0F;
         float j = 4.0F;
         double d = this.ticks + f;
-        double e = (this.minecraft.getCamera().lastX + (this.minecraft.getCamera().x - this.minecraft.getCamera().lastX) * f + d * 0.03F) / 12.0;
-        double k = (this.minecraft.getCamera().lastZ + (this.minecraft.getCamera().z - this.minecraft.getCamera().lastZ) * f) / 12.0 + 0.33F;
+        double e = (entity.lastX + (entity.x - entity.lastX) * f + d * 0.03F) / 12.0;
+        double k = (entity.lastZ + (entity.z - entity.lastZ) * f) / 12.0 + 0.33F;
         float l = this.world.dimension.getCloudHeight() - g + 0.33F;
         int m = MathHelper.floor(e / 2048.0);
         int n = MathHelper.floor(k / 2048.0);
@@ -1837,15 +1846,16 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     private Particle tryAddParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
-        if (this.minecraft != null && this.minecraft.getCamera() != null && this.minecraft.particleManager != null) {
+        Entity entity = this.minecraft.getCamera();
+        if (this.minecraft != null && entity != null && this.minecraft.particleManager != null) {
             int k = this.minecraft.options.particles;
             if (k == 1 && this.world.random.nextInt(3) == 0) {
                 k = 2;
             }
 
-            double l = this.minecraft.getCamera().x - d;
-            double m = this.minecraft.getCamera().y - e;
-            double n = this.minecraft.getCamera().z - f;
+            double l = entity.x - d;
+            double m = entity.y - e;
+            double n = entity.z - f;
             if (bl) {
                 return this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
             } else {
@@ -1877,14 +1887,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         switch (i) {
             case 1013:
             case 1018:
-                if (this.minecraft.getCamera() != null) {
-                    double d = blockPos.getX() - this.minecraft.getCamera().x;
-                    double e = blockPos.getY() - this.minecraft.getCamera().y;
-                    double f = blockPos.getZ() - this.minecraft.getCamera().z;
+                Entity entity = this.minecraft.getCamera();
+                if (entity != null) {
+                    double d = blockPos.getX() - entity.x;
+                    double e = blockPos.getY() - entity.y;
+                    double f = blockPos.getZ() - entity.z;
                     double g = Math.sqrt(d * d + e * e + f * f);
-                    double h = this.minecraft.getCamera().x;
-                    double k = this.minecraft.getCamera().y;
-                    double l = this.minecraft.getCamera().z;
+                    double h = entity.x;
+                    double k = entity.y;
+                    double l = entity.z;
                     if (g > 0.0) {
                         h += d / g * 2.0;
                         k += e / g * 2.0;
@@ -2019,19 +2030,16 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         random.nextGaussian() * 0.15,
                         random.nextDouble() * 0.2,
                         random.nextGaussian() * 0.15,
-                        Item.getId(Items.POTION),
-                        j
+                        Item.getId(Items.SPLASH_POTION)
                     );
                 }
 
-                int bb = Items.POTION.getPotionColor(j);
+                Potion potion = Potion.get(j);
+                int bb = PotionItem.getColor(potion);
                 float cb = (bb >> 16 & 0xFF) / 255.0F;
                 float db = (bb >> 8 & 0xFF) / 255.0F;
                 float eb = (bb >> 0 & 0xFF) / 255.0F;
-                ParticleType particleType = ParticleType.SPELL;
-                if (Items.POTION.hasInstantPotionEffect(j)) {
-                    particleType = ParticleType.SPELL_INSTANT;
-                }
+                ParticleType particleType = potion.hasInstantEffects() ? ParticleType.SPELL_INSTANT : ParticleType.SPELL;
 
                 for (int fb = 0; fb < 100; fb++) {
                     double gb = random.nextDouble() * 4.0;
@@ -2085,6 +2093,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 break;
             case 2005:
                 DyeItem.spawnParticles(this.world, blockPos, j);
+                break;
+            case 3000:
+                this.world.addParticle(ParticleType.EXPLOSION_HUGE, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);
+                this.world
+                    .playSound(blockPos, "random.explode", 10.0F, (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F, false);
         }
     }
 

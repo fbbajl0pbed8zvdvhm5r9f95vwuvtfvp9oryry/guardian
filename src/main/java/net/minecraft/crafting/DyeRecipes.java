@@ -11,9 +11,7 @@ import net.minecraft.item.Items;
 public class DyeRecipes {
     public void register(CraftingManager craftingManager) {
         for (int i = 0; i < 16; i++) {
-            craftingManager.registerShapeless(
-                new ItemStack(Blocks.WOOL, 1, i), new ItemStack(Items.DYE, 1, 15 - i), new ItemStack(Item.byBlock(Blocks.WOOL), 1, 0)
-            );
+            craftingManager.registerShapeless(new ItemStack(Blocks.WOOL, 1, i), new ItemStack(Items.DYE, 1, 15 - i), new ItemStack(Item.byBlock(Blocks.WOOL)));
             craftingManager.registerShaped(
                 new ItemStack(Blocks.STAINED_HARDENED_CLAY, 8, 15 - i),
                 "###",
@@ -137,6 +135,7 @@ public class DyeRecipes {
         craftingManager.registerShapeless(
             new ItemStack(Items.DYE, 2, DyeColor.PINK.getMetadata()), new ItemStack(Blocks.DOUBLE_PLANT, 1, DoublePlantBlock.Variant.PAEONIA.getId())
         );
+        craftingManager.registerShapeless(new ItemStack(Items.DYE, 1, DyeColor.RED.getMetadata()), new ItemStack(Items.BEETROOT, 1));
 
         for (int j = 0; j < 16; j++) {
             craftingManager.registerShaped(new ItemStack(Blocks.CARPET, 3, j), "##", '#', new ItemStack(Blocks.WOOL, 1, j));

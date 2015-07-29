@@ -27,7 +27,7 @@ public class PortalForcer {
     }
 
     public void onDimensionChanged(Entity entity, float f) {
-        if (this.world.dimension.getId() != 1) {
+        if (this.world.dimension.getType().getId() != 1) {
             if (!this.findNetherPortal(entity, f)) {
                 this.generateNetherPortal(entity);
                 this.findNetherPortal(entity, f);

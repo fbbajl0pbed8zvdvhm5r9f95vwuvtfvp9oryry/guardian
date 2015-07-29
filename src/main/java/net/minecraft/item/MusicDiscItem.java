@@ -13,6 +13,8 @@ import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
@@ -27,21 +29,31 @@ public class MusicDiscItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.JUKEBOX || blockState.get(JukeboxBlock.HAS_RECORD)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
         world.doEvent(null, 1005, blockPos, Item.getId(this));
         itemStack.size--;
         playerEntity.incrementStat(Stats.RECORDS_PLAYED);
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

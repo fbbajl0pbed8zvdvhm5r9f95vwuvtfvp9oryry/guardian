@@ -17,10 +17,12 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class SkullItem extends Item {
-    private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper"};
+    private static final String[] SKULL_TYPES = new String[]{"skeleton", "wither", "zombie", "char", "creeper", "dragon"};
 
     public SkullItem() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -29,9 +31,19 @@ public class SkullItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (direction == Direction.DOWN) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -39,18 +51,18 @@ public class SkullItem extends Item {
         boolean bl = block.canBeReplaced(world, blockPos);
         if (!bl) {
             if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
-                return false;
+                return InteractionResult.CANT_USE;
             }
 
             blockPos = blockPos.offset(direction);
         }
 
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!Blocks.SKULL.canBePlaced(world, blockPos)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!world.isClient) {
@@ -69,7 +81,7 @@ public class SkullItem extends Item {
                         NbtCompound nbtCompound = itemStack.getNbt();
                         if (nbtCompound.contains("SkullOwner", 10)) {
                             gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                        } else if (nbtCompound.contains("SkullOwner", 8) && nbtCompound.getString("SkullOwner").length() > 0) {
+                        } else if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
                             gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                         }
                     }
@@ -86,7 +98,7 @@ public class SkullItem extends Item {
             itemStack.size--;
         }
 
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)
@@ -133,7 +145,7 @@ public class SkullItem extends Item {
     @Override
     public boolean validateNbt(NbtCompound nbtCompound) {
         super.validateNbt(nbtCompound);
-        if (nbtCompound.contains("SkullOwner", 8) && nbtCompound.getString("SkullOwner").length() > 0) {
+        if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
             GameProfile gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
             gameProfile = SkullBlockEntity.updateProfile(gameProfile);
             nbtCompound.put("SkullOwner", NbtUtils.writeProfile(new NbtCompound(), gameProfile));

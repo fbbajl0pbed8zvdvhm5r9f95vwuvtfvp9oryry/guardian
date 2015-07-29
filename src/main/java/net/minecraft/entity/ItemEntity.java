@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -20,6 +21,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final int ITEM = SyncedData.registerEntity(ItemEntity.class);
     private int age;
     private int pickUpDelay;
     private int health = 5;
@@ -55,7 +57,7 @@ public class ItemEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().add(10, 5);
+        this.getSyncedData().register(ITEM, 5);
     }
 
     @Override
@@ -326,7 +328,7 @@ public class ItemEntity extends Entity {
     }
 
     public ItemStack getItem() {
-        ItemStack itemStack = this.getSyncedData().getItem(10);
+        ItemStack itemStack = this.getSyncedData().getItem(ITEM);
         if (itemStack == null) {
             if (this.world != null) {
                 LOGGER.error("Item entity " + this.getNetworkId() + " has no item?!");
@@ -339,8 +341,8 @@ public class ItemEntity extends Entity {
     }
 
     public void setItem(ItemStack itemStack) {
-        this.getSyncedData().update(10, itemStack);
-        this.getSyncedData().markDirty(10);
+        this.getSyncedData().update(ITEM, itemStack);
+        this.getSyncedData().markDirty(ITEM);
     }
 
     public String getOwner() {

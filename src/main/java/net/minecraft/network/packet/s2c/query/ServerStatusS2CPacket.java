@@ -11,6 +11,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.server.ServerStatus;
 import net.minecraft.text.Style;
 import net.minecraft.text.Text;
+import net.minecraft.util.JsonUtils;
 import net.minecraft.util.LowercaseEnumTypeAdapterFactory;
 
 public class ServerStatusS2CPacket implements Packet<ClientQueryPacketHandler> {
@@ -33,7 +34,7 @@ public class ServerStatusS2CPacket implements Packet<ClientQueryPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
-        this.status = GSON.fromJson(packetByteBuf.readString(32767), ServerStatus.class);
+        this.status = JsonUtils.fromJson(GSON, packetByteBuf.readString(32767), ServerStatus.class);
     }
 
     @Override

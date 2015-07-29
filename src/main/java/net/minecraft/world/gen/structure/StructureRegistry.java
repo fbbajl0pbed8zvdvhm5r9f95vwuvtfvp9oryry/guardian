@@ -83,12 +83,14 @@ public class StructureRegistry {
         registerStart(StrongholdStructure.Start.class, "Stronghold");
         registerStart(TempleStructure.Start.class, "Temple");
         registerStart(OceanMonumentStructure.Start.class, "Monument");
+        registerStart(EndCityStructure.Start.class, "EndCity");
         MineshaftPieces.register();
         VillagePieces.register();
         FortressPieces.register();
         StrongholdPieces.register();
         TemplePieces.register();
         OceanMonumentPieces.register();
+        EndCityPieces.register();
     }
 }
 

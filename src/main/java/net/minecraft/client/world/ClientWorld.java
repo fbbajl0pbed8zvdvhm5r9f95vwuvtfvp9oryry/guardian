@@ -35,7 +35,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.chunk.ChunkSource;
 import net.minecraft.world.chunk.WorldChunk;
-import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.storage.EmptyWorldStorage;
 
 @Environment(EnvType.CLIENT)
@@ -48,7 +48,7 @@ public class ClientWorld extends World {
     private final Set<ChunkPos> lastTickingChunks = Sets.newHashSet();
 
     public ClientWorld(ClientPlayNetworkHandler clientPlayNetworkHandler, WorldSettings worldSettings, int i, Difficulty difficulty, Profiler profiler) {
-        super(new EmptyWorldStorage(), new WorldData(worldSettings, "MpServer"), Dimension.fromId(i), profiler, true);
+        super(new EmptyWorldStorage(), new WorldData(worldSettings, "MpServer"), DimensionType.byId(i).create(), profiler, true);
         this.networkHandler = clientPlayNetworkHandler;
         this.getData().setDifficulty(difficulty);
         this.setSpawnPoint(new BlockPos(8, 64, 8));
@@ -227,7 +227,7 @@ public class ClientWorld extends World {
     public void doRandomDisplayTicks(int i, int j, int k) {
         int l = 16;
         Random random = new Random();
-        ItemStack itemStack = this.minecraft.player.getDisplayItemInHand();
+        ItemStack itemStack = this.minecraft.player.getItemInMainHand();
         boolean bl = this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE
             && itemStack != null
             && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;

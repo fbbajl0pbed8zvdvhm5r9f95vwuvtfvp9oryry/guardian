@@ -22,7 +22,7 @@ public class PotatoesBlock extends WheatBlock {
     public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
         super.dropItems(world, blockPos, blockState, f, i);
         if (!world.isClient) {
-            if (blockState.get(AGE) >= 7 && world.random.nextInt(50) == 0) {
+            if (this.isMaxAge(blockState) && world.random.nextInt(50) == 0) {
                 dropItem(world, blockPos, new ItemStack(Items.POISONOUS_POTATO));
             }
         }

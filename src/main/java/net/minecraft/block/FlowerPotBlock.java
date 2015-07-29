@@ -21,6 +21,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -76,8 +77,18 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (itemStack != null && itemStack.getItem() instanceof BlockItem) {
             FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
             if (flowerPotBlockEntity == null) {
@@ -97,8 +108,8 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
             flowerPotBlockEntity.markDirty();
             world.notifyBlockChanged(blockPos);
             playerEntity.incrementStat(Stats.FLOWERS_POTTED);
-            if (!playerEntity.abilities.creativeMode && --itemStack.size <= 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.size--;
             }
 
             return true;

@@ -10,6 +10,7 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -24,6 +25,7 @@ import net.minecraft.world.World;
 public class BlazeEntity extends MonsterEntity {
     private float eyeOffset = 0.5F;
     private int fireActivation;
+    private static final int BLAZE_FLAGS = SyncedData.registerEntity(BlazeEntity.class);
 
     public BlazeEntity(World world) {
         super(world);
@@ -49,7 +51,7 @@ public class BlazeEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(16, new Byte((byte)0));
+        this.syncedData.register(BLAZE_FLAGS, new Byte((byte)0));
     }
 
     @Override
@@ -156,18 +158,18 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     public boolean isFireActive() {
-        return (this.syncedData.getByte(16) & 1) != 0;
+        return (this.syncedData.getByte(BLAZE_FLAGS) & 1) != 0;
     }
 
     public void setFireActive(boolean bl) {
-        byte b = this.syncedData.getByte(16);
+        byte b = this.syncedData.getByte(BLAZE_FLAGS);
         if (bl) {
             b = (byte)(b | 1);
         } else {
             b = (byte)(b & -2);
         }
 
-        this.syncedData.update(16, b);
+        this.syncedData.update(BLAZE_FLAGS, b);
     }
 
     @Override

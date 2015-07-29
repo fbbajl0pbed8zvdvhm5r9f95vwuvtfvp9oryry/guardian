@@ -18,6 +18,7 @@ import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -29,10 +30,12 @@ import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
+    private static final int COLLAR_COLOR = SyncedData.registerEntity(OcelotEntity.class);
     private FleeEntityGoal<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
 
@@ -56,7 +59,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(18, (byte)0);
+        this.syncedData.register(COLLAR_COLOR, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -160,8 +163,7 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (this.isTamed()) {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
@@ -169,10 +171,6 @@ public class OcelotEntity extends TameableEntity {
         } else if (this.temptGoal.isActive() && itemStack != null && itemStack.getItem() == Items.FISH && playerEntity.squaredDistanceTo(this) < 9.0) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
-            }
-
-            if (itemStack.size <= 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
 
             if (!this.world.isClient) {
@@ -192,7 +190,7 @@ public class OcelotEntity extends TameableEntity {
             return true;
         }
 
-        return super.interactMob(playerEntity);
+        return super.interactMob(playerEntity, interactionHand, itemStack);
     }
 
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
@@ -230,11 +228,11 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public int getVariant() {
-        return this.syncedData.getByte(18);
+        return this.syncedData.getByte(COLLAR_COLOR);
     }
 
     public void setCatVariant(int i) {
-        this.syncedData.update(18, (byte)i);
+        this.syncedData.update(COLLAR_COLOR, (byte)i);
     }
 
     @Override

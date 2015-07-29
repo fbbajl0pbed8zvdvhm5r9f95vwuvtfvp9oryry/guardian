@@ -1,12 +1,16 @@
 package net.minecraft.client.render.platform;
 
+import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
+import org.lwjgl.util.vector.Quaternion;
 
 @Environment(EnvType.CLIENT)
 public class GlStateManager {
+    private static final FloatBuffer MATRIX_BUFFER = BufferUtils.createFloatBuffer(16);
     private static GlStateManager.Alpha ALPHA_TEST = new GlStateManager.Alpha();
     private static GlStateManager.GlState LIGHTING = new GlStateManager.GlState(2896);
     private static GlStateManager.GlState[] LIGHT_STATES = new GlStateManager.GlState[8];
@@ -389,6 +393,41 @@ public class GlStateManager {
 
     public static void multMatrix(FloatBuffer floatBuffer) {
         GL11.glMultMatrix(floatBuffer);
+    }
+
+    public static void multMatrix(Quaternion quaternion) {
+        multMatrix(store(MATRIX_BUFFER, quaternion));
+    }
+
+    public static FloatBuffer store(FloatBuffer floatBuffer, Quaternion quaternion) {
+        ((Buffer)floatBuffer).clear();
+        float f = quaternion.x * quaternion.x;
+        float g = quaternion.x * quaternion.y;
+        float h = quaternion.x * quaternion.z;
+        float i = quaternion.x * quaternion.w;
+        float j = quaternion.y * quaternion.y;
+        float k = quaternion.y * quaternion.z;
+        float l = quaternion.y * quaternion.w;
+        float m = quaternion.z * quaternion.z;
+        float n = quaternion.z * quaternion.w;
+        floatBuffer.put(1.0F - 2.0F * (j + m));
+        floatBuffer.put(2.0F * (g + n));
+        floatBuffer.put(2.0F * (h - l));
+        floatBuffer.put(0.0F);
+        floatBuffer.put(2.0F * (g - n));
+        floatBuffer.put(1.0F - 2.0F * (f + m));
+        floatBuffer.put(2.0F * (k + i));
+        floatBuffer.put(0.0F);
+        floatBuffer.put(2.0F * (h + l));
+        floatBuffer.put(2.0F * (k - i));
+        floatBuffer.put(1.0F - 2.0F * (f + j));
+        floatBuffer.put(0.0F);
+        floatBuffer.put(0.0F);
+        floatBuffer.put(0.0F);
+        floatBuffer.put(0.0F);
+        floatBuffer.put(1.0F);
+        ((Buffer)floatBuffer).rewind();
+        return floatBuffer;
     }
 
     public static void color4f(float f, float g, float h, float i) {

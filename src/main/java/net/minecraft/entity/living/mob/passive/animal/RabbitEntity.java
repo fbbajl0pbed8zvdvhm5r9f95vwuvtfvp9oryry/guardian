@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -39,6 +40,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class RabbitEntity extends AnimalEntity {
+    private static final int RABBIT_TYPE = SyncedData.registerEntity(RabbitEntity.class);
     private RabbitEntity.FleeEntityGoal<WolfEntity> fleeWolfGoal;
     private int jumpTicks = 0;
     private int jumpDuration = 0;
@@ -116,7 +118,7 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(18, (byte)0);
+        this.syncedData.register(RABBIT_TYPE, Byte.valueOf((byte)0));
     }
 
     @Override
@@ -317,7 +319,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public int getSkin() {
-        return this.syncedData.getByte(18);
+        return this.syncedData.getByte(RABBIT_TYPE);
     }
 
     public void setVariant(int i) {
@@ -332,7 +334,7 @@ public class RabbitEntity extends AnimalEntity {
             }
         }
 
-        this.syncedData.update(18, (byte)i);
+        this.syncedData.update(RABBIT_TYPE, (byte)i);
     }
 
     @Override
@@ -364,6 +366,8 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     protected void onEatFromGarden() {
+        CarrotsBlock carrotsBlock = (CarrotsBlock)Blocks.CARROTS;
+        BlockState blockState = carrotsBlock.setAge(carrotsBlock.getMaxAge());
         this.world
             .addParticle(
                 ParticleType.BLOCK_DUST,
@@ -373,7 +377,7 @@ public class RabbitEntity extends AnimalEntity {
                 0.0,
                 0.0,
                 0.0,
-                Block.serialize(Blocks.CARROTS.getStateFromMetadata(7))
+                Block.serialize(blockState)
             );
         this.ticksBeforeHungry = 100;
     }
@@ -572,7 +576,7 @@ public class RabbitEntity extends AnimalEntity {
                 BlockPos blockPos = this.target.up();
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                if (this.hasTarget && block instanceof CarrotsBlock && blockState.get(CarrotsBlock.AGE) == 7) {
+                if (this.hasTarget && block instanceof CarrotsBlock && ((CarrotsBlock)block).isMaxAge(blockState)) {
                     world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
                     world.breakBlock(blockPos, true);
                     this.rabbit.onEatFromGarden();
@@ -590,7 +594,7 @@ public class RabbitEntity extends AnimalEntity {
                 blockPos = blockPos.up();
                 BlockState blockState = world.getBlockState(blockPos);
                 block = blockState.getBlock();
-                if (block instanceof CarrotsBlock && blockState.get(CarrotsBlock.AGE) == 7 && this.hungry && !this.hasTarget) {
+                if (block instanceof CarrotsBlock && ((CarrotsBlock)block).isMaxAge(blockState) && this.hungry && !this.hasTarget) {
                     this.hasTarget = true;
                     return true;
                 }

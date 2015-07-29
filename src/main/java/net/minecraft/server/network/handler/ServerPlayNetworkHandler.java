@@ -13,9 +13,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import net.minecraft.SharedConstants;
+import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
+import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -23,7 +25,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.CommandBlockMinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.AnvilMenu;
@@ -60,7 +62,8 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerSpectateC2SPacket;
-import net.minecraft.network.packet.c2s.play.PlayerUseC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
@@ -70,7 +73,6 @@ import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
-import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
@@ -92,6 +94,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -410,6 +413,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         BlockPos blockPos = playerHandActionC2SPacket.getPos();
         this.player.updateLastActionTime();
         switch (playerHandActionC2SPacket.getAction()) {
+            case SWAP_HELD_ITEMS:
+                if (!this.player.isSpectator()) {
+                    ItemStack itemStack = this.player.getItemInHand(InteractionHand.OFF_HAND);
+                    this.player.setItemInHand(InteractionHand.OFF_HAND, this.player.getItemInHand(InteractionHand.MAIN_HAND));
+                    this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack);
+                }
+
+                return;
             case DROP_ITEM:
                 if (!this.player.isSpectator()) {
                     this.player.dropItem(false);
@@ -463,21 +474,15 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     }
 
     @Override
-    public void handlePlayerUse(PlayerUseC2SPacket playerUseC2SPacket) {
-        PacketUtils.ensureOnSameThread(playerUseC2SPacket, this, this.player.getServerWorld());
+    public void handlePlayerUseBlock(PlayerUseBlockC2SPacket playerUseBlockC2SPacket) {
+        PacketUtils.ensureOnSameThread(playerUseBlockC2SPacket, this, this.player.getServerWorld());
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
-        ItemStack itemStack = this.player.inventory.getSelectedItem();
-        boolean bl = false;
-        BlockPos blockPos = playerUseC2SPacket.getPos();
-        Direction direction = Direction.byId(playerUseC2SPacket.getFace());
+        InteractionHand interactionHand = playerUseBlockC2SPacket.getHand();
+        ItemStack itemStack = this.player.getItemInHand(interactionHand);
+        BlockPos blockPos = playerUseBlockC2SPacket.getPos();
+        Direction direction = playerUseBlockC2SPacket.getFace();
         this.player.updateLastActionTime();
-        if (playerUseC2SPacket.getFace() == 255) {
-            if (itemStack == null) {
-                return;
-            }
-
-            this.player.interactionManager.useItem(this.player, serverWorld, itemStack);
-        } else if (blockPos.getY() < this.server.getWorldHeight() - 1 || direction != Direction.UP && blockPos.getY() < this.server.getWorldHeight()) {
+        if (blockPos.getY() < this.server.getWorldHeight() - 1 || direction != Direction.UP && blockPos.getY() < this.server.getWorldHeight()) {
             if (this.teleported
                 && this.player.squaredDistanceTo(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5) < 64.0
                 && !this.server.isSpawnProtected(serverWorld, blockPos, this.player)
@@ -488,41 +493,42 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         this.player,
                         serverWorld,
                         itemStack,
+                        interactionHand,
                         blockPos,
                         direction,
-                        playerUseC2SPacket.getFaceX(),
-                        playerUseC2SPacket.getFaceY(),
-                        playerUseC2SPacket.getFaceZ()
+                        playerUseBlockC2SPacket.getFaceX(),
+                        playerUseBlockC2SPacket.getFaceY(),
+                        playerUseBlockC2SPacket.getFaceZ()
                     );
             }
-
-            bl = true;
         } else {
             TranslatableText translatableText = new TranslatableText("build.tooHigh", this.server.getWorldHeight());
             translatableText.getStyle().setColor(Formatting.RED);
             this.player.networkHandler.sendPacket(new ChatMessageS2CPacket(translatableText));
-            bl = true;
         }
 
-        if (bl) {
-            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
-            this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos.offset(direction)));
-        }
-
-        itemStack = this.player.inventory.getSelectedItem();
+        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
+        this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos.offset(direction)));
+        itemStack = this.player.getItemInHand(interactionHand);
         if (itemStack != null && itemStack.size == 0) {
-            this.player.inventory.items[this.player.inventory.selectedSlot] = null;
-            itemStack = null;
+            this.player.setItemInHand(interactionHand, null);
+            ItemStack var9 = null;
         }
+    }
 
-        if (itemStack == null || itemStack.getUseDuration() == 0) {
-            this.player.useItemCooldown = true;
-            this.player.inventory.items[this.player.inventory.selectedSlot] = ItemStack.copyOf(this.player.inventory.items[this.player.inventory.selectedSlot]);
-            InventorySlot inventorySlot = this.player.menu.getSlot(this.player.inventory, this.player.inventory.selectedSlot);
-            this.player.menu.updateListeners();
-            this.player.useItemCooldown = false;
-            if (!ItemStack.matches(this.player.inventory.getSelectedItem(), playerUseC2SPacket.getItemInHand())) {
-                this.sendPacket(new InventoryMenuSlotContentS2CPacket(this.player.menu.networkId, inventorySlot.index, this.player.inventory.getSelectedItem()));
+    @Override
+    public void handlePlayerUseItem(PlayerUseItemC2SPacket playerUseItemC2SPacket) {
+        PacketUtils.ensureOnSameThread(playerUseItemC2SPacket, this, this.player.getServerWorld());
+        ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
+        InteractionHand interactionHand = playerUseItemC2SPacket.getHand();
+        ItemStack itemStack = this.player.getItemInHand(interactionHand);
+        this.player.updateLastActionTime();
+        if (itemStack != null) {
+            this.player.interactionManager.useItem(this.player, serverWorld, itemStack, interactionHand);
+            itemStack = this.player.getItemInHand(interactionHand);
+            if (itemStack != null && itemStack.size == 0) {
+                this.player.setItemInHand(interactionHand, null);
+                ItemStack var6 = null;
             }
         }
     }
@@ -677,7 +683,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     public void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket) {
         PacketUtils.ensureOnSameThread(armSwingC2SPacket, this, this.player.getServerWorld());
         this.player.updateLastActionTime();
-        this.player.swingArm();
+        this.player.swingArm(armSwingC2SPacket.getHand());
     }
 
     @Override
@@ -731,11 +737,17 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
             if (this.player.squaredDistanceTo(entity) < d) {
                 if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT) {
-                    this.player.interact(entity);
+                    InteractionHand interactionHand = playerInteractEntityC2SPacket.getHand();
+                    ItemStack itemStack = this.player.getItemInHand(interactionHand);
+                    this.player.interact((Entity)entity, itemStack, interactionHand);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.INTERACT_AT) {
-                    entity.interactAt(this.player, playerInteractEntityC2SPacket.getOffset());
+                    InteractionHand interactionHand2 = playerInteractEntityC2SPacket.getHand();
+                    ItemStack itemStack2 = this.player.getItemInHand(interactionHand2);
+                    entity.interactAt(this.player, playerInteractEntityC2SPacket.getOffset(), itemStack2, interactionHand2);
                 } else if (playerInteractEntityC2SPacket.getAction() == PlayerInteractEntityC2SPacket.Action.ATTACK) {
-                    if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof ArrowEntity || entity == this.player) {
+                    if (entity instanceof ItemEntity || entity instanceof ExperienceOrbEntity || entity instanceof AbstractArrowEntity || entity == this.player
+                        )
+                     {
                         this.disconnect("Attempting to attack an invalid entity");
                         this.server.warn("Player " + this.player.getName() + " tried to attack an invalid entity");
                         return;
@@ -873,7 +885,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
             }
 
-            boolean bl2 = creativeMenuSlotC2SPacket.getSlotId() >= 1 && creativeMenuSlotC2SPacket.getSlotId() < 36 + PlayerInventory.getHotbarSize();
+            boolean bl2 = creativeMenuSlotC2SPacket.getSlotId() >= 1 && creativeMenuSlotC2SPacket.getSlotId() <= 45;
             boolean bl3 = itemStack == null || itemStack.getItem() != null;
             boolean bl4 = itemStack == null || itemStack.getMetadata() >= 0 && itemStack.size <= 64 && itemStack.size > 0;
             if (bl2 && bl3 && bl4) {
@@ -988,7 +1000,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack itemStack2 = this.player.inventory.getSelectedItem();
+                ItemStack itemStack2 = this.player.getItemInMainHand();
                 if (itemStack2 != null) {
                     if (itemStack.getItem() == Items.WRITABLE_BOOK && itemStack.getItem() == itemStack2.getItem()) {
                         itemStack2.addToNbt("pages", itemStack.getNbt().getList("pages", 8));
@@ -1017,7 +1029,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     throw new IOException("Invalid book tag!");
                 }
 
-                ItemStack itemStack4 = this.player.inventory.getSelectedItem();
+                ItemStack itemStack4 = this.player.getItemInMainHand();
                 if (itemStack4 != null) {
                     if (itemStack3.getItem() == Items.WRITTEN_BOOK && itemStack4.getItem() == Items.WRITABLE_BOOK) {
                         itemStack4.addToNbt("author", new NbtString(this.player.getName()));
@@ -1108,15 +1120,63 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     LOGGER.error("Couldn't set beacon", exception5);
                 }
             }
-        } else if ("MC|ItemName".equals(customPayloadC2SPacket.getChannel()) && this.player.menu instanceof AnvilMenu) {
-            AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
-            if (customPayloadC2SPacket.getData() != null && customPayloadC2SPacket.getData().readableBytes() >= 1) {
-                String string2 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
-                if (string2.length() <= 30) {
-                    anvilMenu.setItemName(string2);
+        } else if ("MC|ItemName".equals(customPayloadC2SPacket.getChannel())) {
+            if (this.player.menu instanceof AnvilMenu) {
+                AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
+                if (customPayloadC2SPacket.getData() != null && customPayloadC2SPacket.getData().readableBytes() >= 1) {
+                    String string2 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
+                    if (string2.length() <= 30) {
+                        anvilMenu.setItemName(string2);
+                    }
+                } else {
+                    anvilMenu.setItemName("");
                 }
-            } else {
-                anvilMenu.setItemName("");
+            }
+        } else if ("MC|Struct".equals(customPayloadC2SPacket.getChannel())) {
+            PacketByteBuf packetByteBuf5 = customPayloadC2SPacket.getData();
+
+            try {
+                if (this.player.canUseCommand(4, "") && this.player.abilities.creativeMode) {
+                    BlockPos blockPos = new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt());
+                    BlockEntity blockEntity2 = this.player.world.getBlockEntity(blockPos);
+                    if (blockEntity2 instanceof StructureBlockEntity) {
+                        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity2;
+                        int m = packetByteBuf5.readByte();
+                        String string3 = packetByteBuf5.readString(32);
+                        structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string3));
+                        structureBlockEntity.setStructureName(packetByteBuf5.readString(64));
+                        structureBlockEntity.setStructurePos(new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt()));
+                        structureBlockEntity.setSize(new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt()));
+                        String string4 = packetByteBuf5.readString(32);
+                        structureBlockEntity.setMirror(Block.Mirror.valueOf(string4));
+                        String string5 = packetByteBuf5.readString(32);
+                        structureBlockEntity.setRotation(Block.Rotation.valueOf(string5));
+                        structureBlockEntity.setStructureMetadata(packetByteBuf5.readString(128));
+                        structureBlockEntity.setIgnoreEntities(packetByteBuf5.readBoolean());
+                        if (m == 2) {
+                            if (structureBlockEntity.isStructureAvailable()) {
+                                this.player.addMessage(new LiteralText("Structure saved"));
+                            } else {
+                                this.player.addMessage(new LiteralText("Structure NOT saved"));
+                            }
+                        } else if (m == 3) {
+                            if (structureBlockEntity.loadStructure()) {
+                                this.player.addMessage(new LiteralText("Structure loaded"));
+                            } else {
+                                this.player.addMessage(new LiteralText("Structure prepared"));
+                            }
+                        } else if (m == 4 && structureBlockEntity.findSize()) {
+                            this.player.addMessage(new LiteralText("Size detected"));
+                        }
+
+                        structureBlockEntity.markDirty();
+                        this.player.world.notifyBlockChanged(blockPos);
+                    }
+                }
+            } catch (Exception exception6) {
+                LOGGER.error("Couldn't set structure block", exception6);
+            } finally {
+                packetByteBuf5.release();
             }
         }
     }

@@ -60,7 +60,8 @@ public class PlayerHandActionC2SPacket implements Packet<ServerPlayPacketHandler
         STOP_DESTROY_BLOCK,
         DROP_ALL_ITEMS,
         DROP_ITEM,
-        RELEASE_USE_ITEM;
+        RELEASE_USE_ITEM,
+        SWAP_HELD_ITEMS;
     }
 }
 

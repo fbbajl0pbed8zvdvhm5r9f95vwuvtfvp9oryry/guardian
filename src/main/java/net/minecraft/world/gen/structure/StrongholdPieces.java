@@ -4,12 +4,18 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ButtonBlock;
+import net.minecraft.block.DoorBlock;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.InfestedBlock;
+import net.minecraft.block.LadderBlock;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.block.StoneSlabBlock;
 import net.minecraft.block.StonebrickBlock;
+import net.minecraft.block.TorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -212,7 +218,7 @@ public class StrongholdPieces {
 
         public ChestCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
@@ -279,7 +285,7 @@ public class StrongholdPieces {
 
         public EndPortalRoom(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
         }
 
@@ -334,77 +340,33 @@ public class StrongholdPieces {
                 this.fillWithOutline(world, structureBox, k, 3, 15, k, 4, 15, Blocks.IRON_BARS.defaultState(), Blocks.IRON_BARS.defaultState(), false);
             }
 
-            int l = this.postProcessBlockMetadata(Blocks.STONE_BRICK_STAIRS, 3);
+            BlockState blockState = Blocks.STONE_BRICK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH);
             this.fill(world, structureBox, 4, 1, 5, 6, 1, 7, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(world, structureBox, 4, 2, 6, 6, 2, 7, false, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.fill(world, structureBox, 4, 3, 7, 6, 3, 7, false, random, StrongholdPieces.STONE_BRICK_PICKER);
 
-            for (int m = 4; m <= 6; m++) {
-                this.setBlockState(world, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(l), m, 1, 4, structureBox);
-                this.setBlockState(world, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(l), m, 2, 5, structureBox);
-                this.setBlockState(world, Blocks.STONE_BRICK_STAIRS.getStateFromMetadata(l), m, 3, 6, structureBox);
+            for (int l = 4; l <= 6; l++) {
+                this.setBlockState(world, blockState, l, 1, 4, structureBox);
+                this.setBlockState(world, blockState, l, 2, 5, structureBox);
+                this.setBlockState(world, blockState, l, 3, 6, structureBox);
             }
 
-            int n = Direction.NORTH.getIdHorizontal();
-            int o = Direction.SOUTH.getIdHorizontal();
-            int p = Direction.EAST.getIdHorizontal();
-            int q = Direction.WEST.getIdHorizontal();
-            if (this.facing != null) {
-                switch (this.facing) {
-                    case SOUTH:
-                        n = Direction.SOUTH.getIdHorizontal();
-                        o = Direction.NORTH.getIdHorizontal();
-                        break;
-                    case WEST:
-                        n = Direction.WEST.getIdHorizontal();
-                        o = Direction.EAST.getIdHorizontal();
-                        p = Direction.SOUTH.getIdHorizontal();
-                        q = Direction.NORTH.getIdHorizontal();
-                        break;
-                    case EAST:
-                        n = Direction.EAST.getIdHorizontal();
-                        o = Direction.WEST.getIdHorizontal();
-                        p = Direction.SOUTH.getIdHorizontal();
-                        q = Direction.NORTH.getIdHorizontal();
-                }
-            }
-
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(n).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 8, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(n).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 8, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(n).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 8, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(o).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 12, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(o).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 12, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(o).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 12, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(p).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 9, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(p).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 10, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(p).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 11, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(q).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 9, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(q).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 10, structureBox
-            );
-            this.setBlockState(
-                world, Blocks.END_PORTAL_FRAME.getStateFromMetadata(q).set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 11, structureBox
-            );
+            BlockState blockState2 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.NORTH);
+            BlockState blockState3 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.SOUTH);
+            BlockState blockState4 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.EAST);
+            BlockState blockState5 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.WEST);
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 8, structureBox);
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 8, structureBox);
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 8, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 12, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 12, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 12, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 9, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 10, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 11, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 9, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 10, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 11, structureBox);
             if (!this.hasSpawner) {
                 i = this.transformY(3);
                 BlockPos blockPos = new BlockPos(this.transformX(5, 6), i, this.transformZ(5, 6));
@@ -433,7 +395,7 @@ public class StrongholdPieces {
 
         public FiveWayCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.leftLow = random.nextBoolean();
@@ -464,7 +426,8 @@ public class StrongholdPieces {
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
             int i = 3;
             int j = 5;
-            if (this.facing == Direction.WEST || this.facing == Direction.NORTH) {
+            Direction direction = this.getFacing();
+            if (direction == Direction.WEST || direction == Direction.NORTH) {
                 i = 8 - i;
                 j = 8 - j;
             }
@@ -532,7 +495,7 @@ public class StrongholdPieces {
             this.fillWithOutline(world, structureBox, 4, 5, 7, 4, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
             this.fillWithOutline(world, structureBox, 8, 5, 7, 8, 5, 9, Blocks.STONE_SLAB.defaultState(), Blocks.STONE_SLAB.defaultState(), false);
             this.fillWithOutline(world, structureBox, 5, 5, 7, 7, 5, 9, Blocks.DOUBLE_STONE_SLAB.defaultState(), Blocks.DOUBLE_STONE_SLAB.defaultState(), false);
-            this.setBlockState(world, Blocks.TORCH.defaultState(), 6, 5, 6, structureBox);
+            this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH), 6, 5, 6, structureBox);
             return true;
         }
     }
@@ -543,14 +506,15 @@ public class StrongholdPieces {
 
         public LeftTurn(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
 
         @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            if (this.facing != Direction.NORTH && this.facing != Direction.EAST) {
+            Direction direction = this.getFacing();
+            if (direction != Direction.NORTH && direction != Direction.EAST) {
                 this.generatePieceRight((StrongholdPieces.Start)structurePiece, list, random, 1, 1);
             } else {
                 this.generatePieceLeft((StrongholdPieces.Start)structurePiece, list, random, 1, 1);
@@ -572,7 +536,8 @@ public class StrongholdPieces {
 
             this.fill(world, structureBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(world, random, structureBox, this.entranceType, 1, 1, 0);
-            if (this.facing != Direction.NORTH && this.facing != Direction.EAST) {
+            Direction direction = this.getFacing();
+            if (direction != Direction.NORTH && direction != Direction.EAST) {
                 this.fillWithOutline(world, structureBox, 4, 1, 1, 4, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             } else {
                 this.fillWithOutline(world, structureBox, 0, 1, 1, 0, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
@@ -596,7 +561,7 @@ public class StrongholdPieces {
 
         public Library(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.tall = structureBox.getSpanY() > 6;
@@ -647,8 +612,8 @@ public class StrongholdPieces {
                 if ((l - 1) % 4 == 0) {
                     this.fillWithOutline(world, structureBox, 1, 1, l, 1, 4, l, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
                     this.fillWithOutline(world, structureBox, 12, 1, l, 12, 4, l, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 2, 3, l, structureBox);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 11, 3, l, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST), 2, 3, l, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST), 11, 3, l, structureBox);
                     if (this.tall) {
                         this.fillWithOutline(world, structureBox, 1, 6, l, 1, 9, l, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
                         this.fillWithOutline(world, structureBox, 12, 6, l, 12, 9, l, Blocks.PLANKS.defaultState(), Blocks.PLANKS.defaultState(), false);
@@ -684,34 +649,35 @@ public class StrongholdPieces {
                 this.setBlockState(world, Blocks.FENCE.defaultState(), 9, 6, 11, structureBox);
                 this.setBlockState(world, Blocks.FENCE.defaultState(), 8, 6, 11, structureBox);
                 this.setBlockState(world, Blocks.FENCE.defaultState(), 9, 6, 10, structureBox);
-                int n = this.postProcessBlockMetadata(Blocks.LADDER, 3);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 1, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 2, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 3, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 4, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 5, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 6, 13, structureBox);
-                this.setBlockState(world, Blocks.LADDER.getStateFromMetadata(n), 10, 7, 13, structureBox);
+                BlockState blockState = Blocks.LADDER.defaultState().set(LadderBlock.FACING, Direction.SOUTH);
+                this.setBlockState(world, blockState, 10, 1, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 2, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 3, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 4, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 5, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 6, 13, structureBox);
+                this.setBlockState(world, blockState, 10, 7, 13, structureBox);
+                int n = 7;
                 int o = 7;
-                int p = 7;
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 1, 9, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o, 9, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 1, 8, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o, 8, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 1, 7, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o, 7, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 2, 7, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o + 1, 7, p, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 1, 7, p - 1, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o - 1, 7, p + 1, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o, 7, p - 1, structureBox);
-                this.setBlockState(world, Blocks.FENCE.defaultState(), o, 7, p + 1, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o - 2, 8, p, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o + 1, 8, p, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o - 1, 8, p - 1, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o - 1, 8, p + 1, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o, 8, p - 1, structureBox);
-                this.setBlockState(world, Blocks.TORCH.defaultState(), o, 8, p + 1, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 1, 9, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n, 9, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 1, 8, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n, 8, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 1, 7, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n, 7, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 2, 7, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n + 1, 7, o, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 1, 7, o - 1, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n - 1, 7, o + 1, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n, 7, o - 1, structureBox);
+                this.setBlockState(world, Blocks.FENCE.defaultState(), n, 7, o + 1, structureBox);
+                BlockState blockState2 = Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.UP);
+                this.setBlockState(world, blockState2, n - 2, 8, o, structureBox);
+                this.setBlockState(world, blockState2, n + 1, 8, o, structureBox);
+                this.setBlockState(world, blockState2, n - 1, 8, o - 1, structureBox);
+                this.setBlockState(world, blockState2, n - 1, 8, o + 1, structureBox);
+                this.setBlockState(world, blockState2, n, 8, o - 1, structureBox);
+                this.setBlockState(world, blockState2, n, 8, o + 1, structureBox);
             }
 
             this.placeChestWithLoot(
@@ -743,7 +709,7 @@ public class StrongholdPieces {
 
         public PlainCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.bounds = structureBox;
             this.steps = direction != Direction.NORTH && direction != Direction.SOUTH ? structureBox.getSpanX() : structureBox.getSpanZ();
         }
@@ -818,7 +784,7 @@ public class StrongholdPieces {
 
         public Prison(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
@@ -852,10 +818,12 @@ public class StrongholdPieces {
             this.fillWithOutline(world, structureBox, 5, 1, 5, 7, 3, 5, Blocks.IRON_BARS.defaultState(), Blocks.IRON_BARS.defaultState(), false);
             this.setBlockState(world, Blocks.IRON_BARS.defaultState(), 4, 3, 2, structureBox);
             this.setBlockState(world, Blocks.IRON_BARS.defaultState(), 4, 3, 8, structureBox);
-            this.setBlockState(world, Blocks.IRON_DOOR.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3)), 4, 1, 2, structureBox);
-            this.setBlockState(world, Blocks.IRON_DOOR.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3) + 8), 4, 2, 2, structureBox);
-            this.setBlockState(world, Blocks.IRON_DOOR.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3)), 4, 1, 8, structureBox);
-            this.setBlockState(world, Blocks.IRON_DOOR.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.IRON_DOOR, 3) + 8), 4, 2, 8, structureBox);
+            BlockState blockState = Blocks.IRON_DOOR.defaultState().set(DoorBlock.FACING, Direction.WEST);
+            BlockState blockState2 = Blocks.IRON_DOOR.defaultState().set(DoorBlock.FACING, Direction.WEST).set(DoorBlock.HALF, DoorBlock.Half.UPPER);
+            this.setBlockState(world, blockState, 4, 1, 2, structureBox);
+            this.setBlockState(world, blockState2, 4, 2, 2, structureBox);
+            this.setBlockState(world, blockState, 4, 1, 8, structureBox);
+            this.setBlockState(world, blockState2, 4, 2, 8, structureBox);
             return true;
         }
     }
@@ -863,7 +831,8 @@ public class StrongholdPieces {
     public static class RightTurn extends StrongholdPieces.LeftTurn {
         @Override
         public void addChildren(StructurePiece structurePiece, List<StructurePiece> list, Random random) {
-            if (this.facing != Direction.NORTH && this.facing != Direction.EAST) {
+            Direction direction = this.getFacing();
+            if (direction != Direction.NORTH && direction != Direction.EAST) {
                 this.generatePieceLeft((StrongholdPieces.Start)structurePiece, list, random, 1, 1);
             } else {
                 this.generatePieceRight((StrongholdPieces.Start)structurePiece, list, random, 1, 1);
@@ -878,7 +847,8 @@ public class StrongholdPieces {
 
             this.fill(world, structureBox, 0, 0, 0, 4, 4, 4, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(world, random, structureBox, this.entranceType, 1, 1, 0);
-            if (this.facing != Direction.NORTH && this.facing != Direction.EAST) {
+            Direction direction = this.getFacing();
+            if (direction != Direction.NORTH && direction != Direction.EAST) {
                 this.fillWithOutline(world, structureBox, 0, 1, 1, 0, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             } else {
                 this.fillWithOutline(world, structureBox, 4, 1, 1, 4, 3, 3, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
@@ -905,7 +875,7 @@ public class StrongholdPieces {
 
         public RoomCrossing(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.type = random.nextInt(5);
@@ -953,10 +923,10 @@ public class StrongholdPieces {
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 5, 1, 5, structureBox);
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 5, 2, 5, structureBox);
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 5, 3, 5, structureBox);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 4, 3, 5, structureBox);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 6, 3, 5, structureBox);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 5, 3, 4, structureBox);
-                    this.setBlockState(world, Blocks.TORCH.defaultState(), 5, 3, 6, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST), 4, 3, 5, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST), 6, 3, 5, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.SOUTH), 5, 3, 4, structureBox);
+                    this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 5, 3, 6, structureBox);
                     this.setBlockState(world, Blocks.STONE_SLAB.defaultState(), 4, 1, 4, structureBox);
                     this.setBlockState(world, Blocks.STONE_SLAB.defaultState(), 4, 1, 5, structureBox);
                     this.setBlockState(world, Blocks.STONE_SLAB.defaultState(), 4, 1, 6, structureBox);
@@ -1021,15 +991,10 @@ public class StrongholdPieces {
                         this.setBlockState(world, Blocks.PLANKS.defaultState(), 8, 3, m, structureBox);
                     }
 
-                    this.setBlockState(
-                        world, Blocks.LADDER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId())), 9, 1, 3, structureBox
-                    );
-                    this.setBlockState(
-                        world, Blocks.LADDER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId())), 9, 2, 3, structureBox
-                    );
-                    this.setBlockState(
-                        world, Blocks.LADDER.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.LADDER, Direction.WEST.getId())), 9, 3, 3, structureBox
-                    );
+                    BlockState blockState = Blocks.LADDER.defaultState().set(LadderBlock.FACING, Direction.WEST);
+                    this.setBlockState(world, blockState, 9, 1, 3, structureBox);
+                    this.setBlockState(world, blockState, 9, 2, 3, structureBox);
+                    this.setBlockState(world, blockState, 9, 3, 3, structureBox);
                     this.placeChestWithLoot(
                         world, structureBox, random, 3, 4, 8, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)), 1 + random.nextInt(4)
                     );
@@ -1048,22 +1013,19 @@ public class StrongholdPieces {
         public SpiralStaircase(int i, Random random, int j, int k) {
             super(i);
             this.isSource = true;
-            this.facing = Direction.Plane.HORIZONTAL.pick(random);
+            this.setFacing(Direction.Plane.HORIZONTAL.pick(random));
             this.entranceType = StrongholdPieces.StrongholdPiece.EntranceType.OPENING;
-            switch (this.facing) {
-                case NORTH:
-                case SOUTH:
-                    this.bounds = new StructureBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
-                    break;
-                default:
-                    this.bounds = new StructureBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
+            if (this.getFacing().getAxis() == Direction.Axis.Z) {
+                this.bounds = new StructureBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
+            } else {
+                this.bounds = new StructureBox(j, 64, k, j + 5 - 1, 74, k + 5 - 1);
             }
         }
 
         public SpiralStaircase(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
             this.isSource = false;
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
@@ -1176,7 +1138,7 @@ public class StrongholdPieces {
 
         public StraightCorridor(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
             this.left = random.nextInt(2) == 0;
@@ -1225,10 +1187,12 @@ public class StrongholdPieces {
             this.fill(world, structureBox, 0, 0, 0, 4, 4, 6, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(world, random, structureBox, this.entranceType, 1, 1, 0);
             this.generateEntrance(world, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 6);
-            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 1, 2, 1, Blocks.TORCH.defaultState());
-            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 3, 2, 1, Blocks.TORCH.defaultState());
-            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 1, 2, 5, Blocks.TORCH.defaultState());
-            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 3, 2, 5, Blocks.TORCH.defaultState());
+            BlockState blockState = Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.EAST);
+            BlockState blockState2 = Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.WEST);
+            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 1, 2, 1, blockState);
+            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 3, 2, 1, blockState2);
+            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 1, 2, 5, blockState);
+            this.setBlockStateWithThreshold(world, structureBox, random, 0.1F, 3, 2, 5, blockState2);
             if (this.left) {
                 this.fillWithOutline(world, structureBox, 0, 1, 2, 0, 3, 4, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
             }
@@ -1247,7 +1211,7 @@ public class StrongholdPieces {
 
         public StraightStairs(int i, Random random, StructureBox structureBox, Direction direction) {
             super(i);
-            this.facing = direction;
+            this.setFacing(direction);
             this.entranceType = this.pickEntranceType(random);
             this.bounds = structureBox;
         }
@@ -1273,16 +1237,16 @@ public class StrongholdPieces {
             this.fill(world, structureBox, 0, 0, 0, 4, 10, 7, true, random, StrongholdPieces.STONE_BRICK_PICKER);
             this.generateEntrance(world, random, structureBox, this.entranceType, 1, 7, 0);
             this.generateEntrance(world, random, structureBox, StrongholdPieces.StrongholdPiece.EntranceType.OPENING, 1, 1, 7);
-            int i = this.postProcessBlockMetadata(Blocks.STONE_STAIRS, 2);
+            BlockState blockState = Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.SOUTH);
 
-            for (int j = 0; j < 6; j++) {
-                this.setBlockState(world, Blocks.STONE_STAIRS.getStateFromMetadata(i), 1, 6 - j, 1 + j, structureBox);
-                this.setBlockState(world, Blocks.STONE_STAIRS.getStateFromMetadata(i), 2, 6 - j, 1 + j, structureBox);
-                this.setBlockState(world, Blocks.STONE_STAIRS.getStateFromMetadata(i), 3, 6 - j, 1 + j, structureBox);
-                if (j < 5) {
-                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 1, 5 - j, 1 + j, structureBox);
-                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 2, 5 - j, 1 + j, structureBox);
-                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 3, 5 - j, 1 + j, structureBox);
+            for (int i = 0; i < 6; i++) {
+                this.setBlockState(world, blockState, 1, 6 - i, 1 + i, structureBox);
+                this.setBlockState(world, blockState, 2, 6 - i, 1 + i, structureBox);
+                this.setBlockState(world, blockState, 3, 6 - i, 1 + i, structureBox);
+                if (i < 5) {
+                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 1, 5 - i, 1 + i, structureBox);
+                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 2, 5 - i, 1 + i, structureBox);
+                    this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), 3, 5 - i, 1 + i, structureBox);
                 }
             }
 
@@ -1327,7 +1291,7 @@ public class StrongholdPieces {
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), i + 2, j + 1, k, structureBox);
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), i + 2, j, k, structureBox);
                     this.setBlockState(world, Blocks.WOODEN_DOOR.defaultState(), i + 1, j, k, structureBox);
-                    this.setBlockState(world, Blocks.WOODEN_DOOR.getStateFromMetadata(8), i + 1, j + 1, k, structureBox);
+                    this.setBlockState(world, Blocks.WOODEN_DOOR.defaultState().set(DoorBlock.HALF, DoorBlock.Half.UPPER), i + 1, j + 1, k, structureBox);
                     break;
                 case GATES:
                     this.setBlockState(world, Blocks.AIR.defaultState(), i + 1, j, k, structureBox);
@@ -1349,23 +1313,9 @@ public class StrongholdPieces {
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), i + 2, j + 1, k, structureBox);
                     this.setBlockState(world, Blocks.STONE_BRICKS.defaultState(), i + 2, j, k, structureBox);
                     this.setBlockState(world, Blocks.IRON_DOOR.defaultState(), i + 1, j, k, structureBox);
-                    this.setBlockState(world, Blocks.IRON_DOOR.getStateFromMetadata(8), i + 1, j + 1, k, structureBox);
-                    this.setBlockState(
-                        world,
-                        Blocks.STONE_BUTTON.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.STONE_BUTTON, 4)),
-                        i + 2,
-                        j + 1,
-                        k + 1,
-                        structureBox
-                    );
-                    this.setBlockState(
-                        world,
-                        Blocks.STONE_BUTTON.getStateFromMetadata(this.postProcessBlockMetadata(Blocks.STONE_BUTTON, 3)),
-                        i + 2,
-                        j + 1,
-                        k - 1,
-                        structureBox
-                    );
+                    this.setBlockState(world, Blocks.IRON_DOOR.defaultState().set(DoorBlock.HALF, DoorBlock.Half.UPPER), i + 1, j + 1, k, structureBox);
+                    this.setBlockState(world, Blocks.STONE_BUTTON.defaultState().set(ButtonBlock.FACING, Direction.NORTH), i + 2, j + 1, k + 1, structureBox);
+                    this.setBlockState(world, Blocks.STONE_BUTTON.defaultState().set(ButtonBlock.FACING, Direction.SOUTH), i + 2, j + 1, k - 1, structureBox);
             }
         }
 
@@ -1386,23 +1336,24 @@ public class StrongholdPieces {
         }
 
         protected StructurePiece generatePieceForward(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return StrongholdPieces.tryGenerateNextPiece(
-                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.minZ - 1, this.facing, this.getGenerationDepth()
+                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.minZ - 1, direction, this.getGenerationDepth()
                         );
                     case SOUTH:
                         return StrongholdPieces.tryGenerateNextPiece(
-                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.maxZ + 1, this.facing, this.getGenerationDepth()
+                            start, list, random, this.bounds.minX + i, this.bounds.minY + j, this.bounds.maxZ + 1, direction, this.getGenerationDepth()
                         );
                     case WEST:
                         return StrongholdPieces.tryGenerateNextPiece(
-                            start, list, random, this.bounds.minX - 1, this.bounds.minY + j, this.bounds.minZ + i, this.facing, this.getGenerationDepth()
+                            start, list, random, this.bounds.minX - 1, this.bounds.minY + j, this.bounds.minZ + i, direction, this.getGenerationDepth()
                         );
                     case EAST:
                         return StrongholdPieces.tryGenerateNextPiece(
-                            start, list, random, this.bounds.maxX + 1, this.bounds.minY + j, this.bounds.minZ + i, this.facing, this.getGenerationDepth()
+                            start, list, random, this.bounds.maxX + 1, this.bounds.minY + j, this.bounds.minZ + i, direction, this.getGenerationDepth()
                         );
                 }
             }
@@ -1411,8 +1362,9 @@ public class StrongholdPieces {
         }
 
         protected StructurePiece generatePieceLeft(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return StrongholdPieces.tryGenerateNextPiece(
                             start, list, random, this.bounds.minX - 1, this.bounds.minY + i, this.bounds.minZ + j, Direction.WEST, this.getGenerationDepth()
@@ -1436,8 +1388,9 @@ public class StrongholdPieces {
         }
 
         protected StructurePiece generatePieceRight(StrongholdPieces.Start start, List<StructurePiece> list, Random random, int i, int j) {
-            if (this.facing != null) {
-                switch (this.facing) {
+            Direction direction = this.getFacing();
+            if (direction != null) {
+                switch (direction) {
                     case NORTH:
                         return StrongholdPieces.tryGenerateNextPiece(
                             start, list, random, this.bounds.maxX + 1, this.bounds.minY + i, this.bounds.minZ + j, Direction.EAST, this.getGenerationDepth()

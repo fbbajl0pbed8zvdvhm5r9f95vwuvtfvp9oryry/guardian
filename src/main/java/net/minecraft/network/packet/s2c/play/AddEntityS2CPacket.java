@@ -1,6 +1,7 @@
 package net.minecraft.network.packet.s2c.play;
 
 import java.io.IOException;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
@@ -11,6 +12,7 @@ import net.minecraft.util.math.MathHelper;
 
 public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
+    private UUID uuid;
     private int x;
     private int y;
     private int z;
@@ -31,6 +33,7 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public AddEntityS2CPacket(Entity entity, int i, int j) {
         this.id = entity.getNetworkId();
+        this.uuid = entity.getUuid();
         this.x = MathHelper.floor(entity.x * 32.0);
         this.y = MathHelper.floor(entity.y * 32.0);
         this.z = MathHelper.floor(entity.z * 32.0);
@@ -38,44 +41,16 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.yaw = MathHelper.floor(entity.yaw * 256.0F / 360.0F);
         this.type = i;
         this.data = j;
-        if (j > 0) {
-            double d = entity.velocityX;
-            double e = entity.velocityY;
-            double f = entity.velocityZ;
-            double g = 3.9;
-            if (d < -g) {
-                d = -g;
-            }
-
-            if (e < -g) {
-                e = -g;
-            }
-
-            if (f < -g) {
-                f = -g;
-            }
-
-            if (d > g) {
-                d = g;
-            }
-
-            if (e > g) {
-                e = g;
-            }
-
-            if (f > g) {
-                f = g;
-            }
-
-            this.velocityX = (int)(d * 8000.0);
-            this.velocityY = (int)(e * 8000.0);
-            this.velocityZ = (int)(f * 8000.0);
-        }
+        double d = 3.9;
+        this.velocityX = (int)(MathHelper.clamp(entity.velocityX, -3.9, 3.9) * 8000.0);
+        this.velocityY = (int)(MathHelper.clamp(entity.velocityY, -3.9, 3.9) * 8000.0);
+        this.velocityZ = (int)(MathHelper.clamp(entity.velocityZ, -3.9, 3.9) * 8000.0);
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readVarInt();
+        this.uuid = packetByteBuf.readUuid();
         this.type = packetByteBuf.readByte();
         this.x = packetByteBuf.readInt();
         this.y = packetByteBuf.readInt();
@@ -83,16 +58,15 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.pitch = packetByteBuf.readByte();
         this.yaw = packetByteBuf.readByte();
         this.data = packetByteBuf.readInt();
-        if (this.data > 0) {
-            this.velocityX = packetByteBuf.readShort();
-            this.velocityY = packetByteBuf.readShort();
-            this.velocityZ = packetByteBuf.readShort();
-        }
+        this.velocityX = packetByteBuf.readShort();
+        this.velocityY = packetByteBuf.readShort();
+        this.velocityZ = packetByteBuf.readShort();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeVarInt(this.id);
+        packetByteBuf.writeUuid(this.uuid);
         packetByteBuf.writeByte(this.type);
         packetByteBuf.writeInt(this.x);
         packetByteBuf.writeInt(this.y);
@@ -100,11 +74,9 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeByte(this.pitch);
         packetByteBuf.writeByte(this.yaw);
         packetByteBuf.writeInt(this.data);
-        if (this.data > 0) {
-            packetByteBuf.writeShort(this.velocityX);
-            packetByteBuf.writeShort(this.velocityY);
-            packetByteBuf.writeShort(this.velocityZ);
-        }
+        packetByteBuf.writeShort(this.velocityX);
+        packetByteBuf.writeShort(this.velocityY);
+        packetByteBuf.writeShort(this.velocityZ);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -114,6 +86,11 @@ public class AddEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public int getId() {
         return this.id;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     @Environment(EnvType.CLIENT)

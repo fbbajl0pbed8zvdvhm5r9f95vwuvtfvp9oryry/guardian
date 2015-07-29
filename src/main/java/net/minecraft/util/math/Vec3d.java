@@ -80,6 +80,10 @@ public class Vec3d {
         return d * d + e * e + f * f;
     }
 
+    public Vec3d scale(double d) {
+        return new Vec3d(this.x * d, this.y * d, this.z * d);
+    }
+
     public double length() {
         return MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
     }

@@ -10,6 +10,7 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.Box;
 
 public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
     protected final Class<T> targetType;
@@ -70,9 +71,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         }
 
         double d = this.getFollowRange();
-        List<T> list = this.mob
-            .world
-            .getEntitiesOfType(this.targetType, this.mob.getShape().grown(d, 4.0, d), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
+        List<T> list = this.mob.world.getEntitiesOfType(this.targetType, this.getSearchBox(d), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
         Collections.sort(list, this.comparator);
         if (list.isEmpty()) {
             return false;
@@ -80,6 +79,10 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
 
         this.target = list.get(0);
         return true;
+    }
+
+    protected Box getSearchBox(double d) {
+        return this.mob.getShape().grown(d, 4.0, d);
     }
 
     @Override

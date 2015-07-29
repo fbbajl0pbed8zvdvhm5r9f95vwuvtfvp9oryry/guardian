@@ -15,7 +15,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
         World world = iBlockSource.getWorld();
         IPosition iPosition = DispenserBlock.getDispensePos(iBlockSource);
         Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
-        Dispensable dispensable = this.createProjectile(world, iPosition);
+        Dispensable dispensable = this.createProjectile(world, iPosition, itemStack);
         dispensable.dispense(direction.getOffsetX(), direction.getOffsetY() + 0.1F, direction.getOffsetZ(), this.getForce(), this.getVariation());
         world.addEntity((Entity)dispensable);
         itemStack.split(1);
@@ -27,7 +27,7 @@ public abstract class DispenseProjectileBehavior extends DispenseItemBehavior {
         iBlockSource.getWorld().doEvent(1002, iBlockSource.getPos(), 0);
     }
 
-    protected abstract Dispensable createProjectile(World world, IPosition iPosition);
+    protected abstract Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack);
 
     protected float getVariation() {
         return 6.0F;

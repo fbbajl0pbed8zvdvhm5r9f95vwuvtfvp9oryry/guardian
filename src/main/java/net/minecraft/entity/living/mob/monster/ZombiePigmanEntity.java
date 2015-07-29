@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -15,6 +16,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
@@ -113,7 +115,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
         super.readCustomNbt(nbtCompound);
         this.angerValue = nbtCompound.getShort("Anger");
         String string = nbtCompound.getString("HurtBy");
-        if (string.length() > 0) {
+        if (!string.isEmpty()) {
             this.attackerUuid = UUID.fromString(string);
             PlayerEntity playerEntity = this.world.getPlayer(this.attackerUuid);
             this.setAttacker(playerEntity);
@@ -181,7 +183,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         return false;
     }
 
@@ -192,7 +194,7 @@ public class ZombiePigmanEntity extends ZombieEntity {
 
     @Override
     protected void addRandomEquipment(LocalDifficulty localDifficulty) {
-        this.setEquipment(0, new ItemStack(Items.GOLDEN_SWORD));
+        this.setEquipment(EquipmentSlot.MAIN_HAND, new ItemStack(Items.GOLDEN_SWORD));
     }
 
     @Override

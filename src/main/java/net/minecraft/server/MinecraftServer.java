@@ -349,7 +349,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
             for (ServerWorld serverWorld : this.worlds) {
                 if (serverWorld != null) {
                     if (!bl) {
-                        LOGGER.info("Saving chunks for level '" + serverWorld.getData().getName() + "'/" + serverWorld.dimension.getName());
+                        LOGGER.info("Saving chunks for level '" + serverWorld.getData().getName() + "'/" + serverWorld.dimension.getType().getName());
                     }
 
                     try {
@@ -416,7 +416,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("1.8.8", 47));
+                this.status.setVersion(new ServerStatus.Version("15w31a", 49));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -587,7 +587,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                     this.playerManager
                         .sendPacket(
                             new WorldTimeS2CPacket(serverWorld.getTime(), serverWorld.getTimeOfDay(), serverWorld.getGameRules().getBoolean("doDaylightCycle")),
-                            serverWorld.dimension.getId()
+                            serverWorld.dimension.getType().getId()
                         );
                     this.profiler.pop();
                 }
@@ -767,7 +767,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "1.8.8";
+        return "15w31a";
     }
 
     public int getPlayerCount() {
@@ -1024,7 +1024,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 if (this.worlds[j] != null) {
                     ServerWorld serverWorld = this.worlds[j];
                     WorldData worldData = serverWorld.getData();
-                    snooper.putDynamic("world[" + i + "][dimension]", serverWorld.dimension.getId());
+                    snooper.putDynamic("world[" + i + "][dimension]", serverWorld.dimension.getType().getId());
                     snooper.putDynamic("world[" + i + "][mode]", worldData.getDefaultGamemode());
                     snooper.putDynamic("world[" + i + "][difficulty]", serverWorld.getDifficulty());
                     snooper.putDynamic("world[" + i + "][hardcore]", worldData.isHardcore());

@@ -11,6 +11,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Rotation;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class ArmorStandItem extends Item {
@@ -19,30 +21,40 @@ public class ArmorStandItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (direction == Direction.DOWN) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
         BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockPos blockPos3 = blockPos2.up();
         boolean bl2 = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
         bl2 |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
         if (bl2) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         double d = blockPos2.getX();
         double e = blockPos2.getY();
         double i = blockPos2.getZ();
         List<Entity> list = world.getEntities(null, Box.of(d, e, i, d + 1.0, e + 2.0, i + 1.0));
-        if (list.size() > 0) {
-            return false;
+        if (!list.isEmpty()) {
+            return InteractionResult.CANT_USE;
         }
 
         if (!world.isClient) {
@@ -64,7 +76,7 @@ public class ArmorStandItem extends Item {
         }
 
         itemStack.size--;
-        return true;
+        return InteractionResult.SUCCESS;
     }
 
     private void pickRotation(ArmorStandEntity armorStandEntity, Random random) {

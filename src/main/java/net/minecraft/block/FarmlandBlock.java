@@ -106,7 +106,7 @@ public class FarmlandBlock extends Block {
             case WEST:
             case EAST:
                 Block block = worldView.getBlockState(blockPos).getBlock();
-                return !block.isSolidRender() && block != Blocks.FARMLAND;
+                return !block.isSolidRender() && block != Blocks.FARMLAND && block != Blocks.GRASS_PATH;
             default:
                 return super.shouldRenderFace(worldView, blockPos, direction);
         }

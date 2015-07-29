@@ -24,6 +24,7 @@ public class WeaponRecipes {
 
         craftingManager.registerShaped(new ItemStack(Items.BOW, 1), " #X", "# X", " #X", 'X', Items.STRING, '#', Items.STICK);
         craftingManager.registerShaped(new ItemStack(Items.ARROW, 4), "X", "#", "Y", 'Y', Items.FEATHER, 'X', Items.FLINT, '#', Items.STICK);
+        craftingManager.registerShaped(new ItemStack(Items.SPECTRAL_ARROW, 2), " # ", "#X#", " # ", 'X', Items.ARROW, '#', Items.GLOWSTONE_DUST);
     }
 }
 

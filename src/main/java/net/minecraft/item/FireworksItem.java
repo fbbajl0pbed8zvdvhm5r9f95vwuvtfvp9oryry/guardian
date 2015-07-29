@@ -11,11 +11,23 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class FireworksItem extends Item {
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (!world.isClient) {
             FireworksEntity fireworksEntity = new FireworksEntity(world, blockPos.getX() + f, blockPos.getY() + g, blockPos.getZ() + h, itemStack);
             world.addEntity(fireworksEntity);
@@ -23,9 +35,9 @@ public class FireworksItem extends Item {
                 itemStack.size--;
             }
 
-            return true;
+            return InteractionResult.SUCCESS;
         } else {
-            return false;
+            return InteractionResult.CANT_USE;
         }
     }
 
@@ -40,12 +52,12 @@ public class FireworksItem extends Item {
                 }
 
                 NbtList nbtList = nbtCompound.getList("Explosions", 10);
-                if (nbtList != null && nbtList.size() > 0) {
+                if (nbtList != null && !nbtList.isEmpty()) {
                     for (int i = 0; i < nbtList.size(); i++) {
                         NbtCompound nbtCompound2 = nbtList.getCompound(i);
                         List<String> list2 = Lists.newArrayList();
                         FireworksChargeItem.addExplosionInfo(nbtCompound2, list2);
-                        if (list2.size() > 0) {
+                        if (!list2.isEmpty()) {
                             for (int j = 1; j < list2.size(); j++) {
                                 list2.set(j, "  " + list2.get(j));
                             }

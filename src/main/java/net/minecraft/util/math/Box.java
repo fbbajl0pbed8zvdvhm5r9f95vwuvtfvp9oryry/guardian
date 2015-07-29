@@ -21,6 +21,15 @@ public class Box {
         this.maxZ = Math.max(f, i);
     }
 
+    public Box(BlockPos blockPos) {
+        this.minX = blockPos.getX();
+        this.minY = blockPos.getY();
+        this.minZ = blockPos.getZ();
+        this.maxX = blockPos.getX() + 1;
+        this.maxY = blockPos.getY() + 1;
+        this.maxZ = blockPos.getZ() + 1;
+    }
+
     public Box(BlockPos blockPos, BlockPos blockPos2) {
         this.minX = blockPos.getX();
         this.minY = blockPos.getY();

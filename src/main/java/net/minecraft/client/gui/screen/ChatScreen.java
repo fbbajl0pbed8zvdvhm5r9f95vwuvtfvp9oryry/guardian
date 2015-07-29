@@ -72,7 +72,7 @@ public class ChatScreen extends Screen {
             this.minecraft.openScreen(null);
         } else if (i == 28 || i == 156) {
             String string = this.chatField.getText().trim();
-            if (string.length() > 0) {
+            if (!string.isEmpty()) {
                 this.sendChatMessage(string);
             }
 
@@ -220,17 +220,17 @@ public class ChatScreen extends Screen {
             this.messageHistory.clear();
 
             for (String string : strings) {
-                if (string.length() > 0) {
+                if (!string.isEmpty()) {
                     this.messageHistory.add(string);
                 }
             }
 
             String string2 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
             String string3 = StringUtils.getCommonPrefix(strings);
-            if (string3.length() > 0 && !string2.equalsIgnoreCase(string3)) {
+            if (!string3.isEmpty() && !string2.equalsIgnoreCase(string3)) {
                 this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
                 this.chatField.write(string3);
-            } else if (this.messageHistory.size() > 0) {
+            } else if (!this.messageHistory.isEmpty()) {
                 this.reset = true;
                 this.reset();
             }

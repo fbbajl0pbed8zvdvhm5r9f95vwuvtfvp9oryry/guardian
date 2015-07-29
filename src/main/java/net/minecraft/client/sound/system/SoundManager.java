@@ -1,6 +1,5 @@
 package net.minecraft.client.sound.system;
 
-import com.google.common.collect.Lists;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import java.io.FileNotFoundException;
@@ -9,9 +8,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
-import java.util.List;
 import java.util.Map;
-import java.util.Random;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -30,7 +27,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -204,19 +200,6 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
     public void stop(SoundInstance soundInstance) {
         this.engine.stop(soundInstance);
-    }
-
-    public SoundPool getRandom(SoundCategory... soundCategorys) {
-        List<SoundPool> list = Lists.newArrayList();
-
-        for (Identifier identifier : this.registry.keySet()) {
-            SoundPool soundPool = this.registry.get(identifier);
-            if (ArrayUtils.contains(soundCategorys, soundPool.getCategory())) {
-                list.add(soundPool);
-            }
-        }
-
-        return list.isEmpty() ? null : list.get(new Random().nextInt(list.size()));
     }
 
     public boolean isPlaying(SoundInstance soundInstance) {

@@ -45,7 +45,7 @@ public class SurvivalInventoryScreen extends PlayerInventoryScreen {
 
     @Override
     protected void renderLabels(int i, int j) {
-        this.textRenderer.draw(I18n.translate("container.crafting"), 86, 16, 4210752);
+        this.textRenderer.draw(I18n.translate("container.crafting"), 97, 8, 4210752);
     }
 
     @Override

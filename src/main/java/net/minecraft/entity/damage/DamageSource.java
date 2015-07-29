@@ -3,7 +3,7 @@ package net.minecraft.entity.damage;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.Text;
@@ -41,12 +41,16 @@ public class DamageSource {
         return new EntityDamageSource("mob", livingEntity);
     }
 
+    public static DamageSource projectile(Entity entity, LivingEntity livingEntity) {
+        return new ProjectileDamageSource("mob", entity, livingEntity);
+    }
+
     public static DamageSource player(PlayerEntity playerEntity) {
         return new EntityDamageSource("player", playerEntity);
     }
 
-    public static DamageSource arrow(ArrowEntity arrowEntity, Entity entity) {
-        return new ProjectileDamageSource("arrow", arrowEntity, entity).setProjectile();
+    public static DamageSource arrow(AbstractArrowEntity abstractArrowEntity, Entity entity) {
+        return new ProjectileDamageSource("arrow", abstractArrowEntity, entity).setProjectile();
     }
 
     public static DamageSource fireball(ProjectileEntity projectileEntity, Entity entity) {

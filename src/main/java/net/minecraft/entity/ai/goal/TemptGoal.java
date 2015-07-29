@@ -1,5 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -17,14 +19,18 @@ public class TemptGoal extends Goal {
     private PlayerEntity player;
     private int delay;
     private boolean active;
-    private Item temptItem;
+    private Set<Item> temptingItems;
     private boolean scaredByMovement;
     private boolean inWater;
 
     public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Item item, boolean bl) {
+        this(pathFinderMobEntity, d, bl, Sets.newHashSet(item));
+    }
+
+    public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl, Set<Item> set) {
         this.mob = pathFinderMobEntity;
         this.speed = d;
-        this.temptItem = item;
+        this.temptingItems = set;
         this.scaredByMovement = bl;
         this.setControls(3);
         if (!(pathFinderMobEntity.getNavigation() instanceof GroundPathNavigation)) {
@@ -37,15 +43,14 @@ public class TemptGoal extends Goal {
         if (this.delay > 0) {
             this.delay--;
             return false;
+        } else {
+            this.player = this.mob.world.getNearestPlayer(this.mob, 10.0);
+            return this.player == null ? false : this.isTempting(this.player.getItemInMainHand()) || this.isTempting(this.player.getItemInOffHand());
         }
+    }
 
-        this.player = this.mob.world.getNearestPlayer(this.mob, 10.0);
-        if (this.player == null) {
-            return false;
-        }
-
-        ItemStack itemStack = this.player.getItemInHand();
-        return itemStack == null ? false : itemStack.getItem() == this.temptItem;
+    protected boolean isTempting(ItemStack itemStack) {
+        return itemStack == null ? false : this.temptingItems.contains(itemStack.getItem());
     }
 
     @Override
@@ -93,7 +98,7 @@ public class TemptGoal extends Goal {
 
     @Override
     public void tick() {
-        this.mob.getLookControl().setLookatValues(this.player, 30.0F, this.mob.getLookPitchSpeed());
+        this.mob.getLookControl().setLookatValues(this.player, this.mob.getMaxHeadRotation() + 20, this.mob.getLookPitchSpeed());
         if (this.mob.squaredDistanceTo(this.player) < 6.25) {
             this.mob.getNavigation().stop();
         } else {

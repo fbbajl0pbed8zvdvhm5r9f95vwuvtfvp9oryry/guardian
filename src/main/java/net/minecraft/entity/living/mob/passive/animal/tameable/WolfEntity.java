@@ -21,6 +21,7 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WolfBegGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.CreeperEntity;
@@ -33,7 +34,7 @@ import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FoodItem;
 import net.minecraft.item.Item;
@@ -42,9 +43,13 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class WolfEntity extends TameableEntity {
+    private static final int HEALTH = SyncedData.registerEntity(WolfEntity.class);
+    private static final int BEGGING = SyncedData.registerEntity(WolfEntity.class);
+    private static final int COLLAR_COLOR = SyncedData.registerEntity(WolfEntity.class);
     private float headRollAngle;
     private float lastHeadRollAngle;
     private boolean wet;
@@ -104,15 +109,15 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected void mobAiTick() {
-        this.syncedData.update(18, this.getHealth());
+        this.syncedData.update(HEALTH, this.getHealth());
     }
 
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(18, new Float(this.getHealth()));
-        this.syncedData.register(19, new Byte((byte)0));
-        this.syncedData.register(20, new Byte((byte)DyeColor.RED.getId()));
+        this.syncedData.register(HEALTH, new Float(this.getHealth()));
+        this.syncedData.register(BEGGING, new Byte((byte)0));
+        this.syncedData.register(COLLAR_COLOR, new Byte((byte)DyeColor.RED.getId()));
     }
 
     @Override
@@ -141,7 +146,7 @@ public class WolfEntity extends TameableEntity {
         if (this.isAngry()) {
             return "mob.wolf.growl";
         } else if (this.random.nextInt(3) == 0) {
-            return this.isTamed() && this.syncedData.getFloat(18) < 10.0F ? "mob.wolf.whine" : "mob.wolf.panting";
+            return this.isTamed() && this.syncedData.getFloat(HEALTH) < 10.0F ? "mob.wolf.whine" : "mob.wolf.panting";
         } else {
             return "mob.wolf.bark";
         }
@@ -269,7 +274,7 @@ public class WolfEntity extends TameableEntity {
 
         Entity entity = damageSource.getAttacker();
         this.sitGoal.setEnabledWithOwner(false);
-        if (entity != null && !(entity instanceof PlayerEntity) && !(entity instanceof ArrowEntity)) {
+        if (entity != null && !(entity instanceof PlayerEntity) && !(entity instanceof AbstractArrowEntity)) {
             f = (f + 1.0F) / 2.0F;
         }
 
@@ -299,30 +304,25 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    public boolean interactMob(PlayerEntity playerEntity) {
-        ItemStack itemStack = playerEntity.inventory.getSelectedItem();
+    public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (this.isTamed()) {
             if (itemStack != null) {
                 if (itemStack.getItem() instanceof FoodItem) {
                     FoodItem foodItem = (FoodItem)itemStack.getItem();
-                    if (foodItem.canBeCooked() && this.syncedData.getFloat(18) < 20.0F) {
+                    if (foodItem.canBeCooked() && this.syncedData.getFloat(HEALTH) < 20.0F) {
                         if (!playerEntity.abilities.creativeMode) {
                             itemStack.size--;
                         }
 
                         this.heal(foodItem.getHungerPoints(itemStack));
-                        if (itemStack.size <= 0) {
-                            playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
-                        }
-
                         return true;
                     }
                 } else if (itemStack.getItem() == Items.DYE) {
                     DyeColor dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
                     if (dyeColor != this.getCollarColor()) {
                         this.setCollarColor(dyeColor);
-                        if (!playerEntity.abilities.creativeMode && --itemStack.size <= 0) {
-                            playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
+                        if (!playerEntity.abilities.creativeMode) {
+                            itemStack.size--;
                         }
 
                         return true;
@@ -339,10 +339,6 @@ public class WolfEntity extends TameableEntity {
         } else if (itemStack != null && itemStack.getItem() == Items.BONE && !this.isAngry()) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
-            }
-
-            if (itemStack.size <= 0) {
-                playerEntity.inventory.setItem(playerEntity.inventory.selectedSlot, null);
             }
 
             if (!this.world.isClient) {
@@ -364,7 +360,7 @@ public class WolfEntity extends TameableEntity {
             return true;
         }
 
-        return super.interactMob(playerEntity);
+        return super.interactMob(playerEntity, interactionHand, itemStack);
     }
 
     @Environment(EnvType.CLIENT)
@@ -384,7 +380,7 @@ public class WolfEntity extends TameableEntity {
         if (this.isAngry()) {
             return 1.5393804F;
         } else {
-            return this.isTamed() ? (0.55F - (20.0F - this.syncedData.getFloat(18)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
+            return this.isTamed() ? (0.55F - (20.0F - this.syncedData.getFloat(HEALTH)) * 0.02F) * (float) Math.PI : (float) (Math.PI / 5);
         }
     }
 
@@ -403,30 +399,30 @@ public class WolfEntity extends TameableEntity {
     }
 
     public boolean isAngry() {
-        return (this.syncedData.getByte(16) & 2) != 0;
+        return (this.syncedData.getByte(TAMEABLE_FLAGS) & 2) != 0;
     }
 
     public void setAngry(boolean bl) {
-        byte b = this.syncedData.getByte(16);
+        byte b = this.syncedData.getByte(TAMEABLE_FLAGS);
         if (bl) {
-            this.syncedData.update(16, (byte)(b | 2));
+            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b | 2));
         } else {
-            this.syncedData.update(16, (byte)(b & -3));
+            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b & -3));
         }
     }
 
     public DyeColor getCollarColor() {
-        return DyeColor.byMetadata(this.syncedData.getByte(20) & 15);
+        return DyeColor.byMetadata(this.syncedData.getByte(COLLAR_COLOR) & 15);
     }
 
     public void setCollarColor(DyeColor dyeColor) {
-        this.syncedData.update(20, (byte)(dyeColor.getMetadata() & 15));
+        this.syncedData.update(COLLAR_COLOR, (byte)(dyeColor.getMetadata() & 15));
     }
 
     public WolfEntity makeChild(PassiveEntity passiveEntity) {
         WolfEntity wolfEntity = new WolfEntity(this.world);
         String string = this.getOwnerName();
-        if (string != null && string.trim().length() > 0) {
+        if (string != null && !string.trim().isEmpty()) {
             wolfEntity.setOwnerName(string);
             wolfEntity.setTamed(true);
         }
@@ -436,9 +432,9 @@ public class WolfEntity extends TameableEntity {
 
     public void setBegging(boolean bl) {
         if (bl) {
-            this.syncedData.update(19, (byte)1);
+            this.syncedData.update(BEGGING, (byte)1);
         } else {
-            this.syncedData.update(19, (byte)0);
+            this.syncedData.update(BEGGING, (byte)0);
         }
     }
 
@@ -461,7 +457,7 @@ public class WolfEntity extends TameableEntity {
     }
 
     public boolean isBegging() {
-        return this.syncedData.getByte(19) == 1;
+        return this.syncedData.getByte(BEGGING) == 1;
     }
 
     @Override

@@ -35,7 +35,7 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
 
     @Override
     protected int getFormat() {
-        return 1;
+        return 2;
     }
 
     @Override

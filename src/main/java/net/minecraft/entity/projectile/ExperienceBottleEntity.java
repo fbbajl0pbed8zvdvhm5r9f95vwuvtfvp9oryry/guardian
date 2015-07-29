@@ -25,16 +25,6 @@ public class ExperienceBottleEntity extends ThrownEntity {
     }
 
     @Override
-    protected float getPower() {
-        return 0.7F;
-    }
-
-    @Override
-    protected float getStartPitchOffset() {
-        return -20.0F;
-    }
-
-    @Override
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
             this.world.doEvent(2002, new BlockPos(this), 0);

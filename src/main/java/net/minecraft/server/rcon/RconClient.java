@@ -74,7 +74,7 @@ public class RconClient extends RconBase {
                         case 3:
                             String string = BufferHelper.getString(this.packetBuffer, j, i);
                             j += string.length();
-                            if (0 != string.length() && string.equals(this.password)) {
+                            if (!string.isEmpty() && string.equals(this.password)) {
                                 this.authenticated = true;
                                 this.execute(l, 2, "");
                                 break;

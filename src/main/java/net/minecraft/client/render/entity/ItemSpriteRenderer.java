@@ -28,7 +28,7 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(0.5F, 0.5F, 0.5F);
         GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef(this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
         this.itemRenderer.renderItemInHand(this.asItem(entity), ModelTransformations.Type.GROUND);
         GlStateManager.disableRescaleNormal();
@@ -37,7 +37,7 @@ public class ItemSpriteRenderer<T extends Entity> extends EntityRenderer<T> {
     }
 
     public ItemStack asItem(T entity) {
-        return new ItemStack(this.item, 1, 0);
+        return new ItemStack(this.item);
     }
 
     @Override

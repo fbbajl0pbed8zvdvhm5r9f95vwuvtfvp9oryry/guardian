@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class RedstoneOreBlock extends Block {
@@ -45,9 +46,20 @@ public class RedstoneOreBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         this.interact(world, blockPos);
-        return super.use(world, blockPos, blockState, playerEntity, direction, f, g, h);
+        return super.use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h);
     }
 
     private void interact(World world, BlockPos blockPos) {

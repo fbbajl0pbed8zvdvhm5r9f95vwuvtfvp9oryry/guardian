@@ -6,20 +6,20 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
-import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
-public abstract class ButtonBlock extends Block {
-    public static final DirectionProperty FACING = DirectionProperty.of("facing");
+public abstract class ButtonBlock extends FacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     private final boolean wooden;
 
@@ -132,7 +132,18 @@ public abstract class ButtonBlock extends Block {
     }
 
     @Override
-    public boolean use(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity, Direction direction, float f, float g, float h) {
+    public boolean use(
+        World world,
+        BlockPos blockPos,
+        BlockState blockState,
+        PlayerEntity playerEntity,
+        InteractionHand interactionHand,
+        ItemStack itemStack,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (blockState.get(POWERED)) {
             return true;
         }
@@ -215,7 +226,7 @@ public abstract class ButtonBlock extends Block {
     private void updatePressed(World world, BlockPos blockPos, BlockState blockState) {
         this.updateShape(blockState);
         List<? extends Entity> list = world.getEntitiesOfType(
-            ArrowEntity.class,
+            AbstractArrowEntity.class,
             new Box(
                 blockPos.getX() + this.minX,
                 blockPos.getY() + this.minY,
@@ -307,6 +318,16 @@ public abstract class ButtonBlock extends Block {
         }
 
         return i;
+    }
+
+    @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
     }
 
     @Override

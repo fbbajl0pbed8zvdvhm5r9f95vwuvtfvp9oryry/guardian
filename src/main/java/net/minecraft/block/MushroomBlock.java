@@ -71,6 +71,138 @@ public class MushroomBlock extends Block {
     }
 
     @Override
+    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        switch (rotation) {
+            case CLOCKWISE_180:
+                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
+                    case STEM:
+                        break;
+                    case NORTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
+                    case NORTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
+                    case NORTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
+                    case WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
+                    case EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
+                    case SOUTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
+                    case SOUTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
+                    case SOUTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
+                    default:
+                        return blockState;
+                }
+            case COUNTERCLOCKWISE_90:
+                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
+                    case STEM:
+                        break;
+                    case NORTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
+                    case NORTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
+                    case NORTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
+                    case WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
+                    case EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
+                    case SOUTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
+                    case SOUTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
+                    case SOUTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
+                    default:
+                        return blockState;
+                }
+            case CLOCKWISE_90:
+                switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
+                    case STEM:
+                        break;
+                    case NORTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
+                    case NORTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
+                    case NORTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
+                    case WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
+                    case EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
+                    case SOUTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
+                    case SOUTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
+                    case SOUTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
+                    default:
+                        return blockState;
+                }
+            default:
+                return blockState;
+        }
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+        if (blockState.getBlock() != this) {
+            return blockState;
+        }
+
+        MushroomBlock.Variant variant = blockState.get(VARIANT);
+        switch (mirror) {
+            case LEFT_RIGHT:
+                switch (variant) {
+                    case NORTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
+                    case NORTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH);
+                    case NORTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
+                    case WEST:
+                    case EAST:
+                    default:
+                        return super.mirror(blockState, mirror);
+                    case SOUTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
+                    case SOUTH:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH);
+                    case SOUTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
+                }
+            case FRONT_BACK:
+                switch (variant) {
+                    case NORTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_EAST);
+                    case NORTH:
+                    case SOUTH:
+                    default:
+                        break;
+                    case NORTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
+                    case WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.EAST);
+                    case EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.WEST);
+                    case SOUTH_WEST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_EAST);
+                    case SOUTH_EAST:
+                        return blockState.set(VARIANT, MushroomBlock.Variant.SOUTH_WEST);
+                }
+        }
+
+        return super.mirror(blockState, mirror);
+    }
+
+    @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, VARIANT);
     }

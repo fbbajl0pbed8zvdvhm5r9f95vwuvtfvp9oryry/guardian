@@ -8,6 +8,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class BedItem extends Item {
@@ -16,13 +18,23 @@ public class BedItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         if (world.isClient) {
-            return true;
+            return InteractionResult.SUCCESS;
         }
 
         if (direction != Direction.UP) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -51,12 +63,12 @@ public class BedItem extends Item {
                 }
 
                 itemStack.size--;
-                return true;
+                return InteractionResult.SUCCESS;
             } else {
-                return false;
+                return InteractionResult.CANT_USE;
             }
         } else {
-            return false;
+            return InteractionResult.CANT_USE;
         }
     }
 }

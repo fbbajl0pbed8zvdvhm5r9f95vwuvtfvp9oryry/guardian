@@ -1,9 +1,12 @@
 package net.minecraft.block.state.property;
 
+import com.google.common.base.Optional;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import java.util.Collection;
 import java.util.Set;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 
 public class IntegerProperty extends AbstractProperty<Integer> {
     private final ImmutableSet<Integer> values;
@@ -36,28 +39,32 @@ public class IntegerProperty extends AbstractProperty<Integer> {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        }
-
-        if (object == null || this.getClass() != object.getClass()) {
+        } else if (object instanceof IntegerProperty && super.equals(object)) {
+            IntegerProperty integerProperty = (IntegerProperty)object;
+            return this.values.equals(integerProperty.values);
+        } else {
             return false;
         }
-
-        if (!super.equals(object)) {
-            return false;
-        }
-
-        IntegerProperty integerProperty = (IntegerProperty)object;
-        return this.values.equals(integerProperty.values);
     }
 
     @Override
     public int hashCode() {
-        int i = super.hashCode();
-        return 31 * i + this.values.hashCode();
+        return 31 * super.hashCode() + this.values.hashCode();
     }
 
     public static IntegerProperty of(String string, int i, int j) {
         return new IntegerProperty(string, i, j);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Optional<Integer> getValue(String string) {
+        try {
+            Integer integer = Integer.valueOf(string);
+            return this.values.contains(integer) ? Optional.of(integer) : Optional.absent();
+        } catch (NumberFormatException numberFormatException) {
+            return Optional.absent();
+        }
     }
 
     public String getName(Integer integer) {

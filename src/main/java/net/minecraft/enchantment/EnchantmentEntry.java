@@ -7,7 +7,7 @@ public class EnchantmentEntry extends WeightedPicker.Entry {
     public final int level;
 
     public EnchantmentEntry(Enchantment enchantment, int i) {
-        super(enchantment.getType());
+        super(enchantment.getRarity().getWeight());
         this.enchantment = enchantment;
         this.level = i;
     }

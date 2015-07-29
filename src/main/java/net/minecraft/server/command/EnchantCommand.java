@@ -38,47 +38,41 @@ public class EnchantCommand extends AbstractCommand {
         PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
 
-        int i;
+        Enchantment enchantment;
         try {
-            i = parseInt(strings[1], 0);
+            enchantment = Enchantment.byId(parseInt(strings[1], 0));
         } catch (InvalidNumberException invalidNumberException) {
-            Enchantment enchantment = Enchantment.byKey(strings[1]);
-            if (enchantment == null) {
-                throw invalidNumberException;
-            }
-
-            i = enchantment.id;
+            enchantment = Enchantment.byKey(strings[1]);
         }
 
-        int j = 1;
-        ItemStack itemStack = playerEntity.getItemInHand();
+        if (enchantment == null) {
+            throw new InvalidNumberException("commands.enchant.notFound", Enchantment.getId(enchantment));
+        }
+
+        int i = 1;
+        ItemStack itemStack = playerEntity.getItemInMainHand();
         if (itemStack == null) {
             throw new CommandException("commands.enchant.noItem");
         }
 
-        Enchantment enchantment2 = Enchantment.byId(i);
-        if (enchantment2 == null) {
-            throw new InvalidNumberException("commands.enchant.notFound", i);
-        }
-
-        if (!enchantment2.canEnchant(itemStack)) {
+        if (!enchantment.canEnchant(itemStack)) {
             throw new CommandException("commands.enchant.cantEnchant");
         }
 
         if (strings.length >= 3) {
-            j = parseInt(strings[2], enchantment2.getMinLevel(), enchantment2.getMaxLevel());
+            i = parseInt(strings[2], enchantment.getMinLevel(), enchantment.getMaxLevel());
         }
 
         if (itemStack.hasNbt()) {
             NbtList nbtList = itemStack.getEnchantments();
             if (nbtList != null) {
-                for (int k = 0; k < nbtList.size(); k++) {
-                    int l = nbtList.getCompound(k).getShort("id");
-                    if (Enchantment.byId(l) != null) {
-                        Enchantment enchantment3 = Enchantment.byId(l);
-                        if (!enchantment3.isCompatible(enchantment2)) {
+                for (int j = 0; j < nbtList.size(); j++) {
+                    int k = nbtList.getCompound(j).getShort("id");
+                    if (Enchantment.byId(k) != null) {
+                        Enchantment enchantment2 = Enchantment.byId(k);
+                        if (!enchantment.isCompatible(enchantment2)) {
                             throw new CommandException(
-                                "commands.enchant.cantCombine", enchantment2.getName(j), enchantment3.getName(nbtList.getCompound(k).getShort("lvl"))
+                                "commands.enchant.cantCombine", enchantment.getName(i), enchantment2.getName(nbtList.getCompound(j).getShort("lvl"))
                             );
                         }
                     }
@@ -86,7 +80,7 @@ public class EnchantCommand extends AbstractCommand {
             }
         }
 
-        itemStack.addEnchantment(enchantment2, j);
+        itemStack.addEnchantment(enchantment, i);
         sendSuccess(commandSource, this, "commands.enchant.success");
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 1);
     }
@@ -96,7 +90,7 @@ public class EnchantCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, this.getPlayerNames());
         } else {
-            return strings.length == 2 ? suggestMatching(strings, Enchantment.getKeys()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Enchantment.REGISTRY.keySet()) : null;
         }
     }
 

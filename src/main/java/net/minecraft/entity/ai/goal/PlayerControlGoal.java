@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 
 public class PlayerControlGoal extends Goal {
     private final MobEntity mob;
@@ -130,18 +131,32 @@ public class PlayerControlGoal extends Goal {
         }
 
         if (!playerEntity.abilities.creativeMode && this.speed >= this.maxVelocity * 0.5F && this.mob.getRandom().nextFloat() < 0.006F && !this.moving) {
-            ItemStack itemStack = playerEntity.getDisplayItemInHand();
-            if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
-                itemStack.takeDamageAndBreak(1, playerEntity);
-                if (itemStack.size == 0) {
-                    ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
-                    itemStack2.setNbt(itemStack.getNbt());
-                    playerEntity.inventory.items[playerEntity.inventory.selectedSlot] = itemStack2;
+            InteractionHand interactionHand = this.m_7073163(playerEntity);
+            if (interactionHand != null) {
+                ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+                if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
+                    itemStack.takeDamageAndBreak(1, playerEntity);
+                    if (itemStack.size == 0) {
+                        ItemStack itemStack2 = new ItemStack(Items.FISHING_ROD);
+                        itemStack2.setNbt(itemStack.getNbt());
+                        playerEntity.setItemInHand(interactionHand, itemStack2);
+                    }
                 }
             }
         }
 
         this.mob.moveRelative(0.0F, g);
+    }
+
+    protected InteractionHand m_7073163(PlayerEntity playerEntity) {
+        for (InteractionHand interactionHand : InteractionHand.values()) {
+            ItemStack itemStack = playerEntity.getItemInHand(interactionHand);
+            if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
+                return interactionHand;
+            }
+        }
+
+        return null;
     }
 
     private boolean canStepOnto(Block block) {

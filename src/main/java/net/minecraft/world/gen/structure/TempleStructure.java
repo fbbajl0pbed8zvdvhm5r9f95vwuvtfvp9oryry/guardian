@@ -98,8 +98,11 @@ public class TempleStructure extends StructureFeature {
         }
 
         public Start(World world, Random random, int i, int j) {
+            this(world, random, i, j, world.getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8)));
+        }
+
+        public Start(World world, Random random, int i, int j, Biome biome) {
             super(i, j);
-            Biome biome = world.getBiome(new BlockPos(i * 16 + 8, 0, j * 16 + 8));
             if (biome == Biome.JUNGLE || biome == Biome.JUNGLE_HILLS) {
                 TemplePieces.JungleTemple jungleTemple = new TemplePieces.JungleTemple(random, i * 16, j * 16);
                 this.pieces.add(jungleTemple);

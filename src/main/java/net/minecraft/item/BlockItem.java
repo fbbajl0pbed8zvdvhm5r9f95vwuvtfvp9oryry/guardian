@@ -12,6 +12,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class BlockItem extends Item {
@@ -27,7 +29,17 @@ public class BlockItem extends Item {
     }
 
     @Override
-    public boolean useOn(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, Direction direction, float f, float g, float h) {
+    public InteractionResult useOn(
+        ItemStack itemStack,
+        PlayerEntity playerEntity,
+        World world,
+        BlockPos blockPos,
+        InteractionHand interactionHand,
+        Direction direction,
+        float f,
+        float g,
+        float h
+    ) {
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (!block.canBeReplaced(world, blockPos)) {
@@ -35,11 +47,11 @@ public class BlockItem extends Item {
         }
 
         if (itemStack.size == 0) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return false;
+            return InteractionResult.CANT_USE;
         }
 
         if (world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
@@ -63,9 +75,9 @@ public class BlockItem extends Item {
                 itemStack.size--;
             }
 
-            return true;
+            return InteractionResult.SUCCESS;
         } else {
-            return false;
+            return InteractionResult.CANT_USE;
         }
     }
 

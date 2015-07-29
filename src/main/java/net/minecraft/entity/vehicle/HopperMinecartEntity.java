@@ -13,8 +13,10 @@ import net.minecraft.inventory.Hopper;
 import net.minecraft.inventory.menu.HopperMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class HopperMinecartEntity extends InventoryMinecartEntity implements Hopper {
@@ -51,7 +53,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     }
 
     @Override
-    public boolean interact(PlayerEntity playerEntity) {
+    public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
         if (!this.world.isClient) {
             playerEntity.openChestMenu(this);
         }
@@ -122,7 +124,7 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
         }
 
         List<ItemEntity> list = this.world.getEntitiesOfType(ItemEntity.class, this.getShape().grown(0.25, 0.0, 0.25), EntityFilter.ALIVE);
-        if (list.size() > 0) {
+        if (!list.isEmpty()) {
             HopperBlockEntity.pickUpItem(this, list.get(0));
         }
 
