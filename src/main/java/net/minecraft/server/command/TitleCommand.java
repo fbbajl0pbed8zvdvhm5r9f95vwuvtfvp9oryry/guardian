@@ -5,14 +5,12 @@ import java.util.List;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.util.math.BlockPos;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -75,8 +73,7 @@ public class TitleCommand extends AbstractCommand {
                 try {
                     text = Text.Serializer.fromJson(string);
                 } catch (JsonParseException jsonParseException) {
-                    Throwable throwable = ExceptionUtils.getRootCause(jsonParseException);
-                    throw new CommandSyntaxException("commands.tellraw.jsonException", throwable == null ? "" : throwable.getMessage());
+                    throw jsonException(jsonParseException);
                 }
 
                 TitlesS2CPacket titlesS2CPacket3 = new TitlesS2CPacket(type, TextUtils.updateForEntity(commandSource, text, serverPlayerEntity));

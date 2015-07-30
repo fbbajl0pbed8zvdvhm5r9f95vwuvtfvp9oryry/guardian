@@ -48,7 +48,7 @@ public class BlockModel {
     protected Identifier parentLocation;
 
     public static BlockModel fromJson(Reader reader) {
-        return JsonUtils.fromJson(GSON, reader, BlockModel.class);
+        return JsonUtils.fromJson(GSON, reader, BlockModel.class, false);
     }
 
     public static BlockModel fromJson(String string) {

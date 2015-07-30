@@ -1,7 +1,6 @@
 package net.minecraft.block;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Random;
@@ -60,7 +59,7 @@ public class SpongeBlock extends Block {
 
     private boolean removeWater(World world, BlockPos blockPos) {
         Queue<Pair<BlockPos, Integer>> queue = Lists.newLinkedList();
-        ArrayList<BlockPos> arrayList = Lists.newArrayList();
+        List<BlockPos> list = Lists.newArrayList();
         queue.add(new Pair<>(blockPos, 0));
         int i = 0;
 
@@ -73,7 +72,7 @@ public class SpongeBlock extends Block {
                 BlockPos blockPos3 = blockPos2.offset(direction);
                 if (world.getBlockState(blockPos3).getBlock().getMaterial() == Material.WATER) {
                     world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 2);
-                    arrayList.add(blockPos3);
+                    list.add(blockPos3);
                     i++;
                     if (j < 6) {
                         queue.add(new Pair<>(blockPos3, j + 1));
@@ -86,7 +85,7 @@ public class SpongeBlock extends Block {
             }
         }
 
-        for (BlockPos blockPos4 : arrayList) {
+        for (BlockPos blockPos4 : list) {
             world.updateNeighbors(blockPos4, Blocks.AIR);
         }
 

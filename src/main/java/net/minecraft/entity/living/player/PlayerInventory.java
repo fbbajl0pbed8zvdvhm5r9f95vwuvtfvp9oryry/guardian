@@ -149,8 +149,8 @@ public class PlayerInventory implements Inventory {
                 int m = j <= 0 ? itemStack.size : Math.min(j - k, itemStack.size);
                 k += m;
                 if (j != 0) {
-                    this.items[l].size -= m;
-                    if (this.items[l].size == 0) {
+                    itemStack.size -= m;
+                    if (itemStack.size == 0) {
                         this.setItem(l, null);
                     }
 

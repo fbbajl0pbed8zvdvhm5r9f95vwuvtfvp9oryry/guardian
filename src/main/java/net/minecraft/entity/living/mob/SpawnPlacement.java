@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob;
 
 import com.google.common.collect.Maps;
-import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.entity.living.mob.ambient.BatEntity;
 import net.minecraft.entity.living.mob.monster.BlazeEntity;
 import net.minecraft.entity.living.mob.monster.CaveSpiderEntity;
@@ -34,7 +34,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 
 public class SpawnPlacement {
-    private static final HashMap<Class, MobEntity.SpawnEnvironment> ENVIRONMENTS = Maps.newHashMap();
+    private static final Map<Class, MobEntity.SpawnEnvironment> ENVIRONMENTS = Maps.newHashMap();
 
     public static MobEntity.SpawnEnvironment getEnvironment(Class class_) {
         return ENVIRONMENTS.get(class_);

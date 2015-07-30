@@ -397,6 +397,7 @@ public abstract class PlayerManager {
         serverPlayerEntity2.copyFrom(serverPlayerEntity, bl);
         serverPlayerEntity2.setNetworkId(serverPlayerEntity.getNetworkId());
         serverPlayerEntity2.copyCommandResults(serverPlayerEntity);
+        serverPlayerEntity2.setMainArm(serverPlayerEntity.getMainArm());
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         this.copyGameMode(serverPlayerEntity2, serverPlayerEntity, serverWorld);
         if (blockPos != null) {

@@ -7,6 +7,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.Potions;
 import net.minecraft.world.World;
 
@@ -42,7 +43,7 @@ public class TippedArrowItem extends ArrowItem {
 
     @Override
     public String getName(ItemStack itemStack) {
-        return I18n.translate(PotionItem.getPotion(itemStack).getName());
+        return I18n.translate("tipped_arrow.effect." + Potion.REGISTRY.getKey(PotionItem.getPotion(itemStack)).getPath());
     }
 }
 

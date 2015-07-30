@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
@@ -23,7 +22,7 @@ import net.minecraft.world.gen.structure.template.StructureTemplate;
 import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 
 public class EndCityPieces {
-    public static StructureManager STRUCTURE_MANAGER = new StructureManager();
+    public static final StructureManager STRUCTURE_MANAGER = new StructureManager();
     private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true);
     private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).m_0064575(true);
     private static final List<LootEntry> f_7861295 = Lists.newArrayList(
@@ -87,7 +86,12 @@ public class EndCityPieces {
             return true;
         }
     };
-    private static final List<Pair<Block.Rotation, BlockPos>> TOWER_BRIDGES = new ArrayList<>();
+    private static final List<Pair<Block.Rotation, BlockPos>> TOWER_BRIDGES = Lists.newArrayList(
+        new Pair<>(Block.Rotation.NONE, new BlockPos(1, -1, 0)),
+        new Pair<>(Block.Rotation.CLOCKWISE_90, new BlockPos(6, -1, 1)),
+        new Pair<>(Block.Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 5)),
+        new Pair<>(Block.Rotation.CLOCKWISE_180, new BlockPos(5, -1, 6))
+    );
     private static final EndCityPieces.SectionGenerator TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
@@ -145,10 +149,10 @@ public class EndCityPieces {
         public boolean generate(int i, EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, List<StructurePiece> list, Random random) {
             Block.Rotation rotation = endCityPiece.settings.getRotation();
             int j = random.nextInt(4) + 1;
-            int k = 0;
             EndCityPieces.EndCityPiece endCityPiece2;
             list.add(endCityPiece2 = EndCityPieces.createPiece(endCityPiece, new BlockPos(0, 0, -4), "bridge_piece", rotation, true));
             endCityPiece2.generationDepth = -1;
+            int k = 0;
 
             for (int l = 0; l < j; l++) {
                 if (random.nextBoolean()) {
@@ -178,7 +182,12 @@ public class EndCityPieces {
             return true;
         }
     };
-    private static final List<Pair<Block.Rotation, BlockPos>> FAT_TOWER_BRIDGES = new ArrayList<>();
+    private static final List<Pair<Block.Rotation, BlockPos>> FAT_TOWER_BRIDGES = Lists.newArrayList(
+        new Pair<>(Block.Rotation.NONE, new BlockPos(4, -1, 0)),
+        new Pair<>(Block.Rotation.CLOCKWISE_90, new BlockPos(12, -1, 4)),
+        new Pair<>(Block.Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 8)),
+        new Pair<>(Block.Rotation.CLOCKWISE_180, new BlockPos(8, -1, 12))
+    );
     private static final EndCityPieces.SectionGenerator FAT_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
@@ -230,13 +239,12 @@ public class EndCityPieces {
         TOWER_GENERATOR.init();
         EndCityPieces.EndCityPiece endCityPiece = new EndCityPieces.EndCityPiece("base_floor", blockPos, rotation, true);
         list.add(endCityPiece);
-        int i = 0;
         EndCityPieces.EndCityPiece endCityPiece2;
         list.add(endCityPiece2 = createPiece(endCityPiece, new BlockPos(-1, 0, -1), "second_floor", rotation, false));
-        EndCityPieces.EndCityPiece var7;
-        list.add(var7 = createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "third_floor", rotation, false));
-        list.add(endCityPiece2 = createPiece(var7, new BlockPos(-1, 8, -1), "third_roof", rotation, true));
-        addChildren(TOWER_GENERATOR, i + 1, endCityPiece2, null, list, random);
+        EndCityPieces.EndCityPiece var6;
+        list.add(var6 = createPiece(endCityPiece2, new BlockPos(-1, 4, -1), "third_floor", rotation, false));
+        list.add(endCityPiece2 = createPiece(var6, new BlockPos(-1, 8, -1), "third_roof", rotation, true));
+        addChildren(TOWER_GENERATOR, 1, endCityPiece2, null, list, random);
     }
 
     private static boolean addChildren(
@@ -251,39 +259,27 @@ public class EndCityPieces {
             return false;
         }
 
-        ArrayList<StructurePiece> arrayList = new ArrayList<>();
-        if (sectionGenerator.generate(i, endCityPiece, blockPos, arrayList, random)) {
+        List<StructurePiece> list2 = Lists.newArrayList();
+        if (sectionGenerator.generate(i, endCityPiece, blockPos, list2, random)) {
             boolean bl = false;
             int j = random.nextInt();
 
-            for (StructurePiece structurePiece : arrayList) {
+            for (StructurePiece structurePiece : list2) {
                 structurePiece.generationDepth = j;
                 StructurePiece structurePiece2 = StructurePiece.getIntersectingPiece(list, structurePiece.getBounds());
                 if (structurePiece2 != null && structurePiece2.generationDepth != endCityPiece.generationDepth) {
                     bl = true;
-                    System.out.println("collision");
                     break;
                 }
             }
 
             if (!bl) {
-                list.addAll(arrayList);
+                list.addAll(list2);
                 return true;
             }
         }
 
         return false;
-    }
-
-    static {
-        TOWER_BRIDGES.add(new Pair<>(Block.Rotation.NONE, new BlockPos(1, -1, 0)));
-        TOWER_BRIDGES.add(new Pair<>(Block.Rotation.CLOCKWISE_90, new BlockPos(6, -1, 1)));
-        TOWER_BRIDGES.add(new Pair<>(Block.Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 5)));
-        TOWER_BRIDGES.add(new Pair<>(Block.Rotation.CLOCKWISE_180, new BlockPos(5, -1, 6)));
-        FAT_TOWER_BRIDGES.add(new Pair<>(Block.Rotation.NONE, new BlockPos(4, -1, 0)));
-        FAT_TOWER_BRIDGES.add(new Pair<>(Block.Rotation.CLOCKWISE_90, new BlockPos(12, -1, 4)));
-        FAT_TOWER_BRIDGES.add(new Pair<>(Block.Rotation.COUNTERCLOCKWISE_90, new BlockPos(0, -1, 8)));
-        FAT_TOWER_BRIDGES.add(new Pair<>(Block.Rotation.CLOCKWISE_180, new BlockPos(8, -1, 12)));
     }
 
     public static class EndCityPiece extends TemplateStructurePiece {
@@ -304,7 +300,7 @@ public class EndCityPieces {
 
         private void load(BlockPos blockPos) {
             StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getStructure(new Identifier("endcity/" + this.name));
-            StructurePlaceSettings structurePlaceSettings = null;
+            StructurePlaceSettings structurePlaceSettings;
             if (this.overwrite) {
                 structurePlaceSettings = EndCityPieces.OVERWRITE.clone().setRotation(this.rotation);
             } else {

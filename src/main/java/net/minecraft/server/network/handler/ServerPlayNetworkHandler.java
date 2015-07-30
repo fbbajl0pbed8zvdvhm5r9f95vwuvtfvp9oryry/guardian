@@ -22,6 +22,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
@@ -350,7 +351,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     }
 
                     Box box = this.player.getShape().grown(ab, ab, ab).expanded(0.0, -0.55, 0.0);
-                    if (this.server.isFlightEnabled() || this.player.abilities.canFly || serverWorld.containsNonAir(box)) {
+                    if (this.server.isFlightEnabled()
+                        || this.player.abilities.canFly
+                        || serverWorld.containsNonAir(box)
+                        || this.player.hasStatusEffect(StatusEffects.LEVITATION)) {
                         this.floatingTime = 0;
                     } else if (bb >= -0.03125) {
                         this.floatingTime++;

@@ -50,7 +50,7 @@ public class ItemModelShaper {
     }
 
     protected int getModelMetadata(ItemStack itemStack) {
-        return itemStack.isDamageable() ? 0 : itemStack.getMetadata();
+        return itemStack.getMaxDamage() > 0 ? 0 : itemStack.getMetadata();
     }
 
     protected BakedModel getModel(Item item, int i) {

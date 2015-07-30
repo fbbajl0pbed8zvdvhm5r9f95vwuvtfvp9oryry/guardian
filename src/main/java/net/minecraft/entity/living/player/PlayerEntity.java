@@ -48,7 +48,6 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -1627,7 +1626,20 @@ public abstract class PlayerEntity extends LivingEntity {
             return true;
         }
 
-        if (equipmentSlot == null) {
+        if (equipmentSlot != null) {
+            if (itemStack != null && itemStack.getItem() != null) {
+                if (itemStack.getItem() instanceof ArmorItem) {
+                    if (MobEntity.getEquipmentSlot(itemStack) != equipmentSlot) {
+                        return false;
+                    }
+                } else if (equipmentSlot != EquipmentSlot.HEAD) {
+                    return false;
+                }
+            }
+
+            this.inventory.setItem(equipmentSlot.getId() + this.inventory.items.length, itemStack);
+            return true;
+        } else {
             int j = i - 200;
             if (j >= 0 && j < this.enderchest.getSize()) {
                 this.enderchest.setItem(j, itemStack);
@@ -1635,20 +1647,12 @@ public abstract class PlayerEntity extends LivingEntity {
             } else {
                 return false;
             }
-        } else {
-            if (itemStack != null && itemStack.getItem() != null) {
-                if (itemStack.getItem() instanceof ArmorItem) {
-                    if (MobEntity.getEquipmentSlot(itemStack) != equipmentSlot) {
-                        return false;
-                    }
-                } else if (equipmentSlot != EquipmentSlot.HEAD || itemStack.getItem() != Items.SKULL && !(itemStack.getItem() instanceof BlockItem)) {
-                    return false;
-                }
-            }
-
-            this.inventory.setItem(equipmentSlot.getId() + this.inventory.items.length, itemStack);
-            return true;
         }
+    }
+
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.getByte(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1661,10 +1665,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.reducedDebugInfo = bl;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.getByte(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    public void setMainArm(Arm arm) {
+        this.syncedData.update(MAIN_ARM, (byte)(arm == Arm.LEFT ? 0 : 1));
     }
 
     public enum ChatVisibility {

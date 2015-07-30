@@ -49,6 +49,7 @@ public class ArrowEntity extends AbstractArrowEntity {
         }
 
         this.potion = itemStack.copy();
+        this.potion.size = 1;
     }
 
     @Override

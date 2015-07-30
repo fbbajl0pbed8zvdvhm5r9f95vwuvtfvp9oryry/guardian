@@ -122,7 +122,13 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             GlStateManager.enableAlphaTest();
             this.model.prepare(livingEntity, q, p, h);
             this.model.setupAnimation(q, p, n, k, m, 0.0625F, livingEntity);
-            if (!this.solidRender) {
+            if (this.solidRender) {
+                boolean bl = this.setupSolidState(livingEntity);
+                this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
+                if (bl) {
+                    this.tearDownSolidState();
+                }
+            } else {
                 boolean bl2 = this.setupOverlayColor(livingEntity, h);
                 this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
                 if (bl2) {
@@ -132,17 +138,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
                 GlStateManager.depthMask(true);
                 if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
                     this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
-                }
-            } else {
-                boolean bl = this.setupSolidState(livingEntity);
-                this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
-                GlStateManager.depthMask(true);
-                if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
-                    this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
-                }
-
-                if (bl) {
-                    this.tearDownSolidState();
                 }
             }
 

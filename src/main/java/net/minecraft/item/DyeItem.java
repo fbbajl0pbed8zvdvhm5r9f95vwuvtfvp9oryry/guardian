@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.Fertilizable;
+import net.minecraft.block.LogBlock;
 import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -64,7 +65,7 @@ public class DyeItem extends Item {
         } else if (dyeColor == DyeColor.BROWN) {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if (block == Blocks.LOG && blockState.get(PlanksBlock.VARIANT) == PlanksBlock.Variant.JUNGLE) {
+            if (block == Blocks.LOG && blockState.get(LogBlock.VARIANT) == PlanksBlock.Variant.JUNGLE) {
                 if (direction == Direction.DOWN) {
                     return InteractionResult.CANT_USE;
                 }

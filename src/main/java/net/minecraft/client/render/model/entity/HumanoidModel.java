@@ -99,6 +99,11 @@ public class HumanoidModel extends Model {
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         this.head.rotationY = i / (180.0F / (float)Math.PI);
         this.head.rotationX = j / (180.0F / (float)Math.PI);
+        this.body.rotationY = 0.0F;
+        this.rightArm.z = 0.0F;
+        this.rightArm.x = -5.0F;
+        this.leftArm.z = 0.0F;
+        this.leftArm.x = 5.0F;
         this.rightArm.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F;
         this.leftArm.rotationX = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F;
         this.rightArm.rotationZ = 0.0F;

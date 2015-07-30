@@ -4,6 +4,7 @@ import com.google.common.base.Functions;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.primitives.Doubles;
+import com.google.gson.JsonParseException;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
@@ -15,6 +16,7 @@ import net.minecraft.item.Item;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
+import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.server.command.exception.InvalidNumberException;
 import net.minecraft.server.command.exception.PlayerNotFoundException;
@@ -24,9 +26,23 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public abstract class AbstractCommand implements Command {
     private static CommandListener listener;
+
+    protected static CommandSyntaxException jsonException(JsonParseException jsonParseException) {
+        Throwable throwable = ExceptionUtils.getRootCause(jsonParseException);
+        String string = "";
+        if (throwable != null) {
+            string = throwable.getMessage();
+            if (string.contains("setLenient")) {
+                string = string.substring(string.indexOf("to accept ") + 10);
+            }
+        }
+
+        return new CommandSyntaxException("commands.tellraw.jsonException", string);
+    }
 
     public int getRequiredPermissionLevel() {
         return 4;

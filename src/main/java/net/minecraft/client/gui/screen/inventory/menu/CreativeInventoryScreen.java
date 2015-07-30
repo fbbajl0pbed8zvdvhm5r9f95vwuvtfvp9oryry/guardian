@@ -404,7 +404,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
         super.handleMouse();
         int i = Mouse.getEventDWheel();
         if (i != 0 && this.hasScrollbar()) {
-            int j = ((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() / 9 - 5;
+            int j = (((CreativeInventoryScreen.CreativePlayerMenu)this.menu).items.size() + 9 - 1) / 9 - 5;
             if (i > 0) {
                 i = 1;
             }

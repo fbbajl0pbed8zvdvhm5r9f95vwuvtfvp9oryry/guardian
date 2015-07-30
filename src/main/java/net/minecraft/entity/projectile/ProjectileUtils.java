@@ -9,7 +9,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public final class ProjectileUtils {
-    public static final HitResult getHitResult(Entity entity, boolean bl, boolean bl2, Entity entity2) {
+    public static HitResult getHitResult(Entity entity, boolean bl, boolean bl2, Entity entity2) {
         double d = entity.x;
         double e = entity.y;
         double f = entity.z;

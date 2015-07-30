@@ -81,7 +81,7 @@ public class EndCityStructure extends StructureFeature {
             int n = blockStateStorage.getTop(7, 7 + l);
             int o = blockStateStorage.getTop(7 + k, 7);
             int p = blockStateStorage.getTop(7 + k, 7 + l);
-            int q = Math.min(Math.min(Math.min(m, n), o), p);
+            int q = Math.min(Math.min(m, n), Math.min(o, p));
             if (q < 60) {
                 this.valid = false;
             } else {
