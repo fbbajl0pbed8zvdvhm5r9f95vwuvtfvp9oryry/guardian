@@ -15,7 +15,7 @@ import org.lwjgl.opengl.GL11;
 public class ArrowRenderer extends EntityRenderer<AbstractArrowEntity> {
     public static final Identifier ARROW_LOCATION = new Identifier("textures/entity/projectiles/arrow.png");
     public static final Identifier TIPPED_ARROW_LOCATION = new Identifier("textures/entity/projectiles/tipped_arrow.png");
-    public static final Identifier f_51043531 = new Identifier("textures/entity/projectiles/tracer_arrow.png");
+    public static final Identifier f_51043531 = new Identifier("textures/entity/projectiles/spectral_arrow.png");
     private final Identifier f_83623061;
 
     public ArrowRenderer(EntityRenderDispatcher entityRenderDispatcher, Identifier identifier) {

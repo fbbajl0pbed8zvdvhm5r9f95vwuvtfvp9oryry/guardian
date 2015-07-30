@@ -1,7 +1,7 @@
 package net.minecraft.enchantment;
 
 import com.google.common.collect.Lists;
-import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.MobType;
@@ -38,16 +38,16 @@ public abstract class Enchantment {
     }
 
     public Iterable<ItemStack> getEquipment(LivingEntity livingEntity) {
-        ArrayList<ItemStack> arrayList = Lists.newArrayList();
+        List<ItemStack> list = Lists.newArrayList();
 
         for (EquipmentSlot equipmentSlot : this.slots) {
             ItemStack itemStack = livingEntity.getEquipment(equipmentSlot);
             if (itemStack != null) {
-                arrayList.add(itemStack);
+                list.add(itemStack);
             }
         }
 
-        return arrayList.size() > 0 ? arrayList : null;
+        return list.size() > 0 ? list : null;
     }
 
     public Enchantment.Rarity getRarity() {

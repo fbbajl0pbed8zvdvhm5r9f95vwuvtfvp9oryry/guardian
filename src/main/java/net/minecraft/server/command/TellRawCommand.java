@@ -5,13 +5,11 @@ import java.util.List;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
-import net.minecraft.server.command.exception.CommandSyntaxException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.text.Text;
 import net.minecraft.text.TextUtils;
 import net.minecraft.util.math.BlockPos;
-import org.apache.commons.lang3.exception.ExceptionUtils;
 
 public class TellRawCommand extends AbstractCommand {
     @Override
@@ -42,8 +40,7 @@ public class TellRawCommand extends AbstractCommand {
             Text text = Text.Serializer.fromJson(string);
             playerEntity.sendMessage(TextUtils.updateForEntity(commandSource, text, playerEntity));
         } catch (JsonParseException jsonParseException) {
-            Throwable throwable = ExceptionUtils.getRootCause(jsonParseException);
-            throw new CommandSyntaxException("commands.tellraw.jsonException", throwable == null ? "" : throwable.getMessage());
+            throw jsonException(jsonParseException);
         }
     }
 

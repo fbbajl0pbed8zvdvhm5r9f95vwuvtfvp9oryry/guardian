@@ -160,7 +160,7 @@ public abstract class AbstractRailBlock extends Block {
             this.pos = blockPos;
             this.state = blockState;
             this.block = (AbstractRailBlock)blockState.getBlock();
-            AbstractRailBlock.Shape shape = blockState.get(AbstractRailBlock.this.getShapeProperty());
+            AbstractRailBlock.Shape shape = blockState.get(this.block.getShapeProperty());
             this.alwaysStraight = this.block.alwaysStraight;
             this.updateConnections(shape);
         }

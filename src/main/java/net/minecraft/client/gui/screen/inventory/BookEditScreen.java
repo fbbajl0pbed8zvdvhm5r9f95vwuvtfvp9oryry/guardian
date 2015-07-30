@@ -332,7 +332,7 @@ public class BookEditScreen extends Screen {
             } else if (this.loadedPage != this.currentPage) {
                 if (WrittenBookItem.isValid(this.book.getNbt())) {
                     try {
-                        Text text = Text.Serializer.fromJson(string6);
+                        Text text = Text.Serializer.fromJsonLenient(string6);
                         this.lines = text != null ? TextRenderUtils.wrapText(text, 116, this.textRenderer, true, true) : null;
                     } catch (JsonParseException jsonParseException) {
                         this.lines = null;

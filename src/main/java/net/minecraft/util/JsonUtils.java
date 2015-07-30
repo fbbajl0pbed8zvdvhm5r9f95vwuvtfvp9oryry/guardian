@@ -7,6 +7,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSyntaxException;
+import com.google.gson.stream.JsonReader;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
@@ -201,16 +202,22 @@ public class JsonUtils {
         return string;
     }
 
-    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_) {
+    public static <T> T fromJson(Gson gson, Reader reader, Class<T> class_, boolean bl) {
         try {
-            return gson.getAdapter(class_).fromJson(reader);
+            JsonReader jsonReader = new JsonReader(reader);
+            jsonReader.setLenient(bl);
+            return gson.getAdapter(class_).read(jsonReader);
         } catch (IOException iOException) {
             throw new JsonParseException(iOException);
         }
     }
 
     public static <T> T fromJson(Gson gson, String string, Class<T> class_) {
-        return fromJson(gson, new StringReader(string), class_);
+        return fromJson(gson, string, class_, false);
+    }
+
+    public static <T> T fromJson(Gson gson, String string, Class<T> class_, boolean bl) {
+        return fromJson(gson, new StringReader(string), class_, bl);
     }
 }
 

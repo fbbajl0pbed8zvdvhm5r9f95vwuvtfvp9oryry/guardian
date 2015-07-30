@@ -60,7 +60,7 @@ public class ConnectScreen extends Screen {
                         ConnectScreen.this.connection = Connection.connect(inetAddress, i, ConnectScreen.this.minecraft.options.shouldUseNativeTransport());
                         ConnectScreen.this.connection
                             .setListener(new ClientLoginNetworkHandler(ConnectScreen.this.connection, ConnectScreen.this.minecraft, ConnectScreen.this.parent));
-                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(49, string, i, NetworkProtocol.LOGIN));
+                        ConnectScreen.this.connection.send(new HandshakeC2SPacket(50, string, i, NetworkProtocol.LOGIN));
                         ConnectScreen.this.connection.send(new HelloC2SPacket(ConnectScreen.this.minecraft.getSession().getProfile()));
                     } catch (UnknownHostException unknownHostException) {
                         if (ConnectScreen.this.aborted) {

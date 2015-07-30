@@ -1,7 +1,8 @@
 package net.minecraft.world.gen.structure;
 
+import com.google.common.collect.Lists;
 import java.util.Iterator;
-import java.util.LinkedList;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -9,7 +10,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 
 public abstract class StructureStart {
-    protected LinkedList<StructurePiece> pieces = new LinkedList<>();
+    protected List<StructurePiece> pieces = Lists.newLinkedList();
     protected StructureBox bounds;
     private int chunkX;
     private int chunkZ;
@@ -26,7 +27,7 @@ public abstract class StructureStart {
         return this.bounds;
     }
 
-    public LinkedList<StructurePiece> getPieces() {
+    public List<StructurePiece> getPieces() {
         return this.pieces;
     }
 

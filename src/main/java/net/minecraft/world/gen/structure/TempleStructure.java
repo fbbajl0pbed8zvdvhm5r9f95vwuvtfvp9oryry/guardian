@@ -82,7 +82,7 @@ public class TempleStructure extends StructureFeature {
     public boolean isWitchHut(BlockPos blockPos) {
         StructureStart structureStart = this.findStructure(blockPos);
         if (structureStart != null && structureStart instanceof TempleStructure.Start && !structureStart.pieces.isEmpty()) {
-            StructurePiece structurePiece = structureStart.pieces.getFirst();
+            StructurePiece structurePiece = structureStart.pieces.get(0);
             return structurePiece instanceof TemplePieces.WitchHut;
         } else {
             return false;

@@ -134,7 +134,7 @@ public class PotionItem extends Item {
         }
 
         if (j == 0) {
-            return 3694022;
+            return 0;
         }
 
         f = f / j * 255.0F;

@@ -552,14 +552,17 @@ public class ModelBakery {
             MultiPartBakedModel.Builder builder = new MultiPartBakedModel.Builder();
 
             for (Selector selector : multiPart.getSelectors()) {
-                builder.add(selector.getPredicate(multiPart.getDefinition()), this.m_78854359(selector.getVariant(), "selector of " + string));
+                BakedModel bakedModel2 = this.m_78854359(selector.getVariant(), "selector of " + string);
+                if (bakedModel2 != null) {
+                    builder.add(selector.getPredicate(multiPart.getDefinition()), bakedModel2);
+                }
             }
 
-            BakedModel bakedModel2 = builder.build();
+            BakedModel bakedModel3 = builder.build();
 
             for (ModelIdentifier modelIdentifier2 : entry.getValue()) {
                 if (!blockModelDefinition.hasVariant(modelIdentifier2.getVariant())) {
-                    this.bakedRegistry.put(modelIdentifier2, bakedModel2);
+                    this.bakedRegistry.put(modelIdentifier2, bakedModel3);
                 }
             }
         }

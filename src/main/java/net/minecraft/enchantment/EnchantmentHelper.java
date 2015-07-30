@@ -257,27 +257,26 @@ public class EnchantmentHelper {
     public static List<EnchantmentEntry> getEnchantmentEntries(Random random, ItemStack itemStack, int i) {
         List<EnchantmentEntry> list = Lists.newArrayList();
         Item item = itemStack.getItem();
-        int j = item.getEnchantability() / 2;
+        int j = item.getEnchantability();
         if (j <= 0) {
             return list;
         }
 
-        j = 1 + random.nextInt(j / 2 + 1) + random.nextInt(j / 2 + 1);
-        int k = j + i;
-        float f = 1.0F + (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
-        k = MathHelper.clamp(Math.round(k * f), 1, Integer.MAX_VALUE);
-        List<EnchantmentEntry> list2 = getAvailableEnchantmentEntries(k, itemStack);
+        i += 1 + random.nextInt(j / 4 + 1) + random.nextInt(j / 4 + 1);
+        float f = (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
+        i = MathHelper.clamp(Math.round(i + i * f), 1, Integer.MAX_VALUE);
+        List<EnchantmentEntry> list2 = getAvailableEnchantmentEntries(i, itemStack);
         if (!list2.isEmpty()) {
             list.add(WeightedPicker.pick(random, list2));
 
-            while (random.nextInt(50) <= k) {
+            while (random.nextInt(50) <= i) {
                 removeIncompatibleEnchantmentEntries(list2, Utils.getLast(list));
                 if (list2.isEmpty()) {
                     break;
                 }
 
                 list.add(WeightedPicker.pick(random, list2));
-                k /= 2;
+                i /= 2;
             }
         }
 

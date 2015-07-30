@@ -119,10 +119,6 @@ public class ShulkerBulletEntity extends Entity {
     protected void registerSyncedData() {
     }
 
-    private Direction m_67275822() {
-        return this.direction;
-    }
-
     private void setDirection(Direction direction) {
         this.direction = direction;
     }
@@ -130,16 +126,17 @@ public class ShulkerBulletEntity extends Entity {
     private void chooseDirectionAxis(Direction.Axis axis) {
         double d = 0.5;
         BlockPos blockPos;
-        if (this.target != null) {
+        if (this.target == null) {
+            blockPos = new BlockPos(this).down();
+        } else {
             d = this.target.height * 0.5;
             blockPos = new BlockPos(this.target.x, this.target.y + d, this.target.z);
-        } else {
-            blockPos = new BlockPos(this).down();
         }
 
         double e = blockPos.getX() + 0.5;
         double f = blockPos.getY() + d;
         double g = blockPos.getZ() + 0.5;
+        Direction direction = null;
         if (blockPos.squaredDistanceToCenter(this.x, this.y, this.z) >= 4.0) {
             BlockPos blockPos3 = new BlockPos(this);
             List<Direction> list = Lists.newArrayList();
@@ -167,30 +164,35 @@ public class ShulkerBulletEntity extends Entity {
                 }
             }
 
-            Direction direction = Direction.pick(this.random);
-            if (!list.isEmpty()) {
-                direction = list.get(this.random.nextInt(list.size()));
-            } else {
+            direction = Direction.pick(this.random);
+            if (list.isEmpty()) {
                 for (int i = 5; !this.world.isAir(blockPos3.offset(direction)) && i > 0; i--) {
                     direction = Direction.pick(this.random);
                 }
+            } else {
+                direction = list.get(this.random.nextInt(list.size()));
             }
 
             e = this.x + direction.getOffsetX();
             f = this.y + direction.getOffsetY();
             g = this.z + direction.getOffsetZ();
-            this.setDirection(direction);
-        } else {
-            this.setDirection(null);
         }
 
+        this.setDirection(direction);
         double h = e - this.x;
         double j = f - this.y;
         double k = g - this.z;
         double l = MathHelper.sqrt(h * h + j * j + k * k);
-        this.targetXDelta = h / l * 0.15;
-        this.targetYDelta = j / l * 0.15;
-        this.targetZDelta = k / l * 0.15;
+        if (l == 0.0) {
+            this.targetXDelta = 0.0;
+            this.targetYDelta = 0.0;
+            this.targetZDelta = 0.0;
+        } else {
+            this.targetXDelta = h / l * 0.15;
+            this.targetYDelta = j / l * 0.15;
+            this.targetZDelta = k / l * 0.15;
+        }
+
         this.velocityDirty = true;
         this.steps = 10 + this.random.nextInt(5) * 10;
     }
@@ -242,32 +244,30 @@ public class ShulkerBulletEntity extends Entity {
 
         this.setPosition(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
         ProjectileUtils.rotateTowardsMovement(this, 0.5F);
-        if (!this.world.isClient) {
-            if (this.target != null && !this.target.removed) {
-                if (this.steps > 0) {
-                    this.steps--;
-                    if (this.steps == 0) {
-                        this.chooseDirectionAxis(this.direction != null ? this.direction.getAxis() : null);
-                    }
+        if (this.world.isClient) {
+            this.world.addParticle(ParticleType.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
+        } else if (this.target != null && !this.target.removed) {
+            if (this.steps > 0) {
+                this.steps--;
+                if (this.steps == 0) {
+                    this.chooseDirectionAxis(this.direction == null ? null : this.direction.getAxis());
                 }
+            }
 
-                Direction direction = this.m_67275822();
-                if (direction != null) {
-                    BlockPos blockPos = new BlockPos(this);
-                    if (this.world.isSolidBlockingCube(blockPos.offset(direction), false)) {
-                        this.chooseDirectionAxis(direction.getAxis());
-                    } else {
-                        BlockPos blockPos2 = new BlockPos(this.target);
-                        if (direction.getAxis() == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
-                            || direction.getAxis() == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
-                            || direction.getAxis() == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
-                            this.chooseDirectionAxis(direction.getAxis());
-                        }
+            if (this.direction != null) {
+                BlockPos blockPos = new BlockPos(this);
+                Direction.Axis axis = this.direction.getAxis();
+                if (this.world.isSolidBlockingCube(blockPos.offset(this.direction), false)) {
+                    this.chooseDirectionAxis(axis);
+                } else {
+                    BlockPos blockPos2 = new BlockPos(this.target);
+                    if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
+                        || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
+                        || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
+                        this.chooseDirectionAxis(axis);
                     }
                 }
             }
-        } else {
-            this.world.addParticle(ParticleType.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
         }
     }
 
@@ -276,25 +276,22 @@ public class ShulkerBulletEntity extends Entity {
         return false;
     }
 
-    @Override
-    public float getBrightness(float f) {
-        return 1.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRender(double d) {
         return d < 16384.0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public int getLightLevel(float f) {
-        return 15728880;
+    public float getBrightness(float f) {
+        return 1.0F;
     }
 
     protected void hitTarget(HitResult hitResult) {
-        if (hitResult.entity != null) {
+        if (hitResult.entity == null) {
+            ((ServerWorld)this.world).addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
+            this.playSound("mob.irongolem.hit", 1.0F, 1.0F);
+        } else {
             boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner), 4.0F);
             if (bl) {
                 this.damageEntity(this.owner, hitResult.entity);
@@ -302,12 +299,15 @@ public class ShulkerBulletEntity extends Entity {
                     ((LivingEntity)hitResult.entity).addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 200));
                 }
             }
-        } else {
-            ((ServerWorld)this.world).addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
-            this.playSound("mob.irongolem.hit", 1.0F, 1.0F);
         }
 
         this.remove();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public int getLightLevel(float f) {
+        return 15728880;
     }
 
     @Override

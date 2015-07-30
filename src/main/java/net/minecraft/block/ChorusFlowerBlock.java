@@ -14,7 +14,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
@@ -45,11 +44,7 @@ public class ChorusFlowerBlock extends Block {
                 Block block = world.getBlockState(blockPos.down()).getBlock();
                 if (block == Blocks.END_STONE) {
                     bl = true;
-                } else if (block != Blocks.CHORUS_PLANT) {
-                    if (block == Blocks.AIR) {
-                        bl = true;
-                    }
-                } else {
+                } else if (block == Blocks.CHORUS_PLANT) {
                     int j = 1;
 
                     for (int k = 0; k < 4; k++) {
@@ -72,6 +67,8 @@ public class ChorusFlowerBlock extends Block {
                     if (j < 2 || random.nextInt(l) >= j) {
                         bl = true;
                     }
+                } else if (block == Blocks.AIR) {
+                    bl = true;
                 }
 
                 if (bl && hasNoNeighbors(world, blockPos.up(), null) && world.isAir(blockPos.up(2))) {
@@ -116,17 +113,6 @@ public class ChorusFlowerBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        return super.getCollisionShape(world, blockPos, blockState);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        return super.getOutlineShape(world, blockPos);
-    }
-
-    @Override
     public boolean isCube() {
         return false;
     }
@@ -138,7 +124,7 @@ public class ChorusFlowerBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return super.canBePlaced(world, blockPos) ? this.canSurviveAt(world, blockPos) : false;
+        return super.canBePlaced(world, blockPos) && this.canSurviveAt(world, blockPos);
     }
 
     @Override
@@ -185,15 +171,15 @@ public class ChorusFlowerBlock extends Block {
         return null;
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(AGE, i);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(AGE, i);
     }
 
     @Override

@@ -98,7 +98,7 @@ public class SignBlockEntity extends BlockEntity {
             String string = nbtCompound.getString("Text" + (i + 1));
 
             try {
-                Text text = Text.Serializer.fromJson(string);
+                Text text = Text.Serializer.fromJsonLenient(string);
 
                 try {
                     this.lines[i] = TextUtils.updateForEntity(commandSource, text, null);

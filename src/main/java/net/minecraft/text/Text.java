@@ -136,10 +136,6 @@ public interface Text extends Iterable<Text> {
         }
 
         public JsonElement serialize(Text text, Type type, JsonSerializationContext jsonSerializationContext) {
-            if (text instanceof LiteralText && text.getStyle().isEmpty() && text.getSiblings().isEmpty()) {
-                return new JsonPrimitive(((LiteralText)text).getRawString());
-            }
-
             JsonObject jsonObject = new JsonObject();
             if (!text.getStyle().isEmpty()) {
                 this.addStyle(text.getStyle(), jsonObject, jsonSerializationContext);
@@ -197,7 +193,11 @@ public interface Text extends Iterable<Text> {
         }
 
         public static Text fromJson(String string) {
-            return JsonUtils.fromJson(GSON, string, Text.class);
+            return JsonUtils.fromJson(GSON, string, Text.class, false);
+        }
+
+        public static Text fromJsonLenient(String string) {
+            return JsonUtils.fromJson(GSON, string, Text.class, true);
         }
 
         static {

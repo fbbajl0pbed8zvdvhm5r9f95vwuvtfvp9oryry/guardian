@@ -34,7 +34,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     protected static final int ATTACH_FACE = SyncedData.registerEntity(ShulkerEntity.class);
     protected static final int POSITION = SyncedData.registerEntity(ShulkerEntity.class);
     protected static final int PEEK_DELAY = SyncedData.registerEntity(ShulkerEntity.class);
-    public static final BlockPos f_51993849 = new BlockPos(-666, -666, -666);
+    public static final BlockPos f_51993849 = new BlockPos(Integer.MIN_VALUE, Integer.MIN_VALUE, Integer.MIN_VALUE);
     private float prevOpenProgress;
     private float openProgress;
     private BlockPos prevAttachedBlock;

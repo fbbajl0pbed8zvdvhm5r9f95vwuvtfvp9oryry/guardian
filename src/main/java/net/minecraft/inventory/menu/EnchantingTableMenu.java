@@ -251,7 +251,7 @@ public class EnchantingTableMenu extends InventoryMenu {
     private List<EnchantmentEntry> getEnchantments(ItemStack itemStack, int i, int j) {
         this.random.setSeed(this.seed + i);
         List<EnchantmentEntry> list = EnchantmentHelper.getEnchantmentEntries(this.random, itemStack, j);
-        if (itemStack.getItem() == Items.BOOK && list != null && list.size() > 1) {
+        if (itemStack.getItem() == Items.BOOK && list.size() > 1) {
             list.remove(this.random.nextInt(list.size()));
         }
 

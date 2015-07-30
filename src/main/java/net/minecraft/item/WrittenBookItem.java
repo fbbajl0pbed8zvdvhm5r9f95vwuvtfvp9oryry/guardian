@@ -37,7 +37,7 @@ public class WrittenBookItem extends Item {
         }
 
         String string = nbtCompound.getString("title");
-        return string == null || string.length() > 32 ? false : nbtCompound.contains("author", 8);
+        return string != null && string.length() <= 32 ? nbtCompound.contains("author", 8) : false;
     }
 
     public static int getGeneration(ItemStack itemStack) {
@@ -95,7 +95,7 @@ public class WrittenBookItem extends Item {
 
                         Text text;
                         try {
-                            text = Text.Serializer.fromJson(string);
+                            text = Text.Serializer.fromJsonLenient(string);
                             text = TextUtils.updateForEntity(playerEntity, text, playerEntity);
                         } catch (Exception exception) {
                             text = new LiteralText(string);
