@@ -107,33 +107,26 @@ public abstract class Enchantment {
     }
 
     public static void init() {
+        EquipmentSlot[] equipmentSlots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
+        REGISTRY.register(0, new Identifier("protection"), new ProtectionEnchantment(Enchantment.Rarity.COMMON, ProtectionEnchantment.Type.ALL, equipmentSlots));
         REGISTRY.register(
-            0, new Identifier("protection"), new ProtectionEnchantment(Enchantment.Rarity.COMMON, ProtectionEnchantment.Type.ALL, EquipmentSlot.values())
+            1, new Identifier("fire_protection"), new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FIRE, equipmentSlots)
         );
         REGISTRY.register(
-            1,
-            new Identifier("fire_protection"),
-            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FIRE, EquipmentSlot.values())
+            2, new Identifier("feather_falling"), new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FALL, equipmentSlots)
         );
         REGISTRY.register(
-            2,
-            new Identifier("feather_falling"),
-            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.FALL, EquipmentSlot.values())
-        );
-        REGISTRY.register(
-            3,
-            new Identifier("blast_protection"),
-            new ProtectionEnchantment(Enchantment.Rarity.RARE, ProtectionEnchantment.Type.EXPLOSION, EquipmentSlot.values())
+            3, new Identifier("blast_protection"), new ProtectionEnchantment(Enchantment.Rarity.RARE, ProtectionEnchantment.Type.EXPLOSION, equipmentSlots)
         );
         REGISTRY.register(
             4,
             new Identifier("projectile_protection"),
-            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.PROJECTILE, EquipmentSlot.values())
+            new ProtectionEnchantment(Enchantment.Rarity.UNCOMMON, ProtectionEnchantment.Type.PROJECTILE, equipmentSlots)
         );
-        REGISTRY.register(5, new Identifier("respiration"), new RespirationEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
-        REGISTRY.register(6, new Identifier("aqua_affinity"), new AquaAffinityEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
-        REGISTRY.register(7, new Identifier("thorns"), new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, EquipmentSlot.values()));
-        REGISTRY.register(8, new Identifier("depth_strider"), new DepthStriderEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
+        REGISTRY.register(5, new Identifier("respiration"), new RespirationEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
+        REGISTRY.register(6, new Identifier("aqua_affinity"), new AquaAffinityEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
+        REGISTRY.register(7, new Identifier("thorns"), new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
+        REGISTRY.register(8, new Identifier("depth_strider"), new DepthStriderEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
         REGISTRY.register(16, new Identifier("sharpness"), new DamageEnchantment(Enchantment.Rarity.COMMON, 0, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(17, new Identifier("smite"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 1, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(18, new Identifier("bane_of_arthropods"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 2, EquipmentSlot.MAIN_HAND));

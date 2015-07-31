@@ -1,9 +1,12 @@
 package net.minecraft.block;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
 public class Blocks {
+    private static final Set<Block> ALL;
     public static final Block AIR;
     public static final Block STONE;
     public static final GrassBlock GRASS;
@@ -218,7 +221,7 @@ public class Blocks {
 
     private static Block getOrThrow(String string) {
         Block block = Block.REGISTRY.get(new Identifier(string));
-        if (block == null) {
+        if (!ALL.add(block)) {
             throw new IllegalStateException("Invalid Block requested: " + string);
         } else {
             return block;
@@ -230,6 +233,7 @@ public class Blocks {
             throw new RuntimeException("Accessed Blocks before Bootstrap!");
         }
 
+        ALL = Sets.newHashSet();
         AIR = getOrThrow("air");
         STONE = getOrThrow("stone");
         GRASS = (GrassBlock)getOrThrow("grass");
@@ -441,6 +445,7 @@ public class Blocks {
         GRASS_PATH = getOrThrow("grass_path");
         END_GATEWAY = getOrThrow("end_gateway");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
+        ALL.clear();
     }
 }
 

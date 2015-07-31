@@ -1,9 +1,12 @@
 package net.minecraft.potion;
 
+import com.google.common.collect.Sets;
+import java.util.Set;
 import net.minecraft.Bootstrap;
 import net.minecraft.resource.Identifier;
 
 public class Potions {
+    private static final Set<Potion> ALL;
     public static Potion WATER;
     public static Potion MUNDANE;
     public static Potion THICK;
@@ -42,7 +45,7 @@ public class Potions {
 
     private static Potion getOrThrow(String string) {
         Potion potion = Potion.REGISTRY.get(new Identifier(string));
-        if (potion == null) {
+        if (!ALL.add(potion)) {
             throw new IllegalStateException("Invalid Potion requested: " + string);
         } else {
             return potion;
@@ -54,6 +57,7 @@ public class Potions {
             throw new RuntimeException("Accessed Potions before Bootstrap!");
         }
 
+        ALL = Sets.newHashSet();
         WATER = getOrThrow("water");
         MUNDANE = getOrThrow("mundane");
         THICK = getOrThrow("thick");
@@ -72,7 +76,7 @@ public class Potions {
         STRONG_SWIFTNESS = getOrThrow("strong_swiftness");
         SLOWNESS = getOrThrow("slowness");
         LONG_SLOWNESS = getOrThrow("long_slowness");
-        WATER_BREATHING = getOrThrow("breathing_water");
+        WATER_BREATHING = getOrThrow("water_breathing");
         LONG_WATER_BREATHING = getOrThrow("long_water_breathing");
         HEALING = getOrThrow("healing");
         STRONG_HEALING = getOrThrow("strong_healing");
@@ -89,6 +93,7 @@ public class Potions {
         STRONG_STRENGTH = getOrThrow("strong_strength");
         WEAKNESS = getOrThrow("weakness");
         LONG_WEAKNESS = getOrThrow("long_weakness");
+        ALL.clear();
     }
 }
 

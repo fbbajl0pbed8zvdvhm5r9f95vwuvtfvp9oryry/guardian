@@ -81,7 +81,10 @@ public abstract class ProjectileEntity extends Entity {
     public void tick() {
         if (this.world.isClient || (this.shooter == null || !this.shooter.removed) && this.world.isChunkLoaded(new BlockPos(this))) {
             super.tick();
-            this.setOnFireFor(1);
+            if (this.isBurning()) {
+                this.setOnFireFor(1);
+            }
+
             if (this.inGround) {
                 if (this.world.getBlockState(new BlockPos(this.blockX, this.blockY, this.blockZ)).getBlock() == this.block) {
                     this.inBlockTicks++;
@@ -136,11 +139,19 @@ public abstract class ProjectileEntity extends Entity {
             this.velocityX *= f;
             this.velocityY *= f;
             this.velocityZ *= f;
-            this.world.addParticle(ParticleType.SMOKE_NORMAL, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
+            this.world.addParticle(this.getParticleType(), this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0);
             this.setPosition(this.x, this.y, this.z);
         } else {
             this.remove();
         }
+    }
+
+    protected boolean isBurning() {
+        return true;
+    }
+
+    protected ParticleType getParticleType() {
+        return ParticleType.SMOKE_NORMAL;
     }
 
     protected float getDrag() {

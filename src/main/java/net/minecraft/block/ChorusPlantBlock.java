@@ -1,5 +1,6 @@
 package net.minecraft.block;
 
+import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,6 +9,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -45,6 +47,57 @@ public class ChorusPlantBlock extends Block {
             .set(EAST, block4 == this || block4 == Blocks.CHORUS_FLOWER)
             .set(SOUTH, block5 == this || block5 == Blocks.CHORUS_FLOWER)
             .set(WEST, block6 == this || block6 == Blocks.CHORUS_FLOWER);
+    }
+
+    @Override
+    public void updateShape(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = this.resolveVirtualProperties(worldView.getBlockState(blockPos), worldView, blockPos);
+        float f = 0.1875F;
+        float g = blockState.get(WEST) ? 0.0F : 0.1875F;
+        float h = blockState.get(DOWN) ? 0.0F : 0.1875F;
+        float i = blockState.get(NORTH) ? 0.0F : 0.1875F;
+        float j = blockState.get(EAST) ? 1.0F : 0.8125F;
+        float k = blockState.get(UP) ? 1.0F : 0.8125F;
+        float l = blockState.get(SOUTH) ? 1.0F : 0.8125F;
+        this.setShape(g, h, i, j, k, l);
+    }
+
+    @Override
+    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+        float f = 0.1875F;
+        float g = 0.8125F;
+        this.setShape(0.1875F, 0.1875F, 0.1875F, 0.8125F, 0.8125F, 0.8125F);
+        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        if (blockState.get(WEST)) {
+            this.setShape(0.0F, 0.1875F, 0.1875F, 0.1875F, 0.8125F, 0.8125F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
+
+        if (blockState.get(EAST)) {
+            this.setShape(0.8125F, 0.1875F, 0.1875F, 1.0F, 0.8125F, 0.8125F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
+
+        if (blockState.get(UP)) {
+            this.setShape(0.1875F, 0.8125F, 0.1875F, 0.8125F, 1.0F, 0.8125F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
+
+        if (blockState.get(DOWN)) {
+            this.setShape(0.1875F, 0.0F, 0.1875F, 0.8125F, 0.1875F, 0.8125F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
+
+        if (blockState.get(NORTH)) {
+            this.setShape(0.1875F, 0.1875F, 0.0F, 0.8125F, 0.8125F, 0.1875F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
+
+        if (blockState.get(SOUTH)) {
+            this.setShape(0.1875F, 0.1875F, 0.8125F, 0.8125F, 0.8125F, 1.0F);
+            super.addCollisions(world, blockPos, blockState, box, list, entity);
+        }
     }
 
     @Override

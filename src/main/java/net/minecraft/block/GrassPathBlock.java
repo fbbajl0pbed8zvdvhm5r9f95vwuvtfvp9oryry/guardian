@@ -38,7 +38,7 @@ public class GrassPathBlock extends Block {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
+        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 0.9375F, blockPos.getZ() + 1);
     }
 
     @Override

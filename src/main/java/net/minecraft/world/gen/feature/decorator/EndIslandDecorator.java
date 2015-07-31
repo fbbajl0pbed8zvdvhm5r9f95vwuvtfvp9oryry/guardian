@@ -14,7 +14,6 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.gen.feature.EndExitPortalFeature;
 import net.minecraft.world.gen.feature.EndPillarFeature;
 
 public class EndIslandDecorator extends FeatureDecorator {
@@ -22,7 +21,6 @@ public class EndIslandDecorator extends FeatureDecorator {
         .expireAfterWrite(5L, TimeUnit.MINUTES)
         .build(new EndIslandDecorator.PillarCacheLoader());
     private final EndPillarFeature pillarFeature = new EndPillarFeature();
-    private final EndExitPortalFeature pillar = new EndExitPortalFeature(false);
 
     @Override
     protected void decorate(Biome biome) {
@@ -34,10 +32,6 @@ public class EndIslandDecorator extends FeatureDecorator {
                 this.pillarFeature.prime(instance);
                 this.pillarFeature.place(this.world, this.random, this.world.getHeight(new BlockPos(instance.getCenterX(), 0, instance.getCenterZ())));
             }
-        }
-
-        if (this.pos.getX() == EndExitPortalFeature.CORNER_POS.getX() && this.pos.getZ() == EndExitPortalFeature.CORNER_POS.getZ()) {
-            this.pillar.place(this.world, this.random, this.world.getHeight(EndExitPortalFeature.PORTAL_POS));
         }
     }
 

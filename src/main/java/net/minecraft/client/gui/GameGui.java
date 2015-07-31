@@ -114,6 +114,7 @@ public class GameGui extends GuiElement {
         if (Minecraft.isFancyGraphicsEnabled()) {
             this.renderVignette(this.minecraft.player.getBrightness(f), window);
         } else {
+            GlStateManager.enableDepthTest();
             GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         }
 

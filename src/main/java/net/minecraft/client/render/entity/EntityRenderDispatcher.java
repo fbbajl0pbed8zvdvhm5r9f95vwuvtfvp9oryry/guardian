@@ -81,6 +81,7 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
@@ -178,6 +179,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer<>(this, Items.FIREWORKS, itemRenderer));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(this, 2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(this, 0.5F));
+        this.renderers.put(DragonFireballEntity.class, new ProjectileRenderer(this, 2.0F));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer(this));
         this.renderers.put(ShulkerBulletEntity.class, new ShulkerBulletRenderer(this));
         this.renderers.put(ItemEntity.class, new ItemEntityRenderer(this, itemRenderer));

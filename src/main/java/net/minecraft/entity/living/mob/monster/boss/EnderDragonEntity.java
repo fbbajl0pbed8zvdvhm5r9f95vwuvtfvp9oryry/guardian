@@ -23,8 +23,7 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -586,11 +585,11 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                                 double fd = this.target.y + this.target.height / 2.0F - (cd + this.head.height / 2.0F);
                                 double gd = this.target.z - dd;
                                 this.world.doEvent(null, 1008, new BlockPos(this), 0);
-                                ProjectileEntity projectileEntity = new FireballEntity(this.world, this, ed, fd, gd);
-                                projectileEntity.x = bd;
-                                projectileEntity.y = cd;
-                                projectileEntity.z = dd;
-                                this.world.addEntity(projectileEntity);
+                                DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.world, this, ed, fd, gd);
+                                dragonFireballEntity.x = bd;
+                                dragonFireballEntity.y = cd;
+                                dragonFireballEntity.z = dd;
+                                this.world.addEntity(dragonFireballEntity);
                                 this.f_0971954 = 0;
                                 if (this.f_5659212 != null) {
                                     while (!this.f_5659212.isDone()) {
@@ -906,57 +905,53 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             this.fight.updateBossEvent(this);
         }
 
-        if (!this.m_3594398().m_6455182() && !this.world.isClient) {
-            this.setHealth(1.0F);
-        } else {
-            this.ticksSinceDeath++;
-            if (this.ticksSinceDeath >= 180 && this.ticksSinceDeath <= 200) {
-                float f = (this.random.nextFloat() - 0.5F) * 8.0F;
-                float g = (this.random.nextFloat() - 0.5F) * 4.0F;
-                float h = (this.random.nextFloat() - 0.5F) * 8.0F;
-                this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
+        this.ticksSinceDeath++;
+        if (this.ticksSinceDeath >= 180 && this.ticksSinceDeath <= 200) {
+            float f = (this.random.nextFloat() - 0.5F) * 8.0F;
+            float g = (this.random.nextFloat() - 0.5F) * 4.0F;
+            float h = (this.random.nextFloat() - 0.5F) * 8.0F;
+            this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
+        }
+
+        boolean bl = false;
+        if (this.fight != null) {
+            bl = !this.fight.wasPreviouslyKilled() && this.world.getGameRules().getBoolean("doMobLoot");
+        }
+
+        if (!this.world.isClient) {
+            if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && bl) {
+                int i = 1000;
+
+                while (i > 0) {
+                    int j = ExperienceOrbEntity.roundSize(i);
+                    i -= j;
+                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
+                }
             }
 
-            boolean bl = false;
+            if (this.ticksSinceDeath == 1) {
+                this.world.doGlobalEvent(1018, new BlockPos(this), 0);
+            }
+        }
+
+        this.move(0.0, 0.1F, 0.0);
+        this.bodyYaw = this.yaw += 20.0F;
+        if (this.ticksSinceDeath == 200 && !this.world.isClient) {
+            if (bl) {
+                int k = 2000;
+
+                while (k > 0) {
+                    int l = ExperienceOrbEntity.roundSize(k);
+                    k -= l;
+                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, l));
+                }
+            }
+
             if (this.fight != null) {
-                bl = !this.fight.wasPreviouslyKilled() && this.world.getGameRules().getBoolean("doMobLoot");
+                this.fight.onDragonKilled(this);
             }
 
-            if (!this.world.isClient) {
-                if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && bl) {
-                    int i = 1000;
-
-                    while (i > 0) {
-                        int j = ExperienceOrbEntity.roundSize(i);
-                        i -= j;
-                        this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
-                    }
-                }
-
-                if (this.ticksSinceDeath == 1) {
-                    this.world.doGlobalEvent(1018, new BlockPos(this), 0);
-                }
-            }
-
-            this.move(0.0, 0.1F, 0.0);
-            this.bodyYaw = this.yaw += 20.0F;
-            if (this.ticksSinceDeath == 200 && !this.world.isClient) {
-                if (bl) {
-                    int k = 2000;
-
-                    while (k > 0) {
-                        int l = ExperienceOrbEntity.roundSize(k);
-                        k -= l;
-                        this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, l));
-                    }
-                }
-
-                if (this.fight != null) {
-                    this.fight.onDragonKilled(this);
-                }
-
-                this.remove();
-            }
+            this.remove();
         }
     }
 

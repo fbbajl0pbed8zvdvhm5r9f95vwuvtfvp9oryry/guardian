@@ -22,8 +22,6 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     public static final BooleanProperty CHECK_DECAY = BooleanProperty.of("check_decay");
     int[] decayRegion;
     @Environment(EnvType.CLIENT)
-    protected int spriteIndex;
-    @Environment(EnvType.CLIENT)
     protected boolean renderCutout;
 
     public AbstractLeavesBlock() {
@@ -231,7 +229,6 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     public void setCulling(boolean bl) {
         this.renderCutout = bl;
         this.culling = bl;
-        this.spriteIndex = bl ? 0 : 1;
     }
 
     @Environment(EnvType.CLIENT)

@@ -29,6 +29,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
@@ -475,6 +476,8 @@ public class TrackedEntity {
             int i = 63;
             if (this.entity instanceof SmallFireballEntity) {
                 i = 64;
+            } else if (this.entity instanceof DragonFireballEntity) {
+                i = 93;
             } else if (this.entity instanceof WitherSkullEntity) {
                 i = 66;
             }

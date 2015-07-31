@@ -52,10 +52,6 @@ public class EndExitPortalFeature extends Feature {
             this.setBlockState(world, blockPos2.offset(direction), Blocks.TORCH.defaultState().set(TorchBlock.FACING, direction));
         }
 
-        if (this.active) {
-            this.setBlockState(world, blockPos.up(4), Blocks.DRAGON_EGG.defaultState());
-        }
-
         return true;
     }
 }

@@ -145,7 +145,7 @@ public class CauldronBlock extends Block {
                 itemStack3.size = 1;
                 BannerBlockEntity.removeLastPattern(itemStack3);
                 playerEntity.incrementStat(Stats.BANNER_CLEANED);
-                if (playerEntity.abilities.creativeMode) {
+                if (!playerEntity.abilities.creativeMode) {
                     itemStack.size--;
                 }
 

@@ -31,10 +31,10 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
@@ -192,7 +192,7 @@ public class Bootstrap {
                 double g = random.nextGaussian() * 0.05 + direction.getOffsetX();
                 double h = random.nextGaussian() * 0.05 + direction.getOffsetY();
                 double i = random.nextGaussian() * 0.05 + direction.getOffsetZ();
-                world.addEntity(new SmallFireballEntity(world, d, e, f, g, h, i));
+                world.addEntity(new DragonFireballEntity(world, d, e, f, g, h, i));
                 itemStack.split(1);
                 return itemStack;
             }

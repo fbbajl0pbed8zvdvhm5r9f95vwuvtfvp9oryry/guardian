@@ -1,13 +1,19 @@
 package net.minecraft.block;
 
+import java.util.Random;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.item.CreativeModeTab;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 
 public abstract class PurpurSlabBlock extends SlabBlock {
     public static final EnumProperty<PurpurSlabBlock.Variant> VARIANT = EnumProperty.of("variant", PurpurSlabBlock.Variant.class);
@@ -21,6 +27,17 @@ public abstract class PurpurSlabBlock extends SlabBlock {
 
         this.setDefaultState(blockState.set(VARIANT, PurpurSlabBlock.Variant.DEFAULT));
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public Item getDropItem(BlockState blockState, Random random, int i) {
+        return Item.byBlock(Blocks.PURPUR_SLAB);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public Item getPickItem(World world, BlockPos blockPos) {
+        return Item.byBlock(Blocks.PURPUR_SLAB);
     }
 
     @Override

@@ -26,6 +26,7 @@ public class DamageSource {
     public static DamageSource WITHER = new DamageSource("wither").setBypassesArmor();
     public static DamageSource ANVIL = new DamageSource("anvil");
     public static DamageSource FALLING_BLOCK = new DamageSource("fallingBlock");
+    public static DamageSource DRAGON_BREATH = new DamageSource("dragonBreath").setBypassesArmor();
     private boolean bypassesArmor;
     private boolean outOfWorld;
     private boolean unblockable;

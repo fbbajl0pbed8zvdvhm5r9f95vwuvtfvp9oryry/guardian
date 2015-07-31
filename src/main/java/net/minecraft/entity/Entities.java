@@ -50,6 +50,7 @@ import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
@@ -251,6 +252,7 @@ public class Entities {
         register(ArrowEntity.class, "TippedArrow", 23);
         register(SpectralArrowEntity.class, "SpectralArrow", 24);
         register(ShulkerBulletEntity.class, "ShulkerBullet", 25);
+        register(DragonFireballEntity.class, "DragonFireball", 26);
         register(ArmorStandEntity.class, "ArmorStand", 30);
         register(BoatEntity.class, "Boat", 41);
         register(RideableMinecartEntity.class, MinecartEntity.Type.RIDEABLE.getName(), 42);

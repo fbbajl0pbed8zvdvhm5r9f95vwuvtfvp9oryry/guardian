@@ -43,6 +43,7 @@ public class ExperienceOrbRenderer extends EntityRenderer<ExperienceOrbEntity> {
         s = (int)((MathHelper.sin(u + 0.0F) + 1.0F) * 0.5F * 255.0F);
         int w = 255;
         int x = (int)((MathHelper.sin(u + (float) (Math.PI * 4.0 / 3.0)) + 1.0F) * 0.1F * 255.0F);
+        GlStateManager.translatef(0.0F, 0.1F, 0.0F);
         GlStateManager.rotatef(180.0F - this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
         GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * -this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
         float y = 0.3F;

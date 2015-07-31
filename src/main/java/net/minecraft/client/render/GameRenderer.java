@@ -1591,6 +1591,8 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z)) {
+                GlStateManager.fogStart(h * 0.05F);
+                GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);
             }
         }
 
