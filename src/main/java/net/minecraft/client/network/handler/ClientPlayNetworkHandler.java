@@ -86,6 +86,7 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
 import net.minecraft.entity.projectile.EnderPearlEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
@@ -307,6 +308,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity = new FireworksEntity(this.world, d, e, f, null);
         } else if (addEntityS2CPacket.getType() == 63) {
             entity = new FireballEntity(
+                this.world,
+                d,
+                e,
+                f,
+                addEntityS2CPacket.getVelocityX() / 8000.0,
+                addEntityS2CPacket.getVelocityY() / 8000.0,
+                addEntityS2CPacket.getVelocityZ() / 8000.0
+            );
+            addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 93) {
+            entity = new DragonFireballEntity(
                 this.world,
                 d,
                 e,

@@ -209,7 +209,12 @@ public class EnchantmentHelper {
     }
 
     public static ItemStack getEquipmentWithEnchantment(Enchantment enchantment, LivingEntity livingEntity) {
-        for (ItemStack itemStack : livingEntity.getAllSlots()) {
+        Iterable<ItemStack> iterable = enchantment.getEquipment(livingEntity);
+        if (iterable == null) {
+            return null;
+        }
+
+        for (ItemStack itemStack : iterable) {
             if (itemStack != null && getLevel(enchantment, itemStack) > 0) {
                 return itemStack;
             }
@@ -300,9 +305,10 @@ public class EnchantmentHelper {
 
         for (Enchantment enchantment : Enchantment.REGISTRY) {
             if (enchantment.category.canEnchant(item) || bl) {
-                for (int j = enchantment.getMinLevel(); j <= enchantment.getMaxLevel(); j++) {
+                for (int j = enchantment.getMaxLevel(); j > enchantment.getMinLevel() - 1; j--) {
                     if (i >= enchantment.getMinXpRequirement(j) && i <= enchantment.getMaxXpRequirement(j)) {
                         list.add(new EnchantmentEntry(enchantment, j));
+                        break;
                     }
                 }
             }

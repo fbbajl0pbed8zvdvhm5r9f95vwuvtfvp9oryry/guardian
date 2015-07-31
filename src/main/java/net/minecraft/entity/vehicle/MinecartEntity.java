@@ -14,6 +14,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
+import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -666,10 +667,11 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             if (!entity.noClip && !this.noClip) {
                 if (entity != this.rider) {
                     if (entity instanceof LivingEntity
-                        && !(entity instanceof PlayerEntity)
-                        && !(entity instanceof IronGolemEntity)
                         && this.getMinecartType() == MinecartEntity.Type.RIDEABLE
                         && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
+                        && !(entity instanceof PlayerEntity)
+                        && !(entity instanceof IronGolemEntity)
+                        && !(entity instanceof ShulkerEntity)
                         && this.rider == null
                         && entity.vehicle == null) {
                         entity.startRiding(this);

@@ -113,5 +113,10 @@ public class WitherSkullEntity extends ProjectileEntity {
     public void setCharged(boolean bl) {
         this.syncedData.update(CHARGED, Byte.valueOf((byte)(bl ? 1 : 0)));
     }
+
+    @Override
+    protected boolean isBurning() {
+        return false;
+    }
 }
 

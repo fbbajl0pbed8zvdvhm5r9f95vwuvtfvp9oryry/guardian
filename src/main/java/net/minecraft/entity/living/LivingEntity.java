@@ -926,7 +926,7 @@ public abstract class LivingEntity extends Entity {
             return 0.0F;
         }
 
-        int k = EnchantmentHelper.modifyProtection(this.getAllSlots(), damageSource);
+        int k = EnchantmentHelper.modifyProtection(this.getArmor(), damageSource);
         if (k > 20) {
             k = 20;
         }

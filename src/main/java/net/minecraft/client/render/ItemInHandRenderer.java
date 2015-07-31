@@ -148,10 +148,13 @@ public class ItemInHandRenderer {
     private void renderMapInFirstPerson(float f, Arm arm, float g, ItemStack itemStack) {
         float h = arm == Arm.RIGHT ? 1.0F : -1.0F;
         GlStateManager.translatef(h * 0.125F, -0.125F, 0.0F);
-        GlStateManager.pushMatrix();
-        GlStateManager.rotatef(h * 10.0F, 0.0F, 0.0F, 1.0F);
-        this.renderHand(f, g, arm);
-        GlStateManager.popMatrix();
+        if (!this.minecraft.player.isInvisible()) {
+            GlStateManager.pushMatrix();
+            GlStateManager.rotatef(h * 10.0F, 0.0F, 0.0F, 1.0F);
+            this.renderHand(f, g, arm);
+            GlStateManager.popMatrix();
+        }
+
         GlStateManager.pushMatrix();
         GlStateManager.translatef(h * 0.51F, -0.08F + f * -1.2F, -0.75F);
         float i = MathHelper.sqrt(g);

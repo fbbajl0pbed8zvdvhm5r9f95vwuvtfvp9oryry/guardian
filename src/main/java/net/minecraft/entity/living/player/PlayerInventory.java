@@ -64,19 +64,31 @@ public class PlayerInventory implements Inventory {
     }
 
     private int getSlotWithSpace(ItemStack itemStack) {
+        if (this.canCombineItems(this.getItem(this.selectedSlot), itemStack)) {
+            return this.selectedSlot;
+        }
+
+        if (this.canCombineItems(this.getItem(40), itemStack)) {
+            return 40;
+        }
+
         for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null
-                && this.items[i].getItem() == itemStack.getItem()
-                && this.items[i].isStackable()
-                && this.items[i].size < this.items[i].getMaxSize()
-                && this.items[i].size < this.getMaxStackSize()
-                && (!this.items[i].hasCustomData() || this.items[i].getMetadata() == itemStack.getMetadata())
-                && ItemStack.matchesNbt(this.items[i], itemStack)) {
+            if (this.canCombineItems(this.items[i], itemStack)) {
                 return i;
             }
         }
 
         return -1;
+    }
+
+    private boolean canCombineItems(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack != null
+            && itemStack.getItem() == itemStack2.getItem()
+            && itemStack.isStackable()
+            && itemStack.size < itemStack.getMaxSize()
+            && itemStack.size < this.getMaxStackSize()
+            && (!itemStack.hasCustomData() || itemStack.getMetadata() == itemStack2.getMetadata())
+            && ItemStack.matchesNbt(itemStack, itemStack2);
     }
 
     public int getEmptySlot() {
@@ -87,54 +99,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return -1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void selectSlot(Item item, int i, boolean bl, boolean bl2) {
-        ItemStack itemStack = this.getSelectedItem();
-        int j = bl ? this.getSlot(item, i) : this.getSlot(item);
-        if (j >= 0 && j < 9) {
-            this.selectedSlot = j;
-        } else if (bl2 && item != null) {
-            int k = this.getEmptySlot();
-            if (k >= 0 && k < 9) {
-                this.selectedSlot = k;
-            }
-
-            if (itemStack == null || !itemStack.isEnchantable() || this.getSlot(itemStack.getItem(), itemStack.getDamage()) != this.selectedSlot) {
-                int l = this.getSlot(item, i);
-                int m;
-                if (l >= 0) {
-                    m = this.items[l].size;
-                    this.items[l] = this.items[this.selectedSlot];
-                } else {
-                    m = 1;
-                }
-
-                this.items[this.selectedSlot] = new ItemStack(item, m, i);
-            }
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void scrollInHotbar(int i) {
-        if (i > 0) {
-            i = 1;
-        }
-
-        if (i < 0) {
-            i = -1;
-        }
-
-        this.selectedSlot -= i;
-
-        while (this.selectedSlot < 0) {
-            this.selectedSlot += 9;
-        }
-
-        while (this.selectedSlot >= 9) {
-            this.selectedSlot -= 9;
-        }
     }
 
     public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
@@ -191,6 +155,54 @@ public class PlayerInventory implements Inventory {
         return k;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void selectSlot(Item item, int i, boolean bl, boolean bl2) {
+        ItemStack itemStack = this.getSelectedItem();
+        int j = bl ? this.getSlot(item, i) : this.getSlot(item);
+        if (j >= 0 && j < 9) {
+            this.selectedSlot = j;
+        } else if (bl2 && item != null) {
+            int k = this.getEmptySlot();
+            if (k >= 0 && k < 9) {
+                this.selectedSlot = k;
+            }
+
+            if (itemStack == null || !itemStack.isEnchantable() || this.getSlot(itemStack.getItem(), itemStack.getDamage()) != this.selectedSlot) {
+                int l = this.getSlot(item, i);
+                int m;
+                if (l >= 0) {
+                    m = this.items[l].size;
+                    this.items[l] = this.items[this.selectedSlot];
+                } else {
+                    m = 1;
+                }
+
+                this.items[this.selectedSlot] = new ItemStack(item, m, i);
+            }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void scrollInHotbar(int i) {
+        if (i > 0) {
+            i = 1;
+        }
+
+        if (i < 0) {
+            i = -1;
+        }
+
+        this.selectedSlot -= i;
+
+        while (this.selectedSlot < 0) {
+            this.selectedSlot += 9;
+        }
+
+        while (this.selectedSlot >= 9) {
+            this.selectedSlot -= 9;
+        }
+    }
+
     private int addItemStack(ItemStack itemStack) {
         Item item = itemStack.getItem();
         int i = itemStack.size;
@@ -203,20 +215,23 @@ public class PlayerInventory implements Inventory {
             return i;
         }
 
-        if (this.items[j] == null) {
-            this.items[j] = new ItemStack(item, 0, itemStack.getMetadata());
+        ItemStack itemStack2 = this.getItem(j);
+        if (itemStack2 == null) {
+            itemStack2 = new ItemStack(item, 0, itemStack.getMetadata());
             if (itemStack.hasNbt()) {
-                this.items[j].setNbt((NbtCompound)itemStack.getNbt().copy());
+                itemStack2.setNbt((NbtCompound)itemStack.getNbt().copy());
             }
+
+            this.setItem(j, itemStack2);
         }
 
         int k = i;
-        if (k > this.items[j].getMaxSize() - this.items[j].size) {
-            k = this.items[j].getMaxSize() - this.items[j].size;
+        if (k > itemStack2.getMaxSize() - itemStack2.size) {
+            k = itemStack2.getMaxSize() - itemStack2.size;
         }
 
-        if (k > this.getMaxStackSize() - this.items[j].size) {
-            k = this.getMaxStackSize() - this.items[j].size;
+        if (k > this.getMaxStackSize() - itemStack2.size) {
+            k = this.getMaxStackSize() - itemStack2.size;
         }
 
         if (k == 0) {
@@ -224,8 +239,8 @@ public class PlayerInventory implements Inventory {
         }
 
         i -= k;
-        this.items[j].size += k;
-        this.items[j].popAnimationTime = 5;
+        itemStack2.size += k;
+        itemStack2.popAnimationTime = 5;
         return i;
     }
 
@@ -470,6 +485,11 @@ public class PlayerInventory implements Inventory {
         return itemStack != null ? itemStack.canMineBlock(block) : false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
+    }
+
     public int getArmorProtection() {
         int i = 0;
 
@@ -481,11 +501,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor[i];
     }
 
     public void damageArmor(float f) {

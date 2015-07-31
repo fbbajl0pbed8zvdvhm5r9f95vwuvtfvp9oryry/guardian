@@ -124,7 +124,7 @@ public abstract class SlabBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     protected static boolean isSingleSlab(Block block) {
-        return block == Blocks.STONE_SLAB || block == Blocks.WOODEN_SLAB || block == Blocks.RED_SANDSTONE_SLAB;
+        return block == Blocks.STONE_SLAB || block == Blocks.WOODEN_SLAB || block == Blocks.RED_SANDSTONE_SLAB || block == Blocks.PURPUR_SLAB;
     }
 
     public abstract String getName(int i);

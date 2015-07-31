@@ -21,6 +21,7 @@ public class DeathScreen extends Screen implements ConfirmationListener {
     @Override
     public void init() {
         this.buttons.clear();
+        this.ticksSinceDeath = 0;
         if (this.minecraft.world.getData().isHardcore()) {
             if (this.minecraft.isIntegratedServerRunning()) {
                 this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.deleteWorld")));

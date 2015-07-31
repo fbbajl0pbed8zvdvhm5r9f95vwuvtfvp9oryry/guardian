@@ -283,7 +283,7 @@ public class StatusEffect {
         REGISTRY.register(22, new Identifier("absorption"), new AbsorptionStatusEffect(false, 2445989).setKey("effect.absorption").setIcon(2, 2).setUsable());
         REGISTRY.register(23, new Identifier("saturation"), new InstantStatusEffect(false, 16262179).setKey("effect.saturation").setUsable());
         REGISTRY.register(24, new Identifier("glowing"), new StatusEffect(false, 9740385).setKey("effect.glowing").setIcon(4, 2));
-        REGISTRY.register(25, new Identifier("levitation"), new StatusEffect(true, 13565951).setKey("potion.levitation").setIcon(3, 2));
+        REGISTRY.register(25, new Identifier("levitation"), new StatusEffect(true, 13565951).setKey("effect.levitation").setIcon(3, 2));
     }
 }
 

@@ -62,6 +62,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
@@ -2093,6 +2094,23 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 break;
             case 2005:
                 DyeItem.spawnParticles(this.world, blockPos, j);
+                break;
+            case 2006:
+                for (int qb = 0; qb < 200; qb++) {
+                    float rb = random.nextFloat() * DragonFireballEntity.f_40112285;
+                    float sb = random.nextFloat() * (float) (Math.PI * 2);
+                    double tb = MathHelper.cos(sb) * rb;
+                    double ub = 0.01 + random.nextDouble() * 0.5;
+                    double vb = MathHelper.sin(sb) * rb;
+                    Particle particle2 = this.tryAddParticle(
+                        ParticleType.DRAGON_BREATH.getId(), false, blockPos.getX() + tb * 0.1, blockPos.getY() + 0.3, blockPos.getZ() + vb * 0.1, tb, ub, vb
+                    );
+                    if (particle2 != null) {
+                        particle2.multiplyVelocity(rb);
+                    }
+                }
+
+                this.world.playSound(blockPos, "random.explode", 1.0F, this.world.random.nextFloat() * 0.1F + 0.9F, false);
                 break;
             case 3000:
                 this.world.addParticle(ParticleType.EXPLOSION_HUGE, true, blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, 0.0, 0.0, 0.0);

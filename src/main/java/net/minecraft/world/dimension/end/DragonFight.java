@@ -27,6 +27,7 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtInt;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.server.world.ServerWorld;
@@ -58,6 +59,7 @@ public class DragonFight {
     private boolean dragonPreviouslyKilled = false;
     private UUID dragonId = null;
     private boolean shouldScanForLegacyFight = false;
+    private BlockPos exitPortalPos = null;
 
     public DragonFight(ServerWorld serverWorld, NbtCompound nbtCompound) {
         this.world = serverWorld;
@@ -65,6 +67,9 @@ public class DragonFight {
             this.dragonId = nbtCompound.getUuid("DragonUUID");
             this.dragonKilled = nbtCompound.getBoolean("DragonKilled");
             this.dragonPreviouslyKilled = nbtCompound.getBoolean("PreviouslyKilled");
+            if (nbtCompound.contains("ExitPortalLocation", 10)) {
+                this.exitPortalPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortalLocation"));
+            }
         } else {
             this.shouldScanForLegacyFight = true;
             this.dragonKilled = true;
@@ -93,6 +98,10 @@ public class DragonFight {
     }
 
     public NbtCompound toNbt() {
+        if (this.shouldScanForLegacyFight) {
+            return new NbtCompound();
+        }
+
         NbtCompound nbtCompound = new NbtCompound();
         if (this.dragonId != null) {
             nbtCompound.putUuid("DragonUUID", this.dragonId);
@@ -100,6 +109,10 @@ public class DragonFight {
 
         nbtCompound.putBoolean("DragonKilled", this.dragonKilled);
         nbtCompound.putBoolean("PreviouslyKilled", this.dragonPreviouslyKilled);
+        if (this.exitPortalPos != null) {
+            nbtCompound.put("ExitPortalLocation", NbtUtils.writeBlockPos(this.exitPortalPos));
+        }
+
         NbtList nbtList = new NbtList();
 
         for (int i : this.gateways) {
@@ -153,6 +166,7 @@ public class DragonFight {
                         this.dragonId = list2.get(0).getUuid();
                     } else {
                         this.createDragon();
+                        this.placeExitPortal(false);
                     }
 
                     this.ticksSinceBossEventUpdate = 0;
@@ -183,18 +197,37 @@ public class DragonFight {
     }
 
     private BlockPattern.Match findExitPortal() {
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
+        for (int i = -8; i <= 8; i++) {
+            for (int j = -8; j <= 8; j++) {
                 WorldChunk worldChunk = this.world.getChunkAt(i, j);
 
                 for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
                     if (blockEntity instanceof EndPortalBlockEntity) {
                         BlockPattern.Match match = this.exitPortalPattern.find(this.world, blockEntity.getPos());
                         if (match != null) {
+                            BlockPos blockPos = match.getBlock(3, 3, 4).getPos();
+                            if (this.exitPortalPos == null && blockPos.getX() == 0 && blockPos.getZ() == 0) {
+                                this.exitPortalPos = blockPos;
+                            }
+
                             return match;
                         }
                     }
                 }
+            }
+        }
+
+        int k = this.world.getHeight(EndExitPortalFeature.PORTAL_POS).getY();
+
+        for (int l = k; l >= 0; l--) {
+            BlockPattern.Match match2 = this.exitPortalPattern
+                .find(this.world, new BlockPos(EndExitPortalFeature.PORTAL_POS.getX(), l, EndExitPortalFeature.PORTAL_POS.getZ()));
+            if (match2 != null) {
+                if (this.exitPortalPos == null) {
+                    this.exitPortalPos = match2.getBlock(3, 3, 4).getPos();
+                }
+
+                return match2;
             }
         }
 
@@ -238,12 +271,16 @@ public class DragonFight {
 
     public void onDragonKilled(EnderDragonEntity enderDragonEntity) {
         if (enderDragonEntity.getUuid().equals(this.dragonId)) {
-            this.dragonPreviouslyKilled = true;
-            this.dragonKilled = true;
             this.bossEvent.setProgress(0.0F);
             this.bossEvent.setVisible(false);
             this.placeExitPortal(true);
             this.placeNextGateway();
+            if (!this.dragonPreviouslyKilled) {
+                this.world.setBlockState(this.world.getHeight(EndExitPortalFeature.PORTAL_POS), Blocks.DRAGON_EGG.defaultState());
+            }
+
+            this.dragonPreviouslyKilled = true;
+            this.dragonKilled = true;
         }
     }
 
@@ -263,13 +300,15 @@ public class DragonFight {
 
     private void placeExitPortal(boolean bl) {
         EndExitPortalFeature endExitPortalFeature = new EndExitPortalFeature(bl);
-        BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS).down();
+        if (this.exitPortalPos == null) {
+            this.exitPortalPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS).down();
 
-        while (this.world.getBlockState(blockPos).getBlock() == Blocks.BEDROCK && blockPos.getY() > this.world.getSeaLevel()) {
-            blockPos = blockPos.down();
+            while (this.world.getBlockState(this.exitPortalPos).getBlock() == Blocks.BEDROCK && this.exitPortalPos.getY() > this.world.getSeaLevel()) {
+                this.exitPortalPos = this.exitPortalPos.down();
+            }
         }
 
-        endExitPortalFeature.place(this.world, new Random(), blockPos);
+        endExitPortalFeature.place(this.world, new Random(), this.exitPortalPos);
     }
 
     private void createDragon() {
@@ -318,6 +357,7 @@ public class DragonFight {
                 }
             }
 
+            this.dragonKilled = false;
             this.createDragon();
             this.placeExitPortal(false);
         }
