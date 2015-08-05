@@ -36,8 +36,7 @@ public class EntityDataCommand extends AbstractCommand {
             throw new CommandException("commands.entitydata.noPlayers", entity.getDisplayName());
         }
 
-        NbtCompound nbtCompound = new NbtCompound();
-        entity.writeNbtWithoutId(nbtCompound);
+        NbtCompound nbtCompound = getEntityNbt(entity);
         NbtCompound nbtCompound2 = (NbtCompound)nbtCompound.copy();
 
         NbtCompound nbtCompound3;

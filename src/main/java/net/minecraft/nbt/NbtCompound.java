@@ -116,7 +116,7 @@ public class NbtCompound extends NbtElement {
 
     public byte getType(String string) {
         NbtElement nbtElement = this.elements.get(string);
-        return nbtElement != null ? nbtElement.getType() : 0;
+        return nbtElement == null ? 0 : nbtElement.getType();
     }
 
     public boolean contains(String string) {
@@ -127,109 +127,139 @@ public class NbtCompound extends NbtElement {
         int j = this.getType(string);
         if (j == i) {
             return true;
-        }
-
-        if (i != 99) {
-            if (j > 0) {
-            }
-
-            return false;
         } else {
-            return j == 1 || j == 2 || j == 3 || j == 4 || j == 5 || j == 6;
+            return i != 99 ? false : j == 1 || j == 2 || j == 3 || j == 4 || j == 5 || j == 6;
         }
     }
 
     public byte getByte(String string) {
         try {
-            return !this.contains(string, 99) ? 0 : ((NbtElement.Number)this.elements.get(string)).getByte();
-        } catch (ClassCastException classCastException) {
-            return 0;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getByte();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0;
     }
 
     public short getShort(String string) {
         try {
-            return !this.contains(string, 99) ? 0 : ((NbtElement.Number)this.elements.get(string)).getShort();
-        } catch (ClassCastException classCastException) {
-            return 0;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getShort();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0;
     }
 
     public int getInt(String string) {
         try {
-            return !this.contains(string, 99) ? 0 : ((NbtElement.Number)this.elements.get(string)).getInt();
-        } catch (ClassCastException classCastException) {
-            return 0;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getInt();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0;
     }
 
     public long getLong(String string) {
         try {
-            return !this.contains(string, 99) ? 0L : ((NbtElement.Number)this.elements.get(string)).getLong();
-        } catch (ClassCastException classCastException) {
-            return 0L;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getLong();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0L;
     }
 
     public float getFloat(String string) {
         try {
-            return !this.contains(string, 99) ? 0.0F : ((NbtElement.Number)this.elements.get(string)).getFloat();
-        } catch (ClassCastException classCastException) {
-            return 0.0F;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getFloat();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0.0F;
     }
 
     public double getDouble(String string) {
         try {
-            return !this.contains(string, 99) ? 0.0 : ((NbtElement.Number)this.elements.get(string)).getDouble();
-        } catch (ClassCastException classCastException) {
-            return 0.0;
+            if (this.contains(string, 99)) {
+                return ((NbtElement.Number)this.elements.get(string)).getDouble();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return 0.0;
     }
 
     public String getString(String string) {
         try {
-            return !this.contains(string, 8) ? "" : this.elements.get(string).asString();
-        } catch (ClassCastException classCastException) {
-            return "";
+            if (this.contains(string, 8)) {
+                return this.elements.get(string).asString();
+            }
+        } catch (ClassCastException var3) {
         }
+
+        return "";
     }
 
     public byte[] getByteArray(String string) {
         try {
-            return !this.contains(string, 7) ? new byte[0] : ((NbtByteArray)this.elements.get(string)).getByteArray();
+            if (this.contains(string, 7)) {
+                return ((NbtByteArray)this.elements.get(string)).getByteArray();
+            }
         } catch (ClassCastException classCastException) {
             throw new CrashException(this.createCrashReport(string, 7, classCastException));
         }
+
+        return new byte[0];
     }
 
     public int[] getIntArray(String string) {
         try {
-            return !this.contains(string, 11) ? new int[0] : ((NbtIntArray)this.elements.get(string)).getIntArray();
+            if (this.contains(string, 11)) {
+                return ((NbtIntArray)this.elements.get(string)).getIntArray();
+            }
         } catch (ClassCastException classCastException) {
             throw new CrashException(this.createCrashReport(string, 11, classCastException));
         }
+
+        return new int[0];
     }
 
     public NbtCompound getCompound(String string) {
         try {
-            return !this.contains(string, 10) ? new NbtCompound() : (NbtCompound)this.elements.get(string);
+            if (this.contains(string, 10)) {
+                return (NbtCompound)this.elements.get(string);
+            }
         } catch (ClassCastException classCastException) {
             throw new CrashException(this.createCrashReport(string, 10, classCastException));
         }
+
+        return new NbtCompound();
     }
 
     public NbtList getList(String string, int i) {
         try {
-            if (this.getType(string) != 9) {
-                return new NbtList();
-            }
+            if (this.getType(string) == 9) {
+                NbtList nbtList = (NbtList)this.elements.get(string);
+                if (!nbtList.isEmpty() && nbtList.getElementType() != i) {
+                    return new NbtList();
+                }
 
-            NbtList nbtList = (NbtList)this.elements.get(string);
-            return nbtList.size() > 0 && nbtList.getElementType() != i ? new NbtList() : nbtList;
+                return nbtList;
+            }
         } catch (ClassCastException classCastException) {
             throw new CrashException(this.createCrashReport(string, 9, classCastException));
         }
+
+        return new NbtList();
     }
 
     public boolean getBoolean(String string) {

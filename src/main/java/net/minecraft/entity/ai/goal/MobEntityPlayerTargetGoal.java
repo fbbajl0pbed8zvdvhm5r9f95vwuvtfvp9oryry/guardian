@@ -88,8 +88,8 @@ public class MobEntityPlayerTargetGoal extends Goal {
             return false;
         }
 
-        AbstractTeam abstractTeam = this.mob.getScoreboardTeam();
-        AbstractTeam abstractTeam2 = livingEntity.getScoreboardTeam();
+        AbstractTeam abstractTeam = this.mob.getTeam();
+        AbstractTeam abstractTeam2 = livingEntity.getTeam();
         if (abstractTeam != null && abstractTeam2 == abstractTeam) {
             return false;
         }

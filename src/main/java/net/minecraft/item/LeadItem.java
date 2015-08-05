@@ -30,16 +30,15 @@ public class LeadItem extends Item {
         float h
     ) {
         Block block = world.getBlockState(blockPos).getBlock();
-        if (block instanceof FenceBlock) {
-            if (world.isClient) {
-                return InteractionResult.SUCCESS;
-            }
-
-            attachLead(playerEntity, world, blockPos);
-            return InteractionResult.SUCCESS;
-        } else {
-            return InteractionResult.CANT_USE;
+        if (!(block instanceof FenceBlock)) {
+            return InteractionResult.PASS;
         }
+
+        if (!world.isClient) {
+            attachLead(playerEntity, world, blockPos);
+        }
+
+        return InteractionResult.SUCCESS;
     }
 
     public static boolean attachLead(PlayerEntity playerEntity, World world, BlockPos blockPos) {

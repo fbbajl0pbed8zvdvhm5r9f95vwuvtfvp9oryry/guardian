@@ -334,7 +334,7 @@ public class DragonFight {
         this.updateAliveCrystalCount();
         Entity entity = this.world.getEntity(this.dragonId);
         if (entity instanceof EnderDragonEntity) {
-            ((EnderDragonEntity)entity).onCrystalDestroyed(new BlockPos(enderCrystalEntity), damageSource);
+            ((EnderDragonEntity)entity).onCrystalDestroyed(enderCrystalEntity, new BlockPos(enderCrystalEntity), damageSource);
         }
     }
 

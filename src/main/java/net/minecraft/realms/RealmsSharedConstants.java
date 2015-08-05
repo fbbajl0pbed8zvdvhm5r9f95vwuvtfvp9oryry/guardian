@@ -6,9 +6,9 @@ import net.minecraft.SharedConstants;
 
 @Environment(EnvType.CLIENT)
 public class RealmsSharedConstants {
-    public static int NETWORK_PROTOCOL_VERSION = 51;
+    public static int NETWORK_PROTOCOL_VERSION = 52;
     public static int TICKS_PER_SECOND = 20;
-    public static String VERSION_STRING = "15w31c";
+    public static String VERSION_STRING = "15w32a";
     public static char[] ILLEGAL_FILE_CHARACTERS = SharedConstants.INVALID_FILE_CHARS;
 }
 

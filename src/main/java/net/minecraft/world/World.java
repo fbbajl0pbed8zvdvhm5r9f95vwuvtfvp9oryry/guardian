@@ -1379,6 +1379,7 @@ public abstract class World implements WorldView {
             int n = MathHelper.floor(entity.z / 16.0);
             if (!entity.inChunk || entity.chunkX != l || entity.chunkY != m || entity.chunkZ != n) {
                 if (entity.inChunk && this.isChunkLoadedAt(entity.chunkX, entity.chunkZ, true)) {
+                    entity.inChunk = false;
                     this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
                 }
 

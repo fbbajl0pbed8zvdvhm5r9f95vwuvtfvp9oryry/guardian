@@ -335,65 +335,35 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.persistent = nbtCompound.getBoolean("PersistenceRequired");
-        if (nbtCompound.contains("Equipment", 9)) {
-            ItemStack[] itemStacks = new ItemStack[5];
-            NbtList nbtList = nbtCompound.getList("Equipment", 10);
+        if (nbtCompound.contains("ArmorItems", 9)) {
+            NbtList nbtList = nbtCompound.getList("ArmorItems", 10);
 
-            for (int i = 0; i < itemStacks.length; i++) {
-                itemStacks[i] = ItemStack.fromNbt(nbtList.getCompound(i));
-            }
-
-            this.itemsInHands[EquipmentSlot.MAIN_HAND.getId()] = itemStacks[0];
-            this.armor[EquipmentSlot.FEET.getId()] = itemStacks[1];
-            this.armor[EquipmentSlot.LEGS.getId()] = itemStacks[2];
-            this.armor[EquipmentSlot.CHEST.getId()] = itemStacks[3];
-            this.armor[EquipmentSlot.HEAD.getId()] = itemStacks[4];
-        } else {
-            if (nbtCompound.contains("ArmorItems", 9)) {
-                NbtList nbtList2 = nbtCompound.getList("ArmorItems", 10);
-
-                for (int j = 0; j < this.armor.length; j++) {
-                    this.armor[j] = ItemStack.fromNbt(nbtList2.getCompound(j));
-                }
-            }
-
-            if (nbtCompound.contains("HandItems", 9)) {
-                NbtList nbtList3 = nbtCompound.getList("HandItems", 10);
-
-                for (int k = 0; k < this.itemsInHands.length; k++) {
-                    this.itemsInHands[k] = ItemStack.fromNbt(nbtList3.getCompound(k));
-                }
+            for (int i = 0; i < this.armor.length; i++) {
+                this.armor[i] = ItemStack.fromNbt(nbtList.getCompound(i));
             }
         }
 
-        if (nbtCompound.contains("DropChances", 9)) {
-            float[] fs = new float[5];
-            NbtList nbtList4 = nbtCompound.getList("DropChances", 5);
+        if (nbtCompound.contains("HandItems", 9)) {
+            NbtList nbtList2 = nbtCompound.getList("HandItems", 10);
+
+            for (int j = 0; j < this.itemsInHands.length; j++) {
+                this.itemsInHands[j] = ItemStack.fromNbt(nbtList2.getCompound(j));
+            }
+        }
+
+        if (nbtCompound.contains("ArmorDropChances", 9)) {
+            NbtList nbtList3 = nbtCompound.getList("ArmorDropChances", 5);
+
+            for (int k = 0; k < nbtList3.size(); k++) {
+                this.armorDropChances[k] = nbtList3.getFloat(k);
+            }
+        }
+
+        if (nbtCompound.contains("HandDropChances", 9)) {
+            NbtList nbtList4 = nbtCompound.getList("HandDropChances", 5);
 
             for (int l = 0; l < nbtList4.size(); l++) {
-                fs[l] = nbtList4.getFloat(l);
-            }
-
-            this.handDropChances[0] = fs[0];
-            this.armorDropChances[0] = fs[1];
-            this.armorDropChances[1] = fs[2];
-            this.armorDropChances[2] = fs[3];
-            this.armorDropChances[3] = fs[4];
-        } else {
-            if (nbtCompound.contains("ArmorDropChances", 9)) {
-                NbtList nbtList5 = nbtCompound.getList("ArmorDropChances", 5);
-
-                for (int m = 0; m < nbtList5.size(); m++) {
-                    this.armorDropChances[m] = nbtList5.getFloat(m);
-                }
-            }
-
-            if (nbtCompound.contains("HandDropChances", 9)) {
-                NbtList nbtList6 = nbtCompound.getList("HandDropChances", 5);
-
-                for (int n = 0; n < nbtList6.size(); n++) {
-                    this.handDropChances[n] = nbtList6.getFloat(n);
-                }
+                this.handDropChances[l] = nbtList4.getFloat(l);
             }
         }
 

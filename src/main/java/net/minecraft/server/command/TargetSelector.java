@@ -209,7 +209,7 @@ public class TargetSelector {
                     }
 
                     LivingEntity livingEntity = (LivingEntity)entity;
-                    AbstractTeam abstractTeam = livingEntity.getScoreboardTeam();
+                    AbstractTeam abstractTeam = livingEntity.getTeam();
                     String stringx = abstractTeam == null ? "" : abstractTeam.getName();
                     return stringx.equals(string2) != bl;
                 }

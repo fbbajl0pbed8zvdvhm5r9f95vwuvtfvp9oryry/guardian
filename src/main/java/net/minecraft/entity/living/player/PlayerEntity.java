@@ -234,6 +234,10 @@ public abstract class PlayerEntity extends LivingEntity {
             if (this.isAlive()) {
                 this.incrementStat(Stats.TIME_SINCE_DEATH);
             }
+
+            if (this.isSneaking()) {
+                this.incrementStat(Stats.SNEAK_TIME);
+            }
         }
 
         int i = 29999999;
@@ -654,10 +658,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.hungerManager.writeNbt(nbtCompound);
         this.abilities.writeNbt(nbtCompound);
         nbtCompound.put("EnderItems", this.enderchest.toNbt());
-        ItemStack itemStack = this.inventory.getSelectedItem();
-        if (itemStack != null && itemStack.getItem() != null) {
-            nbtCompound.put("SelectedItem", itemStack.writeNbt(new NbtCompound()));
-        }
     }
 
     @Override
@@ -706,8 +706,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public boolean canAttack(PlayerEntity playerEntity) {
-        AbstractTeam abstractTeam = this.getScoreboardTeam();
-        AbstractTeam abstractTeam2 = playerEntity.getScoreboardTeam();
+        AbstractTeam abstractTeam = this.getTeam();
+        AbstractTeam abstractTeam2 = playerEntity.getTeam();
         if (abstractTeam == null) {
             return true;
         } else {
@@ -788,7 +788,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 this.openChestMenu((Inventory)entity);
             }
 
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         } else {
             ItemStack itemStack2 = itemStack != null ? itemStack.copy() : null;
             if (!entity.interact(this, itemStack, interactionHand)) {
@@ -806,7 +806,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     }
                 }
 
-                return InteractionResult.CANT_USE;
+                return InteractionResult.PASS;
             } else {
                 if (itemStack != null && itemStack == this.getItemInMainHand()) {
                     if (itemStack.size <= 0 && !this.abilities.creativeMode) {
@@ -1507,8 +1507,8 @@ public abstract class PlayerEntity extends LivingEntity {
             return false;
         }
 
-        AbstractTeam abstractTeam = this.getScoreboardTeam();
-        return abstractTeam == null || playerEntity == null || playerEntity.getScoreboardTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
+        AbstractTeam abstractTeam = this.getTeam();
+        return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
 
     public abstract boolean isSpectator();
@@ -1523,13 +1523,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public AbstractTeam getScoreboardTeam() {
+    public AbstractTeam getTeam() {
         return this.getScoreboard().getTeamOfMember(this.getName());
     }
 
     @Override
     public Text getDisplayName() {
-        Text text = new LiteralText(Team.getMemberDisplayName(this.getScoreboardTeam(), this.getName()));
+        Text text = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
         text.getStyle().setClickEvent(new ClickEvent(ClickEvent.Action.SUGGEST_COMMAND, "/msg " + this.getName() + " "));
         text.getStyle().setHoverEvent(this.getHoverEvent());
         text.getStyle().setInsertion(this.getName());

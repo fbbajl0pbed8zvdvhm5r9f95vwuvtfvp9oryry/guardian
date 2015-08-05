@@ -32,6 +32,7 @@ public class Stats {
     public static Stat TIME_SINCE_DEATH = new DistanceStat("stat.timeSinceDeath", new TranslatableText("stat.timeSinceDeath"), Stat.TIME_FORMATTER)
         .setLocal()
         .register();
+    public static Stat SNEAK_TIME = new DistanceStat("stat.sneakTime", new TranslatableText("stat.sneakTime"), Stat.TIME_FORMATTER).setLocal().register();
     public static Stat CM_WALKED = new DistanceStat("stat.walkOneCm", new TranslatableText("stat.walkOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
     public static Stat CROUCH_ONE_CM = new DistanceStat("stat.crouchOneCm", new TranslatableText("stat.crouchOneCm"), Stat.DISTANCE_FORMATTER)
         .setLocal()

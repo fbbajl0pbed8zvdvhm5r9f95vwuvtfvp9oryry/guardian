@@ -32,6 +32,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
@@ -1108,7 +1110,7 @@ public abstract class Entity implements CommandSource {
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
         String string = this.getTypeId();
-        if (!this.removed && string != null && this.rider == null) {
+        if (!this.removed && string != null && this.rider == null && this.inChunk) {
             nbtCompound.putString("id", string);
             this.writeNbtWithoutId(nbtCompound);
             return true;
@@ -1119,6 +1121,7 @@ public abstract class Entity implements CommandSource {
 
     public void writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
+            nbtCompound.putInt("DataVersion", 100);
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
             nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
             nbtCompound.put("Rotation", this.toNbtList(this.yaw, this.pitch));
@@ -1132,6 +1135,9 @@ public abstract class Entity implements CommandSource {
             nbtCompound.putUuid("UUID", this.getUuid());
             if (this.getCustomName() != null && !this.getCustomName().isEmpty()) {
                 nbtCompound.putString("CustomName", this.getCustomName());
+            }
+
+            if (this.isCustomNameVisible()) {
                 nbtCompound.putBoolean("CustomNameVisible", this.isCustomNameVisible());
             }
 
@@ -1202,7 +1208,7 @@ public abstract class Entity implements CommandSource {
 
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
-            if (nbtCompound.contains("CustomName", 8) && !nbtCompound.getString("CustomName").isEmpty()) {
+            if (nbtCompound.contains("CustomName", 8)) {
                 this.setCustomName(nbtCompound.getString("CustomName"));
             }
 
@@ -1525,13 +1531,32 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(5);
     }
 
-    public void setInvisible(boolean bl) {
-        this.setFlag(5, bl);
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
-        return playerEntity.isSpectator() ? false : this.isInvisible();
+        if (playerEntity.isSpectator()) {
+            return false;
+        }
+
+        AbstractTeam abstractTeam = this.getTeam();
+        return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
+            ? false
+            : this.isInvisible();
+    }
+
+    public boolean isAlliedTo(Entity entity) {
+        return this.isAlliedTo(entity.getTeam());
+    }
+
+    public boolean isAlliedTo(AbstractTeam abstractTeam) {
+        return this.getTeam() != null ? this.getTeam().isAlliedTo(abstractTeam) : false;
+    }
+
+    public void setInvisible(boolean bl) {
+        this.setFlag(5, bl);
     }
 
     protected boolean getFlag(int i) {
@@ -1794,6 +1819,10 @@ public abstract class Entity implements CommandSource {
         });
     }
 
+    public UUID getUuid() {
+        return this.uuid;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
@@ -1804,17 +1833,13 @@ public abstract class Entity implements CommandSource {
         this.uuid = uUID;
     }
 
-    public UUID getUuid() {
-        return this.uuid;
-    }
-
     public boolean hasLiquidCollision() {
         return true;
     }
 
     @Override
     public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(this.getName());
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
         literalText.getStyle().setHoverEvent(this.getHoverEvent());
         literalText.getStyle().setInsertion(this.getUuid().toString());
         return literalText;
@@ -1844,12 +1869,12 @@ public abstract class Entity implements CommandSource {
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
     }
 
-    public void onDataValueChanged(int i) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(int i) {
     }
 
     public Direction getHorizontalFacing() {
@@ -1944,7 +1969,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, ItemStack itemStack, InteractionHand interactionHand) {
-        return InteractionResult.CANT_USE;
+        return InteractionResult.PASS;
     }
 
     public boolean isImmuneToExplosions() {

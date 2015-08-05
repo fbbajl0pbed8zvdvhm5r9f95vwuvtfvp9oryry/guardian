@@ -172,7 +172,7 @@ public class ArmorItem extends Item {
             itemStack.size = 0;
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
     }
 

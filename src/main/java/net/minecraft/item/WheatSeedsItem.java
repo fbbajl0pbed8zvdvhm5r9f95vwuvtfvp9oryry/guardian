@@ -30,16 +30,15 @@ public class WheatSeedsItem extends Item {
         float g,
         float h
     ) {
-        if (direction != Direction.UP) {
-            return InteractionResult.CANT_USE;
-        } else if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        } else if (world.getBlockState(blockPos).getBlock() == this.soilBlock && world.isAir(blockPos.up())) {
+        if (direction == Direction.UP
+            && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
+            && world.getBlockState(blockPos).getBlock() == this.soilBlock
+            && world.isAir(blockPos.up())) {
             world.setBlockState(blockPos.up(), this.plantBlock.defaultState());
             itemStack.size--;
             return InteractionResult.SUCCESS;
         } else {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
     }
 }

@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.text.Formatting;
 
 public abstract class AbstractTeam {
     public boolean isAlliedTo(AbstractTeam abstractTeam) {
@@ -20,10 +21,12 @@ public abstract class AbstractTeam {
 
     public abstract boolean allowFriendlyFire();
 
-    public abstract Collection<String> getMembers();
+    public abstract Formatting getColor();
 
     @Environment(EnvType.CLIENT)
     public abstract AbstractTeam.Visibility getNameTagVisibility();
+
+    public abstract Collection<String> getMembers();
 
     public abstract AbstractTeam.Visibility getDeathMessageVisibility();
 

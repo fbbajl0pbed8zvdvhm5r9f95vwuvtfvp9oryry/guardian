@@ -148,7 +148,7 @@ public class Item {
         float g,
         float h
     ) {
-        return InteractionResult.CANT_USE;
+        return InteractionResult.PASS;
     }
 
     public float getMiningSpeed(ItemStack itemStack, Block block) {
@@ -156,7 +156,7 @@ public class Item {
     }
 
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
     }
 
     public ItemStack finishUsing(ItemStack itemStack, World world, LivingEntity livingEntity) {

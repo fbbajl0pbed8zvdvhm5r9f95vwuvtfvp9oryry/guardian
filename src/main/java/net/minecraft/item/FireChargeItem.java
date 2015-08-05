@@ -32,7 +32,7 @@ public class FireChargeItem extends Item {
 
         blockPos = blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {

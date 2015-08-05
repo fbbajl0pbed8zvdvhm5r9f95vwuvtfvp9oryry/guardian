@@ -1,8 +1,11 @@
 package net.minecraft.block.entity;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -37,6 +40,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         {StatusEffects.STRENGTH},
         {StatusEffects.REGENERATION}
     };
+    private static final Set<StatusEffect> VALID_EFFECTS = Sets.newHashSet();
     private final List<BeaconBlockEntity.BeamSection> beamSections = Lists.newArrayList();
     @Environment(EnvType.CLIENT)
     private long lastBeamRenderTime;
@@ -209,14 +213,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     private static StatusEffect getBeaconEffect(int i) {
         StatusEffect statusEffect = StatusEffect.byId(i);
-        return statusEffect != StatusEffects.SPEED
-                && statusEffect != StatusEffects.HASTE
-                && statusEffect != StatusEffects.RESISTANCE
-                && statusEffect != StatusEffects.JUMP_BOOST
-                && statusEffect != StatusEffects.STRENGTH
-                && statusEffect != StatusEffects.REGENERATION
-            ? null
-            : statusEffect;
+        return VALID_EFFECTS.contains(statusEffect) ? statusEffect : null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -380,6 +377,12 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             return true;
         } else {
             return super.doEvent(i, j);
+        }
+    }
+
+    static {
+        for (StatusEffect[] statusEffects2 : EFFECTS) {
+            Collections.addAll(VALID_EFFECTS, statusEffects2);
         }
     }
 

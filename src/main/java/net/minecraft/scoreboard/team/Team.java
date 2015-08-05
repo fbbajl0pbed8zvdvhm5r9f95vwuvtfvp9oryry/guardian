@@ -144,6 +144,7 @@ public class Team extends AbstractTeam {
         this.color = formatting;
     }
 
+    @Override
     public Formatting getColor() {
         return this.color;
     }

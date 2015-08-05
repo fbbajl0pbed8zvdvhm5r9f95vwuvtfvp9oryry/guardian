@@ -14,6 +14,9 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class WorldData {
+    private String versionName;
+    private int versionId;
+    private boolean versionSnapshot;
     public static final Difficulty DEFAULT_DIFFICULTY = Difficulty.NORMAL;
     private long seed;
     private WorldGeneratorType generatorType = WorldGeneratorType.DEFAULT;
@@ -57,6 +60,13 @@ public class WorldData {
     }
 
     public WorldData(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("Version", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Version");
+            this.versionName = nbtCompound2.getString("Name");
+            this.versionId = nbtCompound2.getInt("Id");
+            this.versionSnapshot = nbtCompound2.getBoolean("Snapshot");
+        }
+
         this.seed = nbtCompound.getLong("RandomSeed");
         if (nbtCompound.contains("generatorName", 8)) {
             String string = nbtCompound.getString("generatorName");
@@ -170,10 +180,10 @@ public class WorldData {
         }
 
         if (nbtCompound.contains("DimensionData", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("DimensionData");
+            NbtCompound nbtCompound3 = nbtCompound.getCompound("DimensionData");
 
-            for (String string2 : nbtCompound2.getKeys()) {
-                this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound2.getCompound(string2));
+            for (String string2 : nbtCompound3.getKeys()) {
+                this.dimensionData.put(DimensionType.byId(Integer.parseInt(string2)), nbtCompound3.getCompound(string2));
             }
         }
     }
@@ -233,19 +243,23 @@ public class WorldData {
         this.borderWarningBlocks = worldData.borderWarningBlocks;
     }
 
-    public NbtCompound toNbt() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound, this.playerData);
-        return nbtCompound;
-    }
-
     public NbtCompound toNbt(NbtCompound nbtCompound) {
+        if (nbtCompound == null) {
+            nbtCompound = this.playerData;
+        }
+
         NbtCompound nbtCompound2 = new NbtCompound();
         this.writeNbt(nbtCompound2, nbtCompound);
         return nbtCompound2;
     }
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
+        NbtCompound nbtCompound3 = new NbtCompound();
+        nbtCompound3.putString("Name", "15w32a");
+        nbtCompound3.putInt("Id", 100);
+        nbtCompound3.putBoolean("Snapshot", true);
+        nbtCompound.put("Version", nbtCompound3);
+        nbtCompound.putInt("DataVersion", 100);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());
@@ -284,13 +298,13 @@ public class WorldData {
 
         nbtCompound.putBoolean("DifficultyLocked", this.difficultyLocked);
         nbtCompound.put("GameRules", this.gameRules.toNbt());
-        NbtCompound nbtCompound3 = new NbtCompound();
+        NbtCompound nbtCompound4 = new NbtCompound();
 
         for (Entry<DimensionType, NbtCompound> entry : this.dimensionData.entrySet()) {
-            nbtCompound3.put(String.valueOf(entry.getKey().getId()), entry.getValue());
+            nbtCompound4.put(String.valueOf(entry.getKey().getId()), entry.getValue());
         }
 
-        nbtCompound.put("DimensionData", nbtCompound3);
+        nbtCompound.put("DimensionData", nbtCompound4);
         if (nbtCompound2 != null) {
             nbtCompound.put("Player", nbtCompound2);
         }
@@ -658,6 +672,21 @@ public class WorldData {
 
     public void setDimensionData(DimensionType dimensionType, NbtCompound nbtCompound) {
         this.dimensionData.put(dimensionType, nbtCompound);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getVersionId() {
+        return this.versionId;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isVersionSnapshot() {
+        return this.versionSnapshot;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getVersionName() {
+        return this.versionName;
     }
 }
 

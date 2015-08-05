@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.unmapped.C_8510794;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
@@ -87,27 +88,14 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     public WorldData loadData() {
         File file = new File(this.dir, "level.dat");
         if (file.exists()) {
-            try {
-                NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-                return new WorldData(nbtCompound2);
-            } catch (Exception exception) {
-                exception.printStackTrace();
+            WorldData worldData = AlphaWorldStorageSource.readData(file);
+            if (worldData != null) {
+                return worldData;
             }
         }
 
         file = new File(this.dir, "level.dat_old");
-        if (file.exists()) {
-            try {
-                NbtCompound nbtCompound3 = NbtIo.readCompressed(new FileInputStream(file));
-                NbtCompound nbtCompound4 = nbtCompound3.getCompound("Data");
-                return new WorldData(nbtCompound4);
-            } catch (Exception exception2) {
-                exception2.printStackTrace();
-            }
-        }
-
-        return null;
+        return file.exists() ? AlphaWorldStorageSource.readData(file) : null;
     }
 
     @Override
@@ -141,31 +129,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
 
     @Override
     public void saveData(WorldData worldData) {
-        NbtCompound nbtCompound = worldData.toNbt();
-        NbtCompound nbtCompound2 = new NbtCompound();
-        nbtCompound2.put("Data", nbtCompound);
-
-        try {
-            File file = new File(this.dir, "level.dat_new");
-            File file2 = new File(this.dir, "level.dat_old");
-            File file3 = new File(this.dir, "level.dat");
-            NbtIo.writeCompressed(nbtCompound2, new FileOutputStream(file));
-            if (file2.exists()) {
-                file2.delete();
-            }
-
-            file3.renameTo(file2);
-            if (file3.exists()) {
-                file3.delete();
-            }
-
-            file.renameTo(file3);
-            if (file.exists()) {
-                file.delete();
-            }
-        } catch (Exception exception) {
-            exception.printStackTrace();
-        }
+        this.saveData(worldData, null);
     }
 
     @Override
@@ -200,7 +164,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
 
         if (nbtCompound != null) {
-            playerEntity.readNbt(nbtCompound);
+            playerEntity.readNbt(C_8510794.m_6642415(nbtCompound));
         }
 
         return nbtCompound;

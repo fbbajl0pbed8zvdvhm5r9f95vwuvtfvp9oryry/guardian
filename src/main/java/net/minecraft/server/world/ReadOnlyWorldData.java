@@ -19,11 +19,6 @@ public class ReadOnlyWorldData extends WorldData {
     }
 
     @Override
-    public NbtCompound toNbt() {
-        return this.properties.toNbt();
-    }
-
-    @Override
     public NbtCompound toNbt(NbtCompound nbtCompound) {
         return this.properties.toNbt(nbtCompound);
     }

@@ -46,15 +46,9 @@ public class BlockItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        if (itemStack.size == 0) {
-            return InteractionResult.CANT_USE;
-        }
-
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
-
-        if (world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
+        if (itemStack.size != 0
+            && playerEntity.canUseItemOn(blockPos, direction, itemStack)
+            && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
             int i = this.getBlockMetadata(itemStack.getMetadata());
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, i, playerEntity);
             if (world.setBlockState(blockPos, blockState2, 3)) {
@@ -77,7 +71,7 @@ public class BlockItem extends Item {
 
             return InteractionResult.SUCCESS;
         } else {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
     }
 

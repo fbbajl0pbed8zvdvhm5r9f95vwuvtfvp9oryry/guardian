@@ -34,7 +34,7 @@ public class BedItem extends Item {
         }
 
         if (direction != Direction.UP) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -65,10 +65,10 @@ public class BedItem extends Item {
                 itemStack.size--;
                 return InteractionResult.SUCCESS;
             } else {
-                return InteractionResult.CANT_USE;
+                return InteractionResult.FAIL;
             }
         } else {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
     }
 }

@@ -2,6 +2,9 @@ package net.minecraft.world.storage;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.locale.I18n;
+import net.minecraft.text.StringUtils;
+import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
@@ -14,16 +17,22 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
     private final WorldSettings.GameMode gameMode;
     private final boolean hardcore;
     private final boolean cheats;
+    private final String versionName;
+    private final int versionId;
+    private final boolean versionSnapshot;
 
-    public WorldSaveInfo(String string, String string2, long l, long m, WorldSettings.GameMode gameMode, boolean bl, boolean bl2, boolean bl3) {
+    public WorldSaveInfo(WorldData worldData, String string, String string2, long l, boolean bl) {
         this.saveName = string;
         this.name = string2;
-        this.lastPlayed = l;
-        this.size = m;
-        this.gameMode = gameMode;
+        this.lastPlayed = worldData.getLastPlayed();
+        this.size = l;
+        this.gameMode = worldData.getDefaultGamemode();
         this.sameVersion = bl;
-        this.hardcore = bl2;
-        this.cheats = bl3;
+        this.hardcore = worldData.isHardcore();
+        this.cheats = worldData.allowCommands();
+        this.versionName = worldData.getVersionName();
+        this.versionId = worldData.getVersionId();
+        this.versionSnapshot = worldData.isVersionSnapshot();
     }
 
     public String getSaveName() {
@@ -64,6 +73,26 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
 
     public boolean areCheatsEnabled() {
         return this.cheats;
+    }
+
+    public String getVersionName() {
+        return StringUtils.isStringEmpty(this.versionName) ? I18n.translate("selectWorld.versionUnknown") : this.versionName;
+    }
+
+    public int m_0957736() {
+        return this.versionId;
+    }
+
+    public boolean m_7133841() {
+        return this.versionSnapshot;
+    }
+
+    public boolean markInWorldList() {
+        return this.isOutdated() || !this.versionSnapshot;
+    }
+
+    public boolean isOutdated() {
+        return this.versionId > 100;
     }
 }
 

@@ -59,18 +59,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
                         }
 
                         long l = 0L;
-                        list.add(
-                            new WorldSaveInfo(
-                                string,
-                                string2,
-                                worldData.getLastPlayed(),
-                                l,
-                                worldData.getDefaultGamemode(),
-                                bl,
-                                worldData.isHardcore(),
-                                worldData.allowCommands()
-                            )
-                        );
+                        list.add(new WorldSaveInfo(worldData, string, string2, l, bl));
                     }
                 }
             }

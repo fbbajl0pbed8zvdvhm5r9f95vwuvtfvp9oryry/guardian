@@ -91,31 +91,29 @@ public class MinecartItem extends Item {
         float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
-        if (AbstractRailBlock.isRail(blockState)) {
-            if (!world.isClient) {
-                AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
-                    ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
-                    : AbstractRailBlock.Shape.NORTH_SOUTH;
-                double d = 0.0;
-                if (shape.isAscending()) {
-                    d = 0.5;
-                }
+        if (!AbstractRailBlock.isRail(blockState)) {
+            return InteractionResult.FAIL;
+        }
 
-                MinecartEntity minecartEntity = MinecartEntity.create(
-                    world, blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5, this.type
-                );
-                if (itemStack.hasCustomHoverName()) {
-                    minecartEntity.setCustomName(itemStack.getHoverName());
-                }
-
-                world.addEntity(minecartEntity);
+        if (!world.isClient) {
+            AbstractRailBlock.Shape shape = blockState.getBlock() instanceof AbstractRailBlock
+                ? blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty())
+                : AbstractRailBlock.Shape.NORTH_SOUTH;
+            double d = 0.0;
+            if (shape.isAscending()) {
+                d = 0.5;
             }
 
-            itemStack.size--;
-            return InteractionResult.SUCCESS;
-        } else {
-            return InteractionResult.CANT_USE;
+            MinecartEntity minecartEntity = MinecartEntity.create(world, blockPos.getX() + 0.5, blockPos.getY() + 0.0625 + d, blockPos.getZ() + 0.5, this.type);
+            if (itemStack.hasCustomHoverName()) {
+                minecartEntity.setCustomName(itemStack.getHoverName());
+            }
+
+            world.addEntity(minecartEntity);
         }
+
+        itemStack.size--;
+        return InteractionResult.SUCCESS;
     }
 }
 

@@ -34,9 +34,9 @@ public class RevengeGoal extends TrackTargetGoal {
                 .getEntitiesOfType(
                     this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
                 )) {
-                if (this.mob != pathFinderMobEntity
-                    && pathFinderMobEntity.getAttackTarget() == null
-                    && !pathFinderMobEntity.isInSameTeam(this.mob.getAttacker())) {
+                if (this.mob != pathFinderMobEntity && pathFinderMobEntity.getAttackTarget() == null && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())
+                    )
+                 {
                     boolean bl = false;
 
                     for (Class class_ : this.ignoredTypes) {

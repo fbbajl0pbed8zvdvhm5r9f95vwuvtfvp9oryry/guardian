@@ -78,7 +78,6 @@ public class EndRodBlock extends FacingBlock {
         BlockState blockState = world.getBlockState(blockPos.offset(direction.getOpposite()));
         if (blockState.getBlock() == Blocks.END_ROD) {
             Direction direction2 = blockState.get(FACING);
-            System.out.println("hslsdjfksdlk");
             if (direction2 == direction) {
                 return this.defaultState().set(FACING, direction.getOpposite());
             }

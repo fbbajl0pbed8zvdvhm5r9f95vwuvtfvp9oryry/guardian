@@ -31,7 +31,7 @@ public class DoorItem extends Item {
         float h
     ) {
         if (direction != Direction.UP) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -40,17 +40,13 @@ public class DoorItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+        if (playerEntity.canUseItemOn(blockPos, direction, itemStack) && this.block.canBePlaced(world, blockPos)) {
+            place(world, blockPos, Direction.byRotation(playerEntity.yaw), this.block);
+            itemStack.size--;
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
         }
-
-        if (!this.block.canBePlaced(world, blockPos)) {
-            return InteractionResult.CANT_USE;
-        }
-
-        place(world, blockPos, Direction.byRotation(playerEntity.yaw), this.block);
-        itemStack.size--;
-        return InteractionResult.SUCCESS;
     }
 
     public static void place(World world, BlockPos blockPos, Direction direction, Block block) {

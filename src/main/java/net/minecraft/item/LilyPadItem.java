@@ -25,17 +25,13 @@ public class LilyPadItem extends PlantBlockItem {
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);
         if (hitResult == null) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
-            }
-
-            if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            if (!world.canModify(playerEntity, blockPos) || !playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 
             BlockPos blockPos2 = blockPos.up();
@@ -51,7 +47,7 @@ public class LilyPadItem extends PlantBlockItem {
             }
         }
 
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
     }
 
     @Environment(EnvType.CLIENT)

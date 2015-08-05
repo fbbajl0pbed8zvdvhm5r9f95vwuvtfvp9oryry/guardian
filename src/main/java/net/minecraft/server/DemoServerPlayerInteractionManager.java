@@ -85,7 +85,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.demoEnded) {
             this.sendDemoReminder();
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         } else {
             return super.useItem(playerEntity, world, itemStack, interactionHand);
         }
@@ -105,7 +105,7 @@ public class DemoServerPlayerInteractionManager extends ServerPlayerInteractionM
     ) {
         if (this.demoEnded) {
             this.sendDemoReminder();
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         } else {
             return super.useBlock(playerEntity, world, itemStack, interactionHand, blockPos, direction, f, g, h);
         }

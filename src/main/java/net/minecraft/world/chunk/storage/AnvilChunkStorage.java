@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.unmapped.C_8510794;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -51,7 +52,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 return null;
             }
 
-            nbtCompound = NbtIo.read(dataInputStream);
+            nbtCompound = C_8510794.m_4486480(NbtIo.read(dataInputStream));
         }
 
         return this.loadChunk(world, i, j, nbtCompound);
@@ -173,7 +174,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     private void writeChunkToNbt(WorldChunk worldChunk, World world, NbtCompound nbtCompound) {
-        nbtCompound.putByte("V", (byte)1);
+        nbtCompound.putInt("DataVersion", 100);
         nbtCompound.putInt("xPos", worldChunk.chunkX);
         nbtCompound.putInt("zPos", worldChunk.chunkZ);
         nbtCompound.putLong("LastUpdate", world.getTime());
