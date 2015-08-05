@@ -667,8 +667,7 @@ public class ScoreboardCommand extends AbstractCommand {
 
             try {
                 NbtCompound nbtCompound = SnbtParser.parse(parseString(strings, i));
-                NbtCompound nbtCompound2 = new NbtCompound();
-                entity.writeNbtWithoutId(nbtCompound2);
+                NbtCompound nbtCompound2 = getEntityNbt(entity);
                 if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
                     throw new CommandException("commands.scoreboard.players.set.tagMismatch", string2);
                 }

@@ -33,20 +33,20 @@ public class ArmorStandItem extends Item {
         float h
     ) {
         if (direction == Direction.DOWN) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
         BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
         if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockPos blockPos3 = blockPos2.up();
         boolean bl2 = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
         bl2 |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
         if (bl2) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         double d = blockPos2.getX();
@@ -54,7 +54,7 @@ public class ArmorStandItem extends Item {
         double i = blockPos2.getZ();
         List<Entity> list = world.getEntities(null, Box.of(d, e, i, d + 1.0, e + 2.0, i + 1.0));
         if (!list.isEmpty()) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         if (!world.isClient) {

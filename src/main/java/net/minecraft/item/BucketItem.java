@@ -29,53 +29,49 @@ public class BucketItem extends Item {
         boolean bl = this.liquid == Blocks.AIR;
         HitResult hitResult = this.getUseTarget(world, playerEntity, bl);
         if (hitResult == null) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
             if (!world.canModify(playerEntity, blockPos)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 
-            if (!bl) {
-                if (this.liquid == Blocks.AIR) {
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET));
+            if (bl) {
+                if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                } else {
+                    BlockState blockState = world.getBlockState(blockPos);
+                    Material material = blockState.getBlock().getMaterial();
+                    if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
+                        world.removeBlock(blockPos);
+                        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
+                    } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
+                        world.removeBlock(blockPos);
+                        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
+                    } else {
+                        return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                    }
                 }
-
+            } else {
                 BlockPos blockPos2 = blockPos.offset(hitResult.face);
                 if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
-                    return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
-                }
-
-                if (this.place(world, blockPos2) && !playerEntity.abilities.creativeMode) {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+                } else if (this.place(world, blockPos2)) {
                     playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET));
+                    return !playerEntity.abilities.creativeMode
+                        ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
+                        : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+                } else {
+                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 }
-
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
-
-            if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
-            }
-
-            BlockState blockState = world.getBlockState(blockPos);
-            Material material = blockState.getBlock().getMaterial();
-            if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
-                world.removeBlock(blockPos);
-                playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
-            }
-
-            if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
-                world.removeBlock(blockPos);
-                playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
-            }
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
-
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 
     private ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, Item item) {

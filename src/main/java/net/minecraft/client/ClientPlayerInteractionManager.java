@@ -299,7 +299,7 @@ public class ClientPlayerInteractionManager {
         float h = (float)(vec3d.z - blockPos.getZ());
         boolean bl = false;
         if (!this.minecraft.world.getWorldBorder().contains(blockPos)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         if (this.gameMode != WorldSettings.GameMode.SPECTATOR) {
@@ -312,7 +312,7 @@ public class ClientPlayerInteractionManager {
             if (!bl && itemStack != null && itemStack.getItem() instanceof BlockItem) {
                 BlockItem blockItem = (BlockItem)itemStack.getItem();
                 if (!blockItem.onPlace(clientWorld, blockPos, direction, localClientPlayerEntity, itemStack)) {
-                    return InteractionResult.CANT_USE;
+                    return InteractionResult.FAIL;
                 }
             }
         }
@@ -321,7 +321,7 @@ public class ClientPlayerInteractionManager {
         if (bl || this.gameMode == WorldSettings.GameMode.SPECTATOR) {
             return InteractionResult.SUCCESS;
         } else if (itemStack == null) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         } else if (this.gameMode.isCreative()) {
             int i = itemStack.getMetadata();
             int j = itemStack.size;
@@ -336,7 +336,7 @@ public class ClientPlayerInteractionManager {
 
     public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         }
 
         this.updateSelectedHotbarSlot();
@@ -369,7 +369,7 @@ public class ClientPlayerInteractionManager {
     public InteractionResult interactEntity(PlayerEntity playerEntity, Entity entity, ItemStack itemStack, InteractionHand interactionHand) {
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(entity, interactionHand));
-        return this.gameMode == WorldSettings.GameMode.SPECTATOR ? InteractionResult.CANT_USE : playerEntity.interact(entity, itemStack, interactionHand);
+        return this.gameMode == WorldSettings.GameMode.SPECTATOR ? InteractionResult.PASS : playerEntity.interact(entity, itemStack, interactionHand);
     }
 
     public InteractionResult interactEntityAt(
@@ -378,9 +378,7 @@ public class ClientPlayerInteractionManager {
         this.updateSelectedHotbarSlot();
         Vec3d vec3d = new Vec3d(hitResult.facePos.x - entity.x, hitResult.facePos.y - entity.y, hitResult.facePos.z - entity.z);
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(entity, interactionHand, vec3d));
-        return this.gameMode == WorldSettings.GameMode.SPECTATOR
-            ? InteractionResult.CANT_USE
-            : entity.interactAt(playerEntity, vec3d, itemStack, interactionHand);
+        return this.gameMode == WorldSettings.GameMode.SPECTATOR ? InteractionResult.PASS : entity.interactAt(playerEntity, vec3d, itemStack, interactionHand);
     }
 
     public ItemStack clickSlot(int i, int j, int k, int l, PlayerEntity playerEntity) {

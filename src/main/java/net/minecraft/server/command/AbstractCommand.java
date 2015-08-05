@@ -12,7 +12,10 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -42,6 +45,19 @@ public abstract class AbstractCommand implements Command {
         }
 
         return new CommandSyntaxException("commands.tellraw.jsonException", string);
+    }
+
+    protected static NbtCompound getEntityNbt(Entity entity) {
+        NbtCompound nbtCompound = new NbtCompound();
+        entity.writeNbtWithoutId(nbtCompound);
+        if (entity instanceof PlayerEntity) {
+            ItemStack itemStack = ((PlayerEntity)entity).inventory.getSelectedItem();
+            if (itemStack != null && itemStack.getItem() != null) {
+                nbtCompound.put("SelectedItem", itemStack.writeNbt(new NbtCompound()));
+            }
+        }
+
+        return nbtCompound;
     }
 
     public int getRequiredPermissionLevel() {

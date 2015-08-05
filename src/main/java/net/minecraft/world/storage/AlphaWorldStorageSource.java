@@ -9,6 +9,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
+import net.minecraft.unmapped.C_51585008;
 import net.minecraft.util.ProgressListener;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
@@ -42,18 +43,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             String string = "World" + (i + 1);
             WorldData worldData = this.getData(string);
             if (worldData != null) {
-                list.add(
-                    new WorldSaveInfo(
-                        string,
-                        "",
-                        worldData.getLastPlayed(),
-                        worldData.getSizeOnDisk(),
-                        worldData.getDefaultGamemode(),
-                        false,
-                        worldData.isHardcore(),
-                        worldData.allowCommands()
-                    )
-                );
+                list.add(new WorldSaveInfo(worldData, string, "", worldData.getSizeOnDisk(), false));
             }
         }
 
@@ -73,27 +63,52 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
         File file2 = new File(file, "level.dat");
         if (file2.exists()) {
-            try {
-                NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file2));
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-                return new WorldData(nbtCompound2);
-            } catch (Exception exception) {
-                LOGGER.error("Exception reading " + file2, exception);
+            WorldData worldData = readData(file2);
+            if (worldData != null) {
+                return worldData;
             }
         }
 
         file2 = new File(file, "level.dat_old");
-        if (file2.exists()) {
-            try {
-                NbtCompound nbtCompound3 = NbtIo.readCompressed(new FileInputStream(file2));
-                NbtCompound nbtCompound4 = nbtCompound3.getCompound("Data");
-                return new WorldData(nbtCompound4);
-            } catch (Exception exception2) {
-                LOGGER.error("Exception reading " + file2, exception2);
+        return file2.exists() ? readData(file2) : null;
+    }
+
+    public static WorldData readData(File file) {
+        try {
+            NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
+            return new WorldData(C_51585008.m_09421284(nbtCompound2));
+        } catch (Exception exception) {
+            LOGGER.error("Exception reading " + file, exception);
+            return null;
+        }
+    }
+
+    @Override
+    public boolean delete(String string) {
+        File file = new File(this.dir, string);
+        if (!file.exists()) {
+            return true;
+        }
+
+        LOGGER.info("Deleting level " + string);
+
+        for (int i = 1; i <= 5; i++) {
+            LOGGER.info("Attempt " + i + "...");
+            if (deleteFilesAndDirs(file.listFiles())) {
+                break;
+            }
+
+            LOGGER.warn("Unsuccessful in deleting contents.");
+            if (i < 5) {
+                try {
+                    Thread.sleep(500L);
+                } catch (InterruptedException var5) {
+                }
             }
         }
 
-        return null;
+        return file.delete();
     }
 
     @Environment(EnvType.CLIENT)
@@ -133,33 +148,6 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         }
     }
 
-    @Override
-    public boolean delete(String string) {
-        File file = new File(this.dir, string);
-        if (!file.exists()) {
-            return true;
-        }
-
-        LOGGER.info("Deleting level " + string);
-
-        for (int i = 1; i <= 5; i++) {
-            LOGGER.info("Attempt " + i + "...");
-            if (deleteFilesAndDirs(file.listFiles())) {
-                break;
-            }
-
-            LOGGER.warn("Unsuccessful in deleting contents.");
-            if (i < 5) {
-                try {
-                    Thread.sleep(500L);
-                } catch (InterruptedException var5) {
-                }
-            }
-        }
-
-        return file.delete();
-    }
-
     protected static boolean deleteFilesAndDirs(File[] files) {
         for (int i = 0; i < files.length; i++) {
             File file = files[i];
@@ -183,14 +171,14 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         return new AlphaWorldStorage(this.dir, string, bl);
     }
 
-    @Override
-    public boolean needsConversion(String string) {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isConvertible(String string) {
+        return false;
+    }
+
+    @Override
+    public boolean needsConversion(String string) {
         return false;
     }
 

@@ -1,5 +1,7 @@
 package net.minecraft.client.gui.screen.world;
 
+import com.google.common.base.Splitter;
+import com.google.common.collect.Lists;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
@@ -39,7 +41,9 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
     private String worldText;
     private String conversionText;
     private String[] gameModeTexts = new String[4];
+    private boolean delete;
     private boolean isInChildScreen;
+    private String tooltip;
     private ButtonWidget deleteWorldButton;
     private ButtonWidget playSelectedWorldButton;
     private ButtonWidget renameWorldButton;
@@ -116,12 +120,10 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.active) {
             if (buttonWidget.id == 2) {
-                String string = this.getWorldName(this.selectedWorldId);
-                if (string != null) {
-                    this.isInChildScreen = true;
-                    ConfirmScreen confirmScreen = getDeleteWarningPrompt(this, string, this.selectedWorldId);
-                    this.minecraft.openScreen(confirmScreen);
-                }
+                this.delete = true;
+                this.isInChildScreen = false;
+                ConfirmScreen confirmScreen = getDeleteWarningPrompt(this, this.getWorldName(this.selectedWorldId), this.selectedWorldId);
+                this.minecraft.openScreen(confirmScreen);
             } else if (buttonWidget.id == 1) {
                 this.selectWorld(this.selectedWorldId);
             } else if (buttonWidget.id == 3) {
@@ -143,7 +145,19 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
         }
     }
 
-    public void selectWorld(int i) {
+    private void selectWorld(int i) {
+        WorldSaveInfo worldSaveInfo = this.saves.get(this.selectedWorldId);
+        if (worldSaveInfo.isOutdated()) {
+            this.isInChildScreen = true;
+            this.delete = false;
+            ConfirmScreen confirmScreen = getUpgradeWarningPrompt(this, worldSaveInfo.getVersionName(), this.selectedWorldId);
+            this.minecraft.openScreen(confirmScreen);
+        } else {
+            this.joinWorld(i);
+        }
+    }
+
+    public void joinWorld(int i) {
         this.minecraft.openScreen(null);
         if (!this.selected) {
             this.selected = true;
@@ -167,6 +181,14 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
     public void confirmResult(boolean bl, int i) {
         if (this.isInChildScreen) {
             this.isInChildScreen = false;
+            this.delete = false;
+            this.minecraft.openScreen(this);
+            if (bl) {
+                this.joinWorld(i);
+            }
+        } else if (this.delete) {
+            this.delete = false;
+            this.isInChildScreen = false;
             if (bl) {
                 WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
                 worldStorageSource.flush();
@@ -185,15 +207,31 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
 
     @Override
     public void render(int i, int j, float f) {
+        this.tooltip = null;
         this.worldList.render(i, j, f);
         this.drawCenteredString(this.textRenderer, this.title, this.width / 2, 20, 16777215);
         super.render(i, j, f);
+        if (this.tooltip != null) {
+            this.renderTooltip(Lists.newArrayList(Splitter.on("\n").split(this.tooltip)), i, j);
+        }
+    }
+
+    public void setTooltip(String string) {
+        this.tooltip = string;
     }
 
     public static ConfirmScreen getDeleteWarningPrompt(ConfirmationListener confirmationListener, String string, int i) {
         String string2 = I18n.translate("selectWorld.deleteQuestion");
         String string3 = "'" + string + "' " + I18n.translate("selectWorld.deleteWarning");
         String string4 = I18n.translate("selectWorld.deleteButton");
+        String string5 = I18n.translate("gui.cancel");
+        return new ConfirmScreen(confirmationListener, string2, string3, string4, string5, i);
+    }
+
+    private static ConfirmScreen getUpgradeWarningPrompt(ConfirmationListener confirmationListener, String string, int i) {
+        String string2 = I18n.translate("selectWorld.versionQuestion");
+        String string3 = I18n.translate("selectWorld.versionWarning", string);
+        String string4 = I18n.translate("selectWorld.versionJoinButton");
         String string5 = I18n.translate("gui.cancel");
         return new ConfirmScreen(confirmationListener, string2, string3, string4, string5, i);
     }
@@ -260,11 +298,48 @@ public class SelectWorldScreen extends Screen implements ConfirmationListener {
                 if (worldSaveInfo.areCheatsEnabled()) {
                     string3 = string3 + ", " + I18n.translate("selectWorld.cheats");
                 }
+
+                String string4 = worldSaveInfo.getVersionName();
+                if (worldSaveInfo.markInWorldList()) {
+                    if (worldSaveInfo.isOutdated()) {
+                        string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.RED + string4 + Formatting.RESET;
+                    } else {
+                        string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + Formatting.ITALIC + string4 + Formatting.RESET;
+                    }
+                } else {
+                    string3 = string3 + ", " + I18n.translate("selectWorld.version") + " " + string4;
+                }
             }
 
             SelectWorldScreen.this.drawString(SelectWorldScreen.this.textRenderer, string, j + 2, k + 1, 16777215);
             SelectWorldScreen.this.drawString(SelectWorldScreen.this.textRenderer, string2, j + 2, k + 12, 8421504);
             SelectWorldScreen.this.drawString(SelectWorldScreen.this.textRenderer, string3, j + 2, k + 12 + 10, 8421504);
+            boolean bl = !worldSaveInfo.m_76527520();
+            boolean bl2 = worldSaveInfo.m_18550249() - 100 > 0;
+            if (bl || bl2) {
+                int o = this.getRowWidth();
+                int p = m - j;
+                int q = n - k;
+                Formatting formatting = Formatting.WHITE;
+                if (n < this.height - 64 && p >= o - 12 && p <= o - 2 && q >= 0 && q <= 12) {
+                    String string5;
+                    if (bl2) {
+                        formatting = Formatting.RED;
+                        string5 = formatting.toString() + I18n.translate("selectWorld.tooltip.fromNewerVersion1") + "\n";
+                        string5 = string5 + formatting.toString() + I18n.translate("selectWorld.tooltip.fromNewerVersion2");
+                    } else {
+                        formatting = Formatting.GOLD;
+                        string5 = formatting.toString() + I18n.translate("selectWorld.tooltip.snapshot1") + "\n";
+                        string5 = string5 + formatting.toString() + I18n.translate("selectWorld.tooltip.snapshot2");
+                    }
+
+                    SelectWorldScreen.this.setTooltip(string5 + Formatting.RESET.toString());
+                }
+
+                SelectWorldScreen.this.drawString(
+                    SelectWorldScreen.this.textRenderer, formatting.toString() + Formatting.BOLD.toString() + "!", j + o - 8, k + 2, -1
+                );
+            }
         }
     }
 }

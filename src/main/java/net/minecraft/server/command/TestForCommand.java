@@ -45,8 +45,7 @@ public class TestForCommand extends AbstractCommand {
         }
 
         if (nbtCompound != null) {
-            NbtCompound nbtCompound2 = new NbtCompound();
-            entity.writeNbtWithoutId(nbtCompound2);
+            NbtCompound nbtCompound2 = getEntityNbt(entity);
             if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
                 throw new CommandException("commands.testfor.failure", entity.getName());
             }

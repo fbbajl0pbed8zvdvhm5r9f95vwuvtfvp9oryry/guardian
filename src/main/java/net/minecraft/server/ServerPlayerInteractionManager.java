@@ -234,29 +234,31 @@ public class ServerPlayerInteractionManager {
 
     public InteractionResult useItem(PlayerEntity playerEntity, World world, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         }
 
         int i = itemStack.size;
         int j = itemStack.getMetadata();
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
         ItemStack itemStack2 = interactionResultHolder.getObject();
-        if (itemStack2 != itemStack || itemStack2.size != i || itemStack2.getUseDuration() > 0 || itemStack2.getMetadata() != j) {
-            playerEntity.setItemInHand(interactionHand, itemStack2);
-            if (this.isCreative()) {
-                itemStack2.size = i;
-                if (itemStack2.isDamageable()) {
-                    itemStack2.setDamage(j);
-                }
-            }
+        if (itemStack2 == itemStack && itemStack2.size == i && itemStack2.getUseDuration() <= 0 && itemStack2.getMetadata() == j) {
+            return interactionResultHolder.getResult();
+        }
 
-            if (itemStack2.size == 0) {
-                playerEntity.setItemInHand(interactionHand, null);
+        playerEntity.setItemInHand(interactionHand, itemStack2);
+        if (this.isCreative()) {
+            itemStack2.size = i;
+            if (itemStack2.isDamageable()) {
+                itemStack2.setDamage(j);
             }
+        }
 
-            if (!playerEntity.isUsingItem()) {
-                ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
-            }
+        if (itemStack2.size == 0) {
+            playerEntity.setItemInHand(interactionHand, null);
+        }
+
+        if (!playerEntity.isUsingItem()) {
+            ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
         }
 
         return interactionResultHolder.getResult();
@@ -291,7 +293,7 @@ public class ServerPlayerInteractionManager {
                 return InteractionResult.SUCCESS;
             }
 
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         } else {
             if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand() == null) {
                 BlockState blockState = world.getBlockState(blockPos);
@@ -301,7 +303,7 @@ public class ServerPlayerInteractionManager {
             }
 
             if (itemStack == null) {
-                return InteractionResult.CANT_USE;
+                return InteractionResult.PASS;
             } else if (this.isCreative()) {
                 int i = itemStack.getMetadata();
                 int j = itemStack.size;

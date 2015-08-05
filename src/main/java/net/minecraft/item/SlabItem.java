@@ -47,42 +47,38 @@ public class SlabItem extends BlockItem {
         float g,
         float h
     ) {
-        if (itemStack.size == 0) {
-            return InteractionResult.CANT_USE;
-        }
+        if (itemStack.size != 0 && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
+            Object object = this.singleSlab.getVariant(itemStack);
+            BlockState blockState = world.getBlockState(blockPos);
+            if (blockState.getBlock() == this.singleSlab) {
+                Property property = this.singleSlab.getVariantProperty();
+                Comparable comparable = blockState.get(property);
+                SlabBlock.Half half = blockState.get(SlabBlock.HALF);
+                if ((direction == Direction.UP && half == SlabBlock.Half.BOTTOM || direction == Direction.DOWN && half == SlabBlock.Half.TOP)
+                    && comparable == object) {
+                    BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
+                    if (world.isUnobstructed(this.doubleSlab.getCollisionShape(world, blockPos, blockState2)) && world.setBlockState(blockPos, blockState2, 3)) {
+                        world.playSound(
+                            blockPos.getX() + 0.5F,
+                            blockPos.getY() + 0.5F,
+                            blockPos.getZ() + 0.5F,
+                            this.doubleSlab.sounds.getPlacing(),
+                            (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
+                            this.doubleSlab.sounds.getPitch() * 0.8F
+                        );
+                        itemStack.size--;
+                    }
 
-        if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
-
-        Object object = this.singleSlab.getVariant(itemStack);
-        BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() == this.singleSlab) {
-            Property property = this.singleSlab.getVariantProperty();
-            Comparable comparable = blockState.get(property);
-            SlabBlock.Half half = blockState.get(SlabBlock.HALF);
-            if ((direction == Direction.UP && half == SlabBlock.Half.BOTTOM || direction == Direction.DOWN && half == SlabBlock.Half.TOP)
-                && comparable == object) {
-                BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
-                if (world.isUnobstructed(this.doubleSlab.getCollisionShape(world, blockPos, blockState2)) && world.setBlockState(blockPos, blockState2, 3)) {
-                    world.playSound(
-                        blockPos.getX() + 0.5F,
-                        blockPos.getY() + 0.5F,
-                        blockPos.getZ() + 0.5F,
-                        this.doubleSlab.sounds.getPlacing(),
-                        (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                        this.doubleSlab.sounds.getPitch() * 0.8F
-                    );
-                    itemStack.size--;
+                    return InteractionResult.SUCCESS;
                 }
-
-                return InteractionResult.SUCCESS;
             }
-        }
 
-        return this.combineSlabs(itemStack, world, blockPos.offset(direction), object)
-            ? InteractionResult.SUCCESS
-            : super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+            return this.combineSlabs(itemStack, world, blockPos.offset(direction), object)
+                ? InteractionResult.SUCCESS
+                : super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
+        } else {
+            return InteractionResult.FAIL;
+        }
     }
 
     @Environment(EnvType.CLIENT)

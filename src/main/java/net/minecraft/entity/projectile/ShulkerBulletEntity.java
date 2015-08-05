@@ -10,6 +10,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
@@ -225,15 +226,15 @@ public class ShulkerBulletEntity extends Entity {
                 this.ownerUuid = null;
             }
 
-            if (this.target != null && !this.target.removed) {
+            if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && ((PlayerEntity)this.target).isSpectator()) {
+                this.velocityY -= 0.04;
+            } else {
                 this.targetXDelta = MathHelper.clamp(this.targetXDelta * 1.025, -1.0, 1.0);
                 this.targetYDelta = MathHelper.clamp(this.targetYDelta * 1.025, -1.0, 1.0);
                 this.targetZDelta = MathHelper.clamp(this.targetZDelta * 1.025, -1.0, 1.0);
                 this.velocityX = this.velocityX + (this.targetXDelta - this.velocityX) * 0.2;
                 this.velocityY = this.velocityY + (this.targetYDelta - this.velocityY) * 0.2;
                 this.velocityZ = this.velocityZ + (this.targetZDelta - this.velocityZ) * 0.2;
-            } else {
-                this.velocityY -= 0.04;
             }
 
             HitResult hitResult = ProjectileUtils.getHitResult(this, true, false, this.owner);

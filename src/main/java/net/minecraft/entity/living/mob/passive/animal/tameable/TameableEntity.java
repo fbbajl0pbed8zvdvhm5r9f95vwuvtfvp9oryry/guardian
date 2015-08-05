@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.SyncedData;
@@ -161,31 +162,31 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     @Override
-    public AbstractTeam getScoreboardTeam() {
+    public AbstractTeam getTeam() {
         if (this.isTamed()) {
             LivingEntity livingEntity = this.getOwner();
             if (livingEntity != null) {
-                return livingEntity.getScoreboardTeam();
+                return livingEntity.getTeam();
             }
         }
 
-        return super.getScoreboardTeam();
+        return super.getTeam();
     }
 
     @Override
-    public boolean isInSameTeam(LivingEntity livingEntity) {
+    public boolean isAlliedTo(Entity entity) {
         if (this.isTamed()) {
-            LivingEntity livingEntity2 = this.getOwner();
-            if (livingEntity == livingEntity2) {
+            LivingEntity livingEntity = this.getOwner();
+            if (entity == livingEntity) {
                 return true;
             }
 
-            if (livingEntity2 != null) {
-                return livingEntity2.isInSameTeam(livingEntity);
+            if (livingEntity != null) {
+                return livingEntity.isAlliedTo(entity);
             }
         }
 
-        return super.isInSameTeam(livingEntity);
+        return super.isAlliedTo(entity);
     }
 
     @Override

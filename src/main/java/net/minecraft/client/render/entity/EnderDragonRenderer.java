@@ -10,6 +10,7 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
@@ -74,17 +75,17 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     public void render(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, float h) {
         super.render(enderDragonEntity, d, e, f, g, h);
         if (enderDragonEntity.connectedCrystal != null) {
-            this.renderCrystalBeam(enderDragonEntity, d, e, f, h);
+            this.renderCrystalBeam(enderDragonEntity, d, e, f, h, enderDragonEntity.connectedCrystal);
         }
     }
 
-    protected void renderCrystalBeam(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g) {
-        float h = enderDragonEntity.connectedCrystal.renderTicks + g;
+    protected void renderCrystalBeam(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, EnderCrystalEntity enderCrystalEntity) {
+        float h = enderCrystalEntity.renderTicks + g;
         float i = MathHelper.sin(h * 0.2F) / 2.0F + 0.5F;
         i = (i * i + i) * 0.2F;
-        float j = (float)(enderDragonEntity.connectedCrystal.x - enderDragonEntity.x - (enderDragonEntity.lastX - enderDragonEntity.x) * (1.0F - g));
-        float k = (float)(i + enderDragonEntity.connectedCrystal.y - 1.0 - enderDragonEntity.y - (enderDragonEntity.lastY - enderDragonEntity.y) * (1.0F - g));
-        float l = (float)(enderDragonEntity.connectedCrystal.z - enderDragonEntity.z - (enderDragonEntity.lastZ - enderDragonEntity.z) * (1.0F - g));
+        float j = (float)(enderCrystalEntity.x - enderDragonEntity.x - (enderDragonEntity.lastX - enderDragonEntity.x) * (1.0F - g));
+        float k = (float)(i + enderCrystalEntity.y - 1.0 - enderDragonEntity.y - (enderDragonEntity.lastY - enderDragonEntity.y) * (1.0F - g));
+        float l = (float)(enderCrystalEntity.z - enderDragonEntity.z - (enderDragonEntity.lastZ - enderDragonEntity.z) * (1.0F - g));
         float m = MathHelper.sqrt(j * j + l * l);
         float n = MathHelper.sqrt(j * j + k * k + l * l);
         GlStateManager.pushMatrix();

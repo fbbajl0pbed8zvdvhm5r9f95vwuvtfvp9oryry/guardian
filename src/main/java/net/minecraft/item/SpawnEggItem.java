@@ -71,7 +71,7 @@ public class SpawnEggItem extends Item {
         }
 
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -113,42 +113,34 @@ public class SpawnEggItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         if (world.isClient) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);
-        if (hitResult == null) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        BlockPos blockPos = hitResult.getPos();
+        if (hitResult == null || hitResult.type != HitResult.Type.BLOCK || !(world.getBlockState(blockPos).getBlock() instanceof LiquidBlock)) {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        if (world.canModify(playerEntity, blockPos) && playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
+            Entity entity = spawnEntity(world, itemStack.getMetadata(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
+            if (entity == null) {
+                return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
 
-            if (!playerEntity.canUseItemOn(blockPos, hitResult.face, itemStack)) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
+                entity.setCustomName(itemStack.getHoverName());
             }
 
-            if (world.getBlockState(blockPos).getBlock() instanceof LiquidBlock) {
-                Entity entity = spawnEntity(world, itemStack.getMetadata(), blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
-                if (entity != null) {
-                    if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
-                        entity.setCustomName(itemStack.getHoverName());
-                    }
-
-                    if (!playerEntity.abilities.creativeMode) {
-                        itemStack.size--;
-                    }
-
-                    playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
-                }
+            if (!playerEntity.abilities.creativeMode) {
+                itemStack.size--;
             }
+
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+        } else {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
-
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
     }
 
     public static Entity spawnEntity(World world, int i, double d, double e, double f) {

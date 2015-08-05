@@ -47,7 +47,7 @@ public class CarrotOnAStickItem extends Item {
         }
 
         playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
     }
 }
 

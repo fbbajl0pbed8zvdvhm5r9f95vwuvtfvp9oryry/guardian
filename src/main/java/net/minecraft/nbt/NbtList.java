@@ -116,46 +116,56 @@ public class NbtList extends NbtElement {
     public NbtCompound getCompound(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);
-            return nbtElement.getType() == 10 ? (NbtCompound)nbtElement : new NbtCompound();
-        } else {
-            return new NbtCompound();
+            if (nbtElement.getType() == 10) {
+                return (NbtCompound)nbtElement;
+            }
         }
+
+        return new NbtCompound();
     }
 
     public int getInt(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);
-            return nbtElement.getType() == 3 ? ((NbtInt)nbtElement).getInt() : 0;
-        } else {
-            return 0;
+            if (nbtElement.getType() == 3) {
+                return ((NbtInt)nbtElement).getInt();
+            }
         }
+
+        return 0;
     }
 
     public int[] getIntArray(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);
-            return nbtElement.getType() == 11 ? ((NbtIntArray)nbtElement).getIntArray() : new int[0];
-        } else {
-            return new int[0];
+            if (nbtElement.getType() == 11) {
+                return ((NbtIntArray)nbtElement).getIntArray();
+            }
         }
+
+        return new int[0];
     }
 
     public double getDouble(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);
-            return nbtElement.getType() == 6 ? ((NbtDouble)nbtElement).getDouble() : 0.0;
-        } else {
-            return 0.0;
+            if (nbtElement.getType() == 6) {
+                return ((NbtDouble)nbtElement).getDouble();
+            }
         }
+
+        return 0.0;
     }
 
     public float getFloat(int i) {
         if (i >= 0 && i < this.elements.size()) {
             NbtElement nbtElement = this.elements.get(i);
-            return nbtElement.getType() == 5 ? ((NbtFloat)nbtElement).getFloat() : 0.0F;
-        } else {
-            return 0.0F;
+            if (nbtElement.getType() == 5) {
+                return ((NbtFloat)nbtElement).getFloat();
+            }
         }
+
+        return 0.0F;
     }
 
     public String getString(int i) {

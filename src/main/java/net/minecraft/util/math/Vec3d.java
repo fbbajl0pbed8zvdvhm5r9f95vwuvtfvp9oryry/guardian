@@ -80,6 +80,13 @@ public class Vec3d {
         return d * d + e * e + f * f;
     }
 
+    public double squaredDistanceTo(double d, double e, double f) {
+        double g = d - this.x;
+        double h = e - this.y;
+        double i = f - this.z;
+        return g * g + h * h + i * i;
+    }
+
     public Vec3d scale(double d) {
         return new Vec3d(this.x * d, this.y * d, this.z * d);
     }

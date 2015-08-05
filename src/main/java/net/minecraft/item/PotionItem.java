@@ -123,7 +123,7 @@ public class PotionItem extends Item {
         for (StatusEffectInstance statusEffectInstance : collection) {
             if (statusEffectInstance.hasParticles()) {
                 int k = statusEffectInstance.getEffect().getPotionColor();
-                int l = statusEffectInstance.getAmplifier();
+                int l = statusEffectInstance.getAmplifier() + 1;
                 f += l * (k >> 16 & 0xFF) / 255.0F;
                 g += l * (k >> 8 & 0xFF) / 255.0F;
                 h += l * (k >> 0 & 0xFF) / 255.0F;

@@ -34,11 +34,9 @@ public class FireworksItem extends Item {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
             }
-
-            return InteractionResult.SUCCESS;
-        } else {
-            return InteractionResult.CANT_USE;
         }
+
+        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

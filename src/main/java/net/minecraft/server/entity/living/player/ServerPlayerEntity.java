@@ -368,7 +368,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void die(DamageSource damageSource) {
         this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.ENTITY_DIED));
         if (this.world.getGameRules().getBoolean("showDeathMessages")) {
-            AbstractTeam abstractTeam = this.getScoreboardTeam();
+            AbstractTeam abstractTeam = this.getTeam();
             if (abstractTeam == null || abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.ALWAYS) {
                 this.server.getPlayerManager().sendSystemMessage(this.getDamageTracker().getDeathMessage());
             } else if (abstractTeam.getDeathMessageVisibility() == AbstractTeam.Visibility.HIDE_FOR_OTHER_TEAMS) {

@@ -50,36 +50,31 @@ public class ShovelItem extends ToolItem {
         float h
     ) {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (direction == Direction.DOWN || world.getBlockState(blockPos.up()).getBlock().getMaterial() != Material.AIR) {
-            return InteractionResult.CANT_USE;
-        }
+        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR && block == Blocks.GRASS) {
+            BlockState blockState2 = Blocks.GRASS_PATH.defaultState();
+            Block block2 = blockState2.getBlock();
+            world.playSound(
+                blockPos.getX() + 0.5F,
+                blockPos.getY() + 0.5F,
+                blockPos.getZ() + 0.5F,
+                block2.sounds.getStepping(),
+                (block2.sounds.getVolume() + 1.0F) / 2.0F,
+                block2.sounds.getPitch() * 0.8F
+            );
+            if (!world.isClient) {
+                world.setBlockState(blockPos, blockState2);
+                itemStack.takeDamageAndBreak(1, playerEntity);
+            }
 
-        if (block != Blocks.GRASS) {
-            return InteractionResult.CANT_USE;
-        }
-
-        BlockState blockState2 = Blocks.GRASS_PATH.defaultState();
-        Block block2 = blockState2.getBlock();
-        world.playSound(
-            blockPos.getX() + 0.5F,
-            blockPos.getY() + 0.5F,
-            blockPos.getZ() + 0.5F,
-            block2.sounds.getStepping(),
-            (block2.sounds.getVolume() + 1.0F) / 2.0F,
-            block2.sounds.getPitch() * 0.8F
-        );
-        if (world.isClient) {
             return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.PASS;
         }
-
-        world.setBlockState(blockPos, blockState2);
-        itemStack.takeDamageAndBreak(1, playerEntity);
-        return InteractionResult.CANT_USE;
     }
 }
 

@@ -78,6 +78,12 @@ public class DamageSource {
             : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
     }
 
+    public static DamageSource explosion(LivingEntity livingEntity) {
+        return livingEntity != null
+            ? new EntityDamageSource("explosion.player", livingEntity).setScaledWithDifficulty().setExplosive()
+            : new DamageSource("explosion").setScaledWithDifficulty().setExplosive();
+    }
+
     public boolean isProjectile() {
         return this.isProjectile;
     }

@@ -50,6 +50,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.unmapped.C_51585008;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -258,8 +259,8 @@ public abstract class PlayerManager {
         NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
         NbtCompound nbtCompound2;
         if (serverPlayerEntity.getName().equals(this.server.getUsername()) && nbtCompound != null) {
-            serverPlayerEntity.readNbt(nbtCompound);
-            nbtCompound2 = nbtCompound;
+            nbtCompound2 = C_51585008.m_72673579(nbtCompound);
+            serverPlayerEntity.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");
         } else {
             nbtCompound2 = this.dataStorage.loadPlayerData(serverPlayerEntity);
@@ -548,7 +549,7 @@ public abstract class PlayerManager {
     }
 
     public void sendMessageToTeamMembers(PlayerEntity playerEntity, Text text) {
-        AbstractTeam abstractTeam = playerEntity.getScoreboardTeam();
+        AbstractTeam abstractTeam = playerEntity.getTeam();
         if (abstractTeam != null) {
             for (String string : abstractTeam.getMembers()) {
                 ServerPlayerEntity serverPlayerEntity = this.get(string);
@@ -560,13 +561,13 @@ public abstract class PlayerManager {
     }
 
     public void sendMessageToNonTeamMembers(PlayerEntity playerEntity, Text text) {
-        AbstractTeam abstractTeam = playerEntity.getScoreboardTeam();
+        AbstractTeam abstractTeam = playerEntity.getTeam();
         if (abstractTeam == null) {
             this.sendSystemMessage(text);
         } else {
             for (int i = 0; i < this.players.size(); i++) {
                 ServerPlayerEntity serverPlayerEntity = this.players.get(i);
-                if (serverPlayerEntity.getScoreboardTeam() != abstractTeam) {
+                if (serverPlayerEntity.getTeam() != abstractTeam) {
                     serverPlayerEntity.sendMessage(text);
                 }
             }

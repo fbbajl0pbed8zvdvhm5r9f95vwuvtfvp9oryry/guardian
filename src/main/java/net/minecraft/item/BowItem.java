@@ -141,11 +141,12 @@ public class BowItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        if ((playerEntity.abilities.creativeMode || this.getSlotWithArrow(playerEntity.inventory) > -1) && interactionHand == InteractionHand.MAIN_HAND) {
+        boolean bl = this.getSlotWithArrow(playerEntity.inventory) > -1;
+        if ((playerEntity.abilities.creativeMode || bl) && interactionHand == InteractionHand.MAIN_HAND) {
             playerEntity.setHandInUse(interactionHand);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return !bl ? new InteractionResultHolder<>(InteractionResult.FAIL, itemStack) : new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
     }
 

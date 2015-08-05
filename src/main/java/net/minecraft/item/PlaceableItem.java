@@ -38,37 +38,33 @@ public class PlaceableItem extends Item {
             blockPos = blockPos.offset(direction);
         }
 
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
-
-        if (itemStack.size == 0) {
-            return InteractionResult.CANT_USE;
-        }
-
-        if (world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
+        if (playerEntity.canUseItemOn(blockPos, direction, itemStack)
+            && itemStack.size != 0
+            && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
-            if (world.setBlockState(blockPos, blockState2, 3)) {
-                blockState2 = world.getBlockState(blockPos);
-                if (blockState2.getBlock() == this.block) {
-                    BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack);
-                    blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
-                }
-
-                world.playSound(
-                    blockPos.getX() + 0.5F,
-                    blockPos.getY() + 0.5F,
-                    blockPos.getZ() + 0.5F,
-                    this.block.sounds.getPlacing(),
-                    (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                    this.block.sounds.getPitch() * 0.8F
-                );
-                itemStack.size--;
-                return InteractionResult.SUCCESS;
+            if (!world.setBlockState(blockPos, blockState2, 3)) {
+                return InteractionResult.FAIL;
             }
-        }
 
-        return InteractionResult.CANT_USE;
+            blockState2 = world.getBlockState(blockPos);
+            if (blockState2.getBlock() == this.block) {
+                BlockItem.setBlockNbt(world, playerEntity, blockPos, itemStack);
+                blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
+            }
+
+            world.playSound(
+                blockPos.getX() + 0.5F,
+                blockPos.getY() + 0.5F,
+                blockPos.getZ() + 0.5F,
+                this.block.sounds.getPlacing(),
+                (this.block.sounds.getVolume() + 1.0F) / 2.0F,
+                this.block.sounds.getPitch() * 0.8F
+            );
+            itemStack.size--;
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
+        }
     }
 }
 

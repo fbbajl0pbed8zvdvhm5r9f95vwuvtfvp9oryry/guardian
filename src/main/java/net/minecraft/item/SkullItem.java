@@ -43,7 +43,7 @@ public class SkullItem extends Item {
         float h
     ) {
         if (direction == Direction.DOWN) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
@@ -51,53 +51,50 @@ public class SkullItem extends Item {
         boolean bl = block.canBeReplaced(world, blockPos);
         if (!bl) {
             if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
-                return InteractionResult.CANT_USE;
+                return InteractionResult.FAIL;
             }
 
             blockPos = blockPos.offset(direction);
         }
 
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.SKULL.canBePlaced(world, blockPos)) {
+            return InteractionResult.FAIL;
         }
 
-        if (!Blocks.SKULL.canBePlaced(world, blockPos)) {
-            return InteractionResult.CANT_USE;
+        if (world.isClient) {
+            return InteractionResult.SUCCESS;
         }
 
-        if (!world.isClient) {
-            world.setBlockState(blockPos, Blocks.SKULL.defaultState().set(SkullBlock.FACING, direction), 3);
-            int i = 0;
-            if (direction == Direction.UP) {
-                i = MathHelper.floor(playerEntity.yaw * 16.0F / 360.0F + 0.5) & 15;
-            }
+        world.setBlockState(blockPos, Blocks.SKULL.defaultState().set(SkullBlock.FACING, direction), 3);
+        int i = 0;
+        if (direction == Direction.UP) {
+            i = MathHelper.floor(playerEntity.yaw * 16.0F / 360.0F + 0.5) & 15;
+        }
 
-            BlockEntity blockEntity = world.getBlockEntity(blockPos);
-            if (blockEntity instanceof SkullBlockEntity) {
-                SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
-                if (itemStack.getMetadata() == 3) {
-                    GameProfile gameProfile = null;
-                    if (itemStack.hasNbt()) {
-                        NbtCompound nbtCompound = itemStack.getNbt();
-                        if (nbtCompound.contains("SkullOwner", 10)) {
-                            gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                        } else if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
-                            gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
-                        }
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof SkullBlockEntity) {
+            SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
+            if (itemStack.getMetadata() == 3) {
+                GameProfile gameProfile = null;
+                if (itemStack.hasNbt()) {
+                    NbtCompound nbtCompound = itemStack.getNbt();
+                    if (nbtCompound.contains("SkullOwner", 10)) {
+                        gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
+                    } else if (nbtCompound.contains("SkullOwner", 8) && !nbtCompound.getString("SkullOwner").isEmpty()) {
+                        gameProfile = new GameProfile(null, nbtCompound.getString("SkullOwner"));
                     }
-
-                    skullBlockEntity.setProfile(gameProfile);
-                } else {
-                    skullBlockEntity.setSkullType(itemStack.getMetadata());
                 }
 
-                skullBlockEntity.setRotation(i);
-                Blocks.SKULL.trySpawn(world, blockPos, skullBlockEntity);
+                skullBlockEntity.setProfile(gameProfile);
+            } else {
+                skullBlockEntity.setSkullType(itemStack.getMetadata());
             }
 
-            itemStack.size--;
+            skullBlockEntity.setRotation(i);
+            Blocks.SKULL.trySpawn(world, blockPos, skullBlockEntity);
         }
 
+        itemStack.size--;
         return InteractionResult.SUCCESS;
     }
 

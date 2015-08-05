@@ -347,7 +347,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public InteractionResult interactAt(PlayerEntity playerEntity, Vec3d vec3d, ItemStack itemStack, InteractionHand interactionHand) {
         if (this.isMarker()) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.PASS;
         }
 
         if (!this.world.isClient && !playerEntity.isSpectator()) {
@@ -384,7 +384,7 @@ public class ArmorStandEntity extends LivingEntity {
                 equipmentSlot2 = equipmentSlot;
                 if ((this.getDisabledSlots & 1 << equipmentSlot2.getFilter()) != 0) {
                     if ((this.getDisabledSlots & f_17650154) != 0) {
-                        return InteractionResult.FAILURE;
+                        return InteractionResult.FAIL;
                     }
 
                     equipmentSlot2 = EquipmentSlot.MAIN_HAND;
@@ -392,7 +392,7 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             if (bl && equipmentSlot == EquipmentSlot.MAIN_HAND && !this.isShowArms()) {
-                return InteractionResult.FAILURE;
+                return InteractionResult.FAIL;
             }
 
             if (bl) {

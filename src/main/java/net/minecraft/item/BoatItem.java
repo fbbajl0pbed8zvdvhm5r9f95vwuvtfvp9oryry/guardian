@@ -42,7 +42,7 @@ public class BoatItem extends Item {
         Vec3d vec3d2 = vec3d.add(n * q, o * q, p * q);
         HitResult hitResult = world.rayTrace(vec3d, vec3d2, true);
         if (hitResult == null) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         Vec3d vec3d3 = playerEntity.getRotationVec(f);
@@ -62,7 +62,7 @@ public class BoatItem extends Item {
         }
 
         if (bl) {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         if (hitResult.type == HitResult.Type.BLOCK) {
@@ -74,7 +74,7 @@ public class BoatItem extends Item {
             BoatEntity boatEntity = new BoatEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 1.0F, blockPos.getZ() + 0.5F);
             boatEntity.yaw = ((MathHelper.floor(playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
             if (!world.getCollisions(boatEntity, boatEntity.getShape().grown(-0.1, -0.1, -0.1)).isEmpty()) {
-                return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 
             if (!world.isClient) {
@@ -88,7 +88,7 @@ public class BoatItem extends Item {
             playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
     }
 }

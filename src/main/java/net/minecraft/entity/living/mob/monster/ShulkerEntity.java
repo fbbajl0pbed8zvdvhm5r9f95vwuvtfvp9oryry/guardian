@@ -461,7 +461,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return this.mob.getScoreboardTeam() == null ? false : super.canStart();
+            return this.mob.getTeam() == null ? false : super.canStart();
         }
 
         @Override

@@ -50,7 +50,7 @@ public class DyeItem extends Item {
         float h
     ) {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         DyeColor dyeColor = DyeColor.byMetadata(itemStack.getMetadata());
@@ -66,28 +66,26 @@ public class DyeItem extends Item {
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
             if (block == Blocks.LOG && blockState.get(LogBlock.VARIANT) == PlanksBlock.Variant.JUNGLE) {
-                if (direction == Direction.DOWN) {
-                    return InteractionResult.CANT_USE;
-                }
-
-                if (direction == Direction.UP) {
-                    return InteractionResult.CANT_USE;
-                }
-
-                blockPos = blockPos.offset(direction);
-                if (world.isAir(blockPos)) {
-                    BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
-                    world.setBlockState(blockPos, blockState2, 2);
-                    if (!playerEntity.abilities.creativeMode) {
-                        itemStack.size--;
+                if (direction != Direction.DOWN && direction != Direction.UP) {
+                    blockPos = blockPos.offset(direction);
+                    if (world.isAir(blockPos)) {
+                        BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
+                        world.setBlockState(blockPos, blockState2, 2);
+                        if (!playerEntity.abilities.creativeMode) {
+                            itemStack.size--;
+                        }
                     }
+
+                    return InteractionResult.SUCCESS;
                 }
 
-                return InteractionResult.SUCCESS;
+                return InteractionResult.FAIL;
             }
+
+            return InteractionResult.FAIL;
         }
 
-        return InteractionResult.CANT_USE;
+        return InteractionResult.PASS;
     }
 
     public static boolean fertilize(ItemStack itemStack, World world, BlockPos blockPos) {

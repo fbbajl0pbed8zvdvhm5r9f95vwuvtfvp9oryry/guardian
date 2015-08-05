@@ -158,7 +158,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
     protected boolean setupSolidState(T livingEntity) {
         int i = 16777215;
-        Team team = (Team)livingEntity.getScoreboardTeam();
+        Team team = (Team)livingEntity.getTeam();
         if (team != null) {
             String string = TextRenderer.isolateFormatting(team.getPrefix());
             if (string.length() >= 2) {
@@ -386,7 +386,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     public void renderNameTag(T livingEntity, double d, double e, double f) {
-        if (this.shouldRenderNameTag(livingEntity) || livingEntity.isCustomNameVisible()) {
+        if (this.shouldRenderNameTag(livingEntity)) {
             double g = livingEntity.squaredDistanceTo(this.dispatcher.camera);
             float h = livingEntity.isSneaking() ? 32.0F : 64.0F;
             if (!(g >= h * h)) {
@@ -399,30 +399,28 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
     protected boolean shouldRenderNameTag(T livingEntity) {
         LocalClientPlayerEntity localClientPlayerEntity = Minecraft.getInstance().player;
-        if (livingEntity instanceof PlayerEntity && livingEntity != localClientPlayerEntity) {
-            AbstractTeam abstractTeam = livingEntity.getScoreboardTeam();
-            AbstractTeam abstractTeam2 = localClientPlayerEntity.getScoreboardTeam();
+        boolean bl = !livingEntity.isInvisibleTo(localClientPlayerEntity);
+        if (livingEntity != localClientPlayerEntity) {
+            AbstractTeam abstractTeam = livingEntity.getTeam();
+            AbstractTeam abstractTeam2 = localClientPlayerEntity.getTeam();
             if (abstractTeam != null) {
                 AbstractTeam.Visibility visibility = abstractTeam.getNameTagVisibility();
                 switch (visibility) {
                     case ALWAYS:
-                        return true;
+                        return bl;
                     case NEVER:
                         return false;
                     case HIDE_FOR_OTHER_TEAMS:
-                        return abstractTeam2 == null || abstractTeam.isAlliedTo(abstractTeam2);
+                        return abstractTeam2 == null ? bl : abstractTeam.isAlliedTo(abstractTeam2) && (abstractTeam.showFriendlyInvisibles() || bl);
                     case HIDE_FOR_OWN_TEAM:
-                        return abstractTeam2 == null || !abstractTeam.isAlliedTo(abstractTeam2);
+                        return abstractTeam2 == null ? bl : !abstractTeam.isAlliedTo(abstractTeam2) && bl;
                     default:
                         return true;
                 }
             }
         }
 
-        return Minecraft.isDisplayGui()
-            && livingEntity != this.dispatcher.camera
-            && !livingEntity.isInvisibleTo(localClientPlayerEntity)
-            && livingEntity.rider == null;
+        return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && livingEntity.rider == null;
     }
 
     public void setSolidRender(boolean bl) {

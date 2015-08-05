@@ -37,32 +37,33 @@ public class HoeItem extends Item {
         float h
     ) {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR) {
             if (block == Blocks.GRASS || block == Blocks.GRASS_PATH) {
-                return this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
+                this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
+                return InteractionResult.SUCCESS;
             }
 
             if (block == Blocks.DIRT) {
                 switch ((DirtBlock.Variant)blockState.get(DirtBlock.VARIANT)) {
                     case DIRT:
-                        return this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
+                        this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
+                        return InteractionResult.SUCCESS;
                     case COARSE_DIRT:
-                        return this.tillBlock(
-                            itemStack, playerEntity, world, blockPos, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT)
-                        );
+                        this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT));
+                        return InteractionResult.SUCCESS;
                 }
             }
         }
 
-        return InteractionResult.CANT_USE;
+        return InteractionResult.PASS;
     }
 
-    protected InteractionResult tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
+    protected void tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
         world.playSound(
             blockPos.getX() + 0.5F,
             blockPos.getY() + 0.5F,
@@ -71,13 +72,10 @@ public class HoeItem extends Item {
             (blockState.getBlock().sounds.getVolume() + 1.0F) / 2.0F,
             blockState.getBlock().sounds.getPitch() * 0.8F
         );
-        if (world.isClient) {
-            return InteractionResult.SUCCESS;
+        if (!world.isClient) {
+            world.setBlockState(blockPos, blockState);
+            itemStack.takeDamageAndBreak(1, playerEntity);
         }
-
-        world.setBlockState(blockPos, blockState);
-        itemStack.takeDamageAndBreak(1, playerEntity);
-        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

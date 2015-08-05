@@ -21,6 +21,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -757,7 +758,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public boolean addEntity(Entity entity) {
         UUID uUID = entity.getUuid();
         if (this.entitiesByUuid.containsKey(uUID)) {
-            LOGGER.warn("Tried to add entity with duplicate UUID " + uUID.toString());
+            LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
+            entity.removed = true;
             return false;
         } else {
             return super.addEntity(entity);
@@ -769,7 +771,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
         for (Entity entity : collection) {
             UUID uUID = entity.getUuid();
             if (this.entitiesByUuid.containsKey(uUID)) {
-                LOGGER.warn("Tried to add entity with duplicate UUID " + uUID.toString());
+                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
+                entity.removed = true;
             } else {
                 this.entities.add(entity);
                 this.notifyEntityAdded(entity);

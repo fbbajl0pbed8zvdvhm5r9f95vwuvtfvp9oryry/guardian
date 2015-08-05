@@ -51,6 +51,7 @@ import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.StringUtils;
+import net.minecraft.unmapped.C_16698128;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -61,7 +62,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class Bootstrap {
-    private static final PrintStream SYSOUT = System.out;
+    public static final PrintStream SYSOUT = System.out;
     private static boolean initialized = false;
     private static final Logger LOGGER = LogManager.getLogger();
 
@@ -461,6 +462,7 @@ public class Bootstrap {
             BrewingRecipes.init();
             Stats.init();
             registerDispenseBehaviors();
+            C_16698128.m_10122470();
         }
     }
 

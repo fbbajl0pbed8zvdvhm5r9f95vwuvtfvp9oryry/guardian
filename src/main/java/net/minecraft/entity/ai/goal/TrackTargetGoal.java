@@ -43,8 +43,8 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        AbstractTeam abstractTeam = this.mob.getScoreboardTeam();
-        AbstractTeam abstractTeam2 = livingEntity.getScoreboardTeam();
+        AbstractTeam abstractTeam = this.mob.getTeam();
+        AbstractTeam abstractTeam2 = livingEntity.getTeam();
         if (abstractTeam != null && abstractTeam2 == abstractTeam) {
             return false;
         }
@@ -99,7 +99,7 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (mobEntity.isInSameTeam(livingEntity)) {
+        if (mobEntity.isAlliedTo(livingEntity)) {
             return false;
         }
 

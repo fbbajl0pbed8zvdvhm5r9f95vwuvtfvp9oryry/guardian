@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -28,19 +27,14 @@ public class RedstoneItem extends Item {
     ) {
         boolean bl = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
         BlockPos blockPos2 = bl ? blockPos : blockPos.offset(direction);
-        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
+        if (playerEntity.canUseItemOn(blockPos2, direction, itemStack)
+            && world.canPlace(world.getBlockState(blockPos2).getBlock(), blockPos2, false, direction, null, itemStack)
+            && Blocks.REDSTONE_WIRE.canBePlaced(world, blockPos2)) {
+            itemStack.size--;
+            world.setBlockState(blockPos2, Blocks.REDSTONE_WIRE.defaultState());
+            return InteractionResult.SUCCESS;
         } else {
-            Block block = world.getBlockState(blockPos2).getBlock();
-            if (!world.canPlace(block, blockPos2, false, direction, null, itemStack)) {
-                return InteractionResult.CANT_USE;
-            } else if (Blocks.REDSTONE_WIRE.canBePlaced(world, blockPos2)) {
-                itemStack.size--;
-                world.setBlockState(blockPos2, Blocks.REDSTONE_WIRE.defaultState());
-                return InteractionResult.SUCCESS;
-            } else {
-                return InteractionResult.CANT_USE;
-            }
+            return InteractionResult.FAIL;
         }
     }
 }

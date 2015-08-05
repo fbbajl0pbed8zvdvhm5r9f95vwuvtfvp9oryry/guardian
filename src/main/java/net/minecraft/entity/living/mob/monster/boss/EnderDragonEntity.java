@@ -8,7 +8,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ai.pathing.BinaryHeap;
 import net.minecraft.entity.ai.pathing.Path;
@@ -21,9 +20,10 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
+import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseInstance;
+import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -38,10 +38,7 @@ import org.apache.logging.log4j.Logger;
 
 public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int PHASE_TYPE = SyncedData.registerEntity(EnderDragonEntity.class);
-    public double targetX;
-    public double targetY;
-    public double targetZ;
+    public static final int PHASE_TYPE = SyncedData.registerEntity(EnderDragonEntity.class);
     public double[][] circularSegmentBuffer = new double[64][3];
     public int latestSegment = -1;
     public EnderDragonPart[] parts;
@@ -55,23 +52,17 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     public EnderDragonPart leftWing;
     public float lastWingPosition;
     public float wingPosition;
-    public boolean needsNewTarget;
     public boolean restrictMovement;
-    private Entity target;
     public int ticksSinceDeath;
     public EnderCrystalEntity connectedCrystal;
     private final DragonFight fight;
+    private final EnderDragonPhaseManager phaseManager;
     private int ticksUntilNextGrowl = 200;
-    private int f_18258198;
-    private boolean f_36653677;
-    private int f_70182478;
     private int damageDuringSitting;
-    private int f_91322077;
     private Box f_66069065 = new Box(-4.0, -10.0, -3.0, 6.0, 3.0, 3.0);
     private final PathNode[] pathNodes = new PathNode[24];
     private final int[] pathNodeConnections = new int[24];
     private final BinaryHeap pathHeap = new BinaryHeap();
-    private Path f_86304793;
 
     public EnderDragonEntity(World world) {
         super(world);
@@ -89,7 +80,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         this.setSize(16.0F, 8.0F);
         this.noClip = true;
         this.immuneToFire = true;
-        this.targetY = 100.0;
         this.ticksUntilNextGrowl = 100;
         this.ignoreCameraFrustum = true;
         if (!world.isClient && world.dimension instanceof TheEndDimension) {
@@ -97,6 +87,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         } else {
             this.fight = null;
         }
+
+        this.phaseManager = new EnderDragonPhaseManager(this);
     }
 
     @Override
@@ -108,97 +100,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(PHASE_TYPE, Byte.valueOf((byte)EnderDragonPhase.HOLDING_PATTERN.m_48471741()));
-    }
-
-    public EnderDragonPhase m_90247749() {
-        return EnderDragonPhase.byId(this.getSyncedData().getByte(PHASE_TYPE));
-    }
-
-    public boolean m_73235785(EnderDragonPhase enderDragonPhase) {
-        return this.m_22100797(enderDragonPhase, false);
-    }
-
-    public boolean m_22100797(EnderDragonPhase enderDragonPhase, boolean bl) {
-        boolean bl2;
-        bl2 = false;
-        label51:
-        switch (this.m_90247749()) {
-            case STRAFE_PLAYER:
-                switch (enderDragonPhase) {
-                    case LANDING_APPROACH:
-                    case HOLDING_PATTERN:
-                        bl2 = true;
-                    default:
-                        break label51;
-                }
-            case LANDING_APPROACH:
-                switch (enderDragonPhase) {
-                    case LANDING:
-                        bl2 = true;
-                    default:
-                        break label51;
-                }
-            case HOLDING_PATTERN:
-                switch (enderDragonPhase) {
-                    case STRAFE_PLAYER:
-                    case LANDING_APPROACH:
-                        bl2 = true;
-                    default:
-                        break label51;
-                }
-            case LANDING:
-                switch (enderDragonPhase) {
-                    case SITTING_FLAMING:
-                    case SITTING_SCANNING:
-                        bl2 = true;
-                    default:
-                        break label51;
-                }
-            case SITTING_FLAMING:
-                switch (enderDragonPhase) {
-                    case SITTING_SCANNING:
-                    case SITTING_ATTACKING:
-                    case TAKEOFF:
-                        bl2 = true;
-                    default:
-                        break label51;
-                }
-            case SITTING_SCANNING:
-                switch (enderDragonPhase) {
-                    case SITTING_FLAMING:
-                    case SITTING_ATTACKING:
-                    case TAKEOFF:
-                        bl2 = true;
-                    case SITTING_SCANNING:
-                    default:
-                        break label51;
-                }
-            case SITTING_ATTACKING:
-                switch (enderDragonPhase) {
-                    case SITTING_FLAMING:
-                    case SITTING_SCANNING:
-                    case TAKEOFF:
-                        bl2 = true;
-                    case SITTING_ATTACKING:
-                    default:
-                        break label51;
-                }
-            case TAKEOFF:
-                switch (enderDragonPhase) {
-                    case HOLDING_PATTERN:
-                        bl2 = true;
-                }
-        }
-
-        if (!bl && !bl2) {
-            LOGGER.debug("Couldn't transition dragon into phase " + enderDragonPhase + " from " + this.m_90247749());
-            return false;
-        } else {
-            LOGGER.debug("Dragon phase is now " + enderDragonPhase + " (from " + this.m_90247749() + ")");
-            this.getSyncedData().update(PHASE_TYPE, (byte)enderDragonPhase.m_48471741());
-            return true;
-        }
+        this.getSyncedData().register(PHASE_TYPE, Byte.valueOf((byte)EnderDragonPhase.HOLDING_PATTERN.getId()));
     }
 
     public double[] getSegmentProperties(int i, float f) {
@@ -222,7 +124,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     @Override
     public void mobTick() {
-        EnderDragonPhase enderDragonPhase = this.m_90247749();
         if (this.world.isClient) {
             this.setHealth(this.getHealth());
             if (!this.isSilent()) {
@@ -232,7 +133,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                     this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
                 }
 
-                if (!enderDragonPhase.m_51960293() && --this.ticksUntilNextGrowl < 0) {
+                if (!this.phaseManager.getCurrentPhase().isSitting() && --this.ticksUntilNextGrowl < 0) {
                     this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.growl", 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false);
                     this.ticksUntilNextGrowl = 200 + this.random.nextInt(200);
                 }
@@ -249,7 +150,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             this.tickEndCrystalInteraction();
             float k = 0.2F / (MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 10.0F + 1.0F);
             k *= (float)Math.pow(2.0, this.velocityY);
-            if (enderDragonPhase.m_51960293()) {
+            if (this.phaseManager.getCurrentPhase().isSitting()) {
                 this.wingPosition += 0.1F;
             } else if (this.restrictMovement) {
                 this.wingPosition += k * 0.5F;
@@ -287,211 +188,52 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                         this.setRotation(this.yaw, this.pitch);
                     }
 
-                    if (enderDragonPhase == EnderDragonPhase.SITTING_FLAMING) {
-                        float o = 0.08F;
-                        Vec3d vec3d = this.getRotationVectorFromPhase(1.0F).normalize();
-                        vec3d.rotateY((float) (-Math.PI / 4));
-
-                        for (int p = 0; p < 8; p++) {
-                            double q = MathHelper.nextDouble(this.random, this.f_66069065.minX, this.f_66069065.maxX);
-                            double r = MathHelper.nextDouble(this.random, this.f_66069065.minY, this.f_66069065.maxY);
-                            double s = MathHelper.nextDouble(this.random, this.f_66069065.minZ, this.f_66069065.maxZ);
-                            float t = 0.3F;
-                            this.world
-                                .addParticle(
-                                    ParticleType.DRAGON_BREATH,
-                                    q,
-                                    r,
-                                    s,
-                                    -vec3d.x * o + this.velocityX,
-                                    -vec3d.y * t + this.velocityY,
-                                    -vec3d.z * o + this.velocityZ
-                                );
-                        }
-                    }
-
-                    if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.SITTING_FLAMING && this.ticks % 2 == 0) {
-                        float u = 0.08F;
-                        Vec3d vec3d2 = this.getRotationVectorFromPhase(1.0F).normalize();
-                        vec3d2.rotateY((float) (-Math.PI / 4));
-                        double v = this.head.x;
-                        double w = this.head.y + this.head.height / 2.0F;
-                        double x = this.head.z;
-
-                        for (int y = 0; y < 8; y++) {
-                            double z = v + this.random.nextGaussian() / 2.0;
-                            double ab = w + this.random.nextGaussian() / 2.0;
-                            double bb = x + this.random.nextGaussian() / 2.0;
-                            if (enderDragonPhase == EnderDragonPhase.LANDING) {
-                                float cb = 0.3F;
-                                this.world
-                                    .addParticle(
-                                        ParticleType.DRAGON_BREATH,
-                                        z,
-                                        ab,
-                                        bb,
-                                        -vec3d2.x * u + this.velocityX,
-                                        -vec3d2.y * cb + this.velocityY,
-                                        -vec3d2.z * u + this.velocityZ
-                                    );
-                            } else {
-                                float db = 0.6F;
-
-                                for (int eb = 0; eb < 6; eb++) {
-                                    this.world.addParticle(ParticleType.DRAGON_BREATH, z, ab, bb, -vec3d2.x * u * eb, -vec3d2.y * db, -vec3d2.z * u * eb);
-                                }
-                            }
-
-                            vec3d2.rotateY((float) (Math.PI / 16));
-                        }
-                    } else if (enderDragonPhase == EnderDragonPhase.SITTING_ATTACKING) {
-                        this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.growl", 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false);
-                    }
+                    this.phaseManager.getCurrentPhase().clientTick();
                 } else {
-                    double fb = this.targetX - this.x;
-                    double gb = this.targetY - this.y;
-                    double hb = this.targetZ - this.z;
-                    double ib = fb * fb + gb * gb + hb * hb;
-                    if (enderDragonPhase == EnderDragonPhase.SITTING_FLAMING) {
-                        if (--this.f_70182478 <= 0) {
-                            if (this.f_91322077 >= 4) {
-                                this.m_73235785(EnderDragonPhase.TAKEOFF);
-                                this.needsNewTarget = true;
-                            } else {
-                                this.m_73235785(EnderDragonPhase.SITTING_SCANNING);
-                                this.target = this.world.getNearestPlayer(this, 20.0, 10.0);
-                            }
-                        }
-                    } else if (enderDragonPhase == EnderDragonPhase.SITTING_SCANNING) {
-                        this.target = this.world.getNearestPlayer(this, 20.0, 10.0);
-                        this.f_70182478++;
-                        if (this.target != null) {
-                            if (this.f_70182478 > 25) {
-                                this.m_73235785(EnderDragonPhase.SITTING_ATTACKING);
-                                this.f_70182478 = 40;
-                            }
-                        } else if (this.f_70182478 >= 100) {
-                            this.m_73235785(EnderDragonPhase.TAKEOFF);
-                            this.needsNewTarget = true;
-                        }
-                    } else if (enderDragonPhase == EnderDragonPhase.SITTING_ATTACKING) {
-                        if (--this.f_70182478 <= 0) {
-                            this.f_91322077++;
-                            this.m_73235785(EnderDragonPhase.SITTING_FLAMING);
-                            this.target = this.world.getNearestPlayer(this, 20.0, 10.0);
-                            this.f_70182478 = 60;
-                        }
-                    } else if (!this.needsNewTarget && enderDragonPhase == EnderDragonPhase.TAKEOFF) {
-                        BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
-                        double jb = this.getSquaredDistanceToCenter(blockPos);
-                        if (jb > 100.0) {
-                            this.m_73235785(EnderDragonPhase.HOLDING_PATTERN);
-                        }
-                    } else if (this.needsNewTarget
-                        || enderDragonPhase != EnderDragonPhase.LANDING && ib < 100.0
-                        || ib < 1.0
-                        || ib > 22500.0
-                        || this.collidingHorizontally
-                        || this.collidingVertically) {
-                        this.chooseTarget();
+                    EnderDragonPhaseInstance enderDragonPhaseInstance = this.phaseManager.getCurrentPhase();
+                    enderDragonPhaseInstance.serverTick();
+                    if (this.phaseManager.getCurrentPhase() != enderDragonPhaseInstance) {
+                        enderDragonPhaseInstance = this.phaseManager.getCurrentPhase();
+                        enderDragonPhaseInstance.serverTick();
                     }
 
-                    enderDragonPhase = this.m_90247749();
-                    if ((enderDragonPhase == EnderDragonPhase.SITTING_FLAMING || enderDragonPhase == EnderDragonPhase.LANDING) && this.f_70182478 < 50) {
-                        List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.f_66069065, EntityFilter.NOT_SPECTATOR);
-                        if (!list.isEmpty()) {
-                            for (LivingEntity livingEntity : list) {
-                                livingEntity.takeDamage(DamageSource.magic(this, this), 2.0F);
-                            }
+                    Vec3d vec3d = enderDragonPhaseInstance.getTarget();
+                    if (vec3d != null) {
+                        double o = vec3d.x - this.x;
+                        double p = vec3d.y - this.y;
+                        double q = vec3d.z - this.z;
+                        double r = o * o + p * p + q * q;
+                        float s = enderDragonPhaseInstance.getFlightSpeed();
+                        p = MathHelper.clamp(p / MathHelper.sqrt(o * o + q * q), -s, s);
+                        this.velocityY += p * 0.1F;
+                        this.yaw = MathHelper.wrapDegrees(this.yaw);
+                        double t = MathHelper.clamp(
+                            MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(o, q) * 180.0 / (float) Math.PI - this.yaw), -50.0, 50.0
+                        );
+                        Vec3d vec3d2 = new Vec3d(vec3d.x - this.x, vec3d.y - this.y, vec3d.z - this.z).normalize();
+                        Vec3d vec3d3 = new Vec3d(
+                                MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
+                            )
+                            .normalize();
+                        float u = Math.max(((float)vec3d3.dot(vec3d2) + 0.5F) / 1.5F, 0.0F);
+                        this.rotationSpeed *= 0.8F;
+                        this.rotationSpeed = (float)(this.rotationSpeed + t * enderDragonPhaseInstance.getTurningSpeed());
+                        this.yaw = this.yaw + this.rotationSpeed * 0.1F;
+                        float v = (float)(2.0 / (r + 1.0));
+                        float w = 0.06F;
+                        this.updateVelocity(0.0F, -1.0F, w * (u * v + (1.0F - v)));
+                        if (this.restrictMovement) {
+                            this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
+                        } else {
+                            this.move(this.velocityX, this.velocityY, this.velocityZ);
                         }
-                    }
 
-                    if (enderDragonPhase != EnderDragonPhase.SITTING_FLAMING) {
-                        if (enderDragonPhase == EnderDragonPhase.SITTING_SCANNING) {
-                            if (this.target != null) {
-                                Vec3d vec3d3 = new Vec3d(this.target.x - this.x, 0.0, this.target.z - this.z).normalize();
-                                Vec3d vec3d4 = new Vec3d(
-                                        MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), 0.0, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
-                                    )
-                                    .normalize();
-                                float kb = (float)vec3d4.dot(vec3d3);
-                                float lb = (float)(Math.acos(kb) * 180.0 / (float) Math.PI) + 0.5F;
-                                if (lb < 0.0F || lb > 10.0F) {
-                                    double mb = this.target.x - this.head.x;
-                                    double nb = this.target.z - this.head.z;
-                                    double ob = MathHelper.clamp(
-                                        MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(mb, nb) * 180.0 / (float) Math.PI - this.yaw), -50.0, 50.0
-                                    );
-                                    double pb = this.targetX - this.x;
-                                    double qb = this.targetZ - this.z;
-                                    this.rotationSpeed *= 0.8F;
-                                    float rb = MathHelper.sqrt(pb * pb + qb * qb) * 1.0F + 1.0F;
-                                    float sb = rb;
-                                    if (rb > 40.0F) {
-                                        rb = 40.0F;
-                                    }
-
-                                    this.rotationSpeed = (float)(this.rotationSpeed + ob * (0.7F / rb / sb));
-                                    this.yaw = this.yaw + this.rotationSpeed;
-                                }
-                            }
-                        } else if (enderDragonPhase != EnderDragonPhase.SITTING_ATTACKING) {
-                            if (enderDragonPhase == EnderDragonPhase.STRAFE_PLAYER
-                                && this.target != null
-                                && this.f_86304793 != null
-                                && this.f_86304793.isDone()) {
-                                this.targetX = this.target.x;
-                                this.targetZ = this.target.z;
-                                double tb = this.targetX - this.x;
-                                double ub = this.targetZ - this.z;
-                                double vb = MathHelper.sqrt(tb * tb + ub * ub);
-                                double wb = Math.min(0.4F + vb / 80.0 - 1.0, 10.0);
-                                this.targetY = this.target.y + wb;
-                            }
-
-                            float xb = enderDragonPhase == EnderDragonPhase.LANDING ? 1.5F : 0.6F;
-                            gb = MathHelper.clamp(gb / MathHelper.sqrt(fb * fb + hb * hb), -xb, xb);
-                            this.velocityY += gb * 0.1F;
-                            this.yaw = MathHelper.wrapDegrees(this.yaw);
-                            double yb = MathHelper.clamp(
-                                MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(fb, hb) * 180.0 / (float) Math.PI - this.yaw), -50.0, 50.0
-                            );
-                            Vec3d vec3d5 = new Vec3d(this.targetX - this.x, this.targetY - this.y, this.targetZ - this.z).normalize();
-                            Vec3d vec3d6 = new Vec3d(
-                                    MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), this.velocityY, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
-                                )
-                                .normalize();
-                            float zb = Math.max(((float)vec3d6.dot(vec3d5) + 0.5F) / 1.5F, 0.0F);
-                            this.rotationSpeed *= 0.8F;
-                            float ac = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ) * 1.0F + 1.0F;
-                            float bc = ac;
-                            if (ac > 40.0F) {
-                                ac = 40.0F;
-                            }
-
-                            if (enderDragonPhase == EnderDragonPhase.LANDING) {
-                                this.rotationSpeed = (float)(this.rotationSpeed + yb * (ac / bc));
-                            } else {
-                                this.rotationSpeed = (float)(this.rotationSpeed + yb * (0.7F / ac / bc));
-                            }
-
-                            this.yaw = this.yaw + this.rotationSpeed * 0.1F;
-                            float cc = (float)(2.0 / (ib + 1.0));
-                            float dc = 0.06F;
-                            this.updateVelocity(0.0F, -1.0F, dc * (zb * cc + (1.0F - cc)));
-                            if (this.restrictMovement) {
-                                this.move(this.velocityX * 0.8F, this.velocityY * 0.8F, this.velocityZ * 0.8F);
-                            } else {
-                                this.move(this.velocityX, this.velocityY, this.velocityZ);
-                            }
-
-                            Vec3d vec3d7 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
-                            float ec = ((float)vec3d7.dot(vec3d6) + 1.0F) / 2.0F;
-                            ec = 0.8F + 0.15F * ec;
-                            this.velocityX *= ec;
-                            this.velocityZ *= ec;
-                            this.velocityY *= 0.91F;
-                        }
+                        Vec3d vec3d4 = new Vec3d(this.velocityX, this.velocityY, this.velocityZ).normalize();
+                        float x = ((float)vec3d4.dot(vec3d3) + 1.0F) / 2.0F;
+                        x = 0.8F + 0.15F * x;
+                        this.velocityX *= x;
+                        this.velocityZ *= x;
+                        this.velocityY *= 0.91F;
                     }
                 }
 
@@ -507,18 +249,18 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 this.rightWing.width = 4.0F;
                 this.leftWing.height = 3.0F;
                 this.leftWing.width = 4.0F;
-                float fc = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
-                float gc = MathHelper.cos(fc);
-                float hc = MathHelper.sin(fc);
-                float ic = this.yaw * (float) Math.PI / 180.0F;
-                float jc = MathHelper.sin(ic);
-                float kc = MathHelper.cos(ic);
+                float y = (float)(this.getSegmentProperties(5, 1.0F)[1] - this.getSegmentProperties(10, 1.0F)[1]) * 10.0F / 180.0F * (float) Math.PI;
+                float z = MathHelper.cos(y);
+                float ab = MathHelper.sin(y);
+                float bb = this.yaw * (float) Math.PI / 180.0F;
+                float cb = MathHelper.sin(bb);
+                float db = MathHelper.cos(bb);
                 this.body.tick();
-                this.body.setPositionAndAngles(this.x + jc * 0.5F, this.y, this.z - kc * 0.5F, 0.0F, 0.0F);
+                this.body.setPositionAndAngles(this.x + cb * 0.5F, this.y, this.z - db * 0.5F, 0.0F, 0.0F);
                 this.rightWing.tick();
-                this.rightWing.setPositionAndAngles(this.x + kc * 4.5F, this.y + 2.0, this.z + jc * 4.5F, 0.0F, 0.0F);
+                this.rightWing.setPositionAndAngles(this.x + db * 4.5F, this.y + 2.0, this.z + cb * 4.5F, 0.0F, 0.0F);
                 this.leftWing.tick();
-                this.leftWing.setPositionAndAngles(this.x - kc * 4.5F, this.y + 2.0, this.z - jc * 4.5F, 0.0F, 0.0F);
+                this.leftWing.setPositionAndAngles(this.x - db * 4.5F, this.y + 2.0, this.z - cb * 4.5F, 0.0F, 0.0F);
                 if (!this.world.isClient && this.damagedTimer == 0) {
                     this.flingMobs(this.world.getEntities(this, this.rightWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
                     this.flingMobs(this.world.getEntities(this, this.leftWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
@@ -527,88 +269,42 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 }
 
                 double[] ds = this.getSegmentProperties(5, 1.0F);
-                float lc = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
-                float mc = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
+                float eb = MathHelper.sin(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
+                float fb = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F - this.rotationSpeed * 0.01F);
                 this.head.tick();
                 this.neck.tick();
-                float nc = this.getHeadY(1.0F);
-                this.head.setPositionAndAngles(this.x + lc * 6.5F * gc, this.y + nc + hc * 6.5F, this.z - mc * 6.5F * gc, 0.0F, 0.0F);
-                this.neck.setPositionAndAngles(this.x + lc * 5.5F * gc, this.y + nc + hc * 5.5F, this.z - mc * 5.5F * gc, 0.0F, 0.0F);
-                double oc = this.x + lc * 9.5F * gc;
-                double pc = this.y + nc + hc * 10.5F;
-                double qc = this.z - mc * 9.5F * gc;
-                this.f_66069065 = new Box(oc - 5.0, pc - 17.0, qc - 5.0, oc + 5.0, pc + 4.0, qc + 5.0);
+                float gb = this.getHeadY(1.0F);
+                this.head.setPositionAndAngles(this.x + eb * 6.5F * z, this.y + gb + ab * 6.5F, this.z - fb * 6.5F * z, 0.0F, 0.0F);
+                this.neck.setPositionAndAngles(this.x + eb * 5.5F * z, this.y + gb + ab * 5.5F, this.z - fb * 5.5F * z, 0.0F, 0.0F);
+                double hb = this.x + eb * 9.5F * z;
+                double ib = this.y + gb + ab * 10.5F;
+                double jb = this.z - fb * 9.5F * z;
+                this.f_66069065 = new Box(hb - 5.0, ib - 17.0, jb - 5.0, hb + 5.0, ib + 4.0, jb + 5.0);
 
-                for (int rc = 0; rc < 3; rc++) {
+                for (int kb = 0; kb < 3; kb++) {
                     EnderDragonPart enderDragonPart = null;
-                    if (rc == 0) {
+                    if (kb == 0) {
                         enderDragonPart = this.tailBase;
                     }
 
-                    if (rc == 1) {
+                    if (kb == 1) {
                         enderDragonPart = this.tailMiddle;
                     }
 
-                    if (rc == 2) {
+                    if (kb == 2) {
                         enderDragonPart = this.tailEnd;
                     }
 
-                    double[] es = this.getSegmentProperties(12 + rc * 2, 1.0F);
-                    float sc = this.yaw * (float) Math.PI / 180.0F + this.wrapAngle(es[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
-                    float tc = MathHelper.sin(sc);
-                    float uc = MathHelper.cos(sc);
-                    float vc = 1.5F;
-                    float wc = (rc + 1) * 2.0F;
+                    double[] es = this.getSegmentProperties(12 + kb * 2, 1.0F);
+                    float lb = this.yaw * (float) Math.PI / 180.0F + this.wrapAngle(es[0] - ds[0]) * (float) Math.PI / 180.0F * 1.0F;
+                    float mb = MathHelper.sin(lb);
+                    float nb = MathHelper.cos(lb);
+                    float ob = 1.5F;
+                    float pb = (kb + 1) * 2.0F;
                     enderDragonPart.tick();
                     enderDragonPart.setPositionAndAngles(
-                        this.x - (jc * vc + tc * wc) * gc, this.y + (es[1] - ds[1]) * 1.0 - (wc + vc) * hc + 1.5, this.z + (kc * vc + uc * wc) * gc, 0.0F, 0.0F
+                        this.x - (cb * ob + mb * pb) * z, this.y + (es[1] - ds[1]) * 1.0 - (pb + ob) * ab + 1.5, this.z + (db * ob + nb * pb) * z, 0.0F, 0.0F
                     );
-                }
-
-                if (!this.world.isClient) {
-                    double xc = 64.0;
-                    if (enderDragonPhase == EnderDragonPhase.STRAFE_PLAYER && this.target != null && this.target.squaredDistanceTo(this) < xc * xc) {
-                        if (this.canSee(this.target)) {
-                            this.f_18258198++;
-                            Vec3d vec3d8 = new Vec3d(this.target.x - this.x, 0.0, this.target.z - this.z).normalize();
-                            Vec3d vec3d9 = new Vec3d(
-                                    MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), 0.0, -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
-                                )
-                                .normalize();
-                            float yc = (float)vec3d9.dot(vec3d8);
-                            float zc = (float)(Math.acos(yc) * 180.0 / (float) Math.PI);
-                            float var90 = zc + 0.5F;
-                            if (this.f_18258198 >= 5 && var90 >= 0.0F && var90 < 10.0F) {
-                                double ad = 1.0;
-                                Vec3d vec3d10 = this.getRotationVec(1.0F);
-                                double bd = this.head.x - vec3d10.x * ad;
-                                double cd = this.head.y + this.head.height / 2.0F + 0.5;
-                                double dd = this.head.z - vec3d10.z * ad;
-                                double ed = this.target.x - bd;
-                                double fd = this.target.y + this.target.height / 2.0F - (cd + this.head.height / 2.0F);
-                                double gd = this.target.z - dd;
-                                this.world.doEvent(null, 1008, new BlockPos(this), 0);
-                                DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.world, this, ed, fd, gd);
-                                dragonFireballEntity.x = bd;
-                                dragonFireballEntity.y = cd;
-                                dragonFireballEntity.z = dd;
-                                this.world.addEntity(dragonFireballEntity);
-                                this.f_18258198 = 0;
-                                if (this.f_86304793 != null) {
-                                    while (!this.f_86304793.isDone()) {
-                                        this.f_86304793.advance();
-                                    }
-                                }
-
-                                this.needsNewTarget = true;
-                                this.chooseTarget();
-                            }
-                        } else if (this.f_18258198 > 0) {
-                            this.f_18258198--;
-                        }
-                    } else if (this.f_18258198 > 0) {
-                        this.f_18258198--;
-                    }
                 }
 
                 if (!this.world.isClient) {
@@ -625,7 +321,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     private float getHeadY(float f) {
         double d = 0.0;
-        if (this.m_90247749().m_51960293()) {
+        if (this.phaseManager.getCurrentPhase().isSitting()) {
             d = -1.0;
         } else {
             double[] ds = this.getSegmentProperties(5, 1.0F);
@@ -639,10 +335,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     private void tickEndCrystalInteraction() {
         if (this.connectedCrystal != null) {
             if (this.connectedCrystal.removed) {
-                if (!this.world.isClient) {
-                    this.takeDamage(this.head, DamageSource.explosion(null), 10.0F);
-                }
-
                 this.connectedCrystal = null;
             } else if (this.ticks % 10 == 0 && this.getHealth() < this.getMaxHealth()) {
                 this.setHealth(this.getHealth() + 1.0F);
@@ -677,6 +369,10 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 double g = entity.z - e;
                 double h = f * f + g * g;
                 entity.addVelocity(f / h * 4.0, 0.2F, g / h * 4.0);
+                if (((LivingEntity)entity).getLastAttackedTime() < entity.ticks - 2) {
+                    entity.takeDamage(DamageSource.mob(this), 5.0F);
+                    this.damageEntity(this, entity);
+                }
             }
         }
     }
@@ -687,117 +383,6 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             if (entity instanceof LivingEntity) {
                 entity.takeDamage(DamageSource.mob(this), 10.0F);
                 this.damageEntity(this, entity);
-            }
-        }
-    }
-
-    private void chooseTarget() {
-        PlayerEntity playerEntity = null;
-        switch (this.m_90247749()) {
-            case STRAFE_PLAYER:
-                if (this.f_86304793 == null || this.f_86304793.isDone() && this.needsNewTarget) {
-                    this.m_73235785(EnderDragonPhase.HOLDING_PATTERN);
-                }
-            case LANDING_APPROACH:
-            case SITTING_FLAMING:
-            case SITTING_SCANNING:
-            case SITTING_ATTACKING:
-            default:
-                break;
-            case HOLDING_PATTERN:
-            case TAKEOFF:
-                if (!this.needsNewTarget && this.f_86304793 != null && this.f_86304793.isDone()) {
-                    BlockPos blockPos = this.world.getSurfaceHeight(new BlockPos(EndExitPortalFeature.PORTAL_POS));
-                    double d = 64.0;
-                    playerEntity = this.world.getNearestPlayer(blockPos, d, d);
-                    if (playerEntity != null) {
-                        d = playerEntity.getSquaredDistanceToCenter(blockPos) / 512.0;
-                    }
-
-                    int i = this.fight == null ? 0 : this.fight.getAliveCrystalCount();
-                    if (this.random.nextInt(i + 3) == 0) {
-                        this.m_73235785(EnderDragonPhase.LANDING_APPROACH);
-                    } else if (playerEntity != null && (this.random.nextInt(MathHelper.abs((int)d) + 2) == 0 || this.random.nextInt(i + 2) == 0)) {
-                        this.m_73235785(EnderDragonPhase.STRAFE_PLAYER);
-                    }
-                }
-                break;
-            case LANDING:
-                this.f_91322077 = 0;
-                this.m_73235785(EnderDragonPhase.SITTING_SCANNING);
-                this.target = this.world.getNearestPlayer(this, 20.0, 10.0);
-                this.f_70182478 = 0;
-        }
-
-        this.needsNewTarget = false;
-        if (this.m_90247749() == EnderDragonPhase.STRAFE_PLAYER && playerEntity != null) {
-            this.target = playerEntity;
-            this.m_55577959();
-        } else if (this.m_90247749() == EnderDragonPhase.LANDING_APPROACH) {
-            if (this.f_86304793 == null || this.f_86304793.isDone()) {
-                int j = this.getNearestPathNodeIndex();
-                BlockPos blockPos2 = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
-                playerEntity = this.world.getNearestPlayer(blockPos2, 128.0, 128.0);
-                int k = 0;
-                if (playerEntity != null) {
-                    Vec3d vec3d = new Vec3d(playerEntity.x, 0.0, playerEntity.z).normalize();
-                    k = this.getNearestPathNodeIndex(-vec3d.x * 40.0, 105.0, -vec3d.z * 40.0);
-                } else {
-                    k = this.getNearestPathNodeIndex(40.0, blockPos2.getY(), 0.0);
-                }
-
-                PathNode pathNode = new PathNode(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
-                this.f_86304793 = this.findPath(j, k, pathNode);
-                if (this.f_86304793 != null) {
-                    this.f_86304793.advance();
-                }
-            }
-
-            this.f_70182478 = 0;
-            this.m_38423753();
-            if (this.f_86304793 != null && this.f_86304793.isDone()) {
-                this.m_73235785(EnderDragonPhase.LANDING);
-            }
-        } else if (!this.m_90247749().m_51960293()) {
-            if (this.f_86304793 == null || this.f_86304793.isDone()) {
-                int l = this.getNearestPathNodeIndex();
-                int m = l;
-                if (this.m_90247749() == EnderDragonPhase.TAKEOFF) {
-                    Vec3d vec3d2 = this.getRotationVectorFromPhase(1.0F);
-                    m = this.getNearestPathNodeIndex(-vec3d2.x * 40.0, 105.0, -vec3d2.z * 40.0);
-                } else {
-                    if (this.random.nextInt(8) == 0) {
-                        this.f_36653677 = !this.f_36653677;
-                        m += 6;
-                    }
-
-                    if (this.f_36653677) {
-                        m++;
-                    } else {
-                        m--;
-                    }
-                }
-
-                if (this.fight != null && this.fight.getAliveCrystalCount() >= 0) {
-                    m %= 12;
-                    if (m < 0) {
-                        m += 12;
-                    }
-                } else {
-                    m -= 12;
-                    m &= 7;
-                    m += 12;
-                }
-
-                this.f_86304793 = this.findPath(l, m, null);
-                if (this.f_86304793 != null) {
-                    this.f_86304793.advance();
-                }
-            }
-
-            this.m_38423753();
-            if (this.m_90247749() != EnderDragonPhase.STRAFE_PLAYER) {
-                this.target = null;
             }
         }
     }
@@ -850,33 +435,29 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     @Override
     public boolean takeDamage(EnderDragonPart enderDragonPart, DamageSource damageSource, float f) {
+        f = this.phaseManager.getCurrentPhase().damage(enderDragonPart, damageSource, f);
         if (enderDragonPart != this.head) {
-            f = f / 4.0F + 1.0F;
+            f = f / 4.0F + Math.min(f, 1.0F);
+        }
+
+        if (f < 0.01F) {
+            return false;
         }
 
         if (damageSource.getAttacker() instanceof PlayerEntity || damageSource.isExplosive()) {
             float g = this.getHealth();
             this.damageDragon(damageSource, f);
-            if (this.getHealth() <= 0.0F && !this.m_90247749().m_51960293()) {
+            if (this.getHealth() <= 0.0F && !this.phaseManager.getCurrentPhase().isSitting()) {
+                LOGGER.debug("Dragon died whilst in the air, ignoring damage and going in to land");
                 this.setHealth(1.0F);
-                if (this.m_73235785(EnderDragonPhase.LANDING_APPROACH)) {
-                    if (this.f_86304793 != null) {
-                        while (!this.f_86304793.isDone()) {
-                            this.f_86304793.advance();
-                        }
-                    }
+                this.phaseManager.setPhase(EnderDragonPhase.LANDING_APPROACH);
+            }
 
-                    LOGGER.debug("Dragon died whilst in the air, ignoring damage and going in to land");
-                    this.chooseTarget();
-                }
-
-                if (this.m_90247749().m_51960293()) {
-                    this.damageDuringSitting = (int)(this.damageDuringSitting + (g - this.getHealth()));
-                    if (this.damageDuringSitting > 0.25F * this.getMaxHealth()) {
-                        this.damageDuringSitting = 0;
-                        this.m_73235785(EnderDragonPhase.TAKEOFF);
-                        this.needsNewTarget = true;
-                    }
+            if (this.phaseManager.getCurrentPhase().isSitting()) {
+                this.damageDuringSitting = (int)(this.damageDuringSitting + (g - this.getHealth()));
+                if (this.damageDuringSitting > 0.25F * this.getMaxHealth()) {
+                    this.damageDuringSitting = 0;
+                    this.phaseManager.setPhase(EnderDragonPhase.TAKEOFF);
                 }
             }
         }
@@ -958,42 +539,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
     }
 
-    private void m_55577959() {
-        int i = this.getNearestPathNodeIndex();
-        int j = this.getNearestPathNodeIndex(this.target.x, this.target.y, this.target.z);
-        int k = MathHelper.floor(this.target.x);
-        int l = MathHelper.floor(this.target.z);
-        double d = k - this.x;
-        double e = l - this.z;
-        double f = MathHelper.sqrt(d * d + e * e);
-        double g = Math.min(0.4F + f / 80.0 - 1.0, 10.0);
-        int m = MathHelper.floor(this.target.y + g);
-        PathNode pathNode = new PathNode(k, m, l);
-        this.f_86304793 = this.findPath(i, j, pathNode);
-        if (this.f_86304793 != null) {
-            this.f_86304793.advance();
-            this.m_38423753();
-        }
-    }
-
-    private void m_38423753() {
-        if (this.f_86304793 != null && !this.f_86304793.isDone()) {
-            Vec3d vec3d = this.f_86304793.getCurrentPos();
-            this.f_86304793.advance();
-            this.targetX = vec3d.x;
-            if (this.m_90247749() == EnderDragonPhase.LANDING_APPROACH && this.f_86304793.isDone()) {
-                this.targetY = vec3d.y;
-            } else {
-                do {
-                    this.targetY = vec3d.y + this.random.nextFloat() * 20.0F;
-                } while (this.targetY < vec3d.y);
-            }
-
-            this.targetZ = vec3d.z;
-        }
-    }
-
-    private int getNearestPathNodeIndex() {
+    public int getNearestPathNodeIndex() {
         if (this.pathNodes[0] == null) {
             int i = 0;
             int j = 0;
@@ -1050,7 +596,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return this.getNearestPathNodeIndex(this.x, this.y, this.z);
     }
 
-    private int getNearestPathNodeIndex(double d, double e, double f) {
+    public int getNearestPathNodeIndex(double d, double e, double f) {
         float g = 10000.0F;
         int i = 0;
         PathNode pathNode = new PathNode(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
@@ -1072,7 +618,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return i;
     }
 
-    private Path findPath(int i, int j, PathNode pathNode) {
+    public Path findPath(int i, int j, PathNode pathNode) {
         for (int k = 0; k < 24; k++) {
             PathNode pathNode2 = this.pathNodes[k];
             pathNode2.visited = false;
@@ -1175,13 +721,13 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DragonPhase", this.m_90247749().m_48471741());
+        nbtCompound.putInt("DragonPhase", this.phaseManager.getCurrentPhase().getPhase().getId());
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.m_22100797(EnderDragonPhase.byId(nbtCompound.getInt("DragonPhase")), true);
+        this.phaseManager.setPhase(EnderDragonPhase.byId(nbtCompound.getInt("DragonPhase")));
     }
 
     @Override
@@ -1220,13 +766,14 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     @Environment(EnvType.CLIENT)
     public float getChangeInNeckPitch(int i, double[] ds, double[] es) {
-        EnderDragonPhase enderDragonPhase = this.m_90247749();
+        EnderDragonPhaseInstance enderDragonPhaseInstance = this.phaseManager.getCurrentPhase();
+        EnderDragonPhase<? extends EnderDragonPhaseInstance> enderDragonPhase = enderDragonPhaseInstance.getPhase();
         double d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
             float f = Math.max(MathHelper.sqrt(this.getSquaredDistanceToCenter(blockPos)) / 4.0F, 1.0F);
             d = i / f;
-        } else if (enderDragonPhase.m_51960293()) {
+        } else if (enderDragonPhaseInstance.isSitting()) {
             d = i;
         } else if (i == 6) {
             d = 0.0;
@@ -1237,8 +784,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return (float)d;
     }
 
-    private Vec3d getRotationVectorFromPhase(float f) {
-        EnderDragonPhase enderDragonPhase = this.m_90247749();
+    public Vec3d getRotationVectorFromPhase(float f) {
+        EnderDragonPhaseInstance enderDragonPhaseInstance = this.phaseManager.getCurrentPhase();
+        EnderDragonPhase<? extends EnderDragonPhaseInstance> enderDragonPhase = enderDragonPhaseInstance.getPhase();
         Vec3d vec3d;
         if (enderDragonPhase == EnderDragonPhase.LANDING || enderDragonPhase == EnderDragonPhase.TAKEOFF) {
             BlockPos blockPos = this.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
@@ -1249,7 +797,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             this.pitch = -h * j * 5.0F;
             vec3d = this.getRotationVec(f);
             this.pitch = i;
-        } else if (enderDragonPhase.m_51960293()) {
+        } else if (enderDragonPhaseInstance.isSitting()) {
             float k = this.pitch;
             float l = 1.5F;
             this.pitch = -6.0F * l * 5.0F;
@@ -1262,7 +810,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         return vec3d;
     }
 
-    public void onCrystalDestroyed(BlockPos blockPos, DamageSource damageSource) {
+    public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, BlockPos blockPos, DamageSource damageSource) {
         PlayerEntity playerEntity;
         if (damageSource.getAttacker() instanceof PlayerEntity) {
             playerEntity = (PlayerEntity)damageSource.getAttacker();
@@ -1270,18 +818,32 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             playerEntity = this.world.getNearestPlayer(blockPos, 64.0, 64.0);
         }
 
-        if (playerEntity != null && this.m_73235785(EnderDragonPhase.STRAFE_PLAYER)) {
-            this.target = playerEntity;
-            this.m_55577959();
-        } else if (this.fight != null && this.fight.getAliveCrystalCount() % 2 == 0 && this.m_73235785(EnderDragonPhase.LANDING_APPROACH)) {
-            if (this.f_86304793 != null) {
-                while (!this.f_86304793.isDone()) {
-                    this.f_86304793.advance();
-                }
-            }
-
-            this.f_70182478 = 1;
+        if (enderCrystalEntity == this.connectedCrystal) {
+            this.takeDamage(this.head, DamageSource.explosion(playerEntity), 10.0F);
         }
+
+        this.phaseManager.getCurrentPhase().onCrystalDestroyed(enderCrystalEntity, blockPos, damageSource, playerEntity);
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        if (i == PHASE_TYPE && this.world.isClient) {
+            this.phaseManager.setPhase(EnderDragonPhase.byId(this.getSyncedData().getByte(PHASE_TYPE)));
+        }
+
+        super.onDataValueChanged(i);
+    }
+
+    public EnderDragonPhaseManager getPhaseManager() {
+        return this.phaseManager;
+    }
+
+    public DragonFight getFight() {
+        return this.fight;
+    }
+
+    public Box m_40604603() {
+        return this.f_66069065;
     }
 }
 

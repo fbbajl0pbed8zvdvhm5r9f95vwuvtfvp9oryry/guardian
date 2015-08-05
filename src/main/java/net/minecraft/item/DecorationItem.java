@@ -30,29 +30,21 @@ public class DecorationItem extends Item {
         float g,
         float h
     ) {
-        if (direction == Direction.DOWN) {
-            return InteractionResult.CANT_USE;
-        }
-
-        if (direction == Direction.UP) {
-            return InteractionResult.CANT_USE;
-        }
-
         BlockPos blockPos2 = blockPos.offset(direction);
-        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
+        if (direction != Direction.DOWN && direction != Direction.UP && playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
+            DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
+            if (decorationEntity != null && decorationEntity.canSurvive()) {
+                if (!world.isClient) {
+                    world.addEntity(decorationEntity);
+                }
 
-        DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
-        if (decorationEntity != null && decorationEntity.canSurvive()) {
-            if (!world.isClient) {
-                world.addEntity(decorationEntity);
+                itemStack.size--;
             }
 
-            itemStack.size--;
+            return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.FAIL;
         }
-
-        return InteractionResult.SUCCESS;
     }
 
     private DecorationEntity place(World world, BlockPos blockPos, Direction direction) {

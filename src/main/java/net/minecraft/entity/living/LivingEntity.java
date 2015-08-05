@@ -53,7 +53,6 @@ import net.minecraft.nbt.NbtShort;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
-import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -115,7 +114,7 @@ public abstract class LivingEntity extends Entity {
     protected boolean jumping;
     public float sidewaysSpeed;
     public float forwardSpeed;
-    protected float rotationSpeed;
+    public float rotationSpeed;
     protected int lerpSteps;
     protected double lerpX;
     protected double lerpY;
@@ -1170,7 +1169,7 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
-        return false;
+        return this.isCustomNameVisible();
     }
 
     protected void jump() {
@@ -1720,18 +1719,6 @@ public abstract class LivingEntity extends Entity {
         this.absorption = f;
     }
 
-    public AbstractTeam getScoreboardTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
-    }
-
-    public boolean isInSameTeam(LivingEntity livingEntity) {
-        return this.isInTeam(livingEntity.getScoreboardTeam());
-    }
-
-    public boolean isInTeam(AbstractTeam abstractTeam) {
-        return this.getScoreboardTeam() != null ? this.getScoreboardTeam().isAlliedTo(abstractTeam) : false;
-    }
-
     public void enterCombat() {
     }
 
@@ -1742,12 +1729,12 @@ public abstract class LivingEntity extends Entity {
         this.effectsChanged = true;
     }
 
-    @Environment(EnvType.CLIENT)
-    public abstract Arm getMainArm();
-
     public boolean isUsingItem() {
         return (this.syncedData.getInt(SHARED_FLAGS) & 1) > 0;
     }
+
+    @Environment(EnvType.CLIENT)
+    public abstract Arm getMainArm();
 
     public InteractionHand getHandInUse() {
         return (this.syncedData.getInt(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -1857,13 +1844,13 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public int getItemInUseDuration() {
-        return this.itemInUseDuration;
-    }
-
     @Environment(EnvType.CLIENT)
     public ItemStack getItemInUse() {
         return this.itemInUse;
+    }
+
+    public int getItemInUseDuration() {
+        return this.itemInUseDuration;
     }
 
     public int getTicksUsingItem() {

@@ -37,7 +37,7 @@ public class EnderEyeItem extends Item {
         if (!playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
             || blockState.getBlock() != Blocks.END_PORTAL_FRAME
             || blockState.get(EndPortalFrameBlock.EYE)) {
-            return InteractionResult.CANT_USE;
+            return InteractionResult.FAIL;
         }
 
         if (world.isClient) {
@@ -55,7 +55,7 @@ public class EnderEyeItem extends Item {
             double k = 0.0;
             double l = 0.0;
             double m = 0.0;
-            world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, k, l, m);
+            world.addParticle(ParticleType.SMOKE_NORMAL, d, e, j, 0.0, 0.0, 0.0);
         }
 
         Direction direction2 = blockState.get(EndPortalFrameBlock.FACING);
@@ -126,7 +126,7 @@ public class EnderEyeItem extends Item {
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         HitResult hitResult = this.getUseTarget(world, playerEntity, false);
         if (hitResult != null && hitResult.type == HitResult.Type.BLOCK && world.getBlockState(hitResult.getPos()).getBlock() == Blocks.END_PORTAL_FRAME) {
-            return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
         if (!world.isClient) {
@@ -146,7 +146,7 @@ public class EnderEyeItem extends Item {
             }
         }
 
-        return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
     }
 }
 

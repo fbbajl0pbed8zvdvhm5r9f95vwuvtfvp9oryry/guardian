@@ -7,9 +7,15 @@ import java.util.Comparator;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.monster.CreeperEntity;
+import net.minecraft.entity.living.mob.monster.SkeletonEntity;
+import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.Box;
 
 public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
@@ -27,7 +33,9 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this(pathFinderMobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate) {
+    public ActiveTargetGoal(
+        final PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate
+    ) {
         super(pathFinderMobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
@@ -52,6 +60,17 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                         }
 
                         d *= 0.7F * f;
+                    }
+
+                    ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.HEAD);
+                    if (itemStack != null && itemStack.getItem() == Items.SKULL) {
+                        int ix = itemStack.getDamage();
+                        boolean blx = pathFinderMobEntity instanceof SkeletonEntity && ((SkeletonEntity)pathFinderMobEntity).getType() == 0 && ix == 0;
+                        boolean bl2x = pathFinderMobEntity instanceof ZombieEntity && ix == 2;
+                        boolean bl3 = pathFinderMobEntity instanceof CreeperEntity && ix == 4;
+                        if (blx || bl2x || bl3) {
+                            d *= 0.5;
+                        }
                     }
 
                     if (livingEntity.distanceTo(ActiveTargetGoal.this.mob) > d) {

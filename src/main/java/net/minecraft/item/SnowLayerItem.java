@@ -30,44 +30,40 @@ public class SnowLayerItem extends BlockItem {
         float g,
         float h
     ) {
-        if (itemStack.size == 0) {
-            return InteractionResult.CANT_USE;
-        }
+        if (itemStack.size != 0 && playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
+            BlockState blockState = world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            BlockPos blockPos2 = blockPos;
+            if ((direction != Direction.UP || block != this.block) && !block.canBeReplaced(world, blockPos)) {
+                blockPos2 = blockPos.offset(direction);
+                blockState = world.getBlockState(blockPos2);
+                block = blockState.getBlock();
+            }
 
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
-
-        BlockState blockState = world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        BlockPos blockPos2 = blockPos;
-        if ((direction != Direction.UP || block != this.block) && !block.canBeReplaced(world, blockPos)) {
-            blockPos2 = blockPos.offset(direction);
-            blockState = world.getBlockState(blockPos2);
-            block = blockState.getBlock();
-        }
-
-        if (block == this.block) {
-            int i = blockState.get(SnowLayerBlock.LAYERS);
-            if (i <= 7) {
-                BlockState blockState2 = blockState.set(SnowLayerBlock.LAYERS, i + 1);
-                Box box = this.block.getCollisionShape(world, blockPos2, blockState2);
-                if (box != null && world.isUnobstructed(box) && world.setBlockState(blockPos2, blockState2, 2)) {
-                    world.playSound(
-                        blockPos2.getX() + 0.5F,
-                        blockPos2.getY() + 0.5F,
-                        blockPos2.getZ() + 0.5F,
-                        this.block.sounds.getPlacing(),
-                        (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                        this.block.sounds.getPitch() * 0.8F
-                    );
-                    itemStack.size--;
-                    return InteractionResult.SUCCESS;
+            if (block == this.block) {
+                int i = blockState.get(SnowLayerBlock.LAYERS);
+                if (i <= 7) {
+                    BlockState blockState2 = blockState.set(SnowLayerBlock.LAYERS, i + 1);
+                    Box box = this.block.getCollisionShape(world, blockPos2, blockState2);
+                    if (box != null && world.isUnobstructed(box) && world.setBlockState(blockPos2, blockState2, 2)) {
+                        world.playSound(
+                            blockPos2.getX() + 0.5F,
+                            blockPos2.getY() + 0.5F,
+                            blockPos2.getZ() + 0.5F,
+                            this.block.sounds.getPlacing(),
+                            (this.block.sounds.getVolume() + 1.0F) / 2.0F,
+                            this.block.sounds.getPitch() * 0.8F
+                        );
+                        itemStack.size--;
+                        return InteractionResult.SUCCESS;
+                    }
                 }
             }
-        }
 
-        return super.useOn(itemStack, playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
+            return super.useOn(itemStack, playerEntity, world, blockPos2, interactionHand, direction, f, g, h);
+        } else {
+            return InteractionResult.FAIL;
+        }
     }
 
     @Override

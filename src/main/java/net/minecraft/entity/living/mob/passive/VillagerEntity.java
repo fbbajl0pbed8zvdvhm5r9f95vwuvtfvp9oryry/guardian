@@ -48,6 +48,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.scoreboard.team.AbstractTeam;
+import net.minecraft.scoreboard.team.Team;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -673,9 +675,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
     @Override
     public Text getDisplayName() {
+        AbstractTeam abstractTeam = this.getTeam();
         String string = this.getCustomName();
         if (string != null && !string.isEmpty()) {
-            LiteralText literalText = new LiteralText(string);
+            LiteralText literalText = new LiteralText(Team.getMemberDisplayName(abstractTeam, string));
             literalText.getStyle().setHoverEvent(this.getHoverEvent());
             literalText.getStyle().setInsertion(this.getUuid().toString());
             return literalText;
@@ -725,6 +728,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             TranslatableText translatableText = new TranslatableText("entity.Villager." + string2);
             translatableText.getStyle().setHoverEvent(this.getHoverEvent());
             translatableText.getStyle().setInsertion(this.getUuid().toString());
+            if (abstractTeam != null) {
+                translatableText.getStyle().setColor(abstractTeam.getColor());
+            }
+
             return translatableText;
         } else {
             return super.getDisplayName();

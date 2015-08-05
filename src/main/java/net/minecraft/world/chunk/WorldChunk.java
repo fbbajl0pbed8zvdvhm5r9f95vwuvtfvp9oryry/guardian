@@ -604,6 +604,7 @@ public class WorldChunk {
         entity.chunkY = k;
         entity.chunkZ = this.chunkZ;
         this.entities[k].add(entity);
+        this.dirty = true;
     }
 
     public void removeEntity(Entity entity) {
@@ -620,6 +621,7 @@ public class WorldChunk {
         }
 
         this.entities[i].remove(entity);
+        this.dirty = true;
     }
 
     public boolean hasSkyAccess(BlockPos blockPos) {

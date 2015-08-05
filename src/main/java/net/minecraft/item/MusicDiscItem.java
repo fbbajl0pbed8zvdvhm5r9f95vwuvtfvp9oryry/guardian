@@ -41,19 +41,18 @@ public class MusicDiscItem extends Item {
         float h
     ) {
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.getBlock() != Blocks.JUKEBOX || blockState.get(JukeboxBlock.HAS_RECORD)) {
-            return InteractionResult.CANT_USE;
-        }
+        if (blockState.getBlock() == Blocks.JUKEBOX && !blockState.get(JukeboxBlock.HAS_RECORD)) {
+            if (!world.isClient) {
+                ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
+                world.doEvent(null, 1005, blockPos, Item.getId(this));
+                itemStack.size--;
+                playerEntity.incrementStat(Stats.RECORDS_PLAYED);
+            }
 
-        if (world.isClient) {
             return InteractionResult.SUCCESS;
+        } else {
+            return InteractionResult.PASS;
         }
-
-        ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
-        world.doEvent(null, 1005, blockPos, Item.getId(this));
-        itemStack.size--;
-        playerEntity.incrementStat(Stats.RECORDS_PLAYED);
-        return InteractionResult.SUCCESS;
     }
 
     @Environment(EnvType.CLIENT)

@@ -22,7 +22,16 @@ public class FishingRodItem extends Item {
             @Environment(EnvType.CLIENT)
             @Override
             public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
-                return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber == null ? 0.0F : 1.0F;
+                if (livingEntity == null) {
+                    return 0.0F;
+                } else {
+                    ItemStack itemStack2 = livingEntity.getItemInUse();
+                    if (itemStack2 != null && itemStack2.getItem() == Items.BOW) {
+                        return livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).fishingBobber == null ? 0.0F : 1.0F;
+                    } else {
+                        return 0.0F;
+                    }
+                }
             }
         });
     }
@@ -45,16 +54,16 @@ public class FishingRodItem extends Item {
             int i = playerEntity.fishingBobber.retrieve();
             itemStack.takeDamageAndBreak(i, playerEntity);
             playerEntity.swingArm(interactionHand);
-            return new InteractionResultHolder<>(InteractionResult.CANT_USE, itemStack);
+        } else {
+            world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+            if (!world.isClient) {
+                world.addEntity(new FishingBobberEntity(world, playerEntity));
+            }
+
+            playerEntity.swingArm(interactionHand);
+            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         }
 
-        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-        if (!world.isClient) {
-            world.addEntity(new FishingBobberEntity(world, playerEntity));
-        }
-
-        playerEntity.swingArm(interactionHand);
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 

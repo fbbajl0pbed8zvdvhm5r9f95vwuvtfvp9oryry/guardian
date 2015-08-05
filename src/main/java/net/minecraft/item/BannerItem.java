@@ -40,41 +40,33 @@ public class BannerItem extends BlockItem {
         float g,
         float h
     ) {
-        if (direction == Direction.DOWN) {
-            return InteractionResult.CANT_USE;
-        }
+        if (direction != Direction.DOWN && world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
+            blockPos = blockPos.offset(direction);
+            if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
+                return InteractionResult.FAIL;
+            }
 
-        if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
-            return InteractionResult.CANT_USE;
-        }
+            if (world.isClient) {
+                return InteractionResult.SUCCESS;
+            }
 
-        blockPos = blockPos.offset(direction);
-        if (!playerEntity.canUseItemOn(blockPos, direction, itemStack)) {
-            return InteractionResult.CANT_USE;
-        }
+            if (direction == Direction.UP) {
+                int i = MathHelper.floor((playerEntity.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
+                world.setBlockState(blockPos, Blocks.STANDING_BANNER.defaultState().set(StandingSignBlock.ROTATION, i), 3);
+            } else {
+                world.setBlockState(blockPos, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, direction), 3);
+            }
 
-        if (!Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
-            return InteractionResult.CANT_USE;
-        }
+            itemStack.size--;
+            BlockEntity blockEntity = world.getBlockEntity(blockPos);
+            if (blockEntity instanceof BannerBlockEntity) {
+                ((BannerBlockEntity)blockEntity).set(itemStack);
+            }
 
-        if (world.isClient) {
             return InteractionResult.SUCCESS;
-        }
-
-        if (direction == Direction.UP) {
-            int i = MathHelper.floor((playerEntity.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-            world.setBlockState(blockPos, Blocks.STANDING_BANNER.defaultState().set(StandingSignBlock.ROTATION, i), 3);
         } else {
-            world.setBlockState(blockPos, Blocks.WALL_BANNER.defaultState().set(WallSignBlock.FACING, direction), 3);
+            return InteractionResult.FAIL;
         }
-
-        itemStack.size--;
-        BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        if (blockEntity instanceof BannerBlockEntity) {
-            ((BannerBlockEntity)blockEntity).set(itemStack);
-        }
-
-        return InteractionResult.SUCCESS;
     }
 
     @Override
