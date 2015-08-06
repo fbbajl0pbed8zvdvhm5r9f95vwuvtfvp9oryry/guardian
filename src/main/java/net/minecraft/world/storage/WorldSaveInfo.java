@@ -79,20 +79,12 @@ public class WorldSaveInfo implements Comparable<WorldSaveInfo> {
         return StringUtils.isStringEmpty(this.versionName) ? I18n.translate("selectWorld.versionUnknown") : this.versionName;
     }
 
-    public int m_0957736() {
-        return this.versionId;
-    }
-
-    public boolean m_7133841() {
-        return this.versionSnapshot;
-    }
-
     public boolean markInWorldList() {
         return this.isOutdated() || !this.versionSnapshot;
     }
 
     public boolean isOutdated() {
-        return this.versionId > 100;
+        return this.versionId > 103;
     }
 }
 

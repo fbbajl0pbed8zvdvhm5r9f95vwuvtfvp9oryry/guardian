@@ -74,6 +74,7 @@ import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.feature.BonusChestFeature;
 import net.minecraft.world.gen.structure.LootEntry;
 import net.minecraft.world.gen.structure.StructureBox;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
@@ -934,6 +935,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     public PortalForcer getPortalForcer() {
         return this.portalForcer;
+    }
+
+    public StructureManager getStructureManager() {
+        return this.storage.getStructureManager();
     }
 
     public void addParticle(ParticleType particleType, double d, double e, double f, int i, double g, double h, double j, double k, int... is) {

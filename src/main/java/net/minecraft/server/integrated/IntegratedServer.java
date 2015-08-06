@@ -111,7 +111,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 15w32a");
+        LOGGER.info("Starting integrated minecraft server version 15w32b");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -196,6 +196,11 @@ public class IntegratedServer extends MinecraftServer {
     @Override
     public boolean broacastConsoleToOps() {
         return true;
+    }
+
+    @Override
+    protected void saveWorlds(boolean bl) {
+        super.saveWorlds(bl);
     }
 
     @Override

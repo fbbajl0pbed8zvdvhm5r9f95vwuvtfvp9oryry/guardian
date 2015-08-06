@@ -220,8 +220,17 @@ public class TitleScreen extends Screen implements ConfirmationListener {
             WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
             WorldData worldData = worldStorageSource.getData("Demo_World");
             if (worldData != null) {
-                ConfirmScreen confirmScreen = SelectWorldScreen.getDeleteWarningPrompt(this, worldData.getName(), 12);
-                this.minecraft.openScreen(confirmScreen);
+                this.minecraft
+                    .openScreen(
+                        new ConfirmScreen(
+                            this,
+                            I18n.translate("selectWorld.deleteQuestion"),
+                            "'" + worldData.getName() + "' " + I18n.translate("selectWorld.deleteWarning"),
+                            I18n.translate("selectWorld.deleteButton"),
+                            I18n.translate("gui.cancel"),
+                            12
+                        )
+                    );
             }
         }
     }
@@ -422,7 +431,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w32a";
+        String string = "Minecraft 15w32b";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }

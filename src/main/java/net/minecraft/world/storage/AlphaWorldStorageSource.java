@@ -193,5 +193,10 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         File file = new File(this.dir, string);
         return file.isDirectory();
     }
+
+    @Override
+    public File getFile(String string, String string2) {
+        return new File(new File(this.dir, string), string2);
+    }
 }
 

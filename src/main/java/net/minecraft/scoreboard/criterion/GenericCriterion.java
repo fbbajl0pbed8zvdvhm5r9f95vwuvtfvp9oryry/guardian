@@ -1,8 +1,5 @@
 package net.minecraft.scoreboard.criterion;
 
-import java.util.List;
-import net.minecraft.entity.living.player.PlayerEntity;
-
 public class GenericCriterion implements ScoreboardCriterion {
     private final String name;
 
@@ -14,11 +11,6 @@ public class GenericCriterion implements ScoreboardCriterion {
     @Override
     public String getName() {
         return this.name;
-    }
-
-    @Override
-    public int countScore(List<PlayerEntity> list) {
-        return 0;
     }
 
     @Override

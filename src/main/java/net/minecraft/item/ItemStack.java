@@ -140,12 +140,7 @@ public final class ItemStack {
     }
 
     public void readNbt(NbtCompound nbtCompound) {
-        if (nbtCompound.contains("id", 8)) {
-            this.item = Item.byKey(nbtCompound.getString("id"));
-        } else {
-            this.item = Item.byId(nbtCompound.getShort("id"));
-        }
-
+        this.item = Item.byKey(nbtCompound.getString("id"));
         this.size = nbtCompound.getByte("Count");
         this.metadata = nbtCompound.getShort("Damage");
         if (this.metadata < 0) {

@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -24,7 +25,7 @@ import net.minecraft.world.gen.structure.template.TemplateStructurePiece;
 public class EndCityPieces {
     public static final StructureManager STRUCTURE_MANAGER = new StructureManager();
     private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true);
-    private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).m_0064575(true);
+    private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
     private static final List<LootEntry> f_7861295 = Lists.newArrayList(
         new LootEntry(Items.DIAMOND, 0, 2, 7, 5),
         new LootEntry(Items.IRON_INGOT, 0, 4, 8, 10),
@@ -226,8 +227,7 @@ public class EndCityPieces {
         EndCityPieces.EndCityPiece endCityPiece, BlockPos blockPos, String string, Block.Rotation rotation, boolean bl
     ) {
         EndCityPieces.EndCityPiece endCityPiece2 = new EndCityPieces.EndCityPiece(string, endCityPiece.pos, rotation, bl);
-        BlockPos blockPos2 = endCityPiece.template
-            .findConnectionPos(endCityPiece.settings, blockPos, endCityPiece2.template, endCityPiece2.settings, BlockPos.ORIGIN);
+        BlockPos blockPos2 = endCityPiece.template.findConnectionPos(endCityPiece.settings, blockPos, endCityPiece2.settings, BlockPos.ORIGIN);
         endCityPiece2.move(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
         return endCityPiece2;
     }
@@ -302,9 +302,9 @@ public class EndCityPieces {
             StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getStructure(new Identifier("endcity/" + this.name));
             StructurePlaceSettings structurePlaceSettings;
             if (this.overwrite) {
-                structurePlaceSettings = EndCityPieces.OVERWRITE.clone().setRotation(this.rotation);
+                structurePlaceSettings = EndCityPieces.OVERWRITE.copy().setRotation(this.rotation);
             } else {
-                structurePlaceSettings = EndCityPieces.INSERT.clone().setRotation(this.rotation);
+                structurePlaceSettings = EndCityPieces.INSERT.copy().setRotation(this.rotation);
             }
 
             this.setup(structureTemplate, blockPos, structurePlaceSettings);

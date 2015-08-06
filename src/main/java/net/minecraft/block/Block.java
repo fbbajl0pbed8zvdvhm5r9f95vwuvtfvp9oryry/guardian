@@ -1422,9 +1422,16 @@ public class Block {
     }
 
     public enum Mirror {
-        NONE,
-        LEFT_RIGHT,
-        FRONT_BACK;
+        NONE("no_mirror"),
+        LEFT_RIGHT("mirror_left_right"),
+        FRONT_BACK("mirror_front_back");
+
+        private final String key;
+        private static String[] KEYS = new String[values().length];
+
+        Mirror(String string) {
+            this.key = string;
+        }
 
         public int apply(int i, int j) {
             int k = j / 2;
@@ -1472,6 +1479,14 @@ public class Block {
                     return direction;
             }
         }
+
+        static {
+            int i = 0;
+
+            for (Block.Mirror mirror : values()) {
+                KEYS[i++] = mirror.key;
+            }
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1482,10 +1497,17 @@ public class Block {
     }
 
     public enum Rotation {
-        NONE,
-        CLOCKWISE_90,
-        CLOCKWISE_180,
-        COUNTERCLOCKWISE_90;
+        NONE("rotate_0"),
+        CLOCKWISE_90("rotate_90"),
+        CLOCKWISE_180("rotate_180"),
+        COUNTERCLOCKWISE_90("rotate_270");
+
+        private final String key;
+        private static String[] KEYS = new String[values().length];
+
+        Rotation(String string) {
+            this.key = string;
+        }
 
         public Block.Rotation apply(Block.Rotation rotation) {
             switch (rotation) {
@@ -1554,6 +1576,14 @@ public class Block {
                     return (i + j * 3 / 4) % j;
                 default:
                     return i;
+            }
+        }
+
+        static {
+            int i = 0;
+
+            for (Block.Rotation rotation : values()) {
+                KEYS[i++] = rotation.key;
             }
         }
     }

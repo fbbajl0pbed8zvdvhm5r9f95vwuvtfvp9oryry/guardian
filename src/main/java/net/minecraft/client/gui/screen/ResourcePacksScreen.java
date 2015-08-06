@@ -2,8 +2,6 @@ package net.minecraft.client.gui.screen;
 
 import com.google.common.collect.Lists;
 import java.io.File;
-import java.io.IOException;
-import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -15,16 +13,12 @@ import net.minecraft.client.gui.screen.resourcepack.DefaultResourcePackEntry;
 import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
+import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.pack.ResourcePacks;
-import net.minecraft.util.Utils;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.lwjgl.Sys;
 
 @Environment(EnvType.CLIENT)
 public class ResourcePacksScreen extends Screen {
-    private static final Logger LOGGER = LogManager.getLogger();
     private final Screen parent;
     private List<ResourcePackEntry> availablePacks;
     private List<ResourcePackEntry> appliedPacks;
@@ -95,41 +89,7 @@ public class ResourcePacksScreen extends Screen {
         if (buttonWidget.active) {
             if (buttonWidget.id == 2) {
                 File file = this.minecraft.getResourcePacks().getDirectory();
-                String string = file.getAbsolutePath();
-                if (Utils.getOS() == Utils.OS.MACOS) {
-                    try {
-                        LOGGER.info(string);
-                        Runtime.getRuntime().exec(new String[]{"/usr/bin/open", string});
-                        return;
-                    } catch (IOException iOException) {
-                        LOGGER.error("Couldn't open file", iOException);
-                    }
-                } else if (Utils.getOS() == Utils.OS.WINDOWS) {
-                    String string2 = String.format("cmd.exe /C start \"Open file\" \"%s\"", string);
-
-                    try {
-                        Runtime.getRuntime().exec(string2);
-                        return;
-                    } catch (IOException iOException2) {
-                        LOGGER.error("Couldn't open file", iOException2);
-                    }
-                }
-
-                boolean bl = false;
-
-                try {
-                    Class<?> class_ = Class.forName("java.awt.Desktop");
-                    Object object = class_.getMethod("getDesktop").invoke(null);
-                    class_.getMethod("browse", URI.class).invoke(object, file.toURI());
-                } catch (Throwable throwable) {
-                    LOGGER.error("Couldn't open link", throwable);
-                    bl = true;
-                }
-
-                if (bl) {
-                    LOGGER.info("Opening via system class!");
-                    Sys.openURL("file://" + string);
-                }
+                GLX.openFolder(file);
             } else if (buttonWidget.id == 1) {
                 if (this.changed) {
                     List<ResourcePacks.Entry> list = Lists.newArrayList();

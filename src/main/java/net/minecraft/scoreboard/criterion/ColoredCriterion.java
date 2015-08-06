@@ -1,7 +1,5 @@
 package net.minecraft.scoreboard.criterion;
 
-import java.util.List;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.Formatting;
 
 public class ColoredCriterion implements ScoreboardCriterion {
@@ -15,11 +13,6 @@ public class ColoredCriterion implements ScoreboardCriterion {
     @Override
     public String getName() {
         return this.name;
-    }
-
-    @Override
-    public int countScore(List<PlayerEntity> list) {
-        return 0;
     }
 
     @Override

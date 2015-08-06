@@ -971,12 +971,17 @@ public abstract class MobEntity extends LivingEntity {
             equipmentSlot = EquipmentSlot.FEET;
         }
 
-        if (itemStack != null && getEquipmentSlot(itemStack) != equipmentSlot && equipmentSlot != EquipmentSlot.HEAD) {
+        if (itemStack != null && !isValidSlotForItem(equipmentSlot, itemStack) && equipmentSlot != EquipmentSlot.HEAD) {
             return false;
         }
 
         this.setEquipment(equipmentSlot, itemStack);
         return true;
+    }
+
+    public static boolean isValidSlotForItem(EquipmentSlot equipmentSlot, ItemStack itemStack) {
+        EquipmentSlot equipmentSlot2 = getEquipmentSlot(itemStack);
+        return equipmentSlot2 == equipmentSlot || equipmentSlot2 == EquipmentSlot.MAIN_HAND && equipmentSlot == EquipmentSlot.OFF_HAND;
     }
 
     @Override

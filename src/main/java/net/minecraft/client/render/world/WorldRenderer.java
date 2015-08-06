@@ -611,18 +611,23 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     public String getChunkDebugInfo() {
         int i = this.chunkStorage.chunks.length;
-        int j = 0;
+        int j = this.countRenderedChunks();
+        return String.format(
+            "C: %d/%d %sD: %d, %s", j, i, this.minecraft.smartCull ? "(s) " : "", this.lastViewDistance, this.chunkRenderDispatcher.getChunkDebugInfo()
+        );
+    }
+
+    protected int countRenderedChunks() {
+        int i = 0;
 
         for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
             CompiledChunk compiledChunk = renderChunkInfo.chunk.compiled;
             if (compiledChunk != CompiledChunk.UNCOMPILED && !compiledChunk.isEmpty()) {
-                j++;
+                i++;
             }
         }
 
-        return String.format(
-            "C: %d/%d %sD: %d, %s", j, i, this.minecraft.smartCull ? "(s) " : "", this.lastViewDistance, this.chunkRenderDispatcher.getChunkDebugInfo()
-        );
+        return i;
     }
 
     public String getEntityDebugInfo() {
@@ -2136,6 +2141,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         } else {
             this.miningProgress.remove(i);
         }
+    }
+
+    public boolean hasRenderedAllChunks() {
+        return this.dirtyChunks.isEmpty() && this.chunkRenderDispatcher.isQueueEmpty();
     }
 
     public void onViewChanged() {

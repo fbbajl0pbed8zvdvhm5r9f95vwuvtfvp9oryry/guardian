@@ -87,6 +87,7 @@ public class TargetSelector {
                     list3.addAll(getTeamPredicates(map));
                     list3.addAll(getScoreboardPredicates(map));
                     list3.addAll(getNamePredicates(map));
+                    list3.addAll(getNbtPredicates(map));
                     list3.addAll(getDistancePredicates(map, blockPos));
                     list3.addAll(getRotationPredicates(map));
                     list2.addAll(select(map, class_, list3, string2, world, blockPos));
@@ -277,6 +278,26 @@ public class TargetSelector {
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
                     return entity.getName().equals(string2) != bl;
+                }
+            });
+        }
+
+        return list;
+    }
+
+    private static List<Predicate<Entity>> getNbtPredicates(Map<String, String> map) {
+        List<Predicate<Entity>> list = Lists.newArrayList();
+        String string = getArg(map, "tag");
+        final boolean bl = string != null && string.startsWith("!");
+        if (bl) {
+            string = string.substring(1);
+        }
+
+        if (string != null) {
+            final String string2 = string;
+            list.add(new Predicate<Entity>() {
+                public boolean apply(Entity entity) {
+                    return entity.getCommandTags().contains(string2) != bl;
                 }
             });
         }

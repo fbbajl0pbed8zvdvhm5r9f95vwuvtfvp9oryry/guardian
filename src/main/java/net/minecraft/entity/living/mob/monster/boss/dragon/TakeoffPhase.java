@@ -54,9 +54,8 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
         this.path = this.dragon.findPath(i, j, null);
         if (this.path != null) {
             this.path.advance();
+            this.followPath();
         }
-
-        this.followPath();
     }
 
     private void followPath() {

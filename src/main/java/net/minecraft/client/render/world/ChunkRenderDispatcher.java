@@ -211,5 +211,9 @@ public class ChunkRenderDispatcher {
             }
         }
     }
+
+    public boolean isQueueEmpty() {
+        return this.pendingTasks.isEmpty() && this.pendingUploads.isEmpty();
+    }
 }
 
