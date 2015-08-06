@@ -7,6 +7,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 @Environment(EnvType.CLIENT)
@@ -54,6 +55,11 @@ public class EmptyWorldStorage implements WorldStorage {
 
     @Override
     public File getDirectory() {
+        return null;
+    }
+
+    @Override
+    public StructureManager getStructureManager() {
         return null;
     }
 }

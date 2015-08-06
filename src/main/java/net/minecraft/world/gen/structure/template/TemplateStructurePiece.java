@@ -3,6 +3,7 @@ package net.minecraft.world.gen.structure.template;
 import java.util.Map;
 import java.util.Random;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -13,7 +14,7 @@ import net.minecraft.world.gen.structure.StructurePiece;
 public abstract class TemplateStructurePiece extends StructurePiece {
     private static final StructurePlaceSettings DEFAULT_SETTINGS = new StructurePlaceSettings();
     protected StructureTemplate template;
-    protected StructurePlaceSettings settings = DEFAULT_SETTINGS.setIgnoreEntities(true).m_02937164(true);
+    protected StructurePlaceSettings settings = DEFAULT_SETTINGS.setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
     protected BlockPos pos;
 
     public TemplateStructurePiece() {

@@ -16,17 +16,19 @@ public class EnderDragonPhaseManager {
     }
 
     public void setPhase(EnderDragonPhase enderDragonPhase) {
-        if (this.currentPhase != null) {
-            this.currentPhase.end();
-        }
+        if (this.currentPhase == null || enderDragonPhase != this.currentPhase.getPhase()) {
+            if (this.currentPhase != null) {
+                this.currentPhase.end();
+            }
 
-        this.currentPhase = this.getPhase(enderDragonPhase);
-        if (!this.dragon.world.isClient) {
-            this.dragon.getSyncedData().update(EnderDragonEntity.PHASE_TYPE, (byte)enderDragonPhase.getId());
-        }
+            this.currentPhase = this.getPhase(enderDragonPhase);
+            if (!this.dragon.world.isClient) {
+                this.dragon.getSyncedData().update(EnderDragonEntity.PHASE_TYPE, (byte)enderDragonPhase.getId());
+            }
 
-        LOGGER.debug("Dragon is now in phase {} on the {}", enderDragonPhase, this.dragon.world.isClient ? "client" : "server");
-        this.currentPhase.start();
+            LOGGER.debug("Dragon is now in phase {} on the {}", enderDragonPhase, this.dragon.world.isClient ? "client" : "server");
+            this.currentPhase.start();
+        }
     }
 
     public EnderDragonPhaseInstance getCurrentPhase() {

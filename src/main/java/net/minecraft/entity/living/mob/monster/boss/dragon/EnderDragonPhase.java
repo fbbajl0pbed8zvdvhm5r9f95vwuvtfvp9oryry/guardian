@@ -15,6 +15,7 @@ public class EnderDragonPhase<T extends EnderDragonPhaseInstance> {
     public static final EnderDragonPhase<SittingScanningPhase> SITTING_SCANNING = register(SittingScanningPhase.class, "SittingScanning");
     public static final EnderDragonPhase<SittingAttackingPhase> SITTING_ATTACKING = register(SittingAttackingPhase.class, "SittingAttacking");
     public static final EnderDragonPhase<ChargingPlayerPhase> CHARGING_PLAYER = register(ChargingPlayerPhase.class, "ChargingPlayer");
+    public static final EnderDragonPhase<DyingPhase> DYING = register(DyingPhase.class, "Dying");
     private final Class<? extends EnderDragonPhaseInstance> type;
     private final int id;
     private final String key;

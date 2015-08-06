@@ -44,7 +44,7 @@ public class StructureTemplate {
         return this.author;
     }
 
-    public void fill(World world, BlockPos blockPos, BlockPos blockPos2, boolean bl) {
+    public void fill(World world, BlockPos blockPos, BlockPos blockPos2, boolean bl, Block block) {
         if (blockPos2.getX() >= 1 && blockPos2.getY() >= 1 && blockPos2.getZ() >= 1) {
             BlockPos blockPos3 = blockPos.add(blockPos2).add(-1, -1, -1);
             List<StructureTemplate.StructureBlock> list = Lists.newArrayList();
@@ -61,18 +61,20 @@ public class StructureTemplate {
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos4, blockPos5)) {
                 BlockPos blockPos6 = mutable.subtract(blockPos4);
                 BlockState blockState = world.getBlockState(mutable);
-                BlockEntity blockEntity = world.getBlockEntity(mutable);
-                if (blockEntity != null) {
-                    NbtCompound nbtCompound = new NbtCompound();
-                    blockEntity.writeNbt(nbtCompound);
-                    nbtCompound.remove("x");
-                    nbtCompound.remove("y");
-                    nbtCompound.remove("z");
-                    list2.add(new StructureTemplate.StructureBlock(blockPos6, blockState, nbtCompound));
-                } else if (!blockState.getBlock().isOpaque() && !blockState.getBlock().isCube()) {
-                    list3.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
-                } else {
-                    list.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
+                if (block == null || block != blockState.getBlock()) {
+                    BlockEntity blockEntity = world.getBlockEntity(mutable);
+                    if (blockEntity != null) {
+                        NbtCompound nbtCompound = new NbtCompound();
+                        blockEntity.writeNbt(nbtCompound);
+                        nbtCompound.remove("x");
+                        nbtCompound.remove("y");
+                        nbtCompound.remove("z");
+                        list2.add(new StructureTemplate.StructureBlock(blockPos6, blockState, nbtCompound));
+                    } else if (!blockState.getBlock().isOpaque() && !blockState.getBlock().isCube()) {
+                        list3.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
+                    } else {
+                        list.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
+                    }
                 }
             }
 
@@ -99,7 +101,7 @@ public class StructureTemplate {
         for (Entity entity : list) {
             Vec3d vec3d = new Vec3d(entity.x - blockPos.getX(), entity.y - blockPos.getY(), entity.z - blockPos.getZ());
             NbtCompound nbtCompound = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound);
+            entity.writeNbtIfNotMount(nbtCompound, true);
             BlockPos blockPos3;
             if (entity instanceof PaintingEntity) {
                 blockPos3 = ((PaintingEntity)entity).getBlockPos().subtract(blockPos);
@@ -116,7 +118,7 @@ public class StructureTemplate {
         StructureBox structureBox = structurePlaceSettings.getBox();
 
         for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
-            BlockPos blockPos2 = this.calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
+            BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
                 BlockState blockState = structureBlock.state;
                 if (blockState.getBlock() == Blocks.STRUCTURE_BLOCK && structureBlock.nbt != null) {
@@ -132,19 +134,15 @@ public class StructureTemplate {
     }
 
     public BlockPos findConnectionPos(
-        StructurePlaceSettings structurePlaceSettings,
-        BlockPos blockPos,
-        StructureTemplate structureTemplate,
-        StructurePlaceSettings structurePlaceSettings2,
-        BlockPos blockPos2
+        StructurePlaceSettings structurePlaceSettings, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings2, BlockPos blockPos2
     ) {
-        BlockPos blockPos3 = this.calculateRelativePos(structurePlaceSettings, blockPos);
-        BlockPos blockPos4 = structureTemplate.calculateRelativePos(structurePlaceSettings2, blockPos2);
+        BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, blockPos);
+        BlockPos blockPos4 = calculateRelativePos(structurePlaceSettings2, blockPos2);
         return blockPos3.subtract(blockPos4);
     }
 
-    public BlockPos calculateRelativePos(StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
-        return this.transform(blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation());
+    public static BlockPos calculateRelativePos(StructurePlaceSettings structurePlaceSettings, BlockPos blockPos) {
+        return transform(blockPos, structurePlaceSettings.getMirror(), structurePlaceSettings.getRotation());
     }
 
     public void placeInChunk(World world, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
@@ -154,16 +152,16 @@ public class StructureTemplate {
 
     public void place(World world, BlockPos blockPos, StructurePlaceSettings structurePlaceSettings) {
         if (!this.blocks.isEmpty() && this.size.getX() >= 1 && this.size.getY() >= 1 && this.size.getZ() >= 1) {
+            Block block = structurePlaceSettings.getIgnoredBlock();
             StructureBox structureBox = structurePlaceSettings.getBox();
 
             for (StructureTemplate.StructureBlock structureBlock : this.blocks) {
-                Block block = structureBlock.state.getBlock();
-                if ((!structurePlaceSettings.getIgnoredBlock() || block != Blocks.AIR)
-                    && (!structurePlaceSettings.removeStructureBlocks() || block != Blocks.STRUCTURE_BLOCK)) {
-                    BlockPos blockPos2 = this.calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
+                Block block2 = structureBlock.state.getBlock();
+                if ((block == null || block != block2) && (!structurePlaceSettings.removeStructureBlocks() || block2 != Blocks.STRUCTURE_BLOCK)) {
+                    BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos2)) {
-                        BlockState blockState = block.mirror(structureBlock.state, structurePlaceSettings.getMirror());
-                        BlockState blockState2 = block.rotate(blockState, structurePlaceSettings.getRotation());
+                        BlockState blockState = block2.mirror(structureBlock.state, structurePlaceSettings.getMirror());
+                        BlockState blockState2 = block2.rotate(blockState, structurePlaceSettings.getRotation());
                         if (structureBlock.nbt != null) {
                             BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                             if (blockEntity != null) {
@@ -189,8 +187,8 @@ public class StructureTemplate {
             }
 
             for (StructureTemplate.StructureBlock structureBlock2 : this.blocks) {
-                if (!structurePlaceSettings.getIgnoredBlock() || structureBlock2.state.getBlock() != Blocks.AIR) {
-                    BlockPos blockPos3 = this.calculateRelativePos(structurePlaceSettings, structureBlock2.pos).add(blockPos);
+                if (block == null || block != structureBlock2.state.getBlock()) {
+                    BlockPos blockPos3 = calculateRelativePos(structurePlaceSettings, structureBlock2.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos3)) {
                         world.onBlockChanged(blockPos3, structureBlock2.state.getBlock());
                         if (structureBlock2.nbt != null) {
@@ -211,10 +209,10 @@ public class StructureTemplate {
 
     private void placeEntities(World world, BlockPos blockPos, Block.Mirror mirror, Block.Rotation rotation, StructureBox structureBox) {
         for (StructureTemplate.StructureEntity structureEntity : this.entities) {
-            BlockPos blockPos2 = this.transform(structureEntity.blockPos, mirror, rotation).add(blockPos);
+            BlockPos blockPos2 = transform(structureEntity.blockPos, mirror, rotation).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
                 NbtCompound nbtCompound = structureEntity.nbt;
-                Vec3d vec3d = this.transform(structureEntity.pos, mirror, rotation);
+                Vec3d vec3d = transform(structureEntity.pos, mirror, rotation);
                 Vec3d vec3d2 = vec3d.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 NbtList nbtList = new NbtList();
                 nbtList.addElement(new NbtDouble(vec3d2.x));
@@ -260,7 +258,7 @@ public class StructureTemplate {
         }
     }
 
-    private BlockPos transform(BlockPos blockPos, Block.Mirror mirror, Block.Rotation rotation) {
+    private static BlockPos transform(BlockPos blockPos, Block.Mirror mirror, Block.Rotation rotation) {
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();
@@ -288,7 +286,7 @@ public class StructureTemplate {
         }
     }
 
-    private Vec3d transform(Vec3d vec3d, Block.Mirror mirror, Block.Rotation rotation) {
+    private static Vec3d transform(Vec3d vec3d, Block.Mirror mirror, Block.Rotation rotation) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;

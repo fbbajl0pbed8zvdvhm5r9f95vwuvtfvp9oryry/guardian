@@ -67,7 +67,7 @@ public class ArmorStandItem extends Item {
             NbtCompound nbtCompound = itemStack.getNbt();
             if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
                 NbtCompound nbtCompound2 = new NbtCompound();
-                armorStandEntity.writeNbtIfNotMount(nbtCompound2);
+                armorStandEntity.writeNbtWithoutId(nbtCompound2);
                 nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
                 armorStandEntity.readNbt(nbtCompound2);
             }

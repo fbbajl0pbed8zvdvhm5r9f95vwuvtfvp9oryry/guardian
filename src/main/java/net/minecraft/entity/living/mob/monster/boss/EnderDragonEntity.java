@@ -448,9 +448,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             float g = this.getHealth();
             this.damageDragon(damageSource, f);
             if (this.getHealth() <= 0.0F && !this.phaseManager.getCurrentPhase().isSitting()) {
-                LOGGER.debug("Dragon died whilst in the air, ignoring damage and going in to land");
                 this.setHealth(1.0F);
-                this.phaseManager.setPhase(EnderDragonPhase.LANDING_APPROACH);
+                this.phaseManager.setPhase(EnderDragonPhase.DYING);
             }
 
             if (this.phaseManager.getCurrentPhase().isSitting()) {

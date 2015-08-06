@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
+import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -51,6 +52,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldSettings;
 import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
@@ -690,6 +692,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.abilities.flying = false;
             this.syncAbilities();
         }
+    }
+
+    public boolean m_48408566() {
+        PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
+        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.CREATIVE;
     }
 }
 

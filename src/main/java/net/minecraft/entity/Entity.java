@@ -2,8 +2,10 @@ package net.minecraft.entity;
 
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
@@ -32,6 +34,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtDouble;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.MinecraftServer;
@@ -141,18 +144,7 @@ public abstract class Entity implements CommandSource {
     private final CommandResults commandResults;
     private final List<ItemStack> EMPTY_LIST;
     protected boolean isGlowing;
-
-    public int getNetworkId() {
-        return this.networkId;
-    }
-
-    public void setNetworkId(int i) {
-        this.networkId = i;
-    }
-
-    public void discard() {
-        this.remove();
-    }
+    private final Set<String> commandTags;
 
     public Entity(World world) {
         this.networkId = nextNetworkId++;
@@ -167,6 +159,7 @@ public abstract class Entity implements CommandSource {
         this.uuid = MathHelper.nextUuid(this.random);
         this.commandResults = new CommandResults();
         this.EMPTY_LIST = Lists.newArrayList();
+        this.commandTags = Sets.newHashSet();
         this.world = world;
         this.setPosition(0.0, 0.0, 0.0);
         if (world != null) {
@@ -180,6 +173,22 @@ public abstract class Entity implements CommandSource {
         this.syncedData.register(CUSTOM_NAME, "");
         this.syncedData.register(SILENT, Byte.valueOf((byte)0));
         this.registerSyncedData();
+    }
+
+    public int getNetworkId() {
+        return this.networkId;
+    }
+
+    public void setNetworkId(int i) {
+        this.networkId = i;
+    }
+
+    public Set<String> getCommandTags() {
+        return this.commandTags;
+    }
+
+    public void discard() {
+        this.remove();
     }
 
     protected abstract void registerSyncedData();
@@ -1108,9 +1117,9 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
+    public boolean writeNbtIfNotMount(NbtCompound nbtCompound, boolean bl) {
         String string = this.getTypeId();
-        if (!this.removed && string != null && this.rider == null && this.inChunk) {
+        if (!this.removed && string != null && this.rider == null && (!bl || this.inChunk)) {
             nbtCompound.putString("id", string);
             this.writeNbtWithoutId(nbtCompound);
             return true;
@@ -1121,7 +1130,7 @@ public abstract class Entity implements CommandSource {
 
     public void writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
-            nbtCompound.putInt("DataVersion", 100);
+            nbtCompound.putInt("DataVersion", 103);
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
             nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
             nbtCompound.put("Rotation", this.toNbtList(this.yaw, this.pitch));
@@ -1148,6 +1157,16 @@ public abstract class Entity implements CommandSource {
 
             if (this.isGlowing) {
                 nbtCompound.putBoolean("Glowing", this.isGlowing);
+            }
+
+            if (this.commandTags.size() > 0) {
+                NbtList nbtList = new NbtList();
+
+                for (String string : this.commandTags) {
+                    nbtList.addElement(new NbtString(string));
+                }
+
+                nbtCompound.put("Tags", nbtList);
             }
 
             this.writeCustomNbt(nbtCompound);
@@ -1216,6 +1235,15 @@ public abstract class Entity implements CommandSource {
             this.commandResults.readNbt(nbtCompound);
             this.setSilent(nbtCompound.getBoolean("Silent"));
             this.isGlowing = nbtCompound.getBoolean("Glowing");
+            if (nbtCompound.contains("Tags", 9)) {
+                this.commandTags.clear();
+                NbtList nbtList4 = nbtCompound.getList("Tags", 8);
+
+                for (int i = 0; i < nbtList4.size(); i++) {
+                    this.commandTags.add(nbtList4.getString(i));
+                }
+            }
+
             this.readCustomNbt(nbtCompound);
             if (this.shouldSetPositionOnLoad()) {
                 this.setPosition(this.x, this.y, this.z);

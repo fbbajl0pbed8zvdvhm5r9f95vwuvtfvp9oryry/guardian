@@ -133,6 +133,8 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     protected final Queue<FutureTask<?>> pendingEvents;
     private Thread thread;
     private long nextTickTime;
+    @Environment(EnvType.CLIENT)
+    private boolean hasIcon;
 
     @Environment(EnvType.CLIENT)
     public MinecraftServer(Proxy proxy, File file) {
@@ -344,7 +346,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.progress = 0;
     }
 
-    protected void saveWorlds(boolean bl) {
+    public void saveWorlds(boolean bl) {
         if (!this.stopping) {
             for (ServerWorld serverWorld : this.worlds) {
                 if (serverWorld != null) {
@@ -416,7 +418,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w32a", 52));
+                this.status.setVersion(new ServerStatus.Version("15w32b", 53));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -489,8 +491,12 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         instance = this;
     }
 
-    private void setStatus(ServerStatus serverStatus) {
+    public void setStatus(ServerStatus serverStatus) {
         File file = this.getFile("server-icon.png");
+        if (!file.exists()) {
+            file = this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
+        }
+
         if (file.isFile()) {
             ByteBuf byteBuf = Unpooled.buffer();
 
@@ -511,6 +517,17 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
 
     public File getRunDir() {
         return new File(".");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasIcon() {
+        this.hasIcon = this.hasIcon || this.getIcon().isFile();
+        return this.hasIcon;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public File getIcon() {
+        return this.getWorldStorageSource().getFile(this.getWorldSaveName(), "icon.png");
     }
 
     protected void onServerCrashed(CrashReport crashReport) {
@@ -767,7 +784,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w32a";
+        return "15w32b";
     }
 
     public int getPlayerCount() {

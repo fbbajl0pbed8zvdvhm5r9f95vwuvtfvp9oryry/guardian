@@ -14,6 +14,7 @@ import net.minecraft.unmapped.C_51585008;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.exception.SessionLockException;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -25,6 +26,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final File dataDir;
     private final long startTime = MinecraftServer.getTimeMillis();
     private final String name;
+    private final StructureManager structureManager;
 
     public AlphaWorldStorage(File file, String string, boolean bl) {
         this.dir = new File(file, string);
@@ -35,6 +37,9 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         this.name = string;
         if (bl) {
             this.playerDataDir.mkdirs();
+            this.structureManager = new StructureManager(new File(this.dir, "structures").toString());
+        } else {
+            this.structureManager = null;
         }
 
         this.writeSessionLock();
@@ -203,6 +208,11 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     @Override
     public String getName() {
         return this.name;
+    }
+
+    @Override
+    public StructureManager getStructureManager() {
+        return this.structureManager;
     }
 }
 

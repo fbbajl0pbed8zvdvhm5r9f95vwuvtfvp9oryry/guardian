@@ -4,7 +4,6 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
 import com.mojang.authlib.GameProfile;
 import io.netty.buffer.Unpooled;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
@@ -109,6 +108,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private final List<Integer> removedEntities = Lists.newLinkedList();
     private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
+    private int lastFoodScore = Integer.MIN_VALUE;
+    private int lastAirScore = Integer.MIN_VALUE;
+    private int lastXpScore = Integer.MIN_VALUE;
     private float lastHealth = -1.0E8F;
     private int lastHungerLevel = -99999999;
     private boolean wasHungry = true;
@@ -309,10 +311,22 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
             if (this.getHealth() + this.getAbsorption() != this.completeHealth) {
                 this.completeHealth = this.getHealth() + this.getAbsorption();
+                this.updateScores(ScoreboardCriterion.HEALTH, MathHelper.ceil(this.completeHealth));
+            }
 
-                for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(ScoreboardCriterion.HEALTH)) {
-                    this.getScoreboard().getScore(this.getName(), scoreboardObjective).setToTotalOf(Arrays.asList(this));
-                }
+            if (this.hungerManager.getFoodLevel() != this.lastFoodScore) {
+                this.lastFoodScore = this.hungerManager.getFoodLevel();
+                this.updateScores(ScoreboardCriterion.FOOD, MathHelper.ceil(this.lastFoodScore));
+            }
+
+            if (this.getBreath() != this.lastAirScore) {
+                this.lastAirScore = this.getBreath();
+                this.updateScores(ScoreboardCriterion.AIR, MathHelper.ceil(this.lastAirScore));
+            }
+
+            if (this.xp != this.lastXpScore) {
+                this.lastXpScore = this.xp;
+                this.updateScores(ScoreboardCriterion.XP, MathHelper.ceil(this.lastXpScore));
             }
 
             if (this.xp != this.lastSentXp) {
@@ -328,6 +342,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             CrashReportCategory crashReportCategory = crashReport.addCategory("Player being ticked");
             this.populateCrashReport(crashReportCategory);
             throw new CrashException(crashReport);
+        }
+    }
+
+    private void updateScores(ScoreboardCriterion scoreboardCriterion, int i) {
+        for (ScoreboardObjective scoreboardObjective : this.getScoreboard().getObjectives(scoreboardCriterion)) {
+            ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
+            scoreboardScore.set(i);
         }
     }
 

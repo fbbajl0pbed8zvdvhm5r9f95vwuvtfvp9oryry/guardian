@@ -201,7 +201,25 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
+    @Override
+    public void setPosition(double d, double e, double f) {
+        super.setPosition(d, e, f);
+        if (this.syncedData != null) {
+            BlockPos blockPos = this.syncedData.getBlockPos(POSITION);
+            BlockPos blockPos2 = new BlockPos(d, e, f);
+            if (!blockPos2.equals(blockPos)) {
+                this.syncedData.update(POSITION, blockPos2);
+                this.syncedData.update(PEEK_DELAY, (byte)0);
+                this.velocityDirty = true;
+            }
+        }
+    }
+
     protected boolean tryTeleport() {
+        if (this.isNoAi()) {
+            return true;
+        }
+
         BlockPos blockPos = new BlockPos(this);
 
         for (int i = 0; i < 5; i++) {

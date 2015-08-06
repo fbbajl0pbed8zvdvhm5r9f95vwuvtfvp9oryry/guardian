@@ -126,7 +126,7 @@ public abstract class MobSpawner {
     private Entity prepareEntityForSpawning(Entity entity, boolean bl) {
         if (this.getNextEntry() != null) {
             NbtCompound nbtCompound = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound);
+            entity.writeNbtIfNotMount(nbtCompound, false);
 
             for (String string : this.getNextEntry().properties.getKeys()) {
                 NbtElement nbtElement = this.getNextEntry().properties.get(string);
@@ -145,7 +145,7 @@ public abstract class MobSpawner {
                 Entity entity3 = Entities.createSilently(nbtCompound2.getString("id"), entity.world);
                 if (entity3 != null) {
                     NbtCompound nbtCompound3 = new NbtCompound();
-                    entity3.writeNbtIfNotMount(nbtCompound3);
+                    entity3.writeNbtIfNotMount(nbtCompound3, false);
 
                     for (String string2 : nbtCompound2.getKeys()) {
                         NbtElement nbtElement2 = nbtCompound2.get(string2);

@@ -1,8 +1,6 @@
 package net.minecraft.scoreboard;
 
 import java.util.Comparator;
-import java.util.List;
-import net.minecraft.entity.living.player.PlayerEntity;
 
 public class ScoreboardScore {
     public static final Comparator<ScoreboardScore> COMPARATOR = new Comparator<ScoreboardScore>() {
@@ -83,10 +81,6 @@ public class ScoreboardScore {
 
     public void setLocked(boolean bl) {
         this.locked = bl;
-    }
-
-    public void setToTotalOf(List<PlayerEntity> list) {
-        this.set(this.objective.getCriterion().countScore(list));
     }
 }
 

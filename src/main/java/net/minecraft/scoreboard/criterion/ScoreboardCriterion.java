@@ -1,9 +1,7 @@
 package net.minecraft.scoreboard.criterion;
 
 import com.google.common.collect.Maps;
-import java.util.List;
 import java.util.Map;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.text.Formatting;
 
 public interface ScoreboardCriterion {
@@ -14,6 +12,9 @@ public interface ScoreboardCriterion {
     ScoreboardCriterion PLAYER_KILL_COUNT = new GenericCriterion("playerKillCount");
     ScoreboardCriterion TOTAL_KILL_COUNT = new GenericCriterion("totalKillCount");
     ScoreboardCriterion HEALTH = new HealthCriterion("health");
+    ScoreboardCriterion FOOD = new ReadOnlyCriterion("food");
+    ScoreboardCriterion AIR = new ReadOnlyCriterion("air");
+    ScoreboardCriterion XP = new ReadOnlyCriterion("xp");
     ScoreboardCriterion[] TEAM_KILL_BY_COLOR = new ScoreboardCriterion[]{
         new ColoredCriterion("teamkill.", Formatting.BLACK),
         new ColoredCriterion("teamkill.", Formatting.DARK_BLUE),
@@ -52,8 +53,6 @@ public interface ScoreboardCriterion {
     };
 
     String getName();
-
-    int countScore(List<PlayerEntity> list);
 
     boolean isReadOnly();
 

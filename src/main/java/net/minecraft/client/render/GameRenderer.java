@@ -3,12 +3,15 @@ package net.minecraft.client.render;
 import com.google.common.base.Predicate;
 import com.google.common.base.Predicates;
 import com.google.gson.JsonSyntaxException;
+import java.awt.Graphics;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.Buffer;
 import java.nio.FloatBuffer;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.Callable;
+import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.BedBlock;
@@ -18,6 +21,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.ParticleManager;
+import net.minecraft.client.Screenshot;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.platform.GLX;
@@ -99,6 +103,7 @@ public class GameRenderer implements ResourceReloadListener {
     private boolean thiccFog;
     private boolean newCamPitch = true;
     private boolean renderBlockOutline = true;
+    private long f_39012282;
     private long lastActiveTime = Minecraft.getTime();
     private long lastWorldRenderTime;
     private final DynamicTexture lightmapTexture;
@@ -866,6 +871,13 @@ public class GameRenderer implements ResourceReloadListener {
                 long t = System.nanoTime() - l;
                 long u = Math.max(1000000000 / s / 4 - t, 0L);
                 this.renderWorld(f, System.nanoTime() + u);
+                if (this.minecraft.isSingleplayer() && this.f_39012282 < Minecraft.getTime() - 1000L) {
+                    this.f_39012282 = Minecraft.getTime();
+                    if (!this.minecraft.getServer().hasIcon()) {
+                        this.takeScreenshotForServerIcon();
+                    }
+                }
+
                 if (GLX.usePostProcess) {
                     this.minecraft.worldRenderer.renderEntityOutlines();
                     if (this.shaderEffect != null && this.shadersEnabled) {
@@ -932,6 +944,34 @@ public class GameRenderer implements ResourceReloadListener {
                     );
                     throw new CrashException(crashReport);
                 }
+            }
+        }
+    }
+
+    private void takeScreenshotForServerIcon() {
+        if (this.minecraft.worldRenderer.countRenderedChunks() > 10
+            && this.minecraft.worldRenderer.hasRenderedAllChunks()
+            && !this.minecraft.getServer().hasIcon()) {
+            BufferedImage bufferedImage = Screenshot.take(this.minecraft.width, this.minecraft.height, this.minecraft.getRenderTarget());
+            int i = bufferedImage.getWidth();
+            int j = bufferedImage.getHeight();
+            int k = 0;
+            int l = 0;
+            if (i > j) {
+                k = (i - j) / 2;
+                i = j;
+            } else {
+                l = (j - i) / 2;
+            }
+
+            try {
+                BufferedImage bufferedImage2 = new BufferedImage(64, 64, 1);
+                Graphics graphics = bufferedImage2.createGraphics();
+                graphics.drawImage(bufferedImage, 0, 0, 64, 64, k, l, k + i, l + i, null);
+                graphics.dispose();
+                ImageIO.write(bufferedImage2, "png", this.minecraft.getServer().getIcon());
+            } catch (IOException iOException) {
+                LOGGER.warn("Couldn't save auto screenshot", iOException);
             }
         }
     }

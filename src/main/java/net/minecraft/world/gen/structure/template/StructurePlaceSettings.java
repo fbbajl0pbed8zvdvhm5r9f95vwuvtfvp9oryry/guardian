@@ -8,27 +8,27 @@ public class StructurePlaceSettings {
     private Block.Mirror mirror;
     private Block.Rotation rotation;
     private boolean ignoreEntities;
-    private boolean f_69701584;
+    private Block ignoredBlock;
     private ChunkPos pos;
     private StructureBox box;
     private boolean removeStructureBlocks;
 
     public StructurePlaceSettings() {
-        this(Block.Mirror.NONE, Block.Rotation.NONE, false, false, null);
+        this(Block.Mirror.NONE, Block.Rotation.NONE, false, null, null);
     }
 
-    public StructurePlaceSettings(Block.Mirror mirror, Block.Rotation rotation, boolean bl, boolean bl2, StructureBox structureBox) {
+    public StructurePlaceSettings(Block.Mirror mirror, Block.Rotation rotation, boolean bl, Block block, StructureBox structureBox) {
         this.rotation = rotation;
         this.mirror = mirror;
         this.ignoreEntities = bl;
-        this.f_69701584 = bl2;
+        this.ignoredBlock = block;
         this.pos = null;
         this.box = structureBox;
         this.removeStructureBlocks = true;
     }
 
-    public StructurePlaceSettings clone() {
-        return new StructurePlaceSettings(this.mirror, this.rotation, this.ignoreEntities, this.f_69701584, this.box)
+    public StructurePlaceSettings copy() {
+        return new StructurePlaceSettings(this.mirror, this.rotation, this.ignoreEntities, this.ignoredBlock, this.box)
             .setPos(this.pos)
             .setKeepLiquids(this.removeStructureBlocks);
     }
@@ -48,8 +48,8 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public StructurePlaceSettings m_02937164(boolean bl) {
-        this.f_69701584 = bl;
+    public StructurePlaceSettings setIgnoredBlock(Block block) {
+        this.ignoredBlock = block;
         return this;
     }
 
@@ -80,8 +80,8 @@ public class StructurePlaceSettings {
         return this.ignoreEntities;
     }
 
-    public boolean getIgnoredBlock() {
-        return this.f_69701584;
+    public Block getIgnoredBlock() {
+        return this.ignoredBlock;
     }
 
     public StructureBox getBox() {

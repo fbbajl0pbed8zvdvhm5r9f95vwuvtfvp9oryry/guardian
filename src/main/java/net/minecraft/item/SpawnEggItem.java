@@ -16,6 +16,7 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -100,6 +101,14 @@ public class SpawnEggItem extends Item {
         if (entity != null) {
             if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
                 entity.setCustomName(itemStack.getHoverName());
+            }
+
+            NbtCompound nbtCompound = itemStack.getNbt();
+            if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
+                NbtCompound nbtCompound2 = new NbtCompound();
+                entity.writeNbtWithoutId(nbtCompound2);
+                nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
+                entity.readNbt(nbtCompound2);
             }
 
             if (!playerEntity.abilities.creativeMode) {

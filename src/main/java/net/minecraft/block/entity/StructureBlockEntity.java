@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
@@ -218,51 +219,51 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     public boolean isStructureAvailable() {
-        if (this.mode != StructureBlockEntity.Mode.SAVE) {
+        if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient) {
+            BlockPos blockPos = this.getPos().add(this.structurePos);
+            StructureManager structureManager = ((ServerWorld)this.world).getStructureManager();
+            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
+            structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.BARRIER);
+            structureTemplate.setAuthor(this.author);
+            structureManager.save(new Identifier(this.structureName));
+            return true;
+        } else {
             return false;
         }
-
-        BlockPos blockPos = this.getPos().add(this.structurePos);
-        StructureManager structureManager = ((StructureBlock)this.getBlock()).m_90660075();
-        StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
-        structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities);
-        structureTemplate.setAuthor(this.author);
-        structureManager.save(new Identifier(this.structureName));
-        return true;
     }
 
     public boolean loadStructure() {
-        if (this.mode != StructureBlockEntity.Mode.LOAD) {
+        if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
+            BlockPos blockPos = this.getPos().add(this.structurePos);
+            StructureManager structureManager = ((ServerWorld)this.world).getStructureManager();
+            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
+            if (!StringUtils.isStringEmpty(structureTemplate.getAuthor())) {
+                this.author = structureTemplate.getAuthor();
+            }
+
+            if (!this.size.equals(structureTemplate.getSize())) {
+                this.size = structureTemplate.getSize();
+                return false;
+            }
+
+            BlockPos blockPos2 = structureTemplate.getSize(this.rotation);
+
+            for (Entity entity : this.world.getEntities(null, new Box(blockPos, blockPos2.add(blockPos).add(-1, -1, -1)))) {
+                this.world.removeEntityNow(entity);
+            }
+
+            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
+                .setMirror(this.mirror)
+                .setRotation(this.rotation)
+                .setIgnoreEntities(this.ignoreEntities)
+                .setPos(null)
+                .setIgnoredBlock(null)
+                .setKeepLiquids(false);
+            structureTemplate.placeInChunk(this.world, blockPos, structurePlaceSettings);
+            return true;
+        } else {
             return false;
         }
-
-        BlockPos blockPos = this.getPos().add(this.structurePos);
-        StructureManager structureManager = ((StructureBlock)this.getBlock()).m_90660075();
-        StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
-        if (!StringUtils.isStringEmpty(structureTemplate.getAuthor())) {
-            this.author = structureTemplate.getAuthor();
-        }
-
-        if (!this.size.equals(structureTemplate.getSize())) {
-            this.size = structureTemplate.getSize();
-            return false;
-        }
-
-        BlockPos blockPos2 = structureTemplate.getSize(this.rotation);
-
-        for (Entity entity : this.world.getEntities(null, new Box(blockPos, blockPos2.add(blockPos).add(-1, -1, -1)))) {
-            this.world.removeEntityNow(entity);
-        }
-
-        StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings()
-            .setMirror(this.mirror)
-            .setRotation(this.rotation)
-            .setIgnoreEntities(this.ignoreEntities)
-            .setPos(null)
-            .m_02937164(false)
-            .setKeepLiquids(false);
-        structureTemplate.placeInChunk(this.world, blockPos, structurePlaceSettings);
-        return true;
     }
 
     public enum Mode implements StringSerializable {

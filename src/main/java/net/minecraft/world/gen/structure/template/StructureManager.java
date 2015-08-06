@@ -16,6 +16,15 @@ import org.apache.commons.io.IOUtils;
 
 public class StructureManager {
     private final Map<String, StructureTemplate> templates = Maps.newHashMap();
+    private final String dir;
+
+    public StructureManager() {
+        this("structures");
+    }
+
+    public StructureManager(String string) {
+        this.dir = string;
+    }
 
     public StructureTemplate getStructure(Identifier identifier) {
         String string = identifier.getPath();
@@ -35,7 +44,7 @@ public class StructureManager {
 
     public boolean loadFromNbt(Identifier identifier) {
         String string = identifier.getPath();
-        File file = MinecraftServer.getInstance().getFile("structures");
+        File file = MinecraftServer.getInstance().getFile(this.dir);
         File file2 = new File(file, string + ".nbt");
         if (!file2.exists()) {
             return this.loadGeneratedStructure(identifier);
@@ -85,7 +94,7 @@ public class StructureManager {
             return false;
         }
 
-        File file = MinecraftServer.getInstance().getFile("structures");
+        File file = MinecraftServer.getInstance().getFile(this.dir);
         if (!file.exists()) {
             if (!file.mkdirs()) {
                 return false;

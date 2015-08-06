@@ -181,8 +181,8 @@ public class DragonFight {
     }
 
     private boolean hasActiveExitPortal() {
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
+        for (int i = -8; i <= 8; i++) {
+            for (int j = -8; j <= 8; j++) {
                 WorldChunk worldChunk = this.world.getChunkAt(i, j);
 
                 for (BlockEntity blockEntity : worldChunk.getBlockEntities().values()) {
@@ -235,8 +235,8 @@ public class DragonFight {
     }
 
     private void loadArena() {
-        for (int i = 0; i < 8; i++) {
-            for (int j = 0; j < 8; j++) {
+        for (int i = -8; i <= 8; i++) {
+            for (int j = -8; j <= 8; j++) {
                 this.world.getChunkAt(i, j);
             }
         }

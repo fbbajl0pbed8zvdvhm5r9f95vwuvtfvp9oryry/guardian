@@ -5,6 +5,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
+import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.storage.exception.SessionLockException;
 
 public interface WorldStorage {
@@ -27,5 +28,7 @@ public interface WorldStorage {
     File getDataFile(String string);
 
     String getName();
+
+    StructureManager getStructureManager();
 }
 

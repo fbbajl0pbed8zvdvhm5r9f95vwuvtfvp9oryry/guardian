@@ -25,7 +25,7 @@ public abstract class EntryListWidget extends ListWidget {
 
     @Override
     protected void renderEntry(int i, int j, int k, int l, int m, int n) {
-        this.getEntry(i).render(i, j, k, this.getRowWidth(), l, m, n, this.getEntryAt(m, n) == i);
+        this.getEntry(i).render(i, j, k, this.getRowWidth(), l, m, n, this.isMouseInList(n) && this.getEntryAt(m, n) == i);
     }
 
     @Override

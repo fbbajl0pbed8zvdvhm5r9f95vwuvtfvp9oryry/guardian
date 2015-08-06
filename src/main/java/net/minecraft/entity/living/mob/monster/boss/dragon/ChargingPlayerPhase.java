@@ -50,7 +50,7 @@ public class ChargingPlayerPhase extends AbstractEnderDragonPhaseInstance {
     }
 
     @Override
-    public EnderDragonPhase<? extends EnderDragonPhaseInstance> getPhase() {
+    public EnderDragonPhase<ChargingPlayerPhase> getPhase() {
         return EnderDragonPhase.CHARGING_PLAYER;
     }
 }

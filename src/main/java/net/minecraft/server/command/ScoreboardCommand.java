@@ -130,16 +130,22 @@ public class ScoreboardCommand extends AbstractCommand {
                     }
 
                     this.testScore(commandSource, strings, 2);
-                } else {
-                    if (!strings[1].equalsIgnoreCase("operation")) {
-                        throw new IncorrectUsageException("commands.scoreboard.players.usage");
-                    }
-
+                } else if (strings[1].equalsIgnoreCase("operation")) {
                     if (strings.length != 7) {
                         throw new IncorrectUsageException("commands.scoreboard.players.operation.usage");
                     }
 
                     this.modifyScore(commandSource, strings, 2);
+                } else {
+                    if (!strings[1].equalsIgnoreCase("tag")) {
+                        throw new IncorrectUsageException("commands.scoreboard.players.usage");
+                    }
+
+                    if (strings.length < 4) {
+                        throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+                    }
+
+                    this.runTag(commandSource, strings, 2);
                 }
             } else {
                 if (!strings[0].equalsIgnoreCase("teams")) {
@@ -795,6 +801,48 @@ public class ScoreboardCommand extends AbstractCommand {
         sendSuccess(commandSource, this, "commands.scoreboard.players.operation.success");
     }
 
+    protected void runTag(CommandSource commandSource, String[] strings, int i) throws CommandException {
+        String string = parseEntityName(commandSource, strings[i]);
+        Entity entity = parseEntity(commandSource, strings[i++]);
+        String string2 = strings[i++];
+        Set<String> set = entity.getCommandTags();
+        if ("list".equals(string2)) {
+            TranslatableText translatableText = new TranslatableText("commands.scoreboard.players.tag.list", string);
+            translatableText.getStyle().setColor(Formatting.DARK_GREEN);
+            commandSource.sendMessage(translatableText);
+            commandSource.sendMessage(new LiteralText(listArgs(set.toArray())));
+        } else {
+            if (strings.length < 5) {
+                throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+            }
+
+            String string3 = strings[i++];
+            if (strings.length > i) {
+                try {
+                    NbtCompound nbtCompound = SnbtParser.parse(parseString(strings, i));
+                    NbtCompound nbtCompound2 = getEntityNbt(entity);
+                    if (!NbtUtils.matches(nbtCompound, nbtCompound2, true)) {
+                        throw new CommandException("commands.scoreboard.players.tag.tagMismatch", string);
+                    }
+                } catch (NbtException nbtException) {
+                    throw new CommandException("commands.scoreboard.players.tag.tagError", nbtException.getMessage());
+                }
+            }
+
+            if ("add".equals(string2)) {
+                set.add(string3);
+                sendSuccess(commandSource, this, "commands.scoreboard.players.tag.success.add", string3);
+            } else {
+                if (!"remove".equals(string2)) {
+                    throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
+                }
+
+                set.remove(string3);
+                sendSuccess(commandSource, this, "commands.scoreboard.players.tag.success.remove", string3);
+            }
+        }
+    }
+
     @Override
     public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
@@ -826,7 +874,7 @@ public class ScoreboardCommand extends AbstractCommand {
             }
         } else if (strings[0].equalsIgnoreCase("players")) {
             if (strings.length == 2) {
-                return suggestMatching(strings, "set", "add", "remove", "reset", "list", "enable", "test", "operation");
+                return suggestMatching(strings, "set", "add", "remove", "reset", "list", "enable", "test", "operation", "tag");
             }
 
             if (!strings[1].equalsIgnoreCase("set")
@@ -861,6 +909,14 @@ public class ScoreboardCommand extends AbstractCommand {
 
                         if (strings.length == 7) {
                             return suggestMatching(strings, this.getObjectives(false));
+                        }
+                    } else if (strings[1].equalsIgnoreCase("tag")) {
+                        if (strings.length == 3) {
+                            return suggestMatching(strings, this.getScoreboard().getScoreOwners());
+                        }
+
+                        if (strings.length == 4) {
+                            return suggestMatching(strings, "add", "remove");
                         }
                     }
                 } else {

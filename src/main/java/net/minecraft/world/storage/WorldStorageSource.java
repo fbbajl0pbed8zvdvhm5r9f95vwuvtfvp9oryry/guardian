@@ -1,5 +1,6 @@
 package net.minecraft.world.storage;
 
+import java.io.File;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -35,6 +36,8 @@ public interface WorldStorageSource {
     boolean isConvertible(String string);
 
     boolean convert(String string, ProgressListener progressListener);
+
+    File getFile(String string, String string2);
 
     @Environment(EnvType.CLIENT)
     boolean exists(String string);

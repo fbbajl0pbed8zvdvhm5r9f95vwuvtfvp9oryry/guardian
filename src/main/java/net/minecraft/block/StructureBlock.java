@@ -15,11 +15,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.template.StructureManager;
 
 public class StructureBlock extends BlockWithBlockEntity {
     public static final EnumProperty<StructureBlockEntity.Mode> MODE = EnumProperty.of("mode", StructureBlockEntity.Mode.class);
-    private final StructureManager f_05986340 = new StructureManager();
 
     public StructureBlock() {
         super(Material.IRON, MapColor.LIGHT_GRAY);
@@ -64,10 +62,6 @@ public class StructureBlock extends BlockWithBlockEntity {
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
         return this.defaultState().set(MODE, StructureBlockEntity.Mode.DATA);
-    }
-
-    public StructureManager m_90660075() {
-        return this.f_05986340;
     }
 
     @Override

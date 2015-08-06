@@ -16,7 +16,6 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -132,6 +131,8 @@ public class ArmorStandEntity extends LivingEntity {
         EquipmentSlot equipmentSlot;
         if (i == 98) {
             equipmentSlot = EquipmentSlot.MAIN_HAND;
+        } else if (i == 99) {
+            equipmentSlot = EquipmentSlot.OFF_HAND;
         } else if (i == 100 + EquipmentSlot.HEAD.getId()) {
             equipmentSlot = EquipmentSlot.HEAD;
         } else if (i == 100 + EquipmentSlot.CHEST.getId()) {
@@ -146,9 +147,7 @@ public class ArmorStandEntity extends LivingEntity {
             equipmentSlot = EquipmentSlot.FEET;
         }
 
-        if (itemStack != null
-            && MobEntity.getEquipmentSlot(itemStack) != equipmentSlot
-            && (equipmentSlot != EquipmentSlot.HEAD || !(itemStack.getItem() instanceof BlockItem))) {
+        if (itemStack != null && !MobEntity.isValidSlotForItem(equipmentSlot, itemStack) && equipmentSlot != EquipmentSlot.HEAD) {
             return false;
         }
 

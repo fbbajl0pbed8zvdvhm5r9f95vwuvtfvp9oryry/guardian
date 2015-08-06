@@ -9,6 +9,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Utils;
 import net.minecraft.util.datafix.DataFix;
+import net.minecraft.util.datafix.TypeReference;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -16,16 +17,16 @@ public class C_51585008 {
     private static final Logger f_53980193 = LogManager.getLogger();
     private static final Map<String, String> f_59688662 = Maps.newHashMap();
     private static final List<C_13133052> f_08429810 = Lists.newArrayList();
-    private static final List f_61564418 = Lists.newArrayList();
+    private static final List<TypeReference> f_61564418 = Lists.newArrayList();
     private static final List f_29511260 = Lists.newArrayList();
     private static final List f_60397006 = Lists.newArrayList();
     private static final List f_45186010 = Lists.newArrayList();
-    private static final List f_72332562 = Lists.newArrayList();
+    private static final List<C_73872267> f_72332562 = Lists.newArrayList();
 
     private static <T extends DataFix> void m_72089279(List<T> list, T dataFix) {
         int i = dataFix.getVersion();
-        if (i > 100) {
-            f_53980193.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, 100);
+        if (i > 103) {
+            f_53980193.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, 103);
         } else {
             if (!list.isEmpty() && Utils.<T>getLast(list).getVersion() > i) {
                 for (int j = 0; j < list.size(); j++) {
@@ -55,19 +56,27 @@ public class C_51585008 {
         m_72089279(f_08429810, c_13133052);
     }
 
+    public static void m_72820741(TypeReference typeReference) {
+        m_72089279(f_61564418, typeReference);
+    }
+
+    public static void m_25091784(C_73872267 c_73872267) {
+        m_72089279(f_72332562, c_73872267);
+    }
+
     public static NbtCompound m_09421284(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 100 ? nbtCompound : m_55555148(nbtCompound, i);
+        return i >= 103 ? nbtCompound : m_55555148(nbtCompound, i);
     }
 
     public static NbtCompound m_72673579(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 100 ? nbtCompound : m_30643685(nbtCompound, i);
+        return i >= 103 ? nbtCompound : m_30643685(nbtCompound, i);
     }
 
     public static NbtCompound m_17470977(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 100 ? nbtCompound : m_35930626(nbtCompound, i);
+        return i >= 103 ? nbtCompound : m_35930626(nbtCompound, i);
     }
 
     private static int m_30410198(NbtCompound nbtCompound, String string) {
@@ -197,11 +206,11 @@ public class C_51585008 {
             } else if ("MinecartSpawner".equals(string)) {
                 nbtCompound.putString("id", "MobSpawner");
                 m_79861856(nbtCompound, i);
-                nbtCompound.remove("id");
+                nbtCompound.putString("id", "MinecartSpawner");
             } else if ("MinecartCommandBlock".equals(string)) {
                 nbtCompound.putString("id", "Control");
                 m_79861856(nbtCompound, i);
-                nbtCompound.remove("id");
+                nbtCompound.putString("id", "MinecartCommandBlock");
             }
         }
 
