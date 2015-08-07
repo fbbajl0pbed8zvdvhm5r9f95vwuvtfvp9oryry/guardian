@@ -28,13 +28,18 @@ public class EnchantingParticle extends Particle {
         this.green *= 0.9F;
         this.red *= 0.9F;
         this.lifetime = (int)(Math.random() * 10.0) + 30;
-        this.noClip = true;
         this.setTextureCoordinates((int)(Math.random() * 26.0 + 1.0 + 224.0));
     }
 
     @Override
-    public int getLightLevel(float f) {
-        int i = super.getLightLevel(f);
+    public void move(double d, double e, double f) {
+        this.setShape(this.getShape().moved(d, e, f));
+        this.setPosFromShape();
+    }
+
+    @Override
+    public int getLightColor(float f) {
+        int i = super.getLightColor(f);
         float g = (float)this.age / this.lifetime;
         g *= g;
         g *= g;
@@ -46,15 +51,6 @@ public class EnchantingParticle extends Particle {
         }
 
         return j | k << 16;
-    }
-
-    @Override
-    public float getBrightness(float f) {
-        float g = super.getBrightness(f);
-        float h = (float)this.age / this.lifetime;
-        h *= h;
-        h *= h;
-        return g * (1.0F - h) + h;
     }
 
     @Override

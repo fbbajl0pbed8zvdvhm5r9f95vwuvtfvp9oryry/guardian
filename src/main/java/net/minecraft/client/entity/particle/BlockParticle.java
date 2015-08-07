@@ -74,7 +74,7 @@ public class BlockParticle extends Particle {
         float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
         float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
         float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
-        int t = this.getLightLevel(f);
+        int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
         bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
@@ -100,8 +100,8 @@ public class BlockParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float f) {
-        int i = super.getLightLevel(f);
+    public int getLightColor(float f) {
+        int i = super.getLightColor(f);
         int j = 0;
         if (this.world.isChunkLoaded(this.pos)) {
             j = this.world.getLightColor(this.pos, 0);

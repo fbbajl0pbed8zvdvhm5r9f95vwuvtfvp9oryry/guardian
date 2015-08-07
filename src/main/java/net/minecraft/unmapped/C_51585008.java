@@ -25,8 +25,8 @@ public class C_51585008 {
 
     private static <T extends DataFix> void m_72089279(List<T> list, T dataFix) {
         int i = dataFix.getVersion();
-        if (i > 103) {
-            f_53980193.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, 103);
+        if (i > 104) {
+            f_53980193.warn("Ignored fix registered for version: {} as the DataVersion of the game is: {}", i, 104);
         } else {
             if (!list.isEmpty() && Utils.<T>getLast(list).getVersion() > i) {
                 for (int j = 0; j < list.size(); j++) {
@@ -66,17 +66,17 @@ public class C_51585008 {
 
     public static NbtCompound m_09421284(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 103 ? nbtCompound : m_55555148(nbtCompound, i);
+        return i >= 104 ? nbtCompound : m_55555148(nbtCompound, i);
     }
 
     public static NbtCompound m_72673579(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 103 ? nbtCompound : m_30643685(nbtCompound, i);
+        return i >= 104 ? nbtCompound : m_30643685(nbtCompound, i);
     }
 
     public static NbtCompound m_17470977(NbtCompound nbtCompound) {
         int i = m_30410198(nbtCompound, "DataVersion");
-        return i >= 103 ? nbtCompound : m_35930626(nbtCompound, i);
+        return i >= 104 ? nbtCompound : m_35930626(nbtCompound, i);
     }
 
     private static int m_30410198(NbtCompound nbtCompound, String string) {

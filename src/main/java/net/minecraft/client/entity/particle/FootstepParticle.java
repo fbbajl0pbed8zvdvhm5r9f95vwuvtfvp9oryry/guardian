@@ -42,7 +42,7 @@ public class FootstepParticle extends Particle {
         float o = (float)(this.x - lerpCameraX);
         float p = (float)(this.y - lerpCameraY);
         float q = (float)(this.z - lerpCameraZ);
-        float r = this.world.getBrightness(new BlockPos(this));
+        float r = this.world.getBrightness(new BlockPos(this.x, this.y, this.z));
         this.textureManager.bind(FOOTPRINT_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.blendFunc(770, 771);

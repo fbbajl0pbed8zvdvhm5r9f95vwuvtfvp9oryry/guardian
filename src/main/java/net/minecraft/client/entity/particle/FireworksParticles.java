@@ -38,11 +38,11 @@ public class FireworksParticles {
             float n = 0.125F;
             float o = 0.375F;
             float p = 7.1F * MathHelper.sin((this.age + f - 1.0F) * 0.25F * (float) Math.PI);
-            this.alpha = 0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F;
+            this.setAlpha(0.6F - (this.age + f - 1.0F) * 0.25F * 0.5F);
             float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
             float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
             float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
-            int t = this.getLightLevel(f);
+            int t = this.getLightColor(f);
             int u = t >> 16 & 65535;
             int v = t & 65535;
             bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
@@ -86,7 +86,6 @@ public class FireworksParticles {
             this.manager = particleManager;
             this.size *= 0.75F;
             this.lifetime = 48 + this.random.nextInt(12);
-            this.noClip = false;
         }
 
         public void setTrail(boolean bl) {
@@ -95,6 +94,11 @@ public class FireworksParticles {
 
         public void setFlicker(boolean bl) {
             this.flicker = bl;
+        }
+
+        @Override
+        public boolean hasNoDepth() {
+            return true;
         }
 
         @Override

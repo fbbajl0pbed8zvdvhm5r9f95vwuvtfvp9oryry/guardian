@@ -1,12 +1,13 @@
 package net.minecraft.entity;
 
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
-    public int fuseTimer;
+    private static final int fuseTimer = SyncedData.registerEntity(PrimedTntEntity.class);
     private LivingEntity igniter;
 
     public PrimedTntEntity(World world) {
@@ -22,7 +23,7 @@ public class PrimedTntEntity extends Entity {
         this.velocityX = -((float)Math.sin(g)) * 0.02F;
         this.velocityY = 0.2F;
         this.velocityZ = -((float)Math.cos(g)) * 0.02F;
-        this.fuseTimer = 80;
+        this.setFuseTimer((short)80);
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
@@ -31,6 +32,7 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
+        this.syncedData.register(fuseTimer, Short.valueOf((short)80));
     }
 
     @Override
@@ -59,7 +61,8 @@ public class PrimedTntEntity extends Entity {
             this.velocityY *= -0.5;
         }
 
-        if (this.fuseTimer-- <= 0) {
+        this.setFuseTimer((short)(this.getFuseTimer() - 1));
+        if (this.getFuseTimer() <= 0) {
             this.remove();
             if (!this.world.isClient) {
                 this.explode();
@@ -77,12 +80,12 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putByte("Fuse", (byte)this.fuseTimer);
+        nbtCompound.putShort("Fuse", this.getFuseTimer());
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
-        this.fuseTimer = nbtCompound.getByte("Fuse");
+        this.setFuseTimer(nbtCompound.getShort("Fuse"));
     }
 
     public LivingEntity getIgniter() {
@@ -92,6 +95,14 @@ public class PrimedTntEntity extends Entity {
     @Override
     public float getEyeHeight() {
         return 0.0F;
+    }
+
+    public void setFuseTimer(short s) {
+        this.syncedData.update(fuseTimer, s);
+    }
+
+    public short getFuseTimer() {
+        return this.syncedData.getShort(fuseTimer);
     }
 }
 

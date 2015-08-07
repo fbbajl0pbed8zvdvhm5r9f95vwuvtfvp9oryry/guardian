@@ -73,7 +73,8 @@ public class VineBlock extends Block {
         float k = 0.0F;
         float l = 0.0F;
         boolean bl = false;
-        if (worldView.getBlockState(blockPos).get(WEST)) {
+        BlockState blockState = worldView.getBlockState(blockPos);
+        if (blockState.get(WEST)) {
             j = Math.max(j, 0.0625F);
             g = 0.0F;
             h = 0.0F;
@@ -83,7 +84,7 @@ public class VineBlock extends Block {
             bl = true;
         }
 
-        if (worldView.getBlockState(blockPos).get(EAST)) {
+        if (blockState.get(EAST)) {
             g = Math.min(g, 0.9375F);
             j = 1.0F;
             h = 0.0F;
@@ -93,7 +94,7 @@ public class VineBlock extends Block {
             bl = true;
         }
 
-        if (worldView.getBlockState(blockPos).get(NORTH)) {
+        if (blockState.get(NORTH)) {
             l = Math.max(l, 0.0625F);
             i = 0.0F;
             g = 0.0F;
@@ -103,7 +104,7 @@ public class VineBlock extends Block {
             bl = true;
         }
 
-        if (worldView.getBlockState(blockPos).get(SOUTH)) {
+        if (blockState.get(SOUTH)) {
             i = Math.min(i, 0.9375F);
             l = 1.0F;
             g = 0.0F;

@@ -13,13 +13,18 @@ public class DepthSuspendParticle extends Particle {
         this.green = j;
         this.blue = j;
         this.setTextureCoordinates(0);
-        this.setSize(0.02F, 0.02F);
+        this.setShape(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.5F);
         this.velocityX *= 0.02F;
         this.velocityY *= 0.02F;
         this.velocityZ *= 0.02F;
         this.lifetime = (int)(20.0 / (Math.random() * 0.8 + 0.2));
-        this.noClip = true;
+    }
+
+    @Override
+    public void move(double d, double e, double f) {
+        this.setShape(this.getShape().moved(d, e, f));
+        this.setPosFromShape();
     }
 
     @Override

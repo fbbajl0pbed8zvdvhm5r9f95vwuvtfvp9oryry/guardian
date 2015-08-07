@@ -176,8 +176,11 @@ public class PistonBaseBlock extends FacingBlock {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        if (blockState.getBlock() == this && blockState.get(EXTENDED)) {
+        this.updateShape(worldView.getBlockState(blockPos));
+    }
+
+    private void updateShape(BlockState blockState) {
+        if (blockState.get(EXTENDED)) {
             float f = 0.25F;
             Direction direction = blockState.get(FACING);
             if (direction != null) {
@@ -219,7 +222,7 @@ public class PistonBaseBlock extends FacingBlock {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
+        this.updateShape(blockState);
         return super.getCollisionShape(world, blockPos, blockState);
     }
 

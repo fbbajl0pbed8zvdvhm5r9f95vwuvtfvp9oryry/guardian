@@ -1864,13 +1864,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             double n = entity.z - f;
             if (bl) {
                 return this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
+            } else if (l * l + m * m + n * n > 1024.0) {
+                return null;
             } else {
-                double o = 16.0;
-                if (l * l + m * m + n * n > 256.0) {
-                    return null;
-                } else {
-                    return k > 1 ? null : this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
-                }
+                return k > 1 ? null : this.minecraft.particleManager.addParticle(i, d, e, f, g, h, j, is);
             }
         } else {
             return null;

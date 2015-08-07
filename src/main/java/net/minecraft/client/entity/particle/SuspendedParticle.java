@@ -14,7 +14,7 @@ public class SuspendedParticle extends Particle {
         this.green = 0.4F;
         this.blue = 0.7F;
         this.setTextureCoordinates(0);
-        this.setSize(0.01F, 0.01F);
+        this.setShape(0.01F, 0.01F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.2F);
         this.velocityX = g * 0.0;
         this.velocityY = h * 0.0;
@@ -28,7 +28,7 @@ public class SuspendedParticle extends Particle {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() != Material.WATER) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getBlock().getMaterial() != Material.WATER) {
             this.remove();
         }
 

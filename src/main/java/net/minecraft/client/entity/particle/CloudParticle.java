@@ -27,7 +27,6 @@ public class CloudParticle extends Particle {
         this.baseScale = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.3));
         this.lifetime = (int)(this.lifetime * j);
-        this.noClip = false;
     }
 
     @Override
@@ -52,11 +51,11 @@ public class CloudParticle extends Particle {
         this.velocityX *= 0.96F;
         this.velocityY *= 0.96F;
         this.velocityZ *= 0.96F;
-        PlayerEntity playerEntity = this.world.getNearestPlayer(this, 2.0);
+        PlayerEntity playerEntity = this.world.getNearestPlayer(this.x, this.y, this.z, 2.0);
         if (playerEntity != null && this.y > playerEntity.getShape().minY) {
             this.y = this.y + (playerEntity.getShape().minY - this.y) * 0.2;
             this.velocityY = this.velocityY + (playerEntity.velocityY - this.velocityY) * 0.2;
-            this.setPosition(this.x, this.y, this.z);
+            this.setPos(this.x, this.y, this.z);
         }
 
         if (this.onGround) {

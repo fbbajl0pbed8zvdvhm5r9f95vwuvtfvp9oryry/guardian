@@ -14,7 +14,7 @@ public class WaterBubbleParticle extends Particle {
         this.green = 1.0F;
         this.blue = 1.0F;
         this.setTextureCoordinates(32);
-        this.setSize(0.02F, 0.02F);
+        this.setShape(0.02F, 0.02F);
         this.size = this.size * (this.random.nextFloat() * 0.6F + 0.2F);
         this.velocityX = g * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
         this.velocityY = h * 0.2F + (Math.random() * 2.0 - 1.0) * 0.02F;
@@ -32,7 +32,7 @@ public class WaterBubbleParticle extends Particle {
         this.velocityX *= 0.85F;
         this.velocityY *= 0.85F;
         this.velocityZ *= 0.85F;
-        if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() != Material.WATER) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getBlock().getMaterial() != Material.WATER) {
             this.remove();
         }
 

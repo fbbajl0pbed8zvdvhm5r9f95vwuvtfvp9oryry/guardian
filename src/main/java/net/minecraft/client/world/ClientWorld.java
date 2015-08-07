@@ -225,7 +225,7 @@ public class ClientWorld extends World {
     }
 
     public void doRandomDisplayTicks(int i, int j, int k) {
-        int l = 16;
+        int l = 32;
         Random random = new Random();
         ItemStack itemStack = this.minecraft.player.getItemInMainHand();
         boolean bl = this.minecraft.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE
@@ -234,9 +234,9 @@ public class ClientWorld extends World {
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
         for (int m = 0; m < 1000; m++) {
-            int n = i + this.random.nextInt(l) - this.random.nextInt(l);
-            int o = j + this.random.nextInt(l) - this.random.nextInt(l);
-            int p = k + this.random.nextInt(l) - this.random.nextInt(l);
+            int n = i + this.random.nextInt(32) - this.random.nextInt(32);
+            int o = j + this.random.nextInt(32) - this.random.nextInt(32);
+            int p = k + this.random.nextInt(32) - this.random.nextInt(32);
             mutable.set(n, o, p);
             BlockState blockState = this.getBlockState(mutable);
             blockState.getBlock().randomDisplayTick(this, mutable, blockState, random);

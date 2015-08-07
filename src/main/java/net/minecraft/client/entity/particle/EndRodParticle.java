@@ -13,8 +13,13 @@ public class EndRodParticle extends AnimatedParticle {
         this.velocityZ = i;
         this.size *= 0.75F;
         this.lifetime = 60 + this.random.nextInt(12);
-        this.noClip = true;
         this.setFadeColor(15916745);
+    }
+
+    @Override
+    public void move(double d, double e, double f) {
+        this.setShape(this.getShape().moved(d, e, f));
+        this.setPosFromShape();
     }
 
     @Environment(EnvType.CLIENT)

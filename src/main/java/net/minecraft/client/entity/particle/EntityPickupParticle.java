@@ -40,7 +40,7 @@ public class EntityPickupParticle extends Particle {
         double q = d + (n - d) * l;
         double r = e + (o - e) * l;
         double s = m + (p - m) * l;
-        int t = this.getLightLevel(f);
+        int t = this.getLightColor(f);
         int u = t % 65536;
         int v = t / 65536;
         GLX.multiTexCoord2f(GLX.GL_TEXTURE1, u / 1.0F, v / 1.0F);

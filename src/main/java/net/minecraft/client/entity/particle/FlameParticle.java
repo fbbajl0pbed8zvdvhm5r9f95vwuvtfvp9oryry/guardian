@@ -22,8 +22,13 @@ public class FlameParticle extends Particle {
         this.initialSize = this.size;
         this.red = this.green = this.blue = 1.0F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2)) + 4;
-        this.noClip = true;
         this.setTextureCoordinates(48);
+    }
+
+    @Override
+    public void move(double d, double e, double f) {
+        this.setShape(this.getShape().moved(d, e, f));
+        this.setPosFromShape();
     }
 
     @Override
@@ -34,10 +39,10 @@ public class FlameParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float f) {
+    public int getLightColor(float f) {
         float g = (this.age + f) / this.lifetime;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
-        int i = super.getLightLevel(f);
+        int i = super.getLightColor(f);
         int j = i & 0xFF;
         int k = i >> 16 & 0xFF;
         j += (int)(g * 15.0F * 16.0F);
@@ -46,14 +51,6 @@ public class FlameParticle extends Particle {
         }
 
         return j | k << 16;
-    }
-
-    @Override
-    public float getBrightness(float f) {
-        float g = (this.age + f) / this.lifetime;
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        float h = super.getBrightness(f);
-        return h * g + (1.0F - g);
     }
 
     @Override

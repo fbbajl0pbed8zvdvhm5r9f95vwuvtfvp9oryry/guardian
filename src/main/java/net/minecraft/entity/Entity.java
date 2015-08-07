@@ -187,6 +187,19 @@ public abstract class Entity implements CommandSource {
         return this.commandTags;
     }
 
+    public boolean addCommandTag(String string) {
+        if (this.commandTags.size() >= 1024) {
+            return false;
+        }
+
+        this.commandTags.add(string);
+        return true;
+    }
+
+    public boolean removeScoreboardTag(String string) {
+        return this.commandTags.remove(string);
+    }
+
     public void discard() {
         this.remove();
     }
@@ -1130,7 +1143,7 @@ public abstract class Entity implements CommandSource {
 
     public void writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
-            nbtCompound.putInt("DataVersion", 103);
+            nbtCompound.putInt("DataVersion", 104);
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
             nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
             nbtCompound.put("Rotation", this.toNbtList(this.yaw, this.pitch));
@@ -1238,9 +1251,10 @@ public abstract class Entity implements CommandSource {
             if (nbtCompound.contains("Tags", 9)) {
                 this.commandTags.clear();
                 NbtList nbtList4 = nbtCompound.getList("Tags", 8);
+                int i = Math.min(nbtList4.size(), 1024);
 
-                for (int i = 0; i < nbtList4.size(); i++) {
-                    this.commandTags.add(nbtList4.getString(i));
+                for (int j = 0; j < i; j++) {
+                    this.commandTags.add(nbtList4.getString(j));
                 }
             }
 
@@ -1847,8 +1861,8 @@ public abstract class Entity implements CommandSource {
         });
     }
 
-    public UUID getUuid() {
-        return this.uuid;
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1856,9 +1870,8 @@ public abstract class Entity implements CommandSource {
         return this.isOnFire();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
+    public UUID getUuid() {
+        return this.uuid;
     }
 
     public boolean hasLiquidCollision() {
@@ -1897,12 +1910,12 @@ public abstract class Entity implements CommandSource {
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
     }
 
+    public void onDataValueChanged(int i) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(int i) {
     }
 
     public Direction getHorizontalFacing() {

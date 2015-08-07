@@ -830,14 +830,20 @@ public class ScoreboardCommand extends AbstractCommand {
             }
 
             if ("add".equals(string2)) {
-                set.add(string3);
+                if (!entity.addCommandTag(string3)) {
+                    throw new CommandException("commands.scoreboard.players.tag.tooMany", 1024);
+                }
+
                 sendSuccess(commandSource, this, "commands.scoreboard.players.tag.success.add", string3);
             } else {
                 if (!"remove".equals(string2)) {
                     throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
                 }
 
-                set.remove(string3);
+                if (!entity.removeScoreboardTag(string3)) {
+                    throw new CommandException("commands.scoreboard.players.tag.notFound", string3);
+                }
+
                 sendSuccess(commandSource, this, "commands.scoreboard.players.tag.success.remove", string3);
             }
         }

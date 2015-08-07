@@ -759,12 +759,18 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public boolean addEntity(Entity entity) {
         UUID uUID = entity.getUuid();
         if (this.entitiesByUuid.containsKey(uUID)) {
-            LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
-            entity.removed = true;
-            return false;
-        } else {
-            return super.addEntity(entity);
+            if (!(entity instanceof PlayerEntity)) {
+                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
+                entity.removed = true;
+                return false;
+            }
+
+            Entity entity2 = this.entitiesByUuid.get(uUID);
+            this.removeEntityNow(entity2);
+            LOGGER.warn("Force added player with duplicate UUID " + uUID.toString());
         }
+
+        return super.addEntity(entity);
     }
 
     @Override
@@ -772,12 +778,20 @@ public class ServerWorld extends World implements BlockableEventLoop {
         for (Entity entity : collection) {
             UUID uUID = entity.getUuid();
             if (this.entitiesByUuid.containsKey(uUID)) {
-                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
-                entity.removed = true;
-            } else {
-                this.entities.add(entity);
-                this.notifyEntityAdded(entity);
+                if (!this.entitiesToRemove.contains(this.entitiesByUuid.get(uUID))) {
+                    LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
+                    entity.removed = true;
+                    continue;
+                }
+
+                this.entities.remove(entity);
+                this.notifyEntityRemoved(entity);
+                this.entitiesToRemove.remove(entity);
+                LOGGER.warn("Loaded  unremoved entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
             }
+
+            this.entities.add(entity);
+            this.notifyEntityAdded(entity);
         }
     }
 
@@ -950,11 +964,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         for (int l = 0; l < this.players.size(); l++) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(l);
-            BlockPos blockPos = serverPlayerEntity.getCommandSourceBlockPos();
-            double m = blockPos.squaredDistanceTo(d, e, f);
-            if (m <= 256.0 || bl && m <= 65536.0) {
-                serverPlayerEntity.networkHandler.sendPacket(packet);
-            }
+            this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
+        }
+    }
+
+    private void sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet packet) {
+        BlockPos blockPos = serverPlayerEntity.getCommandSourceBlockPos();
+        double g = blockPos.squaredDistanceTo(d, e, f);
+        if (g <= 1024.0 || bl && g <= 262144.0) {
+            serverPlayerEntity.networkHandler.sendPacket(packet);
         }
     }
 

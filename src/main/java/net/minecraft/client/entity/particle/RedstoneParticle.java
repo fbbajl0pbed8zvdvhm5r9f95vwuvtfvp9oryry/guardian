@@ -33,7 +33,6 @@ public class RedstoneParticle extends Particle {
         this.initialSize = this.size;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.lifetime = (int)(this.lifetime * g);
-        this.noClip = false;
     }
 
     @Override

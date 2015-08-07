@@ -26,7 +26,7 @@ public class LadderBlock extends Block {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
+        this.updateShape(blockState);
         return super.getCollisionShape(world, blockPos, blockState);
     }
 
@@ -39,23 +39,24 @@ public class LadderBlock extends Block {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        if (blockState.getBlock() == this) {
-            float f = 0.1875F;
-            switch ((Direction)blockState.get(FACING)) {
-                case NORTH:
-                    this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
-                    break;
-                case SOUTH:
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
-                    break;
-                case WEST:
-                    this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-                    break;
-                case EAST:
-                default:
-                    this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
-            }
+        this.updateShape(worldView.getBlockState(blockPos));
+    }
+
+    private void updateShape(BlockState blockState) {
+        float f = 0.1875F;
+        switch ((Direction)blockState.get(FACING)) {
+            case NORTH:
+                this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+                break;
+            case SOUTH:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+                break;
+            case WEST:
+                this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                break;
+            case EAST:
+            default:
+                this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
         }
     }
 
@@ -110,6 +111,12 @@ public class LadderBlock extends Block {
         return world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock().isSolid();
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
     @Override
     public BlockState getStateFromMetadata(int i) {
         Direction direction = Direction.byId(i);
@@ -118,12 +125,6 @@ public class LadderBlock extends Block {
         }
 
         return this.defaultState().set(FACING, direction);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     @Override

@@ -65,6 +65,12 @@ public class ServerChunkCache implements ChunkSource {
     }
 
     public WorldChunk loadChunk(int i, int j) {
+        int k = this.world.m_30836128();
+        if (k > 0) {
+            LOGGER.warn("There were " + k + " entity removals pending!");
+        }
+
+        this.world.m_07097049();
         long l = ChunkPos.toLong(i, j);
         this.chunksToUnload.remove(l);
         WorldChunk worldChunk = this.chunksByPos.get(l);

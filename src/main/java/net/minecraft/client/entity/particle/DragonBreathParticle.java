@@ -23,7 +23,6 @@ public class DragonBreathParticle extends Particle {
         this.size *= 0.75F;
         this.baseScale = this.size;
         this.lifetime = (int)(20.0 / (this.random.nextFloat() * 0.8 + 0.2));
-        this.noClip = false;
         this.onGround = false;
     }
 
