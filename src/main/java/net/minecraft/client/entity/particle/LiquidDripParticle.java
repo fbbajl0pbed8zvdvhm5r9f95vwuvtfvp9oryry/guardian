@@ -29,7 +29,7 @@ public class LiquidDripParticle extends Particle {
         }
 
         this.setTextureCoordinates(113);
-        this.setSize(0.01F, 0.01F);
+        this.setShape(0.01F, 0.01F);
         this.gravity = 0.06F;
         this.material = material;
         this.leakTime = 40;
@@ -38,13 +38,8 @@ public class LiquidDripParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float f) {
-        return this.material == Material.WATER ? super.getLightLevel(f) : 257;
-    }
-
-    @Override
-    public float getBrightness(float f) {
-        return this.material == Material.WATER ? super.getBrightness(f) : 1.0F;
+    public int getLightColor(float f) {
+        return this.material == Material.WATER ? super.getLightColor(f) : 257;
     }
 
     @Override
@@ -92,7 +87,7 @@ public class LiquidDripParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        BlockPos blockPos = new BlockPos(this);
+        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
         Material material = blockState.getBlock().getMaterial();
         if (material.isLiquid() || material.isSolid()) {

@@ -1,17 +1,36 @@
 package net.minecraft.client.entity.particle;
 
+import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
-import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
-public class Particle extends Entity {
+public class Particle {
+    private static final Box EMPTY_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    protected World world;
+    protected double lastX;
+    protected double lastY;
+    protected double lastZ;
+    protected double x;
+    protected double y;
+    protected double z;
+    protected double velocityX;
+    protected double velocityY;
+    protected double velocityZ;
+    private Box shape = EMPTY_SHAPE;
+    protected boolean onGround;
+    protected boolean removed;
+    protected float shapeWidth = 0.6F;
+    protected float shapeHeight = 1.8F;
+    protected Random random = new Random();
     protected int spriteRow;
     protected int spriteColumn;
     protected float offsetU;
@@ -30,12 +49,12 @@ public class Particle extends Entity {
     public static double lerpCameraZ;
 
     protected Particle(World world, double d, double e, double f) {
-        super(world);
-        this.setSize(0.2F, 0.2F);
-        this.setPosition(d, e, f);
-        this.prevX = this.lastX = d;
-        this.prevY = this.lastY = e;
-        this.prevZ = this.lastZ = f;
+        this.world = world;
+        this.setShape(0.2F, 0.2F);
+        this.setPos(d, e, f);
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
         this.red = this.green = this.blue = 1.0F;
         this.offsetU = this.random.nextFloat() * 3.0F;
         this.offsetV = this.random.nextFloat() * 3.0F;
@@ -64,7 +83,7 @@ public class Particle extends Entity {
     }
 
     public Particle multiplySize(float f) {
-        this.setSize(0.2F * f, 0.2F * f);
+        this.setShape(0.2F * f, 0.2F * f);
         this.size *= f;
         return this;
     }
@@ -76,13 +95,11 @@ public class Particle extends Entity {
     }
 
     public void setAlpha(float f) {
-        if (this.alpha == 1.0F && f < 1.0F) {
-            Minecraft.getInstance().particleManager.setTranslucent(this);
-        } else if (this.alpha < 1.0F && f == 1.0F) {
-            Minecraft.getInstance().particleManager.setOpaque(this);
-        }
-
         this.alpha = f;
+    }
+
+    public boolean hasNoDepth() {
+        return false;
     }
 
     public float getRed() {
@@ -97,20 +114,6 @@ public class Particle extends Entity {
         return this.blue;
     }
 
-    public float getAlpha() {
-        return this.alpha;
-    }
-
-    @Override
-    protected boolean makesSteps() {
-        return false;
-    }
-
-    @Override
-    protected void registerSyncedData() {
-    }
-
-    @Override
     public void tick() {
         this.lastX = this.x;
         this.lastY = this.y;
@@ -146,7 +149,7 @@ public class Particle extends Entity {
         float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
         float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
         float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
-        int t = this.getLightLevel(f);
+        int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
         bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)
@@ -175,14 +178,6 @@ public class Particle extends Entity {
         return 0;
     }
 
-    @Override
-    public void writeCustomNbt(NbtCompound nbtCompound) {
-    }
-
-    @Override
-    public void readCustomNbt(NbtCompound nbtCompound) {
-    }
-
     public void setTexture(TextureAtlasSprite textureAtlasSprite) {
         int i = this.getAtlasType();
         if (i == 1) {
@@ -206,11 +201,6 @@ public class Particle extends Entity {
     }
 
     @Override
-    public boolean canBePunched() {
-        return false;
-    }
-
-    @Override
     public String toString() {
         return this.getClass().getSimpleName()
             + ", Pos ("
@@ -229,6 +219,93 @@ public class Particle extends Entity {
             + this.alpha
             + "), Age "
             + this.age;
+    }
+
+    public void remove() {
+        this.removed = true;
+    }
+
+    protected void setShape(float f, float g) {
+        if (f != this.shapeWidth || g != this.shapeHeight) {
+            this.shapeWidth = f;
+            this.shapeHeight = g;
+            this.setShape(
+                new Box(
+                    this.getShape().minX,
+                    this.getShape().minY,
+                    this.getShape().minZ,
+                    this.getShape().minX + this.shapeWidth,
+                    this.getShape().minY + this.shapeHeight,
+                    this.getShape().minZ + this.shapeWidth
+                )
+            );
+        }
+    }
+
+    public void setPos(double d, double e, double f) {
+        this.x = d;
+        this.y = e;
+        this.z = f;
+        float g = this.shapeWidth / 2.0F;
+        float h = this.shapeHeight;
+        this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
+    }
+
+    public void move(double d, double e, double f) {
+        double g = d;
+        double h = e;
+        double i = f;
+        List<Box> list = this.world.getCollisions(null, this.getShape().expanded(d, e, f));
+
+        for (Box box : list) {
+            e = box.intersectY(this.getShape(), e);
+        }
+
+        this.setShape(this.getShape().moved(0.0, e, 0.0));
+
+        for (Box box2 : list) {
+            d = box2.intersectX(this.getShape(), d);
+        }
+
+        this.setShape(this.getShape().moved(d, 0.0, 0.0));
+
+        for (Box box3 : list) {
+            f = box3.intersectZ(this.getShape(), f);
+        }
+
+        this.setShape(this.getShape().moved(0.0, 0.0, f));
+        this.setPosFromShape();
+        this.onGround = h != e && h < 0.0;
+        if (g != d) {
+            this.velocityX = 0.0;
+        }
+
+        if (i != f) {
+            this.velocityZ = 0.0;
+        }
+    }
+
+    protected void setPosFromShape() {
+        this.x = (this.getShape().minX + this.getShape().maxX) / 2.0;
+        this.y = this.getShape().minY;
+        this.z = (this.getShape().minZ + this.getShape().maxZ) / 2.0;
+    }
+
+    public int getLightColor(float f) {
+        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
+        return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
+    }
+
+    public boolean isAlive() {
+        return !this.removed;
+    }
+
+    public Box getShape() {
+        return this.shape;
+    }
+
+    public void setShape(Box box) {
+        this.shape = box;
     }
 }
 

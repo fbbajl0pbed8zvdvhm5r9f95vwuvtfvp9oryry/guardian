@@ -21,7 +21,7 @@ public class RainSplashParticle extends Particle {
         this.green = 1.0F;
         this.blue = 1.0F;
         this.setTextureCoordinates(19 + this.random.nextInt(4));
-        this.setSize(0.01F, 0.01F);
+        this.setShape(0.01F, 0.01F);
         this.gravity = 0.06F;
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
     }
@@ -49,7 +49,7 @@ public class RainSplashParticle extends Particle {
             this.velocityZ *= 0.7F;
         }
 
-        BlockPos blockPos = new BlockPos(this);
+        BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
         block.updateShape(this.world, blockPos);

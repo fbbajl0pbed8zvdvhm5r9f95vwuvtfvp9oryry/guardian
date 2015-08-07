@@ -2,8 +2,12 @@ package net.minecraft.client;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import com.google.common.collect.Queues;
+import java.util.ArrayDeque;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Random;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
@@ -68,21 +72,22 @@ import net.minecraft.world.World;
 public class ParticleManager {
     private static final Identifier PARTICLES_LOCATION = new Identifier("textures/particle/particles.png");
     protected World world;
-    private List<Particle>[][] particles = new List[4][];
-    private List<EmitterParticle> emitters = Lists.newArrayList();
-    private TextureManager textureManager;
-    private Random random = new Random();
-    private Map<Integer, ParticleFactory> factories = Maps.newHashMap();
+    private final ArrayDeque<Particle>[][] particles = new ArrayDeque[4][];
+    private final Queue<EmitterParticle> emitters = Queues.newArrayDeque();
+    private final TextureManager textureManager;
+    private final Random random = new Random();
+    private final Map<Integer, ParticleFactory> factories = Maps.newHashMap();
+    private final Queue<Particle> queue = Queues.newArrayDeque();
 
     public ParticleManager(World world, TextureManager textureManager) {
         this.world = world;
         this.textureManager = textureManager;
 
         for (int i = 0; i < 4; i++) {
-            this.particles[i] = new List[2];
+            this.particles[i] = new ArrayDeque[2];
 
             for (int j = 0; j < 2; j++) {
-                this.particles[i][j] = Lists.newArrayList();
+                this.particles[i][j] = Queues.newArrayDeque();
             }
         }
 
@@ -157,13 +162,7 @@ public class ParticleManager {
     }
 
     public void add(Particle particle) {
-        int i = particle.getAtlasType();
-        int j = particle.getAlpha() != 1.0F ? 0 : 1;
-        if (this.particles[i][j].size() >= 4000) {
-            this.particles[i][j].remove(0);
-        }
-
-        this.particles[i][j].add(particle);
+        this.queue.add(particle);
     }
 
     public void tick() {
@@ -171,36 +170,56 @@ public class ParticleManager {
             this.tickParticles(i);
         }
 
-        List<EmitterParticle> list = Lists.newArrayList();
+        if (!this.emitters.isEmpty()) {
+            List<EmitterParticle> list = Lists.newArrayList();
 
-        for (EmitterParticle emitterParticle : this.emitters) {
-            emitterParticle.tick();
-            if (emitterParticle.removed) {
-                list.add(emitterParticle);
+            for (EmitterParticle emitterParticle : this.emitters) {
+                emitterParticle.tick();
+                if (!emitterParticle.isAlive()) {
+                    list.add(emitterParticle);
+                }
             }
+
+            this.emitters.removeAll(list);
         }
 
-        this.emitters.removeAll(list);
+        if (!this.queue.isEmpty()) {
+            for (Particle particle = this.queue.poll(); particle != null; particle = this.queue.poll()) {
+                int j = particle.getAtlasType();
+                int k = particle.hasNoDepth() ? 0 : 1;
+                if (this.particles[j][k].size() >= 16384) {
+                    this.particles[j][k].removeFirst();
+                }
+
+                this.particles[j][k].add(particle);
+            }
+        }
     }
 
     private void tickParticles(int i) {
+        this.world.profiler.push(i + "");
+
         for (int j = 0; j < 2; j++) {
+            this.world.profiler.push(j + "");
             this.tickParticles(this.particles[i][j]);
+            this.world.profiler.pop();
         }
+
+        this.world.profiler.pop();
     }
 
-    private void tickParticles(List<Particle> list) {
-        List<Particle> list2 = Lists.newArrayList();
+    private void tickParticles(Queue<Particle> queue) {
+        if (!queue.isEmpty()) {
+            Iterator<Particle> iterator = queue.iterator();
 
-        for (int i = 0; i < list.size(); i++) {
-            Particle particle = list.get(i);
-            this.tickParticle(particle);
-            if (particle.removed) {
-                list2.add(particle);
+            while (iterator.hasNext()) {
+                Particle particle = iterator.next();
+                this.tickParticle(particle);
+                if (!particle.isAlive()) {
+                    iterator.remove();
+                }
             }
         }
-
-        list.removeAll(list2);
     }
 
     private void tickParticle(final Particle particle) {
@@ -268,15 +287,13 @@ public class ParticleManager {
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
 
-                    for (int n = 0; n < this.particles[l][m].size(); n++) {
-                        final Particle particle = this.particles[l][m].get(n);
-
+                    for (final Particle particle : this.particles[l][m]) {
                         try {
                             particle.render(bufferBuilder, entity, f, g, k, h, i, j);
                         } catch (Throwable throwable) {
                             CrashReport crashReport = CrashReport.of(throwable, "Rendering Particle");
                             CrashReportCategory crashReportCategory = crashReport.addCategory("Particle being rendered");
-                            final int o = l;
+                            final int n = l;
                             crashReportCategory.add("Particle", new Callable<String>() {
                                 public String call() throws Exception {
                                     return particle.toString();
@@ -284,12 +301,12 @@ public class ParticleManager {
                             });
                             crashReportCategory.add("Particle Type", new Callable<String>() {
                                 public String call() throws Exception {
-                                    if (o == 0) {
+                                    if (n == 0) {
                                         return "MISC_TEXTURE";
-                                    } else if (o == 1) {
+                                    } else if (n == 1) {
                                         return "TERRAIN_TEXTURE";
                                     } else {
-                                        return o == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + o;
+                                        return n == 3 ? "ENTITY_PARTICLE_TEXTURE" : "Unknown - " + n;
                                     }
                                 }
                             });
@@ -316,13 +333,12 @@ public class ParticleManager {
         float l = MathHelper.cos(entity.pitch * (float) (Math.PI / 180.0));
 
         for (int m = 0; m < 2; m++) {
-            List<Particle> list = this.particles[3][m];
-            if (!list.isEmpty()) {
+            Queue<Particle> queue = this.particles[3][m];
+            if (!queue.isEmpty()) {
                 Tesselator tesselator = Tesselator.getInstance();
                 BufferBuilder bufferBuilder = tesselator.getBuffer();
 
-                for (int n = 0; n < list.size(); n++) {
-                    Particle particle = list.get(n);
+                for (Particle particle : queue) {
                     particle.render(bufferBuilder, entity, f, h, l, i, j, k);
                 }
             }
@@ -398,23 +414,6 @@ public class ParticleManager {
             }
 
             this.add(new BlockParticle(this.world, d, e, g, 0.0, 0.0, 0.0, blockState).init(blockPos).multiplyVelocity(0.2F).multiplySize(0.6F));
-        }
-    }
-
-    public void setTranslucent(Particle particle) {
-        this.changeLayer(particle, 1, 0);
-    }
-
-    public void setOpaque(Particle particle) {
-        this.changeLayer(particle, 0, 1);
-    }
-
-    private void changeLayer(Particle particle, int i, int j) {
-        for (int k = 0; k < 4; k++) {
-            if (this.particles[k][i].contains(particle)) {
-                this.particles[k][i].remove(particle);
-                this.particles[k][j].add(particle);
-            }
         }
     }
 

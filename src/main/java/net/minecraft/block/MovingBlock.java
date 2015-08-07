@@ -159,18 +159,41 @@ public class MovingBlock extends BlockWithBlockEntity {
                 f = 1.0F - f;
             }
 
-            block.updateShape(worldView, blockPos);
             if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
                 f = 0.0F;
             }
 
             Direction direction = movingBlockEntity.getFacing();
-            this.minX = block.getMinX() - direction.getOffsetX() * f;
-            this.minY = block.getMinY() - direction.getOffsetY() * f;
-            this.minZ = block.getMinZ() - direction.getOffsetZ() * f;
-            this.maxX = block.getMaxX() - direction.getOffsetX() * f;
-            this.maxY = block.getMaxY() - direction.getOffsetY() * f;
-            this.maxZ = block.getMaxZ() - direction.getOffsetZ() * f;
+
+            double d;
+            double e;
+            double g;
+            double h;
+            double i;
+            double j;
+            try {
+                block.updateShape(worldView, blockPos);
+                d = block.getMinX();
+                e = block.getMinY();
+                g = block.getMinZ();
+                h = block.getMaxX();
+                i = block.getMaxY();
+                j = block.getMaxZ();
+            } catch (RuntimeException runtimeException) {
+                d = 0.0;
+                e = 0.0;
+                g = 0.0;
+                h = 1.0;
+                i = 1.0;
+                j = 1.0;
+            }
+
+            this.minX = d - direction.getOffsetX() * f;
+            this.minY = e - direction.getOffsetY() * f;
+            this.minZ = g - direction.getOffsetZ() * f;
+            this.maxX = h - direction.getOffsetX() * f;
+            this.maxY = i - direction.getOffsetY() * f;
+            this.maxZ = j - direction.getOffsetZ() * f;
         }
     }
 

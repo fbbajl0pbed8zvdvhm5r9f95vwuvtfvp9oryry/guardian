@@ -29,7 +29,6 @@ public class CriticalHitParticle extends Particle {
         this.baseScale = this.size;
         this.lifetime = (int)(6.0 / (Math.random() * 0.8 + 0.6));
         this.lifetime = (int)(this.lifetime * j);
-        this.noClip = false;
         this.setTextureCoordinates(65);
         this.tick();
     }

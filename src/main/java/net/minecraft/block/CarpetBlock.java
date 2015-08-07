@@ -26,7 +26,7 @@ public class CarpetBlock extends Block {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.updateShape(0);
+        this.updateShape();
     }
 
     @Override
@@ -46,18 +46,16 @@ public class CarpetBlock extends Block {
 
     @Override
     public void resetShape() {
-        this.updateShape(0);
+        this.updateShape();
     }
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(0);
+        this.updateShape();
     }
 
-    protected void updateShape(int i) {
-        int j = 0;
-        float f = 1 * (1 + j) / 16.0F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, f, 1.0F);
+    protected void updateShape() {
+        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
     }
 
     @Override

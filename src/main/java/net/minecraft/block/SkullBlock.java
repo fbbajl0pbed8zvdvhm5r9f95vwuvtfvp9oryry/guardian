@@ -70,7 +70,11 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        switch ((Direction)worldView.getBlockState(blockPos).get(FACING)) {
+        this.updateShape(worldView.getBlockState(blockPos));
+    }
+
+    private void updateShape(BlockState blockState) {
+        switch ((Direction)blockState.get(FACING)) {
             case UP:
             default:
                 this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
@@ -91,7 +95,7 @@ public class SkullBlock extends BlockWithBlockEntity {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
+        this.updateShape(blockState);
         return super.getCollisionShape(world, blockPos, blockState);
     }
 

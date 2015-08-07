@@ -1,6 +1,7 @@
 package net.minecraft.item;
 
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -114,6 +115,8 @@ public class SpawnEggItem extends Item {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
             }
+
+            entity.setUuid(UUID.randomUUID());
         }
 
         return InteractionResult.SUCCESS;

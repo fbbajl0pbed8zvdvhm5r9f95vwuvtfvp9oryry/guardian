@@ -127,26 +127,24 @@ public class PistonHeadBlock extends FacingBlock {
     public void setHeadShapeForCollisions(BlockState blockState) {
         float f = 0.25F;
         Direction direction = blockState.get(FACING);
-        if (direction != null) {
-            switch (direction) {
-                case DOWN:
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
-                    break;
-                case UP:
-                    this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
-                    break;
-                case NORTH:
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
-                    break;
-                case SOUTH:
-                    this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
-                    break;
-                case WEST:
-                    this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
-                    break;
-                case EAST:
-                    this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-            }
+        switch (direction) {
+            case DOWN:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
+                break;
+            case UP:
+                this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
+                break;
+            case NORTH:
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
+                break;
+            case SOUTH:
+                this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
+                break;
+            case WEST:
+                this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
+                break;
+            case EAST:
+                this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
         }
     }
 

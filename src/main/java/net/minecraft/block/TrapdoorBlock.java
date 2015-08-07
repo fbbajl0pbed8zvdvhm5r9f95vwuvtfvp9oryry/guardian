@@ -61,7 +61,7 @@ public class TrapdoorBlock extends Block {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
+        this.updateShape(blockState);
         return super.getCollisionShape(world, blockPos, blockState);
     }
 
@@ -70,42 +70,40 @@ public class TrapdoorBlock extends Block {
         this.updateShape(worldView.getBlockState(blockPos));
     }
 
+    private void updateShape(BlockState blockState) {
+        boolean bl = blockState.get(HALF) == TrapdoorBlock.Half.TOP;
+        Boolean boolean_ = blockState.get(OPEN);
+        Direction direction = blockState.get(FACING);
+        float f = 0.1875F;
+        if (bl) {
+            this.setShape(0.0F, 0.8125F, 0.0F, 1.0F, 1.0F, 1.0F);
+        } else {
+            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
+        }
+
+        if (boolean_) {
+            if (direction == Direction.NORTH) {
+                this.setShape(0.0F, 0.0F, 0.8125F, 1.0F, 1.0F, 1.0F);
+            }
+
+            if (direction == Direction.SOUTH) {
+                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.1875F);
+            }
+
+            if (direction == Direction.WEST) {
+                this.setShape(0.8125F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            }
+
+            if (direction == Direction.EAST) {
+                this.setShape(0.0F, 0.0F, 0.0F, 0.1875F, 1.0F, 1.0F);
+            }
+        }
+    }
+
     @Override
     public void resetShape() {
         float f = 0.1875F;
         this.setShape(0.0F, 0.40625F, 0.0F, 1.0F, 0.59375F, 1.0F);
-    }
-
-    public void updateShape(BlockState blockState) {
-        if (blockState.getBlock() == this) {
-            boolean bl = blockState.get(HALF) == TrapdoorBlock.Half.TOP;
-            Boolean boolean_ = blockState.get(OPEN);
-            Direction direction = blockState.get(FACING);
-            float f = 0.1875F;
-            if (bl) {
-                this.setShape(0.0F, 0.8125F, 0.0F, 1.0F, 1.0F, 1.0F);
-            } else {
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
-            }
-
-            if (boolean_) {
-                if (direction == Direction.NORTH) {
-                    this.setShape(0.0F, 0.0F, 0.8125F, 1.0F, 1.0F, 1.0F);
-                }
-
-                if (direction == Direction.SOUTH) {
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.1875F);
-                }
-
-                if (direction == Direction.WEST) {
-                    this.setShape(0.8125F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-                }
-
-                if (direction == Direction.EAST) {
-                    this.setShape(0.0F, 0.0F, 0.0F, 0.1875F, 1.0F, 1.0F);
-                }
-            }
-        }
     }
 
     @Override

@@ -48,7 +48,7 @@ public class TntBlock extends Block {
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
         if (!world.isClient) {
             PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, explosion.getSource());
-            primedTntEntity.fuseTimer = world.random.nextInt(primedTntEntity.fuseTimer / 4) + primedTntEntity.fuseTimer / 8;
+            primedTntEntity.setFuseTimer((short)(world.random.nextInt(primedTntEntity.getFuseTimer() / 4) + primedTntEntity.getFuseTimer() / 8));
             world.addEntity(primedTntEntity);
         }
     }

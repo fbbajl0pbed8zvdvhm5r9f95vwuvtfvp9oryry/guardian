@@ -84,7 +84,7 @@ public class LargeExplosionParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float f) {
+    public int getLightColor(float f) {
         return 61680;
     }
 

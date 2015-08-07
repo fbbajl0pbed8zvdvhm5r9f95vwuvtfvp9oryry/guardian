@@ -56,7 +56,7 @@ public class ItemParticle extends Particle {
         float q = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
         float r = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
         float s = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
-        int t = this.getLightLevel(f);
+        int t = this.getLightColor(f);
         int u = t >> 16 & 65535;
         int v = t & 65535;
         bufferBuilder.vertex(q - g * p - j * p, r - h * p, s - i * p - k * p)

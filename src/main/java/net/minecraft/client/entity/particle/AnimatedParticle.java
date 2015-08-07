@@ -2,7 +2,6 @@ package net.minecraft.client.entity.particle;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -38,13 +37,8 @@ public class AnimatedParticle extends Particle {
     }
 
     @Override
-    public Box getCollisionShape() {
-        return null;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
+    public boolean hasNoDepth() {
+        return true;
     }
 
     @Override
@@ -78,13 +72,8 @@ public class AnimatedParticle extends Particle {
     }
 
     @Override
-    public int getLightLevel(float f) {
+    public int getLightColor(float f) {
         return 15728880;
-    }
-
-    @Override
-    public float getBrightness(float f) {
-        return 1.0F;
     }
 }
 

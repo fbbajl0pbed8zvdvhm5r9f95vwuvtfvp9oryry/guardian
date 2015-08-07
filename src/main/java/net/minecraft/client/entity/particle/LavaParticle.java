@@ -22,23 +22,17 @@ public class LavaParticle extends Particle {
         this.size = this.size * (this.random.nextFloat() * 2.0F + 0.2F);
         this.initialSize = this.size;
         this.lifetime = (int)(16.0 / (Math.random() * 0.8 + 0.2));
-        this.noClip = false;
         this.setTextureCoordinates(49);
     }
 
     @Override
-    public int getLightLevel(float f) {
+    public int getLightColor(float f) {
         float g = (this.age + f) / this.lifetime;
         g = MathHelper.clamp(g, 0.0F, 1.0F);
-        int i = super.getLightLevel(f);
+        int i = super.getLightColor(f);
         int j = 240;
         int k = i >> 16 & 0xFF;
         return j | k << 16;
-    }
-
-    @Override
-    public float getBrightness(float f) {
-        return 1.0F;
     }
 
     @Override

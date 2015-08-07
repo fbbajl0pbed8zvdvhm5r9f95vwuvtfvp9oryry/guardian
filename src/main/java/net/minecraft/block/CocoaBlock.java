@@ -58,7 +58,7 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
+        this.updateShape(blockState);
         return super.getCollisionShape(world, blockPos, blockState);
     }
 
@@ -71,7 +71,10 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+        this.updateShape(worldView.getBlockState(blockPos));
+    }
+
+    private void updateShape(BlockState blockState) {
         Direction direction = blockState.get(FACING);
         int i = blockState.get(AGE);
         int j = 4 + i * 2;
@@ -142,15 +145,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         }
     }
 
+    @Override
+    public int getPickItemMetadata(World world, BlockPos blockPos) {
+        return DyeColor.BROWN.getMetadata();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public Item getPickItem(World world, BlockPos blockPos) {
         return Items.DYE;
-    }
-
-    @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return DyeColor.BROWN.getMetadata();
     }
 
     @Override
@@ -168,15 +171,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         world.setBlockState(blockPos, blockState.set(AGE, blockState.get(AGE) + 1), 2);
     }
 
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
     }
 
     @Override

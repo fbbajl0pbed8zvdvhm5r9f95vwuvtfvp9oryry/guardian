@@ -15,7 +15,7 @@ public class WakeParticle extends Particle {
         this.green = 1.0F;
         this.blue = 1.0F;
         this.setTextureCoordinates(19);
-        this.setSize(0.01F, 0.01F);
+        this.setShape(0.01F, 0.01F);
         this.lifetime = (int)(8.0 / (Math.random() * 0.8 + 0.2));
         this.gravity = 0.0F;
         this.velocityX = g;
@@ -35,7 +35,7 @@ public class WakeParticle extends Particle {
         this.velocityZ *= 0.98F;
         int i = 60 - this.lifetime;
         float f = i * 0.001F;
-        this.setSize(f, f);
+        this.setShape(f, f);
         this.setTextureCoordinates(19 + i % 4);
         if (this.lifetime-- <= 0) {
             this.remove();
