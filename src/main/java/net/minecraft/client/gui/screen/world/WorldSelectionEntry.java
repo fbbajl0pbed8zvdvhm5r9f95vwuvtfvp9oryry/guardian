@@ -218,7 +218,6 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
 
     private void join() {
         if (this.minecraft.getWorldStorageSource().exists(this.info.getSaveName())) {
-            this.minecraft.openScreen(new ProgressScreen());
             this.minecraft.startGame(this.info.getSaveName(), this.info.getName(), null);
         }
     }

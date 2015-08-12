@@ -81,32 +81,32 @@ public abstract class CommandExecutor implements CommandSource {
     public void run(World world) {
         if (world.isClient) {
             this.successCount = 0;
-        }
-
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
-        if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
-            CommandHandler commandHandler = minecraftServer.getCommandHandler();
-
-            try {
-                this.lastOutput = null;
-                this.successCount = commandHandler.run(this, this.command);
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
-                crashReportCategory.add("Command", new Callable<String>() {
-                    public String call() throws Exception {
-                        return CommandExecutor.this.getCommand();
-                    }
-                });
-                crashReportCategory.add("Name", new Callable<String>() {
-                    public String call() throws Exception {
-                        return CommandExecutor.this.getName();
-                    }
-                });
-                throw new CrashException(crashReport);
-            }
         } else {
-            this.successCount = 0;
+            MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
+                CommandHandler commandHandler = minecraftServer.getCommandHandler();
+
+                try {
+                    this.lastOutput = null;
+                    this.successCount = commandHandler.run(this, this.command);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Executing command block");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Command to be executed");
+                    crashReportCategory.add("Command", new Callable<String>() {
+                        public String call() throws Exception {
+                            return CommandExecutor.this.getCommand();
+                        }
+                    });
+                    crashReportCategory.add("Name", new Callable<String>() {
+                        public String call() throws Exception {
+                            return CommandExecutor.this.getName();
+                        }
+                    });
+                    throw new CrashException(crashReport);
+                }
+            } else {
+                this.successCount = 0;
+            }
         }
     }
 

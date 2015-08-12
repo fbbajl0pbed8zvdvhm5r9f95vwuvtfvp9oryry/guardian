@@ -110,6 +110,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     private float completeHealth = Float.MIN_VALUE;
     private int lastFoodScore = Integer.MIN_VALUE;
     private int lastAirScore = Integer.MIN_VALUE;
+    private int lastArmorScore = Integer.MIN_VALUE;
+    private int lastXpLevelScore = Integer.MIN_VALUE;
     private int lastXpScore = Integer.MIN_VALUE;
     private float lastHealth = -1.0E8F;
     private int lastHungerLevel = -99999999;
@@ -324,9 +326,19 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 this.updateScores(ScoreboardCriterion.AIR, MathHelper.ceil(this.lastAirScore));
             }
 
+            if (this.getArmorProtection() != this.lastArmorScore) {
+                this.lastArmorScore = this.getArmorProtection();
+                this.updateScores(ScoreboardCriterion.ARMOR, MathHelper.ceil(this.lastArmorScore));
+            }
+
             if (this.xp != this.lastXpScore) {
                 this.lastXpScore = this.xp;
                 this.updateScores(ScoreboardCriterion.XP, MathHelper.ceil(this.lastXpScore));
+            }
+
+            if (this.xpLevel != this.lastXpLevelScore) {
+                this.lastXpLevelScore = this.xpLevel;
+                this.updateScores(ScoreboardCriterion.LEVEL, MathHelper.ceil(this.lastXpLevelScore));
             }
 
             if (this.xp != this.lastSentXp) {
@@ -410,7 +422,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
         LivingEntity livingEntity = this.getLastAttacker();
         if (livingEntity != null) {
-            Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getId(livingEntity));
+            Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getKey(livingEntity));
             if (spawnEggData != null) {
                 this.incrementStat(spawnEggData.entityKilledByStat);
             }
@@ -461,30 +473,32 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void changeDimension(int i) {
+    public Entity changeDimension(int i, BlockPos blockPos) {
         if (this.dimension == 1 && i == 1) {
             this.incrementStat(Achievements.LEAVE_THE_END);
             this.world.removeEntity(this);
             this.leavingTheEnd = true;
             this.networkHandler.sendPacket(new GameEventS2CPacket(4, 0.0F));
-        } else {
-            if (this.dimension == 0 && i == 1) {
-                this.incrementStat(Achievements.ENTER_THE_END);
-                BlockPos blockPos = this.server.getWorld(i).getForcedSpawnPoint();
-                if (blockPos != null) {
-                    this.networkHandler.teleport(blockPos.getX(), blockPos.getY(), blockPos.getZ(), 0.0F, 0.0F);
-                }
+            return this;
+        }
 
-                i = 1;
-            } else {
-                this.incrementStat(Achievements.ENTER_THE_NETHER);
+        if (this.dimension == 0 && i == 1) {
+            this.incrementStat(Achievements.ENTER_THE_END);
+            BlockPos blockPos2 = this.server.getWorld(i).getForcedSpawnPoint();
+            if (blockPos2 != null) {
+                this.networkHandler.teleport(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ(), 0.0F, 0.0F);
             }
 
-            this.server.getPlayerManager().changeDimension(this, i);
-            this.lastSentXp = -1;
-            this.lastHealth = -1.0F;
-            this.lastHungerLevel = -1;
+            i = 1;
+        } else {
+            this.incrementStat(Achievements.ENTER_THE_NETHER);
         }
+
+        this.server.getPlayerManager().changeDimension(this, i, blockPos);
+        this.lastSentXp = -1;
+        this.lastHealth = -1.0F;
+        this.lastHungerLevel = -1;
+        return this;
     }
 
     @Override

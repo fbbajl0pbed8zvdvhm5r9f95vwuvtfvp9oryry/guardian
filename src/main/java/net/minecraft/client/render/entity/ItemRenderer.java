@@ -842,7 +842,9 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.BEETROOT_SOUP, "beetroot_soup");
         this.registerModel(Items.POTION, "bottle_drinkable");
         this.registerModel(Items.SPLASH_POTION, "bottle_splash");
+        this.registerModel(Items.LINGERING_POTION, "bottle_lingering");
         this.registerModel(Items.GLASS_BOTTLE, "glass_bottle");
+        this.registerModel(Items.DRAGON_BREATH, "dragon_breath");
         this.registerModel(Items.SPIDER_EYE, "spider_eye");
         this.registerModel(Items.FERMENTED_SPIDER_EYE, "fermented_spider_eye");
         this.registerModel(Items.BLAZE_POWDER, "blaze_powder");

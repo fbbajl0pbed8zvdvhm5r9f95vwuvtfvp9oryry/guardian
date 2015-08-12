@@ -128,6 +128,7 @@ public class BrewingRecipes {
         registerBottleItem(new BrewingRecipes.Ingredient(Items.POTION));
         registerBottleItem(new BrewingRecipes.Ingredient(Items.SPLASH_POTION));
         registerBottleRecipe(Items.POTION, new BrewingRecipes.Ingredient(Items.GUNPOWDER), Items.SPLASH_POTION);
+        registerBottleRecipe(Items.SPLASH_POTION, new BrewingRecipes.Ingredient(Items.DRAGON_BREATH), Items.LINGERING_POTION);
         registerPotionRecipe(Potions.WATER, predicate10, Potions.MUNDANE);
         registerPotionRecipe(Potions.WATER, predicate12, Potions.MUNDANE);
         registerPotionRecipe(Potions.WATER, predicate5, Potions.MUNDANE);

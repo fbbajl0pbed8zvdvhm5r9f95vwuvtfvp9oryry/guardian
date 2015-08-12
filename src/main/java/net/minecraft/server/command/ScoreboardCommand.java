@@ -807,10 +807,14 @@ public class ScoreboardCommand extends AbstractCommand {
         String string2 = strings[i++];
         Set<String> set = entity.getCommandTags();
         if ("list".equals(string2)) {
-            TranslatableText translatableText = new TranslatableText("commands.scoreboard.players.tag.list", string);
-            translatableText.getStyle().setColor(Formatting.DARK_GREEN);
-            commandSource.sendMessage(translatableText);
-            commandSource.sendMessage(new LiteralText(listArgs(set.toArray())));
+            if (!set.isEmpty()) {
+                TranslatableText translatableText = new TranslatableText("commands.scoreboard.players.tag.list", string);
+                translatableText.getStyle().setColor(Formatting.DARK_GREEN);
+                commandSource.sendMessage(translatableText);
+                commandSource.sendMessage(new LiteralText(listArgs(set.toArray())));
+            }
+
+            commandSource.addResult(CommandResults.Type.QUERY_RESULT, set.size());
         } else {
             if (strings.length < 5) {
                 throw new IncorrectUsageException("commands.scoreboard.players.tag.usage");
@@ -922,7 +926,7 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (strings.length == 4) {
-                            return suggestMatching(strings, "add", "remove");
+                            return suggestMatching(strings, "add", "remove", "list");
                         }
                     }
                 } else {

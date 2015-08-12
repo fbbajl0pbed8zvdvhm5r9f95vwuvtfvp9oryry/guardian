@@ -2,9 +2,11 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -72,6 +74,13 @@ public class ParticleCommand extends AbstractCommand {
             bl2 = true;
         }
 
+        ServerPlayerEntity serverPlayerEntity;
+        if (strings.length > 10) {
+            serverPlayerEntity = parsePlayer(commandSource, strings[10]);
+        } else {
+            serverPlayerEntity = null;
+        }
+
         World world = commandSource.getCommandSourceWorld();
         if (world instanceof ServerWorld) {
             ServerWorld serverWorld = (ServerWorld)world;
@@ -88,7 +97,12 @@ public class ParticleCommand extends AbstractCommand {
                 }
             }
 
-            serverWorld.addParticle(particleType, bl2, d, e, f, m, g, h, k, l, is);
+            if (serverPlayerEntity == null) {
+                serverWorld.addParticle(particleType, bl2, d, e, f, m, g, h, k, l, is);
+            } else {
+                serverWorld.addParticle(serverPlayerEntity, particleType, bl2, d, e, f, m, g, h, k, l, is);
+            }
+
             sendSuccess(commandSource, this, "commands.particle.success", string, Math.max(m, 1));
         }
     }
@@ -99,9 +113,16 @@ public class ParticleCommand extends AbstractCommand {
             return suggestMatching(strings, ParticleType.getBasicTypes());
         } else if (strings.length > 1 && strings.length <= 4) {
             return suggestCoordinate(strings, 1, blockPos);
+        } else if (strings.length == 10) {
+            return suggestMatching(strings, "normal", "force");
         } else {
-            return strings.length == 10 ? suggestMatching(strings, "normal", "force") : null;
+            return strings.length == 11 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
         }
+    }
+
+    @Override
+    public boolean hasTargetSelectorAt(String[] strings, int i) {
+        return i == 10;
     }
 }
 

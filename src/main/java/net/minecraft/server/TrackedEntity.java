@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.block.Block;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -529,6 +530,8 @@ public class TrackedEntity {
             return addEntityS2CPacket4;
         } else if (this.entity instanceof ExperienceOrbEntity) {
             return new AddExperienceOrbS2CPacket((ExperienceOrbEntity)this.entity);
+        } else if (this.entity instanceof AreaEffectCloudEntity) {
+            return new AddEntityS2CPacket(this.entity, 3);
         } else {
             throw new IllegalArgumentException("Don't know how to add " + this.entity.getClass() + "!");
         }

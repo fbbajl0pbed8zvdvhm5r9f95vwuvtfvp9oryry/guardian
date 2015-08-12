@@ -48,6 +48,7 @@ import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
 import net.minecraft.client.gui.screen.GameMenuScreen;
 import net.minecraft.client.gui.screen.OutOfMemoryScreen;
+import net.minecraft.client.gui.screen.ProgressScreen;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
@@ -142,6 +143,8 @@ import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -186,6 +189,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private ServerListEntry currentServerEntry;
     private TextureManager textureManager;
     private static Minecraft INSTANCE;
+    private final DataFixerUpper dfu = DataFixes.createDataFixerUpper();
     public ClientPlayerInteractionManager interactionManager;
     private boolean fullscreen;
     private boolean logGlErrors = true;
@@ -381,7 +385,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.resourceManager.addListener(this.textureManager);
         this.renderLoadingScreen(this.textureManager);
         this.skinManager = new SkinManager(this.textureManager, new File(this.assetsDir, "skins"), this.sessionService);
-        this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"));
+        this.worldStorageSource = new AnvilWorldStorageSource(new File(this.gameDir, "saves"), this.dfu);
         this.soundManager = new SoundManager(this.resourceManager, this.options);
         this.resourceManager.addListener(this.soundManager);
         this.musicManager = new MusicManager(this);
@@ -475,7 +479,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w32c");
+        Display.setTitle("Minecraft 15w33a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1733,11 +1737,11 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             }
         }
 
-        this.openScreen(null);
+        this.openScreen(new ProgressScreen());
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(54, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(55, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1929,9 +1933,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     item = Items.ARMOR_STAND;
                 } else {
                     item = Items.SPAWN_EGG;
-                    i = Entities.getId(this.crosshairTarget.entity);
-                    bl2 = true;
-                    if (!Entities.SPAWN_EGG_DATA.containsKey(i)) {
+                    if (!Entities.SPAWN_EGG_DATA.containsKey(Entities.getKey(this.crosshairTarget.entity))) {
                         return;
                     }
                 }
@@ -2426,7 +2428,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w32c");
+        map.put("X-Minecraft-Version", "15w33a");
         return map;
     }
 
@@ -2436,6 +2438,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public void setConnectedToRealms(boolean bl) {
         this.connectedToRealms = bl;
+    }
+
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 }
 

@@ -9,7 +9,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
@@ -21,9 +20,8 @@ import net.minecraft.world.World;
 
 public abstract class MobSpawner {
     private int delay = 20;
-    private String type = "Pig";
-    private final List<MobSpawner.Entry> spawnPotentials = Lists.newArrayList();
-    private MobSpawner.Entry nextEntry;
+    private final List<MobSpawnerEntry> spawnPotentials = Lists.newArrayList();
+    private MobSpawnerEntry spawnEntry = new MobSpawnerEntry();
     private double rotation;
     private double lastRotation;
     private int minSpawnDelay = 200;
@@ -35,19 +33,11 @@ public abstract class MobSpawner {
     private int spawnRange = 4;
 
     private String getType() {
-        if (this.getNextEntry() == null) {
-            if (this.type != null && this.type.equals("Minecart")) {
-                this.type = "MinecartRideable";
-            }
-
-            return this.type;
-        } else {
-            return this.getNextEntry().type;
-        }
+        return this.spawnEntry.getProperties().getString("id");
     }
 
     public void setType(String string) {
-        this.type = string;
+        this.spawnEntry.getProperties().putString("id", string);
     }
 
     private boolean isNearPlayer() {
@@ -124,13 +114,13 @@ public abstract class MobSpawner {
     }
 
     private Entity prepareEntityForSpawning(Entity entity, boolean bl) {
-        if (this.getNextEntry() != null) {
+        if (this.spawnEntry != null) {
             NbtCompound nbtCompound = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound, false);
+            entity.writeNbtIfNotMount(nbtCompound);
+            NbtCompound nbtCompound2 = this.spawnEntry.getProperties();
 
-            for (String string : this.getNextEntry().properties.getKeys()) {
-                NbtElement nbtElement = this.getNextEntry().properties.get(string);
-                nbtCompound.put(string, nbtElement.copy());
+            for (String string : nbtCompound2.getKeys()) {
+                nbtCompound.put(string, nbtCompound2.get(string).copy());
             }
 
             entity.readNbt(nbtCompound);
@@ -141,18 +131,18 @@ public abstract class MobSpawner {
             Entity entity2 = entity;
 
             while (nbtCompound.contains("Riding", 10)) {
-                NbtCompound nbtCompound2 = nbtCompound.getCompound("Riding");
-                Entity entity3 = Entities.createSilently(nbtCompound2.getString("id"), entity.world);
+                NbtCompound nbtCompound3 = nbtCompound.getCompound("Riding");
+                Entity entity3 = Entities.createSilently(nbtCompound3.getString("id"), entity.world);
                 if (entity3 != null) {
-                    NbtCompound nbtCompound3 = new NbtCompound();
-                    entity3.writeNbtIfNotMount(nbtCompound3, false);
+                    NbtCompound nbtCompound4 = new NbtCompound();
+                    entity3.writeNbtIfNotMount(nbtCompound4);
 
-                    for (String string2 : nbtCompound2.getKeys()) {
-                        NbtElement nbtElement2 = nbtCompound2.get(string2);
-                        nbtCompound3.put(string2, nbtElement2.copy());
+                    for (String string2 : nbtCompound3.getKeys()) {
+                        NbtElement nbtElement = nbtCompound3.get(string2);
+                        nbtCompound4.put(string2, nbtElement.copy());
                     }
 
-                    entity3.readNbt(nbtCompound3);
+                    entity3.readNbt(nbtCompound4);
                     entity3.setPositionAndAngles(entity2.x, entity2.y, entity2.z, entity2.yaw, entity2.pitch);
                     if (entity.world != null && bl) {
                         entity.world.addEntity(entity3);
@@ -162,7 +152,7 @@ public abstract class MobSpawner {
                 }
 
                 entity2 = entity3;
-                nbtCompound = nbtCompound2;
+                nbtCompound = nbtCompound3;
             }
         } else if (entity instanceof LivingEntity && entity.world != null && bl) {
             if (entity instanceof MobEntity) {
@@ -183,30 +173,29 @@ public abstract class MobSpawner {
         }
 
         if (!this.spawnPotentials.isEmpty()) {
-            this.setNextEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
+            this.setSpawnEntry(WeightedPicker.pick(this.getWorld().random, this.spawnPotentials));
         }
 
         this.broacastEvent(1);
     }
 
     public void readNbt(NbtCompound nbtCompound) {
-        this.type = nbtCompound.getString("EntityId");
         this.delay = nbtCompound.getShort("Delay");
         this.spawnPotentials.clear();
         if (nbtCompound.contains("SpawnPotentials", 9)) {
             NbtList nbtList = nbtCompound.getList("SpawnPotentials", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                this.spawnPotentials.add(new MobSpawner.Entry(nbtList.getCompound(i)));
+                this.spawnPotentials.add(new MobSpawnerEntry(nbtList.getCompound(i)));
             }
         }
 
-        if (nbtCompound.contains("SpawnData", 10)) {
-            this.setNextEntry(new MobSpawner.Entry(nbtCompound.getCompound("SpawnData"), this.type));
-        } else {
-            this.setNextEntry(null);
+        NbtCompound nbtCompound2 = nbtCompound.getCompound("SpawnData");
+        if (!nbtCompound2.contains("id", 8)) {
+            nbtCompound2.putString("id", "Pig");
         }
 
+        this.setSpawnEntry(new MobSpawnerEntry(1, nbtCompound2));
         if (nbtCompound.contains("MinSpawnDelay", 99)) {
             this.minSpawnDelay = nbtCompound.getShort("MinSpawnDelay");
             this.maxSpawnDelay = nbtCompound.getShort("MaxSpawnDelay");
@@ -230,7 +219,6 @@ public abstract class MobSpawner {
     public void writeNbt(NbtCompound nbtCompound) {
         String string = this.getType();
         if (!StringUtils.isStringEmpty(string)) {
-            nbtCompound.putString("EntityId", string);
             nbtCompound.putShort("Delay", (short)this.delay);
             nbtCompound.putShort("MinSpawnDelay", (short)this.minSpawnDelay);
             nbtCompound.putShort("MaxSpawnDelay", (short)this.maxSpawnDelay);
@@ -238,18 +226,18 @@ public abstract class MobSpawner {
             nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
             nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
             nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
-            if (this.getNextEntry() != null) {
-                nbtCompound.put("SpawnData", this.getNextEntry().properties.copy());
+            if (this.spawnEntry != null) {
+                nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
             }
 
-            if (this.getNextEntry() != null || !this.spawnPotentials.isEmpty()) {
+            if (this.spawnEntry != null || !this.spawnPotentials.isEmpty()) {
                 NbtList nbtList = new NbtList();
                 if (!this.spawnPotentials.isEmpty()) {
-                    for (MobSpawner.Entry entry : this.spawnPotentials) {
-                        nbtList.addElement(entry.toNbt());
+                    for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
+                        nbtList.addElement(mobSpawnerEntry.toNbt());
                     }
                 } else {
-                    nbtList.addElement(this.getNextEntry().toNbt());
+                    nbtList.addElement(this.spawnEntry.toNbt());
                 }
 
                 nbtCompound.put("SpawnPotentials", nbtList);
@@ -279,12 +267,8 @@ public abstract class MobSpawner {
         }
     }
 
-    private MobSpawner.Entry getNextEntry() {
-        return this.nextEntry;
-    }
-
-    public void setNextEntry(MobSpawner.Entry entry) {
-        this.nextEntry = entry;
+    public void setSpawnEntry(MobSpawnerEntry mobSpawnerEntry) {
+        this.spawnEntry = mobSpawnerEntry;
     }
 
     public abstract void broacastEvent(int i);
@@ -301,41 +285,6 @@ public abstract class MobSpawner {
     @Environment(EnvType.CLIENT)
     public double getLastRotation() {
         return this.lastRotation;
-    }
-
-    public class Entry extends WeightedPicker.Entry {
-        private final NbtCompound properties;
-        private final String type;
-
-        public Entry(NbtCompound nbtCompound) {
-            this(nbtCompound.getCompound("Properties"), nbtCompound.getString("Type"), nbtCompound.getInt("Weight"));
-        }
-
-        public Entry(NbtCompound nbtCompound, String string) {
-            this(nbtCompound, string, 1);
-        }
-
-        private Entry(NbtCompound nbtCompound, String string, int i) {
-            super(i);
-            if (string.equals("Minecart")) {
-                if (nbtCompound != null) {
-                    string = MinecartEntity.Type.byIndex(nbtCompound.getInt("Type")).getName();
-                } else {
-                    string = "MinecartRideable";
-                }
-            }
-
-            this.properties = nbtCompound;
-            this.type = string;
-        }
-
-        public NbtCompound toNbt() {
-            NbtCompound nbtCompound = new NbtCompound();
-            nbtCompound.put("Properties", this.properties);
-            nbtCompound.putString("Type", this.type);
-            nbtCompound.putInt("Weight", this.weight);
-            return nbtCompound;
-        }
     }
 }
 

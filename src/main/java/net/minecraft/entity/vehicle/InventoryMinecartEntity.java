@@ -1,5 +1,6 @@
 package net.minecraft.entity.vehicle;
 
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryLock;
@@ -9,6 +10,7 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -109,9 +111,9 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
-    public void changeDimension(int i) {
+    public Entity changeDimension(int i, BlockPos blockPos) {
         this.dropContents = false;
-        super.changeDimension(i);
+        return super.changeDimension(i, blockPos);
     }
 
     @Override

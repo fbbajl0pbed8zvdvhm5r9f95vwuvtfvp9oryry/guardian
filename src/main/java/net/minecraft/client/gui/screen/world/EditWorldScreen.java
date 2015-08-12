@@ -54,9 +54,9 @@ public class EditWorldScreen extends Screen {
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.active) {
-            if (buttonWidget.id == 0) {
+            if (buttonWidget.id == 1) {
                 this.minecraft.openScreen(this.parent);
-            } else if (buttonWidget.id == 1) {
+            } else if (buttonWidget.id == 0) {
                 WorldStorageSource worldStorageSource = this.minecraft.getWorldStorageSource();
                 worldStorageSource.rename(this.worldName, this.searchField.getText().trim());
                 this.minecraft.openScreen(this.parent);

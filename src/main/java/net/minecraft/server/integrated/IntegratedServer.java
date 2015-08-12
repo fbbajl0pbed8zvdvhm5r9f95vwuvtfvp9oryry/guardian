@@ -39,13 +39,18 @@ public class IntegratedServer extends MinecraftServer {
     private LanServerPinger pinger;
 
     public IntegratedServer(Minecraft minecraft) {
-        super(minecraft.getNetworkProxy(), new File(minecraft.gameDir, USER_CACHE_FILE.getName()));
+        super(minecraft.getNetworkProxy(), new File(minecraft.gameDir, USER_CACHE_FILE.getName()), minecraft.getDataFixerUpper());
         this.minecraft = minecraft;
         this.settings = null;
     }
 
     public IntegratedServer(Minecraft minecraft, String string, String string2, WorldSettings worldSettings) {
-        super(new File(minecraft.gameDir, "saves"), minecraft.getNetworkProxy(), new File(minecraft.gameDir, USER_CACHE_FILE.getName()));
+        super(
+            new File(minecraft.gameDir, "saves"),
+            minecraft.getNetworkProxy(),
+            new File(minecraft.gameDir, USER_CACHE_FILE.getName()),
+            minecraft.getDataFixerUpper()
+        );
         this.setUsername(minecraft.getSession().getUsername());
         this.setWorldSaveName(string);
         this.setWorldName(string2);
@@ -111,7 +116,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 15w32c");
+        LOGGER.info("Starting integrated minecraft server version 15w33a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

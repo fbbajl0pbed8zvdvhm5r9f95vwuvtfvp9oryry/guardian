@@ -27,6 +27,11 @@ public class DyingPhase extends AbstractEnderDragonPhaseInstance {
     @Override
     public void serverTick() {
         this.dyingTime++;
+        if (this.target == null) {
+            BlockPos blockPos = this.dragon.world.getHeight(EndExitPortalFeature.PORTAL_POS);
+            this.target = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        }
+
         double d = this.target.squaredDistanceTo(this.dragon.x, this.dragon.y, this.dragon.z);
         if (!(d < 100.0) && !(d > 22500.0) && !this.dragon.collidingHorizontally && !this.dragon.collidingVertically) {
             this.dragon.setHealth(1.0F);
@@ -37,8 +42,7 @@ public class DyingPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void start() {
-        BlockPos blockPos = this.dragon.world.getHeight(EndExitPortalFeature.PORTAL_POS);
-        this.target = new Vec3d(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        this.target = null;
         this.dyingTime = 0;
     }
 

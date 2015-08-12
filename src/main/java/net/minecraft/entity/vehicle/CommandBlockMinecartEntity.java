@@ -130,5 +130,10 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
             this.executor.setCommand(this.getSyncedData().getString(COMMAND));
         }
     }
+
+    @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
 }
 

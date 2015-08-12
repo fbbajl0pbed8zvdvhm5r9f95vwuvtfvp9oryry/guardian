@@ -14,6 +14,7 @@ import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -29,29 +30,36 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
     private long age = 0L;
     private int teleportCooldown = 0;
     private BlockPos exitPos;
+    private boolean exactTeleport;
 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        nbtCompound.putLong("Life", this.age);
+        nbtCompound.putLong("Age", this.age);
         if (this.exitPos != null) {
             nbtCompound.put("ExitPortal", NbtUtils.writeBlockPos(this.exitPos));
+        }
+
+        if (this.exactTeleport) {
+            nbtCompound.putBoolean("ExactTeleport", this.exactTeleport);
         }
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
-        this.age = nbtCompound.getLong("Life");
+        this.age = nbtCompound.getLong("Age");
         if (nbtCompound.contains("ExitPortal", 10)) {
             this.exitPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortal"));
         }
+
+        this.exactTeleport = nbtCompound.getBoolean("ExactTeleport");
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public double getSquaredViewDistance() {
-        return this.isSpawning() ? 16384.0 : super.getSquaredViewDistance();
+        return 65536.0;
     }
 
     @Override
@@ -124,8 +132,8 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
             }
 
             if (this.exitPos != null) {
-                BlockPos blockPos = this.findExitPos();
-                entity.teleport(blockPos.getX() + 0.5, blockPos.getY() + 1.5, blockPos.getZ() + 0.5);
+                BlockPos blockPos = this.exactTeleport ? this.exitPos : this.findExitPos();
+                entity.teleport(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
             }
 
             this.startCooldown();
@@ -226,6 +234,22 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         } else {
             LOGGER.warn("Couldn't save exit portal at " + blockPos);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean shouldRenderFace(Direction direction) {
+        return this.getBlock().shouldRenderFace(this.world, this.getPos(), direction);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getParticleCount() {
+        int i = 0;
+
+        for (Direction direction : Direction.values()) {
+            i += this.shouldRenderFace(direction) ? 1 : 0;
+        }
+
+        return i;
     }
 }
 

@@ -101,7 +101,7 @@ public class StructureTemplate {
         for (Entity entity : list) {
             Vec3d vec3d = new Vec3d(entity.x - blockPos.getX(), entity.y - blockPos.getY(), entity.z - blockPos.getZ());
             NbtCompound nbtCompound = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound, true);
+            entity.writeNbtIfNotMount(nbtCompound);
             BlockPos blockPos3;
             if (entity instanceof PaintingEntity) {
                 blockPos3 = ((PaintingEntity)entity).getBlockPos().subtract(blockPos);

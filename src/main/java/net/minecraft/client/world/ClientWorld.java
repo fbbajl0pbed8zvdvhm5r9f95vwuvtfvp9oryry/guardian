@@ -233,16 +233,21 @@ public class ClientWorld extends World {
             && Block.byItem(itemStack.getItem()) == Blocks.BARRIER;
         BlockPos.Mutable mutable = new BlockPos.Mutable();
 
-        for (int m = 0; m < 1000; m++) {
-            int n = i + this.random.nextInt(32) - this.random.nextInt(32);
-            int o = j + this.random.nextInt(32) - this.random.nextInt(32);
-            int p = k + this.random.nextInt(32) - this.random.nextInt(32);
-            mutable.set(n, o, p);
-            BlockState blockState = this.getBlockState(mutable);
-            blockState.getBlock().randomDisplayTick(this, mutable, blockState, random);
-            if (bl && blockState.getBlock() == Blocks.BARRIER) {
-                this.addParticle(ParticleType.BARRIER, n + 0.5F, o + 0.5F, p + 0.5F, 0.0, 0.0, 0.0);
-            }
+        for (int m = 0; m < 667; m++) {
+            this.doRandomDisplayTick(i, j, k, 16, random, bl, mutable);
+            this.doRandomDisplayTick(i, j, k, 32, random, bl, mutable);
+        }
+    }
+
+    public void doRandomDisplayTick(int i, int j, int k, int l, Random random, boolean bl, BlockPos.Mutable mutable) {
+        int m = i + this.random.nextInt(l) - this.random.nextInt(l);
+        int n = j + this.random.nextInt(l) - this.random.nextInt(l);
+        int o = k + this.random.nextInt(l) - this.random.nextInt(l);
+        mutable.set(m, n, o);
+        BlockState blockState = this.getBlockState(mutable);
+        blockState.getBlock().randomDisplayTick(this, mutable, blockState, random);
+        if (bl && blockState.getBlock() == Blocks.BARRIER) {
+            this.addParticle(ParticleType.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
         }
     }
 

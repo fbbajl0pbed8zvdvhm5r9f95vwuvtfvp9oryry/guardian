@@ -2,16 +2,11 @@ package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
-public class SittingAttackingPhase extends AbstractEnderDragonPhaseInstance {
+public class SittingAttackingPhase extends SittingPhase {
     private int sittingTime;
 
     public SittingAttackingPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
-    }
-
-    @Override
-    public boolean isSitting() {
-        return true;
     }
 
     @Override

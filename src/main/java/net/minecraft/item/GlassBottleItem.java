@@ -1,6 +1,10 @@
 package net.minecraft.item;
 
+import com.google.common.base.Predicate;
+import java.util.List;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -17,6 +21,19 @@ public class GlassBottleItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
+        List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
+            AreaEffectCloudEntity.class, playerEntity.getShape(), new Predicate<AreaEffectCloudEntity>() {
+                public boolean apply(AreaEffectCloudEntity areaEffectCloudEntity) {
+                    return areaEffectCloudEntity != null && areaEffectCloudEntity.isAlive() && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity;
+                }
+            }
+        );
+        if (!list.isEmpty()) {
+            AreaEffectCloudEntity areaEffectCloudEntity = list.get(0);
+            areaEffectCloudEntity.setRadius(areaEffectCloudEntity.getRadius() - 0.5F);
+            return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, new ItemStack(Items.DRAGON_BREATH)));
+        }
+
         HitResult hitResult = this.getUseTarget(world, playerEntity, true);
         if (hitResult == null) {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
@@ -29,21 +46,25 @@ public class GlassBottleItem extends Item {
             }
 
             if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.WATER) {
-                itemStack.size--;
-                playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
-                if (itemStack.size <= 0) {
-                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.POTION));
-                }
-
-                if (!playerEntity.inventory.addItem(new ItemStack(Items.POTION))) {
-                    playerEntity.dropItem(new ItemStack(Items.POTION), false);
-                }
-
-                return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+                return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, new ItemStack(Items.POTION)));
             }
         }
 
         return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+    }
+
+    protected ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, ItemStack itemStack2) {
+        itemStack.size--;
+        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        if (itemStack.size <= 0) {
+            return itemStack2;
+        }
+
+        if (!playerEntity.inventory.addItem(itemStack2)) {
+            playerEntity.dropItem(itemStack2, false);
+        }
+
+        return itemStack;
     }
 }
 

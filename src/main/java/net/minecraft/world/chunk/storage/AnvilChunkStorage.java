@@ -18,7 +18,8 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ScheduledTick;
-import net.minecraft.unmapped.C_8510794;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
@@ -36,10 +37,12 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     private Map<ChunkPos, NbtCompound> chunkSaveQueue = new ConcurrentHashMap<>();
     private Set<ChunkPos> queuedChunks = Collections.newSetFromMap(new ConcurrentHashMap<>());
     private final File dir;
+    private final DataFixerUpper dfu;
     private boolean saving = false;
 
-    public AnvilChunkStorage(File file) {
+    public AnvilChunkStorage(File file, DataFixerUpper dataFixerUpper) {
         this.dir = file;
+        this.dfu = dataFixerUpper;
     }
 
     @Override
@@ -52,7 +55,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
                 return null;
             }
 
-            nbtCompound = C_8510794.m_4486480(NbtIo.read(dataInputStream));
+            nbtCompound = this.dfu.run(References.CHUNK, NbtIo.read(dataInputStream));
         }
 
         return this.loadChunk(world, i, j, nbtCompound);
@@ -103,6 +106,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
+            nbtCompound.putInt("DataVersion", 111);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -174,7 +178,6 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
     }
 
     private void writeChunkToNbt(WorldChunk worldChunk, World world, NbtCompound nbtCompound) {
-        nbtCompound.putInt("DataVersion", 104);
         nbtCompound.putInt("xPos", worldChunk.chunkX);
         nbtCompound.putInt("zPos", worldChunk.chunkZ);
         nbtCompound.putLong("LastUpdate", world.getTime());
@@ -236,7 +239,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         for (int o = 0; o < worldChunk.getEntities().length; o++) {
             for (Entity entity : worldChunk.getEntities()[o]) {
                 NbtCompound nbtCompound3 = new NbtCompound();
-                if (entity.writeNbtIfNotMount(nbtCompound3, true)) {
+                if (entity.writeNbtIfNotMount(nbtCompound3)) {
                     worldChunk.setHasEntities(true);
                     nbtList2.addElement(nbtCompound3);
                 }

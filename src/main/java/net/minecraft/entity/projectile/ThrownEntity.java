@@ -257,9 +257,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("xTile", (short)this.blockX);
-        nbtCompound.putShort("yTile", (short)this.blockY);
-        nbtCompound.putShort("zTile", (short)this.blockZ);
+        nbtCompound.putInt("xTile", this.blockX);
+        nbtCompound.putInt("yTile", this.blockY);
+        nbtCompound.putInt("zTile", this.blockZ);
         Identifier identifier = Block.REGISTRY.getKey(this.inBlock);
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("shake", (byte)this.shake);
@@ -273,9 +273,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getShort("xTile");
-        this.blockY = nbtCompound.getShort("yTile");
-        this.blockZ = nbtCompound.getShort("zTile");
+        this.blockX = nbtCompound.getInt("xTile");
+        this.blockY = nbtCompound.getInt("yTile");
+        this.blockZ = nbtCompound.getInt("zTile");
         if (nbtCompound.contains("inTile", 8)) {
             this.inBlock = Block.byKey(nbtCompound.getString("inTile"));
         } else {

@@ -212,7 +212,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 potion = Potions.WEAKNESS;
             }
 
-            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
+            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), potion), false);
             potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
             this.world.addEntity(potionEntity);

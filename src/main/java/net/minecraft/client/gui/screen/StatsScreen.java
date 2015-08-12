@@ -200,6 +200,16 @@ public class StatsScreen extends Screen implements StatsListener {
         }
 
         @Override
+        public int getRowWidth() {
+            return 375;
+        }
+
+        @Override
+        protected int getScrollbarPosition() {
+            return this.width / 2 + 140;
+        }
+
+        @Override
         protected void renderBackground() {
             StatsScreen.this.renderBackground();
         }
@@ -228,6 +238,18 @@ public class StatsScreen extends Screen implements StatsListener {
                 StatsScreen.this.renderSlot(i + 215 - 18, j + 1, 0, 18);
             }
 
+            if (this.clickedIconId == 3) {
+                StatsScreen.this.renderSlot(i + 265 - 18, j + 1, 0, 0);
+            } else {
+                StatsScreen.this.renderSlot(i + 265 - 18, j + 1, 0, 18);
+            }
+
+            if (this.clickedIconId == 4) {
+                StatsScreen.this.renderSlot(i + 315 - 18, j + 1, 0, 0);
+            } else {
+                StatsScreen.this.renderSlot(i + 315 - 18, j + 1, 0, 18);
+            }
+
             if (this.selectedTab != -1) {
                 int k = 79;
                 int l = 18;
@@ -235,6 +257,10 @@ public class StatsScreen extends Screen implements StatsListener {
                     k = 129;
                 } else if (this.selectedTab == 2) {
                     k = 179;
+                } else if (this.selectedTab == 3) {
+                    k = 229;
+                } else if (this.selectedTab == 4) {
+                    k = 279;
                 }
 
                 if (this.statSortOrder == 1) {
@@ -254,6 +280,10 @@ public class StatsScreen extends Screen implements StatsListener {
                 this.clickedIconId = 1;
             } else if (i >= 179 && i < 215) {
                 this.clickedIconId = 2;
+            } else if (i >= 229 && i < 265) {
+                this.clickedIconId = 3;
+            } else if (i >= 279 && i < 315) {
+                this.clickedIconId = 4;
             }
 
             if (this.clickedIconId >= 0) {
@@ -291,7 +321,7 @@ public class StatsScreen extends Screen implements StatsListener {
         protected void renderDecorations(int i, int j) {
             if (j >= this.minY && j <= this.maxY) {
                 int k = this.getEntryAt(i, j);
-                int l = this.width / 2 - 92 - 16;
+                int l = (this.width - this.getRowWidth()) / 2;
                 if (k >= 0) {
                     if (i < l + 40 || i > l + 40 + 20) {
                         return;
@@ -305,12 +335,16 @@ public class StatsScreen extends Screen implements StatsListener {
                         string = this.getColumnHeader(0);
                     } else if (i >= l + 165 - 18 && i <= l + 165) {
                         string = this.getColumnHeader(1);
+                    } else if (i >= l + 215 - 18 && i <= l + 215) {
+                        string = this.getColumnHeader(2);
+                    } else if (i >= l + 265 - 18 && i <= l + 265) {
+                        string = this.getColumnHeader(3);
                     } else {
-                        if (i < l + 215 - 18 || i > l + 215) {
+                        if (i < l + 315 - 18 || i > l + 315) {
                             return;
                         }
 
-                        string = this.getColumnHeader(2);
+                        string = this.getColumnHeader(4);
                     }
 
                     string = ("" + I18n.translate(string)).trim();
@@ -398,7 +432,7 @@ public class StatsScreen extends Screen implements StatsListener {
         @Override
         protected void renderEntry(int i, int j, int k, int l, int m, int n) {
             Entities.SpawnEggData spawnEggData = this.entries.get(i);
-            String string = I18n.translate("entity." + Entities.getKey(spawnEggData.id) + ".name");
+            String string = I18n.translate("entity." + spawnEggData.id + ".name");
             int o = StatsScreen.this.stats.get(spawnEggData.killEntityStat);
             int p = StatsScreen.this.stats.get(spawnEggData.entityKilledByStat);
             String string2 = I18n.translate("stat.entityKills", o, string);
@@ -478,6 +512,10 @@ public class StatsScreen extends Screen implements StatsListener {
                     bl = true;
                 } else if (Stats.ITEMS_CRAFTED[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_CRAFTED[i]) > 0) {
                     bl = true;
+                } else if (Stats.ITEMS_PICKED_UP[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_PICKED_UP[i]) > 0) {
+                    bl = true;
+                } else if (Stats.ITEMS_DROPPED[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_DROPPED[i]) > 0) {
+                    bl = true;
                 }
 
                 if (bl) {
@@ -500,6 +538,12 @@ public class StatsScreen extends Screen implements StatsListener {
                     } else if (ItemStatsListWidget.this.selectedTab == 2) {
                         stat = Stats.ITEMS_USED[i];
                         stat2 = Stats.ITEMS_USED[j];
+                    } else if (ItemStatsListWidget.this.selectedTab == 3) {
+                        stat = Stats.ITEMS_PICKED_UP[i];
+                        stat2 = Stats.ITEMS_PICKED_UP[j];
+                    } else if (ItemStatsListWidget.this.selectedTab == 4) {
+                        stat = Stats.ITEMS_DROPPED[i];
+                        stat2 = Stats.ITEMS_DROPPED[j];
                     }
 
                     if (stat != null || stat2 != null) {
@@ -543,6 +587,18 @@ public class StatsScreen extends Screen implements StatsListener {
             } else {
                 StatsScreen.this.renderSlot(i + 215 - 18, j + 1, 36, 18);
             }
+
+            if (this.clickedIconId == 3) {
+                StatsScreen.this.renderSlot(i + 265 - 18 + 1, j + 1 + 1, 90, 18);
+            } else {
+                StatsScreen.this.renderSlot(i + 265 - 18, j + 1, 90, 18);
+            }
+
+            if (this.clickedIconId == 4) {
+                StatsScreen.this.renderSlot(i + 315 - 18 + 1, j + 1 + 1, 108, 18);
+            } else {
+                StatsScreen.this.renderSlot(i + 315 - 18, j + 1, 108, 18);
+            }
         }
 
         @Override
@@ -554,14 +610,20 @@ public class StatsScreen extends Screen implements StatsListener {
             this.renderStat(Stats.ITEMS_BROKEN[o], j + 115, k, i % 2 == 0);
             this.renderStat(Stats.ITEMS_CRAFTED[o], j + 165, k, i % 2 == 0);
             this.renderStat(itemStat, j + 215, k, i % 2 == 0);
+            this.renderStat(Stats.ITEMS_PICKED_UP[o], j + 265, k, i % 2 == 0);
+            this.renderStat(Stats.ITEMS_DROPPED[o], j + 315, k, i % 2 == 0);
         }
 
         @Override
         protected String getColumnHeader(int i) {
             if (i == 1) {
                 return "stat.crafted";
+            } else if (i == 2) {
+                return "stat.used";
+            } else if (i == 3) {
+                return "stat.pickup";
             } else {
-                return i == 2 ? "stat.used" : "stat.depleted";
+                return i == 4 ? "stat.dropped" : "stat.depleted";
             }
         }
     }
@@ -580,6 +642,10 @@ public class StatsScreen extends Screen implements StatsListener {
                 } else if (Stats.ITEMS_USED[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_USED[i]) > 0) {
                     bl = true;
                 } else if (Stats.ITEMS_CRAFTED[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_CRAFTED[i]) > 0) {
+                    bl = true;
+                } else if (Stats.ITEMS_PICKED_UP[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_PICKED_UP[i]) > 0) {
+                    bl = true;
+                } else if (Stats.ITEMS_DROPPED[i] != null && StatsScreen.this.stats.get(Stats.ITEMS_DROPPED[i]) > 0) {
                     bl = true;
                 }
 
@@ -603,6 +669,12 @@ public class StatsScreen extends Screen implements StatsListener {
                     } else if (StatsListWidget.this.selectedTab == 1) {
                         stat = Stats.ITEMS_USED[i];
                         stat2 = Stats.ITEMS_USED[j];
+                    } else if (StatsListWidget.this.selectedTab == 3) {
+                        stat = Stats.ITEMS_PICKED_UP[i];
+                        stat2 = Stats.ITEMS_PICKED_UP[j];
+                    } else if (StatsListWidget.this.selectedTab == 4) {
+                        stat = Stats.ITEMS_DROPPED[i];
+                        stat2 = Stats.ITEMS_DROPPED[j];
                     }
 
                     if (stat != null || stat2 != null) {
@@ -646,6 +718,18 @@ public class StatsScreen extends Screen implements StatsListener {
             } else {
                 StatsScreen.this.renderSlot(i + 215 - 18, j + 1, 54, 18);
             }
+
+            if (this.clickedIconId == 3) {
+                StatsScreen.this.renderSlot(i + 265 - 18 + 1, j + 1 + 1, 90, 18);
+            } else {
+                StatsScreen.this.renderSlot(i + 265 - 18, j + 1, 90, 18);
+            }
+
+            if (this.clickedIconId == 4) {
+                StatsScreen.this.renderSlot(i + 315 - 18 + 1, j + 1 + 1, 108, 18);
+            } else {
+                StatsScreen.this.renderSlot(i + 315 - 18, j + 1, 108, 18);
+            }
         }
 
         @Override
@@ -657,14 +741,20 @@ public class StatsScreen extends Screen implements StatsListener {
             this.renderStat(Stats.ITEMS_CRAFTED[o], j + 115, k, i % 2 == 0);
             this.renderStat(Stats.ITEMS_USED[o], j + 165, k, i % 2 == 0);
             this.renderStat(itemStat, j + 215, k, i % 2 == 0);
+            this.renderStat(Stats.ITEMS_PICKED_UP[o], j + 265, k, i % 2 == 0);
+            this.renderStat(Stats.ITEMS_DROPPED[o], j + 315, k, i % 2 == 0);
         }
 
         @Override
         protected String getColumnHeader(int i) {
             if (i == 0) {
                 return "stat.crafted";
+            } else if (i == 1) {
+                return "stat.used";
+            } else if (i == 3) {
+                return "stat.pickup";
             } else {
-                return i == 1 ? "stat.used" : "stat.mined";
+                return i == 4 ? "stat.dropped" : "stat.mined";
             }
         }
     }

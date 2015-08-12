@@ -1,5 +1,6 @@
 package net.minecraft.entity.decoration;
 
+import com.google.common.base.Predicate;
 import net.minecraft.block.Block;
 import net.minecraft.block.DiodeBlock;
 import net.minecraft.entity.Entity;
@@ -13,6 +14,11 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 
 public abstract class DecorationEntity extends Entity {
+    private static final Predicate<Entity> HANGING_ENTITY = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity instanceof DecorationEntity;
+        }
+    };
     private int ticksSinceValidation;
     protected BlockPos pos;
     public Direction dir;
@@ -110,13 +116,7 @@ public abstract class DecorationEntity extends Entity {
             }
         }
 
-        for (Entity entity : this.world.getEntities(this, this.getShape())) {
-            if (entity instanceof DecorationEntity) {
-                return false;
-            }
-        }
-
-        return true;
+        return this.world.getEntities(this, this.getShape(), HANGING_ENTITY).isEmpty();
     }
 
     @Override
@@ -168,25 +168,16 @@ public abstract class DecorationEntity extends Entity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         nbtCompound.putByte("Facing", (byte)this.dir.getIdHorizontal());
-        nbtCompound.putInt("TileX", this.getBlockPos().getX());
-        nbtCompound.putInt("TileY", this.getBlockPos().getY());
-        nbtCompound.putInt("TileZ", this.getBlockPos().getZ());
+        BlockPos blockPos = this.getBlockPos();
+        nbtCompound.putInt("TileX", blockPos.getX());
+        nbtCompound.putInt("TileY", blockPos.getY());
+        nbtCompound.putInt("TileZ", blockPos.getZ());
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         this.pos = new BlockPos(nbtCompound.getInt("TileX"), nbtCompound.getInt("TileY"), nbtCompound.getInt("TileZ"));
-        Direction direction;
-        if (nbtCompound.contains("Direction", 99)) {
-            direction = Direction.byIdHorizontal(nbtCompound.getByte("Direction"));
-            this.pos = this.pos.offset(direction);
-        } else if (nbtCompound.contains("Facing", 99)) {
-            direction = Direction.byIdHorizontal(nbtCompound.getByte("Facing"));
-        } else {
-            direction = Direction.byIdHorizontal(nbtCompound.getByte("Dir"));
-        }
-
-        this.setDirection(direction);
+        this.setDirection(Direction.byIdHorizontal(nbtCompound.getByte("Facing")));
     }
 
     public abstract int getWidth();

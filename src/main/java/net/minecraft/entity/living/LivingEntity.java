@@ -46,10 +46,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.PotionItem;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtShort;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
@@ -384,8 +381,7 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putFloat("HealF", this.getHealth());
-        nbtCompound.putShort("Health", (short)Math.ceil(this.getHealth()));
+        nbtCompound.putFloat("Health", this.getHealth());
         nbtCompound.putShort("HurtTime", (short)this.damagedTimer);
         nbtCompound.putInt("HurtByTimestamp", this.lastAttackedTime);
         nbtCompound.putShort("DeathTime", (short)this.deathTicks);
@@ -437,17 +433,8 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        if (nbtCompound.contains("HealF", 99)) {
-            this.setHealth(nbtCompound.getFloat("HealF"));
-        } else {
-            NbtElement nbtElement = nbtCompound.get("Health");
-            if (nbtElement == null) {
-                this.setHealth(this.getMaxHealth());
-            } else if (nbtElement.getType() == 5) {
-                this.setHealth(((NbtFloat)nbtElement).getFloat());
-            } else if (nbtElement.getType() == 2) {
-                this.setHealth(((NbtShort)nbtElement).getShort());
-            }
+        if (nbtCompound.contains("Health", 99)) {
+            this.setHealth(nbtCompound.getFloat("Health"));
         }
 
         this.damagedTimer = nbtCompound.getShort("HurtTime");

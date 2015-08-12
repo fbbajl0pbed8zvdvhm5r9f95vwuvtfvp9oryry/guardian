@@ -2,6 +2,7 @@ package net.minecraft.world.storage;
 
 import java.io.File;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.chunk.storage.ChunkStorage;
@@ -12,8 +13,8 @@ import net.minecraft.world.dimension.NetherDimension;
 import net.minecraft.world.dimension.TheEndDimension;
 
 public class AnvilWorldStorage extends AlphaWorldStorage {
-    public AnvilWorldStorage(File file, String string, boolean bl) {
-        super(file, string, bl);
+    public AnvilWorldStorage(File file, String string, boolean bl, DataFixerUpper dataFixerUpper) {
+        super(file, string, bl, dataFixerUpper);
     }
 
     @Override
@@ -22,13 +23,13 @@ public class AnvilWorldStorage extends AlphaWorldStorage {
         if (dimension instanceof NetherDimension) {
             File file2 = new File(file, "DIM-1");
             file2.mkdirs();
-            return new AnvilChunkStorage(file2);
+            return new AnvilChunkStorage(file2, this.datafixer);
         } else if (dimension instanceof TheEndDimension) {
             File file3 = new File(file, "DIM1");
             file3.mkdirs();
-            return new AnvilChunkStorage(file3);
+            return new AnvilChunkStorage(file3, this.datafixer);
         } else {
-            return new AnvilChunkStorage(file);
+            return new AnvilChunkStorage(file, this.datafixer);
         }
     }
 

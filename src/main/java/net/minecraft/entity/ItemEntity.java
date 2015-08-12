@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -223,7 +224,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("Health", (byte)this.health);
+        nbtCompound.putShort("Health", (short)this.health);
         nbtCompound.putShort("Age", (short)this.age);
         nbtCompound.putShort("PickupDelay", (short)this.pickUpDelay);
         if (this.getThrower() != null) {
@@ -241,7 +242,7 @@ public class ItemEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.health = nbtCompound.getShort("Health") & 255;
+        this.health = nbtCompound.getShort("Health");
         this.age = nbtCompound.getShort("Age");
         if (nbtCompound.contains("PickupDelay")) {
             this.pickUpDelay = nbtCompound.getShort("PickupDelay");
@@ -305,6 +306,8 @@ public class ItemEntity extends Entity {
                 if (itemStack.size <= 0) {
                     this.remove();
                 }
+
+                playerEntity.incrementStat(Stats.ITEMS_PICKED_UP[Item.getId(itemStack.getItem())], i);
             }
         }
     }
@@ -320,11 +323,13 @@ public class ItemEntity extends Entity {
     }
 
     @Override
-    public void changeDimension(int i) {
-        super.changeDimension(i);
-        if (!this.world.isClient) {
-            this.mergeWithNearbyItems();
+    public Entity changeDimension(int i, BlockPos blockPos) {
+        Entity entity = super.changeDimension(i, blockPos);
+        if (!this.world.isClient && entity instanceof ItemEntity) {
+            ((ItemEntity)entity).mergeWithNearbyItems();
         }
+
+        return entity;
     }
 
     public ItemStack getItem() {

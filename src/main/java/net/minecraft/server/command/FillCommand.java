@@ -62,8 +62,8 @@ public class FillCommand extends AbstractCommand {
         if (blockPos3.getY() >= 0 && blockPos4.getY() < 256) {
             World world = commandSource.getCommandSourceWorld();
 
-            for (int k = blockPos3.getZ(); k < blockPos4.getZ() + 16; k += 16) {
-                for (int l = blockPos3.getX(); l < blockPos4.getX() + 16; l += 16) {
+            for (int k = blockPos3.getZ(); k <= blockPos4.getZ(); k += 16) {
+                for (int l = blockPos3.getX(); l <= blockPos4.getX(); l += 16) {
                     if (!world.isChunkLoaded(new BlockPos(l, blockPos4.getY() - blockPos3.getY(), k))) {
                         throw new CommandException("commands.fill.outOfWorld");
                     }

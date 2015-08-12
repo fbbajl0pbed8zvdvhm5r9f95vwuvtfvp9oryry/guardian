@@ -9,8 +9,9 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
-import net.minecraft.unmapped.C_8510794;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.exception.WorldStorageException;
 import org.apache.logging.log4j.LogManager;
@@ -19,8 +20,10 @@ import org.apache.logging.log4j.Logger;
 public class AlphaWorldStorageSource implements WorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
     protected final File dir;
+    protected final DataFixerUpper datafixer;
 
-    public AlphaWorldStorageSource(File file) {
+    public AlphaWorldStorageSource(File file, DataFixerUpper dataFixerUpper) {
+        this.datafixer = dataFixerUpper;
         if (!file.exists()) {
             file.mkdirs();
         }
@@ -63,21 +66,21 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
         File file2 = new File(file, "level.dat");
         if (file2.exists()) {
-            WorldData worldData = readData(file2);
+            WorldData worldData = readData(file2, this.datafixer);
             if (worldData != null) {
                 return worldData;
             }
         }
 
         file2 = new File(file, "level.dat_old");
-        return file2.exists() ? readData(file2) : null;
+        return file2.exists() ? readData(file2, this.datafixer) : null;
     }
 
-    public static WorldData readData(File file) {
+    public static WorldData readData(File file, DataFixerUpper dataFixerUpper) {
         try {
             NbtCompound nbtCompound = NbtIo.readCompressed(new FileInputStream(file));
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Data");
-            return new WorldData(C_8510794.m_5789986(nbtCompound2));
+            return new WorldData(dataFixerUpper.run(References.LEVEL, nbtCompound2));
         } catch (Exception exception) {
             LOGGER.error("Exception reading " + file, exception);
             return null;
@@ -168,7 +171,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
 
     @Override
     public WorldStorage get(String string, boolean bl) {
-        return new AlphaWorldStorage(this.dir, string, bl);
+        return new AlphaWorldStorage(this.dir, string, bl, this.datafixer);
     }
 
     @Environment(EnvType.CLIENT)

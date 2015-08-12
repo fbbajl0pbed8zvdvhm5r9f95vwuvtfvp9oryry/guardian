@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import net.minecraft.block.Blocks;
 import net.minecraft.block.spawner.MobSpawner;
+import net.minecraft.block.spawner.MobSpawnerEntry;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -27,8 +28,8 @@ public class MobSpawnerBlockEntity extends BlockEntity implements Tickable {
         }
 
         @Override
-        public void setNextEntry(MobSpawner.Entry entry) {
-            super.setNextEntry(entry);
+        public void setSpawnEntry(MobSpawnerEntry mobSpawnerEntry) {
+            super.setSpawnEntry(mobSpawnerEntry);
             if (this.getWorld() != null) {
                 this.getWorld().notifyBlockChanged(MobSpawnerBlockEntity.this.pos);
             }

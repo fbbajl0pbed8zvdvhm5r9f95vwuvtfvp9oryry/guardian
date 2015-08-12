@@ -1,5 +1,6 @@
 package net.minecraft.entity.living;
 
+import com.google.common.base.Predicate;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -36,12 +37,6 @@ public class ArmorStandEntity extends LivingEntity {
     private static final Rotation DEFAULT_RIGHT_ARM_ROTATION = new Rotation(-15.0F, 0.0F, 10.0F);
     private static final Rotation DEFAULT_LEFT_LEG_ROTATION = new Rotation(-1.0F, 0.0F, -1.0F);
     private static final Rotation DEFAULT_RIGHT_LEG_ROTATION = new Rotation(1.0F, 0.0F, 1.0F);
-    public static final int f_9276451 = 1 << EquipmentSlot.MAIN_HAND.getFilter();
-    public static final int f_1523527 = 1 << EquipmentSlot.FEET.getFilter();
-    public static final int f_3601478 = 1 << EquipmentSlot.LEGS.getFilter();
-    public static final int f_1370848 = 1 << EquipmentSlot.CHEST.getFilter();
-    public static final int f_9622582 = 1 << EquipmentSlot.HEAD.getFilter();
-    public static final int f_4111651 = 1 << EquipmentSlot.OFF_HAND.getFilter();
     public static final int SHARED_FLAGS = SyncedData.registerEntity(ArmorStandEntity.class);
     public static final int HEAD_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
     public static final int BODY_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
@@ -49,6 +44,11 @@ public class ArmorStandEntity extends LivingEntity {
     public static final int RIGHT_ARM_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
     public static final int LEFT_LEG_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
     public static final int RIGHT_LEG_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
+    private static final Predicate<Entity> RIDEABLE_MINECART_FILTER = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return entity instanceof MinecartEntity && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE;
+        }
+    };
     private final ItemStack[] itemsInHands = new ItemStack[2];
     private final ItemStack[] armor = new ItemStack[4];
     private boolean invisible;
@@ -202,34 +202,19 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        if (nbtCompound.contains("Equipment", 9)) {
-            ItemStack[] itemStacks = new ItemStack[5];
-            NbtList nbtList = nbtCompound.getList("Equipment", 10);
+        if (nbtCompound.contains("ArmorItems", 9)) {
+            NbtList nbtList = nbtCompound.getList("ArmorItems", 10);
 
-            for (int i = 0; i < itemStacks.length; i++) {
-                itemStacks[i] = ItemStack.fromNbt(nbtList.getCompound(i));
+            for (int i = 0; i < this.armor.length; i++) {
+                this.armor[i] = ItemStack.fromNbt(nbtList.getCompound(i));
             }
+        }
 
-            this.itemsInHands[EquipmentSlot.MAIN_HAND.getId()] = itemStacks[0];
-            this.armor[EquipmentSlot.FEET.getId()] = itemStacks[1];
-            this.armor[EquipmentSlot.LEGS.getId()] = itemStacks[2];
-            this.armor[EquipmentSlot.CHEST.getId()] = itemStacks[3];
-            this.armor[EquipmentSlot.HEAD.getId()] = itemStacks[4];
-        } else {
-            if (nbtCompound.contains("ArmorItems", 9)) {
-                NbtList nbtList2 = nbtCompound.getList("ArmorItems", 10);
+        if (nbtCompound.contains("HandItems", 9)) {
+            NbtList nbtList2 = nbtCompound.getList("HandItems", 10);
 
-                for (int j = 0; j < this.armor.length; j++) {
-                    this.armor[j] = ItemStack.fromNbt(nbtList2.getCompound(j));
-                }
-            }
-
-            if (nbtCompound.contains("HandItems", 9)) {
-                NbtList nbtList3 = nbtCompound.getList("HandItems", 10);
-
-                for (int k = 0; k < this.itemsInHands.length; k++) {
-                    this.itemsInHands[k] = ItemStack.fromNbt(nbtList3.getCompound(k));
-                }
+            for (int j = 0; j < this.itemsInHands.length; j++) {
+                this.itemsInHands[j] = ItemStack.fromNbt(nbtList2.getCompound(j));
             }
         }
 
@@ -248,46 +233,17 @@ public class ArmorStandEntity extends LivingEntity {
 
     private void setPose(NbtCompound nbtCompound) {
         NbtList nbtList = nbtCompound.getList("Head", 5);
-        if (!nbtList.isEmpty()) {
-            this.setHeadRotation(new Rotation(nbtList));
-        } else {
-            this.setHeadRotation(DEFAULT_HEAD_ROTATION);
-        }
-
+        this.setHeadRotation(nbtList.isEmpty() ? DEFAULT_HEAD_ROTATION : new Rotation(nbtList));
         NbtList nbtList2 = nbtCompound.getList("Body", 5);
-        if (!nbtList2.isEmpty()) {
-            this.setBodyRotation(new Rotation(nbtList2));
-        } else {
-            this.setBodyRotation(DEFAULT_BODY_ROTATION);
-        }
-
+        this.setBodyRotation(nbtList2.isEmpty() ? DEFAULT_BODY_ROTATION : new Rotation(nbtList2));
         NbtList nbtList3 = nbtCompound.getList("LeftArm", 5);
-        if (!nbtList3.isEmpty()) {
-            this.setLeftArmRotation(new Rotation(nbtList3));
-        } else {
-            this.setLeftArmRotation(DEFAULT_LEFT_ARM_ROTATION);
-        }
-
+        this.setLeftArmRotation(nbtList3.isEmpty() ? DEFAULT_LEFT_ARM_ROTATION : new Rotation(nbtList3));
         NbtList nbtList4 = nbtCompound.getList("RightArm", 5);
-        if (!nbtList4.isEmpty()) {
-            this.setRightArmRotation(new Rotation(nbtList4));
-        } else {
-            this.setRightArmRotation(DEFAULT_RIGHT_ARM_ROTATION);
-        }
-
+        this.setRightArmRotation(nbtList4.isEmpty() ? DEFAULT_RIGHT_ARM_ROTATION : new Rotation(nbtList4));
         NbtList nbtList5 = nbtCompound.getList("LeftLeg", 5);
-        if (!nbtList5.isEmpty()) {
-            this.setLeftLegRotation(new Rotation(nbtList5));
-        } else {
-            this.setLeftLegRotation(DEFAULT_LEFT_LEG_ROTATION);
-        }
-
+        this.setLeftLegRotation(nbtList5.isEmpty() ? DEFAULT_LEFT_LEG_ROTATION : new Rotation(nbtList5));
         NbtList nbtList6 = nbtCompound.getList("RightLeg", 5);
-        if (!nbtList6.isEmpty()) {
-            this.setRightLegRotation(new Rotation(nbtList6));
-        } else {
-            this.setRightLegRotation(DEFAULT_RIGHT_LEG_ROTATION);
-        }
+        this.setRightLegRotation(nbtList6.isEmpty() ? DEFAULT_RIGHT_LEG_ROTATION : new Rotation(nbtList6));
     }
 
     private NbtCompound getPose() {
@@ -330,15 +286,12 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     protected void pushAwayCollidingEntities() {
-        List<Entity> list = this.world.getEntities(this, this.getShape());
-        if (list != null && !list.isEmpty()) {
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
-                if (entity instanceof MinecartEntity
-                    && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE
-                    && this.squaredDistanceTo(entity) <= 0.2) {
-                    entity.push(this);
-                }
+        List<Entity> list = this.world.getEntities(this, this.getShape(), RIDEABLE_MINECART_FILTER);
+
+        for (int i = 0; i < list.size(); i++) {
+            Entity entity = list.get(i);
+            if (this.squaredDistanceTo(entity) <= 0.2) {
+                entity.push(this);
             }
         }
     }
@@ -379,10 +332,11 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             boolean bl3 = this.getEquipment(equipmentSlot2) != null;
-            if ((this.getDisabledSlots & 1 << equipmentSlot2.getFilter()) != 0 || (this.getDisabledSlots & 1 << equipmentSlot.getFilter()) != 0) {
+            boolean bl4 = this.isDisabled(equipmentSlot2);
+            if (bl4 || this.isDisabled(equipmentSlot)) {
                 equipmentSlot2 = equipmentSlot;
-                if ((this.getDisabledSlots & 1 << equipmentSlot2.getFilter()) != 0) {
-                    if ((this.getDisabledSlots & f_9276451) != 0) {
+                if (bl4) {
+                    if (this.isDisabled(EquipmentSlot.MAIN_HAND)) {
                         return InteractionResult.FAIL;
                     }
 
@@ -404,6 +358,10 @@ public class ArmorStandEntity extends LivingEntity {
         } else {
             return InteractionResult.SUCCESS;
         }
+    }
+
+    private boolean isDisabled(EquipmentSlot equipmentSlot) {
+        return (this.getDisabledSlots & 1 << equipmentSlot.getFilter()) != 0;
     }
 
     private void swapItem(PlayerEntity playerEntity, EquipmentSlot equipmentSlot, ItemStack itemStack, InteractionHand interactionHand) {
@@ -449,10 +407,10 @@ public class ArmorStandEntity extends LivingEntity {
         }
 
         if (DamageSource.FIRE.equals(damageSource)) {
-            if (!this.isOnFire()) {
-                this.setOnFireFor(5);
-            } else {
+            if (this.isOnFire()) {
                 this.takeFireDamage(0.15F);
+            } else {
+                this.setOnFireFor(5);
             }
 
             return false;
@@ -669,14 +627,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setSmall(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        if (bl) {
-            b = (byte)(b | 1);
-        } else {
-            b = (byte)(b & -2);
-        }
-
-        this.syncedData.update(SHARED_FLAGS, b);
+        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 1, bl));
     }
 
     public boolean isSmall() {
@@ -684,14 +635,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setNoGravity(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        if (bl) {
-            b = (byte)(b | 2);
-        } else {
-            b = (byte)(b & -3);
-        }
-
-        this.syncedData.update(SHARED_FLAGS, b);
+        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 2, bl));
     }
 
     public boolean isNoGravity() {
@@ -699,14 +643,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setShowArms(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        if (bl) {
-            b = (byte)(b | 4);
-        } else {
-            b = (byte)(b & -5);
-        }
-
-        this.syncedData.update(SHARED_FLAGS, b);
+        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 4, bl));
     }
 
     public boolean isShowArms() {
@@ -714,14 +651,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setArmsVisible(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        if (bl) {
-            b = (byte)(b | 8);
-        } else {
-            b = (byte)(b & -9);
-        }
-
-        this.syncedData.update(SHARED_FLAGS, b);
+        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 8, bl));
     }
 
     public boolean isBasePlateVisible() {
@@ -729,18 +659,21 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setMarker(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        if (bl) {
-            b = (byte)(b | 16);
-        } else {
-            b = (byte)(b & -17);
-        }
-
-        this.syncedData.update(SHARED_FLAGS, b);
+        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 16, bl));
     }
 
     public boolean isMarker() {
         return (this.syncedData.getByte(SHARED_FLAGS) & 16) != 0;
+    }
+
+    private byte setFlag(byte b, int i, boolean bl) {
+        if (bl) {
+            b = (byte)(b | i);
+        } else {
+            b = (byte)(b & ~i);
+        }
+
+        return b;
     }
 
     public void setHeadRotation(Rotation rotation) {
@@ -781,6 +714,11 @@ public class ArmorStandEntity extends LivingEntity {
         return this.bodyRotation;
     }
 
+    @Override
+    public boolean hasCollision() {
+        return super.hasCollision() && !this.isMarker();
+    }
+
     @Environment(EnvType.CLIENT)
     public Rotation getLeftArmRotation() {
         return this.leftArmRotation;
@@ -799,11 +737,6 @@ public class ArmorStandEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public Rotation getRightLegRotation() {
         return this.rightLegRotation;
-    }
-
-    @Override
-    public boolean hasCollision() {
-        return super.hasCollision() && !this.isMarker();
     }
 
     @Environment(EnvType.CLIENT)

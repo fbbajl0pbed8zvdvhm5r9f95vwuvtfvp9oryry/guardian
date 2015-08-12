@@ -263,7 +263,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public boolean canSkipNight() {
         if (this.allPlayersSleeping && !this.isClient) {
             for (PlayerEntity playerEntity : this.players) {
-                if (playerEntity.isSpectator() || !playerEntity.isSleepingLongEnough()) {
+                if (!playerEntity.isSpectator() && !playerEntity.isSleepingLongEnough()) {
                     return false;
                 }
             }
@@ -757,42 +757,42 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public boolean addEntity(Entity entity) {
-        UUID uUID = entity.getUuid();
-        if (this.entitiesByUuid.containsKey(uUID)) {
-            if (!(entity instanceof PlayerEntity)) {
-                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
-                entity.removed = true;
-                return false;
-            }
-
-            Entity entity2 = this.entitiesByUuid.get(uUID);
-            this.removeEntityNow(entity2);
-            LOGGER.warn("Force added player with duplicate UUID " + uUID.toString());
-        }
-
-        return super.addEntity(entity);
+        return !this.canAddEntity(entity) ? false : super.addEntity(entity);
     }
 
     @Override
     public void loadEntities(Collection<Entity> collection) {
-        for (Entity entity : collection) {
-            UUID uUID = entity.getUuid();
-            if (this.entitiesByUuid.containsKey(uUID)) {
-                if (!this.entitiesToRemove.contains(this.entitiesByUuid.get(uUID))) {
-                    LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
-                    entity.removed = true;
-                    continue;
+        for (Entity entity : Lists.newArrayList(collection)) {
+            if (this.canAddEntity(entity)) {
+                this.entities.add(entity);
+                this.notifyEntityAdded(entity);
+            }
+        }
+    }
+
+    private boolean canAddEntity(Entity entity) {
+        if (entity.removed) {
+            LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " but it was marked as removed already");
+            return false;
+        }
+
+        UUID uUID = entity.getUuid();
+        if (this.entitiesByUuid.containsKey(uUID)) {
+            if (this.entitiesToRemove.contains(entity)) {
+                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with pending removal and duplicate UUID " + uUID.toString());
+                this.entitiesToRemove.remove(entity);
+            } else {
+                if (!(entity instanceof PlayerEntity)) {
+                    return false;
                 }
 
-                this.entities.remove(entity);
-                this.notifyEntityRemoved(entity);
-                this.entitiesToRemove.remove(entity);
-                LOGGER.warn("Loaded  unremoved entity " + Entities.getKey(entity) + " with duplicate UUID " + uUID.toString());
+                LOGGER.warn("Force-added player with duplicate UUID " + uUID.toString());
             }
 
-            this.entities.add(entity);
-            this.notifyEntityAdded(entity);
+            this.removeEntityNow(entity);
         }
+
+        return true;
     }
 
     @Override
@@ -966,6 +966,24 @@ public class ServerWorld extends World implements BlockableEventLoop {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(l);
             this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
         }
+    }
+
+    public void addParticle(
+        ServerPlayerEntity serverPlayerEntity,
+        ParticleType particleType,
+        boolean bl,
+        double d,
+        double e,
+        double f,
+        int i,
+        double g,
+        double h,
+        double j,
+        double k,
+        int... is
+    ) {
+        Packet packet = new ParticleS2CPacket(particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is);
+        this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
     }
 
     private void sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet packet) {

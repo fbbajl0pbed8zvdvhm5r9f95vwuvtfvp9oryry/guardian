@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -115,6 +116,8 @@ public class EntityMap {
             this.startTracking(entity, 160, 3, true);
         } else if (entity instanceof ExperienceOrbEntity) {
             this.startTracking(entity, 160, 20, true);
+        } else if (entity instanceof AreaEffectCloudEntity) {
+            this.startTracking(entity, 160, Integer.MAX_VALUE, true);
         } else if (entity instanceof EnderCrystalEntity) {
             this.startTracking(entity, 256, Integer.MAX_VALUE, false);
         }

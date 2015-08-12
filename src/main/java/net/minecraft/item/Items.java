@@ -137,7 +137,9 @@ public class Items {
     public static final Item NETHER_WART;
     public static final PotionItem POTION;
     public static final PotionItem SPLASH_POTION;
+    public static final PotionItem LINGERING_POTION;
     public static final Item GLASS_BOTTLE;
+    public static final Item DRAGON_BREATH;
     public static final Item SPIDER_EYE;
     public static final Item FERMENTED_SPIDER_EYE;
     public static final Item BLAZE_POWDER;
@@ -347,7 +349,9 @@ public class Items {
         NETHER_WART = getOrThrow("nether_wart");
         POTION = (PotionItem)getOrThrow("potion");
         SPLASH_POTION = (PotionItem)getOrThrow("splash_potion");
+        LINGERING_POTION = (PotionItem)getOrThrow("lingering_potion");
         GLASS_BOTTLE = getOrThrow("glass_bottle");
+        DRAGON_BREATH = getOrThrow("dragon_breath");
         SPIDER_EYE = getOrThrow("spider_eye");
         FERMENTED_SPIDER_EYE = getOrThrow("fermented_spider_eye");
         BLAZE_POWDER = getOrThrow("blaze_powder");

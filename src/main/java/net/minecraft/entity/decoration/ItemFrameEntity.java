@@ -174,10 +174,6 @@ public class ItemFrameEntity extends DecorationEntity {
             if (nbtCompound.contains("ItemDropChance", 99)) {
                 this.setDropChance = nbtCompound.getFloat("ItemDropChance");
             }
-
-            if (nbtCompound.contains("Direction")) {
-                this.setItemRotation(this.rotation() * 2, false);
-            }
         }
 
         super.readCustomNbt(nbtCompound);

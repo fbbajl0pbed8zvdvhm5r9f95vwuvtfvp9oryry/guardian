@@ -239,10 +239,10 @@ public class StatusEffect {
         REGISTRY.register(
             5,
             new Identifier("strength"),
-            new CombatStatusEffect(false, 9643043, 1.3)
+            new CombatStatusEffect(false, 9643043, 3.0)
                 .setKey("effect.damageBoost")
                 .setIcon(4, 0)
-                .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 2.5, 2)
+                .addModifier(EntityAttributes.ATTACK_DAMAGE, "648D7064-6A60-4F59-8ABE-C2C23A6DD7A9", 0.0, 0)
                 .setUsable()
         );
         REGISTRY.register(6, new Identifier("instant_health"), new InstantStatusEffect(false, 16262179).setKey("effect.heal").setUsable());
@@ -264,10 +264,10 @@ public class StatusEffect {
         REGISTRY.register(
             18,
             new Identifier("weakness"),
-            new CombatStatusEffect(true, 4738376, -0.5)
+            new CombatStatusEffect(true, 4738376, -4.0)
                 .setKey("effect.weakness")
                 .setIcon(5, 0)
-                .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 2.0, 0)
+                .addModifier(EntityAttributes.ATTACK_DAMAGE, "22653B89-116E-49DC-9B6B-9971489B5BE5", 0.0, 0)
         );
         REGISTRY.register(19, new Identifier("poison"), new StatusEffect(true, 5149489).setKey("effect.poison").setIcon(6, 0).setDurationMultiplier(0.25));
         REGISTRY.register(20, new Identifier("wither"), new StatusEffect(true, 3484199).setKey("effect.wither").setIcon(1, 2).setDurationMultiplier(0.25));

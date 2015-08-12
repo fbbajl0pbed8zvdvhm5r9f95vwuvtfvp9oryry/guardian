@@ -14,7 +14,9 @@ public interface ScoreboardCriterion {
     ScoreboardCriterion HEALTH = new HealthCriterion("health");
     ScoreboardCriterion FOOD = new ReadOnlyCriterion("food");
     ScoreboardCriterion AIR = new ReadOnlyCriterion("air");
+    ScoreboardCriterion ARMOR = new ReadOnlyCriterion("armor");
     ScoreboardCriterion XP = new ReadOnlyCriterion("xp");
+    ScoreboardCriterion LEVEL = new ReadOnlyCriterion("level");
     ScoreboardCriterion[] TEAM_KILL_BY_COLOR = new ScoreboardCriterion[]{
         new ColoredCriterion("teamkill.", Formatting.BLACK),
         new ColoredCriterion("teamkill.", Formatting.DARK_BLUE),

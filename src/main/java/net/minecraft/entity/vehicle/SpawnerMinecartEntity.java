@@ -68,10 +68,5 @@ public class SpawnerMinecartEntity extends MinecartEntity {
         super.tick();
         this.spawner.tick();
     }
-
-    @Environment(EnvType.CLIENT)
-    public MobSpawner getSpawner() {
-        return this.spawner;
-    }
 }
 

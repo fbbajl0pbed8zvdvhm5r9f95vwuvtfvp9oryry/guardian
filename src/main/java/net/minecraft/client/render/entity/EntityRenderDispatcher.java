@@ -31,6 +31,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
@@ -179,7 +180,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(FireworksEntity.class, new ItemSpriteRenderer<>(this, Items.FIREWORKS, itemRenderer));
         this.renderers.put(FireballEntity.class, new ProjectileRenderer(this, 2.0F));
         this.renderers.put(SmallFireballEntity.class, new ProjectileRenderer(this, 0.5F));
-        this.renderers.put(DragonFireballEntity.class, new ProjectileRenderer(this, 2.0F));
+        this.renderers.put(DragonFireballEntity.class, new DragonFireBallRenderer(this));
         this.renderers.put(WitherSkullEntity.class, new WitherSkullRenderer(this));
         this.renderers.put(ShulkerBulletEntity.class, new ShulkerBulletRenderer(this));
         this.renderers.put(ItemEntity.class, new ItemEntityRenderer(this, itemRenderer));
@@ -192,6 +193,7 @@ public class EntityRenderDispatcher {
         this.renderers.put(MinecartEntity.class, new MinecartRenderer(this));
         this.renderers.put(BoatEntity.class, new BoatRenderer(this));
         this.renderers.put(FishingBobberEntity.class, new FishingBobberRenderer(this));
+        this.renderers.put(AreaEffectCloudEntity.class, new AreaEffectCloudRenderer(this));
         this.renderers.put(HorseBaseEntity.class, new HorseRenderer(this, new HorseModel(), 0.75F));
         this.renderers.put(LightningBoltEntity.class, new LightningBoltRenderer(this));
         this.defaultPlayerRenderer = new PlayerRenderer(this);

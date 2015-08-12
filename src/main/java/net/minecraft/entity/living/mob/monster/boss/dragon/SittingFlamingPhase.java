@@ -1,63 +1,40 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
-import java.util.List;
-import net.minecraft.entity.EntityFilter;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
-public class SittingFlamingPhase extends AbstractEnderDragonPhaseInstance {
+public class SittingFlamingPhase extends SittingPhase {
     private int flamingTime;
     private int flameCount;
+    private AreaEffectCloudEntity flame;
 
     public SittingFlamingPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
     }
 
     @Override
-    public boolean isSitting() {
-        return true;
-    }
-
-    @Override
     public void clientTick() {
-        Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
-        vec3d.rotateY((float) (-Math.PI / 4));
-
-        for (int i = 0; i < 8; i++) {
-            double d = MathHelper.nextDouble(this.dragon.getRandom(), this.dragon.m_4870069().minX, this.dragon.m_4870069().maxX);
-            double e = MathHelper.nextDouble(this.dragon.getRandom(), this.dragon.m_4870069().minY, this.dragon.m_4870069().maxY);
-            double f = MathHelper.nextDouble(this.dragon.getRandom(), this.dragon.m_4870069().minZ, this.dragon.m_4870069().maxZ);
-            this.dragon
-                .world
-                .addParticle(
-                    ParticleType.DRAGON_BREATH,
-                    d,
-                    e,
-                    f,
-                    -vec3d.x * 0.08F + this.dragon.velocityX,
-                    -vec3d.y * 0.3F + this.dragon.velocityY,
-                    -vec3d.z * 0.08F + this.dragon.velocityZ
-                );
-        }
-
-        if (this.dragon.ticks % 2 == 0) {
-            vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
+        this.flamingTime++;
+        if (this.flamingTime % 2 == 0 && this.flamingTime < 10) {
+            Vec3d vec3d = this.dragon.getRotationVectorFromPhase(1.0F).normalize();
             vec3d.rotateY((float) (-Math.PI / 4));
-            double g = this.dragon.head.x;
-            double h = this.dragon.head.y + this.dragon.head.height / 2.0F;
-            double j = this.dragon.head.z;
+            double d = this.dragon.head.x;
+            double e = this.dragon.head.y + this.dragon.head.height / 2.0F;
+            double f = this.dragon.head.z;
 
-            for (int k = 0; k < 8; k++) {
-                double l = g + this.dragon.getRandom().nextGaussian() / 2.0;
-                double m = h + this.dragon.getRandom().nextGaussian() / 2.0;
-                double n = j + this.dragon.getRandom().nextGaussian() / 2.0;
+            for (int i = 0; i < 8; i++) {
+                double g = d + this.dragon.getRandom().nextGaussian() / 2.0;
+                double h = e + this.dragon.getRandom().nextGaussian() / 2.0;
+                double j = f + this.dragon.getRandom().nextGaussian() / 2.0;
 
-                for (int o = 0; o < 6; o++) {
-                    this.dragon.world.addParticle(ParticleType.DRAGON_BREATH, l, m, n, -vec3d.x * 0.08F * o, -vec3d.y * 0.6F, -vec3d.z * 0.08F * o);
+                for (int k = 0; k < 6; k++) {
+                    this.dragon.world.addParticle(ParticleType.DRAGON_BREATH, g, h, j, -vec3d.x * 0.08F * k, -vec3d.y * 0.6F, -vec3d.z * 0.08F * k);
                 }
 
                 vec3d.rotateY((float) (Math.PI / 16));
@@ -68,19 +45,32 @@ public class SittingFlamingPhase extends AbstractEnderDragonPhaseInstance {
     @Override
     public void serverTick() {
         this.flamingTime++;
-        if (this.flamingTime >= 60) {
+        if (this.flamingTime >= 200) {
             if (this.flameCount >= 4) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.TAKEOFF);
             } else {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING);
             }
-        } else if (this.flamingTime > 10) {
-            List<LivingEntity> list = this.dragon.world.getEntitiesOfType(LivingEntity.class, this.dragon.m_4870069(), EntityFilter.NOT_SPECTATOR);
-            if (!list.isEmpty()) {
-                for (LivingEntity livingEntity : list) {
-                    livingEntity.takeDamage(DamageSource.magic(this.dragon, this.dragon), 2.0F);
-                }
+        } else if (this.flamingTime == 10) {
+            Vec3d vec3d = new Vec3d(this.dragon.head.x - this.dragon.x, 0.0, this.dragon.head.z - this.dragon.z).normalize();
+            float f = 5.0F;
+            double d = this.dragon.head.x + vec3d.x * f / 2.0;
+            double e = this.dragon.head.z + vec3d.z * f / 2.0;
+            double g = this.dragon.head.y + this.dragon.head.height / 2.0F;
+            BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(d), MathHelper.floor(g), MathHelper.floor(e));
+
+            while (this.dragon.world.isAir(mutable)) {
+                mutable.set(MathHelper.floor(d), MathHelper.floor(--g), MathHelper.floor(e));
             }
+
+            g = MathHelper.floor(g) + 1;
+            this.flame = new AreaEffectCloudEntity(this.dragon.world, d, g, e);
+            this.flame.setOwner(this.dragon);
+            this.flame.setRadius(f);
+            this.flame.setDuration(200);
+            this.flame.setParticleType(ParticleType.DRAGON_BREATH);
+            this.flame.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE));
+            this.dragon.world.addEntity(this.flame);
         }
     }
 
@@ -88,6 +78,14 @@ public class SittingFlamingPhase extends AbstractEnderDragonPhaseInstance {
     public void start() {
         this.flamingTime = 0;
         this.flameCount++;
+    }
+
+    @Override
+    public void end() {
+        if (this.flame != null) {
+            this.flame.remove();
+            this.flame = null;
+        }
     }
 
     @Override

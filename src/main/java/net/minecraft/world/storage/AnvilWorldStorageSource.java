@@ -14,6 +14,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.util.ProgressListener;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
@@ -30,8 +31,8 @@ import org.apache.logging.log4j.Logger;
 public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     private static final Logger LOGGER = LogManager.getLogger();
 
-    public AnvilWorldStorageSource(File file) {
-        super(file);
+    public AnvilWorldStorageSource(File file, DataFixerUpper dataFixerUpper) {
+        super(file, dataFixerUpper);
     }
 
     @Environment(EnvType.CLIENT)
@@ -81,7 +82,7 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
 
     @Override
     public WorldStorage get(String string, boolean bl) {
-        return new AnvilWorldStorage(this.dir, string, bl);
+        return new AnvilWorldStorage(this.dir, string, bl, this.datafixer);
     }
 
     @Override

@@ -10,7 +10,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.unmapped.C_8510794;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.References;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.chunk.storage.ChunkStorage;
 import net.minecraft.world.dimension.Dimension;
@@ -27,8 +28,10 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     private final long startTime = MinecraftServer.getTimeMillis();
     private final String name;
     private final StructureManager structureManager;
+    protected final DataFixerUpper datafixer;
 
-    public AlphaWorldStorage(File file, String string, boolean bl) {
+    public AlphaWorldStorage(File file, String string, boolean bl, DataFixerUpper dataFixerUpper) {
+        this.datafixer = dataFixerUpper;
         this.dir = new File(file, string);
         this.dir.mkdirs();
         this.playerDataDir = new File(this.dir, "playerdata");
@@ -93,14 +96,14 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     public WorldData loadData() {
         File file = new File(this.dir, "level.dat");
         if (file.exists()) {
-            WorldData worldData = AlphaWorldStorageSource.readData(file);
+            WorldData worldData = AlphaWorldStorageSource.readData(file, this.datafixer);
             if (worldData != null) {
                 return worldData;
             }
         }
 
         file = new File(this.dir, "level.dat_old");
-        return file.exists() ? AlphaWorldStorageSource.readData(file) : null;
+        return file.exists() ? AlphaWorldStorageSource.readData(file, this.datafixer) : null;
     }
 
     @Override
@@ -169,7 +172,7 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
         }
 
         if (nbtCompound != null) {
-            playerEntity.readNbt(C_8510794.m_6642415(nbtCompound));
+            playerEntity.readNbt(this.datafixer.run(References.PLAYER, nbtCompound));
         }
 
         return nbtCompound;

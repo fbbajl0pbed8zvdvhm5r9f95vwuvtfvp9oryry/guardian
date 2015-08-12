@@ -3,9 +3,9 @@ package net.minecraft.util.datafix.fixes;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.unmapped.C_5940281;
+import net.minecraft.util.datafix.DataFix;
 
-public class EquipmentToArmorAndHandFix implements C_5940281 {
+public class EquipmentToArmorAndHandFix implements DataFix {
     @Override
     public int getVersion() {
         return 100;

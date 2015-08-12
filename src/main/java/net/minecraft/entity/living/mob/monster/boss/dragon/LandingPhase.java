@@ -42,6 +42,10 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void serverTick() {
+        if (this.target == null) {
+            this.target = new Vec3d(this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS));
+        }
+
         if (this.target.squaredDistanceTo(this.dragon.x, this.dragon.y, this.dragon.z) < 1.0) {
             this.dragon.getPhaseManager().getPhase(EnderDragonPhase.SITTING_FLAMING).getFlameCount();
             this.dragon.getPhaseManager().setPhase(EnderDragonPhase.SITTING_SCANNING);
@@ -62,7 +66,7 @@ public class LandingPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void start() {
-        this.target = new Vec3d(this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS));
+        this.target = null;
     }
 
     @Override

@@ -1,11 +1,13 @@
 package net.minecraft.entity.projectile;
 
 import java.util.List;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -31,21 +33,25 @@ public class DragonFireballEntity extends ProjectileEntity {
     protected void onHit(HitResult hitResult) {
         if (!this.world.isClient) {
             List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(f_4299128, f_4299128 / 2.0F, f_4299128));
+            AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
+            areaEffectCloudEntity.setOwner(this.shooter);
+            areaEffectCloudEntity.setParticleType(ParticleType.DRAGON_BREATH);
+            areaEffectCloudEntity.setRadius(3.0F);
+            areaEffectCloudEntity.setDuration(2400);
+            areaEffectCloudEntity.setRadiusPerTick((7.0F - areaEffectCloudEntity.getRadius()) / areaEffectCloudEntity.getDuration());
+            areaEffectCloudEntity.addEffect(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 1));
             if (!list.isEmpty()) {
                 for (LivingEntity livingEntity : list) {
                     double d = this.squaredDistanceTo(livingEntity);
                     if (d < f_4299128 * f_4299128) {
-                        float f = 1.0F - MathHelper.sqrt(d) / f_4299128;
-                        if (livingEntity == hitResult.entity) {
-                            f = 1.0F;
-                        }
-
-                        livingEntity.takeDamage(DamageSource.DRAGON_BREATH, f * 8.0F);
+                        areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
+                        break;
                     }
                 }
             }
 
             this.world.doEvent(2006, new BlockPos(this.x, this.y, this.z), 0);
+            this.world.addEntity(areaEffectCloudEntity);
             this.remove();
         }
     }

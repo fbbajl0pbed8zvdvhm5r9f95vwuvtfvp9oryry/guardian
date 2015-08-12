@@ -24,7 +24,7 @@ public class SplashPotionItem extends PotionItem {
 
         world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
-            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack);
+            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack, false);
             potionEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
             world.addEntity(potionEntity);
         }
