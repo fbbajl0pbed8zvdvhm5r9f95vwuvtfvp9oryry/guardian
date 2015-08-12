@@ -1,6 +1,10 @@
 package net.minecraft.item;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.effect.StatusEffect;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
@@ -14,6 +18,12 @@ public class LingeringPotionItem extends PotionItem {
     @Override
     public String getName(ItemStack itemStack) {
         return I18n.translate("lingering_" + getPotion(itemStack).getName());
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    protected String m_59939637(StatusEffectInstance statusEffectInstance) {
+        return StatusEffect.getDurationString(statusEffectInstance, 0.25F);
     }
 
     @Override

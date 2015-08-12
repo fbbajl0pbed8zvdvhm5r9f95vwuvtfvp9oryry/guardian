@@ -17,6 +17,7 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.StringUtils;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.registry.IdRegistry;
 
 public class StatusEffect {
@@ -147,12 +148,12 @@ public class StatusEffect {
     }
 
     @Environment(EnvType.CLIENT)
-    public static String getDurationString(StatusEffectInstance statusEffectInstance) {
+    public static String getDurationString(StatusEffectInstance statusEffectInstance, float f) {
         if (statusEffectInstance.isPermanent()) {
             return "**:**";
         }
 
-        int i = statusEffectInstance.getDuration();
+        int i = MathHelper.floor(statusEffectInstance.getDuration() * f);
         return StringUtils.getDurationString(i);
     }
 
