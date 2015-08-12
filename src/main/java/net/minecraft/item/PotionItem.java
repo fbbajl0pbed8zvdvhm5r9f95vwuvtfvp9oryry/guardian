@@ -176,7 +176,7 @@ public class PotionItem extends Item {
                 }
 
                 if (statusEffectInstance.getDuration() > 20) {
-                    string2 = string2 + " (" + StatusEffect.getDurationString(statusEffectInstance) + ")";
+                    string2 = string2 + " (" + this.m_0683199(statusEffectInstance) + ")";
                 }
 
                 if (statusEffect.isHarmful()) {
@@ -223,6 +223,11 @@ public class PotionItem extends Item {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    protected String m_0683199(StatusEffectInstance statusEffectInstance) {
+        return StatusEffect.getDurationString(statusEffectInstance, 1.0F);
     }
 
     @Environment(EnvType.CLIENT)

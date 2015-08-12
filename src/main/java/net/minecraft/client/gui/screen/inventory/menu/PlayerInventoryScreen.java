@@ -75,7 +75,7 @@ public abstract class PlayerInventoryScreen extends InventoryMenuScreen {
                 }
 
                 this.textRenderer.drawWithShadow(string, i + 10 + 18, j + 6, 16777215);
-                String string2 = StatusEffect.getDurationString(statusEffectInstance);
+                String string2 = StatusEffect.getDurationString(statusEffectInstance, 1.0F);
                 this.textRenderer.drawWithShadow(string2, i + 10 + 18, j + 6 + 10, 8355711);
                 j += l;
             }

@@ -1233,7 +1233,10 @@ public abstract class Entity implements CommandSource {
 
             this.invulnerable = nbtCompound.getBoolean("Invulnerable");
             this.portalCooldown = nbtCompound.getInt("PortalCooldown");
-            this.uuid = nbtCompound.getUuid("UUID");
+            if (nbtCompound.hasUuid("UUID")) {
+                this.uuid = nbtCompound.getUuid("UUID");
+            }
+
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
             if (nbtCompound.contains("CustomName", 8)) {

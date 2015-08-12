@@ -81,9 +81,11 @@ public class NbtCompound extends NbtElement {
     }
 
     public UUID getUuid(String string) {
-        return this.contains(string + "Most", 99) && this.contains(string + "Least", 99)
-            ? new UUID(this.getLong(string + "Most"), this.getLong(string + "Least"))
-            : null;
+        return this.hasUuid(string) ? new UUID(this.getLong(string + "Most"), this.getLong(string + "Least")) : null;
+    }
+
+    public boolean hasUuid(String string) {
+        return this.contains(string + "Most", 99) && this.contains(string + "Least", 99);
     }
 
     public void putFloat(String string, float f) {

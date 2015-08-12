@@ -43,65 +43,85 @@ public interface Text extends Iterable<Text> {
         private static final Gson GSON;
 
         public Text deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            if (!jsonElement.isJsonObject()) {
-                throw new JsonParseException("Don't know how to turn " + jsonElement.toString() + " into a Component");
+            if (jsonElement.isJsonPrimitive()) {
+                return new LiteralText(jsonElement.getAsString());
             }
 
-            JsonObject jsonObject = jsonElement.getAsJsonObject();
-            Text text;
-            if (jsonObject.has("text")) {
-                text = new LiteralText(jsonObject.get("text").getAsString());
-            } else if (jsonObject.has("translate")) {
-                String string = jsonObject.get("translate").getAsString();
-                if (jsonObject.has("with")) {
-                    JsonArray jsonArray = jsonObject.getAsJsonArray("with");
-                    Object[] objects = new Object[jsonArray.size()];
+            if (!jsonElement.isJsonObject()) {
+                if (jsonElement.isJsonArray()) {
+                    JsonArray jsonArray3 = jsonElement.getAsJsonArray();
+                    Text text8 = null;
 
-                    for (int i = 0; i < objects.length; i++) {
-                        objects[i] = this.deserialize(jsonArray.get(i), type, jsonDeserializationContext);
-                        if (objects[i] instanceof LiteralText) {
-                            LiteralText literalText = (LiteralText)objects[i];
-                            if (literalText.getStyle().isEmpty() && literalText.getSiblings().isEmpty()) {
-                                objects[i] = literalText.getRawString();
-                            }
+                    for (JsonElement jsonElement2 : jsonArray3) {
+                        Text text9 = this.deserialize(jsonElement2, jsonElement2.getClass(), jsonDeserializationContext);
+                        if (text8 == null) {
+                            text8 = text9;
+                        } else {
+                            text8.append(text9);
                         }
                     }
 
-                    text = new TranslatableText(string, objects);
+                    return text8;
                 } else {
-                    text = new TranslatableText(string);
-                }
-            } else if (jsonObject.has("score")) {
-                JsonObject jsonObject2 = jsonObject.getAsJsonObject("score");
-                if (!jsonObject2.has("name") || !jsonObject2.has("objective")) {
-                    throw new JsonParseException("A score component needs a least a name and an objective");
-                }
-
-                text = new ScoreText(JsonUtils.getString(jsonObject2, "name"), JsonUtils.getString(jsonObject2, "objective"));
-                if (jsonObject2.has("value")) {
-                    ((ScoreText)text).setValue(JsonUtils.getString(jsonObject2, "value"));
-                }
-            } else {
-                if (!jsonObject.has("selector")) {
                     throw new JsonParseException("Don't know how to turn " + jsonElement.toString() + " into a Component");
                 }
+            } else {
+                JsonObject jsonObject = jsonElement.getAsJsonObject();
+                Text text;
+                if (jsonObject.has("text")) {
+                    text = new LiteralText(jsonObject.get("text").getAsString());
+                } else if (jsonObject.has("translate")) {
+                    String string = jsonObject.get("translate").getAsString();
+                    if (jsonObject.has("with")) {
+                        JsonArray jsonArray = jsonObject.getAsJsonArray("with");
+                        Object[] objects = new Object[jsonArray.size()];
 
-                text = new SelectorText(JsonUtils.getString(jsonObject, "selector"));
-            }
+                        for (int i = 0; i < objects.length; i++) {
+                            objects[i] = this.deserialize(jsonArray.get(i), type, jsonDeserializationContext);
+                            if (objects[i] instanceof LiteralText) {
+                                LiteralText literalText = (LiteralText)objects[i];
+                                if (literalText.getStyle().isEmpty() && literalText.getSiblings().isEmpty()) {
+                                    objects[i] = literalText.getRawString();
+                                }
+                            }
+                        }
 
-            if (jsonObject.has("extra")) {
-                JsonArray jsonArray2 = jsonObject.getAsJsonArray("extra");
-                if (jsonArray2.size() <= 0) {
-                    throw new JsonParseException("Unexpected empty array of components");
+                        text = new TranslatableText(string, objects);
+                    } else {
+                        text = new TranslatableText(string);
+                    }
+                } else if (jsonObject.has("score")) {
+                    JsonObject jsonObject2 = jsonObject.getAsJsonObject("score");
+                    if (!jsonObject2.has("name") || !jsonObject2.has("objective")) {
+                        throw new JsonParseException("A score component needs a least a name and an objective");
+                    }
+
+                    text = new ScoreText(JsonUtils.getString(jsonObject2, "name"), JsonUtils.getString(jsonObject2, "objective"));
+                    if (jsonObject2.has("value")) {
+                        ((ScoreText)text).setValue(JsonUtils.getString(jsonObject2, "value"));
+                    }
+                } else {
+                    if (!jsonObject.has("selector")) {
+                        throw new JsonParseException("Don't know how to turn " + jsonElement.toString() + " into a Component");
+                    }
+
+                    text = new SelectorText(JsonUtils.getString(jsonObject, "selector"));
                 }
 
-                for (int j = 0; j < jsonArray2.size(); j++) {
-                    text.append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
-                }
-            }
+                if (jsonObject.has("extra")) {
+                    JsonArray jsonArray2 = jsonObject.getAsJsonArray("extra");
+                    if (jsonArray2.size() <= 0) {
+                        throw new JsonParseException("Unexpected empty array of components");
+                    }
 
-            text.setStyle(jsonDeserializationContext.deserialize(jsonElement, Style.class));
-            return text;
+                    for (int j = 0; j < jsonArray2.size(); j++) {
+                        text.append(this.deserialize(jsonArray2.get(j), type, jsonDeserializationContext));
+                    }
+                }
+
+                text.setStyle(jsonDeserializationContext.deserialize(jsonElement, Style.class));
+                return text;
+            }
         }
 
         private void addStyle(Style style, JsonObject jsonObject, JsonSerializationContext jsonSerializationContext) {
