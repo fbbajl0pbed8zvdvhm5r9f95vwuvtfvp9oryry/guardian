@@ -5,7 +5,6 @@ import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -64,14 +63,7 @@ public class ArmorStandItem extends Item {
             float j = MathHelper.floor((MathHelper.wrapDegrees(playerEntity.yaw - 180.0F) + 22.5F) / 45.0F) * 45.0F;
             armorStandEntity.setPositionAndAngles(d + 0.5, e, i + 0.5, j, 0.0F);
             this.pickRotation(armorStandEntity, world.random);
-            NbtCompound nbtCompound = itemStack.getNbt();
-            if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                armorStandEntity.writeNbtWithoutId(nbtCompound2);
-                nbtCompound2.merge(nbtCompound.getCompound("EntityTag"));
-                armorStandEntity.readNbt(nbtCompound2);
-            }
-
+            SpawnEggItem.updateEntityNbt(world, playerEntity, itemStack, armorStandEntity);
             world.addEntity(armorStandEntity);
         }
 

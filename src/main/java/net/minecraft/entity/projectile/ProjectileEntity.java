@@ -162,9 +162,9 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("xTile", (short)this.blockX);
-        nbtCompound.putShort("yTile", (short)this.blockY);
-        nbtCompound.putShort("zTile", (short)this.blockZ);
+        nbtCompound.putInt("xTile", this.blockX);
+        nbtCompound.putInt("yTile", this.blockY);
+        nbtCompound.putInt("zTile", this.blockZ);
         Identifier identifier = Block.REGISTRY.getKey(this.block);
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
@@ -173,9 +173,9 @@ public abstract class ProjectileEntity extends Entity {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getShort("xTile");
-        this.blockY = nbtCompound.getShort("yTile");
-        this.blockZ = nbtCompound.getShort("zTile");
+        this.blockX = nbtCompound.getInt("xTile");
+        this.blockY = nbtCompound.getInt("yTile");
+        this.blockZ = nbtCompound.getInt("zTile");
         if (nbtCompound.contains("inTile", 8)) {
             this.block = Block.byKey(nbtCompound.getString("inTile"));
         } else {
@@ -183,7 +183,7 @@ public abstract class ProjectileEntity extends Entity {
         }
 
         this.inGround = nbtCompound.getByte("inGround") == 1;
-        if (nbtCompound.contains("direction", 9)) {
+        if (nbtCompound.contains("direction", 9) && nbtCompound.getList("direction", 6).size() == 3) {
             NbtList nbtList = nbtCompound.getList("direction", 6);
             this.velocityX = nbtList.getDouble(0);
             this.velocityY = nbtList.getDouble(1);

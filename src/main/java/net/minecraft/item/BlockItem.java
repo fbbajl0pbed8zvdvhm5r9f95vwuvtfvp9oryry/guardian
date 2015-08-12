@@ -84,7 +84,9 @@ public class BlockItem extends Item {
         if (itemStack.hasNbt() && itemStack.getNbt().contains("BlockEntityTag", 10)) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity != null) {
-                if (!world.isClient && blockEntity.requireOpForPlacingWithNbt() && !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())) {
+                if (!world.isClient
+                    && blockEntity.requireOpForPlacingWithNbt()
+                    && (playerEntity == null || !minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()))) {
                     return false;
                 }
 

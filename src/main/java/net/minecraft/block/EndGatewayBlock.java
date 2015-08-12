@@ -30,7 +30,8 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : false;
+        Block block = worldView.getBlockState(blockPos.offset(direction)).getBlock();
+        return !block.isSolidRender() && block != Blocks.END_GATEWAY;
     }
 
     @Override
@@ -56,23 +57,28 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        for (int i = 0; i < 5; i++) {
-            double d = blockPos.getX() + random.nextFloat();
-            double e = blockPos.getY() + random.nextFloat();
-            double f = blockPos.getZ() + random.nextFloat();
-            double g = (random.nextFloat() - 0.5) * 0.5;
-            double h = (random.nextFloat() - 0.5) * 0.5;
-            double j = (random.nextFloat() - 0.5) * 0.5;
-            int k = random.nextInt(2) * 2 - 1;
-            if (random.nextBoolean()) {
-                f = blockPos.getZ() + 0.5 + 0.25 * k;
-                j = random.nextFloat() * 2.0F * k;
-            } else {
-                d = blockPos.getX() + 0.5 + 0.25 * k;
-                g = random.nextFloat() * 2.0F * k;
-            }
+        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+        if (blockEntity instanceof EndGatewayBlockEntity) {
+            int i = ((EndGatewayBlockEntity)blockEntity).getParticleCount();
 
-            world.addParticle(ParticleType.PORTAL, d, e, f, g, h, j);
+            for (int j = 0; j < i; j++) {
+                double d = blockPos.getX() + random.nextFloat();
+                double e = blockPos.getY() + random.nextFloat();
+                double f = blockPos.getZ() + random.nextFloat();
+                double g = (random.nextFloat() - 0.5) * 0.5;
+                double h = (random.nextFloat() - 0.5) * 0.5;
+                double k = (random.nextFloat() - 0.5) * 0.5;
+                int l = random.nextInt(2) * 2 - 1;
+                if (random.nextBoolean()) {
+                    f = blockPos.getZ() + 0.5 + 0.25 * l;
+                    k = random.nextFloat() * 2.0F * l;
+                } else {
+                    d = blockPos.getX() + 0.5 + 0.25 * l;
+                    g = random.nextFloat() * 2.0F * l;
+                }
+
+                world.addParticle(ParticleType.PORTAL, d, e, f, g, h, k);
+            }
         }
     }
 

@@ -157,14 +157,14 @@ public class ExperienceOrbEntity extends Entity {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("Health", (byte)this.health);
+        nbtCompound.putShort("Health", (short)this.health);
         nbtCompound.putShort("Age", (short)this.age);
         nbtCompound.putShort("Value", (short)this.xp);
     }
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.health = nbtCompound.getShort("Health") & 255;
+        this.health = nbtCompound.getShort("Health");
         this.age = nbtCompound.getShort("Age");
         this.xp = nbtCompound.getShort("Value");
     }

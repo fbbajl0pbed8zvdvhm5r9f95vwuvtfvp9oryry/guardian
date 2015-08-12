@@ -55,6 +55,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
+import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entities;
@@ -364,7 +365,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 62) {
             entity = new EggEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 73) {
-            entity = new PotionEntity(this.world, d, e, f, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())));
+            entity = new PotionEntity(
+                this.world, d, e, f, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())), false
+            );
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
@@ -382,6 +385,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 70) {
             entity = new FallingBlockEntity(this.world, d, e, f, Block.deserialize(addEntityS2CPacket.getData() & 65535));
             addEntityS2CPacket.setData(0);
+        } else if (addEntityS2CPacket.getType() == 3) {
+            entity = new AreaEffectCloudEntity(this.world, d, e, f);
         }
 
         if (entity != null) {

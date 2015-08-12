@@ -50,7 +50,7 @@ import net.minecraft.stat.Stats;
 import net.minecraft.text.Formatting;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
-import net.minecraft.unmapped.C_51585008;
+import net.minecraft.util.datafix.References;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -259,7 +259,7 @@ public abstract class PlayerManager {
         NbtCompound nbtCompound = this.server.worlds[0].getData().getPlayerData();
         NbtCompound nbtCompound2;
         if (serverPlayerEntity.getName().equals(this.server.getUsername()) && nbtCompound != null) {
-            nbtCompound2 = C_51585008.m_72673579(nbtCompound);
+            nbtCompound2 = this.server.getDataFixerUpper().run(References.PLAYER, nbtCompound);
             serverPlayerEntity.readNbt(nbtCompound2);
             LOGGER.debug("loading single player");
         } else {
@@ -399,6 +399,11 @@ public abstract class PlayerManager {
         serverPlayerEntity2.setNetworkId(serverPlayerEntity.getNetworkId());
         serverPlayerEntity2.copyCommandResults(serverPlayerEntity);
         serverPlayerEntity2.setMainArm(serverPlayerEntity.getMainArm());
+
+        for (String string : serverPlayerEntity.getCommandTags()) {
+            serverPlayerEntity2.addCommandTag(string);
+        }
+
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         this.copyGameMode(serverPlayerEntity2, serverPlayerEntity, serverWorld);
         if (blockPos != null) {
@@ -442,7 +447,7 @@ public abstract class PlayerManager {
         return serverPlayerEntity2;
     }
 
-    public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i) {
+    public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i, BlockPos blockPos) {
         int j = serverPlayerEntity.dimension;
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
         serverPlayerEntity.dimension = i;
@@ -458,7 +463,16 @@ public abstract class PlayerManager {
             );
         serverWorld.removeEntityNow(serverPlayerEntity);
         serverPlayerEntity.removed = false;
-        this.changeDimension(serverPlayerEntity, j, serverWorld, serverWorld2);
+        if (blockPos == null) {
+            this.changeDimension(serverPlayerEntity, j, serverWorld, serverWorld2);
+        } else if (serverPlayerEntity.isAlive()) {
+            serverWorld.tickEntity(serverPlayerEntity, false);
+            serverPlayerEntity.refreshPositionAndAngles(blockPos, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
+            serverWorld2.addEntity(serverPlayerEntity);
+            serverWorld2.tickEntity(serverPlayerEntity, false);
+            serverPlayerEntity.setWorld(serverWorld2);
+        }
+
         this.onChangedDimension(serverPlayerEntity, serverWorld);
         serverPlayerEntity.networkHandler
             .teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);

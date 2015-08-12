@@ -297,7 +297,7 @@ public class TargetSelector {
             final String string2 = string;
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    return entity.getCommandTags().contains(string2) != bl;
+                    return "".equals(string2) ? entity.getCommandTags().isEmpty() != bl : entity.getCommandTags().contains(string2) != bl;
                 }
             });
         }

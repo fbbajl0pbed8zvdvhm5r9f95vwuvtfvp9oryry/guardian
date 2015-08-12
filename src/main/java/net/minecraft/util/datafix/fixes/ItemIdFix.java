@@ -1,9 +1,9 @@
 package net.minecraft.util.datafix.fixes;
 
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.unmapped.C_73872267;
+import net.minecraft.util.datafix.DataFix;
 
-public class ItemIdFix implements C_73872267 {
+public class ItemIdFix implements DataFix {
     private static final String[] IDS = new String[2268];
 
     @Override

@@ -90,12 +90,15 @@ public class Stats {
     public static final Stat[] ITEMS_CRAFTED = new Stat[32000];
     public static final Stat[] ITEMS_USED = new Stat[32000];
     public static final Stat[] ITEMS_BROKEN = new Stat[32000];
+    public static final Stat[] ITEMS_PICKED_UP = new Stat[32000];
+    public static final Stat[] ITEMS_DROPPED = new Stat[32000];
 
     public static void init() {
         initBlocksMinedStats();
         initItemsUsedStats();
         initItemsBrokenStats();
         initItemsCraftedStats();
+        initItemStats();
         Achievements.init();
         Entities.init();
     }
@@ -183,6 +186,23 @@ public class Stats {
         mergeBlockStats(ITEMS_BROKEN);
     }
 
+    private static void initItemStats() {
+        for (Item item : Item.REGISTRY) {
+            if (item != null) {
+                int i = Item.getId(item);
+                String string = translationKey(item);
+                if (string != null) {
+                    ITEMS_PICKED_UP[i] = new ItemStat("stat.pickup.", string, new TranslatableText("stat.pickup", new ItemStack(item).getDisplayName()), item)
+                        .register();
+                    ITEMS_DROPPED[i] = new ItemStat("stat.drop.", string, new TranslatableText("stat.drop", new ItemStack(item).getDisplayName()), item)
+                        .register();
+                }
+            }
+        }
+
+        mergeBlockStats(ITEMS_BROKEN);
+    }
+
     private static String translationKey(Item item) {
         Identifier identifier = Item.REGISTRY.getKey(item);
         return identifier != null ? identifier.toString().replace(':', '.') : null;
@@ -219,17 +239,21 @@ public class Stats {
     }
 
     public static Stat createEntityKillStat(Entities.SpawnEggData spawnEggData) {
-        String string = Entities.getKey(spawnEggData.id);
-        return string == null
+        return spawnEggData.id == null
             ? null
-            : new Stat("stat.killEntity." + string, new TranslatableText("stat.entityKill", new TranslatableText("entity." + string + ".name"))).register();
+            : new Stat(
+                    "stat.killEntity." + spawnEggData.id, new TranslatableText("stat.entityKill", new TranslatableText("entity." + spawnEggData.id + ".name"))
+                )
+                .register();
     }
 
     public static Stat createKilledByEntityStat(Entities.SpawnEggData spawnEggData) {
-        String string = Entities.getKey(spawnEggData.id);
-        return string == null
+        return spawnEggData.id == null
             ? null
-            : new Stat("stat.entityKilledBy." + string, new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + string + ".name")))
+            : new Stat(
+                    "stat.entityKilledBy." + spawnEggData.id,
+                    new TranslatableText("stat.entityKilledBy", new TranslatableText("entity." + spawnEggData.id + ".name"))
+                )
                 .register();
     }
 

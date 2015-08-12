@@ -1,0 +1,349 @@
+package net.minecraft.entity;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.Map.Entry;
+import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
+import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.item.PotionItem;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.World;
+
+public class AreaEffectCloudEntity extends Entity {
+    private static final int RADIUS = SyncedData.registerEntity(AreaEffectCloudEntity.class);
+    private static final int POTION = SyncedData.registerEntity(AreaEffectCloudEntity.class);
+    private static final int WAITING = SyncedData.registerEntity(AreaEffectCloudEntity.class);
+    private static final int PARTICLE_TYPE = SyncedData.registerEntity(AreaEffectCloudEntity.class);
+    private final List<StatusEffectInstance> effects = Lists.newArrayList();
+    private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
+    private int age;
+    private int duration = 600;
+    private int waitTime = 20;
+    private int reapplicationDelay = 20;
+    private boolean colored;
+    private float durationOnUse;
+    private float radiusOnUse;
+    private float radiusPerTick;
+    private LivingEntity owner;
+    private UUID ownerUuid;
+
+    public AreaEffectCloudEntity(World world) {
+        super(world);
+        this.noClip = true;
+        this.setRadius(3.0F);
+    }
+
+    public AreaEffectCloudEntity(World world, double d, double e, double f) {
+        super(world);
+        this.noClip = true;
+        this.setRadius(3.0F);
+        this.setPosition(d, e, f);
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        this.getSyncedData().register(POTION, Integer.valueOf(0));
+        this.getSyncedData().register(RADIUS, 0.5F);
+        this.getSyncedData().register(WAITING, Byte.valueOf((byte)0));
+        this.getSyncedData().register(PARTICLE_TYPE, Integer.valueOf(ParticleType.SPELL_MOB.getId()));
+    }
+
+    public void setRadius(float f) {
+        double d = this.x;
+        double e = this.y;
+        double g = this.z;
+        this.setSize(f * 2.0F, 0.5F);
+        this.setPosition(d, e, g);
+        if (!this.world.isClient) {
+            this.getSyncedData().update(RADIUS, f);
+        }
+    }
+
+    public float getRadius() {
+        return this.getSyncedData().getFloat(RADIUS);
+    }
+
+    public void addEffect(StatusEffectInstance statusEffectInstance) {
+        this.effects.add(statusEffectInstance);
+        if (!this.colored) {
+            this.getSyncedData().update(POTION, PotionItem.getColor(this.effects));
+        }
+    }
+
+    public int getColor() {
+        return this.getSyncedData().getInt(POTION);
+    }
+
+    public void setColor(int i) {
+        this.colored = true;
+        this.getSyncedData().update(POTION, i);
+    }
+
+    public ParticleType getParticleType() {
+        return ParticleType.byId(this.getSyncedData().getInt(PARTICLE_TYPE));
+    }
+
+    public void setParticleType(ParticleType particleType) {
+        this.getSyncedData().update(PARTICLE_TYPE, particleType.getId());
+    }
+
+    protected void setWaiting(boolean bl) {
+        this.getSyncedData().update(WAITING, (byte)(bl ? 1 : 0));
+    }
+
+    public boolean isWaiting() {
+        return this.getSyncedData().getByte(WAITING) == 1;
+    }
+
+    public int getDuration() {
+        return this.duration;
+    }
+
+    public void setDuration(int i) {
+        this.duration = i;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        boolean bl = this.isWaiting();
+        this.age++;
+        float f = this.getRadius();
+        if (this.world.isClient) {
+            ParticleType particleType = this.getParticleType();
+            if (bl) {
+                if (this.random.nextBoolean()) {
+                    for (int i = 0; i < 2; i++) {
+                        float g = this.random.nextFloat() * (float) (Math.PI * 2);
+                        float h = MathHelper.sqrt(this.random.nextFloat()) * 0.2F;
+                        float j = MathHelper.cos(g) * h;
+                        float k = MathHelper.sin(g) * h;
+                        if (particleType == ParticleType.SPELL_MOB) {
+                            int l = this.random.nextBoolean() ? 16777215 : this.getColor();
+                            int m = l >> 16 & 0xFF;
+                            int n = l >> 8 & 0xFF;
+                            int o = l & 0xFF;
+                            this.world.addParticle(ParticleType.SPELL_MOB, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
+                        } else {
+                            this.world.addParticle(particleType, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0);
+                        }
+                    }
+                }
+            } else {
+                float p = (float) Math.PI * f * f;
+
+                for (int q = 0; q < p; q++) {
+                    float r = this.random.nextFloat() * (float) (Math.PI * 2);
+                    float s = MathHelper.sqrt(this.random.nextFloat()) * f;
+                    float t = MathHelper.cos(r) * s;
+                    float u = MathHelper.sin(r) * s;
+                    if (particleType == ParticleType.SPELL_MOB) {
+                        int v = this.getColor();
+                        int w = v >> 16 & 0xFF;
+                        int x = v >> 8 & 0xFF;
+                        int y = v & 0xFF;
+                        this.world.addParticle(ParticleType.SPELL_MOB, this.x + t, this.y, this.z + u, w / 255.0F, x / 255.0F, y / 255.0F);
+                    } else {
+                        this.world
+                            .addParticle(
+                                particleType,
+                                this.x + t,
+                                this.y,
+                                this.z + u,
+                                (0.5 - this.random.nextDouble()) * 0.15,
+                                0.01F,
+                                (0.5 - this.random.nextDouble()) * 0.15
+                            );
+                    }
+                }
+            }
+        } else {
+            if (this.age >= this.waitTime + this.duration) {
+                this.remove();
+                return;
+            }
+
+            boolean bl2 = this.age < this.waitTime;
+            if (bl != bl2) {
+                this.setWaiting(bl2);
+            }
+
+            if (bl2) {
+                return;
+            }
+
+            if (this.radiusPerTick != 0.0F) {
+                f += this.radiusPerTick;
+                if (f < 0.5F) {
+                    this.remove();
+                    return;
+                }
+
+                this.setRadius(f);
+            }
+
+            if (this.age % 5 == 0) {
+                Iterator<Entry<Entity, Integer>> iterator = this.affectedEntities.entrySet().iterator();
+
+                while (iterator.hasNext()) {
+                    Entry<Entity, Integer> entry = iterator.next();
+                    if (this.age >= entry.getValue()) {
+                        iterator.remove();
+                    }
+                }
+
+                if (this.effects.isEmpty()) {
+                    this.affectedEntities.clear();
+                } else {
+                    List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape());
+                    if (!list.isEmpty()) {
+                        for (LivingEntity livingEntity : list) {
+                            if (!this.affectedEntities.containsKey(livingEntity)) {
+                                double d = livingEntity.x - this.x;
+                                double e = livingEntity.z - this.z;
+                                double z = d * d + e * e;
+                                if (z <= f * f) {
+                                    this.affectedEntities.put(livingEntity, this.age + this.reapplicationDelay);
+
+                                    for (StatusEffectInstance statusEffectInstance : this.effects) {
+                                        if (statusEffectInstance.getEffect().isInstant()) {
+                                            statusEffectInstance.getEffect()
+                                                .affectHealth(this, this.getOwner(), livingEntity, statusEffectInstance.getAmplifier(), 0.5);
+                                        } else {
+                                            livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
+                                        }
+                                    }
+
+                                    if (this.radiusOnUse != 0.0F) {
+                                        f += this.radiusOnUse;
+                                        if (f < 0.5F) {
+                                            this.remove();
+                                            return;
+                                        }
+
+                                        this.setRadius(f);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public void setRadiusOnUse(float f) {
+        this.radiusOnUse = f;
+    }
+
+    public void setRadiusPerTick(float f) {
+        this.radiusPerTick = f;
+    }
+
+    public void setWaitTime(int i) {
+        this.waitTime = i;
+    }
+
+    public void setOwner(LivingEntity livingEntity) {
+        this.owner = livingEntity;
+        this.ownerUuid = livingEntity == null ? null : livingEntity.getUuid();
+    }
+
+    public LivingEntity getOwner() {
+        if (this.owner == null && this.ownerUuid != null && this.world instanceof ServerWorld) {
+            Entity entity = ((ServerWorld)this.world).getEntity(this.ownerUuid);
+            if (entity instanceof LivingEntity) {
+                this.owner = (LivingEntity)entity;
+            }
+        }
+
+        return this.owner;
+    }
+
+    @Override
+    protected void readCustomNbt(NbtCompound nbtCompound) {
+        this.age = nbtCompound.getInt("Age");
+        this.duration = nbtCompound.getInt("Duration");
+        this.waitTime = nbtCompound.getInt("WaitTime");
+        this.reapplicationDelay = nbtCompound.getInt("ReapplicationDelay");
+        this.durationOnUse = nbtCompound.getFloat("DurationOnUse");
+        this.radiusOnUse = nbtCompound.getFloat("RadiusOnUse");
+        this.radiusPerTick = nbtCompound.getFloat("RadiusPerTick");
+        this.setRadius(nbtCompound.getFloat("Radius"));
+        this.ownerUuid = nbtCompound.getUuid("OwnerUUID");
+        if (nbtCompound.contains("Particle", 8)) {
+            String string = nbtCompound.getString("Particle");
+
+            for (ParticleType particleType : ParticleType.values()) {
+                if (particleType.getKey().equals(string)) {
+                    this.setParticleType(particleType);
+                    break;
+                }
+            }
+        }
+
+        if (nbtCompound.contains("Color", 99)) {
+            this.setColor(nbtCompound.getInt("Color"));
+        }
+
+        if (nbtCompound.contains("Effects", 9)) {
+            NbtList nbtList = nbtCompound.getList("Effects", 10);
+
+            for (int k = 0; k < nbtList.size(); k++) {
+                StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtList.getCompound(k));
+                if (statusEffectInstance != null) {
+                    this.addEffect(statusEffectInstance);
+                }
+            }
+        }
+    }
+
+    @Override
+    protected void writeCustomNbt(NbtCompound nbtCompound) {
+        nbtCompound.putInt("Age", this.age);
+        nbtCompound.putInt("Duration", this.duration);
+        nbtCompound.putInt("WaitTime", this.waitTime);
+        nbtCompound.putInt("ReapplicationDelay", this.reapplicationDelay);
+        nbtCompound.putFloat("DurationOnUse", this.durationOnUse);
+        nbtCompound.putFloat("RadiusOnUse", this.radiusOnUse);
+        nbtCompound.putFloat("RadiusPerTick", this.radiusPerTick);
+        nbtCompound.putFloat("Radius", this.getRadius());
+        nbtCompound.putString("Particle", this.getParticleType().getKey());
+        if (this.ownerUuid != null) {
+            nbtCompound.putUuid("OwnerUUID", this.ownerUuid);
+        }
+
+        if (this.colored) {
+            nbtCompound.putInt("Color", this.getColor());
+        }
+
+        if (!this.effects.isEmpty()) {
+            NbtList nbtList = new NbtList();
+
+            for (StatusEffectInstance statusEffectInstance : this.effects) {
+                nbtList.addElement(statusEffectInstance.toNbt(new NbtCompound()));
+            }
+
+            nbtCompound.put("Effects", nbtList);
+        }
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        if (i == RADIUS) {
+            this.setRadius(this.getRadius());
+        }
+
+        super.onDataValueChanged(i);
+    }
+}
+

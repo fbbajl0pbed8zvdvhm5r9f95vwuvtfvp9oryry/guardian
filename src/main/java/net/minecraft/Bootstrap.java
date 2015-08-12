@@ -28,7 +28,6 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.PrimedTntEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
@@ -51,7 +50,6 @@ import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.StringUtils;
-import net.minecraft.unmapped.C_16698128;
 import net.minecraft.util.PrintStreamLogger;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -124,14 +122,33 @@ public class Bootstrap {
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.SPLASH_POTION, new DispenseBehavior() {
-            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
-
             @Override
             public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
                 return (new DispenseProjectileBehavior() {
                     @Override
                     protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
-                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
+                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy(), false);
+                    }
+
+                    @Override
+                    protected float getVariation() {
+                        return super.getVariation() * 0.5F;
+                    }
+
+                    @Override
+                    protected float getForce() {
+                        return super.getForce() * 1.25F;
+                    }
+                }).dispense(iBlockSource, itemStack);
+            }
+        });
+        DispenserBlock.BEHAVIORS.put(Items.LINGERING_POTION, new DispenseBehavior() {
+            @Override
+            public ItemStack dispense(IBlockSource iBlockSource, final ItemStack itemStack) {
+                return (new DispenseProjectileBehavior() {
+                    @Override
+                    protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
+                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy(), true);
                     }
 
                     @Override
@@ -153,11 +170,12 @@ public class Bootstrap {
                 double d = iBlockSource.getX() + direction.getOffsetX();
                 double e = iBlockSource.getPos().getY() + 0.2F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ();
-                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), itemStack.getMetadata(), d, e, f);
+                Entity entity = SpawnEggItem.spawnEntity(iBlockSource.getWorld(), SpawnEggItem.readTypeFromNbt(itemStack), d, e, f);
                 if (entity instanceof LivingEntity && itemStack.hasCustomHoverName()) {
-                    ((MobEntity)entity).setCustomName(itemStack.getHoverName());
+                    entity.setCustomName(itemStack.getHoverName());
                 }
 
+                SpawnEggItem.updateEntityNbt(iBlockSource.getWorld(), null, itemStack, entity);
                 itemStack.split(1);
                 return itemStack;
             }
@@ -462,7 +480,6 @@ public class Bootstrap {
             BrewingRecipes.init();
             Stats.init();
             registerDispenseBehaviors();
-            C_16698128.m_10122470();
         }
     }
 

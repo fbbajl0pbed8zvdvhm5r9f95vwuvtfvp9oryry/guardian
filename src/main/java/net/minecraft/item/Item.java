@@ -793,9 +793,11 @@ public class Item {
         register(434, "beetroot", new FoodItem(1, 0.6F, false).setKey("beetroot"));
         register(435, "beetroot_seeds", new WheatSeedsItem(Blocks.BEETROOTS, Blocks.FARMLAND).setKey("beetroot_seeds"));
         register(436, "beetroot_soup", new StewItem(6).setKey("beetroot_soup"));
+        register(437, "dragon_breath", new Item().setCreativeModeTab(CreativeModeTab.BREWING).setKey("dragon_breath"));
         register(438, "splash_potion", new SplashPotionItem().setKey("splash_potion"));
         register(439, "spectral_arrow", new SpectralArrowItem().setKey("spectral_arrow"));
         register(440, "tipped_arrow", new TippedArrowItem().setKey("tipped_arrow"));
+        register(441, "lingering_potion", new LingeringPotionItem().setKey("lingering_potion"));
         register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
         register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
         register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));

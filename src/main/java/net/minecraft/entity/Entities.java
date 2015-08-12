@@ -5,8 +5,6 @@ import com.google.common.collect.Maps;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
 import net.minecraft.entity.decoration.PaintingEntity;
@@ -84,7 +82,7 @@ public class Entities {
     private static final Map<Integer, Class<? extends Entity>> ID_TO_TYPE = Maps.newHashMap();
     private static final Map<Class<? extends Entity>, Integer> TYPE_TO_ID = Maps.newHashMap();
     private static final Map<String, Integer> KEY_TO_ID = Maps.newHashMap();
-    public static final Map<Integer, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
+    public static final Map<String, Entities.SpawnEggData> SPAWN_EGG_DATA = Maps.newLinkedHashMap();
 
     private static void register(Class<? extends Entity> class_, String string, int i) {
         if (KEY_TO_TYPE.containsKey(string)) {
@@ -112,7 +110,7 @@ public class Entities {
 
     private static void registerWithSpawnEgg(Class<? extends Entity> class_, String string, int i, int j, int k) {
         register(class_, string, i);
-        SPAWN_EGG_DATA.put(i, new Entities.SpawnEggData(i, j, k));
+        SPAWN_EGG_DATA.put(string, new Entities.SpawnEggData(string, j, k));
     }
 
     public static Entity createSilently(String string, World world) {
@@ -132,10 +130,6 @@ public class Entities {
 
     public static Entity create(NbtCompound nbtCompound, World world) {
         Entity entity = null;
-        if ("Minecart".equals(nbtCompound.getString("id"))) {
-            nbtCompound.putString("id", MinecartEntity.Type.byIndex(nbtCompound.getInt("Type")).getName());
-            nbtCompound.remove("Type");
-        }
 
         try {
             Class<? extends Entity> class_ = KEY_TO_TYPE.get(nbtCompound.getString("id"));
@@ -174,6 +168,10 @@ public class Entities {
         return entity;
     }
 
+    public static Entity m_81163779(String string, World world) {
+        return create(getId(string), world);
+    }
+
     public static int getId(Entity entity) {
         Integer integer = TYPE_TO_ID.get(entity.getClass());
         return integer == null ? 0 : integer;
@@ -184,17 +182,16 @@ public class Entities {
     }
 
     public static String getKey(Entity entity) {
-        return TYPE_TO_KEY.get(entity.getClass());
+        return getId((Class<? extends Entity>)entity.getClass());
     }
 
-    @Environment(EnvType.CLIENT)
+    public static String getId(Class<? extends Entity> class_) {
+        return TYPE_TO_KEY.get(class_);
+    }
+
     public static int getId(String string) {
         Integer integer = KEY_TO_ID.get(string);
         return integer == null ? 90 : integer;
-    }
-
-    public static String getKey(int i) {
-        return TYPE_TO_KEY.get(getType(i));
     }
 
     public static void init() {
@@ -233,6 +230,7 @@ public class Entities {
     static {
         register(ItemEntity.class, "Item", 1);
         register(ExperienceOrbEntity.class, "XPOrb", 2);
+        register(AreaEffectCloudEntity.class, "AreaEffectCloud", 3);
         register(EggEntity.class, "ThrownEgg", 7);
         register(LeadKnotEntity.class, "LeashKnot", 8);
         register(PaintingEntity.class, "Painting", 9);
@@ -301,16 +299,16 @@ public class Entities {
     }
 
     public static class SpawnEggData {
-        public final int id;
+        public final String id;
         public final int baseColor;
         public final int spotsColor;
         public final Stat killEntityStat;
         public final Stat entityKilledByStat;
 
-        public SpawnEggData(int i, int j, int k) {
-            this.id = i;
-            this.baseColor = j;
-            this.spotsColor = k;
+        public SpawnEggData(String string, int i, int j) {
+            this.id = string;
+            this.baseColor = i;
+            this.spotsColor = j;
             this.killEntityStat = Stats.createEntityKillStat(this);
             this.entityKilledByStat = Stats.createKilledByEntityStat(this);
         }

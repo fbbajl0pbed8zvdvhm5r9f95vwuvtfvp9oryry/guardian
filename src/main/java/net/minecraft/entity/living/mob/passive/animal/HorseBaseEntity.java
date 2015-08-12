@@ -1183,8 +1183,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             if (itemStack2 != null && itemStack2.getItem() == Items.SADDLE) {
                 this.inventory.setItem(0, itemStack2);
             }
-        } else if (nbtCompound.getBoolean("Saddle")) {
-            this.inventory.setItem(0, new ItemStack(Items.SADDLE));
         }
 
         this.updateSaddle();

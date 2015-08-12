@@ -242,5 +242,10 @@ public class FallingBlockEntity extends Entity {
     public BlockState getBlock() {
         return this.state;
     }
+
+    @Override
+    public boolean requireOpForPlacingWithNbt() {
+        return true;
+    }
 }
 

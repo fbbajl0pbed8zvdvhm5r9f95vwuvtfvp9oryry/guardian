@@ -48,6 +48,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -549,6 +550,8 @@ public abstract class PlayerEntity extends LivingEntity {
 
     protected void spawnItem(ItemEntity itemEntity) {
         this.world.addEntity(itemEntity);
+        ItemStack itemStack = itemEntity.getItem();
+        this.incrementStat(Stats.ITEMS_DROPPED[Item.getId(itemStack.getItem())], itemStack.size);
     }
 
     public float getMiningSpeed(Block block) {
@@ -639,6 +642,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
+        nbtCompound.putInt("DataVersion", 111);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1294,7 +1298,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.incrementStat(Achievements.KILL_ENEMY);
         }
 
-        Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getId(livingEntity));
+        Entities.SpawnEggData spawnEggData = Entities.SPAWN_EGG_DATA.get(Entities.getKey(livingEntity));
         if (spawnEggData != null) {
             this.incrementStat(spawnEggData.killEntityStat);
         }

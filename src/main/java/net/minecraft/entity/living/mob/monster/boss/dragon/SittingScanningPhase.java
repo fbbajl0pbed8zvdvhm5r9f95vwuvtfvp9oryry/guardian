@@ -5,16 +5,11 @@ import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
-public class SittingScanningPhase extends AbstractEnderDragonPhaseInstance {
+public class SittingScanningPhase extends SittingPhase {
     private int sittingTime;
 
     public SittingScanningPhase(EnderDragonEntity enderDragonEntity) {
         super(enderDragonEntity);
-    }
-
-    @Override
-    public boolean isSitting() {
-        return true;
     }
 
     @Override

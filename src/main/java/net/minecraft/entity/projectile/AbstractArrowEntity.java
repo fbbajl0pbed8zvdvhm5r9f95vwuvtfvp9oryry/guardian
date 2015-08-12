@@ -386,9 +386,9 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("xTile", (short)this.blockX);
-        nbtCompound.putShort("yTile", (short)this.blockY);
-        nbtCompound.putShort("zTile", (short)this.blockZ);
+        nbtCompound.putInt("xTile", this.blockX);
+        nbtCompound.putInt("yTile", this.blockY);
+        nbtCompound.putInt("zTile", this.blockZ);
         nbtCompound.putShort("life", (short)this.inBlockTicks);
         Identifier identifier = Block.REGISTRY.getKey(this.block);
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
@@ -401,9 +401,9 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
 
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
-        this.blockX = nbtCompound.getShort("xTile");
-        this.blockY = nbtCompound.getShort("yTile");
-        this.blockZ = nbtCompound.getShort("zTile");
+        this.blockX = nbtCompound.getInt("xTile");
+        this.blockY = nbtCompound.getInt("yTile");
+        this.blockZ = nbtCompound.getInt("zTile");
         this.inBlockTicks = nbtCompound.getShort("life");
         if (nbtCompound.contains("inTile", 8)) {
             this.block = Block.byKey(nbtCompound.getString("inTile"));

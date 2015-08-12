@@ -227,7 +227,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                             j = -1;
                         }
 
-                        this.changeDimension(j);
+                        this.changeDimension(j, null);
                     }
 
                     this.inPortal = false;
@@ -620,23 +620,15 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         if (nbtCompound.getBoolean("CustomDisplayTile")) {
-            int i = nbtCompound.getInt("DisplayData");
+            Block block;
             if (nbtCompound.contains("DisplayTile", 8)) {
-                Block block = Block.byKey(nbtCompound.getString("DisplayTile"));
-                if (block == null) {
-                    this.setDisplayBlock(Blocks.AIR.defaultState());
-                } else {
-                    this.setDisplayBlock(block.getStateFromMetadata(i));
-                }
+                block = Block.byKey(nbtCompound.getString("DisplayTile"));
             } else {
-                Block block2 = Block.byId(nbtCompound.getInt("DisplayTile"));
-                if (block2 == null) {
-                    this.setDisplayBlock(Blocks.AIR.defaultState());
-                } else {
-                    this.setDisplayBlock(block2.getStateFromMetadata(i));
-                }
+                block = Block.byId(nbtCompound.getInt("DisplayTile"));
             }
 
+            int i = nbtCompound.getInt("DisplayData");
+            this.setDisplayBlock(block == null ? Blocks.AIR.defaultState() : block.getStateFromMetadata(i));
             this.setDisplayBlockOffset(nbtCompound.getInt("DisplayOffset"));
         }
 
@@ -889,6 +881,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             return this.name;
         }
 
+        @Environment(EnvType.CLIENT)
         public static MinecartEntity.Type byIndex(int i) {
             MinecartEntity.Type type = BY_INDEX.get(i);
             return type == null ? RIDEABLE : type;

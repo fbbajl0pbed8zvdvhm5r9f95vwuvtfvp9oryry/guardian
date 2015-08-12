@@ -323,7 +323,7 @@ public abstract class Entity implements CommandSource {
                             j = -1;
                         }
 
-                        this.changeDimension(j);
+                        this.changeDimension(j, null);
                     }
 
                     this.inPortal = false;
@@ -1130,9 +1130,9 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public boolean writeNbtIfNotMount(NbtCompound nbtCompound, boolean bl) {
+    public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
         String string = this.getTypeId();
-        if (!this.removed && string != null && this.rider == null && (!bl || this.inChunk)) {
+        if (!this.removed && string != null && this.rider == null) {
             nbtCompound.putString("id", string);
             this.writeNbtWithoutId(nbtCompound);
             return true;
@@ -1143,7 +1143,6 @@ public abstract class Entity implements CommandSource {
 
     public void writeNbtWithoutId(NbtCompound nbtCompound) {
         try {
-            nbtCompound.putInt("DataVersion", 104);
             nbtCompound.put("Pos", this.toNbtList(this.x, this.y, this.z));
             nbtCompound.put("Motion", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
             nbtCompound.put("Rotation", this.toNbtList(this.yaw, this.pitch));
@@ -1228,16 +1227,13 @@ public abstract class Entity implements CommandSource {
             this.onFireTimer = nbtCompound.getShort("Fire");
             this.setBreath(nbtCompound.getShort("Air"));
             this.onGround = nbtCompound.getBoolean("OnGround");
-            this.dimension = nbtCompound.getInt("Dimension");
-            this.invulnerable = nbtCompound.getBoolean("Invulnerable");
-            this.portalCooldown = nbtCompound.getInt("PortalCooldown");
-            UUID uUID = nbtCompound.getUuid("UUID");
-            if (uUID != null) {
-                this.uuid = uUID;
-            } else if (nbtCompound.contains("UUID", 8)) {
-                this.uuid = UUID.fromString(nbtCompound.getString("UUID"));
+            if (nbtCompound.contains("Dimension")) {
+                this.dimension = nbtCompound.getInt("Dimension");
             }
 
+            this.invulnerable = nbtCompound.getBoolean("Invulnerable");
+            this.portalCooldown = nbtCompound.getInt("PortalCooldown");
+            this.uuid = nbtCompound.getUuid("UUID");
             this.setPosition(this.x, this.y, this.z);
             this.setRotation(this.yaw, this.pitch);
             if (nbtCompound.contains("CustomName", 8)) {
@@ -1761,9 +1757,10 @@ public abstract class Entity implements CommandSource {
         this.setPositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
     }
 
-    public void copyNbtFrom(Entity entity) {
+    private void copyNbtFrom(Entity entity) {
         NbtCompound nbtCompound = new NbtCompound();
         entity.writeNbtWithoutId(nbtCompound);
+        nbtCompound.remove("Dimension");
         this.readNbt(nbtCompound);
         this.portalCooldown = entity.portalCooldown;
         this.lastPortalPos = entity.lastPortalPos;
@@ -1771,7 +1768,7 @@ public abstract class Entity implements CommandSource {
         this.lastPortalFacing = entity.lastPortalFacing;
     }
 
-    public void changeDimension(int i) {
+    public Entity changeDimension(int i, BlockPos blockPos) {
         if (!this.world.isClient && !this.removed) {
             this.world.profiler.push("changeDimension");
             MinecraftServer minecraftServer = MinecraftServer.getInstance();
@@ -1787,17 +1784,33 @@ public abstract class Entity implements CommandSource {
             this.world.removeEntity(this);
             this.removed = false;
             this.world.profiler.push("reposition");
-            minecraftServer.getPlayerManager().changeDimension(this, j, serverWorld, serverWorld2);
+            if (blockPos == null) {
+                minecraftServer.getPlayerManager().changeDimension(this, j, serverWorld, serverWorld2);
+            } else {
+                serverWorld.tickEntity(this, false);
+            }
+
             this.world.profiler.swap("reloading");
             Entity entity = Entities.createSilently(Entities.getKey(this), serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
-                if (j == 1 && i == 1) {
-                    BlockPos blockPos = this.world.getSurfaceHeight(serverWorld2.getSpawnPoint());
+                if (blockPos != null) {
                     entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
+                    boolean bl = entity.teleporting;
+                    entity.teleporting = true;
+                    serverWorld2.addEntity(entity);
+                    entity.teleporting = bl;
+                    serverWorld2.tickEntity(entity, false);
                 }
 
-                serverWorld2.addEntity(entity);
+                if (j == 1 && i == 1) {
+                    BlockPos blockPos2 = this.world.getSurfaceHeight(serverWorld2.getSpawnPoint());
+                    entity.refreshPositionAndAngles(blockPos2, entity.yaw, entity.pitch);
+                }
+
+                if (blockPos == null) {
+                    serverWorld2.addEntity(entity);
+                }
             }
 
             this.removed = true;
@@ -1805,6 +1818,9 @@ public abstract class Entity implements CommandSource {
             serverWorld.resetIdleTimeout();
             serverWorld2.resetIdleTimeout();
             this.world.profiler.pop();
+            return entity;
+        } else {
+            return null;
         }
     }
 
@@ -2055,6 +2071,10 @@ public abstract class Entity implements CommandSource {
             default:
                 return f;
         }
+    }
+
+    public boolean requireOpForPlacingWithNbt() {
+        return false;
     }
 }
 

@@ -59,7 +59,7 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
-    public boolean writeNbtIfNotMount(NbtCompound nbtCompound, boolean bl) {
+    public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
         return false;
     }
 

@@ -9,6 +9,7 @@ import net.minecraft.world.World;
 public class PrimedTntEntity extends Entity {
     private static final int fuseTimer = SyncedData.registerEntity(PrimedTntEntity.class);
     private LivingEntity igniter;
+    private short fuse = 80;
 
     public PrimedTntEntity(World world) {
         super(world);
@@ -61,8 +62,8 @@ public class PrimedTntEntity extends Entity {
             this.velocityY *= -0.5;
         }
 
-        this.setFuseTimer((short)(this.getFuseTimer() - 1));
-        if (this.getFuseTimer() <= 0) {
+        this.fuse--;
+        if (this.fuse <= 0) {
             this.remove();
             if (!this.world.isClient) {
                 this.explode();
@@ -80,7 +81,7 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("Fuse", this.getFuseTimer());
+        nbtCompound.putShort("Fuse", this.getFuse());
     }
 
     @Override
@@ -99,10 +100,22 @@ public class PrimedTntEntity extends Entity {
 
     public void setFuseTimer(short s) {
         this.syncedData.update(fuseTimer, s);
+        this.fuse = s;
+    }
+
+    @Override
+    public void onDataValueChanged(int i) {
+        if (i == fuseTimer) {
+            this.fuse = this.getFuseTimer();
+        }
     }
 
     public short getFuseTimer() {
         return this.syncedData.getShort(fuseTimer);
+    }
+
+    public short getFuse() {
+        return this.fuse;
     }
 }
 

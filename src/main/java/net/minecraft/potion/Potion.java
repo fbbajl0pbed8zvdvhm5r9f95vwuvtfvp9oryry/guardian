@@ -72,10 +72,10 @@ public class Potion {
         register("harming", new Potion(new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1)));
         register("strong_harming", new Potion("harming", new StatusEffectInstance(StatusEffects.INSTANT_DAMAGE, 1, 1)));
         register("poison", new Potion(new StatusEffectInstance(StatusEffects.POISON, 900)));
-        register("long_poison", new Potion("poison", new StatusEffectInstance(StatusEffects.POISON, 2400)));
-        register("strong_poison", new Potion("poison", new StatusEffectInstance(StatusEffects.POISON, 450, 1)));
+        register("long_poison", new Potion("poison", new StatusEffectInstance(StatusEffects.POISON, 1800)));
+        register("strong_poison", new Potion("poison", new StatusEffectInstance(StatusEffects.POISON, 432, 1)));
         register("regeneration", new Potion(new StatusEffectInstance(StatusEffects.REGENERATION, 900)));
-        register("long_regeneration", new Potion("regeneration", new StatusEffectInstance(StatusEffects.REGENERATION, 2400)));
+        register("long_regeneration", new Potion("regeneration", new StatusEffectInstance(StatusEffects.REGENERATION, 1800)));
         register("strong_regeneration", new Potion("regeneration", new StatusEffectInstance(StatusEffects.REGENERATION, 450, 1)));
         register("strength", new Potion(new StatusEffectInstance(StatusEffects.STRENGTH, 3600)));
         register("long_strength", new Potion("strength", new StatusEffectInstance(StatusEffects.STRENGTH, 9600)));

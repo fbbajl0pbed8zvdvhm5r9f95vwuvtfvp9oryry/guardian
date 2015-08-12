@@ -59,6 +59,8 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.datafix.DataFixerUpper;
+import net.minecraft.util.datafix.DataFixes;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -89,6 +91,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     private final ConnectionListener connection;
     private final ServerStatus status = new ServerStatus();
     private final Random random = new Random();
+    private final DataFixerUpper dfu;
     @Environment(EnvType.SERVER)
     private String serverIp;
     public ServerWorld[] worlds;
@@ -137,7 +140,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     private boolean hasIcon;
 
     @Environment(EnvType.CLIENT)
-    public MinecraftServer(Proxy proxy, File file) {
+    public MinecraftServer(Proxy proxy, File file, DataFixerUpper dataFixerUpper) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.resourcePackHash = "";
@@ -154,9 +157,10 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.authService = new YggdrasilAuthenticationService(proxy, UUID.randomUUID().toString());
         this.sessionService = this.authService.createMinecraftSessionService();
         this.gameProfileRepository = this.authService.createProfileRepository();
+        this.dfu = dataFixerUpper;
     }
 
-    public MinecraftServer(File file, Proxy proxy, File file2) {
+    public MinecraftServer(File file, Proxy proxy, File file2, DataFixerUpper dataFixerUpper) {
         this.averageTickTimes = new long[100];
         this.resourcePackUrl = "";
         this.resourcePackHash = "";
@@ -169,10 +173,11 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.connection = new ConnectionListener(this);
         this.gameProfileCache = new GameProfileCache(this, file2);
         this.commandHandler = this.createCommandHandler();
-        this.worldStorageSource = new AnvilWorldStorageSource(file);
+        this.worldStorageSource = new AnvilWorldStorageSource(file, dataFixerUpper);
         this.authService = new YggdrasilAuthenticationService(proxy, UUID.randomUUID().toString());
         this.sessionService = this.authService.createMinecraftSessionService();
         this.gameProfileRepository = this.authService.createProfileRepository();
+        this.dfu = dataFixerUpper;
     }
 
     protected CommandManager createCommandHandler() {
@@ -418,7 +423,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w32c", 54));
+                this.status.setVersion(new ServerStatus.Version("15w33a", 55));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -705,7 +710,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 }
             }
 
-            final DedicatedServer dedicatedServer = new DedicatedServer(new File(string2));
+            final DedicatedServer dedicatedServer = new DedicatedServer(new File(string2), DataFixes.createDataFixerUpper());
             if (string != null) {
                 dedicatedServer.setUsername(string);
             }
@@ -784,7 +789,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w32c";
+        return "15w33a";
     }
 
     public int getPlayerCount() {
@@ -1326,6 +1331,10 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 }
 

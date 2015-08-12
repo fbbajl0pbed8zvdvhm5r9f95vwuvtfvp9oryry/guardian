@@ -26,6 +26,7 @@ import net.minecraft.server.rcon.QueryResponseHandler;
 import net.minecraft.server.rcon.RconServer;
 import net.minecraft.snooper.Snooper;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.datafix.DataFixerUpper;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -47,8 +48,8 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private WorldSettings.GameMode defaultGameMode;
     private boolean hasGui;
 
-    public DedicatedServer(File file) {
-        super(file, Proxy.NO_PROXY, USER_CACHE_FILE);
+    public DedicatedServer(File file, DataFixerUpper dataFixerUpper) {
+        super(file, Proxy.NO_PROXY, USER_CACHE_FILE, dataFixerUpper);
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
@@ -86,7 +87,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 15w32c");
+        LOGGER.info("Starting minecraft server version 15w33a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }

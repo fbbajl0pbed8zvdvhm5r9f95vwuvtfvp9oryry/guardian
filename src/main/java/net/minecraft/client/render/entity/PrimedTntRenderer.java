@@ -22,8 +22,8 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
         BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e + 0.5F, (float)f);
-        if (primedTntEntity.getFuseTimer() - h + 1.0F < 10.0F) {
-            float i = 1.0F - (primedTntEntity.getFuseTimer() - h + 1.0F) / 10.0F;
+        if (primedTntEntity.getFuse() - h + 1.0F < 10.0F) {
+            float i = 1.0F - (primedTntEntity.getFuse() - h + 1.0F) / 10.0F;
             i = MathHelper.clamp(i, 0.0F, 1.0F);
             i *= i;
             i *= i;
@@ -31,12 +31,12 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
             GlStateManager.scalef(j, j, j);
         }
 
-        float k = (1.0F - (primedTntEntity.getFuseTimer() - h + 1.0F) / 100.0F) * 0.8F;
+        float k = (1.0F - (primedTntEntity.getFuse() - h + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(primedTntEntity);
         GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
         blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), primedTntEntity.getBrightness(h));
         GlStateManager.translatef(0.0F, 0.0F, 1.0F);
-        if (primedTntEntity.getFuseTimer() / 5 % 2 == 0) {
+        if (primedTntEntity.getFuse() / 5 % 2 == 0) {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();

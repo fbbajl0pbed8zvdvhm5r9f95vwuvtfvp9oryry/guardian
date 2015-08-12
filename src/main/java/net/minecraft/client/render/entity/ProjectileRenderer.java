@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ProjectileRenderer extends EntityRenderer<ProjectileEntity> {
-    private float speed;
+    private final float speed;
 
     public ProjectileRenderer(EntityRenderDispatcher entityRenderDispatcher, float f) {
         super(entityRenderDispatcher);

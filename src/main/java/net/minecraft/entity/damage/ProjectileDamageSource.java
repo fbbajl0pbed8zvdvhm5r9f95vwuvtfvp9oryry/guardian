@@ -8,7 +8,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class ProjectileDamageSource extends EntityDamageSource {
-    private Entity shooter;
+    private final Entity shooter;
 
     public ProjectileDamageSource(String string, Entity entity, Entity entity2) {
         super(string, entity);
