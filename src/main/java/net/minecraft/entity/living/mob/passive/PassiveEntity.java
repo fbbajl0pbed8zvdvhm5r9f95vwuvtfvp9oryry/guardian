@@ -2,6 +2,8 @@ package net.minecraft.entity.living.mob.passive;
 
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -9,12 +11,11 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public abstract class PassiveEntity extends PathFinderMobEntity {
-    private static final int CHILD = SyncedData.registerEntity(PassiveEntity.class);
+    private static final DataAttribute<Boolean> CHILD = SyncedData.registerSerializer(PassiveEntity.class, DataSerializers.BOOLEAN);
     protected int breedingAge;
     protected int forcedAge;
     protected int happyTicksRemaining;
@@ -58,11 +59,15 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(CHILD, Byte.valueOf((byte)0));
+        this.syncedData.register(CHILD, false);
     }
 
     public int getBreedingAge() {
-        return this.world.isClient ? this.syncedData.getByte(CHILD) : this.breedingAge;
+        if (this.world.isClient) {
+            return this.syncedData.get(CHILD) ? -1 : 1;
+        } else {
+            return this.breedingAge;
+        }
     }
 
     public void growUp(int i, boolean bl) {
@@ -95,7 +100,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     public void setBreedingAge(int i) {
-        this.syncedData.update(CHILD, (byte)MathHelper.clamp(i, -1, 1));
+        this.syncedData.set(CHILD, i < 0);
         this.breedingAge = i;
         this.setAgeSize(this.isBaby());
     }
@@ -115,12 +120,12 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == CHILD) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == CHILD) {
             this.setAgeSize(this.isBaby());
         }
 
-        super.onDataValueChanged(i);
+        super.onDataValueChanged(dataAttribute);
     }
 
     @Override

@@ -28,7 +28,7 @@ public class InventoryUtils {
         }
     }
 
-    private static void dropItem(World world, double d, double e, double f, ItemStack itemStack) {
+    public static void dropItem(World world, double d, double e, double f, ItemStack itemStack) {
         float g = RANDOM.nextFloat() * 0.8F + 0.1F;
         float h = RANDOM.nextFloat() * 0.8F + 0.1F;
         float i = RANDOM.nextFloat() * 0.8F + 0.1F;

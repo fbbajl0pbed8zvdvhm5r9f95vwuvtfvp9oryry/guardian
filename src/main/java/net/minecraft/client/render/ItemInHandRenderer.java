@@ -321,10 +321,6 @@ public class ItemInHandRenderer {
                         break;
                     case BLOCK:
                         this.setupArmState(arm, i);
-                        GlStateManager.translatef(j * -0.14142136F, 0.08F, 0.14142136F);
-                        GlStateManager.rotatef(-102.25F, 1.0F, 0.0F, 0.0F);
-                        GlStateManager.rotatef(j * 13.365F, 0.0F, 1.0F, 0.0F);
-                        GlStateManager.rotatef(j * 78.05F, 0.0F, 0.0F, 1.0F);
                         break;
                     case BOW:
                         this.setupArmState(arm, i);

@@ -95,10 +95,9 @@ public class RepeaterBlock extends DiodeBlock {
         return Items.REPEATER;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.REPEATER;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.REPEATER);
     }
 
     @Override

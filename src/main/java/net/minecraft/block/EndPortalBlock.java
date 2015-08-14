@@ -11,7 +11,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -68,8 +68,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public MapColor getMapColor(BlockState blockState) {
-        return MapColor.BLACK;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return null;
     }
 
     @Environment(EnvType.CLIENT)
@@ -84,10 +84,9 @@ public class EndPortalBlock extends BlockWithBlockEntity {
         world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, g, h, i);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return null;
+    public MapColor getMapColor(BlockState blockState) {
+        return MapColor.BLACK;
     }
 }
 

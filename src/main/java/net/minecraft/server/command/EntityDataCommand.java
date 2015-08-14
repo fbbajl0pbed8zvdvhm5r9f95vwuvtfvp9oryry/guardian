@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -46,9 +47,9 @@ public class EntityDataCommand extends AbstractCommand {
             throw new CommandException("commands.entitydata.tagError", nbtException.getMessage());
         }
 
-        nbtCompound3.remove("UUIDMost");
-        nbtCompound3.remove("UUIDLeast");
+        UUID uUID = entity.getUuid();
         nbtCompound.merge(nbtCompound3);
+        entity.setUuid(uUID);
         if (nbtCompound.equals(nbtCompound2)) {
             throw new CommandException("commands.entitydata.failed", nbtCompound.toString());
         }

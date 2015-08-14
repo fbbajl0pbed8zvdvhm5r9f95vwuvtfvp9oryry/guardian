@@ -7,6 +7,8 @@ import net.minecraft.entity.ai.goal.MobEntityActiveTargetGoal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -27,7 +29,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 
 public class SlimeEntity extends MobEntity implements Monster {
-    private static final int SIZE = SyncedData.registerEntity(SlimeEntity.class);
+    private static final DataAttribute<Integer> SIZE = SyncedData.registerSerializer(SlimeEntity.class, DataSerializers.INTEGER);
     public float targetStretch;
     public float stretch;
     public float lastStretch;
@@ -47,11 +49,11 @@ public class SlimeEntity extends MobEntity implements Monster {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SIZE, Byte.valueOf((byte)1));
+        this.syncedData.register(SIZE, 1);
     }
 
     protected void setSize(int i) {
-        this.syncedData.update(SIZE, (byte)i);
+        this.syncedData.set(SIZE, i);
         this.setSize(0.51000005F * i, 0.51000005F * i);
         this.setPosition(this.x, this.y, this.z);
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(i * i);
@@ -61,7 +63,7 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     public int getSize() {
-        return this.syncedData.getByte(SIZE);
+        return this.syncedData.get(SIZE);
     }
 
     @Override
@@ -141,10 +143,10 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == SIZE) {
-            int j = this.getSize();
-            this.setSize(0.51000005F * j, 0.51000005F * j);
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == SIZE) {
+            int i = this.getSize();
+            this.setSize(0.51000005F * i, 0.51000005F * i);
             this.yaw = this.headYaw;
             this.bodyYaw = this.headYaw;
             if (this.isInWater() && this.random.nextInt(20) == 0) {
@@ -152,7 +154,7 @@ public class SlimeEntity extends MobEntity implements Monster {
             }
         }
 
-        super.onDataValueChanged(i);
+        super.onDataValueChanged(dataAttribute);
     }
 
     @Override

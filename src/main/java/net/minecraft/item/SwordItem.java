@@ -10,11 +10,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class SwordItem extends Item {
@@ -68,22 +64,6 @@ public class SwordItem extends Item {
     @Override
     public boolean isHandheld() {
         return true;
-    }
-
-    @Override
-    public UseAction getUseAction(ItemStack itemStack) {
-        return UseAction.BLOCK;
-    }
-
-    @Override
-    public int getUseDuration(ItemStack itemStack) {
-        return 72000;
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        playerEntity.setHandInUse(interactionHand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
     @Override

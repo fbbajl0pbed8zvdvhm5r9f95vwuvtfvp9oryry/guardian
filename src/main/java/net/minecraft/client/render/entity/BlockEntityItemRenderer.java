@@ -9,8 +9,11 @@ import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.SkullRenderer;
+import net.minecraft.client.render.model.entity.TridentModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -26,11 +29,21 @@ public class BlockEntityItemRenderer {
     private EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
     private BannerBlockEntity banner = new BannerBlockEntity();
     private SkullBlockEntity skull = new SkullBlockEntity();
+    private TridentModel tridentModel = new TridentModel();
 
     public void render(ItemStack itemStack) {
         if (itemStack.getItem() == Items.BANNER) {
             this.banner.set(itemStack);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
+        } else if (itemStack.getItem() == Items.SHIELD) {
+            this.banner.set(itemStack);
+            Minecraft.getInstance()
+                .getTextureManager()
+                .bind(BannerTextures.SHIELD_CACHE.get(this.banner.getTexture(), this.banner.getPatterns(), this.banner.getColors()));
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(1.0F, -1.0F, -1.0F);
+            this.tridentModel.render();
+            GlStateManager.popMatrix();
         } else if (itemStack.getItem() == Items.SKULL) {
             GameProfile gameProfile = null;
             if (itemStack.hasNbt()) {

@@ -1,5 +1,7 @@
 package net.minecraft.entity;
 
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -7,9 +9,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class PrimedTntEntity extends Entity {
-    private static final int fuseTimer = SyncedData.registerEntity(PrimedTntEntity.class);
+    private static final DataAttribute<Integer> fuseTimer = SyncedData.registerSerializer(PrimedTntEntity.class, DataSerializers.INTEGER);
     private LivingEntity igniter;
-    private short fuse = 80;
+    private int fuse = 80;
 
     public PrimedTntEntity(World world) {
         super(world);
@@ -24,7 +26,7 @@ public class PrimedTntEntity extends Entity {
         this.velocityX = -((float)Math.sin(g)) * 0.02F;
         this.velocityY = 0.2F;
         this.velocityZ = -((float)Math.cos(g)) * 0.02F;
-        this.setFuseTimer((short)80);
+        this.setFuseTimer(80);
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
@@ -33,7 +35,7 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(fuseTimer, Short.valueOf((short)80));
+        this.syncedData.register(fuseTimer, 80);
     }
 
     @Override
@@ -81,7 +83,7 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putShort("Fuse", this.getFuse());
+        nbtCompound.putShort("Fuse", (short)this.getFuse());
     }
 
     @Override
@@ -98,23 +100,23 @@ public class PrimedTntEntity extends Entity {
         return 0.0F;
     }
 
-    public void setFuseTimer(short s) {
-        this.syncedData.update(fuseTimer, s);
-        this.fuse = s;
+    public void setFuseTimer(int i) {
+        this.syncedData.set(fuseTimer, i);
+        this.fuse = i;
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == fuseTimer) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == fuseTimer) {
             this.fuse = this.getFuseTimer();
         }
     }
 
-    public short getFuseTimer() {
-        return this.syncedData.getShort(fuseTimer);
+    public int getFuseTimer() {
+        return this.syncedData.get(fuseTimer);
     }
 
-    public short getFuse() {
+    public int getFuse() {
         return this.fuse;
     }
 }

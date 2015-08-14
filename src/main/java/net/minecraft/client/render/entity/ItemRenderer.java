@@ -898,6 +898,12 @@ public class ItemRenderer implements ResourceReloadListener {
                 return new ModelIdentifier("banner", "inventory");
             }
         });
+        this.modelShaper.register(Items.SHIELD, new ItemModelProvider() {
+            @Override
+            public ModelIdentifier provide(ItemStack itemStack) {
+                return new ModelIdentifier("shield", "inventory");
+            }
+        });
         this.registerModel(Items.CHORUS_FRUIT, "chorus_fruit");
         this.registerModel(Items.CHORUS_FRUIT_POPPED, "chorus_fruit_popped");
         this.registerModel(Items.RECORD_13, "record_13");

@@ -10,14 +10,13 @@ import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
-    private static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
+    public static final Identifier ENDER_CRYSTAL_BEAM_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal_beam.png");
     private static final Identifier DRAGON_EXPLODING_LOCATION = new Identifier("textures/entity/enderdragon/dragon_exploding.png");
     private static final Identifier DRAGON_LOCATION = new Identifier("textures/entity/enderdragon/dragon.png");
     protected EnderDragonModel model = (EnderDragonModel)this.model;
@@ -75,40 +74,51 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
     public void render(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, float h) {
         super.render(enderDragonEntity, d, e, f, g, h);
         if (enderDragonEntity.connectedCrystal != null) {
-            this.renderCrystalBeam(enderDragonEntity, d, e, f, h, enderDragonEntity.connectedCrystal);
+            this.bindTexture(ENDER_CRYSTAL_BEAM_LOCATION);
+            float i = MathHelper.sin((enderDragonEntity.connectedCrystal.ticks + h) * 0.2F) / 2.0F + 0.5F;
+            i = (i * i + i) * 0.2F;
+            renderCrystalBeam(
+                d,
+                e,
+                f,
+                h,
+                enderDragonEntity.x + (enderDragonEntity.lastX - enderDragonEntity.x) * (1.0F - h),
+                enderDragonEntity.y + (enderDragonEntity.lastY - enderDragonEntity.y) * (1.0F - h),
+                enderDragonEntity.z + (enderDragonEntity.lastZ - enderDragonEntity.z) * (1.0F - h),
+                enderDragonEntity.ticks,
+                enderDragonEntity.connectedCrystal.x,
+                i + enderDragonEntity.connectedCrystal.y,
+                enderDragonEntity.connectedCrystal.z
+            );
         }
     }
 
-    protected void renderCrystalBeam(EnderDragonEntity enderDragonEntity, double d, double e, double f, float g, EnderCrystalEntity enderCrystalEntity) {
-        float h = enderCrystalEntity.renderTicks + g;
-        float i = MathHelper.sin(h * 0.2F) / 2.0F + 0.5F;
-        i = (i * i + i) * 0.2F;
-        float j = (float)(enderCrystalEntity.x - enderDragonEntity.x - (enderDragonEntity.lastX - enderDragonEntity.x) * (1.0F - g));
-        float k = (float)(i + enderCrystalEntity.y - 1.0 - enderDragonEntity.y - (enderDragonEntity.lastY - enderDragonEntity.y) * (1.0F - g));
-        float l = (float)(enderCrystalEntity.z - enderDragonEntity.z - (enderDragonEntity.lastZ - enderDragonEntity.z) * (1.0F - g));
-        float m = MathHelper.sqrt(j * j + l * l);
-        float n = MathHelper.sqrt(j * j + k * k + l * l);
+    public static void renderCrystalBeam(double d, double e, double f, float g, double h, double i, double j, int k, double l, double m, double n) {
+        float o = (float)(l - h);
+        float p = (float)(m - 1.0 - i);
+        float q = (float)(n - j);
+        float r = MathHelper.sqrt(o * o + q * q);
+        float s = MathHelper.sqrt(o * o + p * p + q * q);
         GlStateManager.pushMatrix();
         GlStateManager.translatef((float)d, (float)e + 2.0F, (float)f);
-        GlStateManager.rotatef((float)(-Math.atan2(l, j)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
-        GlStateManager.rotatef((float)(-Math.atan2(m, k)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
+        GlStateManager.rotatef((float)(-Math.atan2(q, o)) * 180.0F / (float) Math.PI - 90.0F, 0.0F, 1.0F, 0.0F);
+        GlStateManager.rotatef((float)(-Math.atan2(r, p)) * 180.0F / (float) Math.PI - 90.0F, 1.0F, 0.0F, 0.0F);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         Lighting.turnOff();
         GlStateManager.disableCull();
-        this.bindTexture(ENDER_CRYSTAL_BEAM_LOCATION);
         GlStateManager.shadeModel(7425);
-        float o = 0.0F - (enderDragonEntity.ticks + g) * 0.01F;
-        float p = MathHelper.sqrt(j * j + k * k + l * l) / 32.0F - (enderDragonEntity.ticks + g) * 0.01F;
+        float t = 0.0F - (k + g) * 0.01F;
+        float u = MathHelper.sqrt(o * o + p * p + q * q) / 32.0F - (k + g) * 0.01F;
         bufferBuilder.begin(5, DefaultVertexFormat.POSITION_TEX_COLOR);
-        int q = 8;
+        int v = 8;
 
-        for (int r = 0; r <= 8; r++) {
-            float s = MathHelper.sin(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float t = MathHelper.cos(r % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
-            float u = r % 8 * 1.0F / 8.0F;
-            bufferBuilder.vertex(s * 0.2F, t * 0.2F, 0.0).texture(u, p).color(0, 0, 0, 255).nextVertex();
-            bufferBuilder.vertex(s, t, n).texture(u, o).color(255, 255, 255, 255).nextVertex();
+        for (int w = 0; w <= 8; w++) {
+            float x = MathHelper.sin(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
+            float y = MathHelper.cos(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
+            float z = w % 8 * 1.0F / 8.0F;
+            bufferBuilder.vertex(x * 0.2F, y * 0.2F, 0.0).texture(z, u).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(x, y, s).texture(z, t).color(255, 255, 255, 255).nextVertex();
         }
 
         tesselator.end();

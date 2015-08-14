@@ -40,10 +40,9 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return Item.byBlock(Blocks.STONE_SLAB);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.STONE_SLAB);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.STONE_SLAB, 1, blockState.get(VARIANT).getId());
     }
 
     @Override
@@ -61,18 +60,6 @@ public abstract class StoneSlabBlock extends SlabBlock {
         return StoneSlabBlock.Variant.byId(itemStack.getMetadata() & 7);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        BlockState blockState = this.defaultState().set(VARIANT, StoneSlabBlock.Variant.byId(i & 7));
-        if (this.isDouble()) {
-            blockState = blockState.set(SEAMLESS, (i & 8) != 0);
-        } else {
-            blockState = blockState.set(HALF, (i & 8) == 0 ? SlabBlock.Half.BOTTOM : SlabBlock.Half.TOP);
-        }
-
-        return blockState;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
@@ -83,6 +70,18 @@ public abstract class StoneSlabBlock extends SlabBlock {
                 }
             }
         }
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        BlockState blockState = this.defaultState().set(VARIANT, StoneSlabBlock.Variant.byId(i & 7));
+        if (this.isDouble()) {
+            blockState = blockState.set(SEAMLESS, (i & 8) != 0);
+        } else {
+            blockState = blockState.set(HALF, (i & 8) == 0 ? SlabBlock.Half.BOTTOM : SlabBlock.Half.TOP);
+        }
+
+        return blockState;
     }
 
     @Override

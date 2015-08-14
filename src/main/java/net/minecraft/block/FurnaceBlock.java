@@ -183,15 +183,20 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.FURNACE);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.FURNACE);
     }
 
     @Override
     public int getRenderType() {
         return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockState getStateForRendering(BlockState blockState) {
+        return this.defaultState().set(FACING, Direction.SOUTH);
     }
 
     @Override
@@ -202,12 +207,6 @@ public class FurnaceBlock extends BlockWithBlockEntity {
         }
 
         return this.defaultState().set(FACING, direction);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.SOUTH);
     }
 
     @Override

@@ -252,6 +252,11 @@ public class DoorBlock extends Block {
         return getLowerHalfMetadata(k) | (bl ? 8 : 0) | (bl2 ? 16 : 0) | (bl3 ? 32 : 0);
     }
 
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this.getItem());
+    }
+
     private Item getItem() {
         if (this == Blocks.IRON_DOOR) {
             return Items.IRON_DOOR;
@@ -268,18 +273,18 @@ public class DoorBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return this.getItem();
-    }
-
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         BlockPos blockPos2 = blockPos.down();
         if (playerEntity.abilities.creativeMode && blockState.get(HALF) == DoorBlock.Half.UPPER && world.getBlockState(blockPos2).getBlock() == this) {
             world.removeBlock(blockPos2);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override
@@ -297,12 +302,6 @@ public class DoorBlock extends Block {
         }
 
         return blockState;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     @Override

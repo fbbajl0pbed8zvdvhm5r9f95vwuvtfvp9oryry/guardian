@@ -55,6 +55,10 @@ public class NbtCompound extends NbtElement {
         return 10;
     }
 
+    public int getSize() {
+        return this.elements.size();
+    }
+
     public void put(String string, NbtElement nbtElement) {
         this.elements.put(string, nbtElement);
     }
@@ -81,7 +85,7 @@ public class NbtCompound extends NbtElement {
     }
 
     public UUID getUuid(String string) {
-        return this.hasUuid(string) ? new UUID(this.getLong(string + "Most"), this.getLong(string + "Least")) : null;
+        return new UUID(this.getLong(string + "Most"), this.getLong(string + "Least"));
     }
 
     public boolean hasUuid(String string) {

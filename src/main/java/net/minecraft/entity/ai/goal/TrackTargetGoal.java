@@ -12,7 +12,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
-import org.apache.commons.lang3.StringUtils;
 
 public abstract class TrackTargetGoal extends Goal {
     protected final PathFinderMobEntity mob;
@@ -103,8 +102,8 @@ public abstract class TrackTargetGoal extends Goal {
             return false;
         }
 
-        if (mobEntity instanceof Tameable && StringUtils.isNotEmpty(((Tameable)mobEntity).getOwnerName())) {
-            if (livingEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerName().equals(((Tameable)livingEntity).getOwnerName())) {
+        if (mobEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid() != null) {
+            if (livingEntity instanceof Tameable && ((Tameable)mobEntity).getOwnerUuid().equals(livingEntity.getUuid())) {
                 return false;
             }
 

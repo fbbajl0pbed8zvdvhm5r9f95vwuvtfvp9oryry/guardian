@@ -10,7 +10,6 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
@@ -146,14 +145,8 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return DyeColor.BROWN.getMetadata();
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.DYE;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.DYE, 1, DyeColor.BROWN.getMetadata());
     }
 
     @Override

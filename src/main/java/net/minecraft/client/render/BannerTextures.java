@@ -1,0 +1,90 @@
+package net.minecraft.client.render;
+
+import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.BannerBlockEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.texture.LayeredColorMaskTexture;
+import net.minecraft.item.DyeColor;
+import net.minecraft.resource.Identifier;
+
+@Environment(EnvType.CLIENT)
+public class BannerTextures {
+    public static final BannerTextures.Cache BANNER_CACHE = new BannerTextures.Cache(
+        "B", new Identifier("textures/entity/banner_base.png"), "textures/entity/banner/"
+    );
+    public static final BannerTextures.Cache SHIELD_CACHE = new BannerTextures.Cache(
+        "S", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
+    );
+
+    @Environment(EnvType.CLIENT)
+    public static class Cache {
+        private final Map<String, BannerTextures.CachedTexture> textures = Maps.newHashMap();
+        private final Identifier baseLocation;
+        private final String basePatternName;
+        private String prefix;
+
+        public Cache(String string, Identifier identifier, String string2) {
+            this.prefix = string;
+            this.baseLocation = identifier;
+            this.basePatternName = string2;
+        }
+
+        public Identifier get(String string, List<BannerBlockEntity.Pattern> list, List<DyeColor> list2) {
+            if (string.isEmpty()) {
+                return null;
+            }
+
+            string = this.prefix + string;
+            BannerTextures.CachedTexture cachedTexture = this.textures.get(string);
+            if (cachedTexture == null) {
+                if (this.textures.size() >= 256) {
+                    long l = System.currentTimeMillis();
+                    Iterator<String> iterator = this.textures.keySet().iterator();
+
+                    while (iterator.hasNext()) {
+                        String string2 = iterator.next();
+                        BannerTextures.CachedTexture cachedTexture2 = this.textures.get(string2);
+                        if (l - cachedTexture2.timestamp > 60000L) {
+                            Minecraft.getInstance().getTextureManager().close(cachedTexture2.location);
+                            iterator.remove();
+                        }
+                    }
+
+                    if (this.textures.size() >= 256) {
+                        return null;
+                    }
+                }
+
+                List<String> list3 = Lists.newArrayList();
+
+                for (BannerBlockEntity.Pattern pattern : list) {
+                    list3.add(this.basePatternName + pattern.getKey() + ".png");
+                }
+
+                cachedTexture = new BannerTextures.CachedTexture();
+                cachedTexture.location = new Identifier(string);
+                Minecraft.getInstance().getTextureManager().register(cachedTexture.location, new LayeredColorMaskTexture(this.baseLocation, list3, list2));
+                this.textures.put(string, cachedTexture);
+            }
+
+            cachedTexture.timestamp = System.currentTimeMillis();
+            return cachedTexture.location;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    static class CachedTexture {
+        public long timestamp;
+        public Identifier location;
+
+        private CachedTexture() {
+        }
+    }
+}
+

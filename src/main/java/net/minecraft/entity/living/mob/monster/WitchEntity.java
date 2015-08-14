@@ -14,6 +14,8 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -37,7 +39,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final UUID DRINKING_SPEED_PENALTY_UUID = UUID.fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E");
     private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
         .setSerialized(false);
-    private static final int DRINKING = SyncedData.registerEntity(WitchEntity.class);
+    private static final DataAttribute<Boolean> DRINKING = SyncedData.registerSerializer(WitchEntity.class, DataSerializers.BOOLEAN);
     private static final Item[] LOOT = new Item[]{
         Items.GLOWSTONE_DUST, Items.SUGAR, Items.REDSTONE, Items.SPIDER_EYE, Items.GLASS_BOTTLE, Items.GUNPOWDER, Items.STICK, Items.STICK
     };
@@ -58,7 +60,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(DRINKING, Byte.valueOf((byte)0));
+        this.getSyncedData().register(DRINKING, false);
     }
 
     @Override
@@ -77,11 +79,11 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public void setAgressive(boolean bl) {
-        this.getSyncedData().update(DRINKING, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.getSyncedData().set(DRINKING, bl);
     }
 
     public boolean isAgressive() {
-        return this.getSyncedData().getByte(DRINKING) == 1;
+        return this.getSyncedData().get(DRINKING);
     }
 
     @Override

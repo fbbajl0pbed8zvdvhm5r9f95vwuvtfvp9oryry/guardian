@@ -21,7 +21,7 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     private byte yaw;
     private byte pitch;
     private SyncedData syncedData;
-    private List<SyncedData.Entry> dataEntries;
+    private List<SyncedData.Entry<?>> dataEntries;
 
     public AddPlayerS2CPacket() {
     }
@@ -66,7 +66,7 @@ public class AddPlayerS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<SyncedData.Entry> getDataEntries() {
+    public List<SyncedData.Entry<?>> getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

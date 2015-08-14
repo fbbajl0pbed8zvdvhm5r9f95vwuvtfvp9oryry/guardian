@@ -10,6 +10,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,13 +39,13 @@ public class ArmorStandEntity extends LivingEntity {
     private static final Rotation DEFAULT_RIGHT_ARM_ROTATION = new Rotation(-15.0F, 0.0F, 10.0F);
     private static final Rotation DEFAULT_LEFT_LEG_ROTATION = new Rotation(-1.0F, 0.0F, -1.0F);
     private static final Rotation DEFAULT_RIGHT_LEG_ROTATION = new Rotation(1.0F, 0.0F, 1.0F);
-    public static final int SHARED_FLAGS = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int HEAD_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int BODY_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int LEFT_ARM_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int RIGHT_ARM_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int LEFT_LEG_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
-    public static final int RIGHT_LEG_ROTATION = SyncedData.registerEntity(ArmorStandEntity.class);
+    public static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.BYTE);
+    public static final DataAttribute<Rotation> HEAD_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
+    public static final DataAttribute<Rotation> BODY_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
+    public static final DataAttribute<Rotation> LEFT_ARM_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
+    public static final DataAttribute<Rotation> RIGHT_ARM_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
+    public static final DataAttribute<Rotation> LEFT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
+    public static final DataAttribute<Rotation> RIGHT_LEG_ROTATION = SyncedData.registerSerializer(ArmorStandEntity.class, DataSerializers.ROTATION);
     private static final Predicate<Entity> RIDEABLE_MINECART_FILTER = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return entity instanceof MinecartEntity && ((MinecartEntity)entity).getMinecartType() == MinecartEntity.Type.RIDEABLE;
@@ -82,7 +84,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SHARED_FLAGS, Byte.valueOf((byte)0));
+        this.syncedData.register(SHARED_FLAGS, (byte)0);
         this.syncedData.register(HEAD_ROTATION, DEFAULT_HEAD_ROTATION);
         this.syncedData.register(BODY_ROTATION, DEFAULT_BODY_ROTATION);
         this.syncedData.register(LEFT_ARM_ROTATION, DEFAULT_LEFT_ARM_ROTATION);
@@ -543,32 +545,32 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void tick() {
         super.tick();
-        Rotation rotation = this.syncedData.getRotation(HEAD_ROTATION);
+        Rotation rotation = this.syncedData.get(HEAD_ROTATION);
         if (!this.headRotation.equals(rotation)) {
             this.setHeadRotation(rotation);
         }
 
-        Rotation rotation2 = this.syncedData.getRotation(BODY_ROTATION);
+        Rotation rotation2 = this.syncedData.get(BODY_ROTATION);
         if (!this.bodyRotation.equals(rotation2)) {
             this.setBodyRotation(rotation2);
         }
 
-        Rotation rotation3 = this.syncedData.getRotation(LEFT_ARM_ROTATION);
+        Rotation rotation3 = this.syncedData.get(LEFT_ARM_ROTATION);
         if (!this.leftArmRotation.equals(rotation3)) {
             this.setLeftArmRotation(rotation3);
         }
 
-        Rotation rotation4 = this.syncedData.getRotation(RIGHT_ARM_ROTATION);
+        Rotation rotation4 = this.syncedData.get(RIGHT_ARM_ROTATION);
         if (!this.rightArmRotation.equals(rotation4)) {
             this.setRightArmRotation(rotation4);
         }
 
-        Rotation rotation5 = this.syncedData.getRotation(LEFT_LEG_ROTATION);
+        Rotation rotation5 = this.syncedData.get(LEFT_LEG_ROTATION);
         if (!this.leftLegRotation.equals(rotation5)) {
             this.setLeftLegRotation(rotation5);
         }
 
-        Rotation rotation6 = this.syncedData.getRotation(RIGHT_LEG_ROTATION);
+        Rotation rotation6 = this.syncedData.get(RIGHT_LEG_ROTATION);
         if (!this.rightLegRotation.equals(rotation6)) {
             this.setRightLegRotation(rotation6);
         }
@@ -627,43 +629,43 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void setSmall(boolean bl) {
-        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 1, bl));
+        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 1, bl));
     }
 
     public boolean isSmall() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 1) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 1) != 0;
     }
 
     private void setNoGravity(boolean bl) {
-        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 2, bl));
+        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 2, bl));
     }
 
     public boolean isNoGravity() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 2) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 2) != 0;
     }
 
     private void setShowArms(boolean bl) {
-        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 4, bl));
+        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 4, bl));
     }
 
     public boolean isShowArms() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 4) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 4) != 0;
     }
 
     private void setArmsVisible(boolean bl) {
-        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 8, bl));
+        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 8, bl));
     }
 
     public boolean isBasePlateVisible() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 8) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 8) != 0;
     }
 
     private void setMarker(boolean bl) {
-        this.syncedData.update(SHARED_FLAGS, this.setFlag(this.syncedData.getByte(SHARED_FLAGS), 16, bl));
+        this.syncedData.set(SHARED_FLAGS, this.setFlag(this.syncedData.get(SHARED_FLAGS), 16, bl));
     }
 
     public boolean isMarker() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 16) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 16) != 0;
     }
 
     private byte setFlag(byte b, int i, boolean bl) {
@@ -678,32 +680,32 @@ public class ArmorStandEntity extends LivingEntity {
 
     public void setHeadRotation(Rotation rotation) {
         this.headRotation = rotation;
-        this.syncedData.update(HEAD_ROTATION, rotation);
+        this.syncedData.set(HEAD_ROTATION, rotation);
     }
 
     public void setBodyRotation(Rotation rotation) {
         this.bodyRotation = rotation;
-        this.syncedData.update(BODY_ROTATION, rotation);
+        this.syncedData.set(BODY_ROTATION, rotation);
     }
 
     public void setLeftArmRotation(Rotation rotation) {
         this.leftArmRotation = rotation;
-        this.syncedData.update(LEFT_ARM_ROTATION, rotation);
+        this.syncedData.set(LEFT_ARM_ROTATION, rotation);
     }
 
     public void setRightArmRotation(Rotation rotation) {
         this.rightArmRotation = rotation;
-        this.syncedData.update(RIGHT_ARM_ROTATION, rotation);
+        this.syncedData.set(RIGHT_ARM_ROTATION, rotation);
     }
 
     public void setLeftLegRotation(Rotation rotation) {
         this.leftLegRotation = rotation;
-        this.syncedData.update(LEFT_LEG_ROTATION, rotation);
+        this.syncedData.set(LEFT_LEG_ROTATION, rotation);
     }
 
     public void setRightLegRotation(Rotation rotation) {
         this.rightLegRotation = rotation;
-        this.syncedData.update(RIGHT_LEG_ROTATION, rotation);
+        this.syncedData.set(RIGHT_LEG_ROTATION, rotation);
     }
 
     public Rotation getHeadRotation() {

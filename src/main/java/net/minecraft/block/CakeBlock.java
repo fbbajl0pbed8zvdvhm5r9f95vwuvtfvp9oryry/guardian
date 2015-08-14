@@ -129,21 +129,20 @@ public class CakeBlock extends Block {
         return null;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.CAKE;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.CAKE);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(BITES, i);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(BITES, i);
     }
 
     @Override

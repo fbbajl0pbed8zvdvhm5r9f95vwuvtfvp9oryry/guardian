@@ -40,13 +40,9 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             double k = (blockPos.getX() - blockPos2.getX()) * j;
             double l = (blockPos.getY() - blockPos2.getY()) * j;
             double m = (blockPos.getZ() - blockPos2.getZ()) * j;
-            GlStateManager.pushMatrix();
             super.render(shulkerEntity, d - k, e - l, f - m, g, h);
-            GlStateManager.popMatrix();
         } else {
-            GlStateManager.pushMatrix();
             super.render(shulkerEntity, d, e, f, g, h);
-            GlStateManager.popMatrix();
         }
     }
 
@@ -148,6 +144,7 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
             ModelPart modelPart = ((ShulkerModel)ShulkerRenderer.this.getModel()).head;
             modelPart.rotationY = j / (180.0F / (float)Math.PI);
             modelPart.rotationX = k / (180.0F / (float)Math.PI);
+            ShulkerRenderer.this.bindTexture(ShulkerRenderer.f_50653427);
             modelPart.render(l);
             GlStateManager.popMatrix();
         }

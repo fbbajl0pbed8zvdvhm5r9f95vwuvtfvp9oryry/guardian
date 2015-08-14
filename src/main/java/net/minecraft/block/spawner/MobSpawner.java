@@ -2,6 +2,7 @@ package net.minecraft.block.spawner;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entities;
@@ -10,7 +11,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.WeightedPicker;
@@ -115,33 +115,32 @@ public abstract class MobSpawner {
 
     private Entity prepareEntityForSpawning(Entity entity, boolean bl) {
         if (this.spawnEntry != null) {
-            NbtCompound nbtCompound = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound);
-            NbtCompound nbtCompound2 = this.spawnEntry.getProperties();
-
-            for (String string : nbtCompound2.getKeys()) {
-                nbtCompound.put(string, nbtCompound2.get(string).copy());
+            NbtCompound nbtCompound = this.spawnEntry.getProperties();
+            if (entity instanceof MobEntity && nbtCompound.getSize() == 1 && nbtCompound.contains("id", 8)) {
+                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
             }
 
-            entity.readNbt(nbtCompound);
+            NbtCompound nbtCompound2 = new NbtCompound();
+            entity.writeNbtIfNotMount(nbtCompound2);
+            UUID uUID = entity.getUuid();
+            nbtCompound2.merge(nbtCompound);
+            entity.setUuid(uUID);
+            entity.readNbt(nbtCompound2);
             if (entity.world != null && bl) {
                 entity.world.addEntity(entity);
             }
 
             Entity entity2 = entity;
 
-            while (nbtCompound.contains("Riding", 10)) {
-                NbtCompound nbtCompound3 = nbtCompound.getCompound("Riding");
+            while (nbtCompound2.contains("Riding", 10)) {
+                NbtCompound nbtCompound3 = nbtCompound2.getCompound("Riding");
                 Entity entity3 = Entities.createSilently(nbtCompound3.getString("id"), entity.world);
                 if (entity3 != null) {
                     NbtCompound nbtCompound4 = new NbtCompound();
                     entity3.writeNbtIfNotMount(nbtCompound4);
-
-                    for (String string2 : nbtCompound3.getKeys()) {
-                        NbtElement nbtElement = nbtCompound3.get(string2);
-                        nbtCompound4.put(string2, nbtElement.copy());
-                    }
-
+                    UUID uUID2 = entity.getUuid();
+                    nbtCompound4.merge(nbtCompound3);
+                    entity.setUuid(uUID2);
                     entity3.readNbt(nbtCompound4);
                     entity3.setPositionAndAngles(entity2.x, entity2.y, entity2.z, entity2.yaw, entity2.pitch);
                     if (entity.world != null && bl) {
@@ -152,7 +151,7 @@ public abstract class MobSpawner {
                 }
 
                 entity2 = entity3;
-                nbtCompound = nbtCompound3;
+                nbtCompound2 = nbtCompound3;
             }
         } else if (entity instanceof LivingEntity && entity.world != null && bl) {
             if (entity instanceof MobEntity) {

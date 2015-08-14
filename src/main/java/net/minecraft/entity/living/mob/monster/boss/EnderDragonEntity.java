@@ -14,6 +14,8 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -38,7 +40,7 @@ import org.apache.logging.log4j.Logger;
 
 public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster {
     private static final Logger LOGGER = LogManager.getLogger();
-    public static final int PHASE_TYPE = SyncedData.registerEntity(EnderDragonEntity.class);
+    public static final DataAttribute<Integer> PHASE_TYPE = SyncedData.registerSerializer(EnderDragonEntity.class, DataSerializers.INTEGER);
     public double[][] circularSegmentBuffer = new double[64][3];
     public int latestSegment = -1;
     public EnderDragonPart[] parts;
@@ -99,7 +101,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(PHASE_TYPE, Byte.valueOf((byte)EnderDragonPhase.HOLDING_PATTERN.getId()));
+        this.getSyncedData().register(PHASE_TYPE, EnderDragonPhase.HOLDING_PATTERN.getId());
     }
 
     public double[] getSegmentProperties(int i, float f) {
@@ -498,20 +500,15 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             this.world.addParticle(ParticleType.EXPLOSION_HUGE, this.x + f, this.y + 2.0 + g, this.z + h, 0.0, 0.0, 0.0);
         }
 
-        boolean bl = false;
-        if (this.fight != null) {
-            bl = !this.fight.wasPreviouslyKilled() && this.world.getGameRules().getBoolean("doMobLoot");
+        boolean bl = this.world.getGameRules().getBoolean("doMobLoot");
+        int i = 500;
+        if (this.fight != null && !this.fight.wasPreviouslyKilled()) {
+            i = 12000;
         }
 
         if (!this.world.isClient) {
             if (this.ticksSinceDeath > 150 && this.ticksSinceDeath % 5 == 0 && bl) {
-                int i = 1000;
-
-                while (i > 0) {
-                    int j = ExperienceOrbEntity.roundSize(i);
-                    i -= j;
-                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
-                }
+                this.spawnXPOrb(MathHelper.floor(i * 0.08F));
             }
 
             if (this.ticksSinceDeath == 1) {
@@ -523,13 +520,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         this.bodyYaw = this.yaw += 20.0F;
         if (this.ticksSinceDeath == 200 && !this.world.isClient) {
             if (bl) {
-                int k = 2000;
-
-                while (k > 0) {
-                    int l = ExperienceOrbEntity.roundSize(k);
-                    k -= l;
-                    this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, l));
-                }
+                this.spawnXPOrb(MathHelper.floor(i * 0.2F));
             }
 
             if (this.fight != null) {
@@ -537,6 +528,14 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             }
 
             this.remove();
+        }
+    }
+
+    private void spawnXPOrb(int i) {
+        while (i > 0) {
+            int j = ExperienceOrbEntity.roundSize(i);
+            i -= j;
+            this.world.addEntity(new ExperienceOrbEntity(this.world, this.x, this.y, this.z, j));
         }
     }
 
@@ -827,12 +826,12 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == PHASE_TYPE && this.world.isClient) {
-            this.phaseManager.setPhase(EnderDragonPhase.byId(this.getSyncedData().getByte(PHASE_TYPE)));
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == PHASE_TYPE && this.world.isClient) {
+            this.phaseManager.setPhase(EnderDragonPhase.byId(this.getSyncedData().get(PHASE_TYPE)));
         }
 
-        super.onDataValueChanged(i);
+        super.onDataValueChanged(dataAttribute);
     }
 
     public EnderDragonPhaseManager getPhaseManager() {

@@ -21,6 +21,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -44,10 +46,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class WitherEntity extends MonsterEntity implements RangedAttackMob {
-    private static final int TRACKED_ENTITY_ID_1 = SyncedData.registerEntity(WitherEntity.class);
-    private static final int TRACKED_ENTITY_ID_2 = SyncedData.registerEntity(WitherEntity.class);
-    private static final int TRACKED_ENTITY_ID_3 = SyncedData.registerEntity(WitherEntity.class);
-    private static final int INVUL_TIMER = SyncedData.registerEntity(WitherEntity.class);
+    private static final DataAttribute<Integer> TRACKED_ENTITY_ID_1 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> TRACKED_ENTITY_ID_2 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> TRACKED_ENTITY_ID_3 = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer>[] TRACKED_ENTITY_IDS = new DataAttribute[]{TRACKED_ENTITY_ID_1, TRACKED_ENTITY_ID_2, TRACKED_ENTITY_ID_3};
+    private static final DataAttribute<Integer> INVUL_TIMER = SyncedData.registerSerializer(WitherEntity.class, DataSerializers.INTEGER);
     private float[] sideHeadPitches = new float[2];
     private float[] sideHeadYaws = new float[2];
     private float[] prevSideHeadPitches = new float[2];
@@ -83,10 +86,10 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(TRACKED_ENTITY_ID_1, new Integer(0));
-        this.syncedData.register(TRACKED_ENTITY_ID_2, new Integer(0));
-        this.syncedData.register(TRACKED_ENTITY_ID_3, new Integer(0));
-        this.syncedData.register(INVUL_TIMER, new Integer(0));
+        this.syncedData.register(TRACKED_ENTITY_ID_1, 0);
+        this.syncedData.register(TRACKED_ENTITY_ID_2, 0);
+        this.syncedData.register(TRACKED_ENTITY_ID_3, 0);
+        this.syncedData.register(INVUL_TIMER, 0);
     }
 
     @Override
@@ -513,7 +516,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public int getInvulnerabilityTimer() {
-        return this.syncedData.getInt(INVUL_TIMER);
+        return this.syncedData.get(INVUL_TIMER);
     }
 
     @Environment(EnvType.CLIENT)
@@ -527,15 +530,15 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public void setInvulnerabilityTimer(int i) {
-        this.syncedData.update(INVUL_TIMER, i);
+        this.syncedData.set(INVUL_TIMER, i);
     }
 
     public int getTrackedEntityId(int i) {
-        return this.syncedData.getInt(TRACKED_ENTITY_ID_1 + i);
+        return this.syncedData.get(TRACKED_ENTITY_IDS[i]);
     }
 
     public void setTrackedEntityId(int i, int j) {
-        this.syncedData.update(TRACKED_ENTITY_ID_1 + i, j);
+        this.syncedData.set(TRACKED_ENTITY_IDS[i], j);
     }
 
     public boolean isAtHalfHealth() {

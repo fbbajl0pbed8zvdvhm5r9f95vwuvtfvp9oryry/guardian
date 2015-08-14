@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -19,10 +21,10 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class AreaEffectCloudEntity extends Entity {
-    private static final int RADIUS = SyncedData.registerEntity(AreaEffectCloudEntity.class);
-    private static final int POTION = SyncedData.registerEntity(AreaEffectCloudEntity.class);
-    private static final int WAITING = SyncedData.registerEntity(AreaEffectCloudEntity.class);
-    private static final int PARTICLE_TYPE = SyncedData.registerEntity(AreaEffectCloudEntity.class);
+    private static final DataAttribute<Float> RADIUS = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.FLOAT);
+    private static final DataAttribute<Integer> POTION = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> WAITING = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Integer> PARTICLE_TYPE = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
     private final List<StatusEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
     private int age;
@@ -51,10 +53,10 @@ public class AreaEffectCloudEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(POTION, Integer.valueOf(0));
+        this.getSyncedData().register(POTION, 0);
         this.getSyncedData().register(RADIUS, 0.5F);
-        this.getSyncedData().register(WAITING, Byte.valueOf((byte)0));
-        this.getSyncedData().register(PARTICLE_TYPE, Integer.valueOf(ParticleType.SPELL_MOB.getId()));
+        this.getSyncedData().register(WAITING, false);
+        this.getSyncedData().register(PARTICLE_TYPE, ParticleType.SPELL_MOB.getId());
     }
 
     public void setRadius(float f) {
@@ -64,44 +66,44 @@ public class AreaEffectCloudEntity extends Entity {
         this.setSize(f * 2.0F, 0.5F);
         this.setPosition(d, e, g);
         if (!this.world.isClient) {
-            this.getSyncedData().update(RADIUS, f);
+            this.getSyncedData().set(RADIUS, f);
         }
     }
 
     public float getRadius() {
-        return this.getSyncedData().getFloat(RADIUS);
+        return this.getSyncedData().get(RADIUS);
     }
 
     public void addEffect(StatusEffectInstance statusEffectInstance) {
         this.effects.add(statusEffectInstance);
         if (!this.colored) {
-            this.getSyncedData().update(POTION, PotionItem.getColor(this.effects));
+            this.getSyncedData().set(POTION, PotionItem.getColor(this.effects));
         }
     }
 
     public int getColor() {
-        return this.getSyncedData().getInt(POTION);
+        return this.getSyncedData().get(POTION);
     }
 
     public void setColor(int i) {
         this.colored = true;
-        this.getSyncedData().update(POTION, i);
+        this.getSyncedData().set(POTION, i);
     }
 
     public ParticleType getParticleType() {
-        return ParticleType.byId(this.getSyncedData().getInt(PARTICLE_TYPE));
+        return ParticleType.byId(this.getSyncedData().get(PARTICLE_TYPE));
     }
 
     public void setParticleType(ParticleType particleType) {
-        this.getSyncedData().update(PARTICLE_TYPE, particleType.getId());
+        this.getSyncedData().set(PARTICLE_TYPE, particleType.getId());
     }
 
     protected void setWaiting(boolean bl) {
-        this.getSyncedData().update(WAITING, (byte)(bl ? 1 : 0));
+        this.getSyncedData().set(WAITING, bl);
     }
 
     public boolean isWaiting() {
-        return this.getSyncedData().getByte(WAITING) == 1;
+        return this.getSyncedData().get(WAITING);
     }
 
     public int getDuration() {
@@ -297,6 +299,7 @@ public class AreaEffectCloudEntity extends Entity {
 
         if (nbtCompound.contains("Effects", 9)) {
             NbtList nbtList = nbtCompound.getList("Effects", 10);
+            this.effects.clear();
 
             for (int k = 0; k < nbtList.size(); k++) {
                 StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtList.getCompound(k));
@@ -338,12 +341,12 @@ public class AreaEffectCloudEntity extends Entity {
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == RADIUS) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == RADIUS) {
             this.setRadius(this.getRadius());
         }
 
-        super.onDataValueChanged(i);
+        super.onDataValueChanged(dataAttribute);
     }
 }
 

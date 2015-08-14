@@ -69,7 +69,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                         boolean bl2x = pathFinderMobEntity instanceof ZombieEntity && ix == 2;
                         boolean bl3 = pathFinderMobEntity instanceof CreeperEntity && ix == 4;
                         if (blx || bl2x || bl3) {
-                            d *= 0.5;
+                            d *= 0.375;
                         }
                     }
 

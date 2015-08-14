@@ -34,5 +34,9 @@ public class CrudeIncrementalIntIdentityHashMap<T> implements IdObjectIterable<T
     public Iterator<T> iterator() {
         return Iterators.filter(this.values.iterator(), Predicates.notNull());
     }
+
+    public int m_13879724() {
+        return this.ids.size();
+    }
 }
 

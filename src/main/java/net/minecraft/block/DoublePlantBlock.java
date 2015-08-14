@@ -43,8 +43,12 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
     }
 
+    @Environment(EnvType.CLIENT)
     public DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+        return this.getVariant(worldView, blockPos, worldView.getBlockState(blockPos));
+    }
+
+    private DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         if (blockState.getBlock() == this) {
             blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
             return blockState.get(VARIANT);
@@ -123,6 +127,11 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             : 0;
     }
 
+    public void place(World world, BlockPos blockPos, DoublePlantBlock.Variant variant, int i) {
+        world.setBlockState(blockPos, this.defaultState().set(HALF, DoublePlantBlock.Half.LOWER).set(VARIANT, variant), i);
+        world.setBlockState(blockPos.up(), this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER), i);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getColor(WorldView worldView, BlockPos blockPos, int i) {
@@ -130,11 +139,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN
             ? 16777215
             : BiomeColors.getGrassColor(worldView, blockPos);
-    }
-
-    public void place(World world, BlockPos blockPos, DoublePlantBlock.Variant variant, int i) {
-        world.setBlockState(blockPos, this.defaultState().set(HALF, DoublePlantBlock.Half.LOWER).set(VARIANT, variant), i);
-        world.setBlockState(blockPos.up(), this.defaultState().set(HALF, DoublePlantBlock.Half.UPPER), i);
     }
 
     @Override
@@ -197,11 +201,6 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
         return true;
     }
 
-    @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return this.getVariant(world, blockPos).getId();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
@@ -211,8 +210,13 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this, 1, this.getVariant(world, blockPos, blockState).getId());
+    }
+
+    @Override
     public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
-        DoublePlantBlock.Variant variant = this.getVariant(world, blockPos);
+        DoublePlantBlock.Variant variant = this.getVariant(world, blockPos, blockState);
         return variant != DoublePlantBlock.Variant.GRASS && variant != DoublePlantBlock.Variant.FERN;
     }
 
@@ -223,7 +227,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void grow(World world, Random random, BlockPos blockPos, BlockState blockState) {
-        dropItem(world, blockPos, new ItemStack(this, 1, this.getVariant(world, blockPos).getId()));
+        dropItem(world, blockPos, new ItemStack(this, 1, this.getVariant(world, blockPos, blockState).getId()));
     }
 
     @Override

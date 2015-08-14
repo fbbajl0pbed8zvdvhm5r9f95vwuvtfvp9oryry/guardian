@@ -39,6 +39,7 @@ import net.minecraft.Bootstrap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
@@ -117,10 +118,10 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
@@ -479,7 +480,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w33b");
+        Display.setTitle("Minecraft 15w33c");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1741,7 +1742,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(56, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(57, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1862,52 +1863,46 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     private void doPick() {
-        if (this.crosshairTarget != null) {
+        if (this.crosshairTarget != null && this.crosshairTarget.type != HitResult.Type.MISS) {
             boolean bl = this.player.abilities.creativeMode;
-            int i = 0;
-            boolean bl2 = false;
             BlockEntity blockEntity = null;
-            Item item;
+            ItemStack itemStack;
             if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.crosshairTarget.getPos();
-                Block block = this.world.getBlockState(blockPos).getBlock();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                Block block = blockState.getBlock();
                 if (block.getMaterial() == Material.AIR) {
                     return;
                 }
 
-                item = block.getPickItem(this.world, blockPos);
-                if (item == null) {
+                itemStack = block.getPickItem(this.world, blockPos, blockState);
+                if (itemStack == null) {
                     return;
                 }
 
                 if (bl && Screen.isControlDown()) {
                     blockEntity = this.world.getBlockEntity(blockPos);
                 }
-
-                Block block2 = item instanceof BlockItem && !block.hasPickItemMetadata() ? Block.byItem(item) : block;
-                i = block2.getPickItemMetadata(this.world, blockPos);
-                bl2 = item.hasCustomData();
             } else {
                 if (this.crosshairTarget.type != HitResult.Type.ENTITY || this.crosshairTarget.entity == null || !bl) {
                     return;
                 }
 
                 if (this.crosshairTarget.entity instanceof PaintingEntity) {
-                    item = Items.PAINTING;
+                    itemStack = new ItemStack(Items.PAINTING);
                 } else if (this.crosshairTarget.entity instanceof LeadKnotEntity) {
-                    item = Items.LEAD;
+                    itemStack = new ItemStack(Items.LEAD);
                 } else if (this.crosshairTarget.entity instanceof ItemFrameEntity) {
                     ItemFrameEntity itemFrameEntity = (ItemFrameEntity)this.crosshairTarget.entity;
-                    ItemStack itemStack = itemFrameEntity.getDisplayItem();
-                    if (itemStack == null) {
-                        item = Items.ITEM_FRAME;
+                    ItemStack itemStack4 = itemFrameEntity.getDisplayItem();
+                    if (itemStack4 == null) {
+                        itemStack = new ItemStack(Items.ITEM_FRAME);
                     } else {
-                        item = itemStack.getItem();
-                        i = itemStack.getMetadata();
-                        bl2 = true;
+                        itemStack = ItemStack.copyOf(itemStack4);
                     }
                 } else if (this.crosshairTarget.entity instanceof MinecartEntity) {
                     MinecartEntity minecartEntity = (MinecartEntity)this.crosshairTarget.entity;
+                    Item item;
                     switch (minecartEntity.getMinecartType()) {
                         case FURNACE:
                             item = Items.FURNACE_MINECART;
@@ -1927,37 +1922,39 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         default:
                             item = Items.MINECART;
                     }
+
+                    itemStack = new ItemStack(item);
                 } else if (this.crosshairTarget.entity instanceof BoatEntity) {
-                    item = Items.BOAT;
+                    itemStack = new ItemStack(Items.BOAT);
                 } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
-                    item = Items.ARMOR_STAND;
+                    itemStack = new ItemStack(Items.ARMOR_STAND);
                 } else {
-                    item = Items.SPAWN_EGG;
-                    if (!Entities.SPAWN_EGG_DATA.containsKey(Entities.getKey(this.crosshairTarget.entity))) {
+                    String string = Entities.getKey(this.crosshairTarget.entity);
+                    if (!Entities.SPAWN_EGG_DATA.containsKey(string)) {
                         return;
                     }
+
+                    itemStack = new ItemStack(Items.SPAWN_EGG);
+                    SpawnEggItem.writeTypeToNbt(itemStack, string);
                 }
             }
 
             PlayerInventory playerInventory = this.player.inventory;
-            if (blockEntity == null) {
-                playerInventory.selectSlot(item, i, bl2, bl);
-            } else {
-                ItemStack itemStack2 = this.pickBlockEntity(item, i, blockEntity);
-                this.player.setItemInHand(InteractionHand.MAIN_HAND, itemStack2);
+            if (blockEntity != null) {
+                this.pickBlockEntity(itemStack, blockEntity);
             }
 
+            playerInventory.selectSlot(itemStack, bl);
             if (bl) {
                 this.interactionManager.addItemToCreativeMenu(this.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + playerInventory.selectedSlot);
             }
         }
     }
 
-    private ItemStack pickBlockEntity(Item item, int i, BlockEntity blockEntity) {
-        ItemStack itemStack = new ItemStack(item, 1, i);
+    private ItemStack pickBlockEntity(ItemStack itemStack, BlockEntity blockEntity) {
         NbtCompound nbtCompound = new NbtCompound();
         blockEntity.writeNbt(nbtCompound);
-        if (item == Items.SKULL && nbtCompound.contains("Owner")) {
+        if (itemStack.getItem() == Items.SKULL && nbtCompound.contains("Owner")) {
             NbtCompound nbtCompound2 = nbtCompound.getCompound("Owner");
             NbtCompound nbtCompound3 = new NbtCompound();
             nbtCompound3.put("SkullOwner", nbtCompound2);
@@ -2341,7 +2338,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     }
 
     public void handleGuiKeyBindings() {
-        int i = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() : Keyboard.getEventKey();
+        int i = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
         if (i != 0 && !Keyboard.isRepeatEvent()) {
             if (!(this.screen instanceof ControlsOptionsScreen) || ((ControlsOptionsScreen)this.screen).time <= getTime() - 20L) {
                 if (Keyboard.getEventKeyState()) {
@@ -2428,7 +2425,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w33b");
+        map.put("X-Minecraft-Version", "15w33c");
         return map;
     }
 

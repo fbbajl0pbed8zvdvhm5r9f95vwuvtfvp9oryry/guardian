@@ -1,0 +1,219 @@
+package net.minecraft.entity.data;
+
+import com.google.common.base.Optional;
+import java.util.UUID;
+import net.minecraft.item.ItemStack;
+import net.minecraft.network.PacketByteBuf;
+import net.minecraft.text.Text;
+import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Rotation;
+
+public class DataSerializers {
+    private static final CrudeIncrementalIntIdentityHashMap<DataSerializer<?>> SERIALIZERS = new CrudeIncrementalIntIdentityHashMap<>();
+    public static final DataSerializer<Byte> BYTE = new DataSerializer<Byte>() {
+        public void write(PacketByteBuf packetByteBuf, Byte byte_) {
+            packetByteBuf.writeByte(byte_);
+        }
+
+        public Byte read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readByte();
+        }
+
+        @Override
+        public DataAttribute<Byte> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Integer> INTEGER = new DataSerializer<Integer>() {
+        public void write(PacketByteBuf packetByteBuf, Integer integer) {
+            packetByteBuf.writeVarInt(integer);
+        }
+
+        public Integer read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readVarInt();
+        }
+
+        @Override
+        public DataAttribute<Integer> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Float> FLOAT = new DataSerializer<Float>() {
+        public void write(PacketByteBuf packetByteBuf, Float float_) {
+            packetByteBuf.writeFloat(float_);
+        }
+
+        public Float read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readFloat();
+        }
+
+        @Override
+        public DataAttribute<Float> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<String> STRING = new DataSerializer<String>() {
+        public void write(PacketByteBuf packetByteBuf, String string) {
+            packetByteBuf.writeString(string);
+        }
+
+        public String read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readString(32767);
+        }
+
+        @Override
+        public DataAttribute<String> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Text> TEXT = new DataSerializer<Text>() {
+        public void write(PacketByteBuf packetByteBuf, Text text) {
+            packetByteBuf.writeText(text);
+        }
+
+        public Text read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readText();
+        }
+
+        @Override
+        public DataAttribute<Text> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Optional<ItemStack>> ITEM_STACK = new DataSerializer<Optional<ItemStack>>() {
+        public void write(PacketByteBuf packetByteBuf, Optional<ItemStack> optional) {
+            packetByteBuf.writeItem(optional.orNull());
+        }
+
+        public Optional<ItemStack> read(PacketByteBuf packetByteBuf) {
+            return Optional.fromNullable(packetByteBuf.readItem());
+        }
+
+        @Override
+        public DataAttribute<Optional<ItemStack>> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Boolean> BOOLEAN = new DataSerializer<Boolean>() {
+        public void write(PacketByteBuf packetByteBuf, Boolean boolean_) {
+            packetByteBuf.writeBoolean(boolean_);
+        }
+
+        public Boolean read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readBoolean();
+        }
+
+        @Override
+        public DataAttribute<Boolean> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Rotation> ROTATION = new DataSerializer<Rotation>() {
+        public void write(PacketByteBuf packetByteBuf, Rotation rotation) {
+            packetByteBuf.writeFloat(rotation.getPitch());
+            packetByteBuf.writeFloat(rotation.getYaw());
+            packetByteBuf.writeFloat(rotation.getRoll());
+        }
+
+        public Rotation read(PacketByteBuf packetByteBuf) {
+            return new Rotation(packetByteBuf.readFloat(), packetByteBuf.readFloat(), packetByteBuf.readFloat());
+        }
+
+        @Override
+        public DataAttribute<Rotation> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<BlockPos> BLOCK_POS = new DataSerializer<BlockPos>() {
+        public void write(PacketByteBuf packetByteBuf, BlockPos blockPos) {
+            packetByteBuf.writeBlockPos(blockPos);
+        }
+
+        public BlockPos read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readBlockPos();
+        }
+
+        @Override
+        public DataAttribute<BlockPos> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Optional<BlockPos>> OPTIONAL_BLOCK_POS = new DataSerializer<Optional<BlockPos>>() {
+        public void write(PacketByteBuf packetByteBuf, Optional<BlockPos> optional) {
+            packetByteBuf.writeBoolean(optional.isPresent());
+            if (optional.isPresent()) {
+                packetByteBuf.writeBlockPos(optional.get());
+            }
+        }
+
+        public Optional<BlockPos> read(PacketByteBuf packetByteBuf) {
+            return !packetByteBuf.readBoolean() ? Optional.absent() : Optional.of(packetByteBuf.readBlockPos());
+        }
+
+        @Override
+        public DataAttribute<Optional<BlockPos>> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Direction> DIRECTION = new DataSerializer<Direction>() {
+        public void write(PacketByteBuf packetByteBuf, Direction direction) {
+            packetByteBuf.writeEnum(direction);
+        }
+
+        public Direction read(PacketByteBuf packetByteBuf) {
+            return packetByteBuf.readEnum(Direction.class);
+        }
+
+        @Override
+        public DataAttribute<Direction> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Optional<UUID>> UUID = new DataSerializer<Optional<UUID>>() {
+        public void write(PacketByteBuf packetByteBuf, Optional<UUID> optional) {
+            packetByteBuf.writeBoolean(optional.isPresent());
+            if (optional.isPresent()) {
+                packetByteBuf.writeUuid(optional.get());
+            }
+        }
+
+        public Optional<UUID> read(PacketByteBuf packetByteBuf) {
+            return !packetByteBuf.readBoolean() ? Optional.absent() : Optional.of(packetByteBuf.readUuid());
+        }
+
+        @Override
+        public DataAttribute<Optional<UUID>> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+
+    public static void register(DataSerializer<?> dataSerializer) {
+        SERIALIZERS.put(dataSerializer, SERIALIZERS.m_13879724());
+    }
+
+    public static DataSerializer<?> get(int i) {
+        return SERIALIZERS.get(i);
+    }
+
+    public static int getId(DataSerializer<?> dataSerializer) {
+        return SERIALIZERS.getId(dataSerializer);
+    }
+
+    static {
+        register(BYTE);
+        register(INTEGER);
+        register(FLOAT);
+        register(STRING);
+        register(TEXT);
+        register(ITEM_STACK);
+        register(BOOLEAN);
+        register(ROTATION);
+        register(BLOCK_POS);
+        register(OPTIONAL_BLOCK_POS);
+        register(DIRECTION);
+        register(UUID);
+    }
+}
+

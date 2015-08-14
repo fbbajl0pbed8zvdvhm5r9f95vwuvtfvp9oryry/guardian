@@ -146,7 +146,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 return;
             }
 
-            if (itemStack2 != null && itemStack3 != null && itemStack2.matchesItem(itemStack3)) {
+            if (itemStack2 != null && itemStack3 != null && itemStack2.matchesItem(itemStack3) && ItemStack.matchesNbt(itemStack2, itemStack3)) {
                 if (j == 0) {
                     if (bl) {
                         itemStack2.size = itemStack2.getMaxSize();

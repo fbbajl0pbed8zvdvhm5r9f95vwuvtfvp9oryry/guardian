@@ -18,6 +18,8 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WaterPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -41,8 +43,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GuardianEntity extends MonsterEntity {
-    private static final int SPIKES_RETRACTED = SyncedData.registerEntity(GuardianEntity.class);
-    private static final int BEAM_TARGET_ID = SyncedData.registerEntity(GuardianEntity.class);
+    private static final DataAttribute<Byte> SPIKES_RETRACTED = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.BYTE);
+    private static final DataAttribute<Integer> BEAM_TARGET_ID = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.INTEGER);
     private float tailAngle;
     private float prevTailAngle;
     private float spikesExtensionRate;
@@ -100,20 +102,20 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SPIKES_RETRACTED, Integer.valueOf(0));
-        this.syncedData.register(BEAM_TARGET_ID, Integer.valueOf(0));
+        this.syncedData.register(SPIKES_RETRACTED, (byte)0);
+        this.syncedData.register(BEAM_TARGET_ID, 0);
     }
 
     private boolean checkDataFlag(int i) {
-        return (this.syncedData.getInt(SPIKES_RETRACTED) & i) != 0;
+        return (this.syncedData.get(SPIKES_RETRACTED) & i) != 0;
     }
 
     private void setDataFlagValue(int i, boolean bl) {
-        int j = this.syncedData.getInt(SPIKES_RETRACTED);
+        byte b = this.syncedData.get(SPIKES_RETRACTED);
         if (bl) {
-            this.syncedData.update(SPIKES_RETRACTED, j | i);
+            this.syncedData.set(SPIKES_RETRACTED, (byte)(b | i));
         } else {
-            this.syncedData.update(SPIKES_RETRACTED, j & ~i);
+            this.syncedData.set(SPIKES_RETRACTED, (byte)(b & ~i));
         }
     }
 
@@ -152,11 +154,11 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     private void setBeamTag(int i) {
-        this.syncedData.update(BEAM_TARGET_ID, i);
+        this.syncedData.set(BEAM_TARGET_ID, i);
     }
 
     public boolean hasBeamTarget() {
-        return this.syncedData.getInt(BEAM_TARGET_ID) != 0;
+        return this.syncedData.get(BEAM_TARGET_ID) != 0;
     }
 
     public LivingEntity getLaserTarget() {
@@ -168,7 +170,7 @@ public class GuardianEntity extends MonsterEntity {
             if (this.cachedBeamTarget != null) {
                 return this.cachedBeamTarget;
             } else {
-                Entity entity = this.world.getEntity(this.syncedData.getInt(BEAM_TARGET_ID));
+                Entity entity = this.world.getEntity(this.syncedData.get(BEAM_TARGET_ID));
                 if (entity instanceof LivingEntity) {
                     this.cachedBeamTarget = (LivingEntity)entity;
                     return this.cachedBeamTarget;
@@ -182,13 +184,13 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        super.onDataValueChanged(i);
-        if (i == SPIKES_RETRACTED) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        super.onDataValueChanged(dataAttribute);
+        if (dataAttribute == SPIKES_RETRACTED) {
             if (this.isElder() && this.width < 1.0F) {
                 this.setSize(1.9975F, 1.9975F);
             }
-        } else if (i == BEAM_TARGET_ID) {
+        } else if (dataAttribute == BEAM_TARGET_ID) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
         }

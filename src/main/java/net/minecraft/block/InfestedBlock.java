@@ -67,9 +67,8 @@ public class InfestedBlock extends Block {
     }
 
     @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
-        return blockState.getBlock().getMetadataFromState(blockState);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this, 1, blockState.getBlock().getMetadataFromState(blockState));
     }
 
     @Environment(EnvType.CLIENT)

@@ -23,7 +23,7 @@ public class EnderDragonPhaseManager {
 
             this.currentPhase = this.getPhase(enderDragonPhase);
             if (!this.dragon.world.isClient) {
-                this.dragon.getSyncedData().update(EnderDragonEntity.PHASE_TYPE, (byte)enderDragonPhase.getId());
+                this.dragon.getSyncedData().set(EnderDragonEntity.PHASE_TYPE, enderDragonPhase.getId());
             }
 
             LOGGER.debug("Dragon is now in phase {} on the {}", enderDragonPhase, this.dragon.world.isClient ? "client" : "server");

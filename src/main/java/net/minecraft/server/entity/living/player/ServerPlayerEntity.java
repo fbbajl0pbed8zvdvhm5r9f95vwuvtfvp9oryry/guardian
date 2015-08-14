@@ -899,8 +899,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.language = clientSettingsC2SPacket.getLanguage();
         this.chatVisibility = clientSettingsC2SPacket.getChatVisibility();
         this.chatColors = clientSettingsC2SPacket.getChatColors();
-        this.getSyncedData().update(MODEL_PARTS, (byte)clientSettingsC2SPacket.getModelParts());
-        this.getSyncedData().update(MAIN_ARM, (byte)(clientSettingsC2SPacket.getMainArm() == Arm.LEFT ? 0 : 1));
+        this.getSyncedData().set(MODEL_PARTS, (byte)clientSettingsC2SPacket.getModelParts());
+        this.getSyncedData().set(MAIN_ARM, (byte)(clientSettingsC2SPacket.getMainArm() == Arm.LEFT ? 0 : 1));
     }
 
     public PlayerEntity.ChatVisibility getChatVisibility() {

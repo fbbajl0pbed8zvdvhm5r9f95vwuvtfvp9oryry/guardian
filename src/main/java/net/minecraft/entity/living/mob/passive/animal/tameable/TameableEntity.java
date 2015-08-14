@@ -1,11 +1,14 @@
 package net.minecraft.entity.living.mob.passive.animal.tameable;
 
+import com.google.common.base.Optional;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
@@ -17,8 +20,8 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.world.World;
 
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
-    protected static final int TAMEABLE_FLAGS = SyncedData.registerEntity(TameableEntity.class);
-    protected static final int OWNER_UUID = SyncedData.registerEntity(TameableEntity.class);
+    protected static final DataAttribute<Byte> TAMEABLE_FLAGS = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.BYTE);
+    protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.UUID);
     protected SitGoal sitGoal = new SitGoal(this);
 
     public TameableEntity(World world) {
@@ -29,17 +32,17 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(TAMEABLE_FLAGS, Byte.valueOf((byte)0));
-        this.syncedData.register(OWNER_UUID, "");
+        this.syncedData.register(TAMEABLE_FLAGS, (byte)0);
+        this.syncedData.register(OWNER_UUID, Optional.absent());
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        if (this.getOwnerName() == null) {
+        if (this.getOwnerUuid() == null) {
             nbtCompound.putString("OwnerUUID", "");
         } else {
-            nbtCompound.putString("OwnerUUID", this.getOwnerName());
+            nbtCompound.putString("OwnerUUID", this.getOwnerUuid().toString());
         }
 
         nbtCompound.putBoolean("Sitting", this.isSitting());
@@ -57,7 +60,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         }
 
         if (!string.isEmpty()) {
-            this.setOwnerName(string);
+            this.setOwnerUuid(UUID.fromString(string));
             this.setTamed(true);
         }
 
@@ -101,15 +104,15 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public boolean isTamed() {
-        return (this.syncedData.getByte(TAMEABLE_FLAGS) & 4) != 0;
+        return (this.syncedData.get(TAMEABLE_FLAGS) & 4) != 0;
     }
 
     public void setTamed(boolean bl) {
-        byte b = this.syncedData.getByte(TAMEABLE_FLAGS);
+        byte b = this.syncedData.get(TAMEABLE_FLAGS);
         if (bl) {
-            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b | 4));
+            this.syncedData.set(TAMEABLE_FLAGS, (byte)(b | 4));
         } else {
-            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b & -5));
+            this.syncedData.set(TAMEABLE_FLAGS, (byte)(b & -5));
         }
 
         this.onTamedChanged();
@@ -119,30 +122,30 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
     }
 
     public boolean isSitting() {
-        return (this.syncedData.getByte(TAMEABLE_FLAGS) & 1) != 0;
+        return (this.syncedData.get(TAMEABLE_FLAGS) & 1) != 0;
     }
 
     public void setSitting(boolean bl) {
-        byte b = this.syncedData.getByte(TAMEABLE_FLAGS);
+        byte b = this.syncedData.get(TAMEABLE_FLAGS);
         if (bl) {
-            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b | 1));
+            this.syncedData.set(TAMEABLE_FLAGS, (byte)(b | 1));
         } else {
-            this.syncedData.update(TAMEABLE_FLAGS, (byte)(b & -2));
+            this.syncedData.set(TAMEABLE_FLAGS, (byte)(b & -2));
         }
     }
 
     @Override
-    public String getOwnerName() {
-        return this.syncedData.getString(OWNER_UUID);
+    public UUID getOwnerUuid() {
+        return this.syncedData.get(OWNER_UUID).orNull();
     }
 
-    public void setOwnerName(String string) {
-        this.syncedData.update(OWNER_UUID, string);
+    public void setOwnerUuid(UUID uUID) {
+        this.syncedData.set(OWNER_UUID, Optional.fromNullable(uUID));
     }
 
     public LivingEntity getOwner() {
         try {
-            UUID uUID = UUID.fromString(this.getOwnerName());
+            UUID uUID = this.getOwnerUuid();
             return uUID == null ? null : this.world.getPlayer(uUID);
         } catch (IllegalArgumentException illegalArgumentException) {
             return null;

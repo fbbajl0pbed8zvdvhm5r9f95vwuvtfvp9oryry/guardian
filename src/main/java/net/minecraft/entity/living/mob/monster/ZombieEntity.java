@@ -24,6 +24,8 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -54,9 +56,9 @@ public class ZombieEntity extends MonsterEntity {
         .setDisplayName("Spawn Reinforcements Chance");
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
-    private static final int BABY = SyncedData.registerEntity(ZombieEntity.class);
-    private static final int TYPE = SyncedData.registerEntity(ZombieEntity.class);
-    private static final int CONVERTING = SyncedData.registerEntity(ZombieEntity.class);
+    private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
     private boolean canBreakDoors = false;
@@ -98,9 +100,9 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.getSyncedData().register(BABY, Byte.valueOf((byte)0));
-        this.getSyncedData().register(TYPE, Byte.valueOf((byte)0));
-        this.getSyncedData().register(CONVERTING, Byte.valueOf((byte)0));
+        this.getSyncedData().register(BABY, false);
+        this.getSyncedData().register(TYPE, false);
+        this.getSyncedData().register(CONVERTING, false);
     }
 
     @Override
@@ -130,7 +132,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public boolean isBaby() {
-        return this.getSyncedData().getByte(BABY) == 1;
+        return this.getSyncedData().get(BABY);
     }
 
     @Override
@@ -143,7 +145,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public void setBaby(boolean bl) {
-        this.getSyncedData().update(BABY, (byte)(bl ? 1 : 0));
+        this.getSyncedData().set(BABY, bl);
         if (this.world != null && !this.world.isClient) {
             EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
             entityAttributeInstance.removeModifier(BABY_SPEED_BOOST_MODIFIER);
@@ -156,20 +158,20 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public boolean isVillager() {
-        return this.getSyncedData().getByte(TYPE) == 1;
+        return this.getSyncedData().get(TYPE);
     }
 
     public void setType(boolean bl) {
-        this.getSyncedData().update(TYPE, (byte)(bl ? 1 : 0));
+        this.getSyncedData().set(TYPE, bl);
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        if (i == BABY) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute == BABY) {
             this.updateDimensions(this.isBaby());
         }
 
-        super.onDataValueChanged(i);
+        super.onDataValueChanged(dataAttribute);
     }
 
     @Override
@@ -493,7 +495,7 @@ public class ZombieEntity extends MonsterEntity {
 
     protected void setConversionTime(int i) {
         this.ticksUntilConversion = i;
-        this.getSyncedData().update(CONVERTING, (byte)1);
+        this.getSyncedData().set(CONVERTING, true);
         this.removeStatusEffect(StatusEffects.WEAKNESS);
         this.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, i, Math.min(this.world.getDifficulty().getId() - 1, 0)));
         this.world.doEntityEvent(this, (byte)16);
@@ -526,7 +528,7 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public boolean isConverting() {
-        return this.getSyncedData().getByte(CONVERTING) == 1;
+        return this.getSyncedData().get(CONVERTING);
     }
 
     protected void convertToVillager() {

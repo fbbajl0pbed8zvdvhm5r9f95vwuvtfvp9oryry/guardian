@@ -56,8 +56,7 @@ public class EntityAttributes {
         nbtCompound.putString("Name", attributeModifier.getName());
         nbtCompound.putDouble("Amount", attributeModifier.get());
         nbtCompound.putInt("Operation", attributeModifier.getOperation());
-        nbtCompound.putLong("UUIDMost", attributeModifier.getId().getMostSignificantBits());
-        nbtCompound.putLong("UUIDLeast", attributeModifier.getId().getLeastSignificantBits());
+        nbtCompound.putUuid("UUID", attributeModifier.getId());
         return nbtCompound;
     }
 
@@ -93,7 +92,7 @@ public class EntityAttributes {
     }
 
     public static AttributeModifier fromNbt(NbtCompound nbtCompound) {
-        UUID uUID = new UUID(nbtCompound.getLong("UUIDMost"), nbtCompound.getLong("UUIDLeast"));
+        UUID uUID = nbtCompound.getUuid("UUID");
 
         try {
             return new AttributeModifier(uUID, nbtCompound.getString("Name"), nbtCompound.getDouble("Amount"), nbtCompound.getInt("Operation"));

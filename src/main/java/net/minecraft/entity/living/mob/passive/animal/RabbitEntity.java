@@ -21,6 +21,8 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -40,7 +42,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class RabbitEntity extends AnimalEntity {
-    private static final int RABBIT_TYPE = SyncedData.registerEntity(RabbitEntity.class);
+    private static final DataAttribute<Integer> RABBIT_TYPE = SyncedData.registerSerializer(RabbitEntity.class, DataSerializers.INTEGER);
     private RabbitEntity.FleeEntityGoal<WolfEntity> fleeWolfGoal;
     private int jumpTicks = 0;
     private int jumpDuration = 0;
@@ -118,7 +120,7 @@ public class RabbitEntity extends AnimalEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(RABBIT_TYPE, Byte.valueOf((byte)0));
+        this.syncedData.register(RABBIT_TYPE, 0);
     }
 
     @Override
@@ -319,7 +321,7 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     public int getSkin() {
-        return this.syncedData.getByte(RABBIT_TYPE);
+        return this.syncedData.get(RABBIT_TYPE);
     }
 
     public void setVariant(int i) {
@@ -334,7 +336,7 @@ public class RabbitEntity extends AnimalEntity {
             }
         }
 
-        this.syncedData.update(RABBIT_TYPE, (byte)i);
+        this.syncedData.set(RABBIT_TYPE, i);
     }
 
     @Override

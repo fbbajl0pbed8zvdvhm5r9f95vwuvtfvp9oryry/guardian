@@ -130,28 +130,22 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
             : block == Blocks.TALLGRASS && i == TallPlantBlock.Type.FERN.getId();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
-        return flowerPotBlockEntity != null && flowerPotBlockEntity.getPlant() != null ? flowerPotBlockEntity.getPlant() : Items.FLOWER_POT;
-    }
+        if (flowerPotBlockEntity != null) {
+            ItemStack itemStack = flowerPotBlockEntity.getPickItem();
+            if (itemStack != null) {
+                return itemStack;
+            }
+        }
 
-    @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        FlowerPotBlockEntity flowerPotBlockEntity = this.getFlowerPotBlockEntity(world, blockPos);
-        return flowerPotBlockEntity != null && flowerPotBlockEntity.getPlant() != null ? flowerPotBlockEntity.getMetadata() : 0;
+        return new ItemStack(Items.FLOWER_POT);
     }
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return super.canBePlaced(world, blockPos) && World.hasSolidTop(world, blockPos.down());
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean hasPickItemMetadata() {
-        return true;
     }
 
     @Override

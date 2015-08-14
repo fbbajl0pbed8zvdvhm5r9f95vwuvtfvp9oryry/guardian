@@ -5,6 +5,7 @@ import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -124,14 +125,21 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
             this.inventory[i] = BrewingRecipes.applyIngredient(itemStack, this.inventory[i]);
         }
 
+        itemStack.size--;
         if (itemStack.getItem().hasRecipeRemainder()) {
-            this.inventory[3] = new ItemStack(itemStack.getItem().getRecipeRemainder());
-        } else {
-            this.inventory[3].size--;
-            if (this.inventory[3].size <= 0) {
-                this.inventory[3] = null;
+            ItemStack itemStack2 = new ItemStack(itemStack.getItem().getRecipeRemainder());
+            if (itemStack.size <= 0) {
+                itemStack = itemStack2;
+            } else {
+                InventoryUtils.dropItem(this.world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), itemStack2);
             }
         }
+
+        if (itemStack.size <= 0) {
+            itemStack = null;
+        }
+
+        this.inventory[3] = itemStack;
     }
 
     @Override

@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BannerBlockEntity;
-import net.minecraft.client.render.BannerTextureCache;
+import net.minecraft.client.render.BannerTextures;
 import net.minecraft.client.render.model.block.entity.BannerModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
@@ -66,7 +66,7 @@ public class BannerRenderer extends BlockEntityRenderer<BannerBlockEntity> {
     }
 
     private Identifier getTexture(BannerBlockEntity bannerBlockEntity) {
-        return BannerTextureCache.get(bannerBlockEntity.getTexture(), bannerBlockEntity.getPatterns(), bannerBlockEntity.getColors());
+        return BannerTextures.BANNER_CACHE.get(bannerBlockEntity.getTexture(), bannerBlockEntity.getPatterns(), bannerBlockEntity.getColors());
     }
 }
 

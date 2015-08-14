@@ -1,6 +1,8 @@
 package net.minecraft.entity.living.mob.passive.animal;
 
+import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -18,6 +20,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttribute;
@@ -53,11 +57,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
-    private static final int HORSE_FLAGS = SyncedData.registerEntity(HorseBaseEntity.class);
-    private static final int TYPE = SyncedData.registerEntity(HorseBaseEntity.class);
-    private static final int VARIANT = SyncedData.registerEntity(HorseBaseEntity.class);
-    private static final int OWNER = SyncedData.registerEntity(HorseBaseEntity.class);
-    private static final int ARMOR_TIER = SyncedData.registerEntity(HorseBaseEntity.class);
+    private static final DataAttribute<Byte> HORSE_FLAGS = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.BYTE);
+    private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> VARIANT = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Optional<UUID>> OWNER = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.UUID);
+    private static final DataAttribute<Integer> ARMOR_TIER = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.INTEGER);
     private static final String[] HORSE_ARMOR_TEXTURE_PATHS = new String[]{
         null,
         "textures/entity/horse/armor/horse_armor_iron.png",
@@ -126,29 +130,29 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(HORSE_FLAGS, Integer.valueOf(0));
-        this.syncedData.register(TYPE, Byte.valueOf((byte)0));
-        this.syncedData.register(VARIANT, Integer.valueOf(0));
-        this.syncedData.register(OWNER, String.valueOf(""));
-        this.syncedData.register(ARMOR_TIER, Integer.valueOf(0));
+        this.syncedData.register(HORSE_FLAGS, (byte)0);
+        this.syncedData.register(TYPE, 0);
+        this.syncedData.register(VARIANT, 0);
+        this.syncedData.register(OWNER, Optional.absent());
+        this.syncedData.register(ARMOR_TIER, 0);
     }
 
     public void setType(int i) {
-        this.syncedData.update(TYPE, (byte)i);
+        this.syncedData.set(TYPE, i);
         this.deleteName();
     }
 
     public int getType() {
-        return this.syncedData.getByte(TYPE);
+        return this.syncedData.get(TYPE);
     }
 
     public void setVariant(int i) {
-        this.syncedData.update(VARIANT, i);
+        this.syncedData.set(VARIANT, i);
         this.deleteName();
     }
 
     public int getVariant() {
-        return this.syncedData.getInt(VARIANT);
+        return this.syncedData.get(VARIANT);
     }
 
     @Override
@@ -174,15 +178,15 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     private boolean getHorseFlag(int i) {
-        return (this.syncedData.getInt(HORSE_FLAGS) & i) != 0;
+        return (this.syncedData.get(HORSE_FLAGS) & i) != 0;
     }
 
     private void setHorseFlag(int i, boolean bl) {
-        int j = this.syncedData.getInt(HORSE_FLAGS);
+        byte b = this.syncedData.get(HORSE_FLAGS);
         if (bl) {
-            this.syncedData.update(HORSE_FLAGS, j | i);
+            this.syncedData.set(HORSE_FLAGS, (byte)(b | i));
         } else {
-            this.syncedData.update(HORSE_FLAGS, j & ~i);
+            this.syncedData.set(HORSE_FLAGS, (byte)(b & ~i));
         }
     }
 
@@ -198,12 +202,12 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.isOldEnoughForBreeding();
     }
 
-    public String getOwnerUuid() {
-        return this.syncedData.getString(OWNER);
+    public UUID getOwnerUuid() {
+        return this.syncedData.get(OWNER).orNull();
     }
 
-    public void setOwnerName(String string) {
-        this.syncedData.update(OWNER, string);
+    public void setOwnerName(UUID uUID) {
+        this.syncedData.set(OWNER, Optional.fromNullable(uUID));
     }
 
     public float getSize() {
@@ -248,7 +252,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public int getArmorTier() {
-        return this.syncedData.getInt(ARMOR_TIER);
+        return this.syncedData.get(ARMOR_TIER);
     }
 
     private int getArmorTier(ItemStack itemStack) {
@@ -283,7 +287,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void setArmor(ItemStack itemStack) {
-        this.syncedData.update(ARMOR_TIER, this.getArmorTier(itemStack));
+        this.syncedData.set(ARMOR_TIER, this.getArmorTier(itemStack));
         this.deleteName();
     }
 
@@ -1021,7 +1025,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public boolean bondWithPlayer(PlayerEntity playerEntity) {
-        this.setOwnerName(playerEntity.getUuid().toString());
+        this.setOwnerName(playerEntity.getUuid());
         this.setTame(true);
         return true;
     }
@@ -1104,7 +1108,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         nbtCompound.putInt("Variant", this.getVariant());
         nbtCompound.putInt("Temper", this.getTemper());
         nbtCompound.putBoolean("Tame", this.isTame());
-        nbtCompound.putString("OwnerUUID", this.getOwnerUuid());
+        if (this.getOwnerUuid() != null) {
+            nbtCompound.putString("OwnerUUID", this.getOwnerUuid().toString());
+        }
+
         if (this.hasChest()) {
             NbtList nbtList = new NbtList();
 
@@ -1150,7 +1157,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         }
 
         if (!string.isEmpty()) {
-            this.setOwnerName(string);
+            this.setOwnerName(UUID.fromString(string));
         }
 
         EntityAttributeInstance entityAttributeInstance = this.getAttributes().get("Speed");

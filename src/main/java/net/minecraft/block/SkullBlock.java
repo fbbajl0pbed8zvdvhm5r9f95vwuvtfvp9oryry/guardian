@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.base.Predicate;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
@@ -109,16 +107,15 @@ public class SkullBlock extends BlockWithBlockEntity {
         return new SkullBlockEntity();
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.SKULL;
-    }
-
-    @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        int i = 0;
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
-        return blockEntity instanceof SkullBlockEntity ? ((SkullBlockEntity)blockEntity).getType() : super.getPickItemMetadata(world, blockPos);
+        if (blockEntity instanceof SkullBlockEntity) {
+            i = ((SkullBlockEntity)blockEntity).getType();
+        }
+
+        return new ItemStack(Blocks.SKULL, 1, i);
     }
 
     @Override
@@ -142,7 +139,7 @@ public class SkullBlock extends BlockWithBlockEntity {
                 BlockEntity blockEntity = world.getBlockEntity(blockPos);
                 if (blockEntity instanceof SkullBlockEntity) {
                     SkullBlockEntity skullBlockEntity = (SkullBlockEntity)blockEntity;
-                    ItemStack itemStack = new ItemStack(Items.SKULL, 1, this.getPickItemMetadata(world, blockPos));
+                    ItemStack itemStack = this.getPickItem(world, blockPos, blockState);
                     if (skullBlockEntity.getType() == 3 && skullBlockEntity.getProfile() != null) {
                         itemStack.setNbt(new NbtCompound());
                         NbtCompound nbtCompound = new NbtCompound();

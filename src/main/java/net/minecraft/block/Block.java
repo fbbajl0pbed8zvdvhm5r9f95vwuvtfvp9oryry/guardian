@@ -781,13 +781,8 @@ public class Block {
         entity.velocityY = 0.0;
     }
 
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return this.getDropItemMetadata(world.getBlockState(blockPos));
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(this);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Item.byBlock(this), 1, this.getDropItemMetadata(blockState));
     }
 
     @Environment(EnvType.CLIENT)
@@ -813,11 +808,6 @@ public class Block {
 
     public boolean acceptsImmediateTicks() {
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean hasPickItemMetadata() {
-        return false;
     }
 
     public boolean shouldDropItemsOnExplosion(Explosion explosion) {

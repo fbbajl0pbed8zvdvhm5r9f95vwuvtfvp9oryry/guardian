@@ -27,7 +27,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     private byte pitch;
     private byte headYaw;
     private SyncedData syncedData;
-    private List<SyncedData.Entry> dataEntries;
+    private List<SyncedData.Entry<?>> dataEntries;
 
     public AddMobS2CPacket() {
     }
@@ -115,7 +115,7 @@ public class AddMobS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<SyncedData.Entry> getDataEntries() {
+    public List<SyncedData.Entry<?>> getDataEntries() {
         if (this.dataEntries == null) {
             this.dataEntries = this.syncedData.getAll();
         }

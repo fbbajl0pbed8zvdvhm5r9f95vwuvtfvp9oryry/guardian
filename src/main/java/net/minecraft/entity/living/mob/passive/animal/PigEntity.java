@@ -14,6 +14,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -30,7 +32,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class PigEntity extends AnimalEntity {
-    private static final int SADDLED = SyncedData.registerEntity(PigEntity.class);
+    private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
     private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
     private final PlayerControlGoal playerControlGoal;
 
@@ -71,7 +73,7 @@ public class PigEntity extends AnimalEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SADDLED, Byte.valueOf((byte)0));
+        this.syncedData.register(SADDLED, false);
     }
 
     @Override
@@ -143,14 +145,14 @@ public class PigEntity extends AnimalEntity {
     }
 
     public boolean isSaddled() {
-        return (this.syncedData.getByte(SADDLED) & 1) != 0;
+        return this.syncedData.get(SADDLED);
     }
 
     public void setSaddled(boolean bl) {
         if (bl) {
-            this.syncedData.update(SADDLED, (byte)1);
+            this.syncedData.set(SADDLED, true);
         } else {
-            this.syncedData.update(SADDLED, (byte)0);
+            this.syncedData.set(SADDLED, false);
         }
     }
 

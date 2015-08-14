@@ -15,7 +15,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -200,9 +200,8 @@ public class PortalBlock extends TransparentBlock {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 

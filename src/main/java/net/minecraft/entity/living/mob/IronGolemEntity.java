@@ -21,6 +21,8 @@ import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -37,7 +39,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.village.Village;
 
 public class IronGolemEntity extends GolemEntity {
-    protected static final int PLAYER_CREATED = SyncedData.registerEntity(IronGolemEntity.class);
+    protected static final DataAttribute<Byte> PLAYER_CREATED = SyncedData.registerSerializer(IronGolemEntity.class, DataSerializers.BYTE);
     private int mobTickCooldown;
     Village village;
     private int attackTicksLeft;
@@ -63,7 +65,7 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(PLAYER_CREATED, Byte.valueOf((byte)0));
+        this.syncedData.register(PLAYER_CREATED, (byte)0);
     }
 
     @Override
@@ -233,15 +235,15 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     public boolean isPlayerCreated() {
-        return (this.syncedData.getByte(PLAYER_CREATED) & 1) != 0;
+        return (this.syncedData.get(PLAYER_CREATED) & 1) != 0;
     }
 
     public void setPlayerCreated(boolean bl) {
-        byte b = this.syncedData.getByte(PLAYER_CREATED);
+        byte b = this.syncedData.get(PLAYER_CREATED);
         if (bl) {
-            this.syncedData.update(PLAYER_CREATED, (byte)(b | 1));
+            this.syncedData.set(PLAYER_CREATED, (byte)(b | 1));
         } else {
-            this.syncedData.update(PLAYER_CREATED, (byte)(b & -2));
+            this.syncedData.set(PLAYER_CREATED, (byte)(b & -2));
         }
     }
 

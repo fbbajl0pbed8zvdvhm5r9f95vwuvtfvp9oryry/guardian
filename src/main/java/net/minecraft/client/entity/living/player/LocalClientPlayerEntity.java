@@ -25,6 +25,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -427,11 +428,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        super.onDataValueChanged(i);
-        if (i == SHARED_FLAGS) {
-            boolean bl = (this.syncedData.getInt(SHARED_FLAGS) & 1) > 0;
-            InteractionHand interactionHand = (this.syncedData.getInt(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        super.onDataValueChanged(dataAttribute);
+        if (dataAttribute == SHARED_FLAGS) {
+            boolean bl = (this.syncedData.get(SHARED_FLAGS) & 1) > 0;
+            InteractionHand interactionHand = (this.syncedData.get(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             if (bl && !this.usingItem) {
                 this.setHandInUse(interactionHand);
             } else if (!bl && this.usingItem) {

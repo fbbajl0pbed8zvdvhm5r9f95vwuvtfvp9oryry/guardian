@@ -5,6 +5,8 @@ import java.util.Collection;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -16,7 +18,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.World;
 
 public class ArrowEntity extends AbstractArrowEntity {
-    private static final int COLOR = SyncedData.registerEntity(ArrowEntity.class);
+    private static final DataAttribute<Integer> COLOR = SyncedData.registerSerializer(ArrowEntity.class, DataSerializers.INTEGER);
     private final Set<StatusEffectInstance> effects = Sets.newHashSet();
     private ItemStack potion;
 
@@ -45,7 +47,7 @@ public class ArrowEntity extends AbstractArrowEntity {
                 this.effects.add(new StatusEffectInstance(statusEffectInstance));
             }
 
-            this.syncedData.update(COLOR, PotionItem.getColor(this.effects));
+            this.syncedData.set(COLOR, PotionItem.getColor(this.effects));
         }
 
         this.potion = itemStack.copy();
@@ -55,7 +57,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(COLOR, Integer.valueOf(0));
+        this.syncedData.register(COLOR, 0);
     }
 
     @Override
@@ -63,7 +65,7 @@ public class ArrowEntity extends AbstractArrowEntity {
         super.tick();
         if (this.inGround) {
             if (this.world.isClient) {
-                int i = this.syncedData.getInt(COLOR);
+                int i = this.syncedData.get(COLOR);
                 if (i > 0 && this.inGroundTicks % 5 == 0) {
                     double d = (i >> 16 & 0xFF) / 255.0;
                     double e = (i >> 8 & 0xFF) / 255.0;
@@ -82,10 +84,10 @@ public class ArrowEntity extends AbstractArrowEntity {
             } else if (!this.effects.isEmpty() && this.inGroundTicks >= 200) {
                 this.world.doEntityEvent(this, (byte)0);
                 this.effects.clear();
-                this.syncedData.update(COLOR, 0);
+                this.syncedData.set(COLOR, 0);
             }
         } else if (this.world.isClient) {
-            int j = this.syncedData.getInt(COLOR);
+            int j = this.syncedData.get(COLOR);
             if (j > 0) {
                 double g = (j >> 16 & 0xFF) / 255.0;
                 double h = (j >> 8 & 0xFF) / 255.0;
@@ -142,7 +144,7 @@ public class ArrowEntity extends AbstractArrowEntity {
     @Override
     public void doEvent(byte b) {
         if (b == 0) {
-            int i = this.syncedData.getInt(COLOR);
+            int i = this.syncedData.get(COLOR);
             if (i > 0) {
                 double d = (i >> 16 & 0xFF) / 255.0;
                 double e = (i >> 8 & 0xFF) / 255.0;

@@ -34,59 +34,23 @@ public class PlayerInventory implements Inventory {
     }
 
     public ItemStack getSelectedItem() {
-        return this.selectedSlot < 9 && this.selectedSlot >= 0 ? this.items[this.selectedSlot] : null;
+        return this.isValidSlot(this.selectedSlot) ? this.items[this.selectedSlot] : null;
     }
 
     public static int getHotbarSize() {
         return 9;
     }
 
-    @Environment(EnvType.CLIENT)
-    private int getSlot(Item item) {
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null && this.items[i].getItem() == item) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private int getSlot(Item item, int i) {
-        for (int j = 0; j < this.items.length; j++) {
-            if (this.items[j] != null && this.items[j].getItem() == item && this.items[j].getMetadata() == i) {
-                return j;
-            }
-        }
-
-        return -1;
-    }
-
-    private int getSlotWithSpace(ItemStack itemStack) {
-        if (this.canCombineItems(this.getItem(this.selectedSlot), itemStack)) {
-            return this.selectedSlot;
-        }
-
-        if (this.canCombineItems(this.getItem(40), itemStack)) {
-            return 40;
-        }
-
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.canCombineItems(this.items[i], itemStack)) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
     private boolean canCombineItems(ItemStack itemStack, ItemStack itemStack2) {
         return itemStack != null
-            && itemStack.getItem() == itemStack2.getItem()
+            && this.areItemsTheSame(itemStack, itemStack2)
             && itemStack.isStackable()
             && itemStack.size < itemStack.getMaxSize()
-            && itemStack.size < this.getMaxStackSize()
+            && itemStack.size < this.getMaxStackSize();
+    }
+
+    private boolean areItemsTheSame(ItemStack itemStack, ItemStack itemStack2) {
+        return itemStack.getItem() == itemStack2.getItem()
             && (!itemStack.hasCustomData() || itemStack.getMetadata() == itemStack2.getMetadata())
             && ItemStack.matchesNbt(itemStack, itemStack2);
     }
@@ -99,6 +63,35 @@ public class PlayerInventory implements Inventory {
         }
 
         return -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void selectSlot(ItemStack itemStack, boolean bl) {
+        int i = this.getSlot(itemStack);
+        if (this.isValidSlot(i)) {
+            this.selectedSlot = i;
+        } else {
+            if (this.isValidSlot(i) || i != -1) {
+                this.selectedSlot = this.getSwappableHotbarSlot();
+                ItemStack itemStack2 = this.items[this.selectedSlot];
+                this.items[this.selectedSlot] = this.items[i];
+                this.items[i] = itemStack2;
+            } else if (bl) {
+                this.selectedSlot = this.getSwappableHotbarSlot();
+                if (this.items[this.selectedSlot] != null) {
+                    int j = this.getEmptySlot();
+                    if (j != -1) {
+                        this.items[j] = this.items[this.selectedSlot];
+                    }
+                }
+
+                this.items[this.selectedSlot] = itemStack;
+            }
+        }
+    }
+
+    private boolean isValidSlot(int i) {
+        return i >= 0 && i < 9;
     }
 
     public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
@@ -156,30 +149,33 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public void selectSlot(Item item, int i, boolean bl, boolean bl2) {
-        ItemStack itemStack = this.getSelectedItem();
-        int j = bl ? this.getSlot(item, i) : this.getSlot(item);
-        if (j >= 0 && j < 9) {
-            this.selectedSlot = j;
-        } else if (bl2 && item != null) {
-            int k = this.getEmptySlot();
-            if (k >= 0 && k < 9) {
-                this.selectedSlot = k;
-            }
-
-            if (itemStack == null || !itemStack.isEnchantable() || this.getSlot(itemStack.getItem(), itemStack.getDamage()) != this.selectedSlot) {
-                int l = this.getSlot(item, i);
-                int m;
-                if (l >= 0) {
-                    m = this.items[l].size;
-                    this.items[l] = this.items[this.selectedSlot];
-                } else {
-                    m = 1;
-                }
-
-                this.items[this.selectedSlot] = new ItemStack(item, m, i);
+    private int getSlot(ItemStack itemStack) {
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null && this.areItemsTheSame(itemStack, this.items[i])) {
+                return i;
             }
         }
+
+        return -1;
+    }
+
+    @Environment(EnvType.CLIENT)
+    private int getSwappableHotbarSlot() {
+        for (int i = 0; i < 9; i++) {
+            int j = (this.selectedSlot + i) % 9;
+            if (this.items[j] == null) {
+                return j;
+            }
+        }
+
+        for (int k = 0; k < 9; k++) {
+            int l = (this.selectedSlot + k) % 9;
+            if (!this.items[l].hasEnchantments()) {
+                return l;
+            }
+        }
+
+        return this.selectedSlot;
     }
 
     @Environment(EnvType.CLIENT)
@@ -207,11 +203,11 @@ public class PlayerInventory implements Inventory {
         Item item = itemStack.getItem();
         int i = itemStack.size;
         int j = this.getSlotWithSpace(itemStack);
-        if (j < 0) {
+        if (j == -1) {
             j = this.getEmptySlot();
         }
 
-        if (j < 0) {
+        if (j == -1) {
             return i;
         }
 
@@ -242,6 +238,24 @@ public class PlayerInventory implements Inventory {
         itemStack2.size += k;
         itemStack2.popAnimationTime = 5;
         return i;
+    }
+
+    private int getSlotWithSpace(ItemStack itemStack) {
+        if (this.canCombineItems(this.getItem(this.selectedSlot), itemStack)) {
+            return this.selectedSlot;
+        }
+
+        if (this.canCombineItems(this.getItem(40), itemStack)) {
+            return 40;
+        }
+
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.canCombineItems(this.items[i], itemStack)) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     public void tick() {
@@ -485,11 +499,6 @@ public class PlayerInventory implements Inventory {
         return itemStack != null ? itemStack.canMineBlock(block) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor[i];
-    }
-
     public int getArmorProtection() {
         int i = 0;
 
@@ -501,6 +510,11 @@ public class PlayerInventory implements Inventory {
         }
 
         return i;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
     }
 
     public void damageArmor(float f) {

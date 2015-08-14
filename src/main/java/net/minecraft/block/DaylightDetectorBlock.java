@@ -103,10 +103,9 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.DAYLIGHT_DETECTOR);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.DAYLIGHT_DETECTOR);
     }
 
     @Override
