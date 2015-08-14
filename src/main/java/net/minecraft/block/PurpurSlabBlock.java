@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -34,10 +32,9 @@ public abstract class PurpurSlabBlock extends SlabBlock {
         return Item.byBlock(Blocks.PURPUR_SLAB);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.PURPUR_SLAB);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.PURPUR_SLAB);
     }
 
     @Override

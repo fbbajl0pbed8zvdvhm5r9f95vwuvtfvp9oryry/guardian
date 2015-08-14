@@ -46,10 +46,9 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return Item.byBlock(Blocks.RED_SANDSTONE_SLAB);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.RED_SANDSTONE_SLAB);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.RED_SANDSTONE_SLAB, 1, blockState.get(VARIANT).getId());
     }
 
     @Override
@@ -67,6 +66,16 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         return RedSandstoneSlab.Variant.byId(itemStack.getMetadata() & 7);
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
+        if (item != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
+            for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {
+                list.add(new ItemStack(item, 1, variant.getId()));
+            }
+        }
+    }
+
     @Override
     public BlockState getStateFromMetadata(int i) {
         BlockState blockState = this.defaultState().set(VARIANT, RedSandstoneSlab.Variant.byId(i & 7));
@@ -77,16 +86,6 @@ public abstract class RedSandstoneSlab extends SlabBlock {
         }
 
         return blockState;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        if (item != Item.byBlock(Blocks.DOUBLE_RED_SANDSTONE_SLAB)) {
-            for (RedSandstoneSlab.Variant variant : RedSandstoneSlab.Variant.values()) {
-                list.add(new ItemStack(item, 1, variant.getId()));
-            }
-        }
     }
 
     @Override

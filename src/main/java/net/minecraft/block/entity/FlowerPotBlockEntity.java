@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
@@ -50,6 +51,10 @@ public class FlowerPotBlockEntity extends BlockEntity {
     public void setPlant(Item item, int i) {
         this.plant = item;
         this.metadata = i;
+    }
+
+    public ItemStack getPickItem() {
+        return new ItemStack(this.plant, 1, this.metadata);
     }
 
     public Item getPlant() {

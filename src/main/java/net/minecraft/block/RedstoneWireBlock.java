@@ -16,6 +16,7 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
@@ -369,21 +370,20 @@ public class RedstoneWireBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.REDSTONE;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.REDSTONE);
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(POWER, i);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
-    }
-
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(POWER, i);
     }
 
     @Override

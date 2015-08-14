@@ -11,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -118,14 +119,13 @@ public class FarmlandBlock extends Block {
     }
 
     @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(MOISTURE, i & 7);
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Blocks.DIRT);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Item.byBlock(Blocks.DIRT);
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(MOISTURE, i & 7);
     }
 
     @Override

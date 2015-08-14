@@ -12,6 +12,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -82,6 +83,11 @@ public class TripwireBlock extends Block {
     }
 
     @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.STRING);
+    }
+
+    @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         boolean bl = blockState.get(SUSPENDED);
         boolean bl2 = !World.hasSolidTop(world, blockPos.down());
@@ -89,12 +95,6 @@ public class TripwireBlock extends Block {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.STRING;
     }
 
     @Override

@@ -30,7 +30,6 @@ import net.minecraft.world.World;
 public class PotionItem extends Item {
     public PotionItem() {
         this.setMaxStackSize(1);
-        this.setHasCustomData(true);
         this.setCreativeModeTab(CreativeModeTab.BREWING);
     }
 

@@ -147,15 +147,14 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
-        return blockState.get(AGE) != 7;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        Item item = this.getSeedsItem();
+        return item == null ? null : new ItemStack(item);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        Item item = this.getSeedsItem();
-        return item != null ? item : null;
+    public boolean canGrow(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        return blockState.get(AGE) != 7;
     }
 
     @Override

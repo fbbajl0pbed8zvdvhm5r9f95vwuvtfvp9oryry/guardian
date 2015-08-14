@@ -136,10 +136,9 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return Items.BREWING_STAND;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.BREWING_STAND;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.BREWING_STAND);
     }
 
     @Override
@@ -152,12 +151,6 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
     @Override
     public BlockState getStateFromMetadata(int i) {
         BlockState blockState = this.defaultState();
@@ -167,6 +160,12 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
         }
 
         return blockState;
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override

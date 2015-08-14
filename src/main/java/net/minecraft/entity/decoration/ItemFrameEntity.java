@@ -1,10 +1,13 @@
 package net.minecraft.entity.decoration;
 
+import com.google.common.base.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.FilledMapItem;
@@ -18,8 +21,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.map.SavedMapData;
 
 public class ItemFrameEntity extends DecorationEntity {
-    private static final int STACK = SyncedData.registerEntity(ItemFrameEntity.class);
-    private static final int ROTATION = SyncedData.registerEntity(ItemFrameEntity.class);
+    private static final DataAttribute<Optional<ItemStack>> STACK = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.ITEM_STACK);
+    private static final DataAttribute<Integer> ROTATION = SyncedData.registerSerializer(ItemFrameEntity.class, DataSerializers.INTEGER);
     private float setDropChance = 1.0F;
 
     public ItemFrameEntity(World world) {
@@ -33,8 +36,8 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(STACK, 5);
-        this.getSyncedData().register(ROTATION, Byte.valueOf((byte)0));
+        this.getSyncedData().register(STACK, Optional.absent());
+        this.getSyncedData().register(ROTATION, 0);
     }
 
     @Override
@@ -118,7 +121,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public ItemStack getDisplayItem() {
-        return this.getSyncedData().getItem(STACK);
+        return this.getSyncedData().get(STACK).orNull();
     }
 
     public void setDisplayItem(ItemStack itemStack) {
@@ -132,7 +135,7 @@ public class ItemFrameEntity extends DecorationEntity {
             itemStack.setItemFrame(this);
         }
 
-        this.getSyncedData().update(STACK, itemStack);
+        this.getSyncedData().set(STACK, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(STACK);
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
@@ -140,7 +143,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     public int rotation() {
-        return this.getSyncedData().getByte(ROTATION);
+        return this.getSyncedData().get(ROTATION);
     }
 
     public void setItemRotation(int i) {
@@ -148,7 +151,7 @@ public class ItemFrameEntity extends DecorationEntity {
     }
 
     private void setItemRotation(int i, boolean bl) {
-        this.getSyncedData().update(ROTATION, (byte)(i % 8));
+        this.getSyncedData().set(ROTATION, i % 8);
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }

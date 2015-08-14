@@ -306,7 +306,7 @@ public final class ItemStack {
     }
 
     public static boolean matchesItem(ItemStack itemStack, ItemStack itemStack2) {
-        if (itemStack == null && itemStack2 == null) {
+        if (itemStack == itemStack2) {
             return true;
         } else {
             return itemStack != null && itemStack2 != null ? itemStack.matchesItem(itemStack2) : false;

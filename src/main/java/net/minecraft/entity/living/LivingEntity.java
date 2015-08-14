@@ -26,6 +26,8 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTracker;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.AbstractEntityAttributeContainer;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -64,11 +66,11 @@ public abstract class LivingEntity extends Entity {
     private static final UUID SPRINTING_SPEED_MODIFIER_ID = UUID.fromString("662A6B8D-DA3E-4C1C-8813-96EA6097278D");
     private static final AttributeModifier SPRINTING_SPEED_MODIFIER = new AttributeModifier(SPRINTING_SPEED_MODIFIER_ID, "Sprinting speed boost", 0.3F, 2)
         .setSerialized(false);
-    protected static final int SHARED_FLAGS = SyncedData.registerEntity(LivingEntity.class);
-    private static final int HEALTH = SyncedData.registerEntity(LivingEntity.class);
-    private static final int EFFECT_PARTICLES_COLOR = SyncedData.registerEntity(LivingEntity.class);
-    private static final int EFFECT_PARTICLES_AMBIENT = SyncedData.registerEntity(LivingEntity.class);
-    private static final int STUCK_ARROWS = SyncedData.registerEntity(LivingEntity.class);
+    protected static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.BYTE);
+    private static final DataAttribute<Float> HEALTH = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.FLOAT);
+    private static final DataAttribute<Integer> EFFECT_PARTICLES_COLOR = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> EFFECT_PARTICLES_AMBIENT = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Integer> STUCK_ARROWS = SyncedData.registerSerializer(LivingEntity.class, DataSerializers.INTEGER);
     private AbstractEntityAttributeContainer attributes;
     private final DamageTracker damageTracker = new DamageTracker(this);
     private final Map<StatusEffect, StatusEffectInstance> statusEffects = Maps.newHashMap();
@@ -149,10 +151,10 @@ public abstract class LivingEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(SHARED_FLAGS, Integer.valueOf(0));
-        this.syncedData.register(EFFECT_PARTICLES_COLOR, Integer.valueOf(0));
-        this.syncedData.register(EFFECT_PARTICLES_AMBIENT, Byte.valueOf((byte)0));
-        this.syncedData.register(STUCK_ARROWS, Byte.valueOf((byte)0));
+        this.syncedData.register(SHARED_FLAGS, (byte)0);
+        this.syncedData.register(EFFECT_PARTICLES_COLOR, 0);
+        this.syncedData.register(EFFECT_PARTICLES_AMBIENT, false);
+        this.syncedData.register(STUCK_ARROWS, 0);
         this.syncedData.register(HEALTH, 1.0F);
     }
 
@@ -470,8 +472,8 @@ public abstract class LivingEntity extends Entity {
             this.effectsChanged = false;
         }
 
-        int i = this.syncedData.getInt(EFFECT_PARTICLES_COLOR);
-        boolean bl = this.syncedData.getByte(EFFECT_PARTICLES_AMBIENT) > 0;
+        int i = this.syncedData.get(EFFECT_PARTICLES_COLOR);
+        boolean bl = this.syncedData.get(EFFECT_PARTICLES_AMBIENT);
         if (i > 0) {
             boolean bl2 = false;
             if (!this.isInvisible()) {
@@ -508,8 +510,8 @@ public abstract class LivingEntity extends Entity {
             this.setInvisible(false);
         } else {
             Collection<StatusEffectInstance> collection = this.statusEffects.values();
-            this.syncedData.update(EFFECT_PARTICLES_AMBIENT, Byte.valueOf((byte)(areAllEffectsAmbient(collection) ? 1 : 0)));
-            this.syncedData.update(EFFECT_PARTICLES_COLOR, PotionItem.getColor(collection));
+            this.syncedData.set(EFFECT_PARTICLES_AMBIENT, areAllEffectsAmbient(collection));
+            this.syncedData.set(EFFECT_PARTICLES_COLOR, PotionItem.getColor(collection));
             this.setInvisible(this.hasStatusEffect(StatusEffects.INVISIBILITY));
         }
     }
@@ -525,8 +527,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void clearEffectParticles() {
-        this.syncedData.update(EFFECT_PARTICLES_AMBIENT, (byte)0);
-        this.syncedData.update(EFFECT_PARTICLES_COLOR, 0);
+        this.syncedData.set(EFFECT_PARTICLES_AMBIENT, false);
+        this.syncedData.set(EFFECT_PARTICLES_COLOR, 0);
     }
 
     public void clearStatusEffects() {
@@ -622,11 +624,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     public final float getHealth() {
-        return this.syncedData.getFloat(HEALTH);
+        return this.syncedData.get(HEALTH);
     }
 
     public void setHealth(float f) {
-        this.syncedData.update(HEALTH, MathHelper.clamp(f, 0.0F, this.getMaxHealth()));
+        this.syncedData.set(HEALTH, MathHelper.clamp(f, 0.0F, this.getMaxHealth()));
     }
 
     @Override
@@ -653,8 +655,20 @@ public abstract class LivingEntity extends Entity {
             f *= 0.75F;
         }
 
+        boolean bl = false;
+        if (f > 0.0F && this.bypassesShield(damageSource)) {
+            this.damageShield(f);
+            if (damageSource.isProjectile()) {
+                f = 0.0F;
+            } else {
+                f *= 0.33F;
+            }
+
+            bl = true;
+        }
+
         this.walkAnimationSpeed = 1.5F;
-        boolean bl = true;
+        boolean bl2 = true;
         if (this.invulnerableTimer > this.invulnerableTicks / 2.0F) {
             if (f <= this.lastDamageTaken) {
                 return false;
@@ -662,7 +676,7 @@ public abstract class LivingEntity extends Entity {
 
             this.applyDamage(damageSource, f - this.lastDamageTaken);
             this.lastDamageTaken = f;
-            bl = false;
+            bl2 = false;
         } else {
             this.lastDamageTaken = f;
             this.invulnerableTimer = this.invulnerableTicks;
@@ -689,9 +703,14 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        if (bl) {
-            this.world.doEntityEvent(this, (byte)2);
-            if (damageSource != DamageSource.DROWN) {
+        if (bl2) {
+            if (bl) {
+                this.world.doEntityEvent(this, (byte)29);
+            } else {
+                this.world.doEntityEvent(this, (byte)2);
+            }
+
+            if (damageSource != DamageSource.DROWN && (!bl || f > 0.0F)) {
                 this.markDamaged();
             }
 
@@ -712,19 +731,35 @@ public abstract class LivingEntity extends Entity {
 
         if (this.getHealth() <= 0.0F) {
             String string = this.getDeathSound();
-            if (bl && string != null) {
+            if (bl2 && string != null) {
                 this.playSound(string, this.getSoundVolume(), this.getSoundPitch());
             }
 
             this.die(damageSource);
         } else {
             String string2 = this.getHurtSound();
-            if (bl && string2 != null) {
+            if (bl2 && string2 != null) {
                 this.playSound(string2, this.getSoundVolume(), this.getSoundPitch());
             }
         }
 
         return true;
+    }
+
+    private boolean bypassesShield(DamageSource damageSource) {
+        if (!damageSource.bypassesArmor() && this.isBlockingWithShield()) {
+            Vec3d vec3d = damageSource.getPos();
+            if (vec3d != null) {
+                Vec3d vec3d2 = this.getRotationVec(1.0F);
+                Vec3d vec3d3 = vec3d.subtractFrom(new Vec3d(this.x, this.y, this.z)).normalize();
+                vec3d3 = new Vec3d(vec3d3.x, 0.0, vec3d3.z);
+                if (vec3d3.dot(vec3d2) < 0.0) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public void onBrokenItem(ItemStack itemStack) {
@@ -885,6 +920,9 @@ public abstract class LivingEntity extends Entity {
     protected void damageArmor(float f) {
     }
 
+    protected void damageShield(float f) {
+    }
+
     protected float getDamageAfterArmor(DamageSource damageSource, float f) {
         if (!damageSource.bypassesArmor()) {
             int i = 25 - this.getArmorProtection();
@@ -961,11 +999,11 @@ public abstract class LivingEntity extends Entity {
     }
 
     public final int getStuckArrows() {
-        return this.syncedData.getByte(STUCK_ARROWS);
+        return this.syncedData.get(STUCK_ARROWS);
     }
 
     public final void setStuckArrows(int i) {
-        this.syncedData.update(STUCK_ARROWS, (byte)i);
+        this.syncedData.set(STUCK_ARROWS, i);
     }
 
     private int getArmSwingDuration() {
@@ -987,6 +1025,11 @@ public abstract class LivingEntity extends Entity {
                     .sendPacket(this, new EntityAnimationS2CPacket(this, interactionHand == InteractionHand.MAIN_HAND ? 0 : 3));
             }
         }
+    }
+
+    @Override
+    protected void voidTick() {
+        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1011,14 +1054,9 @@ public abstract class LivingEntity extends Entity {
 
             this.setHealth(0.0F);
             this.die(DamageSource.GENERIC);
-        } else {
+        } else if (b != 29) {
             super.doEvent(b);
         }
-    }
-
-    @Override
-    protected void voidTick() {
-        this.takeDamage(DamageSource.OUT_OF_WORLD, 4.0F);
     }
 
     protected void updateArmSwing() {
@@ -1149,14 +1187,14 @@ public abstract class LivingEntity extends Entity {
         this.teleport(d, e, f);
     }
 
-    protected float getJumpStrength() {
-        return 0.42F;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    protected float getJumpStrength() {
+        return 0.42F;
     }
 
     protected void jump() {
@@ -1597,6 +1635,10 @@ public abstract class LivingEntity extends Entity {
         this.fallDistance = 0.0F;
     }
 
+    public void setJumping(boolean bl) {
+        this.jumping = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -1606,10 +1648,6 @@ public abstract class LivingEntity extends Entity {
         this.lerpYaw = g;
         this.lerpPitch = h;
         this.lerpSteps = i;
-    }
-
-    public void setJumping(boolean bl) {
-        this.jumping = bl;
     }
 
     public void sendPickup(Entity entity, int i) {
@@ -1650,10 +1688,6 @@ public abstract class LivingEntity extends Entity {
         return this.getRotationVector(g, h);
     }
 
-    public boolean isLocallyControlled() {
-        return !this.world.isClient;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getAttackAnimationProgress(float f) {
         float g = this.attackAnimationProgress - this.lastAttackAnimationProgress;
@@ -1662,6 +1696,10 @@ public abstract class LivingEntity extends Entity {
         }
 
         return this.lastAttackAnimationProgress + g * f;
+    }
+
+    public boolean isLocallyControlled() {
+        return !this.world.isClient;
     }
 
     @Override
@@ -1716,15 +1754,15 @@ public abstract class LivingEntity extends Entity {
         this.effectsChanged = true;
     }
 
-    public boolean isUsingItem() {
-        return (this.syncedData.getInt(SHARED_FLAGS) & 1) > 0;
-    }
-
     @Environment(EnvType.CLIENT)
     public abstract Arm getMainArm();
 
+    public boolean isUsingItem() {
+        return (this.syncedData.get(SHARED_FLAGS) & 1) > 0;
+    }
+
     public InteractionHand getHandInUse() {
-        return (this.syncedData.getInt(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+        return (this.syncedData.get(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
 
     protected void tickUsingItem() {
@@ -1755,15 +1793,15 @@ public abstract class LivingEntity extends Entity {
                     i |= 2;
                 }
 
-                this.syncedData.update(SHARED_FLAGS, i);
+                this.syncedData.set(SHARED_FLAGS, (byte)i);
             }
         }
     }
 
     @Override
-    public void onDataValueChanged(int i) {
-        super.onDataValueChanged(i);
-        if (i == SHARED_FLAGS && this.world.isClient) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        super.onDataValueChanged(dataAttribute);
+        if (dataAttribute == SHARED_FLAGS && this.world.isClient) {
             if (this.isUsingItem() && this.itemInUse == null) {
                 this.itemInUse = this.getItemInHand(this.getHandInUse());
                 if (this.itemInUse != null) {
@@ -1831,13 +1869,13 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
+    public int getItemInUseDuration() {
+        return this.itemInUseDuration;
+    }
+
     @Environment(EnvType.CLIENT)
     public ItemStack getItemInUse() {
         return this.itemInUse;
-    }
-
-    public int getItemInUseDuration() {
-        return this.itemInUseDuration;
     }
 
     public int getTicksUsingItem() {
@@ -1854,7 +1892,7 @@ public abstract class LivingEntity extends Entity {
 
     public void clearItemInUse() {
         if (!this.world.isClient) {
-            this.syncedData.update(SHARED_FLAGS, 0);
+            this.syncedData.set(SHARED_FLAGS, (byte)0);
         }
 
         this.itemInUse = null;

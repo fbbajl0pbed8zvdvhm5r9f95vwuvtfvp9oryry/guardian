@@ -18,6 +18,8 @@ import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -35,7 +37,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class OcelotEntity extends TameableEntity {
-    private static final int COLLAR_COLOR = SyncedData.registerEntity(OcelotEntity.class);
+    private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(OcelotEntity.class, DataSerializers.INTEGER);
     private FleeEntityGoal<PlayerEntity> fleeGoal;
     private TemptGoal temptGoal;
 
@@ -59,7 +61,7 @@ public class OcelotEntity extends TameableEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(COLLAR_COLOR, Byte.valueOf((byte)0));
+        this.syncedData.register(COLLAR_COLOR, 0);
     }
 
     @Override
@@ -177,7 +179,7 @@ public class OcelotEntity extends TameableEntity {
                 if (this.random.nextInt(3) == 0) {
                     this.setTamed(true);
                     this.setCatVariant(1 + this.world.random.nextInt(3));
-                    this.setOwnerName(playerEntity.getUuid().toString());
+                    this.setOwnerUuid(playerEntity.getUuid());
                     this.addTamingParticles(true);
                     this.sitGoal.setEnabledWithOwner(true);
                     this.world.doEntityEvent(this, (byte)7);
@@ -196,7 +198,7 @@ public class OcelotEntity extends TameableEntity {
     public OcelotEntity makeChild(PassiveEntity passiveEntity) {
         OcelotEntity ocelotEntity = new OcelotEntity(this.world);
         if (this.isTamed()) {
-            ocelotEntity.setOwnerName(this.getOwnerName());
+            ocelotEntity.setOwnerUuid(this.getOwnerUuid());
             ocelotEntity.setTamed(true);
             ocelotEntity.setCatVariant(this.getVariant());
         }
@@ -228,11 +230,11 @@ public class OcelotEntity extends TameableEntity {
     }
 
     public int getVariant() {
-        return this.syncedData.getByte(COLLAR_COLOR);
+        return this.syncedData.get(COLLAR_COLOR);
     }
 
     public void setCatVariant(int i) {
-        this.syncedData.update(COLLAR_COLOR, (byte)i);
+        this.syncedData.set(COLLAR_COLOR, i);
     }
 
     @Override

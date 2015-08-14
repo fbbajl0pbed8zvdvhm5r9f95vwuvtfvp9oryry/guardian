@@ -11,7 +11,7 @@ import net.minecraft.network.packet.Packet;
 
 public class EntityDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int id;
-    private List<SyncedData.Entry> dataEntries;
+    private List<SyncedData.Entry<?>> dataEntries;
 
     public EntityDataS2CPacket() {
     }
@@ -42,7 +42,7 @@ public class EntityDataS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public List<SyncedData.Entry> getDataEntries() {
+    public List<SyncedData.Entry<?>> getDataEntries() {
         return this.dataEntries;
     }
 

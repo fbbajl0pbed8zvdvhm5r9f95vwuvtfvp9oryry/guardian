@@ -20,7 +20,7 @@ public class ControlsListWidget extends EntryListWidget {
     private int maxKeyNameLength = 0;
 
     public ControlsListWidget(ControlsOptionsScreen controlsOptionsScreen, Minecraft minecraft) {
-        super(minecraft, controlsOptionsScreen.width, controlsOptionsScreen.height, 63, controlsOptionsScreen.height - 32, 20);
+        super(minecraft, controlsOptionsScreen.width + 45, controlsOptionsScreen.height, 63, controlsOptionsScreen.height - 32, 20);
         this.parent = controlsOptionsScreen;
         this.minecraft = minecraft;
         KeyBinding[] keyBindings = ArrayUtils.clone(minecraft.options.keyBindings);

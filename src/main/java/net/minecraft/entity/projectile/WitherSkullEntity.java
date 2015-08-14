@@ -5,6 +5,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -17,7 +19,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
 
 public class WitherSkullEntity extends ProjectileEntity {
-    private static final int CHARGED = SyncedData.registerEntity(WitherSkullEntity.class);
+    private static final DataAttribute<Boolean> CHARGED = SyncedData.registerSerializer(WitherSkullEntity.class, DataSerializers.BOOLEAN);
 
     public WitherSkullEntity(World world) {
         super(world);
@@ -103,15 +105,15 @@ public class WitherSkullEntity extends ProjectileEntity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(CHARGED, Byte.valueOf((byte)0));
+        this.syncedData.register(CHARGED, false);
     }
 
     public boolean isCharged() {
-        return this.syncedData.getByte(CHARGED) == 1;
+        return this.syncedData.get(CHARGED);
     }
 
     public void setCharged(boolean bl) {
-        this.syncedData.update(CHARGED, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.set(CHARGED, bl);
     }
 
     @Override

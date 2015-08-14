@@ -43,9 +43,8 @@ public class Leaves2Block extends AbstractLeavesBlock {
     }
 
     @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
-        return blockState.getBlock().getMetadataFromState(blockState) & 3;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this, blockState.getBlock().getMetadataFromState(blockState) & 3);
     }
 
     @Environment(EnvType.CLIENT)

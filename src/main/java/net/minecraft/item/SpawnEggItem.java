@@ -31,7 +31,6 @@ import net.minecraft.world.World;
 
 public class SpawnEggItem extends Item {
     public SpawnEggItem() {
-        this.setHasCustomData(true);
         this.setCreativeModeTab(CreativeModeTab.MISC);
     }
 
@@ -201,13 +200,18 @@ public class SpawnEggItem extends Item {
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         for (Entities.SpawnEggData spawnEggData : Entities.SPAWN_EGG_DATA.values()) {
             ItemStack itemStack = new ItemStack(item, 1);
-            NbtCompound nbtCompound = new NbtCompound();
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.putString("id", spawnEggData.id);
-            nbtCompound.put("EntityTag", nbtCompound2);
-            itemStack.setNbt(nbtCompound);
+            writeTypeToNbt(itemStack, spawnEggData.id);
             list.add(itemStack);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void writeTypeToNbt(ItemStack itemStack, String string) {
+        NbtCompound nbtCompound = itemStack.hasNbt() ? itemStack.getNbt() : new NbtCompound();
+        NbtCompound nbtCompound2 = new NbtCompound();
+        nbtCompound2.putString("id", string);
+        nbtCompound.put("EntityTag", nbtCompound2);
+        itemStack.setNbt(nbtCompound);
     }
 
     public static String readTypeFromNbt(ItemStack itemStack) {

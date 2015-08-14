@@ -30,7 +30,6 @@ public class Vec3d {
         this(vec3i.getX(), vec3i.getY(), vec3i.getZ());
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3d subtractFrom(Vec3d vec3d) {
         return new Vec3d(vec3d.x - this.x, vec3d.y - this.y, vec3d.z - this.z);
     }

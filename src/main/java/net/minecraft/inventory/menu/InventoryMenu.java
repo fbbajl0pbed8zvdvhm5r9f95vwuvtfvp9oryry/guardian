@@ -286,7 +286,7 @@ public abstract class InventoryMenu {
                 int s = -1;
                 if (!bl) {
                     s = playerInventory.getEmptySlot();
-                    bl |= s > -1;
+                    bl |= s != -1;
                 }
 
                 if (inventorySlot5.hasItem() && bl) {

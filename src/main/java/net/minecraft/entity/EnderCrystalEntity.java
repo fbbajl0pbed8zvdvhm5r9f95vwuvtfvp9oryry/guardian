@@ -1,17 +1,25 @@
 package net.minecraft.entity;
 
+import com.google.common.base.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.TheEndDimension;
 import net.minecraft.world.dimension.end.DragonFight;
 
 public class EnderCrystalEntity extends Entity {
+    private static final DataAttribute<Optional<BlockPos>> BEAM_TARGET = SyncedData.registerSerializer(
+        EnderCrystalEntity.class, DataSerializers.OPTIONAL_BLOCK_POS
+    );
     public int renderTicks;
 
     public EnderCrystalEntity(World world) {
@@ -34,6 +42,7 @@ public class EnderCrystalEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
+        this.getSyncedData().register(BEAM_TARGET, Optional.absent());
     }
 
     @Override
@@ -52,10 +61,16 @@ public class EnderCrystalEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
+        if (this.getBeamTarget() != null) {
+            nbtCompound.put("BeamTarget", NbtUtils.writeBlockPos(this.getBeamTarget()));
+        }
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
+        if (nbtCompound.contains("BeamTarget", 10)) {
+            this.setBeamTarget(NbtUtils.readBlockPos(nbtCompound.getCompound("BeamTarget")));
+        }
     }
 
     @Override
@@ -88,6 +103,20 @@ public class EnderCrystalEntity extends Entity {
         }
 
         return true;
+    }
+
+    public void setBeamTarget(BlockPos blockPos) {
+        this.getSyncedData().set(BEAM_TARGET, Optional.fromNullable(blockPos));
+    }
+
+    public BlockPos getBeamTarget() {
+        return this.getSyncedData().get(BEAM_TARGET).orNull();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double d) {
+        return super.shouldRender(d) || this.getBeamTarget() != null;
     }
 }
 

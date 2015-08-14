@@ -22,6 +22,8 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -41,6 +43,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
@@ -113,11 +116,11 @@ public abstract class Entity implements CommandSource {
     protected boolean firstTick;
     protected boolean immuneToFire;
     protected SyncedData syncedData;
-    private static final int SHARED_FLAGS = SyncedData.registerEntity(Entity.class);
-    private static final int BREATH = SyncedData.registerEntity(Entity.class);
-    private static final int CUSTOM_NAME = SyncedData.registerEntity(Entity.class);
-    private static final int CUSTOM_NAME_VISIBLE = SyncedData.registerEntity(Entity.class);
-    private static final int SILENT = SyncedData.registerEntity(Entity.class);
+    private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(Entity.class, DataSerializers.BYTE);
+    private static final DataAttribute<Integer> BREATH = SyncedData.registerSerializer(Entity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<String> CUSTOM_NAME = SyncedData.registerSerializer(Entity.class, DataSerializers.STRING);
+    private static final DataAttribute<Boolean> CUSTOM_NAME_VISIBLE = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> SILENT = SyncedData.registerSerializer(Entity.class, DataSerializers.BOOLEAN);
     private double ridingEntityPitchDelta;
     private double ridingEntityYawDelta;
     public boolean inChunk;
@@ -145,6 +148,7 @@ public abstract class Entity implements CommandSource {
     private final List<ItemStack> EMPTY_LIST;
     protected boolean isGlowing;
     private final Set<String> commandTags;
+    private boolean teleported;
 
     public Entity(World world) {
         this.networkId = nextNetworkId++;
@@ -167,11 +171,11 @@ public abstract class Entity implements CommandSource {
         }
 
         this.syncedData = new SyncedData(this);
-        this.syncedData.register(SHARED_FLAGS, Byte.valueOf((byte)0));
-        this.syncedData.register(BREATH, Short.valueOf((short)300));
-        this.syncedData.register(CUSTOM_NAME_VISIBLE, Byte.valueOf((byte)0));
+        this.syncedData.register(SHARED_FLAGS, (byte)0);
+        this.syncedData.register(BREATH, 300);
+        this.syncedData.register(CUSTOM_NAME_VISIBLE, false);
         this.syncedData.register(CUSTOM_NAME, "");
-        this.syncedData.register(SILENT, Byte.valueOf((byte)0));
+        this.syncedData.register(SILENT, false);
         this.registerSyncedData();
     }
 
@@ -738,11 +742,11 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean isSilent() {
-        return this.syncedData.getByte(SILENT) == 1;
+        return this.syncedData.get(SILENT);
     }
 
     public void setSilent(boolean bl) {
-        this.syncedData.update(SILENT, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.set(SILENT, bl);
     }
 
     protected boolean makesSteps() {
@@ -1601,24 +1605,24 @@ public abstract class Entity implements CommandSource {
     }
 
     protected boolean getFlag(int i) {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 1 << i) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 1 << i) != 0;
     }
 
     protected void setFlag(int i, boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
+        byte b = this.syncedData.get(SHARED_FLAGS);
         if (bl) {
-            this.syncedData.update(SHARED_FLAGS, (byte)(b | 1 << i));
+            this.syncedData.set(SHARED_FLAGS, (byte)(b | 1 << i));
         } else {
-            this.syncedData.update(SHARED_FLAGS, (byte)(b & ~(1 << i)));
+            this.syncedData.set(SHARED_FLAGS, (byte)(b & ~(1 << i)));
         }
     }
 
     public int getBreath() {
-        return this.syncedData.getShort(BREATH);
+        return this.syncedData.get(BREATH);
     }
 
     public void setBreath(int i) {
-        this.syncedData.update(BREATH, (short)i);
+        this.syncedData.set(BREATH, i);
     }
 
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
@@ -1788,32 +1792,47 @@ public abstract class Entity implements CommandSource {
             this.removed = false;
             this.world.profiler.push("reposition");
             if (blockPos == null) {
-                minecraftServer.getPlayerManager().changeDimension(this, j, serverWorld, serverWorld2);
-            } else {
-                serverWorld.tickEntity(this, false);
+                if (i == 1) {
+                    blockPos = serverWorld2.getForcedSpawnPoint();
+                } else {
+                    double d = this.x;
+                    double e = this.z;
+                    double f = 8.0;
+                    if (i == -1) {
+                        d = MathHelper.clamp(d / f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                        e = MathHelper.clamp(e / f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                    } else if (i == 0) {
+                        d = MathHelper.clamp(d * f, serverWorld2.getWorldBorder().getMinX() + 16.0, serverWorld2.getWorldBorder().getMaxX() - 16.0);
+                        e = MathHelper.clamp(e * f, serverWorld2.getWorldBorder().getMinZ() + 16.0, serverWorld2.getWorldBorder().getMaxZ() - 16.0);
+                    }
+
+                    d = MathHelper.clamp((int)d, -29999872, 29999872);
+                    e = MathHelper.clamp((int)e, -29999872, 29999872);
+                    float g = this.yaw;
+                    this.setPositionAndAngles(d, this.y, e, 90.0F, 0.0F);
+                    PortalForcer portalForcer = serverWorld2.getPortalForcer();
+                    portalForcer.findNetherPortal(this, g);
+                    blockPos = new BlockPos(this);
+                }
             }
 
+            serverWorld.tickEntity(this, false);
             this.world.profiler.swap("reloading");
             Entity entity = Entities.createSilently(Entities.getKey(this), serverWorld2);
             if (entity != null) {
                 entity.copyNbtFrom(this);
-                if (blockPos != null) {
-                    entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
-                    boolean bl = entity.teleporting;
-                    entity.teleporting = true;
-                    serverWorld2.addEntity(entity);
-                    entity.teleporting = bl;
-                    serverWorld2.tickEntity(entity, false);
-                }
-
                 if (j == 1 && i == 1) {
-                    BlockPos blockPos2 = this.world.getSurfaceHeight(serverWorld2.getSpawnPoint());
+                    BlockPos blockPos2 = serverWorld2.getSurfaceHeight(serverWorld2.getSpawnPoint());
                     entity.refreshPositionAndAngles(blockPos2, entity.yaw, entity.pitch);
+                } else {
+                    entity.refreshPositionAndAngles(blockPos, entity.yaw, entity.pitch);
                 }
 
-                if (blockPos == null) {
-                    serverWorld2.addEntity(entity);
-                }
+                boolean bl = entity.teleporting;
+                entity.teleporting = true;
+                serverWorld2.addEntity(entity);
+                entity.teleporting = bl;
+                serverWorld2.tickEntity(entity, false);
             }
 
             this.removed = true;
@@ -1906,30 +1925,32 @@ public abstract class Entity implements CommandSource {
     }
 
     public void setCustomName(String string) {
-        this.syncedData.update(CUSTOM_NAME, string);
+        this.syncedData.set(CUSTOM_NAME, string);
     }
 
     public String getCustomName() {
-        return this.syncedData.getString(CUSTOM_NAME);
+        return this.syncedData.get(CUSTOM_NAME);
     }
 
     public boolean hasCustomName() {
-        return !this.syncedData.getString(CUSTOM_NAME).isEmpty();
+        return !this.syncedData.get(CUSTOM_NAME).isEmpty();
     }
 
     public void setCustomNameVisible(boolean bl) {
-        this.syncedData.update(CUSTOM_NAME_VISIBLE, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.set(CUSTOM_NAME_VISIBLE, bl);
     }
 
     public boolean isCustomNameVisible() {
-        return this.syncedData.getByte(CUSTOM_NAME_VISIBLE) == 1;
+        return this.syncedData.get(CUSTOM_NAME_VISIBLE);
     }
 
     public void teleport(double d, double e, double f) {
+        this.teleported = true;
         this.setPositionAndAngles(d, e, f, this.yaw, this.pitch);
+        this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(int i) {
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     @Environment(EnvType.CLIENT)
@@ -2078,6 +2099,12 @@ public abstract class Entity implements CommandSource {
 
     public boolean requireOpForPlacingWithNbt() {
         return false;
+    }
+
+    public boolean resetTeleported() {
+        boolean bl = this.teleported;
+        this.teleported = false;
+        return bl;
     }
 }
 

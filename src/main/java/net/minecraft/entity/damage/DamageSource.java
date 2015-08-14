@@ -8,6 +8,7 @@ import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.explosion.Explosion;
 
 public class DamageSource {
@@ -190,6 +191,10 @@ public class DamageSource {
     public boolean isCreativePlayer() {
         Entity entity = this.getAttacker();
         return entity instanceof PlayerEntity && ((PlayerEntity)entity).abilities.creativeMode;
+    }
+
+    public Vec3d getPos() {
+        return null;
     }
 }
 

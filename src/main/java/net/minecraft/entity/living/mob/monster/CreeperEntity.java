@@ -13,6 +13,8 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -26,9 +28,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class CreeperEntity extends MonsterEntity {
-    private static final int FUSE_SPEED = SyncedData.registerEntity(CreeperEntity.class);
-    private static final int CHARGED = SyncedData.registerEntity(CreeperEntity.class);
-    private static final int IGNITED = SyncedData.registerEntity(CreeperEntity.class);
+    private static final DataAttribute<Integer> FUSE_SPEED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> CHARGED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> IGNITED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.BOOLEAN);
     private int lastFuse;
     private int fuse;
     private int fuseTime = 30;
@@ -71,15 +73,15 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(FUSE_SPEED, Byte.valueOf((byte)-1));
-        this.syncedData.register(CHARGED, Byte.valueOf((byte)0));
-        this.syncedData.register(IGNITED, Byte.valueOf((byte)0));
+        this.syncedData.register(FUSE_SPEED, -1);
+        this.syncedData.register(CHARGED, false);
+        this.syncedData.register(IGNITED, false);
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        if (this.syncedData.getByte(CHARGED) == 1) {
+        if (this.syncedData.get(CHARGED)) {
             nbtCompound.putBoolean("powered", true);
         }
 
@@ -91,7 +93,7 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.syncedData.update(CHARGED, (byte)(nbtCompound.getBoolean("powered") ? 1 : 0));
+        this.syncedData.set(CHARGED, nbtCompound.getBoolean("powered"));
         if (nbtCompound.contains("Fuse", 99)) {
             this.fuseTime = nbtCompound.getShort("Fuse");
         }
@@ -165,7 +167,7 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean isCharged() {
-        return this.syncedData.getByte(CHARGED) == 1;
+        return this.syncedData.get(CHARGED);
     }
 
     @Environment(EnvType.CLIENT)
@@ -179,17 +181,17 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public int getFuseDirection() {
-        return this.syncedData.getByte(FUSE_SPEED);
+        return this.syncedData.get(FUSE_SPEED);
     }
 
     public void setFuseDirection(int i) {
-        this.syncedData.update(FUSE_SPEED, (byte)i);
+        this.syncedData.set(FUSE_SPEED, i);
     }
 
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
         super.struckByLightning(lightningBoltEntity);
-        this.syncedData.update(CHARGED, (byte)1);
+        this.syncedData.set(CHARGED, true);
     }
 
     @Override
@@ -217,11 +219,11 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     public boolean getIgnited() {
-        return this.syncedData.getByte(IGNITED) != 0;
+        return this.syncedData.get(IGNITED);
     }
 
     public void setIgnited() {
-        this.syncedData.update(IGNITED, (byte)1);
+        this.syncedData.set(IGNITED, true);
     }
 
     public boolean shouldDropMobHead() {

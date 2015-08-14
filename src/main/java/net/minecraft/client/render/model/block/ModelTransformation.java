@@ -60,9 +60,9 @@ public class ModelTransformation {
             Vector3f vector3f = this.deserializeVector3f(jsonObject, "rotation", DEFAULT_ROTATION);
             Vector3f vector3f2 = this.deserializeVector3f(jsonObject, "translation", DEFAULT_TRANSLATION);
             vector3f2.scale(0.0625F);
-            vector3f2.x = MathHelper.clamp(vector3f2.x, -1.5F, 1.5F);
-            vector3f2.y = MathHelper.clamp(vector3f2.y, -1.5F, 1.5F);
-            vector3f2.z = MathHelper.clamp(vector3f2.z, -1.5F, 1.5F);
+            vector3f2.x = MathHelper.clamp(vector3f2.x, -5.0F, 5.0F);
+            vector3f2.y = MathHelper.clamp(vector3f2.y, -5.0F, 5.0F);
+            vector3f2.z = MathHelper.clamp(vector3f2.z, -5.0F, 5.0F);
             Vector3f vector3f3 = this.deserializeVector3f(jsonObject, "scale", DEFAULT_SCALE);
             vector3f3.x = MathHelper.clamp(vector3f3.x, -4.0F, 4.0F);
             vector3f3.y = MathHelper.clamp(vector3f3.y, -4.0F, 4.0F);

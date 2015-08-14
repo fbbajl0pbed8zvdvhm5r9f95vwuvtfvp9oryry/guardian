@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
@@ -188,10 +186,9 @@ public class CauldronBlock extends Block {
         return Items.CAULDRON;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.CAULDRON;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.CAULDRON);
     }
 
     @Override

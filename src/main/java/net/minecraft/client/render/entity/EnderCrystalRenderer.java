@@ -2,11 +2,13 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.block.entity.EnderCrystalModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -28,11 +30,26 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
         j = j * j + j;
         this.model.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
         GlStateManager.popMatrix();
+        BlockPos blockPos = enderCrystalEntity.getBeamTarget();
+        if (blockPos != null) {
+            this.bindTexture(EnderDragonRenderer.ENDER_CRYSTAL_BEAM_LOCATION);
+            float k = blockPos.getX() + 0.5F;
+            float l = blockPos.getY() + 0.5F;
+            float m = blockPos.getZ() + 0.5F;
+            EnderDragonRenderer.renderCrystalBeam(
+                d, e, f, h, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, enderCrystalEntity.renderTicks, k, l, m
+            );
+        }
+
         super.render(enderCrystalEntity, d, e, f, g, h);
     }
 
     protected Identifier getTextureLocation(EnderCrystalEntity enderCrystalEntity) {
         return ENDER_CRYSTAL_LOCATION;
+    }
+
+    public boolean shouldRender(EnderCrystalEntity enderCrystalEntity, Culler culler, double d, double e, double f) {
+        return super.shouldRender(enderCrystalEntity, culler, d, e, f) || enderCrystalEntity.getBeamTarget() != null;
     }
 }
 

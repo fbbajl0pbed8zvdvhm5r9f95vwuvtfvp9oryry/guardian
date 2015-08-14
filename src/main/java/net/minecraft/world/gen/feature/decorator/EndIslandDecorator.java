@@ -30,7 +30,7 @@ public class EndIslandDecorator extends FeatureDecorator {
         for (EndPillarFeature.Instance instance : instances) {
             if (instance.isCenterInsideChunk(this.pos)) {
                 this.pillarFeature.prime(instance);
-                this.pillarFeature.place(this.world, this.random, this.world.getHeight(new BlockPos(instance.getCenterX(), 0, instance.getCenterZ())));
+                this.pillarFeature.place(this.world, this.random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
             }
         }
     }
@@ -54,7 +54,10 @@ public class EndIslandDecorator extends FeatureDecorator {
                 int j = (int)(42.0 * Math.cos(2.0 * (-Math.PI + (Math.PI / 10) * i)));
                 int k = (int)(42.0 * Math.sin(2.0 * (-Math.PI + (Math.PI / 10) * i)));
                 int l = list.get(i);
-                instances[i] = new EndPillarFeature.Instance(j, k, 2 + l / 3, 12 + l * 3, l > 5);
+                int m = 2 + l / 3;
+                int n = 76 + l * 3;
+                boolean bl = l > 5;
+                instances[i] = new EndPillarFeature.Instance(j, k, m, n, bl);
             }
 
             return instances;

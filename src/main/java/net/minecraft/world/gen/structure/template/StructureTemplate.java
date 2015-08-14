@@ -219,9 +219,7 @@ public class StructureTemplate {
                 nbtList.addElement(new NbtDouble(vec3d2.y));
                 nbtList.addElement(new NbtDouble(vec3d2.z));
                 nbtCompound.put("Pos", nbtList);
-                UUID uUID = UUID.randomUUID();
-                nbtCompound.putLong("UUIDMost", uUID.getMostSignificantBits());
-                nbtCompound.putLong("UUIDLeast", uUID.getLeastSignificantBits());
+                nbtCompound.putUuid("UUID", UUID.randomUUID());
 
                 Entity entity;
                 try {

@@ -25,6 +25,8 @@ import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
@@ -81,10 +83,10 @@ import net.minecraft.world.WorldSettings;
 import net.minecraft.world.village.trade.Trader;
 
 public abstract class PlayerEntity extends LivingEntity {
-    private static final int ABSORPTION_AMOUNT = SyncedData.registerEntity(PlayerEntity.class);
-    private static final int SCORE = SyncedData.registerEntity(PlayerEntity.class);
-    protected static final int MODEL_PARTS = SyncedData.registerEntity(PlayerEntity.class);
-    protected static final int MAIN_ARM = SyncedData.registerEntity(PlayerEntity.class);
+    private static final DataAttribute<Float> ABSORPTION_AMOUNT = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.FLOAT);
+    private static final DataAttribute<Integer> SCORE = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.INTEGER);
+    protected static final DataAttribute<Byte> MODEL_PARTS = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.BYTE);
+    protected static final DataAttribute<Byte> MAIN_ARM = SyncedData.registerSerializer(PlayerEntity.class, DataSerializers.BYTE);
     public PlayerInventory inventory = new PlayerInventory(this);
     private EnderChestInventory enderchest = new EnderChestInventory();
     public InventoryMenu playerMenu;
@@ -145,9 +147,9 @@ public abstract class PlayerEntity extends LivingEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.syncedData.register(ABSORPTION_AMOUNT, 0.0F);
-        this.syncedData.register(SCORE, Integer.valueOf(0));
-        this.syncedData.register(MODEL_PARTS, Byte.valueOf((byte)0));
-        this.syncedData.register(MAIN_ARM, Byte.valueOf((byte)1));
+        this.syncedData.register(SCORE, 0);
+        this.syncedData.register(MODEL_PARTS, (byte)0);
+        this.syncedData.register(MAIN_ARM, (byte)1);
     }
 
     @Override
@@ -406,16 +408,16 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public int getScore() {
-        return this.syncedData.getInt(SCORE);
+        return this.syncedData.get(SCORE);
     }
 
     public void setScore(int i) {
-        this.syncedData.update(SCORE, i);
+        this.syncedData.set(SCORE, i);
     }
 
     public void addToScore(int i) {
         int j = this.getScore();
-        this.syncedData.update(SCORE, j + i);
+        this.syncedData.set(SCORE, j + i);
     }
 
     @Override
@@ -642,7 +644,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 111);
+        nbtCompound.putInt("DataVersion", 112);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -725,6 +727,24 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
+    protected void damageShield(float f) {
+        if (f > 0.0F && this.itemInUse != null && this.itemInUse.getItem() == Items.SHIELD) {
+            int i = 1 + MathHelper.floor(f);
+            this.itemInUse.takeDamageAndBreak(i, this);
+            if (this.itemInUse.size == 0) {
+                InteractionHand interactionHand = this.getHandInUse();
+                if (interactionHand == InteractionHand.MAIN_HAND) {
+                    this.setEquipment(EquipmentSlot.MAIN_HAND, null);
+                } else {
+                    this.setEquipment(EquipmentSlot.OFF_HAND, null);
+                }
+
+                this.itemInUse = null;
+            }
+        }
+    }
+
+    @Override
     public int getArmorProtection() {
         return this.inventory.getArmorProtection();
     }
@@ -744,10 +764,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     protected void applyDamage(DamageSource damageSource, float f) {
         if (!this.isInvulnerable(damageSource)) {
-            if (!damageSource.bypassesArmor() && this.isBlockingWithShield() && f > 0.0F) {
-                f = (1.0F + f) * 0.5F;
-            }
-
             f = this.getDamageAfterArmor(damageSource, f);
             f = this.getDamageAfterEffectsAndEnchantments(damageSource, f);
             float g = f;
@@ -812,7 +828,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
                 return InteractionResult.PASS;
             } else {
-                if (itemStack != null && itemStack == this.getItemInMainHand()) {
+                if (itemStack != null && itemStack == this.getItemInHand(interactionHand)) {
                     if (itemStack.size <= 0 && !this.abilities.creativeMode) {
                         this.setItemInHand(interactionHand, null);
                     } else if (itemStack.size < itemStack2.size && this.abilities.creativeMode) {
@@ -947,10 +963,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public void addEnchantedCritParticles(Entity entity) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public void remove() {
         super.remove();
@@ -960,18 +972,22 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public boolean isInWall() {
         return !this.sleeping && super.isInWall();
     }
 
+    public GameProfile getGameProfile() {
+        return this.profile;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isLocal() {
         return false;
-    }
-
-    public GameProfile getGameProfile() {
-        return this.profile;
     }
 
     public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
@@ -1105,6 +1121,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1124,21 +1145,16 @@ public abstract class PlayerEntity extends LivingEntity {
         return 0.0F;
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     public boolean isSleepingLongEnough() {
         return this.sleeping && this.sleepingTime >= 100;
+    }
+
+    public void addMessage(Text text) {
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
-    }
-
-    public void addMessage(Text text) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1417,12 +1433,6 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
-    }
-
     public void copyFrom(PlayerEntity playerEntity, boolean bl) {
         if (bl) {
             this.inventory.copy(playerEntity.inventory);
@@ -1445,7 +1455,13 @@ public abstract class PlayerEntity extends LivingEntity {
 
         this.enchantmentTableSeed = playerEntity.enchantmentTableSeed;
         this.enderchest = playerEntity.enderchest;
-        this.getSyncedData().update(MODEL_PARTS, playerEntity.getSyncedData().getByte(MODEL_PARTS));
+        this.getSyncedData().set(MODEL_PARTS, playerEntity.getSyncedData().get(MODEL_PARTS));
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
     }
 
     @Override
@@ -1500,6 +1516,8 @@ public abstract class PlayerEntity extends LivingEntity {
         return Arrays.asList(this.inventory.armor);
     }
 
+    public abstract boolean isSpectator();
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
@@ -1514,8 +1532,6 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
-
-    public abstract boolean isSpectator();
 
     @Override
     public boolean hasLiquidCollision() {
@@ -1560,12 +1576,12 @@ public abstract class PlayerEntity extends LivingEntity {
             f = 0.0F;
         }
 
-        this.getSyncedData().update(ABSORPTION_AMOUNT, f);
+        this.getSyncedData().set(ABSORPTION_AMOUNT, f);
     }
 
     @Override
     public float getAbsorption() {
-        return this.getSyncedData().getFloat(ABSORPTION_AMOUNT);
+        return this.getSyncedData().get(ABSORPTION_AMOUNT);
     }
 
     public static UUID getUuid(GameProfile gameProfile) {
@@ -1590,14 +1606,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
+    }
+
     @Override
     public boolean sendCommandSuccessToOps() {
         return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
-    }
-
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().getByte(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Override
@@ -1654,11 +1670,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.getByte(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1669,8 +1680,13 @@ public abstract class PlayerEntity extends LivingEntity {
         this.reducedDebugInfo = bl;
     }
 
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    }
+
     public void setMainArm(Arm arm) {
-        this.syncedData.update(MAIN_ARM, (byte)(arm == Arm.LEFT ? 0 : 1));
+        this.syncedData.set(MAIN_ARM, (byte)(arm == Arm.LEFT ? 0 : 1));
     }
 
     public enum ChatVisibility {

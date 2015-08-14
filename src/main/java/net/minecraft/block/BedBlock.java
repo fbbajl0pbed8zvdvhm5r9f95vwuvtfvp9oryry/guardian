@@ -197,10 +197,9 @@ public class BedBlock extends HorizontalFacingBlock {
         return BlockLayer.CUTOUT;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.BED;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.BED);
     }
 
     @Override

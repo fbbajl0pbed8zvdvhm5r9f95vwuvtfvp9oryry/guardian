@@ -196,6 +196,7 @@ public class Items {
     public static final Item PRISMARINE_SHARD;
     public static final Item PRISMARINE_CRYSTALS;
     public static final Item BANNER;
+    public static final Item SHIELD;
     public static final Item CHORUS_FRUIT;
     public static final Item CHORUS_FRUIT_POPPED;
     public static final Item BEETROOT_SEEDS;
@@ -408,6 +409,7 @@ public class Items {
         PRISMARINE_SHARD = getOrThrow("prismarine_shard");
         PRISMARINE_CRYSTALS = getOrThrow("prismarine_crystals");
         BANNER = getOrThrow("banner");
+        SHIELD = getOrThrow("shield");
         CHORUS_FRUIT = getOrThrow("chorus_fruit");
         CHORUS_FRUIT_POPPED = getOrThrow("chorus_fruit_popped");
         BEETROOT_SEEDS = getOrThrow("beetroot_seeds");

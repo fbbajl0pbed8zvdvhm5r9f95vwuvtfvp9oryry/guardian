@@ -17,6 +17,8 @@ import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.decoration.DecorationEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
@@ -49,7 +51,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public abstract class MobEntity extends LivingEntity {
-    private static final int SHARED_FLAGS = SyncedData.registerEntity(MobEntity.class);
+    private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(MobEntity.class, DataSerializers.BYTE);
     public int ambientSoundDelay;
     protected int xpDrop;
     private LookControl lookControl;
@@ -143,7 +145,7 @@ public abstract class MobEntity extends LivingEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SHARED_FLAGS, Byte.valueOf((byte)0));
+        this.syncedData.register(SHARED_FLAGS, (byte)0);
     }
 
     public int getAmbientSoundInterval() {
@@ -309,8 +311,8 @@ public abstract class MobEntity extends LivingEntity {
         if (this.leashHolder != null) {
             NbtCompound nbtCompound4 = new NbtCompound();
             if (this.leashHolder instanceof LivingEntity) {
-                nbtCompound4.putLong("UUIDMost", this.leashHolder.getUuid().getMostSignificantBits());
-                nbtCompound4.putLong("UUIDLeast", this.leashHolder.getUuid().getLeastSignificantBits());
+                UUID uUID = this.leashHolder.getUuid();
+                nbtCompound4.putUuid("UUID", uUID);
             } else if (this.leashHolder instanceof DecorationEntity) {
                 BlockPos blockPos = ((DecorationEntity)this.leashHolder).getBlockPos();
                 nbtCompound4.putInt("X", blockPos.getX());
@@ -925,8 +927,8 @@ public abstract class MobEntity extends LivingEntity {
 
     private void readLeashNbt() {
         if (this.leashed && this.leashNbt != null) {
-            if (this.leashNbt.contains("UUIDMost", 4) && this.leashNbt.contains("UUIDLeast", 4)) {
-                UUID uUID = new UUID(this.leashNbt.getLong("UUIDMost"), this.leashNbt.getLong("UUIDLeast"));
+            if (this.leashNbt.hasUuid("UUID")) {
+                UUID uUID = this.leashNbt.getUuid("UUID");
 
                 for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(10.0, 10.0, 10.0))) {
                     if (livingEntity.getUuid().equals(uUID)) {
@@ -990,21 +992,21 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public void setNoAi(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        this.syncedData.update(SHARED_FLAGS, bl ? (byte)(b | 1) : (byte)(b & -2));
+        byte b = this.syncedData.get(SHARED_FLAGS);
+        this.syncedData.set(SHARED_FLAGS, bl ? (byte)(b | 1) : (byte)(b & -2));
     }
 
     public void setLeftHanded(boolean bl) {
-        byte b = this.syncedData.getByte(SHARED_FLAGS);
-        this.syncedData.update(SHARED_FLAGS, bl ? (byte)(b | 2) : (byte)(b & -3));
+        byte b = this.syncedData.get(SHARED_FLAGS);
+        this.syncedData.set(SHARED_FLAGS, bl ? (byte)(b | 2) : (byte)(b & -3));
     }
 
     public boolean isNoAi() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 1) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 1) != 0;
     }
 
     public boolean isLeftHanded() {
-        return (this.syncedData.getByte(SHARED_FLAGS) & 2) != 0;
+        return (this.syncedData.get(SHARED_FLAGS) & 2) != 0;
     }
 
     @Environment(EnvType.CLIENT)

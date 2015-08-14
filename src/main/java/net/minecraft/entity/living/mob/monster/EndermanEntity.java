@@ -23,6 +23,8 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -46,9 +48,9 @@ public class EndermanEntity extends MonsterEntity {
         .setSerialized(false);
     private static final Set<Block> HOLDABLE_BLOCKS = Sets.newIdentityHashSet();
     private static final BlockState AIR = Blocks.AIR.defaultState();
-    private static final int CARRIED_BLOCK = SyncedData.registerEntity(EndermanEntity.class);
-    private static final int CARRIED_BLOCK_METADATA = SyncedData.registerEntity(EndermanEntity.class);
-    private static final int ANGRY = SyncedData.registerEntity(EndermanEntity.class);
+    private static final DataAttribute<Integer> CARRIED_BLOCK = SyncedData.registerSerializer(EndermanEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> CARRIED_BLOCK_METADATA = SyncedData.registerSerializer(EndermanEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> ANGRY = SyncedData.registerSerializer(EndermanEntity.class, DataSerializers.BOOLEAN);
     private boolean attackedByPlayer;
 
     public EndermanEntity(World world) {
@@ -87,9 +89,9 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(CARRIED_BLOCK, new Short((short)0));
-        this.syncedData.register(CARRIED_BLOCK_METADATA, new Byte((byte)0));
-        this.syncedData.register(ANGRY, new Byte((byte)0));
+        this.syncedData.register(CARRIED_BLOCK, 0);
+        this.syncedData.register(CARRIED_BLOCK_METADATA, 0);
+        this.syncedData.register(ANGRY, false);
     }
 
     @Override
@@ -289,11 +291,11 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public void setCarriedBlock(BlockState blockState) {
-        this.syncedData.update(CARRIED_BLOCK, (short)(Block.serialize(blockState) & 65535));
+        this.syncedData.set(CARRIED_BLOCK, Block.serialize(blockState) & 65535);
     }
 
     public BlockState getCarriedBlock() {
-        return Block.deserialize(this.syncedData.getShort(CARRIED_BLOCK) & 65535);
+        return Block.deserialize(this.syncedData.get(CARRIED_BLOCK) & 65535);
     }
 
     @Override
@@ -338,11 +340,11 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     public boolean isAngry() {
-        return this.syncedData.getByte(ANGRY) > 0;
+        return this.syncedData.get(ANGRY);
     }
 
     public void setAngry(boolean bl) {
-        this.syncedData.update(ANGRY, (byte)(bl ? 1 : 0));
+        this.syncedData.set(ANGRY, bl);
     }
 
     static {

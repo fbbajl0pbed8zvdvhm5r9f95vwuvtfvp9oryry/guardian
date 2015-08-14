@@ -510,7 +510,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         remoteClientPlayerEntity.lastZ = remoteClientPlayerEntity.prevZ = remoteClientPlayerEntity.lastKnownZ = addPlayerS2CPacket.getZ();
         remoteClientPlayerEntity.updatePositionAndAngles(d, e, f, g, h);
         this.world.forceEntity(addPlayerS2CPacket.getId(), remoteClientPlayerEntity);
-        List<SyncedData.Entry> list = addPlayerS2CPacket.getDataEntries();
+        List<SyncedData.Entry<?>> list = addPlayerS2CPacket.getDataEntries();
         if (list != null) {
             remoteClientPlayerEntity.getSyncedData().update(list);
         }
@@ -801,7 +801,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         livingEntity.velocityY = addMobS2CPacket.getVelocityY() / 8000.0F;
         livingEntity.velocityZ = addMobS2CPacket.getVelocityZ() / 8000.0F;
         this.world.forceEntity(addMobS2CPacket.getId(), livingEntity);
-        List<SyncedData.Entry> list = addMobS2CPacket.getDataEntries();
+        List<SyncedData.Entry<?>> list = addMobS2CPacket.getDataEntries();
         if (list != null) {
             livingEntity.getSyncedData().update(list);
         }

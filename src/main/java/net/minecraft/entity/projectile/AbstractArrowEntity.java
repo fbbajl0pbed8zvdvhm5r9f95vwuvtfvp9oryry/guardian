@@ -13,6 +13,8 @@ import net.minecraft.entity.Dispensable;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermanEntity;
@@ -37,7 +39,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
             return entity.hasCollision();
         }
     });
-    private static final int PROJECTILE_FLAGS = SyncedData.registerEntity(AbstractArrowEntity.class);
+    private static final DataAttribute<Byte> PROJECTILE_FLAGS = SyncedData.registerSerializer(AbstractArrowEntity.class, DataSerializers.BYTE);
     private int blockX = -1;
     private int blockY = -1;
     private int blockZ = -1;
@@ -74,7 +76,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(PROJECTILE_FLAGS, Byte.valueOf((byte)0));
+        this.syncedData.register(PROJECTILE_FLAGS, (byte)0);
     }
 
     public void shoot(float f, float g, float h, float i, float j) {
@@ -479,16 +481,16 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
     }
 
     public void setCritical(boolean bl) {
-        byte b = this.syncedData.getByte(PROJECTILE_FLAGS);
+        byte b = this.syncedData.get(PROJECTILE_FLAGS);
         if (bl) {
-            this.syncedData.update(PROJECTILE_FLAGS, (byte)(b | 1));
+            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b | 1));
         } else {
-            this.syncedData.update(PROJECTILE_FLAGS, (byte)(b & -2));
+            this.syncedData.set(PROJECTILE_FLAGS, (byte)(b & -2));
         }
     }
 
     public boolean isCritical() {
-        byte b = this.syncedData.getByte(PROJECTILE_FLAGS);
+        byte b = this.syncedData.get(PROJECTILE_FLAGS);
         return (b & 1) != 0;
     }
 }

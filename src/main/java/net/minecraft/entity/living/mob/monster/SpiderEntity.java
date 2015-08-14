@@ -15,6 +15,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.WallClimberPathNavigation;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -31,7 +33,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SpiderEntity extends MonsterEntity {
-    private static final int SPIDER_FLAGS = SyncedData.registerEntity(SpiderEntity.class);
+    private static final DataAttribute<Byte> SPIDER_FLAGS = SyncedData.registerSerializer(SpiderEntity.class, DataSerializers.BYTE);
 
     public SpiderEntity(World world) {
         super(world);
@@ -61,7 +63,7 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(SPIDER_FLAGS, new Byte((byte)0));
+        this.syncedData.register(SPIDER_FLAGS, (byte)0);
     }
 
     @Override
@@ -132,18 +134,18 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     public boolean isClimbingWall() {
-        return (this.syncedData.getByte(SPIDER_FLAGS) & 1) != 0;
+        return (this.syncedData.get(SPIDER_FLAGS) & 1) != 0;
     }
 
     public void setClimbingWall(boolean bl) {
-        byte b = this.syncedData.getByte(SPIDER_FLAGS);
+        byte b = this.syncedData.get(SPIDER_FLAGS);
         if (bl) {
             b = (byte)(b | 1);
         } else {
             b = (byte)(b & -2);
         }
 
-        this.syncedData.update(SPIDER_FLAGS, b);
+        this.syncedData.set(SPIDER_FLAGS, b);
     }
 
     @Override

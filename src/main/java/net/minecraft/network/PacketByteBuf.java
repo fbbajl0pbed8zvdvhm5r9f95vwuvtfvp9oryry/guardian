@@ -61,11 +61,11 @@ public class PacketByteBuf extends ByteBuf {
         this.writeLong(blockPos.toLong());
     }
 
-    public Text readText() throws IOException {
+    public Text readText() {
         return Text.Serializer.fromJson(this.readString(32767));
     }
 
-    public void writeText(Text text) throws IOException {
+    public void writeText(Text text) {
         this.writeString(Text.Serializer.toJson(text));
     }
 
@@ -148,7 +148,7 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    public NbtCompound readNbtCompound() throws IOException {
+    public NbtCompound readNbtCompound() {
         int i = this.readerIndex();
         byte b = this.readByte();
         if (b == 0) {
@@ -156,7 +156,12 @@ public class PacketByteBuf extends ByteBuf {
         }
 
         this.readerIndex(i);
-        return NbtIo.read(new ByteBufInputStream(this), new NbtReadLimiter(2097152L));
+
+        try {
+            return NbtIo.read(new ByteBufInputStream(this), new NbtReadLimiter(2097152L));
+        } catch (IOException iOException) {
+            throw new EncoderException(iOException);
+        }
     }
 
     public void writeItem(ItemStack itemStack) {
@@ -175,7 +180,7 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    public ItemStack readItem() throws IOException {
+    public ItemStack readItem() {
         ItemStack itemStack = null;
         int i = this.readShort();
         if (i >= 0) {

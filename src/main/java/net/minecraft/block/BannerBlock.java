@@ -80,10 +80,9 @@ public class BannerBlock extends BlockWithBlockEntity {
         return Items.BANNER;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.BANNER;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.BANNER);
     }
 
     @Override

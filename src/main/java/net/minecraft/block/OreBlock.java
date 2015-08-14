@@ -7,6 +7,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -78,8 +79,8 @@ public class OreBlock extends Block {
     }
 
     @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return 0;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(this);
     }
 
     @Override

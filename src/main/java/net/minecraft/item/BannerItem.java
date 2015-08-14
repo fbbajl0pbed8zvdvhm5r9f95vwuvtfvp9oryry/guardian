@@ -72,14 +72,13 @@ public class BannerItem extends BlockItem {
     @Override
     public String getName(ItemStack itemStack) {
         String string = "item.banner.";
-        DyeColor dyeColor = this.getBaseColor(itemStack);
+        DyeColor dyeColor = getBaseColor(itemStack);
         string = string + dyeColor.getName() + ".name";
         return I18n.translate(string);
     }
 
     @Environment(EnvType.CLIENT)
-    @Override
-    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+    public static void addHoverText(ItemStack itemStack, List<String> list) {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
         if (nbtCompound != null && nbtCompound.contains("Patterns")) {
             NbtList nbtList = nbtCompound.getList("Patterns", 10);
@@ -97,12 +96,18 @@ public class BannerItem extends BlockItem {
 
     @Environment(EnvType.CLIENT)
     @Override
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        addHoverText(itemStack, list);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
     public int getDisplayColor(ItemStack itemStack, int i) {
         if (i == 0) {
             return 16777215;
         }
 
-        DyeColor dyeColor = this.getBaseColor(itemStack);
+        DyeColor dyeColor = getBaseColor(itemStack);
         return dyeColor.getMapColor().color;
     }
 
@@ -126,7 +131,7 @@ public class BannerItem extends BlockItem {
         return CreativeModeTab.DECORATIONS;
     }
 
-    private DyeColor getBaseColor(ItemStack itemStack) {
+    public static DyeColor getBaseColor(ItemStack itemStack) {
         NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
         DyeColor dyeColor = null;
         if (nbtCompound != null && nbtCompound.contains("Base")) {

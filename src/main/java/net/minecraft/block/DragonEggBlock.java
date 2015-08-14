@@ -9,7 +9,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -133,9 +132,8 @@ public class DragonEggBlock extends Block {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
         return null;
     }
 }

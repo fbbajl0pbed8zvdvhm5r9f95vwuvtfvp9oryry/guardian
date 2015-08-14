@@ -20,6 +20,8 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -38,7 +40,7 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 
 public class SheepEntity extends AnimalEntity {
-    private static final int COLOR = SyncedData.registerEntity(SheepEntity.class);
+    private static final DataAttribute<Byte> COLOR = SyncedData.registerSerializer(SheepEntity.class, DataSerializers.BYTE);
     private final CraftingInventory inventory = new CraftingInventory(new InventoryMenu() {
         @Override
         public boolean isValid(PlayerEntity playerEntity) {
@@ -95,7 +97,7 @@ public class SheepEntity extends AnimalEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(COLOR, new Byte((byte)0));
+        this.syncedData.register(COLOR, (byte)0);
     }
 
     @Override
@@ -208,24 +210,24 @@ public class SheepEntity extends AnimalEntity {
     }
 
     public DyeColor getColor() {
-        return DyeColor.byId(this.syncedData.getByte(COLOR) & 15);
+        return DyeColor.byId(this.syncedData.get(COLOR) & 15);
     }
 
     public void setColor(DyeColor dyeColor) {
-        byte b = this.syncedData.getByte(COLOR);
-        this.syncedData.update(COLOR, (byte)(b & 240 | dyeColor.getId() & 15));
+        byte b = this.syncedData.get(COLOR);
+        this.syncedData.set(COLOR, (byte)(b & 240 | dyeColor.getId() & 15));
     }
 
     public boolean isSheared() {
-        return (this.syncedData.getByte(COLOR) & 16) != 0;
+        return (this.syncedData.get(COLOR) & 16) != 0;
     }
 
     public void setSheared(boolean bl) {
-        byte b = this.syncedData.getByte(COLOR);
+        byte b = this.syncedData.get(COLOR);
         if (bl) {
-            this.syncedData.update(COLOR, (byte)(b | 16));
+            this.syncedData.set(COLOR, (byte)(b | 16));
         } else {
-            this.syncedData.update(COLOR, (byte)(b & -17));
+            this.syncedData.set(COLOR, (byte)(b & -17));
         }
     }
 

@@ -22,6 +22,7 @@ import net.minecraft.crafting.recipe.Recipe;
 import net.minecraft.crafting.recipe.RepairRecipe;
 import net.minecraft.crafting.recipe.ShapedRecipe;
 import net.minecraft.crafting.recipe.ShapelessRecipe;
+import net.minecraft.crafting.recipe.ShieldRecipes;
 import net.minecraft.crafting.recipe.UpscaleMapRecipe;
 import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.DyeColor;
@@ -53,6 +54,7 @@ public class CraftingManager {
         this.recipes.add(new FireworksRecipe());
         this.recipes.add(new RepairRecipe());
         new BannerRecipes().register(this);
+        new ShieldRecipes().register(this);
         this.registerShaped(new ItemStack(Items.PAPER, 3), "###", '#', Items.REEDS);
         this.registerShapeless(new ItemStack(Items.BOOK, 1), Items.PAPER, Items.PAPER, Items.PAPER, Items.LEATHER);
         this.registerShapeless(new ItemStack(Items.WRITABLE_BOOK, 1), Items.BOOK, new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), Items.FEATHER);

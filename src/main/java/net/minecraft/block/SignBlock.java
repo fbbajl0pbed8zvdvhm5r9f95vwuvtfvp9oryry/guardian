@@ -68,10 +68,9 @@ public class SignBlock extends BlockWithBlockEntity {
         return Items.SIGN;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public Item getPickItem(World world, BlockPos blockPos) {
-        return Items.SIGN;
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Items.SIGN);
     }
 
     @Override

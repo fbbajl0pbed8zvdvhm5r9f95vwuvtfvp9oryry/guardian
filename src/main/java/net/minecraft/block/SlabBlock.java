@@ -129,11 +129,6 @@ public abstract class SlabBlock extends Block {
 
     public abstract String getName(int i);
 
-    @Override
-    public int getPickItemMetadata(World world, BlockPos blockPos) {
-        return super.getPickItemMetadata(world, blockPos) & 7;
-    }
-
     public abstract boolean isDouble();
 
     public abstract Property<?> getVariantProperty();

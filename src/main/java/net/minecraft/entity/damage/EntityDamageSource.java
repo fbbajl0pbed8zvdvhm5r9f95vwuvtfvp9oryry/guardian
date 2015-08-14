@@ -7,6 +7,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.util.math.Vec3d;
 
 public class EntityDamageSource extends DamageSource {
     protected Entity source;
@@ -44,6 +45,11 @@ public class EntityDamageSource extends DamageSource {
     @Override
     public boolean isScaledWithDifficulty() {
         return this.source != null && this.source instanceof LivingEntity && !(this.source instanceof PlayerEntity);
+    }
+
+    @Override
+    public Vec3d getPos() {
+        return new Vec3d(this.source.x, this.source.y, this.source.z);
     }
 }
 

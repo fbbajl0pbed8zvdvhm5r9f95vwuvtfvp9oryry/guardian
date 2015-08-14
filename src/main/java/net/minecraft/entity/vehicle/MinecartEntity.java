@@ -11,10 +11,11 @@ import net.minecraft.block.PoweredRailBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -33,12 +34,12 @@ import net.minecraft.world.Nameable;
 import net.minecraft.world.World;
 
 public abstract class MinecartEntity extends Entity implements Nameable {
-    private static final int DAMAGE_WOBBLE_TICKS = SyncedData.registerEntity(MinecartEntity.class);
-    private static final int DAMAGE_WOBBLE_SIDE = SyncedData.registerEntity(MinecartEntity.class);
-    private static final int DAMAGE_WOBBLE_STRENGTH = SyncedData.registerEntity(MinecartEntity.class);
-    private static final int CUSTOM_BLOCK_ID = SyncedData.registerEntity(MinecartEntity.class);
-    private static final int CUSTOM_BLOCK_OFFSET = SyncedData.registerEntity(MinecartEntity.class);
-    private static final int CUSTOM_BLOCK_PRESENT = SyncedData.registerEntity(MinecartEntity.class);
+    private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.FLOAT);
+    private static final DataAttribute<Integer> CUSTOM_BLOCK_ID = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> CUSTOM_BLOCK_OFFSET = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> CUSTOM_BLOCK_PRESENT = SyncedData.registerSerializer(MinecartEntity.class, DataSerializers.BOOLEAN);
     private boolean flipped;
     private String customName;
     private static final int[][][] ADJACENT_RAIL_POSITIONS_BY_SHAPE = new int[][][]{
@@ -98,12 +99,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(DAMAGE_WOBBLE_TICKS, new Integer(0));
-        this.syncedData.register(DAMAGE_WOBBLE_SIDE, new Integer(1));
-        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, new Float(0.0F));
-        this.syncedData.register(CUSTOM_BLOCK_ID, new Integer(0));
-        this.syncedData.register(CUSTOM_BLOCK_OFFSET, new Integer(6));
-        this.syncedData.register(CUSTOM_BLOCK_PRESENT, Byte.valueOf((byte)0));
+        this.syncedData.register(DAMAGE_WOBBLE_TICKS, 0);
+        this.syncedData.register(DAMAGE_WOBBLE_SIDE, 1);
+        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
+        this.syncedData.register(CUSTOM_BLOCK_ID, 0);
+        this.syncedData.register(CUSTOM_BLOCK_OFFSET, 6);
+        this.syncedData.register(CUSTOM_BLOCK_PRESENT, false);
     }
 
     @Override
@@ -663,7 +664,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
                         && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
                         && !(entity instanceof PlayerEntity)
                         && !(entity instanceof IronGolemEntity)
-                        && !(entity instanceof ShulkerEntity)
                         && this.rider == null
                         && entity.vehicle == null) {
                         entity.startRiding(this);
@@ -739,7 +739,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public void setDamage(float f) {
-        this.syncedData.update(DAMAGE_WOBBLE_STRENGTH, f);
+        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     @Environment(EnvType.CLIENT)
@@ -765,29 +765,29 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public float getDamage() {
-        return this.syncedData.getFloat(DAMAGE_WOBBLE_STRENGTH);
+        return this.syncedData.get(DAMAGE_WOBBLE_STRENGTH);
     }
 
     public void setDamagedTimer(int i) {
-        this.syncedData.update(DAMAGE_WOBBLE_TICKS, i);
+        this.syncedData.set(DAMAGE_WOBBLE_TICKS, i);
     }
 
     public int getDamagedTimer() {
-        return this.syncedData.getInt(DAMAGE_WOBBLE_TICKS);
+        return this.syncedData.get(DAMAGE_WOBBLE_TICKS);
     }
 
     public void setDamagedSwingDirection(int i) {
-        this.syncedData.update(DAMAGE_WOBBLE_SIDE, i);
+        this.syncedData.set(DAMAGE_WOBBLE_SIDE, i);
     }
 
     public int getDamagedSwingDirection() {
-        return this.syncedData.getInt(DAMAGE_WOBBLE_SIDE);
+        return this.syncedData.get(DAMAGE_WOBBLE_SIDE);
     }
 
     public abstract MinecartEntity.Type getMinecartType();
 
     public BlockState getDisplayBlock() {
-        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlock() : Block.deserialize(this.getSyncedData().getInt(CUSTOM_BLOCK_ID));
+        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlock() : Block.deserialize(this.getSyncedData().get(CUSTOM_BLOCK_ID));
     }
 
     public BlockState getDefaultDisplayBlock() {
@@ -795,7 +795,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public int getDisplayBlockOffset() {
-        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlockOffset() : this.getSyncedData().getInt(CUSTOM_BLOCK_OFFSET);
+        return !this.hasCustomDisplayBlock() ? this.getDefaultDisplayBlockOffset() : this.getSyncedData().get(CUSTOM_BLOCK_OFFSET);
     }
 
     public int getDefaultDisplayBlockOffset() {
@@ -803,21 +803,21 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     public void setDisplayBlock(BlockState blockState) {
-        this.getSyncedData().update(CUSTOM_BLOCK_ID, Block.serialize(blockState));
+        this.getSyncedData().set(CUSTOM_BLOCK_ID, Block.serialize(blockState));
         this.setHasCustomDisplayBlock(true);
     }
 
     public void setDisplayBlockOffset(int i) {
-        this.getSyncedData().update(CUSTOM_BLOCK_OFFSET, i);
+        this.getSyncedData().set(CUSTOM_BLOCK_OFFSET, i);
         this.setHasCustomDisplayBlock(true);
     }
 
     public boolean hasCustomDisplayBlock() {
-        return this.getSyncedData().getByte(CUSTOM_BLOCK_PRESENT) == 1;
+        return this.getSyncedData().get(CUSTOM_BLOCK_PRESENT);
     }
 
     public void setHasCustomDisplayBlock(boolean bl) {
-        this.getSyncedData().update(CUSTOM_BLOCK_PRESENT, (byte)(bl ? 1 : 0));
+        this.getSyncedData().set(CUSTOM_BLOCK_PRESENT, bl);
     }
 
     @Override

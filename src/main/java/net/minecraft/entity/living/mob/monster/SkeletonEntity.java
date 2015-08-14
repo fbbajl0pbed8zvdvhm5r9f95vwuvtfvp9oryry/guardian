@@ -23,6 +23,8 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -45,8 +47,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
-    private static final int TYPE = SyncedData.registerEntity(SkeletonEntity.class);
-    private static final int AGGRESSIVE = SyncedData.registerEntity(SkeletonEntity.class);
+    private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.BOOLEAN);
     private BowAttackGoal rangeAttackGoal = new BowAttackGoal(this, 1.0, 20, 60, 15.0F);
     private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 1.2, false) {
         @Override
@@ -88,8 +90,8 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(TYPE, Byte.valueOf((byte)0));
-        this.syncedData.register(AGGRESSIVE, Byte.valueOf((byte)0));
+        this.syncedData.register(TYPE, 0);
+        this.syncedData.register(AGGRESSIVE, false);
     }
 
     @Override
@@ -296,11 +298,11 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public int getType() {
-        return this.syncedData.getByte(TYPE);
+        return this.syncedData.get(TYPE);
     }
 
     public void setType(int i) {
-        this.syncedData.update(TYPE, (byte)i);
+        this.syncedData.set(TYPE, i);
         this.immuneToFire = i == 1;
         if (i == 1) {
             this.setSize(0.72F, 2.535F);
@@ -346,11 +348,11 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Environment(EnvType.CLIENT)
     public boolean isAggressive() {
-        return this.syncedData.getByte(AGGRESSIVE) > 0;
+        return this.syncedData.get(AGGRESSIVE);
     }
 
     public void setAggressive(boolean bl) {
-        this.syncedData.update(AGGRESSIVE, (byte)(bl ? 1 : 0));
+        this.syncedData.set(AGGRESSIVE, bl);
     }
 }
 

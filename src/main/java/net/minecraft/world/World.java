@@ -1386,11 +1386,10 @@ public abstract class World implements WorldView {
                     this.getChunkAt(entity.chunkX, entity.chunkZ).removeEntity(entity, entity.chunkY);
                 }
 
-                if (this.isChunkLoadedAt(l, n, true)) {
-                    entity.inChunk = true;
-                    this.getChunkAt(l, n).addEntity(entity);
-                } else {
+                if (!entity.resetTeleported() && !this.isChunkLoadedAt(l, n, true)) {
                     entity.inChunk = false;
+                } else {
+                    this.getChunkAt(l, n).addEntity(entity);
                 }
             }
 

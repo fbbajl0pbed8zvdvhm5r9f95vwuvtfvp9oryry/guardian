@@ -1,10 +1,13 @@
 package net.minecraft.entity;
 
+import com.google.common.base.Optional;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -22,7 +25,7 @@ import org.apache.logging.log4j.Logger;
 
 public class ItemEntity extends Entity {
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final int ITEM = SyncedData.registerEntity(ItemEntity.class);
+    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
     private int age;
     private int pickUpDelay;
     private int health = 5;
@@ -58,7 +61,7 @@ public class ItemEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.getSyncedData().register(ITEM, 5);
+        this.getSyncedData().register(ITEM, Optional.absent());
     }
 
     @Override
@@ -333,7 +336,7 @@ public class ItemEntity extends Entity {
     }
 
     public ItemStack getItem() {
-        ItemStack itemStack = this.getSyncedData().getItem(ITEM);
+        ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
         if (itemStack == null) {
             if (this.world != null) {
                 LOGGER.error("Item entity " + this.getNetworkId() + " has no item?!");
@@ -346,7 +349,7 @@ public class ItemEntity extends Entity {
     }
 
     public void setItem(ItemStack itemStack) {
-        this.getSyncedData().update(ITEM, itemStack);
+        this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(ITEM);
     }
 

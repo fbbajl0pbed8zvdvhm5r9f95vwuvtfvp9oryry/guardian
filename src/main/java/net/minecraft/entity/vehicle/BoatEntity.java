@@ -9,6 +9,8 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -24,9 +26,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class BoatEntity extends Entity {
-    private static final int DAMAGE_WOBBLE_TICKS = SyncedData.registerEntity(BoatEntity.class);
-    private static final int DAMAGE_WOBBLE_SIDE = SyncedData.registerEntity(BoatEntity.class);
-    private static final int DAMAGE_WOBBLE_STRENGTH = SyncedData.registerEntity(BoatEntity.class);
+    private static final DataAttribute<Integer> DAMAGE_WOBBLE_TICKS = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Integer> DAMAGE_WOBBLE_SIDE = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.INTEGER);
+    private static final DataAttribute<Float> DAMAGE_WOBBLE_STRENGTH = SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT);
     private boolean empty = true;
     private double speedBoost = 0.07;
     private int lerpSteps;
@@ -55,9 +57,9 @@ public class BoatEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
-        this.syncedData.register(DAMAGE_WOBBLE_TICKS, new Integer(0));
-        this.syncedData.register(DAMAGE_WOBBLE_SIDE, new Integer(1));
-        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, new Float(0.0F));
+        this.syncedData.register(DAMAGE_WOBBLE_TICKS, 0);
+        this.syncedData.register(DAMAGE_WOBBLE_SIDE, 1);
+        this.syncedData.register(DAMAGE_WOBBLE_STRENGTH, 0.0F);
     }
 
     @Override
@@ -432,27 +434,27 @@ public class BoatEntity extends Entity {
     }
 
     public void setDamage(float f) {
-        this.syncedData.update(DAMAGE_WOBBLE_STRENGTH, f);
+        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     public float getDamage() {
-        return this.syncedData.getFloat(DAMAGE_WOBBLE_STRENGTH);
+        return this.syncedData.get(DAMAGE_WOBBLE_STRENGTH);
     }
 
     public void setDamagedTimer(int i) {
-        this.syncedData.update(DAMAGE_WOBBLE_TICKS, i);
+        this.syncedData.set(DAMAGE_WOBBLE_TICKS, i);
     }
 
     public int getDamagedTimer() {
-        return this.syncedData.getInt(DAMAGE_WOBBLE_TICKS);
+        return this.syncedData.get(DAMAGE_WOBBLE_TICKS);
     }
 
     public void setDamagedSwingDirection(int i) {
-        this.syncedData.update(DAMAGE_WOBBLE_SIDE, i);
+        this.syncedData.set(DAMAGE_WOBBLE_SIDE, i);
     }
 
     public int getDamagedSwingDirection() {
-        return this.syncedData.getInt(DAMAGE_WOBBLE_SIDE);
+        return this.syncedData.get(DAMAGE_WOBBLE_SIDE);
     }
 
     @Environment(EnvType.CLIENT)

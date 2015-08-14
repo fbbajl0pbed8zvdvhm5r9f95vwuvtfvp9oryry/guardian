@@ -29,6 +29,8 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.LivingEntity;
@@ -66,7 +68,7 @@ import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 
 public class VillagerEntity extends PassiveEntity implements Trader, Npc {
-    private static final int VILLAGER_DATA = SyncedData.registerEntity(VillagerEntity.class);
+    private static final DataAttribute<Integer> VILLAGER_DATA = SyncedData.registerSerializer(VillagerEntity.class, DataSerializers.INTEGER);
     private int profession;
     private boolean mating;
     private boolean inCaravan;
@@ -412,7 +414,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(VILLAGER_DATA, Integer.valueOf(0));
+        this.syncedData.register(VILLAGER_DATA, 0);
     }
 
     @Override
@@ -486,11 +488,11 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     public void setProfession(int i) {
-        this.syncedData.update(VILLAGER_DATA, i);
+        this.syncedData.set(VILLAGER_DATA, i);
     }
 
     public int getProfession() {
-        return Math.max(this.syncedData.getInt(VILLAGER_DATA) % 5, 0);
+        return Math.max(this.syncedData.get(VILLAGER_DATA) % 5, 0);
     }
 
     public boolean getMating() {

@@ -4,6 +4,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.FurnaceBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -17,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class FurnaceMinecartEntity extends MinecartEntity {
-    private static final int LIT = SyncedData.registerEntity(FurnaceMinecartEntity.class);
+    private static final DataAttribute<Boolean> LIT = SyncedData.registerSerializer(FurnaceMinecartEntity.class, DataSerializers.BOOLEAN);
     private int fuel;
     public double pushX;
     public double pushZ;
@@ -38,7 +40,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(LIT, new Byte((byte)0));
+        this.syncedData.register(LIT, false);
     }
 
     @Override
@@ -144,15 +146,11 @@ public class FurnaceMinecartEntity extends MinecartEntity {
     }
 
     protected boolean isLit() {
-        return (this.syncedData.getByte(LIT) & 1) != 0;
+        return this.syncedData.get(LIT);
     }
 
     protected void setLit(boolean bl) {
-        if (bl) {
-            this.syncedData.update(LIT, (byte)(this.syncedData.getByte(LIT) | 1));
-        } else {
-            this.syncedData.update(LIT, (byte)(this.syncedData.getByte(LIT) & -2));
-        }
+        this.syncedData.set(LIT, bl);
     }
 
     @Override

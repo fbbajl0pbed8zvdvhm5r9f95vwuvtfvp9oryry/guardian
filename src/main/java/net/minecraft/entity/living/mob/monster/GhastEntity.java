@@ -6,6 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.MobEntityPlayerTargetGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -24,7 +26,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
-    private static final int CHARGING = SyncedData.registerEntity(GhastEntity.class);
+    private static final DataAttribute<Boolean> CHARGING = SyncedData.registerSerializer(GhastEntity.class, DataSerializers.BOOLEAN);
     private int fireballStrength = 1;
 
     public GhastEntity(World world) {
@@ -41,11 +43,11 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
     @Environment(EnvType.CLIENT)
     public boolean isCharging() {
-        return this.syncedData.getByte(CHARGING) != 0;
+        return this.syncedData.get(CHARGING);
     }
 
     public void setCharging(boolean bl) {
-        this.syncedData.update(CHARGING, Byte.valueOf((byte)(bl ? 1 : 0)));
+        this.syncedData.set(CHARGING, bl);
     }
 
     public int getFireballStrength() {
@@ -76,7 +78,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     @Override
     protected void registerSyncedData() {
         super.registerSyncedData();
-        this.syncedData.register(CHARGING, Byte.valueOf((byte)0));
+        this.syncedData.register(CHARGING, false);
     }
 
     @Override
