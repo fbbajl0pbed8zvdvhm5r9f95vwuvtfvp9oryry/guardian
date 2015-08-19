@@ -410,10 +410,14 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                             || block == Blocks.OBSIDIAN
                             || block == Blocks.END_STONE
                             || block == Blocks.BEDROCK
-                            || block == Blocks.COMMAND_BLOCK
-                            || block == Blocks.IRON_BARS) {
+                            || block == Blocks.END_PORTAL
+                            || block == Blocks.END_PORTAL_FRAME) {
                             bl = true;
-                        } else if (block != Blocks.END_PORTAL && block != Blocks.END_PORTAL_FRAME && block != Blocks.END_GATEWAY) {
+                        } else if (block != Blocks.COMMAND_BLOCK
+                            && block != Blocks.REPEATING_COMMAND_BLOCK
+                            && block != Blocks.CHAIN_COMMAND_BLOCK
+                            && block != Blocks.IRON_BARS
+                            && block != Blocks.END_GATEWAY) {
                             bl2 = this.world.removeBlock(blockPos) || bl2;
                         } else {
                             bl = true;

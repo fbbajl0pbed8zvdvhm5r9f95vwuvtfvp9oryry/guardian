@@ -480,7 +480,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w33c");
+        Display.setTitle("Minecraft 15w34a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1169,6 +1169,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         if (this.interactionManager.hasAttackCooldown()) {
                             this.attackCooldown = 10;
                         }
+
+                        this.player.m_6713250();
                 }
             }
         }
@@ -1742,7 +1744,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(57, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(58, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1880,7 +1882,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     return;
                 }
 
-                if (bl && Screen.isControlDown()) {
+                if (bl && Screen.isControlDown() && block.hasBlockEntity()) {
                     blockEntity = this.world.getBlockEntity(blockPos);
                 }
             } else {
@@ -1939,14 +1941,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 }
             }
 
-            PlayerInventory playerInventory = this.player.inventory;
-            if (blockEntity != null) {
-                this.pickBlockEntity(itemStack, blockEntity);
-            }
+            if (itemStack.getItem() == null) {
+                String string2 = "";
+                if (this.crosshairTarget.type == HitResult.Type.BLOCK) {
+                    string2 = Block.REGISTRY.getKey(this.world.getBlockState(this.crosshairTarget.getPos()).getBlock()).toString();
+                } else if (this.crosshairTarget.type == HitResult.Type.ENTITY) {
+                    string2 = Entities.getKey(this.crosshairTarget.entity);
+                }
 
-            playerInventory.selectSlot(itemStack, bl);
-            if (bl) {
-                this.interactionManager.addItemToCreativeMenu(this.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + playerInventory.selectedSlot);
+                LOGGER.warn("Picking on: [{}] {} gave null item", this.crosshairTarget.type, string2);
+            } else {
+                PlayerInventory playerInventory = this.player.inventory;
+                if (blockEntity != null) {
+                    this.pickBlockEntity(itemStack, blockEntity);
+                }
+
+                playerInventory.selectSlot(itemStack, bl);
+                if (bl) {
+                    this.interactionManager.addItemToCreativeMenu(this.player.getItemInHand(InteractionHand.MAIN_HAND), 36 + playerInventory.selectedSlot);
+                }
             }
         }
     }
@@ -2425,7 +2438,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w33c");
+        map.put("X-Minecraft-Version", "15w34a");
         return map;
     }
 

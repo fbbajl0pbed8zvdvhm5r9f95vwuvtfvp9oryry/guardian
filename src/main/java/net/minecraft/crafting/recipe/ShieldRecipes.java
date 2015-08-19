@@ -13,17 +13,10 @@ import net.minecraft.world.World;
 public class ShieldRecipes {
     public void register(CraftingManager craftingManager) {
         for (DyeColor dyeColor : DyeColor.values()) {
+            ItemStack itemStack = new ItemStack(Items.SHIELD, 1, 0);
+            BannerBlockEntity.setBaseColor(itemStack, dyeColor);
             craftingManager.registerShaped(
-                new ItemStack(Items.SHIELD, 1, dyeColor.getMetadata()),
-                "#W ",
-                "#Wo",
-                "#W ",
-                '#',
-                new ItemStack(Blocks.WOOL, 1, dyeColor.getId()),
-                'W',
-                Blocks.PLANKS,
-                'o',
-                Items.IRON_INGOT
+                itemStack, "#W ", "#Wo", "#W ", '#', new ItemStack(Blocks.WOOL, 1, dyeColor.getId()), 'W', Blocks.PLANKS, 'o', Items.IRON_INGOT
             );
         }
 
@@ -86,6 +79,7 @@ public class ShieldRecipes {
 
             ItemStack itemStack3 = new ItemStack(Items.SHIELD, 1, 0);
             itemStack3.setNbt((NbtCompound)itemStack.getNbt().copy());
+            BannerBlockEntity.setBaseColor(itemStack3, DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack)));
             return itemStack3;
         }
 

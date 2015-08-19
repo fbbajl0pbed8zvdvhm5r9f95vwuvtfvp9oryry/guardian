@@ -700,7 +700,7 @@ public class Block {
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
     ) {
-        playerEntity.incrementStat(Stats.BLOCKS_MINED[getId(this)]);
+        playerEntity.incrementStat(Stats.blockMined(getId(this)));
         playerEntity.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
@@ -1374,6 +1374,8 @@ public class Block {
         Block block15 = new GrassPathBlock().setStrength(0.65F).setSounds(GRASS_SOUNDS).setKey("grassPath").disableStats();
         register(208, "grass_path", block15);
         register(209, "end_gateway", new EndGatewayBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
+        register(210, "repeating_command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("repeatingCommandBlock"));
+        register(211, "chain_command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("chainCommandBlock"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
         REGISTRY.validate();
 

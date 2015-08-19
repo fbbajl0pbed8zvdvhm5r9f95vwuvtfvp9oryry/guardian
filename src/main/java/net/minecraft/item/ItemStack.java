@@ -109,7 +109,7 @@ public final class ItemStack {
     ) {
         InteractionResult interactionResult = this.getItem().useOn(this, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         if (interactionResult == InteractionResult.SUCCESS) {
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
         }
 
         return interactionResult;
@@ -195,7 +195,7 @@ public final class ItemStack {
     }
 
     public int getMaxDamage() {
-        return this.item.getMaxDamage();
+        return this.item == null ? 0 : this.item.getMaxDamage();
     }
 
     public boolean takeDamage(int i, Random random) {
@@ -231,7 +231,7 @@ public final class ItemStack {
                     this.size--;
                     if (livingEntity instanceof PlayerEntity) {
                         PlayerEntity playerEntity = (PlayerEntity)livingEntity;
-                        playerEntity.incrementStat(Stats.ITEMS_BROKEN[Item.getId(this.item)]);
+                        playerEntity.incrementStat(Stats.itemBroken(Item.getId(this.item)));
                     }
 
                     if (this.size < 0) {
@@ -247,14 +247,14 @@ public final class ItemStack {
     public void attack(LivingEntity livingEntity, PlayerEntity playerEntity) {
         boolean bl = this.item.attack(this, livingEntity, playerEntity);
         if (bl) {
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
         }
     }
 
     public void mineBlock(World world, Block block, BlockPos blockPos, PlayerEntity playerEntity) {
         boolean bl = this.item.mineBlock(this, world, block, blockPos, playerEntity);
         if (bl) {
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this.item)]);
+            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
         }
     }
 
@@ -335,11 +335,13 @@ public final class ItemStack {
             this.popAnimationTime--;
         }
 
-        this.item.tick(this, world, entity, i, bl);
+        if (this.item != null) {
+            this.item.tick(this, world, entity, i, bl);
+        }
     }
 
     public void onResult(World world, PlayerEntity playerEntity, int i) {
-        playerEntity.incrementStat(Stats.ITEMS_CRAFTED[Item.getId(this.item)], i);
+        playerEntity.incrementStat(Stats.itemCrafted(Item.getId(this.item)), i);
         this.item.onResult(this, world, playerEntity);
     }
 

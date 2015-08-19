@@ -38,7 +38,7 @@ public class FoodItem extends Item {
             playerEntity.getHungerManager().add(this, itemStack);
             world.playSound((Entity)playerEntity, "random.burp", 0.5F, world.random.nextFloat() * 0.1F + 0.9F);
             this.addEatEffects(itemStack, world, playerEntity);
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         }
 
         return itemStack;

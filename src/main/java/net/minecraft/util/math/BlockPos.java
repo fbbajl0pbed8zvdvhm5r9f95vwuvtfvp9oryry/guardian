@@ -233,6 +233,10 @@ public class BlockPos extends Vec3i {
             this(0, 0, 0);
         }
 
+        public Mutable(BlockPos blockPos) {
+            this(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        }
+
         public Mutable(int i, int j, int k) {
             super(0, 0, 0);
             this.posX = i;
@@ -260,6 +264,12 @@ public class BlockPos extends Vec3i {
             this.posY = j;
             this.posZ = k;
             return this;
+        }
+
+        public void m_4854229(Direction direction) {
+            this.posX = this.posX + direction.getOffsetX();
+            this.posY = this.posY + direction.getOffsetY();
+            this.posZ = this.posZ + direction.getOffsetZ();
         }
     }
 }

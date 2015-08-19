@@ -15,6 +15,7 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -196,20 +197,40 @@ public class FilledMapItem extends NetworkSyncedItem {
 
     @Override
     public void onResult(ItemStack itemStack, World world, PlayerEntity playerEntity) {
-        if (itemStack.hasNbt() && itemStack.getNbt().getBoolean("map_is_scaling")) {
-            SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
-            itemStack.setDamage(world.getSavedDataCount("map"));
-            SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
-            savedMapData2.scale = (byte)(savedMapData.scale + 1);
-            if (savedMapData2.scale > 4) {
-                savedMapData2.scale = 4;
+        NbtCompound nbtCompound = itemStack.getNbt();
+        if (nbtCompound != null) {
+            if (nbtCompound.contains("map_scale_direction", 99)) {
+                scale(itemStack, world, nbtCompound.getInt("map_scale_direction"));
+                nbtCompound.remove("map_scale_direction");
+            } else if (nbtCompound.getBoolean("map_tracking_position")) {
+                trackPosition(itemStack, world);
+                nbtCompound.remove("map_tracking_position");
             }
-
-            savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
-            savedMapData2.dimension = savedMapData.dimension;
-            savedMapData2.markDirty();
-            world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
         }
+    }
+
+    protected static void scale(ItemStack itemStack, World world, int i) {
+        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
+        itemStack.setDamage(world.getSavedDataCount("map"));
+        SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
+        savedMapData2.scale = (byte)MathHelper.clamp(savedMapData.scale + i, 0, 4);
+        savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
+        savedMapData2.dimension = savedMapData.dimension;
+        savedMapData2.markDirty();
+        world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
+    }
+
+    protected static void trackPosition(ItemStack itemStack, World world) {
+        SavedMapData savedMapData = Items.FILLED_MAP.getSavedMapData(itemStack, world);
+        itemStack.setDamage(world.getSavedDataCount("map"));
+        SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
+        savedMapData2.trackingPosition = true;
+        savedMapData2.centerX = savedMapData.centerX;
+        savedMapData2.centerZ = savedMapData.centerZ;
+        savedMapData2.scale = savedMapData.scale;
+        savedMapData2.dimension = savedMapData.dimension;
+        savedMapData2.markDirty();
+        world.setSavedData("map_" + itemStack.getMetadata(), savedMapData2);
     }
 
     @Environment(EnvType.CLIENT)

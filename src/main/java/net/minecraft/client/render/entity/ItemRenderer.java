@@ -941,6 +941,8 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Blocks.BROWN_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "brown_mushroom_block");
         this.registerModel(Blocks.RED_MUSHROOM_BLOCK, MushroomBlock.Variant.ALL_INSIDE.getId(), "red_mushroom_block");
         this.registerModel(Blocks.DRAGON_EGG, "dragon_egg");
+        this.registerModel(Blocks.REPEATING_COMMAND_BLOCK, "repeating_command_block");
+        this.registerModel(Blocks.CHAIN_COMMAND_BLOCK, "chain_command_block");
         this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.SAVE.getId(), "structure_block");
         this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.LOAD.getId(), "structure_block");
         this.registerModel(Blocks.STRUCTURE_BLOCK, StructureBlockEntity.Mode.CORNER.getId(), "structure_block");

@@ -156,7 +156,7 @@ public class MultiplayerServerListPinger {
         );
 
         try {
-            connection.send(new HandshakeC2SPacket(57, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
+            connection.send(new HandshakeC2SPacket(58, serverAddress.getAddress(), serverAddress.getPort(), NetworkProtocol.STATUS));
             connection.send(new ServerStatusC2SPacket());
         } catch (Throwable throwable) {
             LOGGER.error(throwable);

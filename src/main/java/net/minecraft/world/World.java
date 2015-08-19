@@ -2,13 +2,11 @@ package net.minecraft.world;
 
 import com.google.common.base.Predicate;
 import com.google.common.collect.Lists;
-import com.google.common.collect.Sets;
 import java.util.Calendar;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
@@ -40,7 +38,6 @@ import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -94,8 +91,6 @@ public abstract class World implements WorldView {
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
     public final boolean isClient;
-    protected Set<ChunkPos> tickingChunks = Sets.newHashSet();
-    private int ambientSoundCooldown = this.random.nextInt(12000);
     protected boolean spawnAnimals = true;
     protected boolean spawnMonsters = true;
     private boolean isTickingBlockEntities;
@@ -1150,7 +1145,8 @@ public abstract class World implements WorldView {
         return blockPos2;
     }
 
-    public void scheduleTick(BlockPos blockPos, Block block, int i) {
+    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
+        return true;
     }
 
     @Environment(EnvType.CLIENT)
@@ -1159,6 +1155,9 @@ public abstract class World implements WorldView {
         float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         return h * h * 0.5F;
+    }
+
+    public void scheduleTick(BlockPos blockPos, Block block, int i) {
     }
 
     public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
@@ -1262,7 +1261,9 @@ public abstract class World implements WorldView {
                 BlockPos blockPos = blockEntity.getPos();
                 if (this.isChunkLoaded(blockPos) && this.worldBorder.contains(blockPos)) {
                     try {
+                        this.profiler.push(blockEntity.getClass().getSimpleName());
                         ((Tickable)blockEntity).tick();
+                        this.profiler.pop();
                     } catch (Throwable throwable3) {
                         CrashReport crashReport3 = CrashReport.of(throwable3, "Ticking block entity");
                         CrashReportCategory crashReportCategory3 = crashReport3.addCategory("Block entity being ticked");
@@ -1643,6 +1644,16 @@ public abstract class World implements WorldView {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
+    }
+
     @Override
     public BlockEntity getBlockEntity(BlockPos blockPos) {
         if (!this.contains(blockPos)) {
@@ -1675,16 +1686,6 @@ public abstract class World implements WorldView {
         }
 
         return blockEntity;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
     }
 
     public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
@@ -1848,70 +1849,12 @@ public abstract class World implements WorldView {
         }
     }
 
-    protected void purgeTickingChunks() {
-        this.tickingChunks.clear();
-        this.profiler.push("buildList");
-
-        for (int i = 0; i < this.players.size(); i++) {
-            PlayerEntity playerEntity = this.players.get(i);
-            int j = MathHelper.floor(playerEntity.x / 16.0);
-            int k = MathHelper.floor(playerEntity.z / 16.0);
-            int l = this.getChunkViewDistance();
-
-            for (int m = -l; m <= l; m++) {
-                for (int n = -l; n <= l; n++) {
-                    this.tickingChunks.add(new ChunkPos(m + j, n + k));
-                }
-            }
-        }
-
-        this.profiler.pop();
-        if (this.ambientSoundCooldown > 0) {
-            this.ambientSoundCooldown--;
-        }
-
-        this.profiler.push("playerCheckLight");
-        if (!this.players.isEmpty()) {
-            int o = this.random.nextInt(this.players.size());
-            PlayerEntity playerEntity2 = this.players.get(o);
-            int p = MathHelper.floor(playerEntity2.x) + this.random.nextInt(11) - 5;
-            int q = MathHelper.floor(playerEntity2.y) + this.random.nextInt(11) - 5;
-            int r = MathHelper.floor(playerEntity2.z) + this.random.nextInt(11) - 5;
-            this.checkLight(new BlockPos(p, q, r));
-        }
-
-        this.profiler.pop();
-    }
-
-    protected abstract int getChunkViewDistance();
-
+    @Environment(EnvType.CLIENT)
     protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
-        this.profiler.swap("moodSound");
-        if (this.ambientSoundCooldown == 0 && !this.isClient) {
-            this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-            int k = this.randomTickLCG >> 2;
-            int l = k & 15;
-            int m = k >> 8 & 15;
-            int n = k >> 16 & 0xFF;
-            BlockPos blockPos = new BlockPos(l, n, m);
-            Block block = worldChunk.getBlock(blockPos);
-            l += i;
-            m += j;
-            if (block.getMaterial() == Material.AIR && this.getActualLight(blockPos) <= this.random.nextInt(8) && this.getLight(LightType.SKY, blockPos) <= 0) {
-                PlayerEntity playerEntity = this.getNearestPlayer(l + 0.5, n + 0.5, m + 0.5, 8.0);
-                if (playerEntity != null && playerEntity.squaredDistanceTo(l + 0.5, n + 0.5, m + 0.5) > 4.0) {
-                    this.playSound(l + 0.5, n + 0.5, m + 0.5, "ambient.cave.cave", 0.7F, 0.8F + this.random.nextFloat() * 0.2F);
-                    this.ambientSoundCooldown = this.random.nextInt(12000) + 6000;
-                }
-            }
-        }
-
-        this.profiler.swap("checkLight");
         worldChunk.checkBorderLight();
     }
 
     protected void tickChunks() {
-        this.purgeTickingChunks();
     }
 
     public void tickBlockNow(Block block, BlockPos blockPos, Random random) {

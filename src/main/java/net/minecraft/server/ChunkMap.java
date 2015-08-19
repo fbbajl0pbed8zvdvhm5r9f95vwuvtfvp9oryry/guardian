@@ -1,6 +1,8 @@
 package net.minecraft.server;
 
+import com.google.common.collect.AbstractIterator;
 import com.google.common.collect.Lists;
+import java.util.Iterator;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
@@ -36,6 +38,37 @@ public class ChunkMap {
 
     public ServerWorld getWorld() {
         return this.world;
+    }
+
+    public Iterator<WorldChunk> getTickingChunks() {
+        final Iterator<ChunkMap.ChunkHolder> iterator = this.chunks.iterator();
+        return new AbstractIterator<WorldChunk>() {
+            protected WorldChunk computeNext() {
+                label23:
+                while (iterator.hasNext()) {
+                    ChunkMap.ChunkHolder chunkHolder = iterator.next();
+                    WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(chunkHolder.pos.x, chunkHolder.pos.z);
+                    if (!worldChunk.hasTicked()) {
+                        return worldChunk;
+                    }
+
+                    Iterator iteratorx = chunkHolder.players.iterator();
+
+                    ServerPlayerEntity serverPlayerEntity;
+                    do {
+                        if (!iteratorx.hasNext()) {
+                            continue label23;
+                        }
+
+                        serverPlayerEntity = (ServerPlayerEntity)iteratorx.next();
+                    } while (!(chunkHolder.pos.squaredDistanceTo(serverPlayerEntity) < 16384.0));
+
+                    return worldChunk;
+                }
+
+                return this.endOfData();
+            }
+        };
     }
 
     public void tick() {
@@ -248,7 +281,7 @@ public class ChunkMap {
     class ChunkHolder {
         private final List<ServerPlayerEntity> players = Lists.newArrayList();
         private final ChunkPos pos;
-        private short[] dirtyBlocks = new short[64];
+        private final short[] dirtyBlocks = new short[64];
         private int blocksChanged;
         private int dirtySections;
         private long lastUpdateTime;

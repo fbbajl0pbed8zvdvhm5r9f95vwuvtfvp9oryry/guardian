@@ -11,10 +11,6 @@ public class ItemSpawnFix implements Schema {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final String[] f_9140153 = new String[256];
 
-    private static String m_9404372(int i) {
-        return i >= 0 && i < f_9140153.length ? f_9140153[i] : null;
-    }
-
     @Override
     public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {
         NbtCompound nbtCompound2 = nbtCompound.getCompound("tag");
@@ -29,7 +25,7 @@ public class ItemSpawnFix implements Schema {
                     return nbtCompound;
                 }
 
-                string2 = m_9404372(nbtCompound.getShort("Damage"));
+                string2 = nbtCompound3.getString("id");
             }
 
             boolean bl;

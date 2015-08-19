@@ -13,6 +13,7 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -249,6 +250,8 @@ public abstract class PlayerEntity extends LivingEntity {
         if (h != this.x || j != this.z) {
             this.setPosition(h, this.y, j);
         }
+
+        this.lastAttackedTicks++;
     }
 
     @Override
@@ -553,7 +556,7 @@ public abstract class PlayerEntity extends LivingEntity {
     protected void spawnItem(ItemEntity itemEntity) {
         this.world.addEntity(itemEntity);
         ItemStack itemStack = itemEntity.getItem();
-        this.incrementStat(Stats.ITEMS_DROPPED[Item.getId(itemStack.getItem())], itemStack.size);
+        this.incrementStat(Stats.itemDropped(Item.getId(itemStack.getItem())), itemStack.size);
     }
 
     public float getMiningSpeed(Block block) {
@@ -644,7 +647,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 112);
+        nbtCompound.putInt("DataVersion", 114);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -740,6 +743,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 this.itemInUse = null;
+                this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
             }
         }
     }
@@ -784,7 +788,10 @@ public abstract class PlayerEntity extends LivingEntity {
     public void openSignEditor(SignBlockEntity signBlockEntity) {
     }
 
-    public void openCommandBlockMenu(CommandExecutor commandExecutor) {
+    public void openCommandBlockMinecartMenu(CommandExecutor commandExecutor) {
+    }
+
+    public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
     }
 
     public void openTraderMenu(Trader trader) {
@@ -863,6 +870,9 @@ public abstract class PlayerEntity extends LivingEntity {
                     i++;
                 }
 
+                float h = this.m_3994194(1.0F);
+                f *= h * h;
+                this.m_6713250();
                 if (f > 0.0F || g > 0.0F) {
                     boolean bl = this.fallDistance > 0.0F
                         && !this.onGround
@@ -885,7 +895,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
                     double d = entity.velocityX;
                     double e = entity.velocityY;
-                    double h = entity.velocityZ;
+                    double k = entity.velocityZ;
                     boolean bl3 = entity.takeDamage(DamageSource.player(this), f);
                     if (bl3) {
                         if (i > 0) {
@@ -904,7 +914,7 @@ public abstract class PlayerEntity extends LivingEntity {
                             entity.damaged = false;
                             entity.velocityX = d;
                             entity.velocityY = e;
-                            entity.velocityZ = h;
+                            entity.velocityZ = k;
                         }
 
                         if (bl) {
@@ -963,6 +973,10 @@ public abstract class PlayerEntity extends LivingEntity {
     public void addEnchantedCritParticles(Entity entity) {
     }
 
+    @Environment(EnvType.CLIENT)
+    public void respawn() {
+    }
+
     @Override
     public void remove() {
         super.remove();
@@ -972,22 +986,18 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public void respawn() {
-    }
-
     @Override
     public boolean isInWall() {
         return !this.sleeping && super.isInWall();
     }
 
-    public GameProfile getGameProfile() {
-        return this.profile;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLocal() {
         return false;
+    }
+
+    public GameProfile getGameProfile() {
+        return this.profile;
     }
 
     public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
@@ -1121,11 +1131,6 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
-    @Override
-    public boolean isSleeping() {
-        return this.sleeping;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getSleepingCameraAngle() {
         if (this.sleepingPos != null) {
@@ -1145,16 +1150,21 @@ public abstract class PlayerEntity extends LivingEntity {
         return 0.0F;
     }
 
-    public boolean isSleepingLongEnough() {
-        return this.sleeping && this.sleepingTime >= 100;
+    @Override
+    public boolean isSleeping() {
+        return this.sleeping;
     }
 
-    public void addMessage(Text text) {
+    public boolean isSleepingLongEnough() {
+        return this.sleeping && this.sleepingTime >= 100;
     }
 
     @Environment(EnvType.CLIENT)
     public int getSleepingTime() {
         return this.sleepingTime;
+    }
+
+    public void addMessage(Text text) {
     }
 
     public BlockPos getSpawnPoint() {
@@ -1433,6 +1443,12 @@ public abstract class PlayerEntity extends LivingEntity {
         return true;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldShowNameTag() {
+        return true;
+    }
+
     public void copyFrom(PlayerEntity playerEntity, boolean bl) {
         if (bl) {
             this.inventory.copy(playerEntity.inventory);
@@ -1456,12 +1472,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.enchantmentTableSeed = playerEntity.enchantmentTableSeed;
         this.enderchest = playerEntity.enderchest;
         this.getSyncedData().set(MODEL_PARTS, playerEntity.getSyncedData().get(MODEL_PARTS));
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldShowNameTag() {
-        return true;
     }
 
     @Override
@@ -1504,6 +1514,8 @@ public abstract class PlayerEntity extends LivingEntity {
         } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
             this.inventory.armor[equipmentSlot.getId()] = itemStack;
         }
+
+        this.m_6713250();
     }
 
     @Override
@@ -1515,8 +1527,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public Iterable<ItemStack> getArmor() {
         return Arrays.asList(this.inventory.armor);
     }
-
-    public abstract boolean isSpectator();
 
     @Environment(EnvType.CLIENT)
     @Override
@@ -1532,6 +1542,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isSpectator();
 
     @Override
     public boolean hasLiquidCollision() {
@@ -1606,14 +1618,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
-    }
-
     @Override
     public boolean sendCommandSuccessToOps() {
         return MinecraftServer.getInstance().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Override
@@ -1670,6 +1682,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1678,11 +1695,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

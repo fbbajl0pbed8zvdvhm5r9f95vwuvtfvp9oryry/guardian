@@ -871,6 +871,10 @@ public class WorldChunk {
         return this.hasTicked && this.terrainPopulated && this.lightPopulated;
     }
 
+    public boolean hasTicked() {
+        return this.hasTicked;
+    }
+
     public ChunkPos getPos() {
         return new ChunkPos(this.chunkX, this.chunkZ);
     }
@@ -902,6 +906,20 @@ public class WorldChunk {
                 this.sections[i] = worldChunkSections[i];
             }
         }
+    }
+
+    public Biome getBiome(BlockPos blockPos, BiomeSource biomeSource) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        int k = this.biomes[j << 4 | i] & 255;
+        if (k == 255) {
+            Biome biome = biomeSource.getBiome(blockPos, Biome.PLAINS);
+            k = biome.id;
+            this.biomes[j << 4 | i] = (byte)(k & 0xFF);
+        }
+
+        Biome biome2 = Biome.byId(k);
+        return biome2 == null ? Biome.PLAINS : biome2;
     }
 
     @Environment(EnvType.CLIENT)
@@ -964,20 +982,6 @@ public class WorldChunk {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos, BiomeSource biomeSource) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        int k = this.biomes[j << 4 | i] & 255;
-        if (k == 255) {
-            Biome biome = biomeSource.getBiome(blockPos, Biome.PLAINS);
-            k = biome.id;
-            this.biomes[j << 4 | i] = (byte)(k & 0xFF);
-        }
-
-        Biome biome2 = Biome.byId(k);
-        return biome2 == null ? Biome.PLAINS : biome2;
-    }
-
     public byte[] getBiomes() {
         return this.biomes;
     }
@@ -997,30 +1001,32 @@ public class WorldChunk {
     }
 
     public void checkBorderLight() {
-        BlockPos blockPos = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
+        if (this.nextBorderLightCheck < 4096) {
+            BlockPos blockPos = new BlockPos(this.chunkX << 4, 0, this.chunkZ << 4);
 
-        for (int i = 0; i < 8; i++) {
-            if (this.nextBorderLightCheck >= 4096) {
-                return;
-            }
+            for (int i = 0; i < 8; i++) {
+                if (this.nextBorderLightCheck >= 4096) {
+                    return;
+                }
 
-            int j = this.nextBorderLightCheck % 16;
-            int k = this.nextBorderLightCheck / 16 % 16;
-            int l = this.nextBorderLightCheck / 256;
-            this.nextBorderLightCheck++;
+                int j = this.nextBorderLightCheck % 16;
+                int k = this.nextBorderLightCheck / 16 % 16;
+                int l = this.nextBorderLightCheck / 256;
+                this.nextBorderLightCheck++;
 
-            for (int m = 0; m < 16; m++) {
-                BlockPos blockPos2 = blockPos.add(k, (j << 4) + m, l);
-                boolean bl = m == 0 || m == 15 || k == 0 || k == 15 || l == 0 || l == 15;
-                if (this.sections[j] == null && bl || this.sections[j] != null && this.sections[j].getBlock(k, m, l).getMaterial() == Material.AIR) {
-                    for (Direction direction : Direction.values()) {
-                        BlockPos blockPos3 = blockPos2.offset(direction);
-                        if (this.world.getBlockState(blockPos3).getBlock().getLight() > 0) {
-                            this.world.checkLight(blockPos3);
+                for (int m = 0; m < 16; m++) {
+                    BlockPos blockPos2 = blockPos.add(k, (j << 4) + m, l);
+                    boolean bl = m == 0 || m == 15 || k == 0 || k == 15 || l == 0 || l == 15;
+                    if (this.sections[j] == null && bl || this.sections[j] != null && this.sections[j].getBlock(k, m, l).getMaterial() == Material.AIR) {
+                        for (Direction direction : Direction.values()) {
+                            BlockPos blockPos3 = blockPos2.offset(direction);
+                            if (this.world.getBlockState(blockPos3).getBlock().getLight() > 0) {
+                                this.world.checkLight(blockPos3);
+                            }
                         }
-                    }
 
-                    this.world.checkLight(blockPos2);
+                        this.world.checkLight(blockPos2);
+                    }
                 }
             }
         }
@@ -1120,13 +1126,13 @@ public class WorldChunk {
         return this.loaded;
     }
 
+    public World getWorld() {
+        return this.world;
+    }
+
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
-    }
-
-    public World getWorld() {
-        return this.world;
     }
 
     public int[] getHeightMap() {

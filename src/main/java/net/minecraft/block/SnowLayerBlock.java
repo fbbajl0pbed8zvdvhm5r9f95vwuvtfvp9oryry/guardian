@@ -113,7 +113,7 @@ public class SnowLayerBlock extends Block {
     ) {
         dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, blockState.get(LAYERS) + 1, 0));
         world.removeBlock(blockPos);
-        playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+        playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
     }
 
     @Override

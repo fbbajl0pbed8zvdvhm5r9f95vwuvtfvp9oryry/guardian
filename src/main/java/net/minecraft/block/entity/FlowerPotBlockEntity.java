@@ -54,7 +54,7 @@ public class FlowerPotBlockEntity extends BlockEntity {
     }
 
     public ItemStack getPickItem() {
-        return new ItemStack(this.plant, 1, this.metadata);
+        return this.plant == null ? null : new ItemStack(this.plant, 1, this.metadata);
     }
 
     public Item getPlant() {

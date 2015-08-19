@@ -31,24 +31,27 @@ public class EquipmentToArmorAndHandFix implements DataFix {
         }
 
         nbtCompound.remove("Equipment");
-        NbtList nbtList4 = nbtCompound.getList("DropChances", 5);
-        if (!nbtCompound.contains("HandDropChances", 10)) {
-            NbtList nbtList5 = new NbtList();
-            nbtList5.addElement(new NbtFloat(nbtList4.getFloat(0)));
-            nbtList5.addElement(new NbtFloat(0.0F));
-            nbtCompound.put("HandDropChances", nbtList5);
+        if (nbtCompound.contains("DropChances", 9)) {
+            NbtList nbtList4 = nbtCompound.getList("DropChances", 5);
+            if (!nbtCompound.contains("HandDropChances", 10)) {
+                NbtList nbtList5 = new NbtList();
+                nbtList5.addElement(new NbtFloat(nbtList4.getFloat(0)));
+                nbtList5.addElement(new NbtFloat(0.0F));
+                nbtCompound.put("HandDropChances", nbtList5);
+            }
+
+            if (!nbtCompound.contains("ArmorDropChances", 10)) {
+                NbtList nbtList6 = new NbtList();
+                nbtList6.addElement(new NbtFloat(nbtList4.getFloat(1)));
+                nbtList6.addElement(new NbtFloat(nbtList4.getFloat(2)));
+                nbtList6.addElement(new NbtFloat(nbtList4.getFloat(3)));
+                nbtList6.addElement(new NbtFloat(nbtList4.getFloat(4)));
+                nbtCompound.put("ArmorDropChances", nbtList6);
+            }
+
+            nbtCompound.remove("DropChances");
         }
 
-        if (!nbtCompound.contains("ArmorDropChances", 10)) {
-            NbtList nbtList6 = new NbtList();
-            nbtList6.addElement(new NbtFloat(nbtList4.getFloat(1)));
-            nbtList6.addElement(new NbtFloat(nbtList4.getFloat(2)));
-            nbtList6.addElement(new NbtFloat(nbtList4.getFloat(3)));
-            nbtList6.addElement(new NbtFloat(nbtList4.getFloat(4)));
-            nbtCompound.put("ArmorDropChances", nbtList6);
-        }
-
-        nbtCompound.remove("DropChances");
         return nbtCompound;
     }
 }

@@ -67,7 +67,7 @@ public class UpscaleMapRecipe extends ShapedRecipe {
             itemStack.setNbt(new NbtCompound());
         }
 
-        itemStack.getNbt().putBoolean("map_is_scaling", true);
+        itemStack.getNbt().putInt("map_scale_direction", 1);
         return itemStack;
     }
 }

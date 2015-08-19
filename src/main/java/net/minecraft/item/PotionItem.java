@@ -65,7 +65,7 @@ public class PotionItem extends Item {
         }
 
         if (playerEntity != null) {
-            playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         }
 
         if (playerEntity == null || !playerEntity.abilities.creativeMode) {

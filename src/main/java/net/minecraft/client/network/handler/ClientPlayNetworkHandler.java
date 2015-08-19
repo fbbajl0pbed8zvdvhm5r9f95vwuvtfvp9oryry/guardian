@@ -980,6 +980,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
 
                 playerEntity.playerMenu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
+                playerEntity.m_6713250();
             } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == playerEntity.menu.networkId
                 && (inventoryMenuSlotContentS2CPacket.getMenuId() != 0 || !bl)) {
                 playerEntity.menu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());

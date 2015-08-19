@@ -14,11 +14,14 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.CommandBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
@@ -1062,55 +1065,119 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             } catch (Exception exception3) {
                 LOGGER.error("Couldn't select trade", exception3);
             }
-        } else if ("MC|AdvCdm".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|AdvCmd".equals(customPayloadC2SPacket.getChannel())) {
             if (!this.server.areCommandBlocksEnabled()) {
                 this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
-            } else if (this.player.canUseCommand(2, "") && this.player.abilities.creativeMode) {
-                PacketByteBuf packetByteBuf3 = customPayloadC2SPacket.getData();
+                return;
+            }
 
-                try {
-                    int j = packetByteBuf3.readByte();
-                    CommandExecutor commandExecutor = null;
-                    if (j == 0) {
-                        BlockEntity blockEntity = this.player
-                            .world
-                            .getBlockEntity(new BlockPos(packetByteBuf3.readInt(), packetByteBuf3.readInt(), packetByteBuf3.readInt()));
-                        if (blockEntity instanceof CommandBlockBlockEntity) {
-                            commandExecutor = ((CommandBlockBlockEntity)blockEntity).getCommandExecutor();
-                        }
-                    } else if (j == 1) {
-                        Entity entity = this.player.world.getEntity(packetByteBuf3.readInt());
-                        if (entity instanceof CommandBlockMinecartEntity) {
-                            commandExecutor = ((CommandBlockMinecartEntity)entity).getCommandExecutor();
-                        }
-                    }
-
-                    String string = packetByteBuf3.readString(packetByteBuf3.readableBytes());
-                    boolean bl = packetByteBuf3.readBoolean();
-                    if (commandExecutor != null) {
-                        commandExecutor.setCommand(string);
-                        commandExecutor.setTrackOutput(bl);
-                        if (!bl) {
-                            commandExecutor.setLastOutput(null);
-                        }
-
-                        commandExecutor.markDirty();
-                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string));
-                    }
-                } catch (Exception exception4) {
-                    LOGGER.error("Couldn't set command block", exception4);
-                } finally {
-                    packetByteBuf3.release();
-                }
-            } else {
+            if (!this.player.canUseCommand(2, "") || !this.player.abilities.creativeMode) {
                 this.player.sendMessage(new TranslatableText("advMode.notAllowed"));
+                return;
+            }
+
+            PacketByteBuf packetByteBuf3 = customPayloadC2SPacket.getData();
+
+            try {
+                int j = packetByteBuf3.readByte();
+                CommandExecutor commandExecutor = null;
+                if (j == 0) {
+                    BlockEntity blockEntity = this.player
+                        .world
+                        .getBlockEntity(new BlockPos(packetByteBuf3.readInt(), packetByteBuf3.readInt(), packetByteBuf3.readInt()));
+                    if (blockEntity instanceof CommandBlockBlockEntity) {
+                        commandExecutor = ((CommandBlockBlockEntity)blockEntity).getCommandExecutor();
+                    }
+                } else if (j == 1) {
+                    Entity entity = this.player.world.getEntity(packetByteBuf3.readInt());
+                    if (entity instanceof CommandBlockMinecartEntity) {
+                        commandExecutor = ((CommandBlockMinecartEntity)entity).getCommandExecutor();
+                    }
+                }
+
+                String string = packetByteBuf3.readString(packetByteBuf3.readableBytes());
+                boolean bl = packetByteBuf3.readBoolean();
+                if (commandExecutor != null) {
+                    commandExecutor.setCommand(string);
+                    commandExecutor.setTrackOutput(bl);
+                    if (!bl) {
+                        commandExecutor.setLastOutput(null);
+                    }
+
+                    commandExecutor.markDirty();
+                    this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string));
+                }
+            } catch (Exception exception4) {
+                LOGGER.error("Couldn't set command block", exception4);
+            } finally {
+                packetByteBuf3.release();
+            }
+        } else if ("MC|AutoCmd".equals(customPayloadC2SPacket.getChannel())) {
+            if (!this.server.areCommandBlocksEnabled()) {
+                this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
+                return;
+            }
+
+            if (!this.player.canUseCommand(2, "") || !this.player.abilities.creativeMode) {
+                this.player.sendMessage(new TranslatableText("advMode.notAllowed"));
+                return;
+            }
+
+            PacketByteBuf packetByteBuf4 = customPayloadC2SPacket.getData();
+
+            try {
+                CommandExecutor commandExecutor2 = null;
+                CommandBlockBlockEntity commandBlockBlockEntity = null;
+                BlockPos blockPos = new BlockPos(packetByteBuf4.readInt(), packetByteBuf4.readInt(), packetByteBuf4.readInt());
+                BlockEntity blockEntity2 = this.player.world.getBlockEntity(blockPos);
+                if (blockEntity2 instanceof CommandBlockBlockEntity) {
+                    commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity2;
+                    commandExecutor2 = commandBlockBlockEntity.getCommandExecutor();
+                }
+
+                String string2 = packetByteBuf4.readString(packetByteBuf4.readableBytes());
+                boolean bl2 = packetByteBuf4.readBoolean();
+                CommandBlockBlockEntity.Mode mode = CommandBlockBlockEntity.Mode.valueOf(packetByteBuf4.readString(16));
+                if (commandExecutor2 != null) {
+                    Direction direction = this.player.world.getBlockState(blockPos).get(CommandBlock.FACING);
+                    switch (mode) {
+                        case SEQUENCE: {
+                            BlockState blockState = Blocks.CHAIN_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction), 2);
+                            break;
+                        }
+                        case AUTO:
+                            BlockState var118 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, var118.set(CommandBlock.FACING, direction), 2);
+                            break;
+                        case REDSTONE: {
+                            BlockState blockState = Blocks.COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction), 2);
+                        }
+                    }
+
+                    blockEntity2.cancelRemoval();
+                    this.player.world.setBlockEntity(blockPos, blockEntity2);
+                    commandExecutor2.setCommand(string2);
+                    commandExecutor2.setTrackOutput(bl2);
+                    if (!bl2) {
+                        commandExecutor2.setLastOutput(null);
+                    }
+
+                    commandExecutor2.markDirty();
+                    this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string2));
+                }
+            } catch (Exception exception5) {
+                LOGGER.error("Couldn't set command block", exception5);
+            } finally {
+                packetByteBuf4.release();
             }
         } else if ("MC|Beacon".equals(customPayloadC2SPacket.getChannel())) {
             if (this.player.menu instanceof BeaconMenu) {
                 try {
-                    PacketByteBuf packetByteBuf4 = customPayloadC2SPacket.getData();
-                    int k = packetByteBuf4.readInt();
-                    int l = packetByteBuf4.readInt();
+                    PacketByteBuf packetByteBuf5 = customPayloadC2SPacket.getData();
+                    int k = packetByteBuf5.readInt();
+                    int l = packetByteBuf5.readInt();
                     BeaconMenu beaconMenu = (BeaconMenu)this.player.menu;
                     InventorySlot inventorySlot = beaconMenu.getSlot(0);
                     if (inventorySlot.hasItem()) {
@@ -1120,43 +1187,43 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         inventory.setData(2, l);
                         inventory.markDirty();
                     }
-                } catch (Exception exception5) {
-                    LOGGER.error("Couldn't set beacon", exception5);
+                } catch (Exception exception6) {
+                    LOGGER.error("Couldn't set beacon", exception6);
                 }
             }
         } else if ("MC|ItemName".equals(customPayloadC2SPacket.getChannel())) {
             if (this.player.menu instanceof AnvilMenu) {
                 AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
                 if (customPayloadC2SPacket.getData() != null && customPayloadC2SPacket.getData().readableBytes() >= 1) {
-                    String string2 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
-                    if (string2.length() <= 30) {
-                        anvilMenu.setItemName(string2);
+                    String string3 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
+                    if (string3.length() <= 30) {
+                        anvilMenu.setItemName(string3);
                     }
                 } else {
                     anvilMenu.setItemName("");
                 }
             }
         } else if ("MC|Struct".equals(customPayloadC2SPacket.getChannel())) {
-            PacketByteBuf packetByteBuf5 = customPayloadC2SPacket.getData();
+            PacketByteBuf packetByteBuf6 = customPayloadC2SPacket.getData();
 
             try {
                 if (this.player.canUseCommand(4, "") && this.player.abilities.creativeMode) {
-                    BlockPos blockPos = new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt());
-                    BlockEntity blockEntity2 = this.player.world.getBlockEntity(blockPos);
-                    if (blockEntity2 instanceof StructureBlockEntity) {
-                        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity2;
-                        int m = packetByteBuf5.readByte();
-                        String string3 = packetByteBuf5.readString(32);
-                        structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string3));
-                        structureBlockEntity.setStructureName(packetByteBuf5.readString(64));
-                        structureBlockEntity.setStructurePos(new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt()));
-                        structureBlockEntity.setSize(new BlockPos(packetByteBuf5.readInt(), packetByteBuf5.readInt(), packetByteBuf5.readInt()));
-                        String string4 = packetByteBuf5.readString(32);
-                        structureBlockEntity.setMirror(Block.Mirror.valueOf(string4));
-                        String string5 = packetByteBuf5.readString(32);
-                        structureBlockEntity.setRotation(Block.Rotation.valueOf(string5));
-                        structureBlockEntity.setStructureMetadata(packetByteBuf5.readString(128));
-                        structureBlockEntity.setIgnoreEntities(packetByteBuf5.readBoolean());
+                    BlockPos blockPos2 = new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt());
+                    BlockEntity blockEntity3 = this.player.world.getBlockEntity(blockPos2);
+                    if (blockEntity3 instanceof StructureBlockEntity) {
+                        StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity3;
+                        int m = packetByteBuf6.readByte();
+                        String string4 = packetByteBuf6.readString(32);
+                        structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string4));
+                        structureBlockEntity.setStructureName(packetByteBuf6.readString(64));
+                        structureBlockEntity.setStructurePos(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
+                        structureBlockEntity.setSize(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
+                        String string5 = packetByteBuf6.readString(32);
+                        structureBlockEntity.setMirror(Block.Mirror.valueOf(string5));
+                        String string6 = packetByteBuf6.readString(32);
+                        structureBlockEntity.setRotation(Block.Rotation.valueOf(string6));
+                        structureBlockEntity.setStructureMetadata(packetByteBuf6.readString(128));
+                        structureBlockEntity.setIgnoreEntities(packetByteBuf6.readBoolean());
                         if (m == 2) {
                             if (structureBlockEntity.isStructureAvailable()) {
                                 this.player.addMessage(new LiteralText("Structure saved"));
@@ -1174,13 +1241,13 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         }
 
                         structureBlockEntity.markDirty();
-                        this.player.world.notifyBlockChanged(blockPos);
+                        this.player.world.notifyBlockChanged(blockPos2);
                     }
                 }
-            } catch (Exception exception6) {
-                LOGGER.error("Couldn't set structure block", exception6);
+            } catch (Exception exception7) {
+                LOGGER.error("Couldn't set structure block", exception7);
             } finally {
-                packetByteBuf5.release();
+                packetByteBuf6.release();
             }
         }
     }

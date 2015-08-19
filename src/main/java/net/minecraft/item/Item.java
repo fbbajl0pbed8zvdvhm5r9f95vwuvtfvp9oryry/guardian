@@ -595,6 +595,8 @@ public class Item {
             Blocks.RED_SANDSTONE_SLAB,
             new SlabItem(Blocks.RED_SANDSTONE_SLAB, Blocks.RED_SANDSTONE_SLAB, Blocks.DOUBLE_RED_SANDSTONE_SLAB).setKey("stoneSlab2")
         );
+        register(Blocks.REPEATING_COMMAND_BLOCK);
+        register(Blocks.CHAIN_COMMAND_BLOCK);
         register(256, "iron_shovel", new ShovelItem(Item.Tier.IRON).setKey("shovelIron"));
         register(257, "iron_pickaxe", new PickaxeItem(Item.Tier.IRON).setKey("pickaxeIron"));
         register(258, "iron_axe", new AxeItem(Item.Tier.IRON).setKey("hatchetIron"));

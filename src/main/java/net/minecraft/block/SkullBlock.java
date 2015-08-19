@@ -115,7 +115,7 @@ public class SkullBlock extends BlockWithBlockEntity {
             i = ((SkullBlockEntity)blockEntity).getType();
         }
 
-        return new ItemStack(Blocks.SKULL, 1, i);
+        return new ItemStack(Items.SKULL, 1, i);
     }
 
     @Override

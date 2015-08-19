@@ -54,7 +54,7 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         if (!world.isClient) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof JukeboxBlock.JukeboxBlockEntity) {
-                ((JukeboxBlock.JukeboxBlockEntity)blockEntity).setRecord(new ItemStack(itemStack.getItem(), 1, itemStack.getMetadata()));
+                ((JukeboxBlock.JukeboxBlockEntity)blockEntity).setRecord(itemStack.copy());
                 world.setBlockState(blockPos, blockState.set(HAS_RECORD, true), 2);
             }
         }

@@ -3,6 +3,8 @@ package net.minecraft.block.entity;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -14,6 +16,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity {
+    private boolean powered;
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
         public BlockPos getCommandSourceBlockPos() {
@@ -67,12 +70,14 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         this.executor.writeNbt(nbtCompound);
+        nbtCompound.putBoolean("powered", this.powered);
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
+        this.powered = nbtCompound.getBoolean("powered");
     }
 
     @Override
@@ -93,6 +98,37 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     public CommandResults getCommandResults() {
         return this.executor.getResults();
+    }
+
+    public void setPowered(boolean bl) {
+        this.powered = bl;
+    }
+
+    public boolean isPowered() {
+        return this.powered;
+    }
+
+    public CommandBlockBlockEntity.Mode getMode() {
+        Block block = this.getBlock();
+        if (block == Blocks.COMMAND_BLOCK) {
+            return CommandBlockBlockEntity.Mode.REDSTONE;
+        } else if (block == Blocks.REPEATING_COMMAND_BLOCK) {
+            return CommandBlockBlockEntity.Mode.AUTO;
+        } else {
+            return block == Blocks.CHAIN_COMMAND_BLOCK ? CommandBlockBlockEntity.Mode.SEQUENCE : CommandBlockBlockEntity.Mode.REDSTONE;
+        }
+    }
+
+    @Override
+    public void cancelRemoval() {
+        this.block = null;
+        super.cancelRemoval();
+    }
+
+    public enum Mode {
+        SEQUENCE,
+        AUTO,
+        REDSTONE;
     }
 }
 

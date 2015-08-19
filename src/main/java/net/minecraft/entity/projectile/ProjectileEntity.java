@@ -169,6 +169,8 @@ public abstract class ProjectileEntity extends Entity {
         nbtCompound.putString("inTile", identifier == null ? "" : identifier.toString());
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
         nbtCompound.put("direction", this.toNbtList(this.velocityX, this.velocityY, this.velocityZ));
+        nbtCompound.put("power", this.toNbtList(this.accelerationX, this.accelerationY, this.accelerationZ));
+        nbtCompound.putInt("life", this.inBlockTicks);
     }
 
     @Override
@@ -183,11 +185,21 @@ public abstract class ProjectileEntity extends Entity {
         }
 
         this.inGround = nbtCompound.getByte("inGround") == 1;
+        if (nbtCompound.contains("power", 9)) {
+            NbtList nbtList = nbtCompound.getList("power", 6);
+            if (nbtList.size() == 3) {
+                this.accelerationX = nbtList.getDouble(0);
+                this.accelerationY = nbtList.getDouble(1);
+                this.accelerationZ = nbtList.getDouble(2);
+            }
+        }
+
+        this.inBlockTicks = nbtCompound.getInt("life");
         if (nbtCompound.contains("direction", 9) && nbtCompound.getList("direction", 6).size() == 3) {
-            NbtList nbtList = nbtCompound.getList("direction", 6);
-            this.velocityX = nbtList.getDouble(0);
-            this.velocityY = nbtList.getDouble(1);
-            this.velocityZ = nbtList.getDouble(2);
+            NbtList nbtList2 = nbtCompound.getList("direction", 6);
+            this.velocityX = nbtList2.getDouble(0);
+            this.velocityY = nbtList2.getDouble(1);
+            this.velocityZ = nbtList2.getDouble(2);
         } else {
             this.remove();
         }

@@ -21,7 +21,7 @@ public class DefaultedIdRegistry<K, V> extends IdRegistry<K, V> {
     }
 
     public void validate() {
-        Validate.notNull(this.defaultKey);
+        Validate.notNull(this.defaultValue, "Missing default of DefaultedMappedRegistry: " + this.defaultKey);
     }
 
     @Override

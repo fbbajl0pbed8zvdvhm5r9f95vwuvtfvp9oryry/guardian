@@ -94,7 +94,7 @@ public class Leaves2Block extends AbstractLeavesBlock {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+            playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
             dropItem(world, blockPos, new ItemStack(Item.byBlock(this), 1, blockState.get(VARIANT).getId() - 4));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

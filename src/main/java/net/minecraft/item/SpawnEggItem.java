@@ -162,7 +162,7 @@ public class SpawnEggItem extends Item {
                     itemStack.size--;
                 }
 
-                playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             } else {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

@@ -169,7 +169,7 @@ public abstract class CommandExecutor implements CommandSource {
         }
 
         if (playerEntity.getCommandSourceWorld().isClient) {
-            playerEntity.openCommandBlockMenu(this);
+            playerEntity.openCommandBlockMinecartMenu(this);
         }
 
         return true;

@@ -100,20 +100,9 @@ public class BannerBlockEntity extends BlockEntity {
         return this.patternsNbt;
     }
 
-    public static void removeLastPattern(ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
-        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
-            NbtList nbtList = nbtCompound.getList("Patterns", 10);
-            if (nbtList.size() > 0) {
-                nbtList.removeElement(nbtList.size() - 1);
-                if (nbtList.isEmpty()) {
-                    itemStack.getNbt().remove("BlockEntityTag");
-                    if (itemStack.getNbt().isEmpty()) {
-                        itemStack.setNbt(null);
-                    }
-                }
-            }
-        }
+    public static void setBaseColor(ItemStack itemStack, DyeColor dyeColor) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", true);
+        nbtCompound.putInt("Base", dyeColor.getMetadata());
     }
 
     @Environment(EnvType.CLIENT)
@@ -149,6 +138,22 @@ public class BannerBlockEntity extends BlockEntity {
                             this.colors.add(DyeColor.byMetadata(j));
                             this.texture = this.texture + pattern.getHash() + j;
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void removeLastPattern(ItemStack itemStack) {
+        NbtCompound nbtCompound = itemStack.getNbt("BlockEntityTag", false);
+        if (nbtCompound != null && nbtCompound.contains("Patterns", 9)) {
+            NbtList nbtList = nbtCompound.getList("Patterns", 10);
+            if (nbtList.size() > 0) {
+                nbtList.removeElement(nbtList.size() - 1);
+                if (nbtList.isEmpty()) {
+                    itemStack.getNbt().remove("BlockEntityTag");
+                    if (itemStack.getNbt().isEmpty()) {
+                        itemStack.setNbt(null);
                     }
                 }
             }

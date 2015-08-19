@@ -29,6 +29,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.unmapped.C_1524072;
 import net.minecraft.world.World;
 
 public class CraftingManager {
@@ -51,6 +52,7 @@ public class CraftingManager {
         this.recipes.add(new CloneBookRecipe());
         this.recipes.add(new CloneMapRecipe());
         this.recipes.add(new UpscaleMapRecipe());
+        this.recipes.add(new C_1524072());
         this.recipes.add(new FireworksRecipe());
         this.recipes.add(new RepairRecipe());
         new BannerRecipes().register(this);

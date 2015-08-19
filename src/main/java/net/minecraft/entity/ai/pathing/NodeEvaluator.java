@@ -7,13 +7,15 @@ import net.minecraft.world.WorldView;
 
 public abstract class NodeEvaluator {
     protected WorldView world;
-    protected Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
+    protected Entity mob;
+    protected final Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
     protected int entityWidth;
     protected int entityHeight;
     protected int entityDepth;
 
     public void prepare(WorldView worldView, Entity entity) {
         this.world = worldView;
+        this.mob = entity;
         this.nodes.clear();
         this.entityWidth = MathHelper.floor(entity.width + 1.0F);
         this.entityHeight = MathHelper.floor(entity.height + 1.0F);
@@ -34,10 +36,10 @@ public abstract class NodeEvaluator {
         return pathNode;
     }
 
-    public abstract PathNode getStart(Entity entity);
+    public abstract PathNode getStart();
 
-    public abstract PathNode getTarget(Entity entity, double d, double e, double f);
+    public abstract PathNode getTarget(double d, double e, double f);
 
-    public abstract int getNeighbors(PathNode[] pathNodes, Entity entity, PathNode pathNode, PathNode pathNode2, float f);
+    public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f);
 }
 

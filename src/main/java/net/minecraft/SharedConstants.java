@@ -1,6 +1,10 @@
 package net.minecraft;
 
+import io.netty.util.ResourceLeakDetector;
+import io.netty.util.ResourceLeakDetector.Level;
+
 public class SharedConstants {
+    public static final Level NETTY_LEAK_DETECTION_LEVEL = Level.DISABLED;
     public static final char[] INVALID_FILE_CHARS = new char[]{'/', '\n', '\r', '\t', '\u0000', '\f', '`', '?', '*', '\\', '<', '>', '|', '"', ':'};
 
     public static boolean isValidChatChar(char c) {
@@ -17,6 +21,10 @@ public class SharedConstants {
         }
 
         return stringBuilder.toString();
+    }
+
+    static {
+        ResourceLeakDetector.setLevel(NETTY_LEAK_DETECTION_LEVEL);
     }
 }
 

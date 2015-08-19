@@ -20,78 +20,119 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.TranslatableText;
 
 public class Stats {
-    protected static Map<String, Stat> BY_KEY = Maps.newHashMap();
-    public static List<Stat> ALL = Lists.newArrayList();
-    public static List<Stat> GENERAL = Lists.newArrayList();
-    public static List<ItemStat> USED = Lists.newArrayList();
-    public static List<ItemStat> MINED = Lists.newArrayList();
-    public static Stat GAMES_LEFT = new DistanceStat("stat.leaveGame", new TranslatableText("stat.leaveGame")).setLocal().register();
-    public static Stat MINUTES_PLAYED = new DistanceStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_FORMATTER)
+    protected static final Map<String, Stat> BY_KEY = Maps.newHashMap();
+    public static final List<Stat> ALL = Lists.newArrayList();
+    public static final List<Stat> GENERAL = Lists.newArrayList();
+    public static final List<ItemStat> USED = Lists.newArrayList();
+    public static final List<ItemStat> MINED = Lists.newArrayList();
+    public static final Stat GAMES_LEFT = new DistanceStat("stat.leaveGame", new TranslatableText("stat.leaveGame")).setLocal().register();
+    public static final Stat MINUTES_PLAYED = new DistanceStat("stat.playOneMinute", new TranslatableText("stat.playOneMinute"), Stat.TIME_FORMATTER)
         .setLocal()
         .register();
-    public static Stat TIME_SINCE_DEATH = new DistanceStat("stat.timeSinceDeath", new TranslatableText("stat.timeSinceDeath"), Stat.TIME_FORMATTER)
+    public static final Stat TIME_SINCE_DEATH = new DistanceStat("stat.timeSinceDeath", new TranslatableText("stat.timeSinceDeath"), Stat.TIME_FORMATTER)
         .setLocal()
         .register();
-    public static Stat SNEAK_TIME = new DistanceStat("stat.sneakTime", new TranslatableText("stat.sneakTime"), Stat.TIME_FORMATTER).setLocal().register();
-    public static Stat CM_WALKED = new DistanceStat("stat.walkOneCm", new TranslatableText("stat.walkOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CROUCH_ONE_CM = new DistanceStat("stat.crouchOneCm", new TranslatableText("stat.crouchOneCm"), Stat.DISTANCE_FORMATTER)
+    public static final Stat SNEAK_TIME = new DistanceStat("stat.sneakTime", new TranslatableText("stat.sneakTime"), Stat.TIME_FORMATTER).setLocal().register();
+    public static final Stat CM_WALKED = new DistanceStat("stat.walkOneCm", new TranslatableText("stat.walkOneCm"), Stat.DISTANCE_FORMATTER)
         .setLocal()
         .register();
-    public static Stat SPRINT_ONE_CM = new DistanceStat("stat.sprintOneCm", new TranslatableText("stat.sprintOneCm"), Stat.DISTANCE_FORMATTER)
+    public static final Stat CROUCH_ONE_CM = new DistanceStat("stat.crouchOneCm", new TranslatableText("stat.crouchOneCm"), Stat.DISTANCE_FORMATTER)
         .setLocal()
         .register();
-    public static Stat CM_SWUM = new DistanceStat("stat.swimOneCm", new TranslatableText("stat.swimOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_FALLEN = new DistanceStat("stat.fallOneCm", new TranslatableText("stat.fallOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_CLIMB = new DistanceStat("stat.climbOneCm", new TranslatableText("stat.climbOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_FLOWN = new DistanceStat("stat.flyOneCm", new TranslatableText("stat.flyOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_DIVEN = new DistanceStat("stat.diveOneCm", new TranslatableText("stat.diveOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_MINECART = new DistanceStat("stat.minecartOneCm", new TranslatableText("stat.minecartOneCm"), Stat.DISTANCE_FORMATTER)
+    public static final Stat SPRINT_ONE_CM = new DistanceStat("stat.sprintOneCm", new TranslatableText("stat.sprintOneCm"), Stat.DISTANCE_FORMATTER)
         .setLocal()
         .register();
-    public static Stat CM_SAILED = new DistanceStat("stat.boatOneCm", new TranslatableText("stat.boatOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_PIG = new DistanceStat("stat.pigOneCm", new TranslatableText("stat.pigOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat CM_HORSE = new DistanceStat("stat.horseOneCm", new TranslatableText("stat.horseOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
-    public static Stat JUMPS = new DistanceStat("stat.jump", new TranslatableText("stat.jump")).setLocal().register();
-    public static Stat DROPS = new DistanceStat("stat.drop", new TranslatableText("stat.drop")).setLocal().register();
-    public static Stat DAMAGE_DEALT = new DistanceStat("stat.damageDealt", new TranslatableText("stat.damageDealt"), Stat.DIVIDE_BY_TEN_FORMATTER).register();
-    public static Stat DAMAGE_TAKEN = new DistanceStat("stat.damageTaken", new TranslatableText("stat.damageTaken"), Stat.DIVIDE_BY_TEN_FORMATTER).register();
-    public static Stat DEATHS = new DistanceStat("stat.deaths", new TranslatableText("stat.deaths")).register();
-    public static Stat MOBS_KILLED = new DistanceStat("stat.mobKills", new TranslatableText("stat.mobKills")).register();
-    public static Stat ANIMALS_BRED = new DistanceStat("stat.animalsBred", new TranslatableText("stat.animalsBred")).register();
-    public static Stat PLAYERS_KILLED = new DistanceStat("stat.playerKills", new TranslatableText("stat.playerKills")).register();
-    public static Stat FISH_CAUGHT = new DistanceStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).register();
-    public static Stat JUNK_FISHED = new DistanceStat("stat.junkFished", new TranslatableText("stat.junkFished")).register();
-    public static Stat TREASURE_FISHED = new DistanceStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).register();
-    public static Stat TALKED_TO_VILLAGER = new DistanceStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).register();
-    public static Stat TRADED_WITH_VILLAGER = new DistanceStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).register();
-    public static Stat CAKE_SLICES_EATEN = new DistanceStat("stat.cakeSlicesEaten", new TranslatableText("stat.cakeSlicesEaten")).register();
-    public static Stat CAULDRONS_FILLED = new DistanceStat("stat.cauldronFilled", new TranslatableText("stat.cauldronFilled")).register();
-    public static Stat CAULDRONS_USED = new DistanceStat("stat.cauldronUsed", new TranslatableText("stat.cauldronUsed")).register();
-    public static Stat ARMOR_CLEANED = new DistanceStat("stat.armorCleaned", new TranslatableText("stat.armorCleaned")).register();
-    public static Stat BANNER_CLEANED = new DistanceStat("stat.bannerCleaned", new TranslatableText("stat.bannerCleaned")).register();
-    public static Stat BREWING_STAND_INTERACTIONS = new DistanceStat("stat.brewingstandInteraction", new TranslatableText("stat.brewingstandInteraction"))
+    public static final Stat CM_SWUM = new DistanceStat("stat.swimOneCm", new TranslatableText("stat.swimOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
         .register();
-    public static Stat BEACON_INTERACTIONS = new DistanceStat("stat.beaconInteraction", new TranslatableText("stat.beaconInteraction")).register();
-    public static Stat DROPPERS_INSPECTED = new DistanceStat("stat.dropperInspected", new TranslatableText("stat.dropperInspected")).register();
-    public static Stat HOPPERS_INSPECTED = new DistanceStat("stat.hopperInspected", new TranslatableText("stat.hopperInspected")).register();
-    public static Stat DISPENSERS_INSPECTED = new DistanceStat("stat.dispenserInspected", new TranslatableText("stat.dispenserInspected")).register();
-    public static Stat NOTE_BLOCKS_PLAYED = new DistanceStat("stat.noteblockPlayed", new TranslatableText("stat.noteblockPlayed")).register();
-    public static Stat NOTE_BLOCKS_TUNED = new DistanceStat("stat.noteblockTuned", new TranslatableText("stat.noteblockTuned")).register();
-    public static Stat FLOWERS_POTTED = new DistanceStat("stat.flowerPotted", new TranslatableText("stat.flowerPotted")).register();
-    public static Stat TRAPPED_CHESTS_TRIGGERED = new DistanceStat("stat.trappedChestTriggered", new TranslatableText("stat.trappedChestTriggered")).register();
-    public static Stat ENDER_CHESTS_OPENED = new DistanceStat("stat.enderchestOpened", new TranslatableText("stat.enderchestOpened")).register();
-    public static Stat ITEMS_ENCHANTED = new DistanceStat("stat.itemEnchanted", new TranslatableText("stat.itemEnchanted")).register();
-    public static Stat RECORDS_PLAYED = new DistanceStat("stat.recordPlayed", new TranslatableText("stat.recordPlayed")).register();
-    public static Stat FURNACE_INTERACTIONS = new DistanceStat("stat.furnaceInteraction", new TranslatableText("stat.furnaceInteraction")).register();
-    public static Stat CRAFTING_TABLE_INTERACTIONS = new DistanceStat("stat.craftingTableInteraction", new TranslatableText("stat.workbenchInteraction"))
+    public static final Stat CM_FALLEN = new DistanceStat("stat.fallOneCm", new TranslatableText("stat.fallOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
         .register();
-    public static Stat CHESTS_OPENED = new DistanceStat("stat.chestOpened", new TranslatableText("stat.chestOpened")).register();
-    public static final Stat[] BLOCKS_MINED = new Stat[4096];
-    public static final Stat[] ITEMS_CRAFTED = new Stat[32000];
-    public static final Stat[] ITEMS_USED = new Stat[32000];
-    public static final Stat[] ITEMS_BROKEN = new Stat[32000];
-    public static final Stat[] ITEMS_PICKED_UP = new Stat[32000];
-    public static final Stat[] ITEMS_DROPPED = new Stat[32000];
+    public static final Stat CM_CLIMB = new DistanceStat("stat.climbOneCm", new TranslatableText("stat.climbOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static final Stat CM_FLOWN = new DistanceStat("stat.flyOneCm", new TranslatableText("stat.flyOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
+    public static final Stat CM_DIVEN = new DistanceStat("stat.diveOneCm", new TranslatableText("stat.diveOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static final Stat CM_MINECART = new DistanceStat("stat.minecartOneCm", new TranslatableText("stat.minecartOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static final Stat CM_SAILED = new DistanceStat("stat.boatOneCm", new TranslatableText("stat.boatOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static final Stat CM_PIG = new DistanceStat("stat.pigOneCm", new TranslatableText("stat.pigOneCm"), Stat.DISTANCE_FORMATTER).setLocal().register();
+    public static final Stat CM_HORSE = new DistanceStat("stat.horseOneCm", new TranslatableText("stat.horseOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
+    public static final Stat JUMPS = new DistanceStat("stat.jump", new TranslatableText("stat.jump")).setLocal().register();
+    public static final Stat DROPS = new DistanceStat("stat.drop", new TranslatableText("stat.drop")).setLocal().register();
+    public static final Stat DAMAGE_DEALT = new DistanceStat("stat.damageDealt", new TranslatableText("stat.damageDealt"), Stat.DIVIDE_BY_TEN_FORMATTER)
+        .register();
+    public static final Stat DAMAGE_TAKEN = new DistanceStat("stat.damageTaken", new TranslatableText("stat.damageTaken"), Stat.DIVIDE_BY_TEN_FORMATTER)
+        .register();
+    public static final Stat DEATHS = new DistanceStat("stat.deaths", new TranslatableText("stat.deaths")).register();
+    public static final Stat MOBS_KILLED = new DistanceStat("stat.mobKills", new TranslatableText("stat.mobKills")).register();
+    public static final Stat ANIMALS_BRED = new DistanceStat("stat.animalsBred", new TranslatableText("stat.animalsBred")).register();
+    public static final Stat PLAYERS_KILLED = new DistanceStat("stat.playerKills", new TranslatableText("stat.playerKills")).register();
+    public static final Stat FISH_CAUGHT = new DistanceStat("stat.fishCaught", new TranslatableText("stat.fishCaught")).register();
+    public static final Stat JUNK_FISHED = new DistanceStat("stat.junkFished", new TranslatableText("stat.junkFished")).register();
+    public static final Stat TREASURE_FISHED = new DistanceStat("stat.treasureFished", new TranslatableText("stat.treasureFished")).register();
+    public static final Stat TALKED_TO_VILLAGER = new DistanceStat("stat.talkedToVillager", new TranslatableText("stat.talkedToVillager")).register();
+    public static final Stat TRADED_WITH_VILLAGER = new DistanceStat("stat.tradedWithVillager", new TranslatableText("stat.tradedWithVillager")).register();
+    public static final Stat CAKE_SLICES_EATEN = new DistanceStat("stat.cakeSlicesEaten", new TranslatableText("stat.cakeSlicesEaten")).register();
+    public static final Stat CAULDRONS_FILLED = new DistanceStat("stat.cauldronFilled", new TranslatableText("stat.cauldronFilled")).register();
+    public static final Stat CAULDRONS_USED = new DistanceStat("stat.cauldronUsed", new TranslatableText("stat.cauldronUsed")).register();
+    public static final Stat ARMOR_CLEANED = new DistanceStat("stat.armorCleaned", new TranslatableText("stat.armorCleaned")).register();
+    public static final Stat BANNER_CLEANED = new DistanceStat("stat.bannerCleaned", new TranslatableText("stat.bannerCleaned")).register();
+    public static final Stat BREWING_STAND_INTERACTIONS = new DistanceStat("stat.brewingstandInteraction", new TranslatableText("stat.brewingstandInteraction"))
+        .register();
+    public static final Stat BEACON_INTERACTIONS = new DistanceStat("stat.beaconInteraction", new TranslatableText("stat.beaconInteraction")).register();
+    public static final Stat DROPPERS_INSPECTED = new DistanceStat("stat.dropperInspected", new TranslatableText("stat.dropperInspected")).register();
+    public static final Stat HOPPERS_INSPECTED = new DistanceStat("stat.hopperInspected", new TranslatableText("stat.hopperInspected")).register();
+    public static final Stat DISPENSERS_INSPECTED = new DistanceStat("stat.dispenserInspected", new TranslatableText("stat.dispenserInspected")).register();
+    public static final Stat NOTE_BLOCKS_PLAYED = new DistanceStat("stat.noteblockPlayed", new TranslatableText("stat.noteblockPlayed")).register();
+    public static final Stat NOTE_BLOCKS_TUNED = new DistanceStat("stat.noteblockTuned", new TranslatableText("stat.noteblockTuned")).register();
+    public static final Stat FLOWERS_POTTED = new DistanceStat("stat.flowerPotted", new TranslatableText("stat.flowerPotted")).register();
+    public static final Stat TRAPPED_CHESTS_TRIGGERED = new DistanceStat("stat.trappedChestTriggered", new TranslatableText("stat.trappedChestTriggered"))
+        .register();
+    public static final Stat ENDER_CHESTS_OPENED = new DistanceStat("stat.enderchestOpened", new TranslatableText("stat.enderchestOpened")).register();
+    public static final Stat ITEMS_ENCHANTED = new DistanceStat("stat.itemEnchanted", new TranslatableText("stat.itemEnchanted")).register();
+    public static final Stat RECORDS_PLAYED = new DistanceStat("stat.recordPlayed", new TranslatableText("stat.recordPlayed")).register();
+    public static final Stat FURNACE_INTERACTIONS = new DistanceStat("stat.furnaceInteraction", new TranslatableText("stat.furnaceInteraction")).register();
+    public static final Stat CRAFTING_TABLE_INTERACTIONS = new DistanceStat("stat.craftingTableInteraction", new TranslatableText("stat.workbenchInteraction"))
+        .register();
+    public static final Stat CHESTS_OPENED = new DistanceStat("stat.chestOpened", new TranslatableText("stat.chestOpened")).register();
+    private static final Stat[] BLOCKS_MINED = new Stat[4096];
+    private static final Stat[] ITEMS_CRAFTED = new Stat[32000];
+    private static final Stat[] ITEMS_USED = new Stat[32000];
+    private static final Stat[] ITEMS_BROKEN = new Stat[32000];
+    private static final Stat[] ITEMS_PICKED_UP = new Stat[32000];
+    private static final Stat[] ITEMS_DROPPED = new Stat[32000];
+
+    public static Stat blockMined(int i) {
+        return BLOCKS_MINED[i];
+    }
+
+    public static Stat itemCrafted(int i) {
+        return ITEMS_CRAFTED[i];
+    }
+
+    public static Stat itemUsed(int i) {
+        return ITEMS_USED[i];
+    }
+
+    public static Stat itemBroken(int i) {
+        return ITEMS_BROKEN[i];
+    }
+
+    public static Stat itemPickedUp(int i) {
+        return ITEMS_PICKED_UP[i];
+    }
+
+    public static Stat itemDropped(int i) {
+        return ITEMS_DROPPED[i];
+    }
 
     public static void init() {
         initBlocksMinedStats();

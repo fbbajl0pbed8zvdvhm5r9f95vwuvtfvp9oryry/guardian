@@ -216,7 +216,6 @@ public abstract class BlockEntity {
         register(BrewingStandBlockEntity.class, "Cauldron");
         register(EnchantingTableBlockEntity.class, "EnchantTable");
         register(EndPortalBlockEntity.class, "Airportal");
-        register(CommandBlockBlockEntity.class, "Control");
         register(BeaconBlockEntity.class, "Beacon");
         register(SkullBlockEntity.class, "Skull");
         register(DaylightDetectorBlockEntity.class, "DLDetector");
@@ -226,6 +225,7 @@ public abstract class BlockEntity {
         register(BannerBlockEntity.class, "Banner");
         register(StructureBlockEntity.class, "Structure");
         register(EndGatewayBlockEntity.class, "EndGateway");
+        register(CommandBlockBlockEntity.class, "Control");
     }
 }
 

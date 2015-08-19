@@ -19,9 +19,10 @@ public class EmptyMapItem extends NetworkSyncedItem {
         String string = "map_" + itemStack2.getMetadata();
         SavedMapData savedMapData = new SavedMapData(string);
         world.setSavedData(string, savedMapData);
-        savedMapData.scale = 0;
+        savedMapData.scale = 2;
         savedMapData.updateCenter(playerEntity.x, playerEntity.z, savedMapData.scale);
         savedMapData.dimension = (byte)world.dimension.getType().getId();
+        savedMapData.trackingPosition = true;
         savedMapData.markDirty();
         itemStack.size--;
         if (itemStack.size <= 0) {
@@ -32,7 +33,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
             playerEntity.dropItem(itemStack2, false);
         }
 
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

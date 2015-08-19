@@ -17,7 +17,7 @@ public class BookAndQuillItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         playerEntity.openEditBookScreen(itemStack);
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
