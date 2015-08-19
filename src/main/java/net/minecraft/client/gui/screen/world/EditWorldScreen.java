@@ -74,9 +74,9 @@ public class EditWorldScreen extends Screen {
     @Override
     protected void keyPressed(char c, int i) {
         this.searchField.keyPressed(c, i);
-        this.buttons.get(0).active = !this.searchField.getText().trim().isEmpty();
+        this.buttons.get(2).active = !this.searchField.getText().trim().isEmpty();
         if (i == 28 || i == 156) {
-            this.buttonClicked(this.buttons.get(0));
+            this.buttonClicked(this.buttons.get(2));
         }
     }
 

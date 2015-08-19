@@ -114,7 +114,7 @@ public class DebugCommand extends AbstractCommand {
                 stringBuilder.append(String.format("[%02d] ", i));
 
                 for (int k = 0; k < i; k++) {
-                    stringBuilder.append(" ");
+                    stringBuilder.append("|   ");
                 }
 
                 stringBuilder.append(result.location)

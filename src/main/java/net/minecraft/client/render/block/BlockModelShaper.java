@@ -11,7 +11,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CactusBlock;
 import net.minecraft.block.ColoredBlock;
-import net.minecraft.block.CommandBlock;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.DoorBlock;
@@ -183,7 +182,6 @@ public class BlockModelShaper {
         this.register(Blocks.CACTUS, new VariantBlockModelProvider.Builder().setUnusedProperties(CactusBlock.AGE).build());
         this.register(Blocks.REEDS, new VariantBlockModelProvider.Builder().setUnusedProperties(SugarCaneBlock.AGE).build());
         this.register(Blocks.JUKEBOX, new VariantBlockModelProvider.Builder().setUnusedProperties(JukeboxBlock.HAS_RECORD).build());
-        this.register(Blocks.COMMAND_BLOCK, new VariantBlockModelProvider.Builder().setUnusedProperties(CommandBlock.TRIGGERED).build());
         this.register(Blocks.COBBLESTONE_WALL, new VariantBlockModelProvider.Builder().setProperty(WallBlock.VARIANT).setVariant("_wall").build());
         this.register(
             Blocks.DOUBLE_PLANT,

@@ -110,7 +110,7 @@ public class BowItem extends Item {
                         playerEntity.inventory.removeItem(j, 1);
                     }
 
-                    playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+                    playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
                     if (!world.isClient) {
                         world.addEntity(abstractArrowEntity);
                     }

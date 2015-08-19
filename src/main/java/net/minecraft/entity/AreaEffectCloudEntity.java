@@ -27,7 +27,6 @@ public class AreaEffectCloudEntity extends Entity {
     private static final DataAttribute<Integer> PARTICLE_TYPE = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
     private final List<StatusEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
-    private int age;
     private int duration = 600;
     private int waitTime = 20;
     private int reapplicationDelay = 20;
@@ -118,7 +117,6 @@ public class AreaEffectCloudEntity extends Entity {
     public void tick() {
         super.tick();
         boolean bl = this.isWaiting();
-        this.age++;
         float f = this.getRadius();
         if (this.world.isClient) {
             ParticleType particleType = this.getParticleType();
@@ -169,12 +167,12 @@ public class AreaEffectCloudEntity extends Entity {
                 }
             }
         } else {
-            if (this.age >= this.waitTime + this.duration) {
+            if (this.ticks >= this.waitTime + this.duration) {
                 this.remove();
                 return;
             }
 
-            boolean bl2 = this.age < this.waitTime;
+            boolean bl2 = this.ticks < this.waitTime;
             if (bl != bl2) {
                 this.setWaiting(bl2);
             }
@@ -193,12 +191,12 @@ public class AreaEffectCloudEntity extends Entity {
                 this.setRadius(f);
             }
 
-            if (this.age % 5 == 0) {
+            if (this.ticks % 5 == 0) {
                 Iterator<Entry<Entity, Integer>> iterator = this.affectedEntities.entrySet().iterator();
 
                 while (iterator.hasNext()) {
                     Entry<Entity, Integer> entry = iterator.next();
-                    if (this.age >= entry.getValue()) {
+                    if (this.ticks >= entry.getValue()) {
                         iterator.remove();
                     }
                 }
@@ -214,7 +212,7 @@ public class AreaEffectCloudEntity extends Entity {
                                 double e = livingEntity.z - this.z;
                                 double z = d * d + e * e;
                                 if (z <= f * f) {
-                                    this.affectedEntities.put(livingEntity, this.age + this.reapplicationDelay);
+                                    this.affectedEntities.put(livingEntity, this.ticks + this.reapplicationDelay);
 
                                     for (StatusEffectInstance statusEffectInstance : this.effects) {
                                         if (statusEffectInstance.getEffect().isInstant()) {
@@ -273,7 +271,7 @@ public class AreaEffectCloudEntity extends Entity {
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
-        this.age = nbtCompound.getInt("Age");
+        this.ticks = nbtCompound.getInt("Age");
         this.duration = nbtCompound.getInt("Duration");
         this.waitTime = nbtCompound.getInt("WaitTime");
         this.reapplicationDelay = nbtCompound.getInt("ReapplicationDelay");
@@ -312,7 +310,7 @@ public class AreaEffectCloudEntity extends Entity {
 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
-        nbtCompound.putInt("Age", this.age);
+        nbtCompound.putInt("Age", this.ticks);
         nbtCompound.putInt("Duration", this.duration);
         nbtCompound.putInt("WaitTime", this.waitTime);
         nbtCompound.putInt("ReapplicationDelay", this.reapplicationDelay);

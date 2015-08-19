@@ -324,6 +324,16 @@ public class GameGui extends GuiElement {
                 GlStateManager.blendFuncSeparate(775, 769, 1, 0);
                 GlStateManager.enableAlphaTest();
                 this.drawTexture(i / 2 - 7, j / 2 - 7, 0, 0, 16, 16);
+                if (this.minecraft.options.attackIndicator == 1) {
+                    float g = this.minecraft.player.m_22724243(0.0F);
+                    if (g < 1.0F) {
+                        int k = j / 2 - 7 + 16;
+                        int l = i / 2 - 7;
+                        int m = (int)(g * 17.0F);
+                        this.drawTexture(l, k, 36, 94, 16, 4);
+                        this.drawTexture(l, k, 52, 94, m, 4);
+                    }
+                }
             }
         }
     }
@@ -407,6 +417,23 @@ public class GameGui extends GuiElement {
                     this.renderItemSlot(i - 91 - 26, o, f, playerEntity, itemStack);
                 } else {
                     this.renderItemSlot(i + 91 + 10, o, f, playerEntity, itemStack);
+                }
+            }
+
+            if (this.minecraft.options.attackIndicator == 2) {
+                float h = this.minecraft.player.m_22724243(0.0F);
+                if (h < 1.0F) {
+                    int p = window.getHeight() - 20;
+                    int q = i + 91 + 6;
+                    if (arm == Arm.RIGHT) {
+                        q = i - 91 - 22;
+                    }
+
+                    this.minecraft.getTextureManager().bind(GuiElement.ICONS_LOCATION);
+                    int r = (int)(h * 19.0F);
+                    GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                    this.drawTexture(q, p, 0, 94, 18, 18);
+                    this.drawTexture(q, p + 18 - r, 18, 112 - r, 18, r);
                 }
             }
 

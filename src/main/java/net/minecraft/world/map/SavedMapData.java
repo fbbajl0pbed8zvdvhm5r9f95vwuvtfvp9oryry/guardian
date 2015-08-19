@@ -20,6 +20,7 @@ public class SavedMapData extends SavedData {
     public int centerX;
     public int centerZ;
     public byte dimension;
+    public boolean trackingPosition;
     public byte scale;
     public byte[] colors = new byte[16384];
     public List<SavedMapData.Holder> holders = Lists.newArrayList();
@@ -45,6 +46,12 @@ public class SavedMapData extends SavedData {
         this.centerZ = nbtCompound.getInt("zCenter");
         this.scale = nbtCompound.getByte("scale");
         this.scale = (byte)MathHelper.clamp(this.scale, 0, 4);
+        if (nbtCompound.contains("trackingPosition", 1)) {
+            this.trackingPosition = nbtCompound.getBoolean("trackingPosition");
+        } else {
+            this.trackingPosition = true;
+        }
+
         int i = nbtCompound.getShort("width");
         int j = nbtCompound.getShort("height");
         if (i == 128 && j == 128) {
@@ -78,6 +85,7 @@ public class SavedMapData extends SavedData {
         nbtCompound.putShort("width", (short)128);
         nbtCompound.putShort("height", (short)128);
         nbtCompound.putByteArray("colors", this.colors);
+        nbtCompound.putBoolean("trackingPosition", this.trackingPosition);
     }
 
     public void tickHolder(PlayerEntity playerEntity, ItemStack itemStack) {
@@ -94,7 +102,7 @@ public class SavedMapData extends SavedData {
         for (int i = 0; i < this.holders.size(); i++) {
             SavedMapData.Holder holder2 = this.holders.get(i);
             if (!holder2.player.removed && (holder2.player.inventory.contains(itemStack) || itemStack.isInItemFrame())) {
-                if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension) {
+                if (!itemStack.isInItemFrame() && holder2.player.dimension == this.dimension && this.trackingPosition) {
                     this.addDecoration(0, holder2.player.world, holder2.player.getName(), holder2.player.x, holder2.player.z, holder2.player.yaw);
                 }
             } else {
@@ -103,7 +111,7 @@ public class SavedMapData extends SavedData {
             }
         }
 
-        if (itemStack.isInItemFrame()) {
+        if (itemStack.isInItemFrame() && this.trackingPosition) {
             ItemFrameEntity itemFrameEntity = itemStack.getItemFrame();
             BlockPos blockPos = itemFrameEntity.getBlockPos();
             this.addDecoration(
@@ -217,6 +225,7 @@ public class SavedMapData extends SavedData {
                 return new MapDataS2CPacket(
                     itemStack.getMetadata(),
                     SavedMapData.this.scale,
+                    SavedMapData.this.trackingPosition,
                     SavedMapData.this.decorations.values(),
                     SavedMapData.this.colors,
                     this.dirtyMinX,
@@ -227,7 +236,15 @@ public class SavedMapData extends SavedData {
             } else {
                 return this.ticks++ % 5 == 0
                     ? new MapDataS2CPacket(
-                        itemStack.getMetadata(), SavedMapData.this.scale, SavedMapData.this.decorations.values(), SavedMapData.this.colors, 0, 0, 0, 0
+                        itemStack.getMetadata(),
+                        SavedMapData.this.scale,
+                        SavedMapData.this.trackingPosition,
+                        SavedMapData.this.decorations.values(),
+                        SavedMapData.this.colors,
+                        0,
+                        0,
+                        0,
+                        0
                     )
                     : null;
             }

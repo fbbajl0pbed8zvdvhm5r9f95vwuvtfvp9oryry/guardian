@@ -55,7 +55,7 @@ public class GlassBottleItem extends Item {
 
     protected ItemStack fill(ItemStack itemStack, PlayerEntity playerEntity, ItemStack itemStack2) {
         itemStack.size--;
-        playerEntity.incrementStat(Stats.ITEMS_USED[Item.getId(this)]);
+        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         if (itemStack.size <= 0) {
             return itemStack2;
         }

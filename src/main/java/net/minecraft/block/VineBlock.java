@@ -318,7 +318,7 @@ public class VineBlock extends Block {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+            playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
             dropItem(world, blockPos, new ItemStack(Blocks.VINE, 1, 0));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

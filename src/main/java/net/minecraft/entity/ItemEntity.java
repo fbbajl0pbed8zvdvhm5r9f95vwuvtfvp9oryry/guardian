@@ -310,7 +310,7 @@ public class ItemEntity extends Entity {
                     this.remove();
                 }
 
-                playerEntity.incrementStat(Stats.ITEMS_PICKED_UP[Item.getId(itemStack.getItem())], i);
+                playerEntity.incrementStat(Stats.itemPickedUp(Item.getId(itemStack.getItem())), i);
             }
         }
     }

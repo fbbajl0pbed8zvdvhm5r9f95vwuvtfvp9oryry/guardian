@@ -195,7 +195,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             return false;
         }
 
-        playerEntity.incrementStat(Stats.BLOCKS_MINED[Block.getId(this)]);
+        playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
         int i = (variant == DoublePlantBlock.Variant.GRASS ? TallPlantBlock.Type.GRASS : TallPlantBlock.Type.FERN).getId();
         dropItem(world, blockPos, new ItemStack(Blocks.TALLGRASS, 2, i));
         return true;

@@ -61,6 +61,7 @@ public class GameOptions {
     private static final String[] PARTICLE_SETTINGS = new String[]{"options.particles.all", "options.particles.decreased", "options.particles.minimal"};
     private static final String[] STREAM_MIC_TOGGLE_SETTINGS = new String[]{"options.ao.off", "options.ao.min", "options.ao.max"};
     private static final String[] GRAPHICS_SETTINGS = new String[]{"options.off", "options.graphics.fast", "options.graphics.fancy"};
+    private static final String[] ATTACK_INDICATOR_SETTINGS = new String[]{"options.off", "options.attack.crosshair", "options.attack.hotbar"};
     public float mouseSensitivity = 0.5F;
     public boolean invertMouseY;
     public int viewDistance = -1;
@@ -101,6 +102,7 @@ public class GameOptions {
     private Map<SoundCategory, Float> soundCategoryVolumes = Maps.newEnumMap(SoundCategory.class);
     public boolean useNativeTransport = true;
     public boolean renderClouds = true;
+    public int attackIndicator = 0;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -372,6 +374,10 @@ public class GameOptions {
             this.renderClouds = !this.renderClouds;
         }
 
+        if (option == GameOptions.Option.ATTACK_INDICATOR) {
+            this.attackIndicator = (this.attackIndicator + i) % 3;
+        }
+
         this.save();
     }
 
@@ -536,7 +542,7 @@ public class GameOptions {
                 String string2 = "options.graphics.fast";
                 return string + I18n.translate("options.graphics.fast");
             } else {
-                return string;
+                return option == GameOptions.Option.ATTACK_INDICATOR ? string + translateIntegerValue(ATTACK_INDICATOR_SETTINGS, this.attackIndicator) : string;
             }
         }
     }
@@ -969,7 +975,8 @@ public class GameOptions {
         FORCE_UNICODE_FONT("options.forceUnicodeFont", false, true),
         REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
         ENTITY_SHADOWS("options.entityShadows", false, true),
-        MAIN_HAND("options.mainHand", false, false);
+        MAIN_HAND("options.mainHand", false, false),
+        ATTACK_INDICATOR("options.attackIndicator", false, false);
 
         private final boolean isFloat;
         private final boolean isBoolean;

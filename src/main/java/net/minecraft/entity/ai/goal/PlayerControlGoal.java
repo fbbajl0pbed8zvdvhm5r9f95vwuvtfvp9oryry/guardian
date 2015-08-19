@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.WalkNodeEvaluator;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -123,9 +124,9 @@ public class PlayerControlGoal extends Goal {
             boolean bl = !this.canStepOnto(block)
                 && (block.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlockState(new BlockPos(i, j - 1, k)).getBlock()));
             if (bl
-                && 0 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j, u, v, w, x, false, false, true)
-                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, i, j + 1, k, v, w, x, false, false, true)
-                && 1 == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j + 1, u, v, w, x, false, false, true)) {
+                && PathBlockingType.BLOCKED == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j, u, v, w, x, false, false, true)
+                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, i, j + 1, k, v, w, x, false, false, true)
+                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j + 1, u, v, w, x, false, false, true)) {
                 pathFinderMobEntity.getJumpControl().setActive();
             }
         }

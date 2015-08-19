@@ -2,7 +2,6 @@ package net.minecraft.entity.projectile;
 
 import java.util.List;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.LiquidBlock;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -48,7 +47,8 @@ public class PotionEntity extends ThrownEntity {
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
             Potion potion = PotionItem.getPotion(this.statusEffect);
-            if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER) {
+            List<StatusEffectInstance> list = PotionItem.getPotionEffects(this.statusEffect);
+            if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER && list.isEmpty()) {
                 BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
                 this.extinguishFire(blockPos);
 
@@ -59,7 +59,6 @@ public class PotionEntity extends ThrownEntity {
                 this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));
                 this.remove();
             } else {
-                List<StatusEffectInstance> list = potion.getEffects();
                 if (!list.isEmpty()) {
                     if (this.f_27272281) {
                         List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
@@ -125,7 +124,7 @@ public class PotionEntity extends ThrownEntity {
 
     private void extinguishFire(BlockPos blockPos) {
         if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
-            this.world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState().set(LiquidBlock.LEVEL, 7), 2);
+            this.world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
         }
     }
 

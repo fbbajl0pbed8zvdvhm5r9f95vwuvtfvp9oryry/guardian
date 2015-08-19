@@ -31,10 +31,11 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new EntityHealthFix());
         dataFixerUpper.register(References.ENTITY, new HorseSaddleFix());
         dataFixerUpper.register(References.ENTITY, new PaintingItemFrameDirectionFix());
+        dataFixerUpper.register(References.ENTITY, new RedundantChanceNbtFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(112);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(114);
         dataFixerUpper.register(References.LEVEL, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {

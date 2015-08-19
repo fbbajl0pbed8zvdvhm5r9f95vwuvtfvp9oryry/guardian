@@ -24,6 +24,7 @@ public class VideoOptionsScreen extends Screen {
         GameOptions.Option.ANAGLYPH,
         GameOptions.Option.VIEW_BOBBING,
         GameOptions.Option.GUI_SCALE,
+        GameOptions.Option.ATTACK_INDICATOR,
         GameOptions.Option.GAMMA,
         GameOptions.Option.RENDER_CLOUDS,
         GameOptions.Option.PARTICLES,

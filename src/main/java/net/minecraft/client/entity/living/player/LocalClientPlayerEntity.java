@@ -2,8 +2,10 @@ package net.minecraft.client.entity.living.player;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screen.CommandBlockMinecartScreen;
 import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.inventory.BookEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.AnvilScreen;
@@ -455,8 +457,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openCommandBlockMenu(CommandExecutor commandExecutor) {
-        this.minecraft.openScreen(new CommandBlockScreen(commandExecutor));
+    public void openCommandBlockMinecartMenu(CommandExecutor commandExecutor) {
+        this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
+    }
+
+    @Override
+    public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
+        this.minecraft.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
     }
 
     @Override

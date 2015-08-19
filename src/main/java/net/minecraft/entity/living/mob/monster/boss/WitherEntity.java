@@ -340,6 +340,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             && block != Blocks.END_PORTAL
             && block != Blocks.END_PORTAL_FRAME
             && block != Blocks.COMMAND_BLOCK
+            && block != Blocks.REPEATING_COMMAND_BLOCK
+            && block != Blocks.CHAIN_COMMAND_BLOCK
             && block != Blocks.BARRIER;
     }
 

@@ -1,16 +1,16 @@
 package net.minecraft.entity.ai.goal;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Set;
 import net.minecraft.util.profiler.Profiler;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class GoalSelector {
     private static final Logger LOGGER = LogManager.getLogger();
-    private List<GoalSelector.Entry> goals = Lists.newArrayList();
-    private List<GoalSelector.Entry> activeGoals = Lists.newArrayList();
+    private final Set<GoalSelector.Entry> goals = Sets.newLinkedHashSet();
+    private final Set<GoalSelector.Entry> activeGoals = Sets.newLinkedHashSet();
     private final Profiler profiler;
     private int ticks;
     private int constantThree = 3;
@@ -30,12 +30,14 @@ public class GoalSelector {
             GoalSelector.Entry entry = iterator.next();
             Goal goal2 = entry.goal;
             if (goal2 == goal) {
-                if (this.activeGoals.contains(entry)) {
-                    goal2.stop();
+                if (entry.running) {
+                    entry.running = false;
+                    entry.goal.stop();
                     this.activeGoals.remove(entry);
                 }
 
                 iterator.remove();
+                return;
             }
         }
     }
@@ -44,17 +46,14 @@ public class GoalSelector {
         this.profiler.push("goalSetup");
         if (this.ticks++ % this.constantThree == 0) {
             for (GoalSelector.Entry entry : this.goals) {
-                boolean bl = this.activeGoals.contains(entry);
-                if (bl) {
-                    if (this.canUse(entry) && this.canContinue(entry)) {
-                        continue;
+                if (entry.running) {
+                    if (!this.canUse(entry) || !this.canContinue(entry)) {
+                        entry.running = false;
+                        entry.goal.stop();
+                        this.activeGoals.remove(entry);
                     }
-
-                    entry.goal.stop();
-                    this.activeGoals.remove(entry);
-                }
-
-                if (this.canUse(entry) && entry.goal.canStart()) {
+                } else if (this.canUse(entry) && entry.goal.canStart()) {
+                    entry.running = true;
                     entry.goal.start();
                     this.activeGoals.add(entry);
                 }
@@ -65,6 +64,7 @@ public class GoalSelector {
             while (iterator2.hasNext()) {
                 GoalSelector.Entry entry2 = iterator2.next();
                 if (!this.canContinue(entry2)) {
+                    entry2.running = false;
                     entry2.goal.stop();
                     iterator2.remove();
                 }
@@ -72,13 +72,15 @@ public class GoalSelector {
         }
 
         this.profiler.pop();
-        this.profiler.push("goalTick");
+        if (!this.activeGoals.isEmpty()) {
+            this.profiler.push("goalTick");
 
-        for (GoalSelector.Entry entry3 : this.activeGoals) {
-            entry3.goal.tick();
+            for (GoalSelector.Entry entry3 : this.activeGoals) {
+                entry3.goal.tick();
+            }
+
+            this.profiler.pop();
         }
-
-        this.profiler.pop();
     }
 
     private boolean canContinue(GoalSelector.Entry entry) {
@@ -89,10 +91,10 @@ public class GoalSelector {
         for (GoalSelector.Entry entry2 : this.goals) {
             if (entry2 != entry) {
                 if (entry.priority >= entry2.priority) {
-                    if (!this.differentControlBits(entry, entry2) && this.activeGoals.contains(entry2)) {
+                    if (!this.differentControlBits(entry, entry2) && entry2.running) {
                         return false;
                     }
-                } else if (!entry2.goal.canStop() && this.activeGoals.contains(entry2)) {
+                } else if (!entry2.goal.canStop() && entry2.running) {
                     return false;
                 }
             }
@@ -106,12 +108,27 @@ public class GoalSelector {
     }
 
     class Entry {
-        public Goal goal;
-        public int priority;
+        public final Goal goal;
+        public final int priority;
+        public boolean running;
 
         public Entry(int i, Goal goal) {
             this.priority = i;
             this.goal = goal;
+        }
+
+        @Override
+        public boolean equals(Object object) {
+            if (this == object) {
+                return true;
+            } else {
+                return object != null && this.getClass() == object.getClass() ? this.goal.equals(((GoalSelector.Entry)object).goal) : false;
+            }
+        }
+
+        @Override
+        public int hashCode() {
+            return this.goal.hashCode();
         }
     }
 }

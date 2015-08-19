@@ -16,12 +16,12 @@ import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.BreakDoorGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.goal.ZombieAttackGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -59,6 +59,7 @@ public class ZombieEntity extends MonsterEntity {
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
     private int ticksUntilConversion;
     private boolean canBreakDoors = false;
@@ -67,9 +68,8 @@ public class ZombieEntity extends MonsterEntity {
 
     public ZombieEntity(World world) {
         super(world);
-        ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, PlayerEntity.class, 1.0, false));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -79,8 +79,8 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected void initMoveGoals() {
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, VillagerEntity.class, 1.0, true));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, IronGolemEntity.class, 1.0, true));
+        this.goalSelector.addGoal(4, new ZombieAttackGoal(this, VillagerEntity.class, 1.0, true));
+        this.goalSelector.addGoal(4, new ZombieAttackGoal(this, IronGolemEntity.class, 1.0, true));
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
@@ -103,6 +103,16 @@ public class ZombieEntity extends MonsterEntity {
         this.getSyncedData().register(BABY, false);
         this.getSyncedData().register(TYPE, false);
         this.getSyncedData().register(CONVERTING, false);
+        this.getSyncedData().register(AGGRESSIVE, false);
+    }
+
+    public void setAggressive(boolean bl) {
+        this.getSyncedData().set(AGGRESSIVE, bl);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isAggressive() {
+        return this.getSyncedData().get(AGGRESSIVE);
     }
 
     @Override
@@ -122,6 +132,7 @@ public class ZombieEntity extends MonsterEntity {
     public void setCanBreakDoors(boolean bl) {
         if (this.canBreakDoors != bl) {
             this.canBreakDoors = bl;
+            ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(bl);
             if (bl) {
                 this.goalSelector.addGoal(1, this.breakDoorGoal);
             } else {
@@ -501,6 +512,11 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
+    @Override
+    protected boolean canDespawn() {
+        return !this.isConverting();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -520,11 +536,6 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(b);
         }
-    }
-
-    @Override
-    protected boolean canDespawn() {
-        return !this.isConverting();
     }
 
     public boolean isConverting() {

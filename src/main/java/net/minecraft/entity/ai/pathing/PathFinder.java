@@ -5,9 +5,9 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class PathFinder {
-    private BinaryHeap heap = new BinaryHeap();
-    private PathNode[] neighbors = new PathNode[32];
-    private NodeEvaluator nodeEvaluator;
+    private final BinaryHeap heap = new BinaryHeap();
+    private final PathNode[] neighbors = new PathNode[32];
+    private final NodeEvaluator nodeEvaluator;
 
     public PathFinder(NodeEvaluator nodeEvaluator) {
         this.nodeEvaluator = nodeEvaluator;
@@ -24,22 +24,23 @@ public class PathFinder {
     private Path findPath(WorldView worldView, Entity entity, double d, double e, double f, float g) {
         this.heap.clear();
         this.nodeEvaluator.prepare(worldView, entity);
-        PathNode pathNode = this.nodeEvaluator.getStart(entity);
-        PathNode pathNode2 = this.nodeEvaluator.getTarget(entity, d, e, f);
-        Path path = this.buildPath(entity, pathNode, pathNode2, g);
+        PathNode pathNode = this.nodeEvaluator.getStart();
+        PathNode pathNode2 = this.nodeEvaluator.getTarget(d, e, f);
+        Path path = this.buildPath(pathNode, pathNode2, g);
         this.nodeEvaluator.done();
         return path;
     }
 
-    private Path buildPath(Entity entity, PathNode pathNode, PathNode pathNode2, float f) {
+    private Path buildPath(PathNode pathNode, PathNode pathNode2, float f) {
         pathNode.distanceFromStart = 0.0F;
         pathNode.distanceToTarget = pathNode.squaredDistanceTo(pathNode2);
         pathNode.weight = pathNode.distanceToTarget;
         this.heap.clear();
         this.heap.insert(pathNode);
         PathNode pathNode3 = pathNode;
+        int i = 0;
 
-        while (!this.heap.isEmpty()) {
+        while (!this.heap.isEmpty() && ++i < 200) {
             PathNode pathNode4 = this.heap.pop();
             if (pathNode4.equals(pathNode2)) {
                 return this.buildPath(pathNode, pathNode2);
@@ -50,10 +51,10 @@ public class PathFinder {
             }
 
             pathNode4.visited = true;
-            int i = this.nodeEvaluator.getNeighbors(this.neighbors, entity, pathNode4, pathNode2, f);
+            int j = this.nodeEvaluator.getNeighbors(this.neighbors, pathNode4, pathNode2, f);
 
-            for (int j = 0; j < i; j++) {
-                PathNode pathNode5 = this.neighbors[j];
+            for (int k = 0; k < j; k++) {
+                PathNode pathNode5 = this.neighbors[k];
                 float g = pathNode4.distanceFromStart + pathNode4.squaredDistanceTo(pathNode5);
                 if (g < f * 2.0F && (!pathNode5.isInHeap() || g < pathNode5.distanceFromStart)) {
                     pathNode5.prev = pathNode4;

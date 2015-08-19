@@ -50,6 +50,11 @@ public class StructureBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return null;
+    }
+
+    @Override
     public int getBaseDropCount(Random random) {
         return 0;
     }

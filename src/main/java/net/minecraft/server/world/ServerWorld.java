@@ -56,6 +56,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.NaturalSpawner;
@@ -297,30 +298,49 @@ public class ServerWorld extends World implements BlockableEventLoop {
         this.data.setSpawnZ(j);
     }
 
+    protected void playerCheckLight() {
+        this.profiler.push("playerCheckLight");
+        if (!this.players.isEmpty()) {
+            int i = this.random.nextInt(this.players.size());
+            PlayerEntity playerEntity = this.players.get(i);
+            int j = MathHelper.floor(playerEntity.x) + this.random.nextInt(11) - 5;
+            int k = MathHelper.floor(playerEntity.y) + this.random.nextInt(11) - 5;
+            int l = MathHelper.floor(playerEntity.z) + this.random.nextInt(11) - 5;
+            this.checkLight(new BlockPos(j, k, l));
+        }
+
+        this.profiler.pop();
+    }
+
     @Override
     protected void tickChunks() {
-        super.tickChunks();
+        this.playerCheckLight();
         if (this.data.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-            for (ChunkPos chunkPos : this.tickingChunks) {
-                this.getChunkAt(chunkPos.x, chunkPos.z).tick(false);
+            Iterator<WorldChunk> iterator = this.chunkMap.getTickingChunks();
+
+            while (iterator.hasNext()) {
+                iterator.next().tick(false);
             }
         } else {
-            int i = 0;
-            int j = 0;
+            int i = this.getGameRules().getInt("randomTickSpeed");
+            boolean bl = this.isRaining();
+            boolean bl2 = this.isThundering();
+            this.profiler.push("pollingChunks");
 
-            for (ChunkPos chunkPos2 : this.tickingChunks) {
-                int k = chunkPos2.x * 16;
-                int l = chunkPos2.z * 16;
+            for (Iterator<WorldChunk> iterator2 = this.chunkMap.getTickingChunks(); iterator2.hasNext(); this.profiler.pop()) {
                 this.profiler.push("getChunk");
-                WorldChunk worldChunk = this.getChunkAt(chunkPos2.x, chunkPos2.z);
-                this.tickAmbienceAndLight(k, l, worldChunk);
+                WorldChunk worldChunk = iterator2.next();
+                int j = worldChunk.chunkX * 16;
+                int k = worldChunk.chunkZ * 16;
+                this.profiler.swap("checkNextLight");
+                worldChunk.checkBorderLight();
                 this.profiler.swap("tickChunk");
                 worldChunk.tick(false);
                 this.profiler.swap("thunder");
-                if (this.random.nextInt(100000) == 0 && this.isRaining() && this.isThundering()) {
+                if (bl && bl2 && this.random.nextInt(100000) == 0) {
                     this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                    int m = this.randomTickLCG >> 2;
-                    BlockPos blockPos = this.findLightningTarget(new BlockPos(k + (m & 15), 0, l + (m >> 8 & 15)));
+                    int l = this.randomTickLCG >> 2;
+                    BlockPos blockPos = this.findLightningTarget(new BlockPos(j + (l & 15), 0, k + (l >> 8 & 15)));
                     if (this.isRaining(blockPos)) {
                         this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ()));
                     }
@@ -329,47 +349,47 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.profiler.swap("iceandsnow");
                 if (this.random.nextInt(16) == 0) {
                     this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                    int n = this.randomTickLCG >> 2;
-                    BlockPos blockPos2 = this.getPrecipitationHeight(new BlockPos(k + (n & 15), 0, l + (n >> 8 & 15)));
+                    int m = this.randomTickLCG >> 2;
+                    BlockPos blockPos2 = this.getPrecipitationHeight(new BlockPos(j + (m & 15), 0, k + (m >> 8 & 15)));
                     BlockPos blockPos3 = blockPos2.down();
                     if (this.canFreezeNaturally(blockPos3)) {
                         this.setBlockState(blockPos3, Blocks.ICE.defaultState());
                     }
 
-                    if (this.isRaining() && this.canSnowFall(blockPos2, true)) {
+                    if (bl && this.canSnowFall(blockPos2, true)) {
                         this.setBlockState(blockPos2, Blocks.SNOW_LAYER.defaultState());
                     }
 
-                    if (this.isRaining() && this.getBiome(blockPos3).isRainy()) {
+                    if (bl && this.getBiome(blockPos3).isRainy()) {
                         this.getBlockState(blockPos3).getBlock().randomPrecipitationTick(this, blockPos3);
                     }
                 }
 
                 this.profiler.swap("tickBlocks");
-                int o = this.getGameRules().getInt("randomTickSpeed");
-                if (o > 0) {
+                if (i > 0) {
                     for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
                         if (worldChunkSection != null && worldChunkSection.hasRandomTickingBlocks()) {
-                            for (int r = 0; r < o; r++) {
+                            for (int p = 0; p < i; p++) {
                                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
-                                int s = this.randomTickLCG >> 2;
-                                int t = s & 15;
-                                int u = s >> 8 & 15;
-                                int v = s >> 16 & 15;
-                                j++;
-                                BlockState blockState = worldChunkSection.getBlockState(t, v, u);
+                                int q = this.randomTickLCG >> 2;
+                                int r = q & 15;
+                                int s = q >> 8 & 15;
+                                int t = q >> 16 & 15;
+                                BlockState blockState = worldChunkSection.getBlockState(r, t, s);
                                 Block block = blockState.getBlock();
+                                this.profiler.push("randomTick");
                                 if (block.ticksRandomly()) {
-                                    i++;
-                                    block.randomTick(this, new BlockPos(t + k, v + worldChunkSection.getOffsetY(), u + l), blockState, this.random);
+                                    block.randomTick(this, new BlockPos(r + j, t + worldChunkSection.getOffsetY(), s + k), blockState, this.random);
                                 }
+
+                                this.profiler.pop();
                             }
                         }
                     }
                 }
-
-                this.profiler.pop();
             }
+
+            this.profiler.pop();
         }
     }
 
@@ -388,6 +408,12 @@ public class ServerWorld extends World implements BlockableEventLoop {
     public boolean willTickThisTick(BlockPos blockPos, Block block) {
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
         return this.scheduledTicksThisTick.contains(scheduledTick);
+    }
+
+    @Override
+    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
+        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
+        return this.scheduledTicks.contains(scheduledTick);
     }
 
     @Override
@@ -928,11 +954,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(7, this.rain));
             this.server.getPlayerManager().sendPacket(new GameEventS2CPacket(8, this.thunder));
         }
-    }
-
-    @Override
-    protected int getChunkViewDistance() {
-        return this.server.getPlayerManager().getChunkViewDistance();
     }
 
     public MinecraftServer getServer() {
