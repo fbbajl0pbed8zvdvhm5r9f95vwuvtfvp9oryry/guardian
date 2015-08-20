@@ -194,7 +194,7 @@ public class ClientPlayerInteractionManager {
             this.isMiningBlock = false;
             this.miningProgress = 0.0F;
             this.minecraft.world.updateBlockMiningProgress(this.minecraft.player.getNetworkId(), this.target, -1);
-            this.minecraft.player.m_6713250();
+            this.minecraft.player.resetLastAttackedTicks();
         }
     }
 
@@ -282,7 +282,6 @@ public class ClientPlayerInteractionManager {
         if (i != this.selectedHotbarSlot) {
             this.selectedHotbarSlot = i;
             this.networkHandler.sendPacket(new SelectSlotC2SPacket(this.selectedHotbarSlot));
-            this.minecraft.player.m_6713250();
         }
     }
 
@@ -365,7 +364,7 @@ public class ClientPlayerInteractionManager {
         this.networkHandler.sendPacket(new PlayerInteractEntityC2SPacket(entity));
         if (this.gameMode != WorldSettings.GameMode.SPECTATOR) {
             playerEntity.attack(entity);
-            playerEntity.m_6713250();
+            playerEntity.resetLastAttackedTicks();
         }
     }
 

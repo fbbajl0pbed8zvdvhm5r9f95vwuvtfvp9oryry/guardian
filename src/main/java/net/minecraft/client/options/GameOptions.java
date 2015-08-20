@@ -636,6 +636,16 @@ public class GameOptions {
                         }
                     }
 
+                    if (strings[0].equals("attackIndicator")) {
+                        if (strings[1].equals("0")) {
+                            this.attackIndicator = 0;
+                        } else if (strings[1].equals("1")) {
+                            this.attackIndicator = 1;
+                        } else if (strings[1].equals("2")) {
+                            this.attackIndicator = 2;
+                        }
+                    }
+
                     if (strings[0].equals("resourcePacks")) {
                         this.resourcePacks = GSON.fromJson(string.substring(string.indexOf(58) + 1), STRING_LIST_TYPE);
                         if (this.resourcePacks == null) {
@@ -863,6 +873,7 @@ public class GameOptions {
             printWriter.println("useNativeTransport:" + this.useNativeTransport);
             printWriter.println("entityShadows:" + this.renderClouds);
             printWriter.println("mainHand:" + (this.mainArm == Arm.LEFT ? "left" : "right"));
+            printWriter.println("attackIndicator:" + this.attackIndicator);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());

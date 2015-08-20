@@ -19,6 +19,7 @@ public class EntityAttributes {
         .setDisplayName("Movement Speed")
         .setTrackable(true);
     public static final EntityAttribute ATTACK_DAMAGE = new RangedEntityAttribute(null, "generic.attackDamage", 2.0, 0.0, 2048.0);
+    public static final EntityAttribute ATTACK_SPEED = new RangedEntityAttribute(null, "generic.attackSpeed", 4.0, 0.0, 1024.0).setTrackable(true);
 
     public static NbtList toNbt(AbstractEntityAttributeContainer abstractEntityAttributeContainer) {
         NbtList nbtList = new NbtList();

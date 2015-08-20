@@ -1,31 +1,26 @@
 package net.minecraft.client.gui.screen;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.network.packet.c2s.play.CommandSuggestionsC2SPacket;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.HitResult;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Keyboard;
 import org.lwjgl.input.Mouse;
 
 @Environment(EnvType.CLIENT)
-public class ChatScreen extends Screen {
+public class ChatScreen extends Screen implements CommandSuggestionsConsumer {
     private static final Logger LOGGER = LogManager.getLogger();
     private String lastChatMessage = "";
     private int messageHistorySize = -1;
-    private boolean reset;
-    private boolean completed;
-    private int currentMessageId;
-    private List<String> messageHistory = Lists.newArrayList();
+    private net.minecraft.client.command.CommandSuggestions commandSuggestions;
     protected TextFieldWidget chatField;
     private String initialChatText = "";
 
@@ -46,6 +41,7 @@ public class ChatScreen extends Screen {
         this.chatField.setFocused(true);
         this.chatField.setText(this.initialChatText);
         this.chatField.setFocusUnlocked(false);
+        this.commandSuggestions = new ChatScreen.CommandSuggestions(this.chatField);
     }
 
     @Override
@@ -61,11 +57,11 @@ public class ChatScreen extends Screen {
 
     @Override
     protected void keyPressed(char c, int i) {
-        this.completed = false;
+        this.commandSuggestions.keyPressed();
         if (i == 15) {
-            this.reset();
+            this.commandSuggestions.useSuggestion();
         } else {
-            this.reset = false;
+            this.commandSuggestions.invalidate();
         }
 
         if (i == 1) {
@@ -133,56 +129,6 @@ public class ChatScreen extends Screen {
         }
     }
 
-    public void reset() {
-        if (this.reset) {
-            this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
-            if (this.currentMessageId >= this.messageHistory.size()) {
-                this.currentMessageId = 0;
-            }
-        } else {
-            int i = this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false);
-            this.messageHistory.clear();
-            this.currentMessageId = 0;
-            String string = this.chatField.getText().substring(i).toLowerCase();
-            String string2 = this.chatField.getText().substring(0, this.chatField.getCursor());
-            this.goThroughHistory(string2, string);
-            if (this.messageHistory.isEmpty()) {
-                return;
-            }
-
-            this.reset = true;
-            this.chatField.eraseCharacters(i - this.chatField.getCursor());
-        }
-
-        if (this.messageHistory.size() > 1) {
-            StringBuilder stringBuilder = new StringBuilder();
-
-            for (String string3 : this.messageHistory) {
-                if (stringBuilder.length() > 0) {
-                    stringBuilder.append(", ");
-                }
-
-                stringBuilder.append(string3);
-            }
-
-            this.minecraft.gui.getChat().addMessage(new LiteralText(stringBuilder.toString()), 1);
-        }
-
-        this.chatField.write(this.messageHistory.get(this.currentMessageId++));
-    }
-
-    private void goThroughHistory(String string, String string2) {
-        if (string.length() >= 1) {
-            BlockPos blockPos = null;
-            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
-                blockPos = this.minecraft.crosshairTarget.getPos();
-            }
-
-            this.minecraft.player.networkHandler.sendPacket(new CommandSuggestionsC2SPacket(string, blockPos));
-            this.completed = true;
-        }
-    }
-
     public void goThroughHistory(int i) {
         int j = this.messageHistorySize + i;
         int k = this.minecraft.gui.getChat().getRecentMessages().size();
@@ -214,32 +160,51 @@ public class ChatScreen extends Screen {
         super.render(i, j, f);
     }
 
-    public void setMessageHistory(String[] strings) {
-        if (this.completed) {
-            this.reset = false;
-            this.messageHistory.clear();
-
-            for (String string : strings) {
-                if (!string.isEmpty()) {
-                    this.messageHistory.add(string);
-                }
-            }
-
-            String string2 = this.chatField.getText().substring(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false));
-            String string3 = StringUtils.getCommonPrefix(strings);
-            if (!string3.isEmpty() && !string2.equalsIgnoreCase(string3)) {
-                this.chatField.eraseCharacters(this.chatField.getWordSkipPosition(-1, this.chatField.getCursor(), false) - this.chatField.getCursor());
-                this.chatField.write(string3);
-            } else if (!this.messageHistory.isEmpty()) {
-                this.reset = true;
-                this.reset();
-            }
-        }
-    }
-
     @Override
     public boolean shouldPauseGame() {
         return false;
+    }
+
+    @Override
+    public void accept(String... strings) {
+        this.commandSuggestions.acceptSuggestions(strings);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class CommandSuggestions extends net.minecraft.client.command.CommandSuggestions {
+        private Minecraft minecraft = Minecraft.getInstance();
+
+        public CommandSuggestions(TextFieldWidget textFieldWidget) {
+            super(textFieldWidget, false);
+        }
+
+        @Override
+        public void useSuggestion() {
+            super.useSuggestion();
+            if (this.suggestions.size() > 1) {
+                StringBuilder stringBuilder = new StringBuilder();
+
+                for (String string : this.suggestions) {
+                    if (stringBuilder.length() > 0) {
+                        stringBuilder.append(", ");
+                    }
+
+                    stringBuilder.append(string);
+                }
+
+                this.minecraft.gui.getChat().addMessage(new LiteralText(stringBuilder.toString()), 1);
+            }
+        }
+
+        @Override
+        public BlockPos getTargetPos() {
+            BlockPos blockPos = null;
+            if (this.minecraft.crosshairTarget != null && this.minecraft.crosshairTarget.type == HitResult.Type.BLOCK) {
+                blockPos = this.minecraft.crosshairTarget.getPos();
+            }
+
+            return blockPos;
+        }
     }
 }
 

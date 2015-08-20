@@ -29,10 +29,10 @@ import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.ClientPlayerInteractionManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
-import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.CreditsScreen;
@@ -980,7 +980,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 }
 
                 playerEntity.playerMenu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
-                playerEntity.m_6713250();
             } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == playerEntity.menu.networkId
                 && (inventoryMenuSlotContentS2CPacket.getMenuId() != 0 || !bl)) {
                 playerEntity.menu.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
@@ -1403,9 +1402,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleCommandSuggestions(CommandSuggestionsS2CPacket commandSuggestionsS2CPacket) {
         PacketUtils.ensureOnSameThread(commandSuggestionsS2CPacket, this, this.minecraft);
         String[] strings = commandSuggestionsS2CPacket.getSuggestions();
-        if (this.minecraft.screen instanceof ChatScreen) {
-            ChatScreen chatScreen = (ChatScreen)this.minecraft.screen;
-            chatScreen.setMessageHistory(strings);
+        if (this.minecraft.screen instanceof CommandSuggestionsConsumer) {
+            ((CommandSuggestionsConsumer)this.minecraft.screen).accept(strings);
         }
     }
 

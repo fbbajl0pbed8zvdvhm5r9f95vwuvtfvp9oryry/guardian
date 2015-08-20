@@ -52,7 +52,7 @@ public class TimeCommand extends AbstractCommand {
 
             if (strings[0].equals("query")) {
                 if (strings[1].equals("daytime")) {
-                    int m = (int)(commandSource.getCommandSourceWorld().getTimeOfDay() % 2147483647L);
+                    int m = (int)(commandSource.getCommandSourceWorld().getTimeOfDay() % 24000L);
                     commandSource.addResult(CommandResults.Type.QUERY_RESULT, m);
                     sendSuccess(commandSource, this, "commands.time.query", m);
                     return;

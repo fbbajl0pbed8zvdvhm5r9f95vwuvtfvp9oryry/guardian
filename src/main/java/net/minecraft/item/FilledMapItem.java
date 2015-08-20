@@ -214,6 +214,7 @@ public class FilledMapItem extends NetworkSyncedItem {
         itemStack.setDamage(world.getSavedDataCount("map"));
         SavedMapData savedMapData2 = new SavedMapData("map_" + itemStack.getMetadata());
         savedMapData2.scale = (byte)MathHelper.clamp(savedMapData.scale + i, 0, 4);
+        savedMapData2.trackingPosition = savedMapData.trackingPosition;
         savedMapData2.updateCenter(savedMapData.centerX, savedMapData.centerZ, savedMapData2.scale);
         savedMapData2.dimension = savedMapData.dimension;
         savedMapData2.markDirty();

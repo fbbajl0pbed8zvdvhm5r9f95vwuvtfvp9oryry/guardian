@@ -978,7 +978,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         PacketUtils.ensureOnSameThread(commandSuggestionsC2SPacket, this, this.player.getServerWorld());
         List<String> list = Lists.newArrayList();
 
-        for (String string : this.server.getCommandSuggestions(this.player, commandSuggestionsC2SPacket.getCommand(), commandSuggestionsC2SPacket.getPos())) {
+        for (String string : this.server
+            .getCommandSuggestions(
+                this.player, commandSuggestionsC2SPacket.getCommand(), commandSuggestionsC2SPacket.getPos(), commandSuggestionsC2SPacket.requireLeadingSlash()
+            )) {
             list.add(string);
         }
 
@@ -1138,6 +1141,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 String string2 = packetByteBuf4.readString(packetByteBuf4.readableBytes());
                 boolean bl2 = packetByteBuf4.readBoolean();
                 CommandBlockBlockEntity.Mode mode = CommandBlockBlockEntity.Mode.valueOf(packetByteBuf4.readString(16));
+                boolean bl3 = packetByteBuf4.readBoolean();
                 if (commandExecutor2 != null) {
                     Direction direction = this.player.world.getBlockState(blockPos).get(CommandBlock.FACING);
                     switch (mode) {
@@ -1164,8 +1168,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         commandExecutor2.setLastOutput(null);
                     }
 
+                    commandBlockBlockEntity.setSynced(bl3);
                     commandExecutor2.markDirty();
-                    this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string2));
+                    if (!net.minecraft.text.StringUtils.isStringEmpty(string2)) {
+                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string2));
+                    }
                 }
             } catch (Exception exception5) {
                 LOGGER.error("Couldn't set command block", exception5);

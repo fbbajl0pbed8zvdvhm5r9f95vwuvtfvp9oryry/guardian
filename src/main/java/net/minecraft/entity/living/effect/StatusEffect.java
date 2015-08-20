@@ -234,9 +234,23 @@ public class StatusEffect {
                 .addModifier(EntityAttributes.MOVEMENT_SPEED, "7107DE5E-7CE8-4030-940E-514C1F160890", -0.15F, 2)
         );
         REGISTRY.register(
-            3, new Identifier("haste"), new StatusEffect(false, 14270531).setKey("effect.digSpeed").setIcon(2, 0).setDurationMultiplier(1.5).setUsable()
+            3,
+            new Identifier("haste"),
+            new StatusEffect(false, 14270531)
+                .setKey("effect.digSpeed")
+                .setIcon(2, 0)
+                .setDurationMultiplier(1.5)
+                .setUsable()
+                .addModifier(EntityAttributes.ATTACK_SPEED, "AF8B6E3F-3328-4C0A-AA36-5BA2BB9DBEF3", 0.1F, 2)
         );
-        REGISTRY.register(4, new Identifier("mining_fatigue"), new StatusEffect(true, 4866583).setKey("effect.digSlowDown").setIcon(3, 0));
+        REGISTRY.register(
+            4,
+            new Identifier("mining_fatigue"),
+            new StatusEffect(true, 4866583)
+                .setKey("effect.digSlowDown")
+                .setIcon(3, 0)
+                .addModifier(EntityAttributes.ATTACK_SPEED, "55FCED67-E92A-486E-9800-B47F202C4386", -0.1F, 2)
+        );
         REGISTRY.register(
             5,
             new Identifier("strength"),

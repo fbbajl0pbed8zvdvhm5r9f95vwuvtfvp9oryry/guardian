@@ -480,7 +480,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w34a");
+        Display.setTitle("Minecraft 15w34b");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1170,7 +1170,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             this.attackCooldown = 10;
                         }
 
-                        this.player.m_6713250();
+                        this.player.resetLastAttackedTicks();
                 }
             }
         }
@@ -1744,7 +1744,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(58, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(59, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2438,7 +2438,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w34a");
+        map.put("X-Minecraft-Version", "15w34b");
         return map;
     }
 

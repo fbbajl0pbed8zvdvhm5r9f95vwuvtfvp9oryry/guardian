@@ -96,8 +96,7 @@ public class WolfEntity extends TameableEntity {
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(8.0);
         }
 
-        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE);
-        this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(2.0);
+        this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE).setBase(2.0);
     }
 
     @Override

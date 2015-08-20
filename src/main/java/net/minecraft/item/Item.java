@@ -77,6 +77,7 @@ public class Item {
     };
     private Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+    protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     private CreativeModeTab creativeModeTab;
     protected static Random random = new Random();
     protected int maxStackSize = 64;

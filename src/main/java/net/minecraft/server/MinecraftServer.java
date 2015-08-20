@@ -423,7 +423,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w34a", 58));
+                this.status.setVersion(new ServerStatus.Version("15w34b", 59));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -789,7 +789,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w34a";
+        return "15w34b";
     }
 
     public int getPlayerCount() {
@@ -854,30 +854,34 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return crashReport;
     }
 
-    public List<String> getCommandSuggestions(CommandSource commandSource, String string, BlockPos blockPos) {
+    public List<String> getCommandSuggestions(CommandSource commandSource, String string, BlockPos blockPos, boolean bl) {
         List<String> list = Lists.newArrayList();
-        if (string.startsWith("/")) {
+        boolean bl2 = string.startsWith("/");
+        if (bl2) {
             string = string.substring(1);
-            boolean bl = !string.contains(" ");
-            List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
-            if (list2 != null) {
-                for (String string2 : list2) {
-                    if (bl) {
-                        list.add("/" + string2);
-                    } else {
-                        list.add(string2);
-                    }
-                }
-            }
+        }
 
-            return list;
-        } else {
+        if (!bl2 && !bl) {
             String[] strings = string.split(" ", -1);
             String string3 = strings[strings.length - 1];
 
             for (String string4 : this.playerManager.getNames()) {
                 if (AbstractCommand.doesStringStartWith(string3, string4)) {
                     list.add(string4);
+                }
+            }
+
+            return list;
+        } else {
+            boolean bl3 = !string.contains(" ");
+            List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
+            if (list2 != null) {
+                for (String string2 : list2) {
+                    if (bl3) {
+                        list.add("/" + string2);
+                    } else {
+                        list.add(string2);
+                    }
                 }
             }
 

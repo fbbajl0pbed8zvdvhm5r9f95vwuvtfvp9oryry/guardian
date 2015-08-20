@@ -4,16 +4,19 @@ import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
+import net.minecraft.client.command.CommandSuggestions;
+import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.util.math.BlockPos;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
-public class CommandBlockScreen extends Screen {
+public class CommandBlockScreen extends Screen implements CommandSuggestionsConsumer {
     private TextFieldWidget input;
     private TextFieldWidget output;
     private final CommandBlockBlockEntity commandBlock;
@@ -21,8 +24,11 @@ public class CommandBlockScreen extends Screen {
     private ButtonWidget cancelButton;
     private ButtonWidget toggleOutputButton;
     private ButtonWidget modeButton;
+    private ButtonWidget toggleConditionalButton;
     private boolean trackOutput;
     private CommandBlockBlockEntity.Mode mode;
+    private CommandSuggestions suggestions;
+    private boolean conditional;
 
     public CommandBlockScreen(CommandBlockBlockEntity commandBlockBlockEntity) {
         this.commandBlock = commandBlockBlockEntity;
@@ -35,13 +41,14 @@ public class CommandBlockScreen extends Screen {
 
     @Override
     public void init() {
-        CommandExecutor commandExecutor = this.commandBlock.getCommandExecutor();
+        final CommandExecutor commandExecutor = this.commandBlock.getCommandExecutor();
         Keyboard.enableRepeatEvents(true);
         this.buttons.clear();
         this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
         this.buttons.add(this.toggleOutputButton = new ButtonWidget(4, this.width / 2 + 150 - 20, 135, 20, 20, "O"));
-        this.buttons.add(this.modeButton = new ButtonWidget(5, (this.width - 100) / 2, 165, 100, 20, I18n.translate("advMode.mode.sequence")));
+        this.buttons.add(this.modeButton = new ButtonWidget(5, this.width / 2 - 90 - 4, 165, 90, 20, I18n.translate("advMode.mode.sequence")));
+        this.buttons.add(this.toggleConditionalButton = new ButtonWidget(6, this.width / 2 + 4, 165, 90, 20, I18n.translate("advMode.mode.unconditional")));
         this.input = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32500);
         this.input.setFocused(true);
@@ -52,8 +59,16 @@ public class CommandBlockScreen extends Screen {
         this.output.setText("-");
         this.trackOutput = commandExecutor.trackOutput();
         this.mode = this.commandBlock.getMode();
+        this.conditional = this.commandBlock.isAuto();
         this.updateToggleOutputButton();
         this.updateModeButton();
+        this.updateConditional();
+        this.suggestions = new CommandSuggestions(this.input, true) {
+            @Override
+            public BlockPos getTargetPos() {
+                return commandExecutor.getCommandSourceBlockPos();
+            }
+        };
     }
 
     @Override
@@ -74,6 +89,7 @@ public class CommandBlockScreen extends Screen {
                 packetByteBuf.writeString(this.input.getText());
                 packetByteBuf.writeBoolean(commandExecutor.trackOutput());
                 packetByteBuf.writeString(this.mode.name());
+                packetByteBuf.writeBoolean(this.conditional);
                 this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AutoCmd", packetByteBuf));
                 if (!commandExecutor.trackOutput()) {
                     commandExecutor.setLastOutput(null);
@@ -86,12 +102,22 @@ public class CommandBlockScreen extends Screen {
             } else if (buttonWidget.id == 5) {
                 this.updateMode();
                 this.updateModeButton();
+            } else if (buttonWidget.id == 6) {
+                this.conditional = !this.conditional;
+                this.updateConditional();
             }
         }
     }
 
     @Override
     protected void keyPressed(char c, int i) {
+        this.suggestions.keyPressed();
+        if (i == 15) {
+            this.suggestions.useSuggestion();
+        } else {
+            this.suggestions.invalidate();
+        }
+
         this.input.keyPressed(c, i);
         this.output.keyPressed(c, i);
         if (i == 28 || i == 156) {
@@ -167,6 +193,19 @@ public class CommandBlockScreen extends Screen {
             case REDSTONE:
                 this.mode = CommandBlockBlockEntity.Mode.SEQUENCE;
         }
+    }
+
+    private void updateConditional() {
+        if (this.conditional) {
+            this.toggleConditionalButton.message = I18n.translate("advMode.mode.conditional");
+        } else {
+            this.toggleConditionalButton.message = I18n.translate("advMode.mode.unconditional");
+        }
+    }
+
+    @Override
+    public void accept(String... strings) {
+        this.suggestions.acceptSuggestions(strings);
     }
 }
 

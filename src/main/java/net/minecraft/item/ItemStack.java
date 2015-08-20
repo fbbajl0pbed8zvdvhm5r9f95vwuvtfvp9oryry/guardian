@@ -513,8 +513,14 @@ public final class ItemStack {
                 for (Entry<String, AttributeModifier> entry : multimap.entries()) {
                     AttributeModifier attributeModifier = entry.getValue();
                     double d = attributeModifier.get();
+                    boolean bl2 = false;
                     if (attributeModifier.getId() == Item.ATTACK_DAMAGE_MODIFIER_UUID) {
+                        d += playerEntity.getAttribute(EntityAttributes.ATTACK_DAMAGE).getBase();
                         d += EnchantmentHelper.modifyDamage(this, MobType.UNDEFINED);
+                        bl2 = true;
+                    } else if (attributeModifier.getId() == Item.ATTACK_SPEED_MODIFIER_UUID) {
+                        d += playerEntity.getAttribute(EntityAttributes.ATTACK_SPEED).getBase();
+                        bl2 = true;
                     }
 
                     double f;
@@ -524,7 +530,16 @@ public final class ItemStack {
                         f = d * 100.0;
                     }
 
-                    if (d > 0.0) {
+                    if (bl2) {
+                        list.add(
+                            " "
+                                + I18n.translate(
+                                    "attribute.modifier.equals." + attributeModifier.getOperation(),
+                                    MODIFIER_FORMAT.format(f),
+                                    I18n.translate("attribute.name." + entry.getKey())
+                                )
+                        );
+                    } else if (d > 0.0) {
                         list.add(
                             Formatting.BLUE
                                 + " "

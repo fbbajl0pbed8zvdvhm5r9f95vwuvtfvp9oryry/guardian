@@ -17,6 +17,7 @@ import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity {
     private boolean powered;
+    private boolean synced;
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
         public BlockPos getCommandSourceBlockPos() {
@@ -71,6 +72,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         super.writeNbt(nbtCompound);
         this.executor.writeNbt(nbtCompound);
         nbtCompound.putBoolean("powered", this.powered);
+        nbtCompound.putBoolean("conditional", this.synced);
     }
 
     @Override
@@ -78,6 +80,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
         this.powered = nbtCompound.getBoolean("powered");
+        this.synced = nbtCompound.getBoolean("conditional");
     }
 
     @Override
@@ -106,6 +109,14 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
     public boolean isPowered() {
         return this.powered;
+    }
+
+    public boolean isAuto() {
+        return this.synced;
+    }
+
+    public void setSynced(boolean bl) {
+        this.synced = bl;
     }
 
     public CommandBlockBlockEntity.Mode getMode() {

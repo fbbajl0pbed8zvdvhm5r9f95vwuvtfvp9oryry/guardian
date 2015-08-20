@@ -499,24 +499,6 @@ public class PlayerInventory implements Inventory {
         return itemStack != null ? itemStack.canMineBlock(block) : false;
     }
 
-    public int getArmorProtection() {
-        int i = 0;
-
-        for (int j = 0; j < this.armor.length; j++) {
-            if (this.armor[j] != null && this.armor[j].getItem() instanceof ArmorItem) {
-                int k = ((ArmorItem)this.armor[j].getItem()).protection;
-                i += k;
-            }
-        }
-
-        return i;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor[i];
-    }
-
     public void damageArmor(float f) {
         f /= 4.0F;
         if (f < 1.0F) {
@@ -531,6 +513,11 @@ public class PlayerInventory implements Inventory {
                 }
             }
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
     }
 
     public void dropAll() {

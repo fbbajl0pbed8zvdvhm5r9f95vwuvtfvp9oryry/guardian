@@ -19,14 +19,14 @@ public class ZombieModel extends HumanoidModel {
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
         super.setupAnimation(f, g, h, i, j, k, entity);
-        ZombieEntity zombieEntity = (ZombieEntity)entity;
+        boolean bl = entity instanceof ZombieEntity && ((ZombieEntity)entity).isAggressive();
         float l = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI);
         float m = MathHelper.sin((1.0F - (1.0F - this.attackAnimationProgress) * (1.0F - this.attackAnimationProgress)) * (float) Math.PI);
         this.rightArm.rotationZ = 0.0F;
         this.leftArm.rotationZ = 0.0F;
         this.rightArm.rotationY = -(0.1F - l * 0.6F);
         this.leftArm.rotationY = 0.1F - l * 0.6F;
-        float n = (float) -Math.PI / (zombieEntity.isAggressive() ? 1.5F : 2.25F);
+        float n = (float) -Math.PI / (bl ? 1.5F : 2.25F);
         this.rightArm.rotationX = n;
         this.leftArm.rotationX = n;
         this.rightArm.rotationX += l * 1.2F - m * 0.4F;
