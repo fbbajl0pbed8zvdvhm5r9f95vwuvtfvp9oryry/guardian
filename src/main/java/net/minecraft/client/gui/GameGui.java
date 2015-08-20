@@ -325,7 +325,7 @@ public class GameGui extends GuiElement {
                 GlStateManager.enableAlphaTest();
                 this.drawTexture(i / 2 - 7, j / 2 - 7, 0, 0, 16, 16);
                 if (this.minecraft.options.attackIndicator == 1) {
-                    float g = this.minecraft.player.m_22724243(0.0F);
+                    float g = this.minecraft.player.setAttackSpeed(0.0F);
                     if (g < 1.0F) {
                         int k = j / 2 - 7 + 16;
                         int l = i / 2 - 7;
@@ -421,7 +421,7 @@ public class GameGui extends GuiElement {
             }
 
             if (this.minecraft.options.attackIndicator == 2) {
-                float h = this.minecraft.player.m_22724243(0.0F);
+                float h = this.minecraft.player.setAttackSpeed(0.0F);
                 if (h < 1.0F) {
                     int p = window.getHeight() - 20;
                     int q = i + 91 + 6;

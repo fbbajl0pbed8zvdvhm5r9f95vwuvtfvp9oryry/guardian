@@ -64,6 +64,17 @@ public class CriticalHitParticle extends Particle {
     }
 
     @Environment(EnvType.CLIENT)
+    public static class DamageFactory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            Particle particle = new CriticalHitParticle(world, d, e, f, g, h + 1.0, j, 1.0F);
+            particle.setLifetime(20);
+            particle.setTextureCoordinates(67);
+            return particle;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
     public static class Factory implements ParticleFactory {
         @Override
         public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {

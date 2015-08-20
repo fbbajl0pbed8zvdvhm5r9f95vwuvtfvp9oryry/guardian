@@ -36,7 +36,7 @@ public class PickaxeItem extends ToolItem {
     );
 
     protected PickaxeItem(Item.Tier tier) {
-        super(2.0F, tier, EFFECTIVE_BLOCKS);
+        super(2.0F, -2.75F, tier, EFFECTIVE_BLOCKS);
     }
 
     @Override

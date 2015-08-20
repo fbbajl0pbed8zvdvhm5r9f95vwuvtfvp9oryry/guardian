@@ -30,6 +30,10 @@ public abstract class CommandExecutor implements CommandSource {
         return this.successCount;
     }
 
+    public void setSuccessCount(int i) {
+        this.successCount = i;
+    }
+
     public Text getLastOutput() {
         return this.lastOutput;
     }

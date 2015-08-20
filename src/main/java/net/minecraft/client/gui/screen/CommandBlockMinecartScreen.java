@@ -3,16 +3,19 @@ package net.minecraft.client.gui.screen;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.command.CommandSuggestions;
+import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.util.math.BlockPos;
 import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
-public class CommandBlockMinecartScreen extends Screen {
+public class CommandBlockMinecartScreen extends Screen implements CommandSuggestionsConsumer {
     private TextFieldWidget input;
     private TextFieldWidget output;
     private final CommandExecutor executor;
@@ -20,6 +23,7 @@ public class CommandBlockMinecartScreen extends Screen {
     private ButtonWidget cancelButton;
     private ButtonWidget toggleOutputButton;
     private boolean trackOutput;
+    private CommandSuggestions suggestions;
 
     public CommandBlockMinecartScreen(CommandExecutor commandExecutor) {
         this.executor = commandExecutor;
@@ -48,6 +52,12 @@ public class CommandBlockMinecartScreen extends Screen {
         this.trackOutput = this.executor.trackOutput();
         this.updateToggleOutputButton();
         this.doneButton.active = !this.input.getText().trim().isEmpty();
+        this.suggestions = new CommandSuggestions(this.input, true) {
+            @Override
+            public BlockPos getTargetPos() {
+                return CommandBlockMinecartScreen.this.executor.getCommandSourceBlockPos();
+            }
+        };
     }
 
     @Override
@@ -82,6 +92,13 @@ public class CommandBlockMinecartScreen extends Screen {
 
     @Override
     protected void keyPressed(char c, int i) {
+        this.suggestions.keyPressed();
+        if (i == 15) {
+            this.suggestions.useSuggestion();
+        } else {
+            this.suggestions.invalidate();
+        }
+
         this.input.keyPressed(c, i);
         this.output.keyPressed(c, i);
         this.doneButton.active = !this.input.getText().trim().isEmpty();
@@ -131,6 +148,11 @@ public class CommandBlockMinecartScreen extends Screen {
             this.toggleOutputButton.message = "X";
             this.output.setText("-");
         }
+    }
+
+    @Override
+    public void accept(String... strings) {
+        this.suggestions.acceptSuggestions(strings);
     }
 }
 

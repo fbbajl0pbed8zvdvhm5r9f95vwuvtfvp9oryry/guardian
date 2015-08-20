@@ -59,19 +59,35 @@ public class CommandBlock extends BlockWithBlockEntity {
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof CommandBlockBlockEntity) {
                 CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
+                CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
-                if (mode != CommandBlockBlockEntity.Mode.SEQUENCE) {
-                    commandBlockBlockEntity.getCommandExecutor().run(world);
+                boolean bl2;
+                if (!commandBlockBlockEntity.isAuto()) {
+                    bl2 = true;
+                } else {
+                    Direction direction = blockState.get(FACING);
+                    BlockEntity blockEntity2 = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
+                    bl2 = blockEntity2 instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity2).getCommandExecutor().getSuccessCount() > 0;
+                }
+
+                if (!bl2) {
+                    commandExecutor.setSuccessCount(0);
+                }
+
+                if (mode != CommandBlockBlockEntity.Mode.SEQUENCE && bl2) {
+                    commandExecutor.run(world);
                 }
 
                 if (commandBlockBlockEntity.isPowered()) {
-                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE) {
-                        commandBlockBlockEntity.getCommandExecutor().run(world);
+                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl2) {
+                        commandExecutor.run(world);
                     }
 
                     if (mode == CommandBlockBlockEntity.Mode.AUTO) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        this.runChain(world, blockPos);
+                        if (bl2) {
+                            this.runChain(world, blockPos);
+                        }
                     }
                 }
 

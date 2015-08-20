@@ -138,6 +138,7 @@ public class ParticleManager {
         this.register(ParticleType.MOB_APPEARANCE.getId(), new MobAppearanceParticle.Factory());
         this.register(ParticleType.DRAGON_BREATH.getId(), new DragonBreathParticle.Factory());
         this.register(ParticleType.END_ROD.getId(), new EndRodParticle.Factory());
+        this.register(ParticleType.DAMAGE_INDICATOR.getId(), new CriticalHitParticle.DamageFactory());
     }
 
     public void register(int i, ParticleFactory particleFactory) {

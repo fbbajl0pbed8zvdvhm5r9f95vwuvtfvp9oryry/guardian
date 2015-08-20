@@ -43,13 +43,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.PickaxeItem;
 import net.minecraft.item.PotionItem;
-import net.minecraft.item.ShovelItem;
-import net.minecraft.item.SwordItem;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -915,6 +911,12 @@ public abstract class LivingEntity extends Entity {
         for (ItemStack itemStack : this.getArmor()) {
             if (itemStack != null && itemStack.getItem() instanceof ArmorItem) {
                 int j = ((ArmorItem)itemStack.getItem()).protection;
+                int k = itemStack.getMaxDamage();
+                int l = itemStack.getDamage();
+                if (l > k / 2) {
+                    j = MathHelper.ceil((float)(k - l) / (k / 2));
+                }
+
                 i += j;
             }
         }
@@ -1123,8 +1125,6 @@ public abstract class LivingEntity extends Entity {
 
             this.setEquipment(EquipmentSlot.OFF_HAND, itemStack);
         }
-
-        this.m_17828979();
     }
 
     @Override
@@ -1913,28 +1913,6 @@ public abstract class LivingEntity extends Entity {
         } else {
             return false;
         }
-    }
-
-    public float m_89348229() {
-        ItemStack itemStack = this.getItemInHand(InteractionHand.MAIN_HAND);
-        if (itemStack == null) {
-            return 5.0F;
-        } else {
-            Item item = itemStack.getItem();
-            if (item instanceof SwordItem || item instanceof PickaxeItem || item instanceof ShovelItem) {
-                return 16.0F;
-            } else {
-                return item instanceof AxeItem ? 24.0F : 5.0F;
-            }
-        }
-    }
-
-    public float m_22724243(float f) {
-        return MathHelper.clamp((this.lastAttackedTicks + f) / this.m_89348229(), 0.0F, 1.0F);
-    }
-
-    public void m_17828979() {
-        this.lastAttackedTicks = 0;
     }
 }
 
