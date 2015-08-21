@@ -1,6 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
-import io.netty.buffer.PooledByteBufAllocator;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import java.util.List;
 import net.fabricmc.api.EnvType;
@@ -38,7 +38,7 @@ public class WorldChunksS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     public static PacketByteBuf heapBuffer(int i) {
         int j = WorldChunkS2CPacket.findBufferSize(Integer.bitCount(65535), true, true);
-        return new PacketByteBuf(PooledByteBufAllocator.DEFAULT.heapBuffer(i * j, 10 * j));
+        return new PacketByteBuf(Unpooled.buffer(i * j, i * j));
     }
 
     @Override

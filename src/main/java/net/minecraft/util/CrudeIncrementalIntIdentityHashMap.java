@@ -8,8 +8,17 @@ import java.util.Iterator;
 import java.util.List;
 
 public class CrudeIncrementalIntIdentityHashMap<T> implements IdObjectIterable<T> {
-    private final IdentityHashMap<T, Integer> ids = new IdentityHashMap<>(512);
-    private final List<T> values = Lists.newArrayList();
+    private final IdentityHashMap<T, Integer> ids;
+    private final List<T> values;
+
+    public CrudeIncrementalIntIdentityHashMap() {
+        this(512);
+    }
+
+    public CrudeIncrementalIntIdentityHashMap(int i) {
+        this.values = Lists.newArrayListWithExpectedSize(i);
+        this.ids = new IdentityHashMap<>(i);
+    }
 
     public void put(T object, int i) {
         this.ids.put(object, i);
