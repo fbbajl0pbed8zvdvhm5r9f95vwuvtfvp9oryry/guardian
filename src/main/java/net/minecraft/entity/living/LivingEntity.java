@@ -663,6 +663,10 @@ public abstract class LivingEntity extends Entity {
                 f = 0.0F;
             } else {
                 f *= 0.33F;
+                if (damageSource.getSource() instanceof LivingEntity) {
+                    ((LivingEntity)damageSource.getSource())
+                        .applyKnockback(this, 0.5F, this.x - damageSource.getSource().x, this.z - damageSource.getSource().z);
+                }
             }
 
             bl = true;
@@ -724,7 +728,7 @@ public abstract class LivingEntity extends Entity {
                 }
 
                 this.damagedSwingDir = (float)(MathHelper.fastAtan2(e, d) * 180.0 / (float) Math.PI - this.yaw);
-                this.applyKnockback(entity, f, d, e);
+                this.applyKnockback(entity, 0.4F, d, e);
             } else {
                 this.damagedSwingDir = (int)(Math.random() * 2.0) * 180;
             }
@@ -817,13 +821,12 @@ public abstract class LivingEntity extends Entity {
         if (!(this.random.nextDouble() < this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).get())) {
             this.velocityDirty = true;
             float g = MathHelper.sqrt(d * d + e * e);
-            float h = 0.4F;
             this.velocityX /= 2.0;
             this.velocityY /= 2.0;
             this.velocityZ /= 2.0;
-            this.velocityX -= d / g * h;
-            this.velocityY += h;
-            this.velocityZ -= e / g * h;
+            this.velocityX -= d / g * f;
+            this.velocityY += f;
+            this.velocityZ -= e / g * f;
             if (this.velocityY > 0.4F) {
                 this.velocityY = 0.4F;
             }
@@ -1061,6 +1064,8 @@ public abstract class LivingEntity extends Entity {
 
             this.setHealth(0.0F);
             this.die(DamageSource.GENERIC);
+        } else if (b == 30) {
+            this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
         } else if (b != 29) {
             super.doEvent(b);
         }
@@ -1876,13 +1881,12 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    public int getItemInUseDuration() {
-        return this.itemInUseDuration;
-    }
-
-    @Environment(EnvType.CLIENT)
     public ItemStack getItemInUse() {
         return this.itemInUse;
+    }
+
+    public int getItemInUseDuration() {
+        return this.itemInUseDuration;
     }
 
     public int getTicksUsingItem() {

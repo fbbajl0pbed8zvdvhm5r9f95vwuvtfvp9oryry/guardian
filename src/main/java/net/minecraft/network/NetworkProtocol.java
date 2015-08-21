@@ -76,6 +76,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
@@ -194,6 +195,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, TabListS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, ResourcePackS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, BossEventS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, ItemCooldownS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);

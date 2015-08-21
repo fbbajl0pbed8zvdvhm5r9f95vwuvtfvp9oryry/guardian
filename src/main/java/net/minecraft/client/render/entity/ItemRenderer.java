@@ -24,6 +24,7 @@ import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.StructureBlockEntity;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.item.ItemModelShaper;
@@ -55,6 +56,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3i;
 import net.minecraft.world.World;
 
@@ -366,6 +368,22 @@ public class ItemRenderer implements ResourceReloadListener {
                 this.fill(bufferBuilder, i + 2, j + 13, k, 1, 255 - l, l, 0, 255);
                 GlStateManager.enableBlend();
                 GlStateManager.enableAlphaTest();
+                GlStateManager.enableTexture();
+                GlStateManager.enableLighting();
+                GlStateManager.enableDepthTest();
+            }
+
+            LocalClientPlayerEntity localClientPlayerEntity = Minecraft.getInstance().player;
+            float f = localClientPlayerEntity == null
+                ? 0.0F
+                : localClientPlayerEntity.getItemCooldownManager().getCooldownProgress(itemStack.getItem(), Minecraft.getInstance().getPartialTick());
+            if (f > 0.0F) {
+                GlStateManager.disableLighting();
+                GlStateManager.disableDepthTest();
+                GlStateManager.disableTexture();
+                Tesselator tesselator2 = Tesselator.getInstance();
+                BufferBuilder bufferBuilder2 = tesselator2.getBuffer();
+                this.fill(bufferBuilder2, i, j + MathHelper.floor(16.0F * (1.0F - f)), 16, MathHelper.ceil(16.0F * f), 255, 255, 255, 127);
                 GlStateManager.enableTexture();
                 GlStateManager.enableLighting();
                 GlStateManager.enableDepthTest();

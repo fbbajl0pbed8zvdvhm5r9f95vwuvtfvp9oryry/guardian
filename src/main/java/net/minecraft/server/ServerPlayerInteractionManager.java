@@ -237,6 +237,10 @@ public class ServerPlayerInteractionManager {
             return InteractionResult.PASS;
         }
 
+        if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            return InteractionResult.PASS;
+        }
+
         int i = itemStack.size;
         int j = itemStack.getMetadata();
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
@@ -303,6 +307,8 @@ public class ServerPlayerInteractionManager {
             }
 
             if (itemStack == null) {
+                return InteractionResult.PASS;
+            } else if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
                 return InteractionResult.PASS;
             } else if (this.isCreative()) {
                 int i = itemStack.getMetadata();

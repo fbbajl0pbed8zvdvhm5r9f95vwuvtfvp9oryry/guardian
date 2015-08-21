@@ -75,7 +75,16 @@ public class Item {
             return livingEntity != null && livingEntity.getMainArm() != Arm.RIGHT ? 1.0F : 0.0F;
         }
     };
-    private Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
+    private static final ItemProperty COOLDOWN = new ItemProperty() {
+        @Environment(EnvType.CLIENT)
+        @Override
+        public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
+            return livingEntity instanceof PlayerEntity
+                ? ((PlayerEntity)livingEntity).getItemCooldownManager().getCooldownProgress(itemStack.getItem(), 0.0F)
+                : 0.0F;
+        }
+    };
+    private final Registry<Identifier, ItemProperty> properties = new MappedRegistry<>();
     protected static final UUID ATTACK_DAMAGE_MODIFIER_UUID = UUID.fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
     protected static final UUID ATTACK_SPEED_MODIFIER_UUID = UUID.fromString("FA233E1C-4180-4865-B01B-BCCE9785ACA3");
     private CreativeModeTab creativeModeTab;
@@ -86,6 +95,10 @@ public class Item {
     protected boolean hasCustomData;
     private Item recipeRemainder;
     private String key;
+
+    public static int m_73541582(Item item) {
+        return item == null ? 0 : REGISTRY.getId(item);
+    }
 
     public static int getId(Item item) {
         return item == null ? 0 : REGISTRY.getId(item);
@@ -131,6 +144,7 @@ public class Item {
 
     public Item() {
         this.addProperty(new Identifier("lefthanded"), LEFTHANDED);
+        this.addProperty(new Identifier("cooldown"), COOLDOWN);
     }
 
     public Item setMaxStackSize(int i) {

@@ -22,6 +22,7 @@ import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.player.ItemCooldownManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.inventory.Inventory;
@@ -73,6 +74,7 @@ import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.OpEntry;
 import net.minecraft.server.ServerPlayerInteractionManager;
+import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
@@ -88,6 +90,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
@@ -202,6 +205,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void endCombat() {
         super.endCombat();
         this.networkHandler.sendPacket(new PlayerCombatS2CPacket(this.getDamageTracker(), PlayerCombatS2CPacket.Event.END_COMBAT));
+    }
+
+    @Override
+    protected ItemCooldownManager createCooldownManager() {
+        return new ServerItemCooldownManager(this);
     }
 
     @Override
@@ -972,6 +980,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     public Text getPlayerListName() {
         return null;
+    }
+
+    @Override
+    public void swingArm(InteractionHand interactionHand) {
+        super.swingArm(interactionHand);
+        this.resetLastAttackedTicks();
     }
 }
 

@@ -14,7 +14,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
 public class SwordItem extends Item {
-    private float attackDamage;
+    private final float attackDamage;
     private final Item.Tier tier;
 
     public SwordItem(Item.Tier tier) {
@@ -22,7 +22,7 @@ public class SwordItem extends Item {
         this.maxStackSize = 1;
         this.setMaxDamage(tier.getDurability());
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        this.attackDamage = 4.0F + tier.getAttackDamage();
+        this.attackDamage = 3.0F + tier.getAttackDamage();
     }
 
     public float getAttackDamage() {
@@ -90,7 +90,7 @@ public class SwordItem extends Item {
         Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
             multimap.put(EntityAttributes.ATTACK_DAMAGE.getName(), new AttributeModifier(ATTACK_DAMAGE_MODIFIER_UUID, "Weapon modifier", this.attackDamage, 0));
-            multimap.put(EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", -2.75, 0));
+            multimap.put(EntityAttributes.ATTACK_SPEED.getName(), new AttributeModifier(ATTACK_SPEED_MODIFIER_UUID, "Weapon modifier", -2.55F, 0));
         }
 
         return multimap;
