@@ -47,6 +47,7 @@ import net.minecraft.client.entity.particle.SmokeParticle;
 import net.minecraft.client.entity.particle.SnowShovelParticle;
 import net.minecraft.client.entity.particle.SpellParticle;
 import net.minecraft.client.entity.particle.SuspendedParticle;
+import net.minecraft.client.entity.particle.SweepAttackParticle;
 import net.minecraft.client.entity.particle.WakeParticle;
 import net.minecraft.client.entity.particle.WaterBubbleParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
@@ -139,6 +140,7 @@ public class ParticleManager {
         this.register(ParticleType.DRAGON_BREATH.getId(), new DragonBreathParticle.Factory());
         this.register(ParticleType.END_ROD.getId(), new EndRodParticle.Factory());
         this.register(ParticleType.DAMAGE_INDICATOR.getId(), new CriticalHitParticle.DamageFactory());
+        this.register(ParticleType.SWEEP_ATTACK.getId(), new SweepAttackParticle.Factory());
     }
 
     public void register(int i, ParticleFactory particleFactory) {

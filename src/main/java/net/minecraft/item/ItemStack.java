@@ -40,7 +40,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public final class ItemStack {
-    public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.###");
+    public static final DecimalFormat MODIFIER_FORMAT = new DecimalFormat("#.##");
     public int size;
     public int popAnimationTime;
     private Item item;

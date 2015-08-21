@@ -8,13 +8,13 @@ public class WorldChunkSection {
     private int offsetY;
     private int nonAirBlockCount;
     private int randomTickingBlockCount;
-    private char[] blockStates;
+    private PalettedContainer blockStates;
     private ChunkNibbleStorage blockLight;
     private ChunkNibbleStorage skyLight;
 
     public WorldChunkSection(int i, boolean bl) {
         this.offsetY = i;
-        this.blockStates = new char[4096];
+        this.blockStates = new PalettedContainer();
         this.blockLight = new ChunkNibbleStorage();
         if (bl) {
             this.skyLight = new ChunkNibbleStorage();
@@ -22,8 +22,7 @@ public class WorldChunkSection {
     }
 
     public BlockState getBlockState(int i, int j, int k) {
-        BlockState blockState = Block.STATE_REGISTRY.get(this.blockStates[j << 8 | k << 4 | i]);
-        return blockState != null ? blockState : Blocks.AIR.defaultState();
+        return this.blockStates.get(i, j, k);
     }
 
     public void setBlockState(int i, int j, int k, BlockState blockState) {
@@ -44,7 +43,7 @@ public class WorldChunkSection {
             }
         }
 
-        this.blockStates[j << 8 | k << 4 | i] = (char)Block.STATE_REGISTRY.getId(blockState);
+        this.blockStates.set(i, j, k, blockState);
     }
 
     public Block getBlock(int i, int j, int k) {
@@ -103,12 +102,8 @@ public class WorldChunkSection {
         }
     }
 
-    public char[] getBlockStates() {
+    public PalettedContainer getBlockStateStorage() {
         return this.blockStates;
-    }
-
-    public void setBlockStates(char[] cs) {
-        this.blockStates = cs;
     }
 
     public ChunkNibbleStorage getBlockLightStorage() {

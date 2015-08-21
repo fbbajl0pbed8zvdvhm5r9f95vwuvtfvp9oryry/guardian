@@ -368,7 +368,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 this.profiler.swap("tickBlocks");
                 if (i > 0) {
                     for (WorldChunkSection worldChunkSection : worldChunk.getSections()) {
-                        if (worldChunkSection != null && worldChunkSection.hasRandomTickingBlocks()) {
+                        if (worldChunkSection != WorldChunk.EMPTY && worldChunkSection.hasRandomTickingBlocks()) {
                             for (int p = 0; p < i; p++) {
                                 this.randomTickLCG = this.randomTickLCG * 3 + 1013904223;
                                 int q = this.randomTickLCG >> 2;

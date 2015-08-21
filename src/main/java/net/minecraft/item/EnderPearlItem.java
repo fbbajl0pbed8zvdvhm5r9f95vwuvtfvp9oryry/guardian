@@ -17,8 +17,12 @@ public class EnderPearlItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        itemStack.size--;
+        if (!playerEntity.abilities.creativeMode) {
+            itemStack.size--;
+        }
+
         world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        playerEntity.getItemCooldownManager().set(this, 20);
         if (!world.isClient) {
             EnderPearlEntity enderPearlEntity = new EnderPearlEntity(world, playerEntity);
             enderPearlEntity.thrown(playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);

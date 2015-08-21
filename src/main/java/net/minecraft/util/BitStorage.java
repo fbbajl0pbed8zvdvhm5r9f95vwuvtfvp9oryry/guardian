@@ -1,0 +1,63 @@
+package net.minecraft.util;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.util.math.MathHelper;
+import org.apache.commons.lang3.Validate;
+
+public class BitStorage {
+    private final long[] data;
+    private final int bits;
+    private final long mask;
+    private final int size;
+
+    public BitStorage(int i, int j) {
+        Validate.inclusiveBetween(1L, 32L, i);
+        this.size = j;
+        this.bits = i;
+        this.mask = (1L << i) - 1L;
+        this.data = new long[MathHelper.roundUp(j * i, 64) / 64];
+    }
+
+    public void set(int i, int j) {
+        Validate.inclusiveBetween(0L, this.size - 1, i);
+        Validate.inclusiveBetween(0L, this.mask, j);
+        int k = i * this.bits;
+        int l = k / 64;
+        int m = ((i + 1) * this.bits - 1) / 64;
+        int n = k % 64;
+        this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
+        if (l != m) {
+            int o = 64 - n;
+            this.data[m] = this.data[m] >>> o << o | (j & this.mask) >> o;
+        }
+    }
+
+    public int get(int i) {
+        Validate.inclusiveBetween(0L, this.size - 1, i);
+        int j = i * this.bits;
+        int k = j / 64;
+        int l = ((i + 1) * this.bits - 1) / 64;
+        int m = j % 64;
+        if (k == l) {
+            return (int)(this.data[k] >>> m & this.mask);
+        }
+
+        int n = 64 - m;
+        return (int)((this.data[k] >>> m | this.data[l] << n) & this.mask);
+    }
+
+    public long[] getRaw() {
+        return this.data;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSize() {
+        return this.size;
+    }
+
+    public int m_5176476() {
+        return this.bits;
+    }
+}
+

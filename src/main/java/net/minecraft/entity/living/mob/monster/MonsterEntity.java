@@ -6,6 +6,10 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.AxeItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -96,6 +100,19 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
             int j = EnchantmentHelper.getFireAspectLevel(this);
             if (j > 0) {
                 entity.setOnFireFor(j * 4);
+            }
+
+            if (entity instanceof PlayerEntity) {
+                PlayerEntity playerEntity = (PlayerEntity)entity;
+                ItemStack itemStack = this.getItemInMainHand();
+                ItemStack itemStack2 = playerEntity.isUsingItem() ? playerEntity.getItemInUse() : null;
+                if (itemStack != null && itemStack2 != null && itemStack.getItem() instanceof AxeItem && itemStack2.getItem() == Items.SHIELD) {
+                    float g = 0.25F + EnchantmentHelper.getEfficiencyLevel(this) * 0.05F;
+                    if (this.random.nextFloat() < g) {
+                        playerEntity.getItemCooldownManager().set(Items.SHIELD, 100);
+                        this.world.doEntityEvent(playerEntity, (byte)30);
+                    }
+                }
             }
 
             this.damageEntity(this, entity);

@@ -17,6 +17,8 @@ import java.nio.channels.GatheringByteChannel;
 import java.nio.channels.ScatteringByteChannel;
 import java.nio.charset.Charset;
 import java.util.UUID;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -51,6 +53,46 @@ public class PacketByteBuf extends ByteBuf {
         byte[] bs = new byte[this.readVarInt()];
         this.readBytes(bs);
         return bs;
+    }
+
+    public void m_7500285(int[] is) {
+        this.writeVarInt(is.length);
+
+        for (int i = 0; i < is.length; i++) {
+            this.writeInt(is[i]);
+        }
+    }
+
+    public int[] m_7763361() {
+        int[] is = new int[this.readVarInt()];
+
+        for (int i = 0; i < is.length; i++) {
+            is[i] = this.readInt();
+        }
+
+        return is;
+    }
+
+    public void writeLongArray(long[] ls) {
+        this.writeVarInt(ls.length);
+
+        for (int i = 0; i < ls.length; i++) {
+            this.writeLong(ls[i]);
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public long[] readLongArray(long[] ls) {
+        int i = this.readVarInt();
+        if (ls == null || ls.length != i) {
+            ls = new long[i];
+        }
+
+        for (int j = 0; j < ls.length; j++) {
+            ls[j] = this.readLong();
+        }
+
+        return ls;
     }
 
     public BlockPos readBlockPos() {

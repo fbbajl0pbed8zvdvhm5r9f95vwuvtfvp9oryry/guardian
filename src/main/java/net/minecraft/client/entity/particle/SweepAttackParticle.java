@@ -1,0 +1,115 @@
+package net.minecraft.client.entity.particle;
+
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.Lighting;
+import net.minecraft.client.render.texture.TextureManager;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.render.vertex.VertexFormat;
+import net.minecraft.entity.Entity;
+import net.minecraft.resource.Identifier;
+import net.minecraft.world.World;
+
+@Environment(EnvType.CLIENT)
+public class SweepAttackParticle extends Particle {
+    private static final Identifier TEXTURE_LOCATION = new Identifier("textures/entity/sweep.png");
+    private static final VertexFormat VERTEX_FORMAT = new VertexFormat()
+        .addElement(DefaultVertexFormat.POSITION_ELEMENT)
+        .addElement(DefaultVertexFormat.UV0_ELEMENT)
+        .addElement(DefaultVertexFormat.COLOR_ELEMENT)
+        .addElement(DefaultVertexFormat.UV1_ELEMENT)
+        .addElement(DefaultVertexFormat.NORMAL_ELEMENT)
+        .addElement(DefaultVertexFormat.PADDING_ELEMENT);
+    private int age;
+    private int lifetime;
+    private TextureManager textureMaanger;
+    private float size;
+
+    protected SweepAttackParticle(TextureManager textureManager, World world, double d, double e, double f, double g, double h, double i) {
+        super(world, d, e, f, 0.0, 0.0, 0.0);
+        this.textureMaanger = textureManager;
+        this.lifetime = 4;
+        this.red = this.green = this.blue = this.random.nextFloat() * 0.6F + 0.4F;
+        this.size = 1.0F - (float)g * 0.5F;
+    }
+
+    @Override
+    public void render(BufferBuilder bufferBuilder, Entity entity, float f, float g, float h, float i, float j, float k) {
+        int l = (int)((this.age + f) * 3.0F / this.lifetime);
+        if (l <= 7) {
+            this.textureMaanger.bind(TEXTURE_LOCATION);
+            float m = l % 4 / 4.0F;
+            float n = m + 0.24975F;
+            float o = l / 2 / 2.0F;
+            float p = o + 0.4995F;
+            float q = 1.0F * this.size;
+            float r = (float)(this.lastX + (this.x - this.lastX) * f - lerpCameraX);
+            float s = (float)(this.lastY + (this.y - this.lastY) * f - lerpCameraY);
+            float t = (float)(this.lastZ + (this.z - this.lastZ) * f - lerpCameraZ);
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            GlStateManager.disableLighting();
+            Lighting.turnOff();
+            bufferBuilder.begin(7, VERTEX_FORMAT);
+            bufferBuilder.vertex(r - g * q - j * q, s - h * q * 0.5F, t - i * q - k * q)
+                .texture(n, p)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r - g * q + j * q, s + h * q * 0.5F, t - i * q + k * q)
+                .texture(n, o)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r + g * q + j * q, s + h * q * 0.5F, t + i * q + k * q)
+                .texture(m, o)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            bufferBuilder.vertex(r + g * q - j * q, s - h * q * 0.5F, t + i * q - k * q)
+                .texture(m, p)
+                .color(this.red, this.green, this.blue, 1.0F)
+                .texture(0, 240)
+                .normal(0.0F, 1.0F, 0.0F)
+                .nextVertex();
+            Tesselator.getInstance().end();
+            GlStateManager.enableLighting();
+        }
+    }
+
+    @Override
+    public int getLightColor(float f) {
+        return 61680;
+    }
+
+    @Override
+    public void tick() {
+        this.lastX = this.x;
+        this.lastY = this.y;
+        this.lastZ = this.z;
+        this.age++;
+        if (this.age == this.lifetime) {
+            this.remove();
+        }
+    }
+
+    @Override
+    public int getAtlasType() {
+        return 3;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static class Factory implements ParticleFactory {
+        @Override
+        public Particle create(int i, World world, double d, double e, double f, double g, double h, double j, int... is) {
+            return new SweepAttackParticle(Minecraft.getInstance().getTextureManager(), world, d, e, f, g, h, j);
+        }
+    }
+}
+

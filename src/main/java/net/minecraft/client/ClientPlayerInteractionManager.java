@@ -323,6 +323,8 @@ public class ClientPlayerInteractionManager {
             return InteractionResult.SUCCESS;
         } else if (itemStack == null) {
             return InteractionResult.PASS;
+        } else if (localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            return InteractionResult.PASS;
         } else if (this.gameMode.isCreative()) {
             int i = itemStack.getMetadata();
             int j = itemStack.size;
@@ -342,6 +344,10 @@ public class ClientPlayerInteractionManager {
 
         this.updateSelectedHotbarSlot();
         this.networkHandler.sendPacket(new PlayerUseItemC2SPacket(interactionHand));
+        if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
+            return InteractionResult.PASS;
+        }
+
         int i = itemStack.size;
         InteractionResultHolder<ItemStack> interactionResultHolder = itemStack.startUsing(world, playerEntity, interactionHand);
         ItemStack itemStack2 = interactionResultHolder.getObject();

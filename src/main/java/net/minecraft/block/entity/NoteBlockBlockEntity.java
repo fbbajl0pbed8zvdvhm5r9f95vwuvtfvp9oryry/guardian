@@ -15,6 +15,7 @@ public class NoteBlockBlockEntity extends BlockEntity {
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         nbtCompound.putByte("note", this.note);
+        nbtCompound.putBoolean("powered", this.powered);
     }
 
     @Override
@@ -22,6 +23,7 @@ public class NoteBlockBlockEntity extends BlockEntity {
         super.readNbt(nbtCompound);
         this.note = nbtCompound.getByte("note");
         this.note = (byte)MathHelper.clamp(this.note, 0, 24);
+        this.powered = nbtCompound.getBoolean("powered");
     }
 
     public void tunePitch() {

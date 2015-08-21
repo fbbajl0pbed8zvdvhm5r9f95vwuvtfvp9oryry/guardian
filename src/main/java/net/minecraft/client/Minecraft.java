@@ -480,7 +480,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w34b");
+        Display.setTitle("Minecraft 15w34c");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1147,7 +1147,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void doAttack() {
         if (this.attackCooldown <= 0) {
-            this.player.swingArm(InteractionHand.MAIN_HAND);
             if (this.crosshairTarget == null) {
                 LOGGER.error("Null returned as 'hitResult', this shouldn't happen!");
                 if (this.interactionManager.hasAttackCooldown()) {
@@ -1172,6 +1171,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
                         this.player.resetLastAttackedTicks();
                 }
+
+                this.player.swingArm(InteractionHand.MAIN_HAND);
             }
         }
     }
@@ -1744,7 +1745,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(59, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(60, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2438,7 +2439,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w34b");
+        map.put("X-Minecraft-Version", "15w34c");
         return map;
     }
 
@@ -2452,6 +2453,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public DataFixerUpper getDataFixerUpper() {
         return this.dfu;
+    }
+
+    public float getPartialTick() {
+        return this.timer.partialTick;
     }
 }
 

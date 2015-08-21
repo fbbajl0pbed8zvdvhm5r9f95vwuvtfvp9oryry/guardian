@@ -158,6 +158,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
@@ -650,6 +651,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (worldChunkS2CPacket.isFull()) {
             if (worldChunkS2CPacket.getSections() == 0) {
                 this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), false);
+                worldChunkS2CPacket.getReadBuffer().release();
                 return;
             }
 
@@ -666,7 +668,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 (worldChunkS2CPacket.getChunkZ() << 4) + 15
             );
         WorldChunk worldChunk = this.world.getChunkAt(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ());
-        worldChunk.update(worldChunkS2CPacket.getChunkData(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
+        PacketByteBuf packetByteBuf = worldChunkS2CPacket.getReadBuffer();
+        worldChunk.update(packetByteBuf, worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
+        packetByteBuf.release();
         this.world
             .notifyRegionChanged(
                 worldChunkS2CPacket.getChunkX() << 4,
@@ -1124,6 +1128,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleWorldChunks(WorldChunksS2CPacket worldChunksS2CPacket) {
         PacketUtils.ensureOnSameThread(worldChunksS2CPacket, this, this.minecraft);
+        PacketByteBuf packetByteBuf = worldChunksS2CPacket.getData();
 
         for (int i = 0; i < worldChunksS2CPacket.getChunkCount(); i++) {
             int j = worldChunksS2CPacket.getChunkX(i);
@@ -1131,12 +1136,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.updateChunk(j, k, true);
             this.world.clearBlockResets(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
             WorldChunk worldChunk = this.world.getChunkAt(j, k);
-            worldChunk.update(worldChunksS2CPacket.getData(i), worldChunksS2CPacket.getSections(i), true);
+            worldChunk.update(packetByteBuf, worldChunksS2CPacket.getSections(i), true);
             this.world.notifyRegionChanged(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
             if (!(this.world.dimension instanceof OverworldDimension)) {
                 worldChunk.resetBorderLightChecks();
             }
         }
+
+        packetByteBuf.release();
     }
 
     @Override
@@ -1540,6 +1547,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleBossEvent(BossEventS2CPacket bossEventS2CPacket) {
         PacketUtils.ensureOnSameThread(bossEventS2CPacket, this, this.minecraft);
         this.minecraft.gui.getBossEventOverlay().update(bossEventS2CPacket);
+    }
+
+    @Override
+    public void handleItemCooldown(ItemCooldownS2CPacket itemCooldownS2CPacket) {
+        PacketUtils.ensureOnSameThread(itemCooldownS2CPacket, this, this.minecraft);
+        if (itemCooldownS2CPacket.getCooldown() == 0) {
+            this.minecraft.player.getItemCooldownManager().remove(itemCooldownS2CPacket.getItem());
+        } else {
+            this.minecraft.player.getItemCooldownManager().set(itemCooldownS2CPacket.getItem(), itemCooldownS2CPacket.getCooldown());
+        }
     }
 
     @Override

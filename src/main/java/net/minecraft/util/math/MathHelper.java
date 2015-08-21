@@ -223,7 +223,7 @@ public class MathHelper {
         return i != 0 && (i & i - 1) == 0;
     }
 
-    private static int log2DeBruijn(int i) {
+    public static int log2DeBruijn(int i) {
         i = isPowerOfTwo(i) ? i : smallestEncompassingPowerOfTwo(i);
         return MULTIPLY_DE_BRUIJN_BIT_POSITION[(int)(i * 125613361L >> 27) & 31];
     }

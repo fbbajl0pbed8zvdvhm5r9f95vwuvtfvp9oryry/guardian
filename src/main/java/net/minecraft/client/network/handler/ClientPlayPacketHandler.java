@@ -40,6 +40,7 @@ import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
+import net.minecraft.network.packet.s2c.play.ItemCooldownS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.LoginS2CPacket;
 import net.minecraft.network.packet.s2c.play.MapDataS2CPacket;
@@ -215,5 +216,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleResourcePack(ResourcePackS2CPacket resourcePackS2CPacket);
 
     void handleBossEvent(BossEventS2CPacket bossEventS2CPacket);
+
+    void handleItemCooldown(ItemCooldownS2CPacket itemCooldownS2CPacket);
 }
 
