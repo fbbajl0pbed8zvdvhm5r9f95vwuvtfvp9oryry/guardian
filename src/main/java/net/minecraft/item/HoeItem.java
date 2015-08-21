@@ -9,6 +9,7 @@ import net.minecraft.block.DirtBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -68,6 +69,12 @@ public class HoeItem extends Item {
         }
 
         return InteractionResult.PASS;
+    }
+
+    @Override
+    public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
+        itemStack.takeDamageAndBreak(1, livingEntity2);
+        return true;
     }
 
     protected void tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {

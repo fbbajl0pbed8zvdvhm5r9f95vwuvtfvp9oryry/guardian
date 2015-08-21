@@ -12,7 +12,7 @@ import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 
 public class HashMapPalette {
     private static final Integer[] PALETTE_SIZES = new Integer[]{15, 255, 4095};
-    private CrudeIncrementalIntIdentityHashMap<BlockState> values = new CrudeIncrementalIntIdentityHashMap<>();
+    private CrudeIncrementalIntIdentityHashMap<BlockState> values = new CrudeIncrementalIntIdentityHashMap<>(16);
     private int size = 0;
     private List<Integer> nextPaletteSizes = Lists.newArrayList(PALETTE_SIZES);
     private HashMapPalette.PaletteResizer resizer;

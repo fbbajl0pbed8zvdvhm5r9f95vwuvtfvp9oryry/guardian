@@ -66,7 +66,6 @@ import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -268,7 +267,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 if (list.size() == 1) {
                     this.networkHandler.sendPacket(new WorldChunkS2CPacket(list.get(0), true, 65535));
                 } else {
-                    this.networkHandler.sendPacket(new WorldChunksS2CPacket(list));
+                    int k = 0;
+
+                    for (int l = list.size(); k < l; k++) {
+                        this.networkHandler.sendPacket(new WorldChunkS2CPacket(list.get(k), true, 65535));
+                    }
                 }
 
                 for (BlockEntity blockEntity : list2) {

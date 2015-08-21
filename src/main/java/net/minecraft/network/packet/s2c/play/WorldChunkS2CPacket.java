@@ -59,11 +59,14 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     protected static int findBufferSize(int i, boolean bl, boolean bl2) {
-        int j = i * 2 * 16 * 16 * 16;
-        int k = i * 16 * 16 * 16 / 2;
-        int l = bl ? i * 16 * 16 * 16 / 2 : 0;
-        int m = bl2 ? 256 : 0;
-        return j + k + l + m;
+        int j = 256;
+        int k = 4096;
+        int l = i * 3 * 4096 / 2;
+        int m = i * 2 * 3 * 4096;
+        int n = i * 4096 / 2;
+        int o = bl ? i * 4096 / 2 : 0;
+        int p = bl2 ? 256 : 0;
+        return m + l + n + o + p;
     }
 
     public static int writeChunkData(PacketByteBuf packetByteBuf, WorldChunk worldChunk, boolean bl, boolean bl2, int i) {
