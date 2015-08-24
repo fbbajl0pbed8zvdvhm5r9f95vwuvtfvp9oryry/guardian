@@ -64,9 +64,9 @@ import net.minecraft.world.explosion.Explosion;
 
 public abstract class Entity implements CommandSource {
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    private static double viewDistanceScaling = 1.0;
     private static int nextNetworkId;
     private int networkId;
-    public double viewDistanceScaling;
     public boolean blocksBuilding;
     public Entity rider;
     public Entity vehicle;
@@ -152,7 +152,6 @@ public abstract class Entity implements CommandSource {
 
     public Entity(World world) {
         this.networkId = nextNetworkId++;
-        this.viewDistanceScaling = 1.0;
         this.shape = INITIAL_SHAPE;
         this.width = 0.6F;
         this.height = 1.8F;
@@ -1119,7 +1118,7 @@ public abstract class Entity implements CommandSource {
             e = 1.0;
         }
 
-        e *= 64.0 * this.viewDistanceScaling;
+        e *= 64.0 * viewDistanceScaling;
         return d < e * e;
     }
 
@@ -1914,6 +1913,16 @@ public abstract class Entity implements CommandSource {
 
     public boolean hasLiquidCollision() {
         return true;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static double getViewDistanceScaling() {
+        return viewDistanceScaling;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static void setViewDistanceScaling(double d) {
+        viewDistanceScaling = d;
     }
 
     @Override

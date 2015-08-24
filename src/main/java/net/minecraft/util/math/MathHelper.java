@@ -362,24 +362,12 @@ public class MathHelper {
         return d * (1.5 - e * d * d);
     }
 
-    static {
-        for (int i = 0; i < 65536; i++) {
-            SINE_TABLE[i] = (float)Math.sin(i * Math.PI * 2.0 / 65536.0);
-        }
-
-        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
-            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
-        };
-        MAGIC_ATAN2_CONSTANT = Double.longBitsToDouble(4805340802404319232L);
-        ASIN_TABLE = new double[257];
-        Y_TO_X_TABLE = new double[257];
-
-        for (int j = 0; j < 257; j++) {
-            double d = j / 256.0;
-            double e = Math.asin(d);
-            Y_TO_X_TABLE[j] = Math.cos(e);
-            ASIN_TABLE[j] = e;
-        }
+    public static int idealHash(int i) {
+        i ^= i >>> 16;
+        i *= -2048144789;
+        i ^= i >>> 13;
+        i *= -1028477387;
+        return i ^ i >>> 16;
     }
 
     @Environment(EnvType.CLIENT)
@@ -431,6 +419,26 @@ public class MathHelper {
         int r = clamp((int)(o * 255.0F), 0, 255);
         int s = clamp((int)(p * 255.0F), 0, 255);
         return q << 16 | r << 8 | s;
+    }
+
+    static {
+        for (int i = 0; i < 65536; i++) {
+            SINE_TABLE[i] = (float)Math.sin(i * Math.PI * 2.0 / 65536.0);
+        }
+
+        MULTIPLY_DE_BRUIJN_BIT_POSITION = new int[]{
+            0, 1, 28, 2, 29, 14, 24, 3, 30, 22, 20, 15, 25, 17, 4, 8, 31, 27, 13, 23, 21, 19, 16, 7, 26, 12, 18, 6, 11, 5, 10, 9
+        };
+        MAGIC_ATAN2_CONSTANT = Double.longBitsToDouble(4805340802404319232L);
+        ASIN_TABLE = new double[257];
+        Y_TO_X_TABLE = new double[257];
+
+        for (int j = 0; j < 257; j++) {
+            double d = j / 256.0;
+            double e = Math.asin(d);
+            Y_TO_X_TABLE[j] = Math.cos(e);
+            ASIN_TABLE[j] = e;
+        }
     }
 }
 

@@ -9,11 +9,14 @@ import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
+import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.text.StringUtils;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -21,15 +24,18 @@ import net.minecraft.world.World;
 
 public class CommandBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
+    public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
 
     public CommandBlock() {
         super(Material.IRON, MapColor.PURPLE);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(CONDITIONAL, false));
     }
 
     @Override
     public BlockEntity createBlockEntity(World world, int i) {
-        return new CommandBlockBlockEntity();
+        CommandBlockBlockEntity commandBlockBlockEntity = new CommandBlockBlockEntity();
+        commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
+        return commandBlockBlockEntity;
     }
 
     @Override
@@ -40,9 +46,10 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
                 boolean bl = world.hasNeighborSignal(blockPos);
                 boolean bl2 = commandBlockBlockEntity.isPowered();
+                boolean bl3 = commandBlockBlockEntity.isAuto();
                 if (bl && !bl2) {
                     commandBlockBlockEntity.setPowered(true);
-                    if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
+                    if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE && !bl3) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
                         this.runChain(world, blockPos);
                     }
@@ -60,32 +67,33 @@ public class CommandBlock extends BlockWithBlockEntity {
             if (blockEntity instanceof CommandBlockBlockEntity) {
                 CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
                 CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
+                boolean bl = !StringUtils.isStringEmpty(commandExecutor.getCommand());
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
-                boolean bl2;
-                if (!commandBlockBlockEntity.isAuto()) {
-                    bl2 = true;
+                boolean bl3;
+                if (!commandBlockBlockEntity.isConditional()) {
+                    bl3 = true;
                 } else {
                     Direction direction = blockState.get(FACING);
                     BlockEntity blockEntity2 = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
-                    bl2 = blockEntity2 instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity2).getCommandExecutor().getSuccessCount() > 0;
+                    bl3 = blockEntity2 instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity2).getCommandExecutor().getSuccessCount() > 0;
                 }
 
-                if (!bl2) {
+                if (!bl3 || !bl) {
                     commandExecutor.setSuccessCount(0);
                 }
 
-                if (mode != CommandBlockBlockEntity.Mode.SEQUENCE && bl2) {
+                if (mode != CommandBlockBlockEntity.Mode.SEQUENCE && bl3 && bl) {
                     commandExecutor.run(world);
                 }
 
-                if (commandBlockBlockEntity.isPowered()) {
-                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl2) {
+                if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
+                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl3 && bl) {
                         commandExecutor.run(world);
                     }
 
                     if (mode == CommandBlockBlockEntity.Mode.AUTO) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        if (bl2) {
+                        if (bl3) {
                             this.runChain(world, blockPos);
                         }
                     }
@@ -120,11 +128,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                 return false;
             }
 
-            if (playerEntity.getCommandSourceWorld().isClient) {
-                CommandBlockBlockEntity commandBlockBlockEntity = (CommandBlockBlockEntity)blockEntity;
-                playerEntity.openCommandBlockMenu(commandBlockBlockEntity);
-            }
-
+            playerEntity.openCommandBlockMenu((CommandBlockBlockEntity)blockEntity);
             return true;
         } else {
             return false;
@@ -153,7 +157,12 @@ public class CommandBlock extends BlockWithBlockEntity {
             }
 
             if (!world.isClient) {
-                commandExecutor.setTrackOutput(world.getGameRules().getBoolean("sendCommandFeedback"));
+                NbtCompound nbtCompound = itemStack.getNbt();
+                if (nbtCompound == null || !nbtCompound.contains("BlockEntityTag", 10)) {
+                    commandExecutor.setTrackOutput(world.getGameRules().getBoolean("sendCommandFeedback"));
+                    commandBlockBlockEntity.setAuto(this == Blocks.CHAIN_COMMAND_BLOCK);
+                }
+
                 if (commandBlockBlockEntity.getMode() == CommandBlockBlockEntity.Mode.SEQUENCE) {
                     boolean bl = world.hasNeighborSignal(blockPos);
                     commandBlockBlockEntity.setPowered(bl);
@@ -175,17 +184,17 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.UP);
+        return this.defaultState().set(FACING, Direction.UP).set(CONDITIONAL, false);
     }
 
     @Override
     public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byId(i & 7));
+        return this.defaultState().set(FACING, Direction.byId(i & 7)).set(CONDITIONAL, (i & 8) != 0);
     }
 
     @Override
     public int getMetadataFromState(BlockState blockState) {
-        return blockState.get(FACING).getId();
+        return blockState.get(FACING).getId() | (blockState.get(CONDITIONAL) ? 8 : 0);
     }
 
     @Override
@@ -200,15 +209,15 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING);
+        return new StateDefinition(this, FACING, CONDITIONAL);
     }
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(world, blockPos, livingEntity));
+        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(world, blockPos, livingEntity)).set(CONDITIONAL, false);
     }
 
-    private void runChain(World world, BlockPos blockPos) {
+    public void runChain(World world, BlockPos blockPos) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == Blocks.COMMAND_BLOCK || blockState.getBlock() == Blocks.REPEATING_COMMAND_BLOCK) {
             BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);

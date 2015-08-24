@@ -397,6 +397,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         if (clientWorld != null) {
             clientWorld.addEventListener(this);
             this.reload();
+        } else {
+            this.dirtyChunks.clear();
+            this.compiledChunks.clear();
+            this.chunkStorage = null;
         }
     }
 
@@ -696,6 +700,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
             Queue<WorldRenderer.RenderChunkInfo> queue = Lists.newLinkedList();
+            Entity.setViewDistanceScaling(MathHelper.clamp(this.minecraft.options.viewDistance / 8.0, 1.0, 2.5));
             boolean bl3 = this.minecraft.smartCull;
             if (renderChunk != null) {
                 boolean bl4 = false;

@@ -24,7 +24,17 @@ public class RemoteClientPlayerEntity extends ClientPlayerEntity {
         this.stepHeight = 0.0F;
         this.noClip = true;
         this.sleepingCameraOffsetY = 0.25F;
-        this.viewDistanceScaling = 10.0;
+    }
+
+    @Override
+    public boolean shouldRender(double d) {
+        double e = this.getShape().getAverageSideLength() * 10.0;
+        if (Double.isNaN(e)) {
+            e = 1.0;
+        }
+
+        e *= 64.0 * getViewDistanceScaling();
+        return d < e * e;
     }
 
     @Override

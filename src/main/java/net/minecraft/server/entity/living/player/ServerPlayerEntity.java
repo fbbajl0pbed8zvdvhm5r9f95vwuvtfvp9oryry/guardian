@@ -12,6 +12,7 @@ import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entities;
@@ -682,6 +683,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         if (item == Items.WRITTEN_BOOK) {
             this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new PacketByteBuf(Unpooled.buffer())));
         }
+    }
+
+    @Override
+    public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
+        commandBlockBlockEntity.setSynced(true);
+        this.updateBlockEntity(commandBlockBlockEntity);
     }
 
     @Override

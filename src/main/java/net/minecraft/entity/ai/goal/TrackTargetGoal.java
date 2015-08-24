@@ -20,6 +20,8 @@ public abstract class TrackTargetGoal extends Goal {
     private int canNavigateFlag;
     private int checkCanNavigateCooldown;
     private int timeWithoutVisibility;
+    protected LivingEntity target;
+    protected int maxTimeWithoutVisibility = 60;
 
     public TrackTargetGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl) {
         this(pathFinderMobEntity, bl, false);
@@ -34,6 +36,10 @@ public abstract class TrackTargetGoal extends Goal {
     @Override
     public boolean shouldContinue() {
         LivingEntity livingEntity = this.mob.getAttackTarget();
+        if (livingEntity == null) {
+            livingEntity = this.target;
+        }
+
         if (livingEntity == null) {
             return false;
         }
@@ -56,12 +62,17 @@ public abstract class TrackTargetGoal extends Goal {
         if (this.checkVisibility) {
             if (this.mob.getMobVisibilityCache().canSee(livingEntity)) {
                 this.timeWithoutVisibility = 0;
-            } else if (++this.timeWithoutVisibility > 60) {
+            } else if (++this.timeWithoutVisibility > this.maxTimeWithoutVisibility) {
                 return false;
             }
         }
 
-        return !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).abilities.invulnerable;
+        if (livingEntity instanceof PlayerEntity && ((PlayerEntity)livingEntity).abilities.invulnerable) {
+            return false;
+        }
+
+        this.mob.setAttackTarget(livingEntity);
+        return true;
     }
 
     protected double getFollowRange() {
@@ -79,6 +90,7 @@ public abstract class TrackTargetGoal extends Goal {
     @Override
     public void stop() {
         this.mob.setAttackTarget(null);
+        this.target = null;
     }
 
     public static boolean isTarget(MobEntity mobEntity, LivingEntity livingEntity, boolean bl, boolean bl2) {

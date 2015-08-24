@@ -77,7 +77,7 @@ public class ItemFrameEntity extends DecorationEntity {
     @Override
     public boolean shouldRender(double d) {
         double e = 16.0;
-        e *= 64.0 * this.viewDistanceScaling;
+        e *= 64.0 * getViewDistanceScaling();
         return d < e * e;
     }
 

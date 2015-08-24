@@ -35,6 +35,7 @@ import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
@@ -70,7 +71,6 @@ import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 
@@ -141,7 +141,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
 
     void handleWorldChunk(WorldChunkS2CPacket worldChunkS2CPacket);
 
-    void handleWorldChunks(WorldChunksS2CPacket worldChunksS2CPacket);
+    void handleForgetWorldChunk(ForgetWorldChunkS2CPacket forgetWorldChunkS2CPacket);
 
     void handleWorldEvent(WorldEventS2CPacket worldEventS2CPacket);
 

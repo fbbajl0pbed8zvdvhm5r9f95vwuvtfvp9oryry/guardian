@@ -125,6 +125,9 @@ public class BlockEntityRenderDispatcher {
 
     public void setWorld(World world) {
         this.world = world;
+        if (world == null) {
+            this.camera = null;
+        }
     }
 
     public TextRenderer getTextRenderer() {

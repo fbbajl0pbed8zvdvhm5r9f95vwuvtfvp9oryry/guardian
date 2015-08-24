@@ -57,7 +57,6 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
 
     public AbstractArrowEntity(World world) {
         super(world);
-        this.viewDistanceScaling = 10.0;
         this.setSize(0.5F, 0.5F);
     }
 
@@ -72,6 +71,18 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
         if (livingEntity instanceof PlayerEntity) {
             this.pickup = 1;
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRender(double d) {
+        double e = this.getShape().getAverageSideLength() * 10.0;
+        if (Double.isNaN(e)) {
+            e = 1.0;
+        }
+
+        e *= 64.0 * getViewDistanceScaling();
+        return d < e * e;
     }
 
     @Override
@@ -105,30 +116,6 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
         this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
         this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, j) * 180.0 / (float) Math.PI);
         this.inBlockTicks = 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-        this.setPosition(d, e, f);
-        this.setRotation(g, h);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.velocityX = d;
-        this.velocityY = e;
-        this.velocityZ = f;
-        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
-            float g = MathHelper.sqrt(d * d + f * f);
-            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
-            this.lastPitch = this.pitch;
-            this.lastYaw = this.yaw;
-            this.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
-            this.inBlockTicks = 0;
-        }
     }
 
     @Override
@@ -270,6 +257,30 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
             this.velocityY -= k;
             this.setPosition(this.x, this.y, this.z);
             this.checkBlockCollisions();
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
+        this.setPosition(d, e, f);
+        this.setRotation(g, h);
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.velocityX = d;
+        this.velocityY = e;
+        this.velocityZ = f;
+        if (this.lastPitch == 0.0F && this.lastYaw == 0.0F) {
+            float g = MathHelper.sqrt(d * d + f * f);
+            this.lastYaw = this.yaw = (float)(MathHelper.fastAtan2(d, f) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch = (float)(MathHelper.fastAtan2(e, g) * 180.0 / (float) Math.PI);
+            this.lastPitch = this.pitch;
+            this.lastYaw = this.yaw;
+            this.setPositionAndAngles(this.x, this.y, this.z, this.yaw, this.pitch);
+            this.inBlockTicks = 0;
         }
     }
 
@@ -452,14 +463,14 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
         return false;
     }
 
-    public void setDamage(double d) {
-        this.damage = d;
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightLevel(float f) {
         return 15728880;
+    }
+
+    public void setDamage(double d) {
+        this.damage = d;
     }
 
     public double getDamage() {

@@ -5,6 +5,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.CommandBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
@@ -17,6 +19,7 @@ import net.minecraft.world.World;
 
 public class CommandBlockBlockEntity extends BlockEntity {
     private boolean powered;
+    private boolean auto;
     private boolean synced;
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
@@ -71,23 +74,28 @@ public class CommandBlockBlockEntity extends BlockEntity {
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
         this.executor.writeNbt(nbtCompound);
-        nbtCompound.putBoolean("powered", this.powered);
-        nbtCompound.putBoolean("conditional", this.synced);
+        nbtCompound.putBoolean("powered", this.isPowered());
+        nbtCompound.putBoolean("auto", this.isAuto());
     }
 
     @Override
     public void readNbt(NbtCompound nbtCompound) {
         super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
-        this.powered = nbtCompound.getBoolean("powered");
-        this.synced = nbtCompound.getBoolean("conditional");
+        this.setPowered(nbtCompound.getBoolean("powered"));
+        this.setAuto(nbtCompound.getBoolean("auto"));
     }
 
     @Override
     public Packet createUpdatePacket() {
-        NbtCompound nbtCompound = new NbtCompound();
-        this.writeNbt(nbtCompound);
-        return new BlockEntityUpdateS2CPacket(this.pos, 2, nbtCompound);
+        if (this.isSynced()) {
+            this.setSynced(false);
+            NbtCompound nbtCompound = new NbtCompound();
+            this.writeNbt(nbtCompound);
+            return new BlockEntityUpdateS2CPacket(this.pos, 2, nbtCompound);
+        } else {
+            return null;
+        }
     }
 
     @Override
@@ -112,6 +120,22 @@ public class CommandBlockBlockEntity extends BlockEntity {
     }
 
     public boolean isAuto() {
+        return this.auto;
+    }
+
+    public void setAuto(boolean bl) {
+        boolean bl2 = this.auto;
+        this.auto = bl;
+        if (!bl2 && bl && !this.powered && this.world != null && this.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
+            Block block = this.getBlock();
+            if (block instanceof CommandBlock) {
+                this.world.scheduleTick(this.getPos(), block, block.getTickRate(this.world));
+                ((CommandBlock)block).runChain(this.world, this.getPos());
+            }
+        }
+    }
+
+    public boolean isSynced() {
         return this.synced;
     }
 
@@ -128,6 +152,11 @@ public class CommandBlockBlockEntity extends BlockEntity {
         } else {
             return block == Blocks.CHAIN_COMMAND_BLOCK ? CommandBlockBlockEntity.Mode.SEQUENCE : CommandBlockBlockEntity.Mode.REDSTONE;
         }
+    }
+
+    public boolean isConditional() {
+        BlockState blockState = this.world.getBlockState(this.getPos());
+        return blockState.getBlock() instanceof CommandBlock ? blockState.get(CommandBlock.CONDITIONAL) : false;
     }
 
     @Override

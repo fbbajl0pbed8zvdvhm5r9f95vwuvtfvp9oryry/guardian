@@ -415,6 +415,9 @@ public class EntityRenderDispatcher {
 
     public void setWorld(World world) {
         this.world = world;
+        if (world == null) {
+            this.camera = null;
+        }
     }
 
     public double squaredDistanceToCamera(double d, double e, double f) {

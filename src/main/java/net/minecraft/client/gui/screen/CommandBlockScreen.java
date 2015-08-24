@@ -25,10 +25,12 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
     private ButtonWidget toggleOutputButton;
     private ButtonWidget modeButton;
     private ButtonWidget toggleConditionalButton;
+    private ButtonWidget toggleRedstoneTriggeredButton;
     private boolean trackOutput;
     private CommandBlockBlockEntity.Mode mode;
     private CommandSuggestions suggestions;
     private boolean conditional;
+    private boolean auto;
 
     public CommandBlockScreen(CommandBlockBlockEntity commandBlockBlockEntity) {
         this.commandBlock = commandBlockBlockEntity;
@@ -47,28 +49,42 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
         this.buttons.add(this.doneButton = new ButtonWidget(0, this.width / 2 - 4 - 150, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.done")));
         this.buttons.add(this.cancelButton = new ButtonWidget(1, this.width / 2 + 4, this.height / 4 + 120 + 12, 150, 20, I18n.translate("gui.cancel")));
         this.buttons.add(this.toggleOutputButton = new ButtonWidget(4, this.width / 2 + 150 - 20, 135, 20, 20, "O"));
-        this.buttons.add(this.modeButton = new ButtonWidget(5, this.width / 2 - 90 - 4, 165, 90, 20, I18n.translate("advMode.mode.sequence")));
-        this.buttons.add(this.toggleConditionalButton = new ButtonWidget(6, this.width / 2 + 4, 165, 90, 20, I18n.translate("advMode.mode.unconditional")));
+        this.buttons.add(this.modeButton = new ButtonWidget(5, this.width / 2 - 50 - 100 - 4, 165, 100, 20, I18n.translate("advMode.mode.sequence")));
+        this.buttons.add(this.toggleConditionalButton = new ButtonWidget(6, this.width / 2 - 50, 165, 100, 20, I18n.translate("advMode.mode.unconditional")));
+        this.buttons
+            .add(
+                this.toggleRedstoneTriggeredButton = new ButtonWidget(
+                    7, this.width / 2 + 50 + 4, 165, 100, 20, I18n.translate("advMode.mode.redstoneTriggered")
+                )
+            );
         this.input = new TextFieldWidget(2, this.textRenderer, this.width / 2 - 150, 50, 300, 20);
         this.input.setMaxLength(32500);
         this.input.setFocused(true);
-        this.input.setText(commandExecutor.getCommand());
         this.output = new TextFieldWidget(3, this.textRenderer, this.width / 2 - 150, 135, 276, 20);
         this.output.setMaxLength(32500);
         this.output.setEditable(false);
         this.output.setText("-");
-        this.trackOutput = commandExecutor.trackOutput();
-        this.mode = this.commandBlock.getMode();
-        this.conditional = this.commandBlock.isAuto();
-        this.updateToggleOutputButton();
-        this.updateModeButton();
-        this.updateConditional();
+        this.doneButton.active = false;
         this.suggestions = new CommandSuggestions(this.input, true) {
             @Override
             public BlockPos getTargetPos() {
                 return commandExecutor.getCommandSourceBlockPos();
             }
         };
+    }
+
+    public void update() {
+        CommandExecutor commandExecutor = this.commandBlock.getCommandExecutor();
+        this.input.setText(commandExecutor.getCommand());
+        this.trackOutput = commandExecutor.trackOutput();
+        this.mode = this.commandBlock.getMode();
+        this.conditional = this.commandBlock.isConditional();
+        this.auto = this.commandBlock.isAuto();
+        this.updateToggleOutputButton();
+        this.updateModeButton();
+        this.updateConditional();
+        this.updateRedstoneTriggered();
+        this.doneButton.active = true;
     }
 
     @Override
@@ -90,6 +106,7 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
                 packetByteBuf.writeBoolean(commandExecutor.trackOutput());
                 packetByteBuf.writeString(this.mode.name());
                 packetByteBuf.writeBoolean(this.conditional);
+                packetByteBuf.writeBoolean(this.auto);
                 this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket("MC|AutoCmd", packetByteBuf));
                 if (!commandExecutor.trackOutput()) {
                     commandExecutor.setLastOutput(null);
@@ -105,6 +122,9 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
             } else if (buttonWidget.id == 6) {
                 this.conditional = !this.conditional;
                 this.updateConditional();
+            } else if (buttonWidget.id == 7) {
+                this.auto = !this.auto;
+                this.updateRedstoneTriggered();
             }
         }
     }
@@ -200,6 +220,14 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
             this.toggleConditionalButton.message = I18n.translate("advMode.mode.conditional");
         } else {
             this.toggleConditionalButton.message = I18n.translate("advMode.mode.unconditional");
+        }
+    }
+
+    private void updateRedstoneTriggered() {
+        if (this.auto) {
+            this.toggleRedstoneTriggeredButton.message = I18n.translate("advMode.mode.autoexec.bat");
+        } else {
+            this.toggleRedstoneTriggeredButton.message = I18n.translate("advMode.mode.redstoneTriggered");
         }
     }
 

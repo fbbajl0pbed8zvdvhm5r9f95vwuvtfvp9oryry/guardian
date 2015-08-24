@@ -73,18 +73,18 @@ import org.apache.logging.log4j.Logger;
 
 public class TrackedEntity {
     private static final Logger LOGGER = LogManager.getLogger();
-    public Entity entity;
-    public int trackingRange;
-    public int updateInterval;
-    public int lastX;
-    public int lastY;
-    public int lastZ;
-    public int lastYaw;
-    public int lastPitch;
-    public int lastHeadYaw;
-    public double velocityX;
-    public double velocityY;
-    public double velocityZ;
+    private Entity entity;
+    private int trackingRange;
+    private int updateInterval;
+    private int lastX;
+    private int lastY;
+    private int lastZ;
+    private int lastYaw;
+    private int lastPitch;
+    private int lastHeadYaw;
+    private double velocityX;
+    private double velocityY;
+    private double velocityZ;
     public int ticks;
     private double x;
     private double y;
@@ -96,7 +96,7 @@ public class TrackedEntity {
     private boolean riding;
     private boolean onGround;
     public boolean moved;
-    public Set<ServerPlayerEntity> players = Sets.newHashSet();
+    private Set<ServerPlayerEntity> players = Sets.newHashSet();
 
     public TrackedEntity(Entity entity, int i, int j, boolean bl) {
         this.entity = entity;
@@ -205,7 +205,7 @@ public class TrackedEntity {
                     double f = this.entity.velocityZ - this.velocityZ;
                     double g = 0.02;
                     double h = d * d + e * e + f * f;
-                    if (h > g * g || h > 0.0 && this.entity.velocityX == 0.0 && this.entity.velocityY == 0.0 && this.entity.velocityZ == 0.0) {
+                    if (h > 4.0E-4 || h > 0.0 && this.entity.velocityX == 0.0 && this.entity.velocityY == 0.0 && this.entity.velocityZ == 0.0) {
                         this.velocityX = this.entity.velocityX;
                         this.velocityY = this.entity.velocityY;
                         this.velocityZ = this.entity.velocityZ;
@@ -543,6 +543,10 @@ public class TrackedEntity {
             this.entity.stopTrackedBy(serverPlayerEntity);
             serverPlayerEntity.sendRemoveEntity(this.entity);
         }
+    }
+
+    public Entity getEntity() {
+        return this.entity;
     }
 }
 

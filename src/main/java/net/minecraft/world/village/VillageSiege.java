@@ -123,7 +123,7 @@ public class VillageSiege {
         try {
             zombieEntity = new ZombieEntity(this.world);
             zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
-            zombieEntity.setType(false);
+            zombieEntity.m_85365071();
         } catch (Exception exception) {
             exception.printStackTrace();
             return false;

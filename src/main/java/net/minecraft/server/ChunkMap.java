@@ -8,6 +8,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -44,10 +45,14 @@ public class ChunkMap {
         final Iterator<ChunkMap.ChunkHolder> iterator = this.chunks.iterator();
         return new AbstractIterator<WorldChunk>() {
             protected WorldChunk computeNext() {
-                label23:
+                label29:
                 while (iterator.hasNext()) {
                     ChunkMap.ChunkHolder chunkHolder = iterator.next();
                     WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(chunkHolder.pos.x, chunkHolder.pos.z);
+                    if (!worldChunk.isLightPopulated() && worldChunk.isTerrainPopulated()) {
+                        return worldChunk;
+                    }
+
                     if (!worldChunk.hasTicked()) {
                         return worldChunk;
                     }
@@ -57,7 +62,7 @@ public class ChunkMap {
                     ServerPlayerEntity serverPlayerEntity;
                     do {
                         if (!iteratorx.hasNext()) {
-                            continue label23;
+                            continue label29;
                         }
 
                         serverPlayerEntity = (ServerPlayerEntity)iteratorx.next();
@@ -308,7 +313,7 @@ public class ChunkMap {
             if (this.players.contains(serverPlayerEntity)) {
                 WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(this.pos.x, this.pos.z);
                 if (worldChunk.isPopulated()) {
-                    serverPlayerEntity.networkHandler.sendPacket(new WorldChunkS2CPacket(worldChunk, true, 0));
+                    serverPlayerEntity.networkHandler.sendPacket(new ForgetWorldChunkS2CPacket(worldChunk));
                 }
 
                 this.players.remove(serverPlayerEntity);

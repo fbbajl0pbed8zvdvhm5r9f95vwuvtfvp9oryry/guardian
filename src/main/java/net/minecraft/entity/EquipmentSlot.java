@@ -1,8 +1,5 @@
 package net.minecraft.entity;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public enum EquipmentSlot {
     MAIN_HAND(EquipmentSlot.Type.HAND, 0, 0, "mainhand"),
     OFF_HAND(EquipmentSlot.Type.HAND, 1, 5, "offhand"),
@@ -35,7 +32,6 @@ public enum EquipmentSlot {
         return this.filter;
     }
 
-    @Environment(EnvType.CLIENT)
     public String getKey() {
         return this.key;
     }

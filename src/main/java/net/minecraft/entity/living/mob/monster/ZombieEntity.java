@@ -57,7 +57,7 @@ public class ZombieEntity extends MonsterEntity {
     private static final UUID BABY_SPEED_ID = UUID.fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
     private static final AttributeModifier BABY_SPEED_BOOST_MODIFIER = new AttributeModifier(BABY_SPEED_ID, "Baby speed boost", 0.5, 1);
     private static final DataAttribute<Boolean> BABY = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
-    private static final DataAttribute<Boolean> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
+    private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> CONVERTING = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(ZombieEntity.class, DataSerializers.BOOLEAN);
     private final BreakDoorGoal breakDoorGoal = new BreakDoorGoal(this);
@@ -101,7 +101,7 @@ public class ZombieEntity extends MonsterEntity {
     protected void registerSyncedData() {
         super.registerSyncedData();
         this.getSyncedData().register(BABY, false);
-        this.getSyncedData().register(TYPE, false);
+        this.getSyncedData().register(TYPE, 0);
         this.getSyncedData().register(CONVERTING, false);
         this.getSyncedData().register(AGGRESSIVE, false);
     }
@@ -169,11 +169,19 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     public boolean isVillager() {
-        return this.getSyncedData().get(TYPE);
+        return this.getSyncedData().get(TYPE) > 0;
     }
 
-    public void setType(boolean bl) {
-        this.getSyncedData().set(TYPE, bl);
+    public int getProfession() {
+        return this.getSyncedData().get(TYPE) - 1;
+    }
+
+    public void setType(int i) {
+        this.getSyncedData().set(TYPE, i + 1);
+    }
+
+    public void m_85365071() {
+        this.getSyncedData().set(TYPE, 0);
     }
 
     @Override
@@ -354,6 +362,7 @@ public class ZombieEntity extends MonsterEntity {
 
         if (this.isVillager()) {
             nbtCompound.putBoolean("IsVillager", true);
+            nbtCompound.putInt("VillagerProfession", this.getProfession());
         }
 
         nbtCompound.putInt("ConversionTime", this.isConverting() ? this.ticksUntilConversion : -1);
@@ -368,7 +377,11 @@ public class ZombieEntity extends MonsterEntity {
         }
 
         if (nbtCompound.getBoolean("IsVillager")) {
-            this.setType(true);
+            if (nbtCompound.contains("VillagerProfession", 99)) {
+                this.setType(nbtCompound.getInt("VillagerProfession"));
+            } else {
+                this.setType(this.world.random.nextInt(5));
+            }
         }
 
         if (nbtCompound.contains("ConversionTime", 99) && nbtCompound.getInt("ConversionTime") > -1) {
@@ -386,20 +399,20 @@ public class ZombieEntity extends MonsterEntity {
                 return;
             }
 
-            MobEntity mobEntity = (MobEntity)livingEntity;
+            VillagerEntity villagerEntity = (VillagerEntity)livingEntity;
             ZombieEntity zombieEntity = new ZombieEntity(this.world);
             zombieEntity.copyPositionAndRotationFrom(livingEntity);
             this.world.removeEntity(livingEntity);
             zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
-            zombieEntity.setType(true);
+            zombieEntity.setType(villagerEntity.getProfession());
             if (livingEntity.isBaby()) {
                 zombieEntity.setBaby(true);
             }
 
-            zombieEntity.setNoAi(mobEntity.isNoAi());
-            if (mobEntity.hasCustomName()) {
-                zombieEntity.setCustomName(mobEntity.getCustomName());
-                zombieEntity.setCustomNameVisible(mobEntity.isCustomNameVisible());
+            zombieEntity.setNoAi(villagerEntity.isNoAi());
+            if (villagerEntity.hasCustomName()) {
+                zombieEntity.setCustomName(villagerEntity.getCustomName());
+                zombieEntity.setCustomNameVisible(villagerEntity.isCustomNameVisible());
             }
 
             this.world.addEntity(zombieEntity);
@@ -427,6 +440,7 @@ public class ZombieEntity extends MonsterEntity {
         entityData = super.initialize(localDifficulty, entityData);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
+        this.setNoAi(true);
         if (entityData == null) {
             entityData = new ZombieEntity.Data(this.world.random.nextFloat() < 0.05F, this.world.random.nextFloat() < 0.05F);
         }
@@ -434,7 +448,7 @@ public class ZombieEntity extends MonsterEntity {
         if (entityData instanceof ZombieEntity.Data) {
             ZombieEntity.Data data = (ZombieEntity.Data)entityData;
             if (data.villager) {
-                this.setType(true);
+                this.setType(this.random.nextInt(5));
             }
 
             if (data.baby) {

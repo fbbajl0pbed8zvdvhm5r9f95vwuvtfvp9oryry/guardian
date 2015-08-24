@@ -11,7 +11,7 @@ import net.minecraft.util.math.BlockPos;
 
 public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
     private BlockPos pos;
-    private Text[] lines;
+    private String[] lines;
 
     public SignUpdateC2SPacket() {
     }
@@ -19,18 +19,16 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public SignUpdateC2SPacket(BlockPos blockPos, Text[] texts) {
         this.pos = blockPos;
-        this.lines = new Text[]{texts[0], texts[1], texts[2], texts[3]};
+        this.lines = new String[]{texts[0].getString(), texts[1].getString(), texts[2].getString(), texts[3].getString()};
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.pos = packetByteBuf.readBlockPos();
-        this.lines = new Text[4];
+        this.lines = new String[4];
 
         for (int i = 0; i < 4; i++) {
-            String string = packetByteBuf.readString(384);
-            Text text = Text.Serializer.fromJson(string);
-            this.lines[i] = text;
+            this.lines[i] = packetByteBuf.readString(384);
         }
     }
 
@@ -39,9 +37,7 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
         packetByteBuf.writeBlockPos(this.pos);
 
         for (int i = 0; i < 4; i++) {
-            Text text = this.lines[i];
-            String string = Text.Serializer.toJson(text);
-            packetByteBuf.writeString(string);
+            packetByteBuf.writeString(this.lines[i]);
         }
     }
 
@@ -53,7 +49,7 @@ public class SignUpdateC2SPacket implements Packet<ServerPlayPacketHandler> {
         return this.pos;
     }
 
-    public Text[] getLines() {
+    public String[] getLines() {
         return this.lines;
     }
 }

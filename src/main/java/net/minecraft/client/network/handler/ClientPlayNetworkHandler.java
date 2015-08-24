@@ -33,6 +33,7 @@ import net.minecraft.client.command.CommandSuggestionsConsumer;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.entity.living.player.RemoteClientPlayerEntity;
 import net.minecraft.client.entity.particle.EntityPickupParticle;
+import net.minecraft.client.gui.screen.CommandBlockScreen;
 import net.minecraft.client.gui.screen.ConfirmScreen;
 import net.minecraft.client.gui.screen.ConfirmationListener;
 import net.minecraft.client.gui.screen.CreditsScreen;
@@ -153,6 +154,7 @@ import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.ExplosionS2CPacket;
+import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuContentS2CPacket;
@@ -188,7 +190,6 @@ import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldChunksS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.potion.Potion;
@@ -649,12 +650,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     public void handleWorldChunk(WorldChunkS2CPacket worldChunkS2CPacket) {
         PacketUtils.ensureOnSameThread(worldChunkS2CPacket, this, this.minecraft);
         if (worldChunkS2CPacket.isFull()) {
-            if (worldChunkS2CPacket.getSections() == 0) {
-                this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), false);
-                worldChunkS2CPacket.getReadBuffer().release();
-                return;
-            }
-
             this.world.updateChunk(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ(), true);
         }
 
@@ -683,6 +678,12 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (!worldChunkS2CPacket.isFull() || !(this.world.dimension instanceof OverworldDimension)) {
             worldChunk.resetBorderLightChecks();
         }
+    }
+
+    @Override
+    public void handleForgetWorldChunk(ForgetWorldChunkS2CPacket forgetWorldChunkS2CPacket) {
+        PacketUtils.ensureOnSameThread(forgetWorldChunkS2CPacket, this, this.minecraft);
+        this.world.updateChunk(forgetWorldChunkS2CPacket.getChunkX(), forgetWorldChunkS2CPacket.getChunkZ(), false);
     }
 
     @Override
@@ -1070,8 +1071,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         if (this.minecraft.world.isChunkLoaded(blockEntityUpdateS2CPacket.getPos())) {
             BlockEntity blockEntity = this.minecraft.world.getBlockEntity(blockEntityUpdateS2CPacket.getPos());
             int i = blockEntityUpdateS2CPacket.getType();
+            boolean bl = i == 2 && blockEntity instanceof CommandBlockBlockEntity;
             if (i == 1 && blockEntity instanceof MobSpawnerBlockEntity
-                || i == 2 && blockEntity instanceof CommandBlockBlockEntity
+                || bl
                 || i == 3 && blockEntity instanceof BeaconBlockEntity
                 || i == 4 && blockEntity instanceof SkullBlockEntity
                 || i == 5 && blockEntity instanceof FlowerPotBlockEntity
@@ -1079,6 +1081,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity) {
                 blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
+            }
+
+            if (bl && this.minecraft.screen instanceof CommandBlockScreen) {
+                ((CommandBlockScreen)this.minecraft.screen).update();
             }
         }
     }
@@ -1123,27 +1129,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             .updateBlockMiningProgress(
                 blockMiningProgressS2CPacket.getPlayerId(), blockMiningProgressS2CPacket.getPos(), blockMiningProgressS2CPacket.getProgress()
             );
-    }
-
-    @Override
-    public void handleWorldChunks(WorldChunksS2CPacket worldChunksS2CPacket) {
-        PacketUtils.ensureOnSameThread(worldChunksS2CPacket, this, this.minecraft);
-        PacketByteBuf packetByteBuf = worldChunksS2CPacket.getData();
-
-        for (int i = 0; i < worldChunksS2CPacket.getChunkCount(); i++) {
-            int j = worldChunksS2CPacket.getChunkX(i);
-            int k = worldChunksS2CPacket.getChunkZ(i);
-            this.world.updateChunk(j, k, true);
-            this.world.clearBlockResets(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
-            WorldChunk worldChunk = this.world.getChunkAt(j, k);
-            worldChunk.update(packetByteBuf, worldChunksS2CPacket.getSections(i), true);
-            this.world.notifyRegionChanged(j << 4, 0, k << 4, (j << 4) + 15, 256, (k << 4) + 15);
-            if (!(this.world.dimension instanceof OverworldDimension)) {
-                worldChunk.resetBorderLightChecks();
-            }
-        }
-
-        packetByteBuf.release();
     }
 
     @Override
