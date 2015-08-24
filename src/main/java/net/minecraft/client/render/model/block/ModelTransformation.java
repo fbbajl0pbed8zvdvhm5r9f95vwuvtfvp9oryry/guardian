@@ -30,16 +30,16 @@ public class ModelTransformation {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (this.getClass() != object.getClass()) {
-            return false;
-        } else {
-            ModelTransformation modelTransformation = (ModelTransformation)object;
-            if (!this.rotation.equals(modelTransformation.rotation)) {
-                return false;
-            } else {
-                return !this.scale.equals(modelTransformation.scale) ? false : this.translation.equals(modelTransformation.translation);
-            }
         }
+
+        if (this.getClass() != object.getClass()) {
+            return false;
+        }
+
+        ModelTransformation modelTransformation = (ModelTransformation)object;
+        return this.rotation.equals(modelTransformation.rotation)
+            && this.scale.equals(modelTransformation.scale)
+            && this.translation.equals(modelTransformation.translation);
     }
 
     @Override

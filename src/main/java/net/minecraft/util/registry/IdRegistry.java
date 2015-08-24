@@ -8,7 +8,7 @@ import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
 import net.minecraft.util.IdObjectIterable;
 
 public class IdRegistry<K, V> extends MappedRegistry<K, V> implements IdObjectIterable<V> {
-    protected final CrudeIncrementalIntIdentityHashMap<V> ids = new CrudeIncrementalIntIdentityHashMap<>();
+    protected final CrudeIncrementalIntIdentityHashMap<V> ids = new CrudeIncrementalIntIdentityHashMap(256);
     protected final Map<V, K> keys = ((BiMap)this.entries).inverse();
 
     public void register(int i, K object, V object2) {

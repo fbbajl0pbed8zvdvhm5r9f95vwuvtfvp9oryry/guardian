@@ -12,7 +12,7 @@ public class AxeItem extends ToolItem {
     );
 
     protected AxeItem(Item.Tier tier) {
-        super(7.0F, -3.15F, tier, EFFECTIVE_BLOCKS);
+        super(6.0F, -3.1F, tier, EFFECTIVE_BLOCKS);
     }
 
     @Override

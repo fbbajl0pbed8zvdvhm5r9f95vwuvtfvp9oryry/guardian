@@ -175,12 +175,10 @@ public class Int2ObjectHashMap<V> {
             }
 
             Int2ObjectHashMap.Node<V> node = (Int2ObjectHashMap.Node<V>)object;
-            Object object2 = this.getKey();
-            Object object3 = node.getKey();
-            if (object2 == object3 || object2 != null && object2.equals(object3)) {
-                Object object4 = this.getValue();
-                Object object5 = node.getValue();
-                if (object4 == object5 || object4 != null && object4.equals(object5)) {
+            if (this.key == node.key) {
+                Object object2 = this.getValue();
+                Object object3 = node.getValue();
+                if (object2 == object3 || object2 != null && object2.equals(object3)) {
                     return true;
                 }
             }

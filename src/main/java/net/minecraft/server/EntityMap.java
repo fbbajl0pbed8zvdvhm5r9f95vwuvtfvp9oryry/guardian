@@ -62,7 +62,7 @@ public class EntityMap {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)entity;
 
             for (TrackedEntity trackedEntity : this.entities) {
-                if (trackedEntity.entity != serverPlayerEntity) {
+                if (trackedEntity.getEntity() != serverPlayerEntity) {
                     trackedEntity.updatePlayer(serverPlayerEntity);
                 }
             }
@@ -156,8 +156,7 @@ public class EntityMap {
                 }
             });
             entity.populateCrashReport(crashReportCategory);
-            CrashReportCategory crashReportCategory2 = crashReport.addCategory("Entity That Is Already Tracked");
-            this.entitiesById.get(entity.getNetworkId()).entity.populateCrashReport(crashReportCategory2);
+            this.entitiesById.get(entity.getNetworkId()).getEntity().populateCrashReport(crashReport.addCategory("Entity That Is Already Tracked"));
 
             try {
                 throw new CrashException(crashReport);
@@ -188,8 +187,11 @@ public class EntityMap {
 
         for (TrackedEntity trackedEntity : this.entities) {
             trackedEntity.tick(this.world.players);
-            if (trackedEntity.moved && trackedEntity.entity instanceof ServerPlayerEntity) {
-                list.add((ServerPlayerEntity)trackedEntity.entity);
+            if (trackedEntity.moved) {
+                Entity entity = trackedEntity.getEntity();
+                if (entity instanceof ServerPlayerEntity) {
+                    list.add((ServerPlayerEntity)entity);
+                }
             }
         }
 
@@ -197,7 +199,7 @@ public class EntityMap {
             ServerPlayerEntity serverPlayerEntity = list.get(i);
 
             for (TrackedEntity trackedEntity2 : this.entities) {
-                if (trackedEntity2.entity != serverPlayerEntity) {
+                if (trackedEntity2.getEntity() != serverPlayerEntity) {
                     trackedEntity2.updatePlayer(serverPlayerEntity);
                 }
             }
@@ -206,7 +208,7 @@ public class EntityMap {
 
     public void updateVisibility(ServerPlayerEntity serverPlayerEntity) {
         for (TrackedEntity trackedEntity : this.entities) {
-            if (trackedEntity.entity == serverPlayerEntity) {
+            if (trackedEntity.getEntity() == serverPlayerEntity) {
                 trackedEntity.updatePlayers(this.world.players);
             } else {
                 trackedEntity.updatePlayer(serverPlayerEntity);
@@ -236,9 +238,8 @@ public class EntityMap {
 
     public void addPlayer(ServerPlayerEntity serverPlayerEntity, WorldChunk worldChunk) {
         for (TrackedEntity trackedEntity : this.entities) {
-            if (trackedEntity.entity != serverPlayerEntity
-                && trackedEntity.entity.chunkX == worldChunk.chunkX
-                && trackedEntity.entity.chunkZ == worldChunk.chunkZ) {
+            Entity entity = trackedEntity.getEntity();
+            if (entity != serverPlayerEntity && entity.chunkX == worldChunk.chunkX && entity.chunkZ == worldChunk.chunkZ) {
                 trackedEntity.updatePlayer(serverPlayerEntity);
             }
         }

@@ -10,7 +10,7 @@ public class RevengeGoal extends TrackTargetGoal {
     private final Class[] ignoredTypes;
 
     public RevengeGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl, Class... classs) {
-        super(pathFinderMobEntity, false);
+        super(pathFinderMobEntity, true);
         this.callOthersForRevenge = bl;
         this.ignoredTypes = classs;
         this.setControls(1);
@@ -25,7 +25,9 @@ public class RevengeGoal extends TrackTargetGoal {
     @Override
     public void start() {
         this.mob.setAttackTarget(this.mob.getAttacker());
+        this.target = this.mob.getAttackTarget();
         this.lastAttackedTime = this.mob.getLastAttackedTime();
+        this.maxTimeWithoutVisibility = 300;
         if (this.callOthersForRevenge) {
             double d = this.getFollowRange();
 

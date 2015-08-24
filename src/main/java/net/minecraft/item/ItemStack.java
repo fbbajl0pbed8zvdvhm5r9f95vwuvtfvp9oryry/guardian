@@ -696,6 +696,7 @@ public final class ItemStack {
                 NbtCompound nbtCompound = nbtList.getCompound(i);
                 AttributeModifier attributeModifier = EntityAttributes.fromNbt(nbtCompound);
                 if (attributeModifier != null
+                    && (!nbtCompound.contains("Slot", 8) || nbtCompound.getString("Slot").equals(equipmentSlot.getKey()))
                     && attributeModifier.getId().getLeastSignificantBits() != 0L
                     && attributeModifier.getId().getMostSignificantBits() != 0L) {
                     multimap.put(nbtCompound.getString("AttributeName"), attributeModifier);

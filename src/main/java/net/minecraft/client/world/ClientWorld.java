@@ -149,9 +149,6 @@ public class ClientWorld extends World {
             this.chunkCache.loadChunk(i, j);
         } else {
             this.chunkCache.unloadChunk(i, j);
-        }
-
-        if (!bl) {
             this.notifyRegionChanged(i * 16, 0, j * 16, i * 16 + 15, 256, j * 16 + 15);
         }
     }

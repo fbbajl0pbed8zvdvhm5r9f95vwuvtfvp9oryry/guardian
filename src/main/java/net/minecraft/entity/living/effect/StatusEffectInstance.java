@@ -134,20 +134,18 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     public boolean equals(Object object) {
         if (this == object) {
             return true;
-        } else if (!(object instanceof StatusEffectInstance)) {
-            return false;
-        } else {
-            StatusEffectInstance statusEffectInstance = (StatusEffectInstance)object;
-            if (this.duration != statusEffectInstance.duration) {
-                return false;
-            } else if (this.amplifier != statusEffectInstance.amplifier) {
-                return false;
-            } else if (this.splash != statusEffectInstance.splash) {
-                return false;
-            } else {
-                return this.ambient != statusEffectInstance.ambient ? false : this.effect.equals(statusEffectInstance.effect);
-            }
         }
+
+        if (!(object instanceof StatusEffectInstance)) {
+            return false;
+        }
+
+        StatusEffectInstance statusEffectInstance = (StatusEffectInstance)object;
+        return this.duration == statusEffectInstance.duration
+            && this.amplifier == statusEffectInstance.amplifier
+            && this.splash == statusEffectInstance.splash
+            && this.ambient == statusEffectInstance.ambient
+            && this.effect.equals(statusEffectInstance.effect);
     }
 
     @Override

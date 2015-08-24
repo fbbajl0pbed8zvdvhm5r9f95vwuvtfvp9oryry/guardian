@@ -29,7 +29,7 @@ public class ShovelItem extends ToolItem {
     );
 
     public ShovelItem(Item.Tier tier) {
-        super(3.5F, -3.0F, tier, EFFECTIVE_BLOCKS);
+        super(1.5F, -3.0F, tier, EFFECTIVE_BLOCKS);
     }
 
     @Override

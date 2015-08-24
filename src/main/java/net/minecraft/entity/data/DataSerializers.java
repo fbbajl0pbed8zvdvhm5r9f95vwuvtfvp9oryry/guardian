@@ -11,7 +11,8 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Rotation;
 
 public class DataSerializers {
-    private static final CrudeIncrementalIntIdentityHashMap<DataSerializer<?>> SERIALIZERS = new CrudeIncrementalIntIdentityHashMap<>();
+    private static int f_9214092 = 0;
+    private static final CrudeIncrementalIntIdentityHashMap<DataSerializer<?>> SERIALIZERS = new CrudeIncrementalIntIdentityHashMap<>(16);
     public static final DataSerializer<Byte> BYTE = new DataSerializer<Byte>() {
         public void write(PacketByteBuf packetByteBuf, Byte byte_) {
             packetByteBuf.writeByte(byte_);
@@ -190,7 +191,7 @@ public class DataSerializers {
     };
 
     public static void register(DataSerializer<?> dataSerializer) {
-        SERIALIZERS.put(dataSerializer, SERIALIZERS.m_1702838());
+        SERIALIZERS.put(dataSerializer, f_9214092++);
     }
 
     public static DataSerializer<?> get(int i) {

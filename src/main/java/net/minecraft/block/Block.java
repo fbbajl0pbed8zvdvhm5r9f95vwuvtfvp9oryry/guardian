@@ -39,7 +39,7 @@ import net.minecraft.world.explosion.Explosion;
 public class Block {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
-    public static final CrudeIncrementalIntIdentityHashMap<BlockState> STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap<>();
+    public static final CrudeIncrementalIntIdentityHashMap<BlockState> STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap<>(512);
     private CreativeModeTab creativeModeTab;
     public static final Block.Sounds DEFAULT_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F);
     public static final Block.Sounds WOOD_SOUNDS = new Block.Sounds("wood", 1.0F, 1.0F);

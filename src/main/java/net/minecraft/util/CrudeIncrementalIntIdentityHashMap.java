@@ -2,50 +2,122 @@ package net.minecraft.util;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
-import com.google.common.collect.Lists;
-import java.util.IdentityHashMap;
 import java.util.Iterator;
-import java.util.List;
+import net.minecraft.util.math.MathHelper;
 
-public class CrudeIncrementalIntIdentityHashMap<T> implements IdObjectIterable<T> {
-    private final IdentityHashMap<T, Integer> ids;
-    private final List<T> values;
-
-    public CrudeIncrementalIntIdentityHashMap() {
-        this(512);
-    }
+public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K>, Iterable<K> {
+    private static final Object NULL = null;
+    private K[] keys;
+    private int[] values;
+    private K[] byId;
+    private int nextId;
+    private int size;
 
     public CrudeIncrementalIntIdentityHashMap(int i) {
-        this.values = Lists.newArrayListWithExpectedSize(i);
-        this.ids = new IdentityHashMap<>(i);
+        i = (int)(i / 0.8F);
+        this.keys = (K[])(new Object[i]);
+        this.values = new int[i];
+        this.byId = (K[])(new Object[i]);
     }
 
-    public void put(T object, int i) {
-        this.ids.put(object, i);
+    public int getId(K object) {
+        return this.getValue(this.indexOf(object, this.hash(object)));
+    }
 
-        while (this.values.size() <= i) {
-            this.values.add(null);
+    public K get(int i) {
+        return i >= 0 && i < this.byId.length ? this.byId[i] : null;
+    }
+
+    private int getValue(int i) {
+        return i == -1 ? -1 : this.values[i];
+    }
+
+    private void grow(int i) {
+        K[] objects = this.byId;
+        this.keys = (K[])(new Object[i]);
+        this.values = new int[i];
+        this.byId = (K[])(new Object[i]);
+        this.nextId = 0;
+        this.size = 0;
+
+        for (int j = 0; j < objects.length; j++) {
+            if (objects[j] != null) {
+                this.put(objects[j], j);
+            }
+        }
+    }
+
+    public void put(K object, int i) {
+        int j = Math.max(i, ++this.size);
+        if (j >= this.keys.length * 0.8F) {
+            int k = this.keys.length << 1;
+
+            while (k < i) {
+                k <<= 1;
+            }
+
+            this.grow(k);
         }
 
-        this.values.set(i, object);
+        int l = this.findEmpty(this.hash(object));
+        this.keys[l] = object;
+        this.values[l] = i;
+        this.byId[i] = object;
     }
 
-    public int getId(T object) {
-        Integer integer = this.ids.get(object);
-        return integer == null ? -1 : integer;
+    private int hash(K object) {
+        return (MathHelper.idealHash(System.identityHashCode(object)) & 2147483647) % this.keys.length;
     }
 
-    public final T get(int i) {
-        return i >= 0 && i < this.values.size() ? this.values.get(i) : null;
+    private int indexOf(K object, int i) {
+        for (int j = i; j < this.keys.length; j++) {
+            if (this.keys[j] == object) {
+                return j;
+            }
+
+            if (this.keys[j] == NULL) {
+                return -1;
+            }
+        }
+
+        for (int k = 0; k < i; k++) {
+            if (this.keys[k] == object) {
+                return k;
+            }
+
+            if (this.keys[k] == NULL) {
+                return -1;
+            }
+        }
+
+        return -1;
+    }
+
+    private int findEmpty(int i) {
+        StringBuilder stringBuilder = new StringBuilder("");
+
+        for (int j = i; j < this.keys.length; j++) {
+            if (this.keys[j] == NULL) {
+                return j;
+            }
+
+            stringBuilder.append(j).append(' ');
+        }
+
+        for (int k = 0; k < i; k++) {
+            if (this.keys[k] == NULL) {
+                return k;
+            }
+
+            stringBuilder.append(k).append(' ');
+        }
+
+        throw new RuntimeException("Overflowed :(");
     }
 
     @Override
-    public Iterator<T> iterator() {
-        return Iterators.filter(this.values.iterator(), Predicates.notNull());
-    }
-
-    public int m_1702838() {
-        return this.ids.size();
+    public Iterator<K> iterator() {
+        return Iterators.filter(Iterators.forArray(this.byId), Predicates.notNull());
     }
 }
 

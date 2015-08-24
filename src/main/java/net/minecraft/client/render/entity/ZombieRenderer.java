@@ -17,10 +17,15 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
+    private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie_villager/zombie_villager.png");
+    private static final Identifier f_5509072 = new Identifier("textures/entity/zombie_villager/zombie_farmer.png");
+    private static final Identifier f_6867357 = new Identifier("textures/entity/zombie_villager/zombie_librarian.png");
+    private static final Identifier f_0012630 = new Identifier("textures/entity/zombie_villager/zombie_priest.png");
+    private static final Identifier f_7464411 = new Identifier("textures/entity/zombie_villager/zombie_smith.png");
+    private static final Identifier f_3321221 = new Identifier("textures/entity/zombie_villager/zombie_butcher.png");
     private static final Identifier ZOMBIE_LOCATION = new Identifier("textures/entity/zombie/zombie.png");
-    private static final Identifier ZOMBIE_VILLAGER_LOCATION = new Identifier("textures/entity/zombie/zombie_villager.png");
     private final HumanoidModel zombieModel;
-    private final ZombieVillagerModel zombieVillagerModel;
+    private ZombieVillagerModel zombieVillagerModel;
     private final List<EntityRenderLayer<ZombieEntity>> zombieVillagerModel2;
     private final List<EntityRenderLayer<ZombieEntity>> zombieVillagerModel3;
 
@@ -55,7 +60,24 @@ public class ZombieRenderer extends UndeadMobRenderer<ZombieEntity> {
     }
 
     protected Identifier getTextureLocation(ZombieEntity zombieEntity) {
-        return zombieEntity.isVillager() ? ZOMBIE_VILLAGER_LOCATION : ZOMBIE_LOCATION;
+        if (zombieEntity.isVillager()) {
+            switch (zombieEntity.getProfession()) {
+                case 0:
+                    return f_5509072;
+                case 1:
+                    return f_6867357;
+                case 2:
+                    return f_0012630;
+                case 3:
+                    return f_7464411;
+                case 4:
+                    return f_3321221;
+                default:
+                    return ZOMBIE_VILLAGER_LOCATION;
+            }
+        } else {
+            return ZOMBIE_LOCATION;
+        }
     }
 
     private void updateModels(ZombieEntity zombieEntity) {

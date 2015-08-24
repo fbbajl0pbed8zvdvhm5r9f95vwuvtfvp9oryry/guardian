@@ -68,6 +68,7 @@ import net.minecraft.client.render.ProgressRenderer;
 import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -480,7 +481,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w34d");
+        Display.setTitle("Minecraft 15w35a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1745,7 +1746,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(61, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(62, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1769,6 +1770,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             this.server = null;
             this.toast.clear();
             this.gameRenderer.getMapRenderer().clearStateTextures();
+            this.interactionManager = null;
         }
 
         this.camera = null;
@@ -1787,15 +1789,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         this.soundManager.stop();
         this.world = clientWorld;
+        if (this.worldRenderer != null) {
+            this.worldRenderer.setWorld(clientWorld);
+        }
+
+        if (this.particleManager != null) {
+            this.particleManager.setWorld(clientWorld);
+        }
+
+        BlockEntityRenderDispatcher.INSTANCE.setWorld(clientWorld);
         if (clientWorld != null) {
-            if (this.worldRenderer != null) {
-                this.worldRenderer.setWorld(clientWorld);
-            }
-
-            if (this.particleManager != null) {
-                this.particleManager.setWorld(clientWorld);
-            }
-
             if (this.player == null) {
                 this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats());
                 this.interactionManager.initPlayer(this.player);
@@ -2439,7 +2442,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w34d");
+        map.put("X-Minecraft-Version", "15w35a");
         return map;
     }
 

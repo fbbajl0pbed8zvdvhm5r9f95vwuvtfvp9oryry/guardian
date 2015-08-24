@@ -15,7 +15,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.item.WrittenBookItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
@@ -147,15 +146,6 @@ public class BookEditScreen extends Screen {
                     string2 = "MC|BSign";
                     this.book.addToNbt("author", new NbtString(this.reader.getName()));
                     this.book.addToNbt("title", new NbtString(this.title.trim()));
-
-                    for (int i = 0; i < this.pagesNbt.size(); i++) {
-                        String string3 = this.pagesNbt.getString(i);
-                        Text text = new LiteralText(string3);
-                        string3 = Text.Serializer.toJson(text);
-                        this.pagesNbt.setElement(i, new NbtString(string3));
-                    }
-
-                    this.book.setItem(Items.WRITTEN_BOOK);
                 }
 
                 PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());

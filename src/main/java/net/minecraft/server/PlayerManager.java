@@ -647,7 +647,15 @@ public abstract class PlayerManager {
 
     private void updatePermissions(ServerPlayerEntity serverPlayerEntity, int i) {
         if (serverPlayerEntity != null && serverPlayerEntity.networkHandler != null) {
-            byte b = i <= 0 ? 24 : (i >= 4 ? 28 : (byte)(24 + i));
+            byte b;
+            if (i <= 0) {
+                b = 24;
+            } else if (i >= 4) {
+                b = 28;
+            } else {
+                b = (byte)(24 + i);
+            }
+
             serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
         }
     }

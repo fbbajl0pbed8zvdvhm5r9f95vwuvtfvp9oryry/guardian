@@ -116,7 +116,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 15w34d");
+        LOGGER.info("Starting integrated minecraft server version 15w35a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -330,6 +330,11 @@ public class IntegratedServer extends MinecraftServer {
             this.pinger.interrupt();
             this.pinger = null;
         }
+    }
+
+    @Override
+    protected void setInstance() {
+        instance = new IntegratedServer(Minecraft.getInstance());
     }
 
     public void resetInstance() {

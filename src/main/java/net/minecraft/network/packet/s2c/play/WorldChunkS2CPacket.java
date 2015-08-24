@@ -1,5 +1,6 @@
 package net.minecraft.network.packet.s2c.play;
 
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -23,8 +24,13 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = worldChunk.chunkX;
         this.chunkZ = worldChunk.chunkZ;
         this.full = bl;
-        this.data = WorldChunksS2CPacket.heapBuffer(1);
+        this.data = m_0387511(1, i);
         this.sections = writeChunkData(this.data, worldChunk, bl, !worldChunk.getWorld().dimension.hasNoSky(), i);
+    }
+
+    public static PacketByteBuf m_0387511(int i, int j) {
+        int k = findBufferSize(Integer.bitCount(j), true, true);
+        return new PacketByteBuf(Unpooled.buffer(i * k, i * k));
     }
 
     @Override
@@ -33,7 +39,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkZ = packetByteBuf.readInt();
         this.full = packetByteBuf.readBoolean();
         this.sections = packetByteBuf.readInt();
-        this.data = WorldChunksS2CPacket.heapBuffer(1);
+        this.data = m_0387511(1, this.sections);
         int i = packetByteBuf.readVarInt();
         packetByteBuf.readBytes(this.data, i);
     }
