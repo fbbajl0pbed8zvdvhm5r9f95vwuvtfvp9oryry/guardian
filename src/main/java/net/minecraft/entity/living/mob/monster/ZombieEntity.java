@@ -440,7 +440,6 @@ public class ZombieEntity extends MonsterEntity {
         entityData = super.initialize(localDifficulty, entityData);
         float f = localDifficulty.getMultiplier();
         this.setCanPickupLoot(this.random.nextFloat() < 0.55F * f);
-        this.setNoAi(true);
         if (entityData == null) {
             entityData = new ZombieEntity.Data(this.world.random.nextFloat() < 0.05F, this.world.random.nextFloat() < 0.05F);
         }
