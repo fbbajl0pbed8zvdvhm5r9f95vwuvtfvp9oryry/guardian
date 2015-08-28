@@ -43,5 +43,9 @@ public class Id2ObjectBiMap<T> implements IdObjectIterable<T> {
     public Iterator<T> iterator() {
         return Iterators.filter(this.values.iterator(), Predicates.notNull());
     }
+
+    public int size() {
+        return this.ids.size();
+    }
 }
 

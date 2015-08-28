@@ -1,7 +1,5 @@
 package net.minecraft.util;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 import org.apache.commons.lang3.Validate;
 
@@ -29,7 +27,8 @@ public class BitStorage {
         this.data[l] = this.data[l] & ~(this.mask << n) | (j & this.mask) << n;
         if (l != m) {
             int o = 64 - n;
-            this.data[m] = this.data[m] >>> o << o | (j & this.mask) >> o;
+            int p = this.bits - o;
+            this.data[m] = this.data[m] >>> p << p | (j & this.mask) >> o;
         }
     }
 
@@ -51,13 +50,8 @@ public class BitStorage {
         return this.data;
     }
 
-    @Environment(EnvType.CLIENT)
     public int getSize() {
         return this.size;
-    }
-
-    public int m_5176476() {
-        return this.bits;
     }
 }
 
