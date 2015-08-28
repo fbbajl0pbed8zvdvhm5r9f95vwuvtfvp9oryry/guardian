@@ -147,7 +147,9 @@ public class GuardianEntity extends MonsterEntity {
             this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(8.0);
             this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(80.0);
             this.setPersistent();
-            this.wanderGoal.setInterval(400);
+            if (this.wanderGoal != null) {
+                this.wanderGoal.setInterval(400);
+            }
         }
     }
 
@@ -436,7 +438,10 @@ public class GuardianEntity extends MonsterEntity {
             }
         }
 
-        this.wanderGoal.updateGoal();
+        if (this.wanderGoal != null) {
+            this.wanderGoal.updateGoal();
+        }
+
         return super.takeDamage(damageSource, f);
     }
 

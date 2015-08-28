@@ -21,7 +21,7 @@ public class DataFixerUpper implements DataFixer {
 
     public NbtCompound run(TypeReference typeReference, NbtCompound nbtCompound) {
         int i = nbtCompound.contains("DataVersion", 99) ? nbtCompound.getInt("DataVersion") : -1;
-        return i >= 120 ? nbtCompound : this.run(typeReference, nbtCompound, i);
+        return i >= 121 ? nbtCompound : this.run(typeReference, nbtCompound, i);
     }
 
     @Override

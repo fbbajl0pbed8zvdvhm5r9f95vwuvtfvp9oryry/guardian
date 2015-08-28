@@ -161,7 +161,10 @@ public class OcelotEntity extends TameableEntity {
             return false;
         }
 
-        this.sitGoal.setEnabledWithOwner(false);
+        if (this.sitGoal != null) {
+            this.sitGoal.setEnabledWithOwner(false);
+        }
+
         return super.takeDamage(damageSource, f);
     }
 
@@ -175,7 +178,10 @@ public class OcelotEntity extends TameableEntity {
             if (this.isOwner(playerEntity) && !this.world.isClient && !this.isBreedingItem(itemStack)) {
                 this.sitGoal.setEnabledWithOwner(!this.isSitting());
             }
-        } else if (this.temptGoal.isActive() && itemStack != null && itemStack.getItem() == Items.FISH && playerEntity.squaredDistanceTo(this) < 9.0) {
+        } else if ((this.temptGoal == null || this.temptGoal.isActive())
+            && itemStack != null
+            && itemStack.getItem() == Items.FISH
+            && playerEntity.squaredDistanceTo(this) < 9.0) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
             }
