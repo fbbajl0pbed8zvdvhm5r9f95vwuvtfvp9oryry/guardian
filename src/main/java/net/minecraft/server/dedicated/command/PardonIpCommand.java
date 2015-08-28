@@ -22,8 +22,8 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean canUse(CommandSource commandSource) {
-        return MinecraftServer.getInstance().getPlayerManager().getIpBans().isEnabled() && super.canUse(commandSource);
+    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
+        return minecraftServer.getPlayerManager().getIpBans().isEnabled() && super.canUse(minecraftServer, commandSource);
     }
 
     @Override
@@ -32,11 +32,11 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length == 1 && strings[0].length() > 1) {
             Matcher matcher = BanIpCommand.REGEX_PATTERN.matcher(strings[0]);
             if (matcher.matches()) {
-                MinecraftServer.getInstance().getPlayerManager().getIpBans().remove(strings[0]);
+                minecraftServer.getPlayerManager().getIpBans().remove(strings[0]);
                 sendSuccess(commandSource, this, "commands.unbanip.success", strings[0]);
             } else {
                 throw new CommandSyntaxException("commands.unbanip.invalid");
@@ -47,8 +47,8 @@ public class PardonIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerManager().getIpBans().getNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getIpBans().getNames()) : null;
     }
 }
 

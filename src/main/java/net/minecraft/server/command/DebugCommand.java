@@ -35,7 +35,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.debug.usage");
         }
@@ -46,9 +46,9 @@ public class DebugCommand extends AbstractCommand {
             }
 
             sendSuccess(commandSource, this, "commands.debug.start");
-            MinecraftServer.getInstance().enableProfiling();
+            minecraftServer.enableProfiling();
             this.startMillis = MinecraftServer.getTimeMillis();
-            this.startTicks = MinecraftServer.getInstance().getTicks();
+            this.startTicks = minecraftServer.getTicks();
         } else {
             if (!strings[0].equals("stop")) {
                 throw new IncorrectUsageException("commands.debug.usage");
@@ -58,36 +58,34 @@ public class DebugCommand extends AbstractCommand {
                 throw new IncorrectUsageException("commands.debug.usage");
             }
 
-            if (!MinecraftServer.getInstance().profiler.profiling) {
+            if (!minecraftServer.profiler.profiling) {
                 throw new CommandException("commands.debug.notStarted");
             }
 
             long l = MinecraftServer.getTimeMillis();
-            int i = MinecraftServer.getInstance().getTicks();
+            int i = minecraftServer.getTicks();
             long m = l - this.startMillis;
             int j = i - this.startTicks;
-            this.stop(m, j);
-            MinecraftServer.getInstance().profiler.profiling = false;
+            this.stop(m, j, minecraftServer);
+            minecraftServer.profiler.profiling = false;
             sendSuccess(commandSource, this, "commands.debug.stop", (float)m / 1000.0F, j);
         }
     }
 
-    private void stop(long l, int i) {
-        File file = new File(
-            MinecraftServer.getInstance().getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt"
-        );
+    private void stop(long l, int i, MinecraftServer minecraftServer) {
+        File file = new File(minecraftServer.getFile("debug"), "profile-results-" + new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date()) + ".txt");
         file.getParentFile().mkdirs();
 
         try {
             FileWriter fileWriter = new FileWriter(file);
-            fileWriter.write(this.buildReport(l, i));
+            fileWriter.write(this.buildReport(l, i, minecraftServer));
             fileWriter.close();
         } catch (Throwable throwable) {
             LOGGER.error("Could not save profiler results to " + file, throwable);
         }
     }
 
-    private String buildReport(long l, int i) {
+    private String buildReport(long l, int i, MinecraftServer minecraftServer) {
         StringBuilder stringBuilder = new StringBuilder();
         stringBuilder.append("---- Minecraft Profiler Results ----\n");
         stringBuilder.append("// ");
@@ -101,13 +99,13 @@ public class DebugCommand extends AbstractCommand {
             .append(20)
             .append(" ticks per second\n\n");
         stringBuilder.append("--- BEGIN PROFILE DUMP ---\n\n");
-        this.addResults(0, "root", stringBuilder);
+        this.addResults(0, "root", stringBuilder, minecraftServer);
         stringBuilder.append("--- END PROFILE DUMP ---\n\n");
         return stringBuilder.toString();
     }
 
-    private void addResults(int i, String string, StringBuilder stringBuilder) {
-        List<Profiler.Result> list = MinecraftServer.getInstance().profiler.getResults(string);
+    private void addResults(int i, String string, StringBuilder stringBuilder, MinecraftServer minecraftServer) {
+        List<Profiler.Result> list = minecraftServer.profiler.getResults(string);
         if (list != null && list.size() >= 3) {
             for (int j = 1; j < list.size(); j++) {
                 Profiler.Result result = list.get(j);
@@ -125,7 +123,7 @@ public class DebugCommand extends AbstractCommand {
                     .append("%\n");
                 if (!result.location.equals("unspecified")) {
                     try {
-                        this.addResults(i + 1, string + "." + result.location, stringBuilder);
+                        this.addResults(i + 1, string + "." + result.location, stringBuilder, minecraftServer);
                     } catch (Exception exception) {
                         stringBuilder.append("[[ EXCEPTION ").append(exception).append(" ]]");
                     }
@@ -160,7 +158,7 @@ public class DebugCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return strings.length == 1 ? suggestMatching(strings, "start", "stop") : null;
     }
 }

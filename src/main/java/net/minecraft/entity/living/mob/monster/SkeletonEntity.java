@@ -66,6 +66,11 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     public SkeletonEntity(World world) {
         super(world);
+        this.updateAttackType();
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
         this.goalSelector.addGoal(3, new EscapeSunlightGoal(this, 1.0));
@@ -76,9 +81,6 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
-        if (world != null && !world.isClient) {
-            this.updateAttackType();
-        }
     }
 
     @Override
@@ -260,13 +262,15 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     public void updateAttackType() {
-        this.goalSelector.removeGoal(this.meleeAttackGoal);
-        this.goalSelector.removeGoal(this.rangeAttackGoal);
-        ItemStack itemStack = this.getItemInMainHand();
-        if (itemStack != null && itemStack.getItem() == Items.BOW) {
-            this.goalSelector.addGoal(4, this.rangeAttackGoal);
-        } else {
-            this.goalSelector.addGoal(4, this.meleeAttackGoal);
+        if (this.world != null && !this.world.isClient) {
+            this.goalSelector.removeGoal(this.meleeAttackGoal);
+            this.goalSelector.removeGoal(this.rangeAttackGoal);
+            ItemStack itemStack = this.getItemInMainHand();
+            if (itemStack != null && itemStack.getItem() == Items.BOW) {
+                this.goalSelector.addGoal(4, this.rangeAttackGoal);
+            } else {
+                this.goalSelector.addGoal(4, this.meleeAttackGoal);
+            }
         }
     }
 

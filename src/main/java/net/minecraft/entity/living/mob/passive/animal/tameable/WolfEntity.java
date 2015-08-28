@@ -16,6 +16,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.OwnerHurtGoal;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
@@ -64,8 +65,13 @@ public class WolfEntity extends TameableEntity {
         super(world);
         this.setSize(0.6F, 0.8F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+        this.setTamed(false);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(2, this.sitGoal);
+        this.goalSelector.addGoal(2, this.sitGoal = new SitGoal(this));
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 2.0F));
@@ -83,7 +89,6 @@ public class WolfEntity extends TameableEntity {
             }
         }));
         this.targetSelector.addGoal(5, new ActiveTargetGoal<>(this, SkeletonEntity.class, false));
-        this.setTamed(false);
     }
 
     @Override

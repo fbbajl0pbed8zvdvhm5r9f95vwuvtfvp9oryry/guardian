@@ -71,7 +71,10 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 
 public class CommandManager extends CommandRegistry implements CommandListener {
-    public CommandManager() {
+    private final MinecraftServer server;
+
+    public CommandManager(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
         this.register(new TimeCommand());
         this.register(new GameModeCommand());
         this.register(new DifficultyCommand());
@@ -115,7 +118,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         this.register(new WorldBorderCommand());
         this.register(new TitleCommand());
         this.register(new EntityDataCommand());
-        if (MinecraftServer.getInstance().isDedicated()) {
+        if (minecraftServer.isDedicated()) {
             this.register(new OpCommand());
             this.register(new DeOpCommand());
             this.register(new StopCommand());
@@ -141,7 +144,7 @@ public class CommandManager extends CommandRegistry implements CommandListener {
     @Override
     public void sendSuccess(CommandSource commandSource, Command command, int i, String string, Object... objects) {
         boolean bl = true;
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        MinecraftServer minecraftServer = this.server;
         if (!commandSource.sendCommandSuccessToOps()) {
             bl = false;
         }
@@ -151,9 +154,11 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         text.getStyle().setItalic(true);
         if (bl) {
             for (PlayerEntity playerEntity : minecraftServer.getPlayerManager().getAll()) {
-                if (playerEntity != commandSource && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile()) && command.canUse(commandSource)) {
-                    boolean bl2 = commandSource instanceof MinecraftServer && MinecraftServer.getInstance().broacastConsoleToOps();
-                    boolean bl3 = commandSource instanceof Console && MinecraftServer.getInstance().broadcastRconToOps();
+                if (playerEntity != commandSource
+                    && minecraftServer.getPlayerManager().isOp(playerEntity.getGameProfile())
+                    && command.canUse(this.server, commandSource)) {
+                    boolean bl2 = commandSource instanceof MinecraftServer && this.server.broacastConsoleToOps();
+                    boolean bl3 = commandSource instanceof Console && this.server.broadcastRconToOps();
                     if (bl2 || bl3 || !(commandSource instanceof Console) && !(commandSource instanceof MinecraftServer)) {
                         playerEntity.sendMessage(text);
                     }
@@ -173,6 +178,11 @@ public class CommandManager extends CommandRegistry implements CommandListener {
         if ((i & 1) != 1 && bl4 || commandSource instanceof MinecraftServer) {
             commandSource.sendMessage(new TranslatableText(string, objects));
         }
+    }
+
+    @Override
+    protected MinecraftServer getServer() {
+        return this.server;
     }
 }
 

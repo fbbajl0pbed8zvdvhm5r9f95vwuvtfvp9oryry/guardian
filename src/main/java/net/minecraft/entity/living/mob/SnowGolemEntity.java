@@ -26,6 +26,10 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         super(world);
         this.setSize(0.7F, 1.9F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new ProjectileAttackGoal(this, 1.25, 20, 10.0F));
         this.goalSelector.addGoal(2, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(3, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));

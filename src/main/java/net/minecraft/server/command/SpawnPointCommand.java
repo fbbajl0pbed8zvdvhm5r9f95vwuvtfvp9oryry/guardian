@@ -25,12 +25,12 @@ public class SpawnPointCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length > 1 && strings.length < 4) {
             throw new IncorrectUsageException("commands.spawnpoint.usage");
         }
 
-        ServerPlayerEntity serverPlayerEntity = strings.length > 0 ? parsePlayer(commandSource, strings[0]) : asPlayer(commandSource);
+        ServerPlayerEntity serverPlayerEntity = strings.length > 0 ? parsePlayer(minecraftServer, commandSource, strings[0]) : asPlayer(commandSource);
         BlockPos blockPos = strings.length > 3 ? parseBlockPos(commandSource, strings, 1, true) : serverPlayerEntity.getCommandSourceBlockPos();
         if (serverPlayerEntity.world != null) {
             serverPlayerEntity.setSpawnPoint(blockPos, true);
@@ -39,9 +39,9 @@ public class SpawnPointCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : null;
         }

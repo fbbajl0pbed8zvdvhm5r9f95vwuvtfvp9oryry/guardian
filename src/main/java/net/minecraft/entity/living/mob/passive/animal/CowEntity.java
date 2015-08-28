@@ -25,6 +25,10 @@ public class CowEntity extends AnimalEntity {
         super(world);
         this.setSize(0.9F, 1.3F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 2.0));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));

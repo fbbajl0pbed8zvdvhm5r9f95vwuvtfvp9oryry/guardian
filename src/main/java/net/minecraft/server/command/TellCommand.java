@@ -35,12 +35,12 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.message.usage");
         }
 
-        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         if (playerEntity == commandSource) {
             throw new PlayerNotFoundException("commands.message.sameTarget");
         }
@@ -55,8 +55,8 @@ public class TellCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return suggestMatching(strings, minecraftServer.getPlayerNames());
     }
 
     @Override

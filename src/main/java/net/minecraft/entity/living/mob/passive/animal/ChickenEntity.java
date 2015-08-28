@@ -37,6 +37,10 @@ public class ChickenEntity extends AnimalEntity {
         super(world);
         this.setSize(0.4F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.4));
         this.goalSelector.addGoal(2, new AnimalBreedGoal(this, 1.0));

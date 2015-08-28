@@ -27,13 +27,13 @@ public class DifficultyCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.difficulty.usage");
         }
 
         Difficulty difficulty = this.parseDifficulty(strings[0]);
-        MinecraftServer.getInstance().setDifficulty(difficulty);
+        minecraftServer.setDifficulty(difficulty);
         sendSuccess(commandSource, this, "commands.difficulty.success", new TranslatableText(difficulty.getKey()));
     }
 
@@ -50,7 +50,7 @@ public class DifficultyCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return strings.length == 1 ? suggestMatching(strings, "peaceful", "easy", "normal", "hard") : null;
     }
 }

@@ -49,6 +49,10 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.bodyYaw = 180.0F;
         this.immuneToFire = true;
         this.prevAttachedBlock = null;
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(4, new ShulkerEntity.ShootBulletGoal());
         this.goalSelector.addGoal(7, new ShulkerEntity.PeekGoal());

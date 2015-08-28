@@ -33,6 +33,10 @@ public class BlazeEntity extends MonsterEntity {
         super(world);
         this.immuneToFire = true;
         this.xpDrop = 10;
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(4, new BlazeEntity.AttackGoal(this));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));

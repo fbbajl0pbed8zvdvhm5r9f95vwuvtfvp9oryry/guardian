@@ -26,20 +26,18 @@ public class SayCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length > 0 && strings[0].length() > 0) {
             Text text = parseText(commandSource, strings, 0, true);
-            MinecraftServer.getInstance()
-                .getPlayerManager()
-                .sendSystemMessage(new TranslatableText("chat.type.announcement", commandSource.getDisplayName(), text));
+            minecraftServer.getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.announcement", commandSource.getDisplayName(), text));
         } else {
             throw new IncorrectUsageException("commands.say.usage");
         }
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 }
 

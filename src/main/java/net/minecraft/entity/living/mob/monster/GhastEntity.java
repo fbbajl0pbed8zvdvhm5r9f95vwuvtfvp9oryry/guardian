@@ -35,6 +35,10 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
         this.immuneToFire = true;
         this.xpDrop = 5;
         this.movementControl = new GhastEntity.MovementControl(this);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(5, new GhastEntity.MoveAroundGoal(this));
         this.goalSelector.addGoal(7, new GhastEntity.LookAroundGoal(this));
         this.goalSelector.addGoal(7, new GhastEntity.ShootFireballGoal(this));

@@ -32,12 +32,12 @@ public class GiveCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.give.usage");
         }
 
-        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         Item item = parseItem(commandSource, strings[1]);
         int i = strings.length >= 3 ? parseInt(strings[2], 1, 64) : 1;
         int j = strings.length >= 4 ? parseInt(strings[3]) : 0;
@@ -84,16 +84,12 @@ public class GiveCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, this.getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : null;
         }
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
     }
 
     @Override

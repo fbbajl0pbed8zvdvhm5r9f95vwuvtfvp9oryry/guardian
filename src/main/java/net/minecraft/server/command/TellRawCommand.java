@@ -28,12 +28,12 @@ public class TellRawCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.tellraw.usage");
         }
 
-        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         String string = parseString(strings, 1);
 
         try {
@@ -45,8 +45,8 @@ public class TellRawCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 
     @Override

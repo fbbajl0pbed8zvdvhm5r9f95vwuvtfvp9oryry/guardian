@@ -17,12 +17,12 @@ public class StopCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        if (MinecraftServer.getInstance().worlds != null) {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        if (minecraftServer.worlds != null) {
             sendSuccess(commandSource, this, "commands.stop.start");
         }
 
-        MinecraftServer.getInstance().stop();
+        minecraftServer.stop();
     }
 }
 

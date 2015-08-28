@@ -25,7 +25,7 @@ public class SetWorldSpawnCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         BlockPos blockPos;
         if (strings.length == 0) {
             blockPos = asPlayer(commandSource).getCommandSourceBlockPos();
@@ -38,12 +38,12 @@ public class SetWorldSpawnCommand extends AbstractCommand {
         }
 
         commandSource.getCommandSourceWorld().setSpawnPoint(blockPos);
-        MinecraftServer.getInstance().getPlayerManager().sendPacket(new SpawnPointS2CPacket(blockPos));
+        minecraftServer.getPlayerManager().sendPacket(new SpawnPointS2CPacket(blockPos));
         sendSuccess(commandSource, this, "commands.setworldspawn.success", blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : null;
     }
 }

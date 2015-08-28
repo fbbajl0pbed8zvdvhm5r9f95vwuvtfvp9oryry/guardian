@@ -49,6 +49,10 @@ public class IronGolemEntity extends GolemEntity {
         super(world);
         this.setSize(1.4F, 2.9F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0, true));
         this.goalSelector.addGoal(2, new GoToEntityTargetGoal(this, 0.9, 32.0F));
         this.goalSelector.addGoal(3, new WanderThroughVillageAtNightGoal(this, 0.6, true));

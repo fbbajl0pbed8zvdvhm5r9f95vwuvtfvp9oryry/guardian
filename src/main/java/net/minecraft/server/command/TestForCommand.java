@@ -29,12 +29,12 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.testfor.usage");
         }
 
-        Entity entity = parseEntity(commandSource, strings[0]);
+        Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
         NbtCompound nbtCompound = null;
         if (strings.length >= 2) {
             try {
@@ -60,8 +60,8 @@ public class TestForCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 }
 

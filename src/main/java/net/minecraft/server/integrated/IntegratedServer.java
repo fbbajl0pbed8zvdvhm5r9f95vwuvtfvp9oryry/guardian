@@ -64,7 +64,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected CommandManager createCommandHandler() {
-        return new IntegratedCommandManager();
+        return new IntegratedCommandManager(this);
     }
 
     @Override
@@ -116,7 +116,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 15w35b");
+        LOGGER.info("Starting integrated minecraft server version 15w35c");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);

@@ -18,8 +18,8 @@ public class PublishCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        String string = MinecraftServer.getInstance().publish(WorldSettings.GameMode.SURVIVAL, false);
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        String string = minecraftServer.publish(WorldSettings.GameMode.SURVIVAL, false);
         if (string != null) {
             sendSuccess(commandSource, this, "commands.publish.started", string);
         } else {

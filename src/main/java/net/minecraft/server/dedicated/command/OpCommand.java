@@ -27,9 +27,8 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length == 1 && strings[0].length() > 0) {
-            MinecraftServer minecraftServer = MinecraftServer.getInstance();
             GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[0]);
             if (gameProfile == null) {
                 throw new CommandException("commands.op.failed", strings[0]);
@@ -43,13 +42,13 @@ public class OpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             String string = strings[strings.length - 1];
             List<String> list = Lists.newArrayList();
 
-            for (GameProfile gameProfile : MinecraftServer.getInstance().getGameProfiles()) {
-                if (!MinecraftServer.getInstance().getPlayerManager().isOp(gameProfile) && doesStringStartWith(string, gameProfile.getName())) {
+            for (GameProfile gameProfile : minecraftServer.getGameProfiles()) {
+                if (!minecraftServer.getPlayerManager().isOp(gameProfile) && doesStringStartWith(string, gameProfile.getName())) {
                     list.add(gameProfile.getName());
                 }
             }

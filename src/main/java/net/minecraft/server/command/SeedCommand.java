@@ -9,8 +9,8 @@ import net.minecraft.world.World;
 
 public class SeedCommand extends AbstractCommand {
     @Override
-    public boolean canUse(CommandSource commandSource) {
-        return MinecraftServer.getInstance().isSingleplayer() || super.canUse(commandSource);
+    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
+        return minecraftServer.isSingleplayer() || super.canUse(minecraftServer, commandSource);
     }
 
     @Override
@@ -29,8 +29,8 @@ public class SeedCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        World world = commandSource instanceof PlayerEntity ? ((PlayerEntity)commandSource).world : MinecraftServer.getInstance().getWorld(0);
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        World world = commandSource instanceof PlayerEntity ? ((PlayerEntity)commandSource).world : minecraftServer.getWorld(0);
         commandSource.sendMessage(new TranslatableText("commands.seed.success", world.getSeed()));
     }
 }

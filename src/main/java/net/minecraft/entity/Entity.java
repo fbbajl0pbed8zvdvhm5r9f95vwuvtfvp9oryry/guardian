@@ -2047,7 +2047,9 @@ public abstract class Entity implements CommandSource {
 
     @Override
     public void addResult(CommandResults.Type type, int i) {
-        this.commandResults.add(this, type, i);
+        if (this.world != null && !this.world.isClient) {
+            this.commandResults.add(((ServerWorld)this.world).getServer(), this, type, i);
+        }
     }
 
     public CommandResults getCommandResults() {

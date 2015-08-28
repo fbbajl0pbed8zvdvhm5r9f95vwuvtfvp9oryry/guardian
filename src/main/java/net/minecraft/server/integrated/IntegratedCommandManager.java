@@ -6,5 +6,8 @@ import net.minecraft.server.command.handler.CommandManager;
 
 @Environment(EnvType.CLIENT)
 public class IntegratedCommandManager extends CommandManager {
+    public IntegratedCommandManager(IntegratedServer integratedServer) {
+        super(integratedServer);
+    }
 }
 

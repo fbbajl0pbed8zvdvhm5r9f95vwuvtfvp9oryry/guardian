@@ -25,6 +25,10 @@ public class EndermiteEntity extends MonsterEntity {
         super(world);
         this.xpDrop = 3;
         this.setSize(0.4F, 0.3F);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
         this.goalSelector.addGoal(3, new WanderAroundGoal(this, 1.0));

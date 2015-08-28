@@ -68,6 +68,11 @@ public class ZombieEntity extends MonsterEntity {
 
     public ZombieEntity(World world) {
         super(world);
+        this.setSize(0.6F, 1.95F);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ZombieAttackGoal(this, PlayerEntity.class, 1.0, false));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
@@ -75,7 +80,6 @@ public class ZombieEntity extends MonsterEntity {
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.initMoveGoals();
-        this.setSize(0.6F, 1.95F);
     }
 
     protected void initMoveGoals() {
@@ -566,6 +570,7 @@ public class ZombieEntity extends MonsterEntity {
 
         this.world.removeEntity(this);
         villagerEntity.setNoAi(this.isNoAi());
+        villagerEntity.setProfession(this.getProfession());
         if (this.hasCustomName()) {
             villagerEntity.setCustomName(this.getCustomName());
             villagerEntity.setCustomNameVisible(this.isCustomNameVisible());

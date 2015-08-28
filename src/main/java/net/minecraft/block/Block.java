@@ -24,7 +24,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.locale.I18n;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
-import net.minecraft.util.CrudeIncrementalIntIdentityHashMap;
+import net.minecraft.util.Id2ObjectBiMap;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -39,7 +39,7 @@ import net.minecraft.world.explosion.Explosion;
 public class Block {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
-    public static final CrudeIncrementalIntIdentityHashMap<BlockState> STATE_REGISTRY = new CrudeIncrementalIntIdentityHashMap<>(512);
+    public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
     private CreativeModeTab creativeModeTab;
     public static final Block.Sounds DEFAULT_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F);
     public static final Block.Sounds WOOD_SOUNDS = new Block.Sounds("wood", 1.0F, 1.0F);

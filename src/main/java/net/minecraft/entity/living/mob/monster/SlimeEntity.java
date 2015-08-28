@@ -38,6 +38,10 @@ public class SlimeEntity extends MobEntity implements Monster {
     public SlimeEntity(World world) {
         super(world);
         this.movementControl = new SlimeEntity.MovementControl(this);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SlimeEntity.SwimAroundGoal(this));
         this.goalSelector.addGoal(2, new SlimeEntity.AttackGoal(this));
         this.goalSelector.addGoal(3, new SlimeEntity.RandomDirectionGoal(this));

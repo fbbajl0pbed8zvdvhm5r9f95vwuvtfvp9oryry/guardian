@@ -33,7 +33,7 @@ public class TitleCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.title.usage");
         }
@@ -48,7 +48,7 @@ public class TitleCommand extends AbstractCommand {
             }
         }
 
-        ServerPlayerEntity serverPlayerEntity = parsePlayer(commandSource, strings[0]);
+        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         TitlesS2CPacket.Type type = TitlesS2CPacket.Type.byName(strings[1]);
         if (type != TitlesS2CPacket.Type.CLEAR && type != TitlesS2CPacket.Type.RESET) {
             if (type == TitlesS2CPacket.Type.TIMES) {
@@ -92,9 +92,9 @@ public class TitleCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length == 2 ? suggestMatching(strings, TitlesS2CPacket.Type.getNames()) : null;
         }

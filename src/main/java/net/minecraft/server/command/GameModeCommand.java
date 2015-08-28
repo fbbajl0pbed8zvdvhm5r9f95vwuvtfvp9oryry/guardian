@@ -29,13 +29,13 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.gamemode.usage");
         }
 
         WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
-        PlayerEntity playerEntity = strings.length >= 2 ? parsePlayer(commandSource, strings[1]) : asPlayer(commandSource);
+        PlayerEntity playerEntity = strings.length >= 2 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
         playerEntity.setGameMode(gameMode);
         playerEntity.fallDistance = 0.0F;
         if (commandSource.getCommandSourceWorld().getGameRules().getBoolean("sendCommandFeedback")) {
@@ -65,16 +65,12 @@ public class GameModeCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "survival", "creative", "adventure", "spectator");
         } else {
-            return strings.length == 2 ? suggestMatching(strings, this.getPlayerNames()) : null;
+            return strings.length == 2 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
         }
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
     }
 
     @Override

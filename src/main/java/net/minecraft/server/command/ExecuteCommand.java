@@ -32,12 +32,12 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(final MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 5) {
             throw new IncorrectUsageException("commands.execute.usage");
         }
 
-        final Entity entity = parseEntity(commandSource, strings[0], Entity.class);
+        final Entity entity = parseEntity(minecraftServer, commandSource, strings[0], Entity.class);
         final double d = parseCoordinate(entity.x, strings[1], false);
         final double e = parseCoordinate(entity.y, strings[2], false);
         final double f = parseCoordinate(entity.z, strings[3], false);
@@ -104,7 +104,6 @@ public class ExecuteCommand extends AbstractCommand {
 
             @Override
             public boolean sendCommandSuccessToOps() {
-                MinecraftServer minecraftServer = MinecraftServer.getInstance();
                 return minecraftServer == null || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
             }
 
@@ -113,7 +112,7 @@ public class ExecuteCommand extends AbstractCommand {
                 entity.addResult(type, ix);
             }
         };
-        CommandHandler commandHandler = MinecraftServer.getInstance().getCommandHandler();
+        CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
         try {
             int l = commandHandler.run(commandSource3, string);
@@ -126,9 +125,9 @@ public class ExecuteCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else if (strings.length > 1 && strings.length <= 4) {
             return suggestCoordinate(strings, 1, blockPos);
         } else if (strings.length > 5 && strings.length <= 8 && "detect".equals(strings[4])) {

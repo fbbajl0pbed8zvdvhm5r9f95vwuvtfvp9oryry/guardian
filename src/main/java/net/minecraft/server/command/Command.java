@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.util.math.BlockPos;
@@ -12,11 +13,11 @@ public interface Command extends Comparable<Command> {
 
     List<String> getAliases();
 
-    void run(CommandSource commandSource, String[] strings) throws CommandException;
+    void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException;
 
-    boolean canUse(CommandSource commandSource);
+    boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource);
 
-    List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos);
+    List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos);
 
     boolean hasTargetSelectorAt(String[] strings, int i);
 }

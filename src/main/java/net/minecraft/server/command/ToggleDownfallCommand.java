@@ -22,13 +22,13 @@ public class ToggleDownfallCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        this.toggleDownfall();
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        this.toggleDownfall(minecraftServer);
         sendSuccess(commandSource, this, "commands.downfall.success");
     }
 
-    protected void toggleDownfall() {
-        WorldData worldData = MinecraftServer.getInstance().worlds[0].getData();
+    protected void toggleDownfall(MinecraftServer minecraftServer) {
+        WorldData worldData = minecraftServer.worlds[0].getData();
         worldData.setRaining(!worldData.isRaining());
     }
 }

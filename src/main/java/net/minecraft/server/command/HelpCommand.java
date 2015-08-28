@@ -40,8 +40,8 @@ public class HelpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        List<Command> list = this.getAvailableCommands(commandSource);
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        List<Command> list = this.getAvailableCommands(commandSource, minecraftServer);
         int i = 7;
         int j = (list.size() - 1) / 7;
         int k = 0;
@@ -49,7 +49,7 @@ public class HelpCommand extends AbstractCommand {
         try {
             k = strings.length == 0 ? 0 : parseInt(strings[0], 1, j + 1) - 1;
         } catch (InvalidNumberException invalidNumberException) {
-            Map<String, Command> map = this.getCommands();
+            Map<String, Command> map = this.getCommands(minecraftServer);
             Command command = map.get(strings[0]);
             if (command != null) {
                 throw new IncorrectUsageException(command.getUsage(commandSource));
@@ -81,20 +81,20 @@ public class HelpCommand extends AbstractCommand {
         }
     }
 
-    protected List<Command> getAvailableCommands(CommandSource commandSource) {
-        List<Command> list = MinecraftServer.getInstance().getCommandHandler().getAvailableCommands(commandSource);
+    protected List<Command> getAvailableCommands(CommandSource commandSource, MinecraftServer minecraftServer) {
+        List<Command> list = minecraftServer.getCommandHandler().getAvailableCommands(commandSource);
         Collections.sort(list);
         return list;
     }
 
-    protected Map<String, Command> getCommands() {
-        return MinecraftServer.getInstance().getCommandHandler().getCommands();
+    protected Map<String, Command> getCommands(MinecraftServer minecraftServer) {
+        return minecraftServer.getCommandHandler().getCommands();
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            Set<String> set = this.getCommands().keySet();
+            Set<String> set = this.getCommands(minecraftServer).keySet();
             return suggestMatching(strings, set.toArray(new String[set.size()]));
         } else {
             return null;

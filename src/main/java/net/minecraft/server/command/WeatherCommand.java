@@ -27,14 +27,14 @@ public class WeatherCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length >= 1 && strings.length <= 2) {
             int i = (300 + new Random().nextInt(600)) * 20;
             if (strings.length >= 2) {
                 i = parseInt(strings[1], 1, 1000000) * 20;
             }
 
-            World world = MinecraftServer.getInstance().worlds[0];
+            World world = minecraftServer.worlds[0];
             WorldData worldData = world.getData();
             if ("clear".equalsIgnoreCase(strings[0])) {
                 worldData.setClearWeatherTime(i);
@@ -68,7 +68,7 @@ public class WeatherCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return strings.length == 1 ? suggestMatching(strings, "clear", "rain", "thunder") : null;
     }
 }
