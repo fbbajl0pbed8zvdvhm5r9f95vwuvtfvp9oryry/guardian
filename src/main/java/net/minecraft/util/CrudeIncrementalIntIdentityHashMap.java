@@ -2,7 +2,10 @@ package net.minecraft.util;
 
 import com.google.common.base.Predicates;
 import com.google.common.collect.Iterators;
+import java.util.Arrays;
 import java.util.Iterator;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 
 public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K>, Iterable<K> {
@@ -133,6 +136,18 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
     @Override
     public Iterator<K> iterator() {
         return Iterators.filter(Iterators.forArray(this.byId), Predicates.notNull());
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void clear() {
+        Arrays.fill(this.keys, null);
+        Arrays.fill(this.byId, null);
+        this.nextId = 0;
+        this.size = 0;
+    }
+
+    public int size() {
+        return this.size;
     }
 }
 
