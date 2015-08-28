@@ -280,7 +280,10 @@ public class WolfEntity extends TameableEntity {
         }
 
         Entity entity = damageSource.getAttacker();
-        this.sitGoal.setEnabledWithOwner(false);
+        if (this.sitGoal != null) {
+            this.sitGoal.setEnabledWithOwner(false);
+        }
+
         if (entity != null && !(entity instanceof PlayerEntity) && !(entity instanceof AbstractArrowEntity)) {
             f = (f + 1.0F) / 2.0F;
         }

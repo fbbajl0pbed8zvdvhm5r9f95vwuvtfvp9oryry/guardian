@@ -84,7 +84,7 @@ public class CommandBlock extends BlockWithBlockEntity {
                 }
 
                 if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
-                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl3 && bl) {
+                    if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl2 && bl) {
                         commandExecutor.run(world);
                     }
 

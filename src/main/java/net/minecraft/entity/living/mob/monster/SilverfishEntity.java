@@ -83,7 +83,7 @@ public class SilverfishEntity extends MonsterEntity {
             return false;
         }
 
-        if (damageSource instanceof EntityDamageSource || damageSource == DamageSource.MAGIC) {
+        if ((damageSource instanceof EntityDamageSource || damageSource == DamageSource.MAGIC) && this.wakeUpFriendsGoal != null) {
             this.wakeUpFriendsGoal.onDamaged();
         }
 
