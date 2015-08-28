@@ -28,8 +28,8 @@ public class GameRuleCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        GameRules gameRules = this.getGameRules();
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        GameRules gameRules = this.getGameRules(minecraftServer);
         String string = strings.length > 0 ? strings[0] : "";
         String string2 = strings.length > 1 ? parseString(strings, 1) : "";
         switch (strings.length) {
@@ -51,29 +51,29 @@ public class GameRuleCommand extends AbstractCommand {
                 }
 
                 gameRules.set(string, string2);
-                dispatchEntityEvent(gameRules, string);
+                dispatchEntityEvent(gameRules, string, minecraftServer);
                 sendSuccess(commandSource, this, "commands.gamerule.success");
         }
     }
 
-    public static void dispatchEntityEvent(GameRules gameRules, String string) {
+    public static void dispatchEntityEvent(GameRules gameRules, String string, MinecraftServer minecraftServer) {
         if ("reducedDebugInfo".equals(string)) {
             byte b = (byte)(gameRules.getBoolean(string) ? 22 : 23);
 
-            for (ServerPlayerEntity serverPlayerEntity : MinecraftServer.getInstance().getPlayerManager().getAll()) {
+            for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
                 serverPlayerEntity.networkHandler.sendPacket(new EntityEventS2CPacket(serverPlayerEntity, b));
             }
         }
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, this.getGameRules().getAll());
+            return suggestMatching(strings, this.getGameRules(minecraftServer).getAll());
         }
 
         if (strings.length == 2) {
-            GameRules gameRules = this.getGameRules();
+            GameRules gameRules = this.getGameRules(minecraftServer);
             if (gameRules.isType(strings[0], GameRules.Type.BOOLEAN_VALUE)) {
                 return suggestMatching(strings, "true", "false");
             }
@@ -82,8 +82,8 @@ public class GameRuleCommand extends AbstractCommand {
         return null;
     }
 
-    private GameRules getGameRules() {
-        return MinecraftServer.getInstance().getWorld(0).getGameRules();
+    private GameRules getGameRules(MinecraftServer minecraftServer) {
+        return minecraftServer.getWorld(0).getGameRules();
     }
 }
 

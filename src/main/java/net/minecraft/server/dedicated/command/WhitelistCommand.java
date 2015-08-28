@@ -28,12 +28,11 @@ public class WhitelistCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.whitelist.usage");
         }
 
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
         if (strings[0].equals("on")) {
             minecraftServer.getPlayerManager().setEnforceWhitelist(true);
             sendSuccess(commandSource, this, "commands.whitelist.enabled");
@@ -81,18 +80,18 @@ public class WhitelistCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "on", "off", "list", "add", "remove", "reload");
         }
 
         if (strings.length == 2) {
             if (strings[0].equals("remove")) {
-                return suggestMatching(strings, MinecraftServer.getInstance().getPlayerManager().getWhitelistNames());
+                return suggestMatching(strings, minecraftServer.getPlayerManager().getWhitelistNames());
             }
 
             if (strings[0].equals("add")) {
-                return suggestMatching(strings, MinecraftServer.getInstance().getGameProfileCache().getNames());
+                return suggestMatching(strings, minecraftServer.getGameProfileCache().getNames());
             }
         }
 

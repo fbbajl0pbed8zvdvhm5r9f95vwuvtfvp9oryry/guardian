@@ -33,7 +33,7 @@ public class StatsCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.stats.usage");
         }
@@ -111,7 +111,7 @@ public class StatsCommand extends AbstractCommand {
                 commandResults = ((SignBlockEntity)blockEntity).getCommandResults();
             }
         } else {
-            Entity entity = parseEntity(commandSource, strings[1]);
+            Entity entity = parseEntity(minecraftServer, commandSource, strings[1]);
             commandResults = entity.getCommandResults();
         }
 
@@ -137,13 +137,13 @@ public class StatsCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "entity", "block");
         }
 
         if (strings.length == 2 && strings[0].equals("entity")) {
-            return suggestMatching(strings, this.getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         }
 
         if (strings.length >= 2 && strings.length <= 4 && strings[0].equals("block")) {
@@ -154,7 +154,7 @@ public class StatsCommand extends AbstractCommand {
             if ((strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))) {
                 return (strings.length != 6 || !strings[0].equals("entity")) && (strings.length != 8 || !strings[0].equals("block"))
                     ? null
-                    : suggestMatching(strings, this.getObjectives());
+                    : suggestMatching(strings, this.getObjectives(minecraftServer));
             } else {
                 return suggestMatching(strings, CommandResults.Type.getNames());
             }
@@ -163,12 +163,8 @@ public class StatsCommand extends AbstractCommand {
         }
     }
 
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
-    }
-
-    protected List<String> getObjectives() {
-        Collection<ScoreboardObjective> collection = MinecraftServer.getInstance().getWorld(0).getScoreboard().getObjectives();
+    protected List<String> getObjectives(MinecraftServer minecraftServer) {
+        Collection<ScoreboardObjective> collection = minecraftServer.getWorld(0).getScoreboard().getObjectives();
         List<String> list = Lists.newArrayList();
 
         for (ScoreboardObjective scoreboardObjective : collection) {

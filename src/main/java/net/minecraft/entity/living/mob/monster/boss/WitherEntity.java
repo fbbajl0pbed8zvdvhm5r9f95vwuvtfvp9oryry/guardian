@@ -73,6 +73,11 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.setSize(0.9F, 3.5F);
         this.immuneToFire = true;
         ((GroundPathNavigation)this.getNavigation()).setCanFloat(true);
+        this.xpDrop = 50;
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
@@ -80,7 +85,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(7, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, MobEntity.class, 0, false, false, UNDEAD_FILTER));
-        this.xpDrop = 50;
     }
 
     @Override

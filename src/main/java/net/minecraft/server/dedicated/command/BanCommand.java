@@ -28,14 +28,13 @@ public class BanCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean canUse(CommandSource commandSource) {
-        return MinecraftServer.getInstance().getPlayerManager().getBans().isEnabled() && super.canUse(commandSource);
+    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
+        return minecraftServer.getPlayerManager().getBans().isEnabled() && super.canUse(minecraftServer, commandSource);
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length >= 1 && strings[0].length() > 0) {
-            MinecraftServer minecraftServer = MinecraftServer.getInstance();
             GameProfile gameProfile = minecraftServer.getGameProfileCache().get(strings[0]);
             if (gameProfile == null) {
                 throw new CommandException("commands.ban.failed", strings[0]);
@@ -60,8 +59,8 @@ public class BanCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 }
 

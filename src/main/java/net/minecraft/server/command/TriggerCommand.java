@@ -31,7 +31,7 @@ public class TriggerCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 3) {
             throw new IncorrectUsageException("commands.trigger.usage");
         }
@@ -48,7 +48,7 @@ public class TriggerCommand extends AbstractCommand {
             serverPlayerEntity = (ServerPlayerEntity)entity;
         }
 
-        Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+        Scoreboard scoreboard = minecraftServer.getWorld(0).getScoreboard();
         ScoreboardObjective scoreboardObjective = scoreboard.getObjective(strings[0]);
         if (scoreboardObjective != null && scoreboardObjective.getCriterion() == ScoreboardCriterion.TRIGGER) {
             int i = parseInt(strings[2]);
@@ -81,9 +81,9 @@ public class TriggerCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+            Scoreboard scoreboard = minecraftServer.getWorld(0).getScoreboard();
             List<String> list = Lists.newArrayList();
 
             for (ScoreboardObjective scoreboardObjective : scoreboard.getObjectives()) {

@@ -20,8 +20,7 @@ public class SaveAllCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         commandSource.sendMessage(new TranslatableText("commands.save.start"));
         if (minecraftServer.getPlayerManager() != null) {
             minecraftServer.getPlayerManager().saveAll();

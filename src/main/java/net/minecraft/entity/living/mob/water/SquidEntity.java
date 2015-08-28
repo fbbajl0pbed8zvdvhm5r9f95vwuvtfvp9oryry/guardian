@@ -33,6 +33,10 @@ public class SquidEntity extends WaterMobEntity {
         this.setSize(0.95F, 0.95F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SquidEntity.SwimAroundGoal(this));
     }
 

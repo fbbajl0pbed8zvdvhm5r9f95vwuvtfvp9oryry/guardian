@@ -60,6 +60,11 @@ public class RabbitEntity extends AnimalEntity {
         this.movementControl = new RabbitEntity.MovementControl(this);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.entityNavigation.setOffset(2.5F);
+        this.setSpeed(0.0);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(1, new RabbitEntity.PanicGoal(this, 1.33));
         this.goalSelector.addGoal(2, new TemptGoal(this, 1.0, Items.CARROT, false));
@@ -71,7 +76,6 @@ public class RabbitEntity extends AnimalEntity {
         this.goalSelector.addGoal(11, new LookAtEntityGoal(this, PlayerEntity.class, 10.0F));
         this.fleeWolfGoal = new RabbitEntity.FleeEntityGoal<>(this, WolfEntity.class, 16.0F, 1.33, 1.33);
         this.goalSelector.addGoal(4, this.fleeWolfGoal);
-        this.setSpeed(0.0);
     }
 
     @Override

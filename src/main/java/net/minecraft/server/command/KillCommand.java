@@ -25,13 +25,13 @@ public class KillCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length == 0) {
             PlayerEntity playerEntity = asPlayer(commandSource);
             playerEntity.discard();
             sendSuccess(commandSource, this, "commands.kill.successful", playerEntity.getDisplayName());
         } else {
-            Entity entity = parseEntity(commandSource, strings[0]);
+            Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
             entity.discard();
             sendSuccess(commandSource, this, "commands.kill.successful", entity.getDisplayName());
         }
@@ -43,8 +43,8 @@ public class KillCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 }
 

@@ -34,12 +34,16 @@ import net.minecraft.world.World;
 public class PigEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
     private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.CARROT, Items.POTATO, Items.BEETROOT);
-    private final PlayerControlGoal playerControlGoal;
+    private PlayerControlGoal playerControlGoal;
 
     public PigEntity(World world) {
         super(world);
         this.setSize(0.9F, 0.9F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.25));
         this.goalSelector.addGoal(2, this.playerControlGoal = new PlayerControlGoal(this, 0.3F));

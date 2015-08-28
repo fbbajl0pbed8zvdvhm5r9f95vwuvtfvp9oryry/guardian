@@ -8,6 +8,7 @@ import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
@@ -33,7 +34,7 @@ public class SummonCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.summon.usage");
         }
@@ -116,7 +117,7 @@ public class SummonCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, Entities.getKeys());
         } else {

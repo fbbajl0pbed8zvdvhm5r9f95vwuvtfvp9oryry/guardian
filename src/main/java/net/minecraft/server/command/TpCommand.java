@@ -30,7 +30,7 @@ public class TpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.tp.usage");
         }
@@ -40,12 +40,12 @@ public class TpCommand extends AbstractCommand {
         if (strings.length != 2 && strings.length != 4 && strings.length != 6) {
             entity2 = asPlayer(commandSource);
         } else {
-            entity2 = parseEntity(commandSource, strings[0]);
+            entity2 = parseEntity(minecraftServer, commandSource, strings[0]);
             i = 1;
         }
 
         if (strings.length == 1 || strings.length == 2) {
-            Entity entity3 = parseEntity(commandSource, strings[strings.length - 1]);
+            Entity entity3 = parseEntity(minecraftServer, commandSource, strings[strings.length - 1]);
             if (entity3.world != entity2.world) {
                 throw new CommandException("commands.tp.notSameDimension");
             }
@@ -136,8 +136,8 @@ public class TpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length != 1 && strings.length != 2 ? null : suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length != 1 && strings.length != 2 ? null : suggestMatching(strings, minecraftServer.getPlayerNames());
     }
 
     @Override

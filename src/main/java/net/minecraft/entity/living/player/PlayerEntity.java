@@ -665,7 +665,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 119);
+        nbtCompound.putInt("DataVersion", 120);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1059,7 +1059,6 @@ public abstract class PlayerEntity extends LivingEntity {
     public void doSweepAttackEffect() {
         double d = -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F);
         double e = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
-        System.out.println("lasdjfhlsdhjflsdij");
         if (this.world instanceof ServerWorld) {
             ((ServerWorld)this.world).addParticle(ParticleType.SWEEP_ATTACK, this.x + d * 1.0, this.y + this.height * 0.5, this.z + e * 1.0, 0, d, 0.0, e, 0.0);
         }

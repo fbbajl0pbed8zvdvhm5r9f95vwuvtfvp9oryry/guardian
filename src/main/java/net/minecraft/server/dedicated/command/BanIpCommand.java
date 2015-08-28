@@ -30,8 +30,8 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public boolean canUse(CommandSource commandSource) {
-        return MinecraftServer.getInstance().getPlayerManager().getIpBans().isEnabled() && super.canUse(commandSource);
+    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
+        return minecraftServer.getPlayerManager().getIpBans().isEnabled() && super.canUse(minecraftServer, commandSource);
     }
 
     @Override
@@ -40,19 +40,19 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length >= 1 && strings[0].length() > 1) {
             Text text = strings.length >= 2 ? parseText(commandSource, strings, 1) : null;
             Matcher matcher = REGEX_PATTERN.matcher(strings[0]);
             if (matcher.matches()) {
-                this.banIp(commandSource, strings[0], text == null ? null : text.getString());
+                this.banIp(minecraftServer, commandSource, strings[0], text == null ? null : text.getString());
             } else {
-                ServerPlayerEntity serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(strings[0]);
+                ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
                 if (serverPlayerEntity == null) {
                     throw new PlayerNotFoundException("commands.banip.invalid");
                 }
 
-                this.banIp(commandSource, serverPlayerEntity.getIp(), text == null ? null : text.getString());
+                this.banIp(minecraftServer, commandSource, serverPlayerEntity.getIp(), text == null ? null : text.getString());
             }
         } else {
             throw new IncorrectUsageException("commands.banip.usage");
@@ -60,14 +60,14 @@ public class BanIpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 
-    protected void banIp(CommandSource commandSource, String string, String string2) {
+    protected void banIp(MinecraftServer minecraftServer, CommandSource commandSource, String string, String string2) {
         IpBanEntry ipBanEntry = new IpBanEntry(string, null, commandSource.getName(), null, string2);
-        MinecraftServer.getInstance().getPlayerManager().getIpBans().add(ipBanEntry);
-        List<ServerPlayerEntity> list = MinecraftServer.getInstance().getPlayerManager().getAtIp(string);
+        minecraftServer.getPlayerManager().getIpBans().add(ipBanEntry);
+        List<ServerPlayerEntity> list = minecraftServer.getPlayerManager().getAtIp(string);
         String[] strings = new String[list.size()];
         int i = 0;
 

@@ -27,6 +27,10 @@ public class SilverfishEntity extends MonsterEntity {
     public SilverfishEntity(World world) {
         super(world);
         this.setSize(0.4F, 0.3F);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(3, this.wakeUpFriendsGoal = new SilverfishEntity.WakeUpFriendsGoal(this));
         this.goalSelector.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));

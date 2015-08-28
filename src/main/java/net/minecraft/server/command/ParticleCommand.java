@@ -29,7 +29,7 @@ public class ParticleCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 8) {
             throw new IncorrectUsageException("commands.particle.usage");
         }
@@ -76,7 +76,7 @@ public class ParticleCommand extends AbstractCommand {
 
         ServerPlayerEntity serverPlayerEntity;
         if (strings.length > 10) {
-            serverPlayerEntity = parsePlayer(commandSource, strings[10]);
+            serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[10]);
         } else {
             serverPlayerEntity = null;
         }
@@ -108,7 +108,7 @@ public class ParticleCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, ParticleType.getBasicTypes());
         } else if (strings.length > 1 && strings.length <= 4) {
@@ -116,7 +116,7 @@ public class ParticleCommand extends AbstractCommand {
         } else if (strings.length == 10) {
             return suggestMatching(strings, "normal", "force");
         } else {
-            return strings.length == 11 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+            return strings.length == 11 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
         }
     }
 

@@ -32,8 +32,23 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
         return i == -1 ? -1 : this.values[i];
     }
 
+    public int add(K object) {
+        int i = this.nextId();
+        this.put(object, i);
+        return i;
+    }
+
+    private int nextId() {
+        while (this.nextId < this.byId.length && this.byId[this.nextId] != null) {
+            this.nextId++;
+        }
+
+        return this.nextId++;
+    }
+
     private void grow(int i) {
-        K[] objects = this.byId;
+        K[] objects = this.keys;
+        int[] is = this.values;
         this.keys = (K[])(new Object[i]);
         this.values = new int[i];
         this.byId = (K[])(new Object[i]);
@@ -42,7 +57,7 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
 
         for (int j = 0; j < objects.length; j++) {
             if (objects[j] != null) {
-                this.put(objects[j], j);
+                this.put(objects[j], is[j]);
             }
         }
     }

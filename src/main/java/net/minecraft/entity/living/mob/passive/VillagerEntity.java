@@ -308,6 +308,11 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.setSize(0.6F, 1.8F);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+        this.setCanPickupLoot(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new FleeEntityGoal<>(this, ZombieEntity.class, 8.0F, 0.6, 0.6));
         this.goalSelector.addGoal(1, new StopFollowingCustomerGoal(this));
@@ -322,7 +327,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.goalSelector.addGoal(9, new TradeWithVillagerGoal(this));
         this.goalSelector.addGoal(9, new WanderAroundGoal(this, 0.6));
         this.goalSelector.addGoal(10, new LookAtEntityGoal(this, MobEntity.class, 8.0F));
-        this.setCanPickupLoot(true);
     }
 
     private void registerAgeDependentGoals() {

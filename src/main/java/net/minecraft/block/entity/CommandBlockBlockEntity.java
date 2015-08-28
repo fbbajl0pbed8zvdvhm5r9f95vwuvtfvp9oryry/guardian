@@ -20,6 +20,7 @@ import net.minecraft.world.World;
 public class CommandBlockBlockEntity extends BlockEntity {
     private boolean powered;
     private boolean auto;
+    private boolean conditionMet;
     private boolean synced;
     private final CommandExecutor executor = new CommandExecutor() {
         @Override
@@ -76,6 +77,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         this.executor.writeNbt(nbtCompound);
         nbtCompound.putBoolean("powered", this.isPowered());
         nbtCompound.putBoolean("auto", this.isAuto());
+        nbtCompound.putBoolean("conditionMet", this.wasConditionMet());
     }
 
     @Override
@@ -84,6 +86,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
         this.executor.readNbt(nbtCompound);
         this.setPowered(nbtCompound.getBoolean("powered"));
         this.setAuto(nbtCompound.getBoolean("auto"));
+        this.markConditionMet(nbtCompound.getBoolean("conditionMet"));
     }
 
     @Override
@@ -129,10 +132,23 @@ public class CommandBlockBlockEntity extends BlockEntity {
         if (!bl2 && bl && !this.powered && this.world != null && this.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE) {
             Block block = this.getBlock();
             if (block instanceof CommandBlock) {
-                this.world.scheduleTick(this.getPos(), block, block.getTickRate(this.world));
-                ((CommandBlock)block).runChain(this.world, this.getPos());
+                BlockPos blockPos = this.getPos();
+                CommandBlock commandBlock = (CommandBlock)block;
+                this.conditionMet = !this.isConditional() || commandBlock.isConditionMet(this.world, blockPos, this.world.getBlockState(blockPos));
+                this.world.scheduleTick(blockPos, block, block.getTickRate(this.world));
+                if (this.conditionMet) {
+                    commandBlock.runChain(this.world, blockPos);
+                }
             }
         }
+    }
+
+    public boolean wasConditionMet() {
+        return this.conditionMet;
+    }
+
+    public void markConditionMet(boolean bl) {
+        this.conditionMet = bl;
     }
 
     public boolean isSynced() {

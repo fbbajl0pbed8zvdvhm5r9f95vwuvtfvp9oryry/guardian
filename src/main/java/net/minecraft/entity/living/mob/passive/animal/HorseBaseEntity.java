@@ -116,6 +116,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.immuneToFire = false;
         this.setHasChest(false);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+        this.updateInventory();
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(1, new EscapeDangerGoal(this, 1.2));
         this.goalSelector.addGoal(1, new HorseBondWithPlayerGoal(this, 1.2));
@@ -124,7 +129,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.goalSelector.addGoal(6, new WanderAroundGoal(this, 0.7));
         this.goalSelector.addGoal(7, new LookAtEntityGoal(this, PlayerEntity.class, 6.0F));
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
-        this.updateInventory();
     }
 
     @Override

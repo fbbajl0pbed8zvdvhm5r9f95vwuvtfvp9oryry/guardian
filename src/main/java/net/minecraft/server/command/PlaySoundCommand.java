@@ -27,14 +27,14 @@ public class PlaySoundCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException(this.getUsage(commandSource));
         }
 
         int i = 0;
         String string = strings[i++];
-        ServerPlayerEntity serverPlayerEntity = parsePlayer(commandSource, strings[i++]);
+        ServerPlayerEntity serverPlayerEntity = parsePlayer(minecraftServer, commandSource, strings[i++]);
         Vec3d vec3d = commandSource.getCommandSourcePos();
         double d = vec3d.x;
         if (strings.length > i) {
@@ -91,9 +91,9 @@ public class PlaySoundCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 2) {
-            return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : null;
         }

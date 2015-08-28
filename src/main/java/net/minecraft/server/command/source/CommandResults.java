@@ -5,6 +5,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.exception.EntityNotFoundException;
 import net.minecraft.text.Text;
@@ -18,7 +19,7 @@ public class CommandResults {
     private String[] lastSourceByType = EMPTY;
     private String[] lastObjectiveByType = EMPTY;
 
-    public void add(final CommandSource commandSource, CommandResults.Type type, int i) {
+    public void add(MinecraftServer minecraftServer, final CommandSource commandSource, CommandResults.Type type, int i) {
         String string = this.lastSourceByType[type.getId()];
         if (string != null) {
             CommandSource commandSource2 = new CommandSource() {
@@ -75,7 +76,7 @@ public class CommandResults {
 
             String string2;
             try {
-                string2 = AbstractCommand.parseEntityName(commandSource2, string);
+                string2 = AbstractCommand.parseEntityName(minecraftServer, commandSource2, string);
             } catch (EntityNotFoundException entityNotFoundException) {
                 return;
             }

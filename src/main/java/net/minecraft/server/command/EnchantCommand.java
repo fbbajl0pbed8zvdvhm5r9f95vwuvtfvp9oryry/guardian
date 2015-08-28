@@ -30,12 +30,12 @@ public class EnchantCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.enchant.usage");
         }
 
-        PlayerEntity playerEntity = parsePlayer(commandSource, strings[0]);
+        PlayerEntity playerEntity = parsePlayer(minecraftServer, commandSource, strings[0]);
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
 
         Enchantment enchantment;
@@ -86,16 +86,12 @@ public class EnchantCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, this.getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length == 2 ? suggestMatching(strings, Enchantment.REGISTRY.keySet()) : null;
         }
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
     }
 
     @Override

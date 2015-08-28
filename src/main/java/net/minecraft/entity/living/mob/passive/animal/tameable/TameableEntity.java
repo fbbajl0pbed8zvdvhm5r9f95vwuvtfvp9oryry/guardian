@@ -22,7 +22,7 @@ import net.minecraft.world.World;
 public abstract class TameableEntity extends AnimalEntity implements Tameable {
     protected static final DataAttribute<Byte> TAMEABLE_FLAGS = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.BYTE);
     protected static final DataAttribute<Optional<UUID>> OWNER_UUID = SyncedData.registerSerializer(TameableEntity.class, DataSerializers.UUID);
-    protected SitGoal sitGoal = new SitGoal(this);
+    protected SitGoal sitGoal;
 
     public TameableEntity(World world) {
         super(world);

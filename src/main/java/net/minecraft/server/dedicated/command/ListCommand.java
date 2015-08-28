@@ -25,12 +25,10 @@ public class ListCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        int i = MinecraftServer.getInstance().getPlayerCount();
-        commandSource.sendMessage(new TranslatableText("commands.players.list", i, MinecraftServer.getInstance().getMaxPlayerCount()));
-        commandSource.sendMessage(
-            new LiteralText(MinecraftServer.getInstance().getPlayerManager().listNames(strings.length > 0 && "uuids".equalsIgnoreCase(strings[0])))
-        );
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        int i = minecraftServer.getPlayerCount();
+        commandSource.sendMessage(new TranslatableText("commands.players.list", i, minecraftServer.getMaxPlayerCount()));
+        commandSource.sendMessage(new LiteralText(minecraftServer.getPlayerManager().listNames(strings.length > 0 && "uuids".equalsIgnoreCase(strings[0]))));
         commandSource.addResult(CommandResults.Type.QUERY_RESULT, i);
     }
 }

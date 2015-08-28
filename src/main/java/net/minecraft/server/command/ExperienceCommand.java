@@ -26,7 +26,7 @@ public class ExperienceCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.xp.usage");
         }
@@ -43,7 +43,7 @@ public class ExperienceCommand extends AbstractCommand {
             i *= -1;
         }
 
-        PlayerEntity playerEntity = strings.length > 1 ? parsePlayer(commandSource, strings[1]) : asPlayer(commandSource);
+        PlayerEntity playerEntity = strings.length > 1 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
         if (bl) {
             commandSource.addResult(CommandResults.Type.QUERY_RESULT, playerEntity.xpLevel);
             if (bl2) {
@@ -65,12 +65,8 @@ public class ExperienceCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 2 ? suggestMatching(strings, this.getPlayerNames()) : null;
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 2 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 
     @Override

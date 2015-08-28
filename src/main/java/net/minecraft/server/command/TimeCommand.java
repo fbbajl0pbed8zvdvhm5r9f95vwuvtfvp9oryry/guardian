@@ -26,7 +26,7 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length > 1) {
             if (strings[0].equals("set")) {
                 int i;
@@ -38,14 +38,14 @@ public class TimeCommand extends AbstractCommand {
                     i = parseInt(strings[1], 0);
                 }
 
-                this.setTimeOfDay(commandSource, i);
+                this.setTimeOfDay(minecraftServer, i);
                 sendSuccess(commandSource, this, "commands.time.set", i);
                 return;
             }
 
             if (strings[0].equals("add")) {
                 int l = parseInt(strings[1], 0);
-                this.addToTimeOfDay(commandSource, l);
+                this.addToTimeOfDay(minecraftServer, l);
                 sendSuccess(commandSource, this, "commands.time.added", l);
                 return;
             }
@@ -71,7 +71,7 @@ public class TimeCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "set", "add", "query");
         } else if (strings.length == 2 && strings[0].equals("set")) {
@@ -81,15 +81,15 @@ public class TimeCommand extends AbstractCommand {
         }
     }
 
-    protected void setTimeOfDay(CommandSource commandSource, int i) {
-        for (int j = 0; j < MinecraftServer.getInstance().worlds.length; j++) {
-            MinecraftServer.getInstance().worlds[j].setTimeOfDay(i);
+    protected void setTimeOfDay(MinecraftServer minecraftServer, int i) {
+        for (int j = 0; j < minecraftServer.worlds.length; j++) {
+            minecraftServer.worlds[j].setTimeOfDay(i);
         }
     }
 
-    protected void addToTimeOfDay(CommandSource commandSource, int i) {
-        for (int j = 0; j < MinecraftServer.getInstance().worlds.length; j++) {
-            ServerWorld serverWorld = MinecraftServer.getInstance().worlds[j];
+    protected void addToTimeOfDay(MinecraftServer minecraftServer, int i) {
+        for (int j = 0; j < minecraftServer.worlds.length; j++) {
+            ServerWorld serverWorld = minecraftServer.worlds[j];
             serverWorld.setTimeOfDay(serverWorld.getTimeOfDay() + i);
         }
     }

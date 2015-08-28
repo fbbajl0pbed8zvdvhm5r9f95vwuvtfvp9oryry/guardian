@@ -26,9 +26,8 @@ public class DeOpCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length == 1 && strings[0].length() > 0) {
-            MinecraftServer minecraftServer = MinecraftServer.getInstance();
             GameProfile gameProfile = minecraftServer.getPlayerManager().getOps().getProfile(strings[0]);
             if (gameProfile == null) {
                 throw new CommandException("commands.deop.failed", strings[0]);
@@ -42,8 +41,8 @@ public class DeOpCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerManager().getOpNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getOpNames()) : null;
     }
 }
 

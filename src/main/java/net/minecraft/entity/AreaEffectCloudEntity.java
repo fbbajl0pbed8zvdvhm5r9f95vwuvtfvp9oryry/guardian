@@ -40,13 +40,12 @@ public class AreaEffectCloudEntity extends Entity {
     public AreaEffectCloudEntity(World world) {
         super(world);
         this.noClip = true;
+        this.immuneToFire = true;
         this.setRadius(3.0F);
     }
 
     public AreaEffectCloudEntity(World world, double d, double e, double f) {
-        super(world);
-        this.noClip = true;
-        this.setRadius(3.0F);
+        this(world);
         this.setPosition(d, e, f);
     }
 

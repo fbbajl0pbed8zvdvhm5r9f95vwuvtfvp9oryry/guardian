@@ -91,6 +91,13 @@ public abstract class MobEntity extends LivingEntity {
         for (int j = 0; j < this.handDropChances.length; j++) {
             this.handDropChances[j] = 0.085F;
         }
+
+        if (world != null && !world.isClient) {
+            this.initGoals();
+        }
+    }
+
+    protected void initGoals() {
     }
 
     @Override

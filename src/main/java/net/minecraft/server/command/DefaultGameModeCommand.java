@@ -20,21 +20,20 @@ public class DefaultGameModeCommand extends GameModeCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.defaultgamemode.usage");
         }
 
         WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
-        this.setDefault(gameMode);
+        this.setDefault(gameMode, minecraftServer);
         sendSuccess(commandSource, this, "commands.defaultgamemode.success", new TranslatableText("gameMode." + gameMode.getKey()));
     }
 
-    protected void setDefault(WorldSettings.GameMode gameMode) {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+    protected void setDefault(WorldSettings.GameMode gameMode, MinecraftServer minecraftServer) {
         minecraftServer.setDefaultGameMode(gameMode);
         if (minecraftServer.shouldForceGameMode()) {
-            for (ServerPlayerEntity serverPlayerEntity : MinecraftServer.getInstance().getPlayerManager().getAll()) {
+            for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
                 serverPlayerEntity.setGameMode(gameMode);
                 serverPlayerEntity.fallDistance = 0.0F;
             }

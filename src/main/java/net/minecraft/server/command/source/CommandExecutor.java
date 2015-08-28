@@ -144,7 +144,7 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public void addResult(CommandResults.Type type, int i) {
-        this.results.add(this, type, i);
+        this.results.add(MinecraftServer.getInstance(), this, type, i);
     }
 
     public abstract void markDirty();

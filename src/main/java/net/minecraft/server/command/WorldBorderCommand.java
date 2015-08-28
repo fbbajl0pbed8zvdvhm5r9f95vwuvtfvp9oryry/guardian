@@ -28,12 +28,12 @@ public class WorldBorderCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.worldborder.usage");
         }
 
-        WorldBorder worldBorder = this.getWorldBorder();
+        WorldBorder worldBorder = this.getWorldBorder(minecraftServer);
         if (strings[0].equals("set")) {
             if (strings.length != 2 && strings.length != 3) {
                 throw new IncorrectUsageException("commands.worldborder.set.usage");
@@ -168,12 +168,12 @@ public class WorldBorderCommand extends AbstractCommand {
         }
     }
 
-    protected WorldBorder getWorldBorder() {
-        return MinecraftServer.getInstance().worlds[0].getWorldBorder();
+    protected WorldBorder getWorldBorder(MinecraftServer minecraftServer) {
+        return minecraftServer.worlds[0].getWorldBorder();
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "set", "center", "damage", "warning", "add", "get");
         } else if (strings.length == 2 && strings[0].equals("damage")) {

@@ -59,6 +59,12 @@ public class GuardianEntity extends MonsterEntity {
         super(world);
         this.xpDrop = 10;
         this.setSize(0.85F, 0.85F);
+        this.movementControl = new GuardianEntity.GuardianMovementControl(this);
+        this.prevTailAngle = this.tailAngle = this.random.nextFloat();
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(4, new GuardianEntity.GuardianAttackEntityGoal(this));
         WanderThroughVillageGoal wanderThroughVillageGoal;
         this.goalSelector.addGoal(5, wanderThroughVillageGoal = new WanderThroughVillageGoal(this, 1.0));
@@ -69,8 +75,6 @@ public class GuardianEntity extends MonsterEntity {
         this.wanderGoal.setControls(3);
         wanderThroughVillageGoal.setControls(3);
         this.targetSelector.addGoal(1, new ActiveTargetGoal<>(this, LivingEntity.class, 10, true, false, new GuardianEntity.GuardianTargetValidator(this)));
-        this.movementControl = new GuardianEntity.GuardianMovementControl(this);
-        this.prevTailAngle = this.tailAngle = this.random.nextFloat();
     }
 
     @Override

@@ -30,8 +30,8 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        ServerPlayerEntity serverPlayerEntity = strings.length == 0 ? asPlayer(commandSource) : parsePlayer(commandSource, strings[0]);
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
+        ServerPlayerEntity serverPlayerEntity = strings.length == 0 ? asPlayer(commandSource) : parsePlayer(minecraftServer, commandSource, strings[0]);
         Item item = strings.length >= 2 ? parseItem(commandSource, strings[1]) : null;
         int i = strings.length >= 3 ? parseInt(strings[2], -1) : -1;
         int j = strings.length >= 4 ? parseInt(strings[3], -1) : -1;
@@ -67,16 +67,12 @@ public class ClearCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
-            return suggestMatching(strings, this.getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : null;
         }
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
     }
 
     @Override

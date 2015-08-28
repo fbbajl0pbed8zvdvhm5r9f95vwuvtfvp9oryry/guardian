@@ -12,6 +12,7 @@ import net.minecraft.entity.ai.goal.FollowOwnerGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.OcelotSitOnBlockGoal;
 import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
+import net.minecraft.entity.ai.goal.SitGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
@@ -45,8 +46,12 @@ public class OcelotEntity extends TameableEntity {
         super(world);
         this.setSize(0.6F, 0.7F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
-        this.goalSelector.addGoal(2, this.sitGoal);
+        this.goalSelector.addGoal(2, this.sitGoal = new SitGoal(this));
         this.goalSelector.addGoal(3, this.temptGoal = new TemptGoal(this, 0.6, Items.FISH, true));
         this.goalSelector.addGoal(5, new FollowOwnerGoal(this, 1.0, 10.0F, 5.0F));
         this.goalSelector.addGoal(6, new OcelotSitOnBlockGoal(this, 0.8));

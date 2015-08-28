@@ -250,7 +250,6 @@ public class ResourcePacks {
         private final File file;
         private ResourcePack pack;
         private ResourcePackMetadata metadata;
-        private BufferedImage icon;
         private Identifier iconLocation;
 
         private Entry(File file) {
@@ -260,22 +259,27 @@ public class ResourcePacks {
         public void load() throws IOException {
             this.pack = this.file.isDirectory() ? new DirectoryResourcePack(this.file) : new ZippedResourcePack(this.file);
             this.metadata = this.pack.getMetadataSection(ResourcePacks.this.metadataSerializers, "pack");
-
-            try {
-                this.icon = this.pack.getIcon();
-            } catch (IOException var2) {
-            }
-
-            if (this.icon == null) {
-                this.icon = ResourcePacks.this.defaultPack.getIcon();
-            }
-
             this.close();
         }
 
         public void bindIconTexture(TextureManager textureManager) {
+            BufferedImage bufferedImage = null;
+
+            try {
+                bufferedImage = this.pack.getIcon();
+            } catch (IOException var5) {
+            }
+
+            if (bufferedImage == null) {
+                try {
+                    bufferedImage = ResourcePacks.this.defaultPack.getIcon();
+                } catch (IOException iOException) {
+                    throw new Error("Couldn't bind resource pack icon", iOException);
+                }
+            }
+
             if (this.iconLocation == null) {
-                this.iconLocation = textureManager.register("texturepackicon", new DynamicTexture(this.icon));
+                this.iconLocation = textureManager.register("texturepackicon", new DynamicTexture(bufferedImage));
             }
 
             textureManager.bind(this.iconLocation);

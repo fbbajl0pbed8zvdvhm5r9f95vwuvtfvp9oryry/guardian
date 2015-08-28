@@ -42,7 +42,7 @@ public class ReplaceItemCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 1) {
             throw new IncorrectUsageException("commands.replaceitem.usage");
         }
@@ -117,7 +117,7 @@ public class ReplaceItemCommand extends AbstractCommand {
                 inventory.setItem(k, itemStack);
             }
         } else {
-            Entity entity = parseEntity(commandSource, strings[1]);
+            Entity entity = parseEntity(minecraftServer, commandSource, strings[1]);
             commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, 0);
             if (entity instanceof PlayerEntity) {
                 ((PlayerEntity)entity).playerMenu.updateListeners();
@@ -145,11 +145,11 @@ public class ReplaceItemCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "entity", "block");
         } else if (strings.length == 2 && strings[0].equals("entity")) {
-            return suggestMatching(strings, this.getPlayerNames());
+            return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else if (strings.length >= 2 && strings.length <= 4 && strings[0].equals("block")) {
             return suggestCoordinate(strings, 1, blockPos);
         } else if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
@@ -159,10 +159,6 @@ public class ReplaceItemCommand extends AbstractCommand {
         } else {
             return suggestMatching(strings, SLOTS_BY_ID.keySet());
         }
-    }
-
-    protected String[] getPlayerNames() {
-        return MinecraftServer.getInstance().getPlayerNames();
     }
 
     @Override

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.Map.Entry;
 import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
 import net.minecraft.server.command.Command;
 import net.minecraft.server.command.TargetSelector;
@@ -21,7 +22,7 @@ import net.minecraft.util.math.BlockPos;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class CommandRegistry implements CommandHandler {
+public abstract class CommandRegistry implements CommandHandler {
     private static final Logger LOGGER = LogManager.getLogger();
     private final Map<String, Command> commandsByName = Maps.newHashMap();
     private final Set<Command> commands = Sets.newHashSet();
@@ -43,7 +44,7 @@ public class CommandRegistry implements CommandHandler {
             TranslatableText translatableText = new TranslatableText("commands.generic.notFound");
             translatableText.getStyle().setColor(Formatting.RED);
             commandSource.sendMessage(translatableText);
-        } else if (command.canUse(commandSource)) {
+        } else if (command.canUse(this.getServer(), commandSource)) {
             if (i > -1) {
                 List<Entity> list = TargetSelector.select(commandSource, strings[i], Entity.class);
                 String string3 = strings[i];
@@ -75,7 +76,7 @@ public class CommandRegistry implements CommandHandler {
 
     protected boolean run(CommandSource commandSource, String[] strings, Command command, String string) {
         try {
-            command.run(commandSource, strings);
+            command.run(this.getServer(), commandSource, strings);
             return true;
         } catch (IncorrectUsageException incorrectUsageException) {
             TranslatableText translatableText = new TranslatableText(
@@ -96,6 +97,8 @@ public class CommandRegistry implements CommandHandler {
 
         return false;
     }
+
+    protected abstract MinecraftServer getServer();
 
     public Command register(Command command) {
         this.commandsByName.put(command.getName(), command);
@@ -125,7 +128,7 @@ public class CommandRegistry implements CommandHandler {
             List<String> list = Lists.newArrayList();
 
             for (Entry<String, Command> entry : this.commandsByName.entrySet()) {
-                if (AbstractCommand.doesStringStartWith(string2, entry.getKey()) && entry.getValue().canUse(commandSource)) {
+                if (AbstractCommand.doesStringStartWith(string2, entry.getKey()) && entry.getValue().canUse(this.getServer(), commandSource)) {
                     list.add(entry.getKey());
                 }
             }
@@ -134,8 +137,8 @@ public class CommandRegistry implements CommandHandler {
         } else {
             if (strings.length > 1) {
                 Command command = this.commandsByName.get(string2);
-                if (command != null && command.canUse(commandSource)) {
-                    return command.getSuggestions(commandSource, getCommandArgs(strings), blockPos);
+                if (command != null && command.canUse(this.getServer(), commandSource)) {
+                    return command.getSuggestions(this.getServer(), commandSource, getCommandArgs(strings), blockPos);
                 }
             }
 
@@ -148,7 +151,7 @@ public class CommandRegistry implements CommandHandler {
         List<Command> list = Lists.newArrayList();
 
         for (Command command : this.commands) {
-            if (command.canUse(commandSource)) {
+            if (command.canUse(this.getServer(), commandSource)) {
                 list.add(command);
             }
         }

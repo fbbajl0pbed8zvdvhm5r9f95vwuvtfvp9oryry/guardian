@@ -50,8 +50,12 @@ public class CommandBlock extends BlockWithBlockEntity {
                 if (bl && !bl2) {
                     commandBlockBlockEntity.setPowered(true);
                     if (commandBlockBlockEntity.getMode() != CommandBlockBlockEntity.Mode.SEQUENCE && !bl3) {
+                        boolean bl4 = !commandBlockBlockEntity.isConditional() || this.isConditionMet(world, blockPos, blockState);
+                        commandBlockBlockEntity.markConditionMet(bl4);
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        this.runChain(world, blockPos);
+                        if (bl4) {
+                            this.runChain(world, blockPos);
+                        }
                     }
                 } else if (!bl && bl2) {
                     commandBlockBlockEntity.setPowered(false);
@@ -69,15 +73,8 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandExecutor commandExecutor = commandBlockBlockEntity.getCommandExecutor();
                 boolean bl = !StringUtils.isStringEmpty(commandExecutor.getCommand());
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
-                boolean bl3;
-                if (!commandBlockBlockEntity.isConditional()) {
-                    bl3 = true;
-                } else {
-                    Direction direction = blockState.get(FACING);
-                    BlockEntity blockEntity2 = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
-                    bl3 = blockEntity2 instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity2).getCommandExecutor().getSuccessCount() > 0;
-                }
-
+                boolean bl2 = !commandBlockBlockEntity.isConditional() || this.isConditionMet(world, blockPos, blockState);
+                boolean bl3 = commandBlockBlockEntity.wasConditionMet();
                 if (!bl3 || !bl) {
                     commandExecutor.setSuccessCount(0);
                 }
@@ -93,15 +90,22 @@ public class CommandBlock extends BlockWithBlockEntity {
 
                     if (mode == CommandBlockBlockEntity.Mode.AUTO) {
                         world.scheduleTick(blockPos, this, this.getTickRate(world));
-                        if (bl3) {
+                        if (bl2) {
                             this.runChain(world, blockPos);
                         }
                     }
                 }
 
+                commandBlockBlockEntity.markConditionMet(bl2);
                 world.updateNeighborComparators(blockPos, this);
             }
         }
+    }
+
+    public boolean isConditionMet(World world, BlockPos blockPos, BlockState blockState) {
+        Direction direction = blockState.get(FACING);
+        BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction.getOpposite()));
+        return blockEntity instanceof CommandBlockBlockEntity && ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() > 0;
     }
 
     @Override

@@ -32,7 +32,7 @@ public class AchievementCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.achievement.usage");
         }
@@ -42,7 +42,7 @@ public class AchievementCommand extends AbstractCommand {
             throw new CommandException("commands.achievement.unknownAchievement", strings[1]);
         }
 
-        final ServerPlayerEntity serverPlayerEntity = strings.length >= 3 ? parsePlayer(commandSource, strings[2]) : asPlayer(commandSource);
+        final ServerPlayerEntity serverPlayerEntity = strings.length >= 3 ? parsePlayer(minecraftServer, commandSource, strings[2]) : asPlayer(commandSource);
         boolean bl = strings[0].equalsIgnoreCase("give");
         boolean bl2 = strings[0].equalsIgnoreCase("take");
         if (bl || bl2) {
@@ -103,7 +103,7 @@ public class AchievementCommand extends AbstractCommand {
                             }
 
                             if (!bl3) {
-                                for (AchievementStat var23 = achievementStat5; var23 != null; var23 = var23.parent) {
+                                for (AchievementStat var24 = achievementStat5; var24 != null; var24 = var24.parent) {
                                     list3.remove(achievementStat5);
                                 }
                             }
@@ -127,13 +127,13 @@ public class AchievementCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         if (strings.length == 1) {
             return suggestMatching(strings, "give", "take");
         }
 
         if (strings.length != 2) {
-            return strings.length == 3 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+            return strings.length == 3 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
         }
 
         List<String> list = Lists.newArrayList();

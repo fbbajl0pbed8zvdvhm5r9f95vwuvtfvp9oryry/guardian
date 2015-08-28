@@ -27,18 +27,18 @@ public class MeCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length <= 0) {
             throw new IncorrectUsageException("commands.me.usage");
         }
 
         Text text = parseText(commandSource, strings, 0, !(commandSource instanceof PlayerEntity));
-        MinecraftServer.getInstance().getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", commandSource.getDisplayName(), text));
+        minecraftServer.getPlayerManager().sendSystemMessage(new TranslatableText("chat.type.emote", commandSource.getDisplayName(), text));
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames());
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return suggestMatching(strings, minecraftServer.getPlayerNames());
     }
 }
 

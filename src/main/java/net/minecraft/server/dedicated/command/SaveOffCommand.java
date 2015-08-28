@@ -18,8 +18,7 @@ public class SaveOffCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         boolean bl = false;
 
         for (int i = 0; i < minecraftServer.worlds.length; i++) {

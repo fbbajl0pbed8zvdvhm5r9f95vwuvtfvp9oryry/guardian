@@ -40,7 +40,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 6) {
             throw new IncorrectUsageException("commands.spreadplayers.usage");
         }
@@ -64,7 +64,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
                 list.addAll(list2);
             } else {
-                PlayerEntity playerEntity = MinecraftServer.getInstance().getPlayerManager().get(string);
+                PlayerEntity playerEntity = minecraftServer.getPlayerManager().get(string);
                 if (playerEntity == null) {
                     throw new PlayerNotFoundException();
                 }
@@ -233,7 +233,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return strings.length >= 1 && strings.length <= 2 ? suggestHorizontalCoordinate(strings, 0, blockPos) : null;
     }
 

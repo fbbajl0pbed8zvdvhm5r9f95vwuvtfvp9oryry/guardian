@@ -27,7 +27,7 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
     private ButtonWidget toggleConditionalButton;
     private ButtonWidget toggleRedstoneTriggeredButton;
     private boolean trackOutput;
-    private CommandBlockBlockEntity.Mode mode;
+    private CommandBlockBlockEntity.Mode mode = CommandBlockBlockEntity.Mode.REDSTONE;
     private CommandSuggestions suggestions;
     private boolean conditional;
     private boolean auto;
@@ -65,6 +65,10 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
         this.output.setEditable(false);
         this.output.setText("-");
         this.doneButton.active = false;
+        this.toggleOutputButton.active = false;
+        this.modeButton.active = false;
+        this.toggleConditionalButton.active = false;
+        this.toggleRedstoneTriggeredButton.active = false;
         this.suggestions = new CommandSuggestions(this.input, true) {
             @Override
             public BlockPos getTargetPos() {
@@ -85,6 +89,10 @@ public class CommandBlockScreen extends Screen implements CommandSuggestionsCons
         this.updateConditional();
         this.updateRedstoneTriggered();
         this.doneButton.active = true;
+        this.toggleOutputButton.active = true;
+        this.modeButton.active = true;
+        this.toggleConditionalButton.active = true;
+        this.toggleRedstoneTriggeredButton.active = true;
     }
 
     @Override

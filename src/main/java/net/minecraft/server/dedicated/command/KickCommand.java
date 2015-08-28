@@ -27,9 +27,9 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length > 0 && strings[0].length() > 1) {
-            ServerPlayerEntity serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(strings[0]);
+            ServerPlayerEntity serverPlayerEntity = minecraftServer.getPlayerManager().get(strings[0]);
             String string = "Kicked by an operator.";
             boolean bl = false;
             if (serverPlayerEntity == null) {
@@ -53,8 +53,8 @@ public class KickCommand extends AbstractCommand {
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length >= 1 ? suggestMatching(strings, MinecraftServer.getInstance().getPlayerNames()) : null;
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
+        return strings.length >= 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
     }
 }
 

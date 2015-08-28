@@ -38,6 +38,10 @@ public class SpiderEntity extends MonsterEntity {
     public SpiderEntity(World world) {
         super(world);
         this.setSize(1.4F, 0.9F);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
         this.goalSelector.addGoal(4, new SpiderEntity.SpiderAttackGoal(this, PlayerEntity.class));

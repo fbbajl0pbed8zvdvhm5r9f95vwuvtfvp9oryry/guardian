@@ -70,12 +70,12 @@ public abstract class AbstractCommand implements Command {
     }
 
     @Override
-    public boolean canUse(CommandSource commandSource) {
+    public boolean canUse(MinecraftServer minecraftServer, CommandSource commandSource) {
         return commandSource.canUseCommand(this.getRequiredPermissionLevel(), this.getName());
     }
 
     @Override
-    public List<String> getSuggestions(CommandSource commandSource, String[] strings, BlockPos blockPos) {
+    public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
         return null;
     }
 
@@ -176,17 +176,17 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static ServerPlayerEntity parsePlayer(CommandSource commandSource, String string) throws PlayerNotFoundException {
+    public static ServerPlayerEntity parsePlayer(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws PlayerNotFoundException {
         ServerPlayerEntity serverPlayerEntity = TargetSelector.selectFirstPlayer(commandSource, string);
         if (serverPlayerEntity == null) {
             try {
-                serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(UUID.fromString(string));
-            } catch (IllegalArgumentException var4) {
+                serverPlayerEntity = minecraftServer.getPlayerManager().get(UUID.fromString(string));
+            } catch (IllegalArgumentException var5) {
             }
         }
 
         if (serverPlayerEntity == null) {
-            serverPlayerEntity = MinecraftServer.getInstance().getPlayerManager().get(string);
+            serverPlayerEntity = minecraftServer.getPlayerManager().get(string);
         }
 
         if (serverPlayerEntity == null) {
@@ -196,13 +196,12 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static Entity parseEntity(CommandSource commandSource, String string) throws EntityNotFoundException {
-        return parseEntity(commandSource, string, Entity.class);
+    public static Entity parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
+        return parseEntity(minecraftServer, commandSource, string, Entity.class);
     }
 
-    public static <T extends Entity> T parseEntity(CommandSource commandSource, String string, Class<? extends T> class_) throws EntityNotFoundException {
+    public static <T extends Entity> T parseEntity(MinecraftServer minecraftServer, CommandSource commandSource, String string, Class<? extends T> class_) throws EntityNotFoundException {
         Entity entity = TargetSelector.selectFirst(commandSource, string, class_);
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
         if (entity == null) {
             entity = minecraftServer.getPlayerManager().get(string);
         }
@@ -226,15 +225,15 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static List<Entity> parseEntities(CommandSource commandSource, String string) throws EntityNotFoundException {
+    public static List<Entity> parseEntities(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
         return TargetSelector.isValid(string)
             ? TargetSelector.select(commandSource, string, Entity.class)
-            : Lists.newArrayList(parseEntity(commandSource, string));
+            : Lists.newArrayList(parseEntity(minecraftServer, commandSource, string));
     }
 
-    public static String parsePlayerName(CommandSource commandSource, String string) throws PlayerNotFoundException {
+    public static String parsePlayerName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws PlayerNotFoundException {
         try {
-            return parsePlayer(commandSource, string).getName();
+            return parsePlayer(minecraftServer, commandSource, string).getName();
         } catch (PlayerNotFoundException playerNotFoundException) {
             if (TargetSelector.isValid(string)) {
                 throw playerNotFoundException;
@@ -244,12 +243,12 @@ public abstract class AbstractCommand implements Command {
         }
     }
 
-    public static String parseEntityName(CommandSource commandSource, String string) throws EntityNotFoundException {
+    public static String parseEntityName(MinecraftServer minecraftServer, CommandSource commandSource, String string) throws EntityNotFoundException {
         try {
-            return parsePlayer(commandSource, string).getName();
+            return parsePlayer(minecraftServer, commandSource, string).getName();
         } catch (PlayerNotFoundException playerNotFoundException) {
             try {
-                return parseEntity(commandSource, string).getUuid().toString();
+                return parseEntity(minecraftServer, commandSource, string).getUuid().toString();
             } catch (EntityNotFoundException entityNotFoundException) {
                 if (TargetSelector.isValid(string)) {
                     throw entityNotFoundException;

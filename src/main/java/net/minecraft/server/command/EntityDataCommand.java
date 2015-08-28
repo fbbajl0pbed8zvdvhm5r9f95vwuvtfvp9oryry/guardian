@@ -6,6 +6,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
@@ -27,12 +28,12 @@ public class EntityDataCommand extends AbstractCommand {
     }
 
     @Override
-    public void run(CommandSource commandSource, String[] strings) throws CommandException {
+    public void run(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings) throws CommandException {
         if (strings.length < 2) {
             throw new IncorrectUsageException("commands.entitydata.usage");
         }
 
-        Entity entity = parseEntity(commandSource, strings[0]);
+        Entity entity = parseEntity(minecraftServer, commandSource, strings[0]);
         if (entity instanceof PlayerEntity) {
             throw new CommandException("commands.entitydata.noPlayers", entity.getDisplayName());
         }

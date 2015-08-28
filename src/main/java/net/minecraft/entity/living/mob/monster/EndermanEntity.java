@@ -59,6 +59,10 @@ public class EndermanEntity extends MonsterEntity {
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+    }
+
+    @Override
+    protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
