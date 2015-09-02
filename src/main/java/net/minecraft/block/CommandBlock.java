@@ -75,17 +75,16 @@ public class CommandBlock extends BlockWithBlockEntity {
                 CommandBlockBlockEntity.Mode mode = commandBlockBlockEntity.getMode();
                 boolean bl2 = !commandBlockBlockEntity.isConditional() || this.isConditionMet(world, blockPos, blockState);
                 boolean bl3 = commandBlockBlockEntity.wasConditionMet();
-                if (!bl3 || !bl) {
-                    commandExecutor.setSuccessCount(0);
-                }
-
+                boolean bl4 = false;
                 if (mode != CommandBlockBlockEntity.Mode.SEQUENCE && bl3 && bl) {
                     commandExecutor.run(world);
+                    bl4 = true;
                 }
 
                 if (commandBlockBlockEntity.isPowered() || commandBlockBlockEntity.isAuto()) {
                     if (mode == CommandBlockBlockEntity.Mode.SEQUENCE && bl2 && bl) {
                         commandExecutor.run(world);
+                        bl4 = true;
                     }
 
                     if (mode == CommandBlockBlockEntity.Mode.AUTO) {
@@ -94,6 +93,10 @@ public class CommandBlock extends BlockWithBlockEntity {
                             this.runChain(world, blockPos);
                         }
                     }
+                }
+
+                if (!bl4) {
+                    commandExecutor.setSuccessCount(0);
                 }
 
                 commandBlockBlockEntity.markConditionMet(bl2);

@@ -1157,7 +1157,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             string = nbtCompound.getString("OwnerUUID");
         } else {
             String string2 = nbtCompound.getString("Owner");
-            string = UserConverter.convertMobOwner(string2);
+            string = UserConverter.convertMobOwner(this.getServer(), string2);
         }
 
         if (!string.isEmpty()) {

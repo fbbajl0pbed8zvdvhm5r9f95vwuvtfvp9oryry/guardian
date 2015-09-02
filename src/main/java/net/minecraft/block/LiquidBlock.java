@@ -132,38 +132,45 @@ public abstract class LiquidBlock extends Block {
     }
 
     protected Vec3d getFlow(WorldView worldView, BlockPos blockPos) {
-        Vec3d vec3d = new Vec3d(0.0, 0.0, 0.0);
+        double d = 0.0;
+        double e = 0.0;
+        double f = 0.0;
         int i = this.getLiquidDepth(worldView, blockPos);
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            BlockPos blockPos2 = blockPos.offset(direction);
-            int j = this.getLiquidDepth(worldView, blockPos2);
+            pooledMutable.m_68908930(blockPos).m_12314202(direction);
+            int j = this.getLiquidDepth(worldView, pooledMutable);
             if (j < 0) {
-                if (!worldView.getBlockState(blockPos2).getBlock().getMaterial().blocksMovement()) {
-                    j = this.getLiquidDepth(worldView, blockPos2.down());
+                if (!worldView.getBlockState(pooledMutable).getBlock().getMaterial().blocksMovement()) {
+                    j = this.getLiquidDepth(worldView, pooledMutable.down());
                     if (j >= 0) {
                         int k = j - (i - 8);
-                        vec3d = vec3d.add(
-                            (blockPos2.getX() - blockPos.getX()) * k, (blockPos2.getY() - blockPos.getY()) * k, (blockPos2.getZ() - blockPos.getZ()) * k
-                        );
+                        d += direction.getOffsetX() * k;
+                        e += direction.getOffsetY() * k;
+                        f += direction.getOffsetZ() * k;
                     }
                 }
             } else if (j >= 0) {
                 int l = j - i;
-                vec3d = vec3d.add((blockPos2.getX() - blockPos.getX()) * l, (blockPos2.getY() - blockPos.getY()) * l, (blockPos2.getZ() - blockPos.getZ()) * l);
+                d += direction.getOffsetX() * l;
+                e += direction.getOffsetY() * l;
+                f += direction.getOffsetZ() * l;
             }
         }
 
+        Vec3d vec3d = new Vec3d(d, e, f);
         if (worldView.getBlockState(blockPos).get(LEVEL) >= 8) {
             for (Direction direction2 : Direction.Plane.HORIZONTAL) {
-                BlockPos blockPos3 = blockPos.offset(direction2);
-                if (this.isFaceSolid(worldView, blockPos3, direction2) || this.isFaceSolid(worldView, blockPos3.up(), direction2)) {
+                pooledMutable.m_68908930(blockPos).m_12314202(direction2);
+                if (this.isFaceSolid(worldView, pooledMutable, direction2) || this.isFaceSolid(worldView, pooledMutable.up(), direction2)) {
                     vec3d = vec3d.normalize().add(0.0, -6.0, 0.0);
                     break;
                 }
             }
         }
 
+        pooledMutable.release();
         return vec3d.normalize();
     }
 

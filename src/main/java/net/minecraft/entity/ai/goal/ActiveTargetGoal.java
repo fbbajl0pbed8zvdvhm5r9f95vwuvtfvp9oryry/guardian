@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
+import com.google.common.base.Function;
 import com.google.common.base.Predicate;
-import com.google.common.base.Predicates;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
@@ -16,14 +16,15 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.Box;
 
 public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
     protected final Class<T> targetType;
     private final int chanceToStartGoal;
     protected final ActiveTargetGoal.EntityDistanceComparator comparator;
-    protected Predicate<? super T> targetFilter;
-    protected LivingEntity target;
+    protected final Predicate<? super T> targetFilter;
+    protected T target;
 
     public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, boolean bl) {
         this(pathFinderMobEntity, class_, bl, false);
@@ -33,9 +34,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this(pathFinderMobEntity, class_, 10, bl, bl2, null);
     }
 
-    public ActiveTargetGoal(
-        final PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate
-    ) {
+    public ActiveTargetGoal(PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate) {
         super(pathFinderMobEntity, bl, bl2);
         this.targetType = class_;
         this.chanceToStartGoal = i;
@@ -43,42 +42,13 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
         this.setControls(1);
         this.targetFilter = new Predicate<T>() {
             public boolean apply(T livingEntity) {
-                if (predicate != null && !predicate.apply(livingEntity)) {
+                if (livingEntity == null) {
                     return false;
+                } else if (predicate != null && !predicate.apply(livingEntity)) {
+                    return false;
+                } else {
+                    return !EntityFilter.NOT_SPECTATOR.apply(livingEntity) ? false : ActiveTargetGoal.this.canTarget(livingEntity, false);
                 }
-
-                if (livingEntity instanceof PlayerEntity) {
-                    double d = ActiveTargetGoal.this.getFollowRange();
-                    if (livingEntity.isSneaking()) {
-                        d *= 0.8F;
-                    }
-
-                    if (livingEntity.isInvisible()) {
-                        float f = ((PlayerEntity)livingEntity).getArmorEquippedRatio();
-                        if (f < 0.1F) {
-                            f = 0.1F;
-                        }
-
-                        d *= 0.7F * f;
-                    }
-
-                    ItemStack itemStack = livingEntity.getEquipment(EquipmentSlot.HEAD);
-                    if (itemStack != null && itemStack.getItem() == Items.SKULL) {
-                        int ix = itemStack.getDamage();
-                        boolean blx = pathFinderMobEntity instanceof SkeletonEntity && ((SkeletonEntity)pathFinderMobEntity).getType() == 0 && ix == 0;
-                        boolean bl2x = pathFinderMobEntity instanceof ZombieEntity && ix == 2;
-                        boolean bl3 = pathFinderMobEntity instanceof CreeperEntity && ix == 4;
-                        if (blx || bl2x || bl3) {
-                            d *= 0.375;
-                        }
-                    }
-
-                    if (livingEntity.distanceTo(ActiveTargetGoal.this.mob) > d) {
-                        return false;
-                    }
-                }
-
-                return ActiveTargetGoal.this.canTarget(livingEntity, false);
             }
         };
     }
@@ -89,15 +59,46 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
             return false;
         }
 
-        double d = this.getFollowRange();
-        List<T> list = this.mob.world.getEntitiesOfType(this.targetType, this.getSearchBox(d), Predicates.and(this.targetFilter, EntityFilter.NOT_SPECTATOR));
-        Collections.sort(list, this.comparator);
-        if (list.isEmpty()) {
-            return false;
-        }
+        if (this.targetType != PlayerEntity.class && this.targetType != ServerPlayerEntity.class) {
+            List<T> list = this.mob.world.getEntitiesOfType(this.targetType, this.getSearchBox(this.getFollowRange()), this.targetFilter);
+            if (list.isEmpty()) {
+                return false;
+            }
 
-        this.target = list.get(0);
-        return true;
+            Collections.sort(list, this.comparator);
+            this.target = list.get(0);
+            return true;
+        } else {
+            this.target = (T)this.mob
+                .world
+                .getNearestPlayer(
+                    this.mob.x,
+                    this.mob.y + this.mob.getEyeHeight(),
+                    this.mob.z,
+                    this.getFollowRange(),
+                    this.getFollowRange(),
+                    new Function<PlayerEntity, Double>() {
+                        public Double apply(PlayerEntity playerEntity) {
+                            ItemStack itemStack = playerEntity.getEquipment(EquipmentSlot.HEAD);
+                            if (itemStack != null && itemStack.getItem() == Items.SKULL) {
+                                int i = itemStack.getDamage();
+                                boolean bl = ActiveTargetGoal.this.mob instanceof SkeletonEntity
+                                    && ((SkeletonEntity)ActiveTargetGoal.this.mob).getType() == 0
+                                    && i == 0;
+                                boolean bl2 = ActiveTargetGoal.this.mob instanceof ZombieEntity && i == 2;
+                                boolean bl3 = ActiveTargetGoal.this.mob instanceof CreeperEntity && i == 4;
+                                if (bl || bl2 || bl3) {
+                                    return 0.5;
+                                }
+                            }
+
+                            return 1.0;
+                        }
+                    },
+                    null
+                );
+            return this.target != null;
+        }
     }
 
     protected Box getSearchBox(double d) {

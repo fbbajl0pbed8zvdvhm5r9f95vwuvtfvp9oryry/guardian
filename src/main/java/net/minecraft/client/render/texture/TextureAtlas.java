@@ -21,6 +21,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.MathHelper;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -82,9 +83,10 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
             TextureAtlasSprite textureAtlasSprite = entry.getValue();
             Identifier identifier = new Identifier(textureAtlasSprite.getName());
             Identifier identifier2 = this.getResourceId(identifier, 0);
+            Resource resource = null;
 
             try {
-                Resource resource = resourceManager.getResource(identifier2);
+                resource = resourceManager.getResource(identifier2);
                 BufferedImage[] bufferedImages = new BufferedImage[1 + this.maxMipLevel];
                 bufferedImages[0] = TextureUtil.readImage(resource.asStream());
                 TextureMetadata textureMetadata = resource.getMetadata("texture");
@@ -101,11 +103,15 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
                     for (int n : list) {
                         if (n > 0 && n < bufferedImages.length - 1 && bufferedImages[n] == null) {
                             Identifier identifier3 = this.getResourceId(identifier, n);
+                            Resource resource2 = null;
 
                             try {
-                                bufferedImages[n] = TextureUtil.readImage(resourceManager.getResource(identifier3).asStream());
+                                resource2 = resourceManager.getResource(identifier3);
+                                bufferedImages[n] = TextureUtil.readImage(resource2.asStream());
                             } catch (IOException iOException) {
                                 LOGGER.error("Unable to load miplevel {} from: {}", n, identifier3, iOException);
+                            } finally {
+                                IOUtils.closeQuietly(resource2);
                             }
                         }
                     }
@@ -119,6 +125,8 @@ public class TextureAtlas extends AbstractTexture implements TickableTexture {
             } catch (IOException iOException2) {
                 LOGGER.error("Using missing texture, unable to load " + identifier2, iOException2);
                 continue;
+            } finally {
+                IOUtils.closeQuietly(resource);
             }
 
             j = Math.min(j, Math.min(textureAtlasSprite.getWidth(), textureAtlasSprite.getHeight()));

@@ -1,6 +1,9 @@
 package net.minecraft.server.dedicated;
 
 import com.google.common.collect.Lists;
+import com.mojang.authlib.GameProfileRepository;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.IOException;
@@ -14,10 +17,12 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.TimeUnit;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.encryption.EncryptionUtils;
 import net.minecraft.server.Console;
 import net.minecraft.server.Eula;
+import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.UserConverter;
 import net.minecraft.server.command.source.CommandSource;
@@ -41,6 +46,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private static final Logger LOGGER = LogManager.getLogger();
     private final List<PendingCommand> pendingCommands = Collections.synchronizedList(Lists.newArrayList());
     private QueryResponseHandler queryResponseHandler;
+    private final Console console = new Console(this);
     private RconServer rconServer;
     private ServerProperties properties;
     private Eula eula;
@@ -48,8 +54,15 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     private WorldSettings.GameMode defaultGameMode;
     private boolean hasGui;
 
-    public DedicatedServer(File file, DataFixerUpper dataFixerUpper) {
-        super(file, Proxy.NO_PROXY, USER_CACHE_FILE, dataFixerUpper);
+    public DedicatedServer(
+        File file,
+        DataFixerUpper dataFixerUpper,
+        YggdrasilAuthenticationService yggdrasilAuthenticationService,
+        MinecraftSessionService minecraftSessionService,
+        GameProfileRepository gameProfileRepository,
+        GameProfileCache gameProfileCache
+    ) {
+        super(file, Proxy.NO_PROXY, dataFixerUpper, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache);
         new Thread("Server Infinisleeper") {
             {
                 this.setDaemon(true);
@@ -87,7 +100,7 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         };
         thread.setDaemon(true);
         thread.start();
-        LOGGER.info("Starting minecraft server version 15w35e");
+        LOGGER.info("Starting minecraft server version 15w36a");
         if (Runtime.getRuntime().maxMemory() / 1024L / 1024L < 512L) {
             LOGGER.warn("To start the server with more ram, launch it as \"java -Xmx1024M -Xms1024M -jar minecraft_server.jar\"");
         }
@@ -200,6 +213,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
         this.setWorldHeight((this.getWorldHeight() + 8) / 16 * 16);
         this.setWorldHeight(MathHelper.clamp(this.getWorldHeight(), 64, 256));
         this.properties.set("max-build-height", this.getWorldHeight());
+        SkullBlockEntity.setPlayerCache(this.getGameProfileCache());
+        SkullBlockEntity.setSessionService(this.getSessionService());
+        GameProfileCache.setOnlineMode(this.isOnlineMode());
         LOGGER.info("Preparing level \"" + this.getWorldSaveName() + "\"");
         this.loadWorld(this.getWorldSaveName(), this.getWorldSaveName(), m, worldGeneratorType, string3);
         long o = System.nanoTime() - l;
@@ -360,6 +376,21 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
     public String getPropertiesFilePath() {
         File file = this.properties.getFile();
         return file != null ? file.getAbsolutePath() : "No settings file";
+    }
+
+    @Override
+    public String getIp() {
+        return this.getServerIp();
+    }
+
+    @Override
+    public int getPort() {
+        return this.getServerPort();
+    }
+
+    @Override
+    public String getMotd() {
+        return this.getServerMotd();
     }
 
     public void createGui() {
@@ -533,9 +564,9 @@ public class DedicatedServer extends MinecraftServer implements DedicatedServerA
 
     @Override
     public String runRconCommand(String string) {
-        Console.getInstance().destroy();
-        this.commandHandler.run(Console.getInstance(), string);
-        return Console.getInstance().getTextAsString();
+        this.console.destroy();
+        this.commandHandler.run(this.console, string);
+        return this.console.getTextAsString();
     }
 }
 

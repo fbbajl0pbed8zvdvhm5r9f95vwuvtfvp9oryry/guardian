@@ -16,6 +16,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import com.mojang.authlib.Agent;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.ProfileLookupCallback;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -39,10 +40,11 @@ import org.apache.commons.io.IOUtils;
 
 public class GameProfileCache {
     public static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss Z");
+    private static boolean onlineMode;
     private final Map<String, GameProfileCache.Entry> profilesByName = Maps.newHashMap();
     private final Map<UUID, GameProfileCache.Entry> profilesByUuid = Maps.newHashMap();
     private final LinkedList<GameProfile> saveQueue = Lists.newLinkedList();
-    private final MinecraftServer server;
+    private final GameProfileRepository repository;
     protected final Gson gson;
     private final File file;
     private static final ParameterizedType ENTRY_TYPE = new ParameterizedType() {
@@ -62,8 +64,8 @@ public class GameProfileCache {
         }
     };
 
-    public GameProfileCache(MinecraftServer minecraftServer, File file) {
-        this.server = minecraftServer;
+    public GameProfileCache(GameProfileRepository gameProfileRepository, File file) {
+        this.repository = gameProfileRepository;
         this.file = file;
         GsonBuilder gsonBuilder = new GsonBuilder();
         gsonBuilder.registerTypeHierarchyAdapter(GameProfileCache.Entry.class, new GameProfileCache.Serializer());
@@ -71,7 +73,7 @@ public class GameProfileCache {
         this.load();
     }
 
-    private static GameProfile find(MinecraftServer minecraftServer, String string) {
+    private static GameProfile find(GameProfileRepository gameProfileRepository, String string) {
         final GameProfile[] gameProfiles = new GameProfile[1];
         ProfileLookupCallback profileLookupCallback = new ProfileLookupCallback() {
             @Override
@@ -84,14 +86,22 @@ public class GameProfileCache {
                 gameProfiles[0] = null;
             }
         };
-        minecraftServer.getGameProfileRepository().findProfilesByNames(new String[]{string}, Agent.MINECRAFT, profileLookupCallback);
-        if (!minecraftServer.isOnlineMode() && gameProfiles[0] == null) {
+        gameProfileRepository.findProfilesByNames(new String[]{string}, Agent.MINECRAFT, profileLookupCallback);
+        if (!isOnlineMode() && gameProfiles[0] == null) {
             UUID uUID = PlayerEntity.getUuid(new GameProfile(null, string));
             GameProfile gameProfile = new GameProfile(uUID, string);
             profileLookupCallback.onProfileLookupSucceeded(gameProfile);
         }
 
         return gameProfiles[0];
+    }
+
+    public static void setOnlineMode(boolean bl) {
+        onlineMode = bl;
+    }
+
+    private static boolean isOnlineMode() {
+        return onlineMode;
     }
 
     public void add(GameProfile gameProfile) {
@@ -136,7 +146,7 @@ public class GameProfileCache {
             this.saveQueue.remove(gameProfile);
             this.saveQueue.addFirst(gameProfile);
         } else {
-            GameProfile gameProfile2 = find(this.server, string2);
+            GameProfile gameProfile2 = find(this.repository, string2);
             if (gameProfile2 != null) {
                 this.add(gameProfile2);
                 entry = this.profilesByName.get(string2);

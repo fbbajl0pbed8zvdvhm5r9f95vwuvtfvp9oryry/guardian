@@ -10,7 +10,6 @@ import com.google.gson.JsonParser;
 import com.google.gson.JsonSyntaxException;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -56,12 +55,11 @@ public class PostChain {
 
     public void load(TextureManager textureManager, Identifier identifier) throws IOException, JsonSyntaxException {
         JsonParser jsonParser = new JsonParser();
-        InputStream inputStream = null;
+        Resource resource = null;
 
         try {
-            Resource resource = this.resourceManager.getResource(identifier);
-            inputStream = resource.asStream();
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(inputStream, Charsets.UTF_8)).getAsJsonObject();
+            resource = this.resourceManager.getResource(identifier);
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), Charsets.UTF_8)).getAsJsonObject();
             if (JsonUtils.hasJsonArray(jsonObject, "targets")) {
                 JsonArray jsonArray = jsonObject.getAsJsonArray("targets");
                 int i = 0;
@@ -100,7 +98,7 @@ public class PostChain {
             chainedJsonException3.setFileNameAndFlush(identifier.getPath());
             throw chainedJsonException3;
         } finally {
-            IOUtils.closeQuietly(inputStream);
+            IOUtils.closeQuietly(resource);
         }
     }
 
@@ -148,11 +146,14 @@ public class PostChain {
                     RenderTarget renderTarget3 = this.getRenderTarget(string5);
                     if (renderTarget3 == null) {
                         Identifier identifier = new Identifier("textures/effect/" + string5 + ".png");
+                        Resource resource = null;
 
                         try {
-                            this.resourceManager.getResource(identifier);
+                            resource = this.resourceManager.getResource(identifier);
                         } catch (FileNotFoundException fileNotFoundException) {
                             throw new ChainedJsonException("Render target or texture '" + string5 + "' does not exist");
+                        } finally {
+                            IOUtils.closeQuietly(resource);
                         }
 
                         textureManager.bind(identifier);

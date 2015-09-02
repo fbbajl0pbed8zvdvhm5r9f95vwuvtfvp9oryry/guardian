@@ -146,47 +146,45 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
             vec3d2 = new Vec3d(hitResult.facePos.x, hitResult.facePos.y, hitResult.facePos.z);
         }
 
-        if (!this.world.isClient) {
-            Entity entity = null;
-            List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
-            double d = 0.0;
-            boolean bl = false;
+        Entity entity = null;
+        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+        double d = 0.0;
+        boolean bl = false;
 
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity2 = list.get(i);
-                if (entity2.hasCollision()) {
-                    if (entity2 == this.collidedEntity) {
-                        bl = true;
-                    } else if (this.ticks < 2 && this.collidedEntity == null) {
-                        this.collidedEntity = entity2;
-                        bl = true;
-                    } else {
-                        bl = false;
-                        float f = 0.3F;
-                        Box box = entity2.getShape().grown(f, f, f);
-                        HitResult hitResult2 = box.clip(vec3d, vec3d2);
-                        if (hitResult2 != null) {
-                            double e = vec3d.squaredDistanceTo(hitResult2.facePos);
-                            if (e < d || d == 0.0) {
-                                entity = entity2;
-                                d = e;
-                            }
+        for (int i = 0; i < list.size(); i++) {
+            Entity entity2 = list.get(i);
+            if (entity2.hasCollision()) {
+                if (entity2 == this.collidedEntity) {
+                    bl = true;
+                } else if (this.ticks < 2 && this.collidedEntity == null) {
+                    this.collidedEntity = entity2;
+                    bl = true;
+                } else {
+                    bl = false;
+                    float f = 0.3F;
+                    Box box = entity2.getShape().grown(f, f, f);
+                    HitResult hitResult2 = box.clip(vec3d, vec3d2);
+                    if (hitResult2 != null) {
+                        double e = vec3d.squaredDistanceTo(hitResult2.facePos);
+                        if (e < d || d == 0.0) {
+                            entity = entity2;
+                            d = e;
                         }
                     }
                 }
             }
+        }
 
-            if (this.collidedEntity != null) {
-                if (bl) {
-                    this.collidedEntityTime = 2;
-                } else if (this.collidedEntityTime-- <= 0) {
-                    this.collidedEntity = null;
-                }
+        if (this.collidedEntity != null) {
+            if (bl) {
+                this.collidedEntityTime = 2;
+            } else if (this.collidedEntityTime-- <= 0) {
+                this.collidedEntity = null;
             }
+        }
 
-            if (entity != null) {
-                hitResult = new HitResult(entity);
-            }
+        if (entity != null) {
+            hitResult = new HitResult(entity);
         }
 
         if (hitResult != null) {

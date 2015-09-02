@@ -2,6 +2,7 @@ package net.minecraft.world.chunk.storage;
 
 import com.google.common.collect.Lists;
 import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -36,27 +37,21 @@ public class RegionFile {
 
             this.randomAccessFile = new RandomAccessFile(file, "rw");
             if (this.randomAccessFile.length() < 4096L) {
-                for (int i = 0; i < 1024; i++) {
-                    this.randomAccessFile.writeInt(0);
-                }
-
-                for (int j = 0; j < 1024; j++) {
-                    this.randomAccessFile.writeInt(0);
-                }
-
+                this.randomAccessFile.write(BLOCK_BUFFER);
+                this.randomAccessFile.write(BLOCK_BUFFER);
                 this.bytesWritten += 8192;
             }
 
             if ((this.randomAccessFile.length() & 4095L) != 0L) {
-                for (int k = 0; k < (this.randomAccessFile.length() & 4095L); k++) {
+                for (int i = 0; i < (this.randomAccessFile.length() & 4095L); i++) {
                     this.randomAccessFile.write(0);
                 }
             }
 
-            int l = (int)this.randomAccessFile.length() / 4096;
-            this.blockEmptyFlags = Lists.newArrayListWithCapacity(l);
+            int j = (int)this.randomAccessFile.length() / 4096;
+            this.blockEmptyFlags = Lists.newArrayListWithCapacity(j);
 
-            for (int m = 0; m < l; m++) {
+            for (int k = 0; k < j; k++) {
                 this.blockEmptyFlags.add(true);
             }
 
@@ -64,19 +59,19 @@ public class RegionFile {
             this.blockEmptyFlags.set(1, false);
             this.randomAccessFile.seek(0L);
 
-            for (int n = 0; n < 1024; n++) {
-                int o = this.randomAccessFile.readInt();
-                this.chunkBlockInfo[n] = o;
-                if (o != 0 && (o >> 8) + (o & 0xFF) <= this.blockEmptyFlags.size()) {
-                    for (int p = 0; p < (o & 0xFF); p++) {
-                        this.blockEmptyFlags.set((o >> 8) + p, false);
+            for (int l = 0; l < 1024; l++) {
+                int m = this.randomAccessFile.readInt();
+                this.chunkBlockInfo[l] = m;
+                if (m != 0 && (m >> 8) + (m & 0xFF) <= this.blockEmptyFlags.size()) {
+                    for (int n = 0; n < (m & 0xFF); n++) {
+                        this.blockEmptyFlags.set((m >> 8) + n, false);
                     }
                 }
             }
 
-            for (int q = 0; q < 1024; q++) {
-                int r = this.randomAccessFile.readInt();
-                this.chunkSaveTimes[q] = r;
+            for (int o = 0; o < 1024; o++) {
+                int p = this.randomAccessFile.readInt();
+                this.chunkSaveTimes[o] = p;
             }
         } catch (IOException iOException) {
             iOException.printStackTrace();
@@ -126,7 +121,9 @@ public class RegionFile {
     }
 
     public DataOutputStream getChunkOutputStream(int i, int j) {
-        return this.isOutsideRegion(i, j) ? null : new DataOutputStream(new DeflaterOutputStream(new RegionFile.ChunkOutputStream(i, j)));
+        return this.isOutsideRegion(i, j)
+            ? null
+            : new DataOutputStream(new BufferedOutputStream(new DeflaterOutputStream(new RegionFile.ChunkOutputStream(i, j))));
     }
 
     protected synchronized void writeChunkData(int i, int j, byte[] bs, int k) {

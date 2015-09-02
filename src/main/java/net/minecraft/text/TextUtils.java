@@ -25,7 +25,7 @@ public class TextUtils {
             text2 = entity != null && string.equals("*")
                 ? new ScoreText(entity.getName(), scoreText.getObjective())
                 : new ScoreText(string, scoreText.getObjective());
-            ((ScoreText)text2).setValue(scoreText.getContent());
+            ((ScoreText)text2).resolve(commandSource);
         } else if (text instanceof SelectorText) {
             String string2 = ((SelectorText)text).getPattern();
             text2 = TargetSelector.getSelectionAsText(commandSource, string2);

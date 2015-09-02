@@ -12,6 +12,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -60,6 +61,11 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
         @Override
         public Entity asEntity() {
             return CommandBlockMinecartEntity.this;
+        }
+
+        @Override
+        public MinecraftServer getServer() {
+            return CommandBlockMinecartEntity.this.world.getServer();
         }
     };
     private int lastExecuted = 0;

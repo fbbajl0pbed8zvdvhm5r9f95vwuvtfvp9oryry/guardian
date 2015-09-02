@@ -299,7 +299,7 @@ public class EndCityPieces {
         }
 
         private void load(BlockPos blockPos) {
-            StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getStructure(new Identifier("endcity/" + this.name));
+            StructureTemplate structureTemplate = EndCityPieces.STRUCTURE_MANAGER.getStructure(null, new Identifier("endcity/" + this.name));
             StructurePlaceSettings structurePlaceSettings;
             if (this.overwrite) {
                 structurePlaceSettings = EndCityPieces.OVERWRITE.copy().setRotation(this.rotation);

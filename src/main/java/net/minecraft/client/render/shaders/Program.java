@@ -10,6 +10,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.Effect;
 import net.minecraft.client.render.platform.GLX;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.ChainedJsonException;
@@ -51,34 +52,31 @@ public class Program {
         Program program = type.getPrograms().get(string);
         if (program == null) {
             Identifier identifier = new Identifier("shaders/program/" + string + type.getExtension());
-            BufferedInputStream bufferedInputStream = new BufferedInputStream(resourceManager.getResource(identifier).asStream());
-            byte[] bs = toByteArray(bufferedInputStream);
-            ByteBuffer byteBuffer = BufferUtils.createByteBuffer(bs.length);
-            byteBuffer.put(bs);
-            ((Buffer)byteBuffer).position(0);
-            int i = GLX.createShader(type.getGlType());
-            GLX.shaderSource(i, byteBuffer);
-            GLX.compileShader(i);
-            if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
-                String string2 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
-                ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string2);
-                chainedJsonException.setFileNameAndFlush(identifier.getPath());
-                throw chainedJsonException;
-            }
+            Resource resource = resourceManager.getResource(identifier);
 
-            program = new Program(type, i, string);
-            type.getPrograms().put(string, program);
+            try {
+                byte[] bs = IOUtils.toByteArray(new BufferedInputStream(resource.asStream()));
+                ByteBuffer byteBuffer = BufferUtils.createByteBuffer(bs.length);
+                byteBuffer.put(bs);
+                ((Buffer)byteBuffer).position(0);
+                int i = GLX.createShader(type.getGlType());
+                GLX.shaderSource(i, byteBuffer);
+                GLX.compileShader(i);
+                if (GLX.getShader(i, GLX.GL_COMPILE_STATUS) == 0) {
+                    String string2 = StringUtils.trim(GLX.getShaderInfoLog(i, 32768));
+                    ChainedJsonException chainedJsonException = new ChainedJsonException("Couldn't compile " + type.getName() + " program: " + string2);
+                    chainedJsonException.setFileNameAndFlush(identifier.getPath());
+                    throw chainedJsonException;
+                }
+
+                program = new Program(type, i, string);
+                type.getPrograms().put(string, program);
+            } finally {
+                IOUtils.closeQuietly(resource);
+            }
         }
 
         return program;
-    }
-
-    protected static byte[] toByteArray(BufferedInputStream bufferedInputStream) throws IOException {
-        try {
-            return IOUtils.toByteArray(bufferedInputStream);
-        } finally {
-            bufferedInputStream.close();
-        }
     }
 
     @Environment(EnvType.CLIENT)

@@ -5,7 +5,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
-    private boolean callOthersForRevenge;
+    private final boolean callOthersForRevenge;
     private int lastAttackedTime;
     private final Class[] ignoredTypes;
 

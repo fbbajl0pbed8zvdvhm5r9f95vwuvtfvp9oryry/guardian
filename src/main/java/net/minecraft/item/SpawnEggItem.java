@@ -114,7 +114,7 @@ public class SpawnEggItem extends Item {
     }
 
     public static void updateEntityNbt(World world, PlayerEntity playerEntity, ItemStack itemStack, Entity entity) {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer != null && entity != null) {
             NbtCompound nbtCompound = itemStack.getNbt();
             if (nbtCompound != null && nbtCompound.contains("EntityTag", 10)) {

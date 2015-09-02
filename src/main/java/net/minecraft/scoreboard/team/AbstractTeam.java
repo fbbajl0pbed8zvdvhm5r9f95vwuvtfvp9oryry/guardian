@@ -30,6 +30,38 @@ public abstract class AbstractTeam {
 
     public abstract AbstractTeam.Visibility getDeathMessageVisibility();
 
+    public abstract AbstractTeam.CollisionRule getCollisionRule();
+
+    public enum CollisionRule {
+        ALWAYS("always", 0),
+        NEVER("never", 1),
+        HIDE_FOR_OTHER_TEAMS("pushOtherTeams", 2),
+        HIDE_FOR_OWN_TEAM("pushOwnTeam", 3);
+
+        private static Map<String, AbstractTeam.CollisionRule> BY_KEY = Maps.newHashMap();
+        public final String key;
+        public final int id;
+
+        public static String[] getKeys() {
+            return BY_KEY.keySet().toArray(new String[BY_KEY.size()]);
+        }
+
+        public static AbstractTeam.CollisionRule byKey(String string) {
+            return BY_KEY.get(string);
+        }
+
+        CollisionRule(String string, int i) {
+            this.key = string;
+            this.id = i;
+        }
+
+        static {
+            for (AbstractTeam.CollisionRule collisionRule : values()) {
+                BY_KEY.put(collisionRule.key, collisionRule);
+            }
+        }
+    }
+
     public enum Visibility {
         ALWAYS("always", 0),
         NEVER("never", 1),

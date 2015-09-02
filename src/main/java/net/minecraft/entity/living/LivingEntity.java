@@ -24,6 +24,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
+import net.minecraft.entity.damage.DamageHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTracker;
 import net.minecraft.entity.data.DataAttribute;
@@ -52,6 +53,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
+import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -917,7 +919,7 @@ public abstract class LivingEntity extends Entity {
                 int k = itemStack.getMaxDamage();
                 int l = itemStack.getDamage();
                 if (l > k / 2) {
-                    j = MathHelper.ceil((float)(k - l) / (k / 2));
+                    j = MathHelper.ceil((float)j * (k - l) / (k / 2));
                 }
 
                 i += j;
@@ -935,10 +937,8 @@ public abstract class LivingEntity extends Entity {
 
     protected float getDamageAfterArmor(DamageSource damageSource, float f) {
         if (!damageSource.bypassesArmor()) {
-            int i = 25 - this.getArmorProtection();
-            float g = f * i;
             this.damageArmor(f);
-            f = g / 25.0F;
+            f = DamageHelper.getDamageAfterArmor(f, this.getArmorProtection());
         }
 
         return f;
@@ -961,14 +961,8 @@ public abstract class LivingEntity extends Entity {
         }
 
         int k = EnchantmentHelper.modifyProtection(this.getArmor(), damageSource);
-        if (k > 20) {
-            k = 20;
-        }
-
-        if (k > 0 && k <= 20) {
-            int l = 25 - k;
-            float h = f * l;
-            f = h / 25.0F;
+        if (k > 0) {
+            f = DamageHelper.getDamageAfterEnchantments(f, k);
         }
 
         return f;
@@ -1237,12 +1231,9 @@ public abstract class LivingEntity extends Entity {
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                     float k = 0.91F;
+                    BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z);
                     if (this.onGround) {
-                        k = this.world
-                                .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                                .getBlock()
-                                .slipperiness
-                            * 0.91F;
+                        k = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
                     }
 
                     float l = 0.16277136F / (k * k * k);
@@ -1256,11 +1247,7 @@ public abstract class LivingEntity extends Entity {
                     this.updateVelocity(f, g, m);
                     k = 0.91F;
                     if (this.onGround) {
-                        k = this.world
-                                .getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.getShape().minY) - 1, MathHelper.floor(this.z)))
-                                .getBlock()
-                                .slipperiness
-                            * 0.91F;
+                        k = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
                     }
 
                     if (this.isClimbing()) {
@@ -1285,23 +1272,23 @@ public abstract class LivingEntity extends Entity {
 
                     if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                         this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
-                    } else if (this.world.isClient
-                        && (
-                            !this.world.isChunkLoaded(new BlockPos((int)this.x, 0, (int)this.z))
-                                || !this.world.getChunk(new BlockPos((int)this.x, 0, (int)this.z)).isLoaded()
-                        )) {
-                        if (this.y > 0.0) {
-                            this.velocityY = -0.1;
-                        } else {
-                            this.velocityY = 0.0;
-                        }
                     } else {
-                        this.velocityY -= 0.08;
+                        pooledMutable.m_27170483(this);
+                        if (this.world.isClient && (!this.world.isChunkLoaded(pooledMutable) || !this.world.getChunk(pooledMutable).isLoaded())) {
+                            if (this.y > 0.0) {
+                                this.velocityY = -0.1;
+                            } else {
+                                this.velocityY = 0.0;
+                            }
+                        } else {
+                            this.velocityY -= 0.08;
+                        }
                     }
 
                     this.velocityY *= 0.98F;
                     this.velocityX *= k;
                     this.velocityZ *= k;
+                    pooledMutable.release();
                 } else {
                     double e = this.y;
                     this.updateVelocity(f, g, 0.02F);
@@ -1593,10 +1580,7 @@ public abstract class LivingEntity extends Entity {
         this.moveRelative(this.sidewaysSpeed, this.forwardSpeed);
         this.world.profiler.pop();
         this.world.profiler.push("push");
-        if (!this.world.isClient) {
-            this.pushAwayCollidingEntities();
-        }
-
+        this.pushAwayCollidingEntities();
         this.world.profiler.pop();
     }
 
@@ -1604,16 +1588,52 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void pushAwayCollidingEntities() {
-        List<Entity> list = this.world
-            .getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), Predicates.and(EntityFilter.NOT_SPECTATOR, new Predicate<Entity>() {
-                public boolean apply(Entity entity) {
-                    return entity.isPushable();
+        final AbstractTeam abstractTeam = this.getTeam();
+        final AbstractTeam.CollisionRule collisionRule = abstractTeam == null ? AbstractTeam.CollisionRule.ALWAYS : abstractTeam.getCollisionRule();
+        if (collisionRule != AbstractTeam.CollisionRule.NEVER) {
+            List<Entity> list = this.world
+                .getEntities(
+                    this,
+                    this.getShape().grown(0.2F, 0.0, 0.2F),
+                    Predicates.and(
+                        EntityFilter.NOT_SPECTATOR,
+                        new Predicate<Entity>() {
+                            public boolean apply(Entity entity) {
+                                if (!entity.isPushable()) {
+                                    return false;
+                                }
+
+                                if (!LivingEntity.this.world.isClient || entity instanceof PlayerEntity && ((PlayerEntity)entity).isLocal()) {
+                                    AbstractTeam abstractTeamx = entity.getTeam();
+                                    AbstractTeam.CollisionRule collisionRulex = abstractTeamx == null
+                                        ? AbstractTeam.CollisionRule.ALWAYS
+                                        : abstractTeamx.getCollisionRule();
+                                    if (collisionRulex == AbstractTeam.CollisionRule.NEVER) {
+                                        return false;
+                                    }
+
+                                    boolean bl = abstractTeam != null && abstractTeam.isAlliedTo(abstractTeamx);
+                                    return (
+                                                collisionRule == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM
+                                                    || collisionRulex == AbstractTeam.CollisionRule.HIDE_FOR_OWN_TEAM
+                                            )
+                                            && bl
+                                        ? false
+                                        : collisionRule != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
+                                                && collisionRulex != AbstractTeam.CollisionRule.HIDE_FOR_OTHER_TEAMS
+                                            || bl;
+                                } else {
+                                    return false;
+                                }
+                            }
+                        }
+                    )
+                );
+            if (!list.isEmpty()) {
+                for (int i = 0; i < list.size(); i++) {
+                    Entity entity = list.get(i);
+                    this.pushAway(entity);
                 }
-            }));
-        if (!list.isEmpty()) {
-            for (int i = 0; i < list.size(); i++) {
-                Entity entity = list.get(i);
-                this.pushAway(entity);
             }
         }
     }

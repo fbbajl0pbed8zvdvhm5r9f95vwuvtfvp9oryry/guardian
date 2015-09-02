@@ -4,6 +4,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.command.source.CommandSource;
 
 public class ScoreText extends BaseText {
     private final String owner;
@@ -29,19 +30,22 @@ public class ScoreText extends BaseText {
 
     @Override
     public String getContent() {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        return this.value;
+    }
+
+    public void resolve(CommandSource commandSource) {
+        MinecraftServer minecraftServer = commandSource.getServer();
         if (minecraftServer != null && minecraftServer.hasGameDirectory() && StringUtils.isStringEmpty(this.value)) {
             Scoreboard scoreboard = minecraftServer.getWorld(0).getScoreboard();
             ScoreboardObjective scoreboardObjective = scoreboard.getObjective(this.objective);
             if (scoreboard.hasScore(this.owner, scoreboardObjective)) {
                 ScoreboardScore scoreboardScore = scoreboard.getScore(this.owner, scoreboardObjective);
                 this.setValue(String.format("%d", scoreboardScore.get()));
-            } else {
-                this.value = "";
+                return;
             }
         }
 
-        return this.value;
+        this.value = "";
     }
 
     public ScoreText copy() {

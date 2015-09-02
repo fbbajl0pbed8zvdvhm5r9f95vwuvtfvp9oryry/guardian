@@ -23,7 +23,6 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.team.AbstractTeam;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.text.Formatting;
@@ -85,7 +84,7 @@ public class TargetSelector {
                     list3.addAll(getXpPredicates(map));
                     list3.addAll(getGameModePredicates(map));
                     list3.addAll(getTeamPredicates(map));
-                    list3.addAll(getScoreboardPredicates(map));
+                    list3.addAll(getScoreboardPredicates(commandSource, map));
                     list3.addAll(getNamePredicates(map));
                     list3.addAll(getNbtPredicates(map));
                     list3.addAll(getDistancePredicates(map, blockPos));
@@ -105,7 +104,7 @@ public class TargetSelector {
         if (hasPosArg(map)) {
             list.add(commandSource.getCommandSourceWorld());
         } else {
-            Collections.addAll(list, MinecraftServer.getInstance().worlds);
+            Collections.addAll(list, commandSource.getServer().worlds);
         }
 
         return list;
@@ -220,13 +219,13 @@ public class TargetSelector {
         return list;
     }
 
-    private static List<Predicate<Entity>> getScoreboardPredicates(Map<String, String> map) {
+    private static List<Predicate<Entity>> getScoreboardPredicates(final CommandSource commandSource, Map<String, String> map) {
         List<Predicate<Entity>> list = Lists.newArrayList();
         final Map<String, Integer> map2 = parseScoreboardScores(map);
         if (map2 != null && !map2.isEmpty()) {
             list.add(new Predicate<Entity>() {
                 public boolean apply(Entity entity) {
-                    Scoreboard scoreboard = MinecraftServer.getInstance().getWorld(0).getScoreboard();
+                    Scoreboard scoreboard = commandSource.getServer().getWorld(0).getScoreboard();
 
                     for (Entry<String, Integer> entry : map2.entrySet()) {
                         String string = entry.getKey();

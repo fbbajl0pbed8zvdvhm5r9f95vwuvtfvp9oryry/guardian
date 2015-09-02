@@ -13,12 +13,14 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.sound.MusicManager;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import org.apache.commons.io.Charsets;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -71,12 +73,14 @@ public class CreditsScreen extends Screen {
     public void init() {
         if (this.creditTextLines == null) {
             this.creditTextLines = Lists.newArrayList();
+            Resource resource = null;
 
             try {
                 String string = "";
                 String string2 = "" + Formatting.WHITE + Formatting.OBFUSCATED + Formatting.GREEN + Formatting.AQUA;
                 int i = 274;
-                InputStream inputStream = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt")).asStream();
+                resource = this.minecraft.getResourceManager().getResource(new Identifier("texts/end.txt"));
+                InputStream inputStream = resource.asStream();
                 BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream, Charsets.UTF_8));
                 Random random = new Random(8124371L);
 
@@ -114,6 +118,8 @@ public class CreditsScreen extends Screen {
                 this.creditsHeight = this.creditTextLines.size() * 12;
             } catch (Exception exception) {
                 LOGGER.error("Couldn't load credits", exception);
+            } finally {
+                IOUtils.closeQuietly(resource);
             }
         }
     }

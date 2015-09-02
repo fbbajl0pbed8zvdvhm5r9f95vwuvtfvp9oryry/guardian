@@ -56,18 +56,20 @@ public class BlockModelRenderer {
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
+        BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (Direction direction : Direction.values()) {
             Iterable<BakedQuad> iterable = bakedModel.getQuads(blockState, blockPos, direction);
             if (!Iterables.isEmpty(iterable)) {
-                BlockPos blockPos2 = blockPos.offset(direction);
-                if (!bl || block.shouldRenderFace(worldView, blockPos2, direction)) {
+                pooledMutable.m_68908930(blockPos).m_12314202(direction);
+                if (!bl || block.shouldRenderFace(worldView, pooledMutable, direction)) {
                     this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, iterable, fs, bitSet, ambientOcclusionFace);
                     bl2 = true;
                 }
             }
         }
 
+        pooledMutable.release();
         Iterable<BakedQuad> iterable2 = bakedModel.getQuads(blockState, blockPos);
         if (!Iterables.isEmpty(iterable2)) {
             this.tesselateFaceWithAmbientOcclusion(worldView, block, blockPos, bufferBuilder, iterable2, fs, bitSet, ambientOcclusionFace);
@@ -587,32 +589,33 @@ public class BlockModelRenderer {
 
         public void compute(WorldView worldView, Block block, BlockPos blockPos, Direction direction, float[] fs, BitSet bitSet) {
             BlockPos blockPos2 = bitSet.get(0) ? blockPos.offset(direction) : blockPos;
+            BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
             BlockModelRenderer.AdjacencyData adjacencyData = BlockModelRenderer.AdjacencyData.byDirection(direction);
-            BlockPos blockPos3 = blockPos2.offset(adjacencyData.corners[0]);
-            BlockPos blockPos4 = blockPos2.offset(adjacencyData.corners[1]);
-            BlockPos blockPos5 = blockPos2.offset(adjacencyData.corners[2]);
-            BlockPos blockPos6 = blockPos2.offset(adjacencyData.corners[3]);
-            int i = block.getLightColor(worldView, blockPos3);
-            int j = block.getLightColor(worldView, blockPos4);
-            int k = block.getLightColor(worldView, blockPos5);
-            int l = block.getLightColor(worldView, blockPos6);
-            float f = worldView.getBlockState(blockPos3).getBlock().getAmbientOcclusionLight();
-            float g = worldView.getBlockState(blockPos4).getBlock().getAmbientOcclusionLight();
-            float h = worldView.getBlockState(blockPos5).getBlock().getAmbientOcclusionLight();
-            float m = worldView.getBlockState(blockPos6).getBlock().getAmbientOcclusionLight();
-            boolean bl = worldView.getBlockState(blockPos3.offset(direction)).getBlock().isTranslucent();
-            boolean bl2 = worldView.getBlockState(blockPos4.offset(direction)).getBlock().isTranslucent();
-            boolean bl3 = worldView.getBlockState(blockPos5.offset(direction)).getBlock().isTranslucent();
-            boolean bl4 = worldView.getBlockState(blockPos6.offset(direction)).getBlock().isTranslucent();
+            BlockPos.PooledMutable pooledMutable2 = BlockPos.PooledMutable.of(blockPos2).m_12314202(adjacencyData.corners[0]);
+            BlockPos.PooledMutable pooledMutable3 = BlockPos.PooledMutable.of(blockPos2).m_12314202(adjacencyData.corners[1]);
+            BlockPos.PooledMutable pooledMutable4 = BlockPos.PooledMutable.of(blockPos2).m_12314202(adjacencyData.corners[2]);
+            BlockPos.PooledMutable pooledMutable5 = BlockPos.PooledMutable.of(blockPos2).m_12314202(adjacencyData.corners[3]);
+            int i = block.getLightColor(worldView, pooledMutable2);
+            int j = block.getLightColor(worldView, pooledMutable3);
+            int k = block.getLightColor(worldView, pooledMutable4);
+            int l = block.getLightColor(worldView, pooledMutable5);
+            float f = worldView.getBlockState(pooledMutable2).getBlock().getAmbientOcclusionLight();
+            float g = worldView.getBlockState(pooledMutable3).getBlock().getAmbientOcclusionLight();
+            float h = worldView.getBlockState(pooledMutable4).getBlock().getAmbientOcclusionLight();
+            float m = worldView.getBlockState(pooledMutable5).getBlock().getAmbientOcclusionLight();
+            boolean bl = worldView.getBlockState(pooledMutable.m_68908930(pooledMutable2).m_12314202(direction)).getBlock().isTranslucent();
+            boolean bl2 = worldView.getBlockState(pooledMutable.m_68908930(pooledMutable3).m_12314202(direction)).getBlock().isTranslucent();
+            boolean bl3 = worldView.getBlockState(pooledMutable.m_68908930(pooledMutable4).m_12314202(direction)).getBlock().isTranslucent();
+            boolean bl4 = worldView.getBlockState(pooledMutable.m_68908930(pooledMutable5).m_12314202(direction)).getBlock().isTranslucent();
             float p;
             int q;
             if (!bl3 && !bl) {
                 p = f;
                 q = i;
             } else {
-                BlockPos blockPos7 = blockPos3.offset(adjacencyData.corners[2]);
-                p = worldView.getBlockState(blockPos7).getBlock().getAmbientOcclusionLight();
-                q = block.getLightColor(worldView, blockPos7);
+                BlockPos blockPos3 = pooledMutable.m_68908930(pooledMutable2).m_12314202(adjacencyData.corners[2]);
+                p = worldView.getBlockState(blockPos3).getBlock().getAmbientOcclusionLight();
+                q = block.getLightColor(worldView, blockPos3);
             }
 
             float t;
@@ -621,9 +624,9 @@ public class BlockModelRenderer {
                 t = f;
                 u = i;
             } else {
-                BlockPos blockPos8 = blockPos3.offset(adjacencyData.corners[3]);
-                t = worldView.getBlockState(blockPos8).getBlock().getAmbientOcclusionLight();
-                u = block.getLightColor(worldView, blockPos8);
+                BlockPos blockPos4 = pooledMutable.m_68908930(pooledMutable2).m_12314202(adjacencyData.corners[3]);
+                t = worldView.getBlockState(blockPos4).getBlock().getAmbientOcclusionLight();
+                u = block.getLightColor(worldView, blockPos4);
             }
 
             float x;
@@ -632,9 +635,9 @@ public class BlockModelRenderer {
                 x = g;
                 y = j;
             } else {
-                BlockPos blockPos9 = blockPos4.offset(adjacencyData.corners[2]);
-                x = worldView.getBlockState(blockPos9).getBlock().getAmbientOcclusionLight();
-                y = block.getLightColor(worldView, blockPos9);
+                BlockPos blockPos5 = pooledMutable.m_68908930(pooledMutable3).m_12314202(adjacencyData.corners[2]);
+                x = worldView.getBlockState(blockPos5).getBlock().getAmbientOcclusionLight();
+                y = block.getLightColor(worldView, blockPos5);
             }
 
             float bb;
@@ -643,9 +646,9 @@ public class BlockModelRenderer {
                 bb = g;
                 cb = j;
             } else {
-                BlockPos blockPos10 = blockPos4.offset(adjacencyData.corners[3]);
-                bb = worldView.getBlockState(blockPos10).getBlock().getAmbientOcclusionLight();
-                cb = block.getLightColor(worldView, blockPos10);
+                BlockPos blockPos6 = pooledMutable.m_68908930(pooledMutable3).m_12314202(adjacencyData.corners[3]);
+                bb = worldView.getBlockState(blockPos6).getBlock().getAmbientOcclusionLight();
+                cb = block.getLightColor(worldView, blockPos6);
             }
 
             int db = block.getLightColor(worldView, blockPos);
@@ -657,6 +660,11 @@ public class BlockModelRenderer {
                 ? worldView.getBlockState(blockPos2).getBlock().getAmbientOcclusionLight()
                 : worldView.getBlockState(blockPos).getBlock().getAmbientOcclusionLight();
             BlockModelRenderer.AmbientVertexRemap ambientVertexRemap = BlockModelRenderer.AmbientVertexRemap.byDirection(direction);
+            pooledMutable.release();
+            pooledMutable2.release();
+            pooledMutable3.release();
+            pooledMutable4.release();
+            pooledMutable5.release();
             if (bitSet.get(1) && adjacencyData.nonCubicWeight) {
                 float jb = (m + f + t + eb) * 0.25F;
                 float kb = (h + f + p + eb) * 0.25F;

@@ -35,19 +35,16 @@ public class ProtectionEnchantment extends Enchantment {
     public int getExtraProtection(int i, DamageSource damageSource) {
         if (damageSource.isOutOfWorld()) {
             return 0;
+        } else if (this.type == ProtectionEnchantment.Type.ALL) {
+            return i;
+        } else if (this.type == ProtectionEnchantment.Type.FIRE && damageSource.isFire()) {
+            return i * 2;
+        } else if (this.type == ProtectionEnchantment.Type.FALL && damageSource == DamageSource.FALL) {
+            return i * 3;
+        } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && damageSource.isExplosive()) {
+            return i * 2;
         } else {
-            float f = (6 + i * i) / 3.0F;
-            if (this.type == ProtectionEnchantment.Type.ALL) {
-                return MathHelper.floor(f * 0.75F);
-            } else if (this.type == ProtectionEnchantment.Type.FIRE && damageSource.isFire()) {
-                return MathHelper.floor(f * 1.25F);
-            } else if (this.type == ProtectionEnchantment.Type.FALL && damageSource == DamageSource.FALL) {
-                return MathHelper.floor(f * 2.5F);
-            } else if (this.type == ProtectionEnchantment.Type.EXPLOSION && damageSource.isExplosive()) {
-                return MathHelper.floor(f * 1.5F);
-            } else {
-                return this.type == ProtectionEnchantment.Type.PROJECTILE && damageSource.isProjectile() ? MathHelper.floor(f * 1.5F) : 0;
-            }
+            return this.type == ProtectionEnchantment.Type.PROJECTILE && damageSource.isProjectile() ? i * 2 : 0;
         }
     }
 

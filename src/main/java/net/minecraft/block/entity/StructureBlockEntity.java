@@ -13,6 +13,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.StringSerializable;
@@ -221,11 +222,13 @@ public class StructureBlockEntity extends BlockEntity {
     public boolean isStructureAvailable() {
         if (this.mode == StructureBlockEntity.Mode.SAVE && !this.world.isClient) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
-            StructureManager structureManager = ((ServerWorld)this.world).getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
+            ServerWorld serverWorld = (ServerWorld)this.world;
+            MinecraftServer minecraftServer = this.world.getServer();
+            StructureManager structureManager = serverWorld.getStructureManager();
+            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, new Identifier(this.structureName));
             structureTemplate.fill(this.world, blockPos, this.size, !this.ignoreEntities, Blocks.BARRIER);
             structureTemplate.setAuthor(this.author);
-            structureManager.save(new Identifier(this.structureName));
+            structureManager.save(minecraftServer, new Identifier(this.structureName));
             return true;
         } else {
             return false;
@@ -235,8 +238,10 @@ public class StructureBlockEntity extends BlockEntity {
     public boolean loadStructure() {
         if (this.mode == StructureBlockEntity.Mode.LOAD && !this.world.isClient) {
             BlockPos blockPos = this.getPos().add(this.structurePos);
-            StructureManager structureManager = ((ServerWorld)this.world).getStructureManager();
-            StructureTemplate structureTemplate = structureManager.getStructure(new Identifier(this.structureName));
+            ServerWorld serverWorld = (ServerWorld)this.world;
+            MinecraftServer minecraftServer = this.world.getServer();
+            StructureManager structureManager = serverWorld.getStructureManager();
+            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, new Identifier(this.structureName));
             if (!StringUtils.isStringEmpty(structureTemplate.getAuthor())) {
                 this.author = structureTemplate.getAuthor();
             }

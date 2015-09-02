@@ -45,7 +45,6 @@ public class ChunkMap {
         final Iterator<ChunkMap.ChunkHolder> iterator = this.chunks.iterator();
         return new AbstractIterator<WorldChunk>() {
             protected WorldChunk computeNext() {
-                label29:
                 while (iterator.hasNext()) {
                     ChunkMap.ChunkHolder chunkHolder = iterator.next();
                     WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(chunkHolder.pos.x, chunkHolder.pos.z);
@@ -57,18 +56,14 @@ public class ChunkMap {
                         return worldChunk;
                     }
 
-                    Iterator iteratorx = chunkHolder.players.iterator();
+                    int i = 0;
 
-                    ServerPlayerEntity serverPlayerEntity;
-                    do {
-                        if (!iteratorx.hasNext()) {
-                            continue label29;
+                    for (int j = chunkHolder.players.size(); i < j; i++) {
+                        ServerPlayerEntity serverPlayerEntity = chunkHolder.players.get(i);
+                        if (chunkHolder.pos.squaredDistanceTo(serverPlayerEntity) < 16384.0) {
+                            return worldChunk;
                         }
-
-                        serverPlayerEntity = (ServerPlayerEntity)iteratorx.next();
-                    } while (!(chunkHolder.pos.squaredDistanceTo(serverPlayerEntity) < 16384.0));
-
-                    return worldChunk;
+                    }
                 }
 
                 return this.endOfData();

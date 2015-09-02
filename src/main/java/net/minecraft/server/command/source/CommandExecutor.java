@@ -86,7 +86,7 @@ public abstract class CommandExecutor implements CommandSource {
         if (world.isClient) {
             this.successCount = 0;
         } else {
-            MinecraftServer minecraftServer = MinecraftServer.getInstance();
+            MinecraftServer minecraftServer = this.getServer();
             if (minecraftServer != null && minecraftServer.hasGameDirectory() && minecraftServer.areCommandBlocksEnabled()) {
                 CommandHandler commandHandler = minecraftServer.getCommandHandler();
 
@@ -138,13 +138,13 @@ public abstract class CommandExecutor implements CommandSource {
 
     @Override
     public boolean sendCommandSuccessToOps() {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        MinecraftServer minecraftServer = this.getServer();
         return minecraftServer == null || !minecraftServer.hasGameDirectory() || minecraftServer.worlds[0].getGameRules().getBoolean("commandBlockOutput");
     }
 
     @Override
     public void addResult(CommandResults.Type type, int i) {
-        this.results.add(MinecraftServer.getInstance(), this, type, i);
+        this.results.add(this.getServer(), this, type, i);
     }
 
     public abstract void markDirty();

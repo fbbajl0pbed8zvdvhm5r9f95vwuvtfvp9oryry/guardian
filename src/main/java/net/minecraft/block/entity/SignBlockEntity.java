@@ -12,7 +12,6 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.ClickEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Style;
@@ -92,6 +91,11 @@ public class SignBlockEntity extends BlockEntity {
 
             @Override
             public void addResult(CommandResults.Type type, int i) {
+            }
+
+            @Override
+            public MinecraftServer getServer() {
+                return SignBlockEntity.this.world.getServer();
             }
         };
 
@@ -195,8 +199,13 @@ public class SignBlockEntity extends BlockEntity {
             @Override
             public void addResult(CommandResults.Type type, int i) {
                 if (SignBlockEntity.this.world != null && !SignBlockEntity.this.world.isClient) {
-                    SignBlockEntity.this.commandResults.add(((ServerWorld)SignBlockEntity.this.world).getServer(), this, type, i);
+                    SignBlockEntity.this.commandResults.add(SignBlockEntity.this.world.getServer(), this, type, i);
                 }
+            }
+
+            @Override
+            public MinecraftServer getServer() {
+                return playerEntity.getServer();
             }
         };
 
@@ -205,7 +214,7 @@ public class SignBlockEntity extends BlockEntity {
             if (style != null && style.getClickEvent() != null) {
                 ClickEvent clickEvent = style.getClickEvent();
                 if (clickEvent.getAction() == ClickEvent.Action.RUN_COMMAND) {
-                    MinecraftServer.getInstance().getCommandHandler().run(commandSource, clickEvent.getValue());
+                    playerEntity.getServer().getCommandHandler().run(commandSource, clickEvent.getValue());
                 }
             }
         }

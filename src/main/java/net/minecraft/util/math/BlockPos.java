@@ -1,10 +1,17 @@
 package net.minecraft.util.math;
 
 import com.google.common.collect.AbstractIterator;
+import com.google.common.collect.Lists;
 import java.util.Iterator;
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class BlockPos extends Vec3i {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final BlockPos ORIGIN = new BlockPos(0, 0, 0);
     private static final int OFFSET_X = 1 + MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(30000000));
     private static final int OFFSET_Z = OFFSET_X;
@@ -270,6 +277,102 @@ public class BlockPos extends Vec3i {
             this.posX = this.posX + direction.getOffsetX();
             this.posY = this.posY + direction.getOffsetY();
             this.posZ = this.posZ + direction.getOffsetZ();
+        }
+    }
+
+    public static final class PooledMutable extends BlockPos {
+        private int f_17483214;
+        private int f_27383586;
+        private int f_43864066;
+        private boolean released;
+        private static final List<BlockPos.PooledMutable> POOL = Lists.newArrayList();
+
+        private PooledMutable(int i, int j, int k) {
+            super(0, 0, 0);
+            this.f_17483214 = i;
+            this.f_27383586 = j;
+            this.f_43864066 = k;
+        }
+
+        public static BlockPos.PooledMutable origin() {
+            return of(0, 0, 0);
+        }
+
+        public static BlockPos.PooledMutable of(double d, double e, double f) {
+            return of(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+        }
+
+        @Environment(EnvType.CLIENT)
+        public static BlockPos.PooledMutable of(Vec3i vec3i) {
+            return of(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        }
+
+        public static BlockPos.PooledMutable of(int i, int j, int k) {
+            synchronized (POOL) {
+                if (!POOL.isEmpty()) {
+                    BlockPos.PooledMutable pooledMutable = POOL.remove(POOL.size() - 1);
+                    if (pooledMutable != null && pooledMutable.released) {
+                        pooledMutable.released = false;
+                        pooledMutable.m_68581797(i, j, k);
+                        return pooledMutable;
+                    }
+                }
+            }
+
+            return new BlockPos.PooledMutable(i, j, k);
+        }
+
+        public void release() {
+            synchronized (POOL) {
+                if (POOL.size() < 100) {
+                    POOL.add(this);
+                }
+
+                this.released = true;
+            }
+        }
+
+        @Override
+        public int getX() {
+            return this.f_17483214;
+        }
+
+        @Override
+        public int getY() {
+            return this.f_27383586;
+        }
+
+        @Override
+        public int getZ() {
+            return this.f_43864066;
+        }
+
+        public BlockPos.PooledMutable m_68581797(int i, int j, int k) {
+            if (this.released) {
+                BlockPos.LOGGER.error("PooledMutableBlockPosition modified after it was released.", new Throwable());
+                this.released = false;
+            }
+
+            this.f_17483214 = i;
+            this.f_27383586 = j;
+            this.f_43864066 = k;
+            return this;
+        }
+
+        public BlockPos.PooledMutable m_27170483(Entity entity) {
+            return this.m_44491138(entity.x, entity.y, entity.z);
+        }
+
+        public BlockPos.PooledMutable m_44491138(double d, double e, double f) {
+            return this.m_68581797(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
+        }
+
+        public BlockPos.PooledMutable m_68908930(Vec3i vec3i) {
+            return this.m_68581797(vec3i.getX(), vec3i.getY(), vec3i.getZ());
+        }
+
+        public BlockPos.PooledMutable m_12314202(Direction direction) {
+            return this.m_68581797(this.f_17483214 + direction.getOffsetX(), this.f_27383586 + direction.getOffsetY(), this.f_43864066 + direction.getOffsetZ());
         }
     }
 }

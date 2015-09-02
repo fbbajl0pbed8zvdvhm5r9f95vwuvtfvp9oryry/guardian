@@ -113,10 +113,11 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             switch (sound.getType()) {
                 case FILE:
                     Identifier identifier3 = new Identifier(string2, "sounds/" + identifier2.getPath() + ".ogg");
-                    InputStream inputStream = null;
+                    Resource resource = null;
 
                     try {
-                        inputStream = this.resourceManager.getResource(identifier3).asStream();
+                        resource = this.resourceManager.getResource(identifier3);
+                        resource.asStream();
                     } catch (FileNotFoundException fileNotFoundException) {
                         LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier3, identifier);
                         continue;
@@ -124,7 +125,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                         LOGGER.warn("Could not load sound file " + identifier3 + ", cannot add it to event " + identifier, iOException);
                         continue;
                     } finally {
-                        IOUtils.closeQuietly(inputStream);
+                        IOUtils.closeQuietly(resource);
                     }
 
                     soundContainer = new FileSoundContainer(new Sound(identifier3, sound.getPitch(), sound.getVolume(), sound.isStream()), sound.getWeight());

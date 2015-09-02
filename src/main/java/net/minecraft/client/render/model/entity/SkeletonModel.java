@@ -76,5 +76,14 @@ public class SkeletonModel extends HumanoidModel {
             this.leftArm.rotationX = this.leftArm.rotationX - MathHelper.sin(h * 0.067F) * 0.05F;
         }
     }
+
+    @Override
+    public void translateArm(float f, Arm arm) {
+        float g = arm == Arm.RIGHT ? 1.0F : -1.0F;
+        ModelPart modelPart = this.getArmModel(arm);
+        modelPart.x += g;
+        modelPart.transform(f);
+        modelPart.x -= g;
+    }
 }
 

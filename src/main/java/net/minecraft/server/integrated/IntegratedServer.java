@@ -2,6 +2,9 @@ package net.minecraft.server.integrated;
 
 import com.google.common.collect.Lists;
 import com.google.common.util.concurrent.Futures;
+import com.mojang.authlib.GameProfileRepository;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
+import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
 import java.io.File;
 import java.io.IOException;
 import java.util.concurrent.Callable;
@@ -10,6 +13,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.ClientBrandRetriever;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.encryption.EncryptionUtils;
+import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.handler.CommandManager;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -38,18 +42,24 @@ public class IntegratedServer extends MinecraftServer {
     private boolean published;
     private LanServerPinger pinger;
 
-    public IntegratedServer(Minecraft minecraft) {
-        super(minecraft.getNetworkProxy(), new File(minecraft.gameDir, USER_CACHE_FILE.getName()), minecraft.getDataFixerUpper());
-        this.minecraft = minecraft;
-        this.settings = null;
-    }
-
-    public IntegratedServer(Minecraft minecraft, String string, String string2, WorldSettings worldSettings) {
+    public IntegratedServer(
+        Minecraft minecraft,
+        String string,
+        String string2,
+        WorldSettings worldSettings,
+        YggdrasilAuthenticationService yggdrasilAuthenticationService,
+        MinecraftSessionService minecraftSessionService,
+        GameProfileRepository gameProfileRepository,
+        GameProfileCache gameProfileCache
+    ) {
         super(
             new File(minecraft.gameDir, "saves"),
             minecraft.getNetworkProxy(),
-            new File(minecraft.gameDir, USER_CACHE_FILE.getName()),
-            minecraft.getDataFixerUpper()
+            minecraft.getDataFixerUpper(),
+            yggdrasilAuthenticationService,
+            minecraftSessionService,
+            gameProfileRepository,
+            gameProfileCache
         );
         this.setUsername(minecraft.getSession().getUsername());
         this.setWorldSaveName(string);
@@ -116,7 +126,7 @@ public class IntegratedServer extends MinecraftServer {
 
     @Override
     protected boolean init() throws IOException {
-        LOGGER.info("Starting integrated minecraft server version 15w35e");
+        LOGGER.info("Starting integrated minecraft server version 15w36a");
         this.setOnlineMode(true);
         this.setSpawnAnimals(true);
         this.setSpawnNpcs(true);
@@ -300,6 +310,7 @@ public class IntegratedServer extends MinecraftServer {
             this.pinger.start();
             this.getPlayerManager().setDefaultGameMode(gameMode);
             this.getPlayerManager().setAllowCommands(bl);
+            this.minecraft.player.setClientPermissionLevel(bl ? 4 : 0);
             return i + "";
         } catch (IOException var6) {
             return null;
@@ -330,15 +341,6 @@ public class IntegratedServer extends MinecraftServer {
             this.pinger.interrupt();
             this.pinger = null;
         }
-    }
-
-    @Override
-    protected void setInstance() {
-        instance = new IntegratedServer(Minecraft.getInstance());
-    }
-
-    public void resetInstance() {
-        this.setInstance();
     }
 
     public boolean isPublished() {

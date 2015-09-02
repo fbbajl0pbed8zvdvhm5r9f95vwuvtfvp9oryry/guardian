@@ -356,7 +356,8 @@ public class ScoreboardCommand extends AbstractCommand {
                 && !string.equalsIgnoreCase("friendlyfire")
                 && !string.equalsIgnoreCase("seeFriendlyInvisibles")
                 && !string.equalsIgnoreCase("nametagVisibility")
-                && !string.equalsIgnoreCase("deathMessageVisibility")) {
+                && !string.equalsIgnoreCase("deathMessageVisibility")
+                && !string.equalsIgnoreCase("collisionRule")) {
                 throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
             }
 
@@ -365,10 +366,12 @@ public class ScoreboardCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, listArgs(Formatting.getNames(true, false)));
                 } else if (string.equalsIgnoreCase("friendlyfire") || string.equalsIgnoreCase("seeFriendlyInvisibles")) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, listArgs(Arrays.asList("true", "false")));
-                } else if (!string.equalsIgnoreCase("nametagVisibility") && !string.equalsIgnoreCase("deathMessageVisibility")) {
-                    throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
-                } else {
+                } else if (string.equalsIgnoreCase("nametagVisibility") || string.equalsIgnoreCase("deathMessageVisibility")) {
                     throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, listArgs(AbstractTeam.Visibility.getKeys()));
+                } else if (string.equalsIgnoreCase("collisionRule")) {
+                    throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, listArgs(AbstractTeam.CollisionRule.getKeys()));
+                } else {
+                    throw new IncorrectUsageException("commands.scoreboard.teams.option.usage");
                 }
             } else {
                 String string2 = strings[i];
@@ -407,6 +410,13 @@ public class ScoreboardCommand extends AbstractCommand {
                     }
 
                     team.setDeathMessageVisibility(visibility2);
+                } else if (string.equalsIgnoreCase("collisionRule")) {
+                    AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.byKey(string2);
+                    if (collisionRule == null) {
+                        throw new IncorrectUsageException("commands.scoreboard.teams.option.noValue", string, listArgs(AbstractTeam.CollisionRule.getKeys()));
+                    }
+
+                    team.setCollisionRule(collisionRule);
                 }
 
                 sendSuccess(commandSource, this, "commands.scoreboard.teams.option.success", string, team.getName(), string2);
@@ -972,7 +982,9 @@ public class ScoreboardCommand extends AbstractCommand {
                         }
 
                         if (strings.length == 4) {
-                            return suggestMatching(strings, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility", "deathMessageVisibility");
+                            return suggestMatching(
+                                strings, "color", "friendlyfire", "seeFriendlyInvisibles", "nametagVisibility", "deathMessageVisibility", "collisionRule"
+                            );
                         }
 
                         if (strings.length == 5) {
@@ -982,6 +994,10 @@ public class ScoreboardCommand extends AbstractCommand {
 
                             if (strings[3].equalsIgnoreCase("nametagVisibility") || strings[3].equalsIgnoreCase("deathMessageVisibility")) {
                                 return suggestMatching(strings, AbstractTeam.Visibility.getKeys());
+                            }
+
+                            if (strings[3].equalsIgnoreCase("collisionRule")) {
+                                return suggestMatching(strings, AbstractTeam.CollisionRule.getKeys());
                             }
 
                             if (strings[3].equalsIgnoreCase("friendlyfire") || strings[3].equalsIgnoreCase("seeFriendlyInvisibles")) {

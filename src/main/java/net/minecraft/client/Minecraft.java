@@ -8,6 +8,7 @@ import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.GameProfileRepository;
 import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.PropertyMap;
 import com.mojang.authlib.yggdrasil.YggdrasilAuthenticationService;
@@ -38,6 +39,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.Bootstrap;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.SkullBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.KeyboardInput;
@@ -133,6 +135,7 @@ import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.GameProfileCache;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.integrated.IntegratedServer;
 import net.minecraft.snooper.Snooper;
@@ -298,7 +301,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.initHeight = runArgs.display.height;
         this.fullscreen = runArgs.display.fullscreen;
         this.is64Bit = checkIs64Bit();
-        this.server = new IntegratedServer(this);
+        this.server = null;
         if (runArgs.server.ip != null) {
             this.startupServerAddress = runArgs.server.ip;
             this.startupServerPort = runArgs.server.port;
@@ -481,7 +484,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w35e");
+        Display.setTitle("Minecraft 15w36a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1715,7 +1718,16 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         }
 
         try {
-            this.server = new IntegratedServer(this, string, string2, worldSettings);
+            YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
+            MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
+            GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
+            GameProfileCache gameProfileCache = new GameProfileCache(gameProfileRepository, new File(this.gameDir, MinecraftServer.USER_CACHE_FILE.getName()));
+            SkullBlockEntity.setPlayerCache(gameProfileCache);
+            SkullBlockEntity.setSessionService(minecraftSessionService);
+            GameProfileCache.setOnlineMode(false);
+            this.server = new IntegratedServer(
+                this, string, string2, worldSettings, yggdrasilAuthenticationService, minecraftSessionService, gameProfileRepository, gameProfileCache
+            );
             this.server.start();
             this.isIntegratedServerRunning = true;
         } catch (Throwable throwable) {
@@ -1738,7 +1750,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             try {
                 Thread.sleep(200L);
-            } catch (InterruptedException var9) {
+            } catch (InterruptedException var10) {
             }
         }
 
@@ -1746,7 +1758,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(66, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(67, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1764,7 +1776,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
             if (this.server != null && this.server.hasGameDirectory()) {
                 this.server.stop();
-                this.server.resetInstance();
             }
 
             this.server = null;
@@ -1799,9 +1810,24 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         BlockEntityRenderDispatcher.INSTANCE.setWorld(clientWorld);
         if (clientWorld != null) {
+            if (!this.isIntegratedServerRunning) {
+                YggdrasilAuthenticationService yggdrasilAuthenticationService = new YggdrasilAuthenticationService(this.proxy, UUID.randomUUID().toString());
+                MinecraftSessionService minecraftSessionService = yggdrasilAuthenticationService.createMinecraftSessionService();
+                GameProfileRepository gameProfileRepository = yggdrasilAuthenticationService.createProfileRepository();
+                GameProfileCache gameProfileCache = new GameProfileCache(
+                    gameProfileRepository, new File(this.gameDir, MinecraftServer.USER_CACHE_FILE.getName())
+                );
+                SkullBlockEntity.setPlayerCache(gameProfileCache);
+                SkullBlockEntity.setSessionService(minecraftSessionService);
+                GameProfileCache.setOnlineMode(false);
+            }
+
             if (this.player == null) {
                 this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats());
                 this.interactionManager.initPlayer(this.player);
+                if (this.isIntegratedServerRunning) {
+                    this.player.setClientPermissionLevel(clientWorld.getData().allowCommands() ? 4 : 0);
+                }
             }
 
             this.player.resetPos();
@@ -1839,6 +1865,10 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.player.setServerBrand(string);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
+        if (this.isIntegratedServerRunning) {
+            this.player.setClientPermissionLevel(this.world.getData().allowCommands() ? 4 : 0);
+        }
+
         this.player.input = new KeyboardInput(this.options);
         this.player.setNetworkId(j);
         this.interactionManager.adjustPlayer(this.player);
@@ -2442,7 +2472,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w35e");
+        map.put("X-Minecraft-Version", "15w36a");
         return map;
     }
 

@@ -165,8 +165,8 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         if (nbtCompound.contains("playerGameType", 99)) {
-            if (MinecraftServer.getInstance().shouldForceGameMode()) {
-                this.interactionManager.setGameMode(MinecraftServer.getInstance().getDefaultGameMode());
+            if (this.getServer().shouldForceGameMode()) {
+                this.interactionManager.setGameMode(this.getServer().getDefaultGameMode());
             } else {
                 this.interactionManager.setGameMode(WorldSettings.GameMode.byId(nbtCompound.getInt("playerGameType")));
             }
@@ -687,8 +687,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
-        commandBlockBlockEntity.setSynced(true);
-        this.updateBlockEntity(commandBlockBlockEntity);
+        if (this.canUseCommand(2, "")) {
+            commandBlockBlockEntity.setSynced(true);
+            this.updateBlockEntity(commandBlockBlockEntity);
+        }
     }
 
     @Override

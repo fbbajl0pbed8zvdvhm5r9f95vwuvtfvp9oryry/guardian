@@ -25,6 +25,7 @@ import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.realms.RealmsBridge;
 import net.minecraft.resource.Identifier;
@@ -34,6 +35,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldStorageSource;
 import org.apache.commons.io.Charsets;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
@@ -78,13 +80,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     public TitleScreen() {
         this.warningInfo = MORE_INFO;
         this.splashText = "missingno";
-        BufferedReader bufferedReader = null;
+        Resource resource = null;
 
         try {
             List<String> list = Lists.newArrayList();
-            bufferedReader = new BufferedReader(
-                new InputStreamReader(Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION).asStream(), Charsets.UTF_8)
-            );
+            resource = Minecraft.getInstance().getResourceManager().getResource(SPLASHES_LOCATION);
+            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(resource.asStream(), Charsets.UTF_8));
 
             String string;
             while ((string = bufferedReader.readLine()) != null) {
@@ -99,14 +100,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
                     this.splashText = list.get(RANDOM.nextInt(list.size()));
                 } while (this.splashText.hashCode() == 125780783);
             }
-        } catch (IOException var12) {
+        } catch (IOException var8) {
         } finally {
-            if (bufferedReader != null) {
-                try {
-                    bufferedReader.close();
-                } catch (IOException var11) {
-                }
-            }
+            IOUtils.closeQuietly(resource);
         }
 
         this.ticks = RANDOM.nextFloat();
@@ -431,7 +427,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w35e";
+        String string = "Minecraft 15w36a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }
