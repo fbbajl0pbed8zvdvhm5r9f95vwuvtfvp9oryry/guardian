@@ -27,6 +27,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -89,14 +90,17 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void setAttackTarget(LivingEntity livingEntity) {
         super.setAttackTarget(livingEntity);
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
         if (livingEntity == null) {
             this.targetChangeTime = 0;
             this.syncedData.set(ANGRY, false);
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).removeModifier(ATTACK_SPEED_BOOST);
+            entityAttributeInstance.removeModifier(ATTACK_SPEED_BOOST);
         } else {
             this.targetChangeTime = this.ticks;
             this.syncedData.set(ANGRY, true);
-            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).addModifier(ATTACK_SPEED_BOOST);
+            if (!entityAttributeInstance.hasModifier(ATTACK_SPEED_BOOST)) {
+                entityAttributeInstance.addModifier(ATTACK_SPEED_BOOST);
+            }
         }
     }
 
