@@ -27,8 +27,8 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
-import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
@@ -89,11 +89,14 @@ public class EndermanEntity extends MonsterEntity {
     @Override
     public void setAttackTarget(LivingEntity livingEntity) {
         super.setAttackTarget(livingEntity);
-        this.syncedData.set(ANGRY, livingEntity != null);
         if (livingEntity == null) {
             this.targetChangeTime = 0;
+            this.syncedData.set(ANGRY, false);
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).removeModifier(ATTACK_SPEED_BOOST);
         } else {
             this.targetChangeTime = this.ticks;
+            this.syncedData.set(ANGRY, true);
+            this.getAttribute(EntityAttributes.MOVEMENT_SPEED).addModifier(ATTACK_SPEED_BOOST);
         }
     }
 
@@ -278,6 +281,10 @@ public class EndermanEntity extends MonsterEntity {
 
         world.playSound(g, h, i, "mob.endermen.portal", 1.0F, 1.0F);
         livingEntity.playSound("mob.endermen.portal", 1.0F, 1.0F);
+        if (livingEntity instanceof PathFinderMobEntity) {
+            ((PathFinderMobEntity)livingEntity).getNavigation().stop();
+        }
+
         return true;
     }
 
@@ -378,7 +385,7 @@ public class EndermanEntity extends MonsterEntity {
         private int targetFarAwayTicks;
 
         public LookAtPlayerGoal(EndermanEntity endermanEntity) {
-            super(endermanEntity, PlayerEntity.class, true);
+            super(endermanEntity, PlayerEntity.class, false);
             this.enderman = endermanEntity;
         }
 
@@ -404,8 +411,6 @@ public class EndermanEntity extends MonsterEntity {
         @Override
         public void stop() {
             this.pendingTarget = null;
-            EntityAttributeInstance entityAttributeInstance = this.enderman.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-            entityAttributeInstance.removeModifier(EndermanEntity.ATTACK_SPEED_BOOST);
             super.stop();
         }
 
@@ -430,8 +435,6 @@ public class EndermanEntity extends MonsterEntity {
                     this.target = this.pendingTarget;
                     this.pendingTarget = null;
                     super.start();
-                    EntityAttributeInstance entityAttributeInstance = this.enderman.getAttribute(EntityAttributes.MOVEMENT_SPEED);
-                    entityAttributeInstance.addModifier(EndermanEntity.ATTACK_SPEED_BOOST);
                 }
             } else {
                 if (this.target != null) {

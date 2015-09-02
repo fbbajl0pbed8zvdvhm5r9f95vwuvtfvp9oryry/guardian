@@ -423,9 +423,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void scheduleTick(BlockPos blockPos, Block block, int i, int j) {
-        if (blockPos instanceof BlockPos.Mutable) {
+        if (blockPos instanceof BlockPos.Mutable || blockPos instanceof BlockPos.PooledMutable) {
             blockPos = new BlockPos(blockPos);
-            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error());
+            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
         }
 
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
@@ -461,9 +461,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public void loadScheduledTick(BlockPos blockPos, Block block, int i, int j) {
-        if (blockPos instanceof BlockPos.Mutable) {
+        if (blockPos instanceof BlockPos.Mutable || blockPos instanceof BlockPos.PooledMutable) {
             blockPos = new BlockPos(blockPos);
-            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error());
+            LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
         }
 
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
@@ -584,7 +584,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     && blockPos.getZ() >= structureBox.minZ
                     && blockPos.getZ() < structureBox.maxZ) {
                     if (bl) {
-                        this.scheduledTicks.remove(scheduledTick);
+                        if (i == 0) {
+                            this.scheduledTicks.remove(scheduledTick);
+                        }
+
                         iterator.remove();
                     }
 
