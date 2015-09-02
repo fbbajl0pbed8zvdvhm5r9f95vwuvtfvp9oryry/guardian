@@ -72,6 +72,11 @@ public class CommandResults {
                 public void addResult(CommandResults.Type type, int ix) {
                     commandSource.addResult(type, ix);
                 }
+
+                @Override
+                public MinecraftServer getServer() {
+                    return commandSource.getServer();
+                }
             };
 
             String string2;

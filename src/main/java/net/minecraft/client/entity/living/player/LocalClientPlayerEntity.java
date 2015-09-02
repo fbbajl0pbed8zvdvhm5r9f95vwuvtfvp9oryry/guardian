@@ -295,6 +295,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         return this.stats;
     }
 
+    public int getPermissions() {
+        return this.clientPermissionLevel;
+    }
+
+    public void setClientPermissionLevel(int i) {
+        this.clientPermissionLevel = i;
+    }
+
     @Override
     public void addMessage(Text text) {
         this.minecraft.gui.getChat().addMessage(text);
@@ -376,13 +384,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public boolean canUseCommand(int i, String string) {
-        return i <= this.clientPermissionLevel;
+        return i <= this.getPermissions();
     }
 
     @Override
     public void doEvent(byte b) {
         if (b >= 24 && b <= 28) {
-            this.clientPermissionLevel = b - 24;
+            this.setClientPermissionLevel(b - 24);
         } else {
             super.doEvent(b);
         }
@@ -458,12 +466,16 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void openCommandBlockMinecartMenu(CommandExecutor commandExecutor) {
-        this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
+        if (this.canUseCommand(2, "")) {
+            this.minecraft.openScreen(new CommandBlockMinecartScreen(commandExecutor));
+        }
     }
 
     @Override
     public void openCommandBlockMenu(CommandBlockBlockEntity commandBlockBlockEntity) {
-        this.minecraft.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
+        if (this.canUseCommand(2, "")) {
+            this.minecraft.openScreen(new CommandBlockScreen(commandBlockBlockEntity));
+        }
     }
 
     @Override

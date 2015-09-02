@@ -255,11 +255,11 @@ public class WorldData {
 
     private void writeNbt(NbtCompound nbtCompound, NbtCompound nbtCompound2) {
         NbtCompound nbtCompound3 = new NbtCompound();
-        nbtCompound3.putString("Name", "15w35e");
-        nbtCompound3.putInt("Id", 122);
+        nbtCompound3.putString("Name", "15w36a");
+        nbtCompound3.putInt("Id", 123);
         nbtCompound3.putBoolean("Snapshot", true);
         nbtCompound.put("Version", nbtCompound3);
-        nbtCompound.putInt("DataVersion", 122);
+        nbtCompound.putInt("DataVersion", 123);
         nbtCompound.putLong("RandomSeed", this.seed);
         nbtCompound.putString("generatorName", this.generatorType.getKey());
         nbtCompound.putInt("generatorVersion", this.generatorType.getVersion());

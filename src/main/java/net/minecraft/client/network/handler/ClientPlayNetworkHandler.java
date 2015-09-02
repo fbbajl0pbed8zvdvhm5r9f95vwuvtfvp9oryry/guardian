@@ -1642,6 +1642,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (visibility != null) {
                 team.setNameTagVisibility(visibility);
             }
+
+            AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.byKey(teamS2CPacket.getCollisionRule());
+            if (collisionRule != null) {
+                team.setCollisionRule(collisionRule);
+            }
         }
 
         if (teamS2CPacket.getAction() == 0 || teamS2CPacket.getAction() == 3) {

@@ -24,7 +24,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.server.MinecraftServer;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -65,13 +64,12 @@ public class HttpUtil {
         return stringBuilder.toString();
     }
 
-    public static String post(URL uRL, Map<String, Object> map, boolean bl) {
-        return post(uRL, buildString(map), bl);
+    public static String post(URL uRL, Map<String, Object> map, boolean bl, Proxy proxy) {
+        return post(uRL, buildString(map), bl, proxy);
     }
 
-    private static String post(URL uRL, String string, boolean bl) {
+    private static String post(URL uRL, String string, boolean bl, Proxy proxy) {
         try {
-            Proxy proxy = MinecraftServer.getInstance() == null ? null : MinecraftServer.getInstance().getProxy();
             if (proxy == null) {
                 proxy = Proxy.NO_PROXY;
             }

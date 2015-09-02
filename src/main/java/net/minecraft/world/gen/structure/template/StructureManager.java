@@ -26,13 +26,18 @@ public class StructureManager {
         this.dir = string;
     }
 
-    public StructureTemplate getStructure(Identifier identifier) {
+    public StructureTemplate getStructure(MinecraftServer minecraftServer, Identifier identifier) {
         String string = identifier.getPath();
         if (this.templates.containsKey(string)) {
             return this.templates.get(string);
         }
 
-        this.loadFromNbt(identifier);
+        if (minecraftServer != null) {
+            this.loadFromNbt(minecraftServer, identifier);
+        } else {
+            this.loadGeneratedStructure(identifier);
+        }
+
         if (this.templates.containsKey(string)) {
             return this.templates.get(string);
         }
@@ -42,9 +47,9 @@ public class StructureManager {
         return structureTemplate;
     }
 
-    public boolean loadFromNbt(Identifier identifier) {
+    public boolean loadFromNbt(MinecraftServer minecraftServer, Identifier identifier) {
         String string = identifier.getPath();
-        File file = MinecraftServer.getInstance().getFile(this.dir);
+        File file = minecraftServer.getFile(this.dir);
         File file2 = new File(file, string + ".nbt");
         if (!file2.exists()) {
             return this.loadGeneratedStructure(identifier);
@@ -88,13 +93,13 @@ public class StructureManager {
         this.templates.put(string, structureTemplate);
     }
 
-    public boolean save(Identifier identifier) {
+    public boolean save(MinecraftServer minecraftServer, Identifier identifier) {
         String string = identifier.getPath();
         if (!this.templates.containsKey(string)) {
             return false;
         }
 
-        File file = MinecraftServer.getInstance().getFile(this.dir);
+        File file = minecraftServer.getFile(this.dir);
         if (!file.exists()) {
             if (!file.mkdirs()) {
                 return false;

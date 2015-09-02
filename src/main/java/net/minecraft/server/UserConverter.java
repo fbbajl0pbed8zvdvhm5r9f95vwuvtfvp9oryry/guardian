@@ -51,9 +51,8 @@ public class UserConverter {
         return list;
     }
 
-    public static String convertMobOwner(String string) {
+    public static String convertMobOwner(final MinecraftServer minecraftServer, String string) {
         if (!StringUtils.isStringEmpty(string) && string.length() <= 16) {
-            final MinecraftServer minecraftServer = MinecraftServer.getInstance();
             GameProfile gameProfile = minecraftServer.getGameProfileCache().get(string);
             if (gameProfile != null && gameProfile.getId() != null) {
                 return gameProfile.getId().toString();

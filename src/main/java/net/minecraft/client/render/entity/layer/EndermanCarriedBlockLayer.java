@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity.layer;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -22,7 +21,7 @@ public class EndermanCarriedBlockLayer implements EntityRenderLayer<EndermanEnti
 
     public void render(EndermanEntity endermanEntity, float f, float g, float h, float i, float j, float k, float l) {
         BlockState blockState = endermanEntity.getCarriedBlock();
-        if (blockState.getBlock().getMaterial() != Material.AIR) {
+        if (blockState != null) {
             BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
             GlStateManager.enableRescaleNormal();
             GlStateManager.pushMatrix();

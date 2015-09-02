@@ -135,9 +135,10 @@ public class PlayerModel extends HumanoidModel {
     public void translateArm(float f, Arm arm) {
         ModelPart modelPart = this.getArmModel(arm);
         if (this.thinArms) {
-            modelPart.x++;
+            float g = 0.5F * (arm == Arm.RIGHT ? 1 : -1);
+            modelPart.x += g;
             modelPart.transform(f);
-            modelPart.x--;
+            modelPart.x -= g;
         } else {
             modelPart.transform(f);
         }

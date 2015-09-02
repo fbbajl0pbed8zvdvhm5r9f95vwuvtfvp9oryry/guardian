@@ -76,7 +76,7 @@ public class BlockItem extends Item {
     }
 
     public static boolean setBlockNbt(World world, PlayerEntity playerEntity, BlockPos blockPos, ItemStack itemStack) {
-        MinecraftServer minecraftServer = MinecraftServer.getInstance();
+        MinecraftServer minecraftServer = world.getServer();
         if (minecraftServer == null) {
             return false;
         }

@@ -8,7 +8,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.api.EnvType;
@@ -22,6 +21,7 @@ import net.minecraft.client.render.shaders.Program;
 import net.minecraft.client.render.shaders.ProgramManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.ChainedJsonException;
@@ -57,11 +57,11 @@ public class Effect {
         JsonParser jsonParser = new JsonParser();
         Identifier identifier = new Identifier("shaders/program/" + string + ".json");
         this.name = string;
-        InputStream inputStream = null;
+        Resource resource = null;
 
         try {
-            inputStream = resourceManager.getResource(identifier).asStream();
-            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(inputStream, Charsets.UTF_8)).getAsJsonObject();
+            resource = resourceManager.getResource(identifier);
+            JsonObject jsonObject = jsonParser.parse(IOUtils.toString(resource.asStream(), Charsets.UTF_8)).getAsJsonObject();
             String string2 = JsonUtils.getString(jsonObject, "vertex");
             String string3 = JsonUtils.getString(jsonObject, "fragment");
             JsonArray jsonArray = JsonUtils.getJsonArrayOrDefault(jsonObject, "samplers", null);
@@ -138,7 +138,7 @@ public class Effect {
             chainedJsonException4.setFileNameAndFlush(identifier.getPath());
             throw chainedJsonException4;
         } finally {
-            IOUtils.closeQuietly(inputStream);
+            IOUtils.closeQuietly(resource);
         }
 
         this.markDirty();

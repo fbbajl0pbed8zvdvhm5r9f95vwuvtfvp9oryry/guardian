@@ -16,7 +16,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.GameProfileCache;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -377,7 +376,7 @@ public class Village {
         for (int j = 0; j < nbtList2.size(); j++) {
             NbtCompound nbtCompound3 = nbtList2.getCompound(j);
             if (nbtCompound3.contains("UUID")) {
-                GameProfileCache gameProfileCache = MinecraftServer.getInstance().getGameProfileCache();
+                GameProfileCache gameProfileCache = this.world.getServer().getGameProfileCache();
                 GameProfile gameProfile = gameProfileCache.get(UUID.fromString(nbtCompound3.getString("UUID")));
                 if (gameProfile != null) {
                     this.playerReputations.put(gameProfile.getName(), nbtCompound3.getInt("S"));
@@ -419,7 +418,7 @@ public class Village {
 
         for (String string : this.playerReputations.keySet()) {
             NbtCompound nbtCompound3 = new NbtCompound();
-            GameProfileCache gameProfileCache = MinecraftServer.getInstance().getGameProfileCache();
+            GameProfileCache gameProfileCache = this.world.getServer().getGameProfileCache();
             GameProfile gameProfile = gameProfileCache.get(string);
             if (gameProfile != null) {
                 nbtCompound3.putString("UUID", gameProfile.getId().toString());

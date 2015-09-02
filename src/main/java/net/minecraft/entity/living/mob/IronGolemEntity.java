@@ -9,6 +9,7 @@ import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.GoToEntityTargetGoal;
 import net.minecraft.entity.ai.goal.IronGolemLookGoal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -63,7 +64,11 @@ public class IronGolemEntity extends GolemEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new TrackIronGolemTargetGoal(this));
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(3, new IronGolemEntity.ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, Monster.VISIBLE_MONSTER_FILTER));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, new Predicate<MobEntity>() {
+            public boolean apply(MobEntity mobEntity) {
+                return !(mobEntity instanceof CreeperEntity);
+            }
+        }));
     }
 
     @Override
@@ -258,47 +263,6 @@ public class IronGolemEntity extends GolemEntity {
         }
 
         super.die(damageSource);
-    }
-
-    static class ActiveTargetGoal<T extends LivingEntity> extends net.minecraft.entity.ai.goal.ActiveTargetGoal<T> {
-        public ActiveTargetGoal(
-            final PathFinderMobEntity pathFinderMobEntity, Class<T> class_, int i, boolean bl, boolean bl2, final Predicate<? super T> predicate
-        ) {
-            super(pathFinderMobEntity, class_, i, bl, bl2, predicate);
-            this.targetFilter = new Predicate<T>() {
-                public boolean apply(T livingEntity) {
-                    if (predicate != null && !predicate.apply(livingEntity)) {
-                        return false;
-                    }
-
-                    if (livingEntity instanceof CreeperEntity) {
-                        return false;
-                    }
-
-                    if (livingEntity instanceof PlayerEntity) {
-                        double d = ActiveTargetGoal.this.getFollowRange();
-                        if (livingEntity.isSneaking()) {
-                            d *= 0.8F;
-                        }
-
-                        if (livingEntity.isInvisible()) {
-                            float f = ((PlayerEntity)livingEntity).getArmorEquippedRatio();
-                            if (f < 0.1F) {
-                                f = 0.1F;
-                            }
-
-                            d *= 0.7F * f;
-                        }
-
-                        if (livingEntity.distanceTo(pathFinderMobEntity) > d) {
-                            return false;
-                        }
-                    }
-
-                    return ActiveTargetGoal.this.canTarget(livingEntity, false);
-                }
-            };
-        }
     }
 }
 

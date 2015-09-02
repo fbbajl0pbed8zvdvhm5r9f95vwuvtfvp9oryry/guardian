@@ -5,7 +5,6 @@ import com.ibm.icu.text.ArabicShapingException;
 import com.ibm.icu.text.Bidi;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -20,6 +19,7 @@ import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.resource.Identifier;
@@ -93,11 +93,16 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private void init() {
+        Resource resource = null;
+
         BufferedImage bufferedImage;
         try {
-            bufferedImage = TextureUtil.readImage(Minecraft.getInstance().getResourceManager().getResource(this.fontLocation).asStream());
+            resource = Minecraft.getInstance().getResourceManager().getResource(this.fontLocation);
+            bufferedImage = TextureUtil.readImage(resource.asStream());
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
+        } finally {
+            IOUtils.closeQuietly(resource);
         }
 
         int i = bufferedImage.getWidth();
@@ -138,15 +143,15 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     private void initGlyphSizes() {
-        InputStream inputStream = null;
+        Resource resource = null;
 
         try {
-            inputStream = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin")).asStream();
-            inputStream.read(this.glyphSizes);
+            resource = Minecraft.getInstance().getResourceManager().getResource(new Identifier("font/glyph_sizes.bin"));
+            resource.asStream().read(this.glyphSizes);
         } catch (IOException iOException) {
             throw new RuntimeException(iOException);
         } finally {
-            IOUtils.closeQuietly(inputStream);
+            IOUtils.closeQuietly(resource);
         }
     }
 

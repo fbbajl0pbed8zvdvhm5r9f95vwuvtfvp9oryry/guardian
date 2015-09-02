@@ -11,6 +11,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.util.math.BlockPos;
@@ -68,6 +69,11 @@ public class CommandBlockBlockEntity extends BlockEntity {
         @Override
         public Entity asEntity() {
             return null;
+        }
+
+        @Override
+        public MinecraftServer getServer() {
+            return CommandBlockBlockEntity.this.world.getServer();
         }
     };
 

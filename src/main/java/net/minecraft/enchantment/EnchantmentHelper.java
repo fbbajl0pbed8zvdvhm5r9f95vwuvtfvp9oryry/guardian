@@ -114,13 +114,7 @@ public class EnchantmentHelper {
         PROTECTION_MODIFIER.protection = 0;
         PROTECTION_MODIFIER.source = damageSource;
         applyAttackModifier(PROTECTION_MODIFIER, iterable);
-        if (PROTECTION_MODIFIER.protection > 25) {
-            PROTECTION_MODIFIER.protection = 25;
-        } else if (PROTECTION_MODIFIER.protection < 0) {
-            PROTECTION_MODIFIER.protection = 0;
-        }
-
-        return (PROTECTION_MODIFIER.protection + 1 >> 1) + RANDOM.nextInt((PROTECTION_MODIFIER.protection >> 1) + 1);
+        return PROTECTION_MODIFIER.protection;
     }
 
     public static float modifyDamage(ItemStack itemStack, MobType mobType) {

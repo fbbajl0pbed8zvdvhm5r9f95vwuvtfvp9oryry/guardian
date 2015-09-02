@@ -17,6 +17,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     private String prefix = "";
     private String suffix = "";
     private String nameTagVisibility = AbstractTeam.Visibility.ALWAYS.key;
+    private String collisionRule = AbstractTeam.CollisionRule.ALWAYS.key;
     private int color = -1;
     private Collection<String> members = Lists.newArrayList();
     private int action;
@@ -34,6 +35,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.suffix = team.getSuffix();
             this.flags = team.packFriendlyFlags();
             this.nameTagVisibility = team.getNameTagVisibility().key;
+            this.collisionRule = team.getCollisionRule().key;
             this.color = team.getColor().getId();
         }
 
@@ -66,6 +68,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             this.suffix = packetByteBuf.readString(16);
             this.flags = packetByteBuf.readByte();
             this.nameTagVisibility = packetByteBuf.readString(32);
+            this.collisionRule = packetByteBuf.readString(32);
             this.color = packetByteBuf.readByte();
         }
 
@@ -88,6 +91,7 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
             packetByteBuf.writeString(this.suffix);
             packetByteBuf.writeByte(this.flags);
             packetByteBuf.writeString(this.nameTagVisibility);
+            packetByteBuf.writeString(this.collisionRule);
             packetByteBuf.writeByte(this.color);
         }
 
@@ -147,6 +151,11 @@ public class TeamS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public String getNameTagVisibility() {
         return this.nameTagVisibility;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getCollisionRule() {
+        return this.collisionRule;
     }
 }
 

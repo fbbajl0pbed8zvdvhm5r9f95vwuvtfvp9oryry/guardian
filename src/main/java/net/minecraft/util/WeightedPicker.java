@@ -1,30 +1,35 @@
 package net.minecraft.util;
 
-import java.util.Collection;
+import java.util.List;
 import java.util.Random;
 
 public class WeightedPicker {
-    public static int getTotalWeight(Collection<? extends WeightedPicker.Entry> collection) {
+    public static int getTotalWeight(List<? extends WeightedPicker.Entry> list) {
         int i = 0;
+        int j = 0;
 
-        for (WeightedPicker.Entry entry : collection) {
+        for (int k = list.size(); j < k; j++) {
+            WeightedPicker.Entry entry = list.get(j);
             i += entry.weight;
         }
 
         return i;
     }
 
-    public static <T extends WeightedPicker.Entry> T pick(Random random, Collection<T> collection, int i) {
+    public static <T extends WeightedPicker.Entry> T pick(Random random, List<T> list, int i) {
         if (i <= 0) {
             throw new IllegalArgumentException();
         }
 
         int j = random.nextInt(i);
-        return pick(collection, j);
+        return pick(list, j);
     }
 
-    public static <T extends WeightedPicker.Entry> T pick(Collection<T> collection, int i) {
-        for (T entry : collection) {
+    public static <T extends WeightedPicker.Entry> T pick(List<T> list, int i) {
+        int j = 0;
+
+        for (int k = list.size(); j < k; j++) {
+            T entry = (T)list.get(j);
             i -= entry.weight;
             if (i < 0) {
                 return entry;
@@ -34,8 +39,8 @@ public class WeightedPicker {
         return null;
     }
 
-    public static <T extends WeightedPicker.Entry> T pick(Random random, Collection<T> collection) {
-        return pick(random, collection, getTotalWeight(collection));
+    public static <T extends WeightedPicker.Entry> T pick(Random random, List<T> list) {
+        return pick(random, list, getTotalWeight(list));
     }
 
     public static class Entry {

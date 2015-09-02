@@ -1,6 +1,6 @@
 package net.minecraft.client.render.world;
 
-import com.google.common.collect.Lists;
+import com.google.common.collect.Queues;
 import java.util.BitSet;
 import java.util.EnumSet;
 import java.util.Queue;
@@ -56,7 +56,7 @@ public class ChunkOcclusionGraph {
 
     private Set<Direction> getFaces(int i) {
         Set<Direction> set = EnumSet.noneOf(Direction.class);
-        Queue<Integer> queue = Lists.newLinkedList();
+        Queue<Integer> queue = Queues.newArrayDeque();
         queue.add(IntegerBuffer.get(i));
         this.closed.set(i, true);
 

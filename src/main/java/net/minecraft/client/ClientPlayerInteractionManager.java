@@ -3,6 +3,7 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.CommandBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
@@ -110,6 +111,10 @@ public class ClientPlayerInteractionManager {
         World world = this.minecraft.world;
         BlockState blockState = world.getBlockState(blockPos);
         Block block2 = blockState.getBlock();
+        if (block2 instanceof CommandBlock && !this.minecraft.player.canUseCommand(2, "")) {
+            return false;
+        }
+
         if (block2.getMaterial() == Material.AIR) {
             return false;
         }
@@ -325,6 +330,10 @@ public class ClientPlayerInteractionManager {
             return InteractionResult.PASS;
         } else if (localClientPlayerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
             return InteractionResult.PASS;
+        } else if (itemStack.getItem() instanceof BlockItem
+            && ((BlockItem)itemStack.getItem()).getBlock() instanceof CommandBlock
+            && !localClientPlayerEntity.canUseCommand(2, "")) {
+            return InteractionResult.FAIL;
         } else if (this.gameMode.isCreative()) {
             int i = itemStack.getMetadata();
             int j = itemStack.size;

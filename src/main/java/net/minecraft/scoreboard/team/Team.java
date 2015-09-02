@@ -20,6 +20,7 @@ public class Team extends AbstractTeam {
     private AbstractTeam.Visibility nameTagVisibility = AbstractTeam.Visibility.ALWAYS;
     private AbstractTeam.Visibility deathMessageVisibility = AbstractTeam.Visibility.ALWAYS;
     private Formatting color = Formatting.RESET;
+    private AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.ALWAYS;
 
     public Team(Scoreboard scoreboard, String string) {
         this.scoreboard = scoreboard;
@@ -118,6 +119,16 @@ public class Team extends AbstractTeam {
 
     public void setDeathMessageVisibility(AbstractTeam.Visibility visibility) {
         this.deathMessageVisibility = visibility;
+        this.scoreboard.onTeamUpdated(this);
+    }
+
+    @Override
+    public AbstractTeam.CollisionRule getCollisionRule() {
+        return this.collisionRule;
+    }
+
+    public void setCollisionRule(AbstractTeam.CollisionRule collisionRule) {
+        this.collisionRule = collisionRule;
         this.scoreboard.onTeamUpdated(this);
     }
 

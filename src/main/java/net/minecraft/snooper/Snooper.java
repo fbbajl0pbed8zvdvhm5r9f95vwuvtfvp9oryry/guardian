@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.HttpUtil;
 
 public class Snooper {
@@ -57,7 +58,8 @@ public class Snooper {
                             map.put("snooper_token", Snooper.this.token);
                         }
 
-                        HttpUtil.post(Snooper.this.url, map, true);
+                        MinecraftServer minecraftServer = Snooper.this.populator instanceof MinecraftServer ? (MinecraftServer)Snooper.this.populator : null;
+                        HttpUtil.post(Snooper.this.url, map, true, minecraftServer == null ? null : minecraftServer.getProxy());
                     }
                 }
             }, 0L, 900000L);
@@ -72,7 +74,7 @@ public class Snooper {
         this.putFixed("os_version", System.getProperty("os.version"));
         this.putFixed("os_architecture", System.getProperty("os.arch"));
         this.putFixed("java_version", System.getProperty("java.version"));
-        this.putDynamic("version", "15w35e");
+        this.putDynamic("version", "15w36a");
         this.populator.initSnooper(this);
     }
 

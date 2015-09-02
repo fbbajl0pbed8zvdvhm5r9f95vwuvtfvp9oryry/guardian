@@ -2,6 +2,8 @@ package net.minecraft.entity.data;
 
 import com.google.common.base.Optional;
 import java.util.UUID;
+import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
@@ -93,6 +95,25 @@ public class DataSerializers {
 
         @Override
         public DataAttribute<Optional<ItemStack>> createAttribute(int i) {
+            return new DataAttribute<>(i, this);
+        }
+    };
+    public static final DataSerializer<Optional<BlockState>> OPTIONAL_BLOCK_STATE = new DataSerializer<Optional<BlockState>>() {
+        public void write(PacketByteBuf packetByteBuf, Optional<BlockState> optional) {
+            if (optional.isPresent()) {
+                packetByteBuf.writeVarInt(Block.serialize(optional.get()));
+            } else {
+                packetByteBuf.writeVarInt(0);
+            }
+        }
+
+        public Optional<BlockState> read(PacketByteBuf packetByteBuf) {
+            int i = packetByteBuf.readVarInt();
+            return i == 0 ? Optional.absent() : Optional.of(Block.deserialize(i));
+        }
+
+        @Override
+        public DataAttribute<Optional<BlockState>> createAttribute(int i) {
             return new DataAttribute<>(i, this);
         }
     };
@@ -214,6 +235,7 @@ public class DataSerializers {
         register(OPTIONAL_BLOCK_POS);
         register(DIRECTION);
         register(UUID);
+        register(OPTIONAL_BLOCK_STATE);
     }
 }
 

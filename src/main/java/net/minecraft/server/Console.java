@@ -12,22 +12,21 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class Console implements CommandSource {
-    private static final Console INSTANCE = new Console();
-    private StringBuffer text = new StringBuffer();
+    private final StringBuffer text = new StringBuffer();
+    private final MinecraftServer server;
 
-    @Environment(EnvType.SERVER)
-    public static Console getInstance() {
-        return INSTANCE;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        return new LiteralText(this.getName());
+    public Console(MinecraftServer minecraftServer) {
+        this.server = minecraftServer;
     }
 
     @Environment(EnvType.SERVER)
     public void destroy() {
         this.text.setLength(0);
+    }
+
+    @Override
+    public Text getDisplayName() {
+        return new LiteralText(this.getName());
     }
 
     @Environment(EnvType.SERVER)
@@ -67,7 +66,7 @@ public class Console implements CommandSource {
 
     @Override
     public World getCommandSourceWorld() {
-        return MinecraftServer.getInstance().getCommandSourceWorld();
+        return this.server.getCommandSourceWorld();
     }
 
     @Override
@@ -77,6 +76,11 @@ public class Console implements CommandSource {
     @Override
     public boolean sendCommandSuccessToOps() {
         return true;
+    }
+
+    @Override
+    public MinecraftServer getServer() {
+        return this.server;
     }
 }
 

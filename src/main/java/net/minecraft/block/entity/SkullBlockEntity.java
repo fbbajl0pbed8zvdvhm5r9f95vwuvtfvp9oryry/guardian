@@ -2,6 +2,7 @@ package net.minecraft.block.entity;
 
 import com.google.common.collect.Iterables;
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.minecraft.MinecraftSessionService;
 import com.mojang.authlib.properties.Property;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -9,7 +10,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.GameProfileCache;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
 
@@ -19,6 +20,16 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     private GameProfile profile = null;
     private int animationTicks;
     private boolean isAnimating;
+    private static GameProfileCache playerCache;
+    private static MinecraftSessionService sessionService;
+
+    public static void setPlayerCache(GameProfileCache gameProfileCache) {
+        playerCache = gameProfileCache;
+    }
+
+    public static void setSessionService(MinecraftSessionService minecraftSessionService) {
+        sessionService = minecraftSessionService;
+    }
 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
@@ -100,21 +111,21 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
                 return gameProfile;
             }
 
-            if (MinecraftServer.getInstance() == null) {
+            if (playerCache != null && sessionService != null) {
+                GameProfile gameProfile2 = playerCache.get(gameProfile.getName());
+                if (gameProfile2 == null) {
+                    return gameProfile;
+                }
+
+                Property property = Iterables.getFirst(gameProfile2.getProperties().get("textures"), null);
+                if (property == null) {
+                    gameProfile2 = sessionService.fillProfileProperties(gameProfile2, true);
+                }
+
+                return gameProfile2;
+            } else {
                 return gameProfile;
             }
-
-            GameProfile gameProfile2 = MinecraftServer.getInstance().getGameProfileCache().get(gameProfile.getName());
-            if (gameProfile2 == null) {
-                return gameProfile;
-            }
-
-            Property property = Iterables.getFirst(gameProfile2.getProperties().get("textures"), null);
-            if (property == null) {
-                gameProfile2 = MinecraftServer.getInstance().getSessionService().fillProfileProperties(gameProfile2, true);
-            }
-
-            return gameProfile2;
         } else {
             return gameProfile;
         }

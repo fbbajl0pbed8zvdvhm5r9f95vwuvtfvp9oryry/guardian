@@ -1,5 +1,6 @@
 package net.minecraft.client.resource;
 
+import java.io.Closeable;
 import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -7,7 +8,7 @@ import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
-public interface Resource {
+public interface Resource extends Closeable {
     Identifier getLocation();
 
     InputStream asStream();

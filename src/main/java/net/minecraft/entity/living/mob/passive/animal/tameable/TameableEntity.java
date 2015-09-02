@@ -56,7 +56,7 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             string = nbtCompound.getString("OwnerUUID");
         } else {
             String string2 = nbtCompound.getString("Owner");
-            string = UserConverter.convertMobOwner(string2);
+            string = UserConverter.convertMobOwner(this.getServer(), string2);
         }
 
         if (!string.isEmpty()) {
@@ -64,7 +64,10 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
             this.setTamed(true);
         }
 
-        this.sitGoal.setEnabledWithOwner(nbtCompound.getBoolean("Sitting"));
+        if (this.sitGoal != null) {
+            this.sitGoal.setEnabledWithOwner(nbtCompound.getBoolean("Sitting"));
+        }
+
         this.setSitting(nbtCompound.getBoolean("Sitting"));
     }
 

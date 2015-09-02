@@ -2,13 +2,13 @@ package net.minecraft.client.render.texture;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.io.InputStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.metadata.TextureMetadata;
 import net.minecraft.resource.Identifier;
+import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -24,12 +24,11 @@ public class SimpleTexture extends AbstractTexture {
     @Override
     public void load(ResourceManager resourceManager) throws IOException {
         this.clearGlId();
-        InputStream inputStream = null;
+        Resource resource = null;
 
         try {
-            Resource resource = resourceManager.getResource(this.location);
-            inputStream = resource.asStream();
-            BufferedImage bufferedImage = TextureUtil.readImage(inputStream);
+            resource = resourceManager.getResource(this.location);
+            BufferedImage bufferedImage = TextureUtil.readImage(resource.asStream());
             boolean bl = false;
             boolean bl2 = false;
             if (resource.hasMetadata()) {
@@ -46,9 +45,7 @@ public class SimpleTexture extends AbstractTexture {
 
             TextureUtil.upload(this.getGlId(), bufferedImage, bl, bl2);
         } finally {
-            if (inputStream != null) {
-                inputStream.close();
-            }
+            IOUtils.closeQuietly(resource);
         }
     }
 }

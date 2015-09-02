@@ -113,14 +113,19 @@ public class WorldChunk {
         return this.heightMap[j << 4 | i];
     }
 
-    public int getHighestSectionOffset() {
+    private WorldChunkSection getTopSection() {
         for (int i = this.sections.length - 1; i >= 0; i--) {
             if (this.sections[i] != EMPTY) {
-                return this.sections[i].getOffsetY();
+                return this.sections[i];
             }
         }
 
-        return 0;
+        return null;
+    }
+
+    public int getHighestSectionOffset() {
+        WorldChunkSection worldChunkSection = this.getTopSection();
+        return worldChunkSection == null ? 0 : worldChunkSection.getOffsetY();
     }
 
     public WorldChunkSection[] getSections() {

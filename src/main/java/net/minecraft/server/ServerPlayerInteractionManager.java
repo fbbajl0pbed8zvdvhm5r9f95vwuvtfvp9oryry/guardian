@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
+import net.minecraft.block.CommandBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.material.Material;
@@ -9,6 +10,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.LockableMenuProvider;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
@@ -192,6 +194,11 @@ public class ServerPlayerInteractionManager {
 
         BlockState blockState = this.world.getBlockState(blockPos);
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
+        if (blockState.getBlock() instanceof CommandBlock && !this.player.canUseCommand(2, "")) {
+            this.world.notifyBlockChanged(blockPos);
+            return false;
+        }
+
         if (this.gameMode.restrictsWorldModification()) {
             if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
                 return false;
@@ -310,6 +317,10 @@ public class ServerPlayerInteractionManager {
                 return InteractionResult.PASS;
             } else if (playerEntity.getItemCooldownManager().isCoolingDown(itemStack.getItem())) {
                 return InteractionResult.PASS;
+            } else if (itemStack.getItem() instanceof BlockItem
+                && ((BlockItem)itemStack.getItem()).getBlock() instanceof CommandBlock
+                && !playerEntity.canUseCommand(2, "")) {
+                return InteractionResult.FAIL;
             } else if (this.isCreative()) {
                 int i = itemStack.getMetadata();
                 int j = itemStack.size;

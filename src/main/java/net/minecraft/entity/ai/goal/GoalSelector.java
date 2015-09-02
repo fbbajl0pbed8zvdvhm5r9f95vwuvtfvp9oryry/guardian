@@ -88,13 +88,17 @@ public class GoalSelector {
     }
 
     private boolean canUse(GoalSelector.Entry entry) {
-        for (GoalSelector.Entry entry2 : this.goals) {
+        if (this.activeGoals.isEmpty()) {
+            return true;
+        }
+
+        for (GoalSelector.Entry entry2 : this.activeGoals) {
             if (entry2 != entry) {
                 if (entry.priority >= entry2.priority) {
-                    if (!this.differentControlBits(entry, entry2) && entry2.running) {
+                    if (!this.differentControlBits(entry, entry2)) {
                         return false;
                     }
-                } else if (!entry2.goal.canStop() && entry2.running) {
+                } else if (!entry2.goal.canStop()) {
                     return false;
                 }
             }

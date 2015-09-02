@@ -88,8 +88,8 @@ public class ZombieEntity extends MonsterEntity {
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
-        this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, VillagerEntity.class, false));
+        this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true));
     }
 
     @Override

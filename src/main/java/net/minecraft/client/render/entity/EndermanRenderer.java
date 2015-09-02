@@ -3,7 +3,7 @@ package net.minecraft.client.render.entity;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.entity.layer.EndermanCarriedBlockLayer;
 import net.minecraft.client.render.entity.layer.EndermanEyesLayer;
 import net.minecraft.client.render.model.entity.EndermanModel;
@@ -24,7 +24,8 @@ public class EndermanRenderer extends MobRenderer<EndermanEntity> {
     }
 
     public void render(EndermanEntity endermanEntity, double d, double e, double f, float g, float h) {
-        this.model.carryingBlock = endermanEntity.getCarriedBlock().getBlock().getMaterial() != Material.AIR;
+        BlockState blockState = endermanEntity.getCarriedBlock();
+        this.model.carryingBlock = blockState != null;
         this.model.angry = endermanEntity.isAngry();
         if (endermanEntity.isAngry()) {
             double i = 0.02;

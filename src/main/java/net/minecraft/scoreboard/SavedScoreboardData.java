@@ -91,6 +91,13 @@ public class SavedScoreboardData extends SavedData {
                 }
             }
 
+            if (nbtCompound.contains("CollisionRule", 8)) {
+                AbstractTeam.CollisionRule collisionRule = AbstractTeam.CollisionRule.byKey(nbtCompound.getString("CollisionRule"));
+                if (collisionRule != null) {
+                    team.setCollisionRule(collisionRule);
+                }
+            }
+
             this.readTeamMembersFromNbt(team, nbtCompound.getList("Players", 8));
         }
     }
@@ -174,6 +181,7 @@ public class SavedScoreboardData extends SavedData {
             nbtCompound.putBoolean("SeeFriendlyInvisibles", team.showFriendlyInvisibles());
             nbtCompound.putString("NameTagVisibility", team.getNameTagVisibility().key);
             nbtCompound.putString("DeathMessageVisibility", team.getDeathMessageVisibility().key);
+            nbtCompound.putString("CollisionRule", team.getCollisionRule().key);
             NbtList nbtList2 = new NbtList();
 
             for (String string : team.getMembers()) {

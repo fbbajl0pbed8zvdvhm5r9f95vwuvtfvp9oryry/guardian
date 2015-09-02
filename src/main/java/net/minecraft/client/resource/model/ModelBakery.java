@@ -251,35 +251,38 @@ public class ModelBakery {
     }
 
     private BlockModel loadBlockModel(Identifier identifier) throws IOException {
-        String string = identifier.getPath();
-        if ("builtin/generated".equals(string)) {
-            return GENERATION_MARKER;
-        }
-
-        if ("builtin/entity".equals(string)) {
-            return BLOCK_ENTITY_MARKER;
-        }
-
-        Reader reader;
-        if (string.startsWith("builtin/")) {
-            String string2 = string.substring("builtin/".length());
-            String string3 = BUILT_IN.get(string2);
-            if (string3 == null) {
-                throw new FileNotFoundException(identifier.toString());
-            }
-
-            reader = new StringReader(string3);
-        } else {
-            Resource resource = this.resourceManager.getResource(this.getModelsJsonLocation(identifier));
-            reader = new InputStreamReader(resource.asStream(), Charsets.UTF_8);
-        }
+        Reader reader = null;
+        Resource resource = null;
 
         try {
+            String string = identifier.getPath();
+            if ("builtin/generated".equals(string)) {
+                return GENERATION_MARKER;
+            }
+
+            if ("builtin/entity".equals(string)) {
+                return BLOCK_ENTITY_MARKER;
+            }
+
+            if (string.startsWith("builtin/")) {
+                String string2 = string.substring("builtin/".length());
+                String string3 = BUILT_IN.get(string2);
+                if (string3 == null) {
+                    throw new FileNotFoundException(identifier.toString());
+                }
+
+                reader = new StringReader(string3);
+            } else {
+                resource = this.resourceManager.getResource(this.getModelsJsonLocation(identifier));
+                reader = new InputStreamReader(resource.asStream(), Charsets.UTF_8);
+            }
+
             BlockModel blockModel = BlockModel.fromJson(reader);
             blockModel.name = identifier.toString();
             return blockModel;
         } finally {
-            reader.close();
+            IOUtils.closeQuietly(reader);
+            IOUtils.closeQuietly(resource);
         }
     }
 

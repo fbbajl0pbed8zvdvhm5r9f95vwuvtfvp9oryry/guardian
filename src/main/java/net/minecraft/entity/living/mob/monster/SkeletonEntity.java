@@ -49,8 +49,8 @@ import net.minecraft.world.dimension.NetherDimension;
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.BOOLEAN);
-    private BowAttackGoal rangeAttackGoal = new BowAttackGoal(this, 1.0, 20, 60, 15.0F);
-    private MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 1.2, false) {
+    private final BowAttackGoal rangeAttackGoal = new BowAttackGoal(this, 1.0, 20, 15.0F);
+    private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 1.2, false) {
         @Override
         public void stop() {
             super.stop();
@@ -75,7 +75,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
         this.goalSelector.addGoal(2, new AvoidSunlightGoal(this));
         this.goalSelector.addGoal(3, new EscapeSunlightGoal(this, 1.0));
         this.goalSelector.addGoal(3, new FleeEntityGoal<>(this, WolfEntity.class, 6.0F, 1.0, 1.2));
-        this.goalSelector.addGoal(4, new WanderAroundGoal(this, 1.0));
+        this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, false));

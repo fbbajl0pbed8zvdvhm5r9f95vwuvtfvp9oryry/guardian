@@ -1,6 +1,7 @@
 package net.minecraft.server.command.source;
 
 import net.minecraft.entity.Entity;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -26,5 +27,7 @@ public interface CommandSource {
     boolean sendCommandSuccessToOps();
 
     void addResult(CommandResults.Type type, int i);
+
+    MinecraftServer getServer();
 }
 

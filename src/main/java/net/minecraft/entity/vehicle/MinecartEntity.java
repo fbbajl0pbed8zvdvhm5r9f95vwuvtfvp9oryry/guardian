@@ -214,7 +214,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         if (!this.world.isClient && this.world instanceof ServerWorld) {
             this.world.profiler.push("portal");
-            MinecraftServer minecraftServer = ((ServerWorld)this.world).getServer();
+            MinecraftServer minecraftServer = this.world.getServer();
             int i = this.getMaxNetherPortalTime();
             if (this.inPortal) {
                 if (minecraftServer.isNetherAllowed()) {

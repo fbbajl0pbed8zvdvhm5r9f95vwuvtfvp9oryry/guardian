@@ -111,6 +111,11 @@ public class ExecuteCommand extends AbstractCommand {
             public void addResult(CommandResults.Type type, int ix) {
                 entity.addResult(type, ix);
             }
+
+            @Override
+            public MinecraftServer getServer() {
+                return entity.getServer();
+            }
         };
         CommandHandler commandHandler = minecraftServer.getCommandHandler();
 

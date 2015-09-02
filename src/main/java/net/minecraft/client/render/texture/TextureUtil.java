@@ -11,6 +11,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
@@ -247,12 +248,19 @@ public class TextureUtil {
     }
 
     public static int[] getPixels(ResourceManager resourceManager, Identifier identifier) throws IOException {
-        BufferedImage bufferedImage = readImage(resourceManager.getResource(identifier).asStream());
-        int i = bufferedImage.getWidth();
-        int j = bufferedImage.getHeight();
-        int[] is = new int[i * j];
-        bufferedImage.getRGB(0, 0, i, j, is, 0, i);
-        return is;
+        Resource resource = null;
+
+        try {
+            resource = resourceManager.getResource(identifier);
+            BufferedImage bufferedImage = readImage(resource.asStream());
+            int i = bufferedImage.getWidth();
+            int j = bufferedImage.getHeight();
+            int[] is = new int[i * j];
+            bufferedImage.getRGB(0, 0, i, j, is, 0, i);
+            return is;
+        } finally {
+            IOUtils.closeQuietly(resource);
+        }
     }
 
     public static BufferedImage readImage(InputStream inputStream) throws IOException {
