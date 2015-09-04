@@ -98,6 +98,7 @@ public class ZombieEntity extends MonsterEntity {
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(35.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.23F);
         this.getAttribute(EntityAttributes.ATTACK_DAMAGE).setBase(3.0);
+        this.getAttribute(EntityAttributes.ARMOR).setBase(2.0);
         this.getAttributes().register(REINFORCEMENTS_ATTRIBUTE).setBase(this.random.nextDouble() * 0.1F);
     }
 
@@ -117,16 +118,6 @@ public class ZombieEntity extends MonsterEntity {
     @Environment(EnvType.CLIENT)
     public boolean isAggressive() {
         return this.getSyncedData().get(AGGRESSIVE);
-    }
-
-    @Override
-    public int getArmorProtection() {
-        int i = super.getArmorProtection() + 2;
-        if (i > 20) {
-            i = 20;
-        }
-
-        return i;
     }
 
     public boolean canBreakDoors() {
@@ -529,11 +520,6 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
-    @Override
-    protected boolean canDespawn() {
-        return !this.isConverting();
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -553,6 +539,11 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(b);
         }
+    }
+
+    @Override
+    protected boolean canDespawn() {
+        return !this.isConverting();
     }
 
     public boolean isConverting() {

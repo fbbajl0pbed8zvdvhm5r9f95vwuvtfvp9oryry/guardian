@@ -187,10 +187,11 @@ public class GameProfileCache {
             this.profilesByName.clear();
             this.profilesByUuid.clear();
             this.saveQueue.clear();
-
-            for (GameProfileCache.Entry entry : Lists.reverse(list)) {
-                if (entry != null) {
-                    this.add(entry.getProfile(), entry.getExpirationDate());
+            if (list != null) {
+                for (GameProfileCache.Entry entry : Lists.reverse(list)) {
+                    if (entry != null) {
+                        this.add(entry.getProfile(), entry.getExpirationDate());
+                    }
                 }
             }
         } catch (FileNotFoundException var9) {

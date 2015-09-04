@@ -39,7 +39,7 @@ public class DamageEnchantment extends Enchantment {
     @Override
     public float getExtraDamage(int i, MobType mobType) {
         if (this.target == 0) {
-            return i + Math.max(0, i - 1) * 0.5F;
+            return 1.0F + Math.max(0, i - 1) * 0.5F;
         } else if (this.target == 1 && mobType == MobType.UNDEAD) {
             return i * 2.5F;
         } else {

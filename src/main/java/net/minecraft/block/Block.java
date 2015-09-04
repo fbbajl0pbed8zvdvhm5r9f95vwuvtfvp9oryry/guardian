@@ -1173,7 +1173,7 @@ public class Block {
         register(134, "spruce_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.SPRUCE)).setKey("stairsWoodSpruce"));
         register(135, "birch_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.BIRCH)).setKey("stairsWoodBirch"));
         register(136, "jungle_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.JUNGLE)).setKey("stairsWoodJungle"));
-        register(137, "command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock"));
+        register(137, "command_block", new CommandBlock(MapColor.BROWN).setUnbreakable().setBlastResistance(6000000.0F).setKey("commandBlock"));
         register(138, "beacon", new BeaconBlock().setKey("beacon").setLight(1.0F));
         register(139, "cobblestone_wall", new WallBlock(block).setKey("cobbleWall"));
         register(140, "flower_pot", new FlowerPotBlock().setStrength(0.0F).setSounds(DEFAULT_SOUNDS).setKey("flowerPot"));
@@ -1374,8 +1374,10 @@ public class Block {
         Block block15 = new GrassPathBlock().setStrength(0.65F).setSounds(GRASS_SOUNDS).setKey("grassPath").disableStats();
         register(208, "grass_path", block15);
         register(209, "end_gateway", new EndGatewayBlock(Material.PORTAL).setStrength(-1.0F).setBlastResistance(6000000.0F));
-        register(210, "repeating_command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("repeatingCommandBlock"));
-        register(211, "chain_command_block", new CommandBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("chainCommandBlock"));
+        register(
+            210, "repeating_command_block", new CommandBlock(MapColor.PURPLE).setUnbreakable().setBlastResistance(6000000.0F).setKey("repeatingCommandBlock")
+        );
+        register(211, "chain_command_block", new CommandBlock(MapColor.GREEN).setUnbreakable().setBlastResistance(6000000.0F).setKey("chainCommandBlock"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
         REGISTRY.validate();
 

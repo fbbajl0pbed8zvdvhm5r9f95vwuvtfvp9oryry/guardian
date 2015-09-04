@@ -108,7 +108,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         if (bl2) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
 
         world.updateNeighborComparators(blockPos, this);

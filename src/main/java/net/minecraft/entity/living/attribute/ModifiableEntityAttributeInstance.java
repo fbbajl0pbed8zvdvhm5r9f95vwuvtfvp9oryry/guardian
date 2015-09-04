@@ -116,6 +116,14 @@ public class ModifiableEntityAttributeInstance implements EntityAttributeInstanc
         this.markDirty();
     }
 
+    @Override
+    public void removeModifier(UUID uUID) {
+        AttributeModifier attributeModifier = this.getModifier(uUID);
+        if (attributeModifier != null) {
+            this.removeModifier(attributeModifier);
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void clearModifiers() {

@@ -253,7 +253,7 @@ public abstract class ButtonBlock extends FacingBlock {
         }
 
         if (bl) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
 

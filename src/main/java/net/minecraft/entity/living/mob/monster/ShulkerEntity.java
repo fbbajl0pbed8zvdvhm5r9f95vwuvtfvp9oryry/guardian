@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.monster;
 import com.google.common.base.Optional;
 import com.google.common.base.Predicate;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
@@ -21,6 +22,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.GolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -34,6 +36,8 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
+    private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
+    private static final AttributeModifier ARMOR_BONUS = new AttributeModifier(ARMOR_BONUS_UUID, "Covered armor bonus", 20.0, 0).setSerialized(false);
     protected static final DataAttribute<Direction> ATTACH_FACE = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.DIRECTION);
     protected static final DataAttribute<Optional<BlockPos>> POSITION = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.OPTIONAL_BLOCK_POS);
     protected static final DataAttribute<Byte> PEEK_DELAY = SyncedData.registerSerializer(ShulkerEntity.class, DataSerializers.BYTE);
@@ -310,11 +314,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    public int getArmorProtection() {
-        return this.getPeekAmount() == 0 ? 20 : super.getArmorProtection();
-    }
-
-    @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (this.getPeekAmount() == 0) {
             Entity entity = damageSource.getSource();
@@ -356,7 +355,19 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     public void setPeekAmount(int i) {
+        if (!this.world.isClient) {
+            this.getAttribute(EntityAttributes.ARMOR).removeModifier(ARMOR_BONUS);
+            if (i == 0) {
+                this.getAttribute(EntityAttributes.ARMOR).addModifier(ARMOR_BONUS);
+            }
+        }
+
         this.syncedData.set(PEEK_DELAY, (byte)i);
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.5F;
     }
 
     @Environment(EnvType.CLIENT)
@@ -372,11 +383,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Environment(EnvType.CLIENT)
     public BlockPos getPrevAttachedBlock() {
         return this.prevAttachedBlock;
-    }
-
-    @Override
-    public float getEyeHeight() {
-        return 0.5F;
     }
 
     @Override

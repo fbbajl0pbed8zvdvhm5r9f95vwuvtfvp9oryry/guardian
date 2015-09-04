@@ -204,7 +204,7 @@ public class TripwireBlock extends Block {
         }
 
         if (bl2) {
-            world.scheduleTick(blockPos, this, this.getTickRate(world));
+            world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
 

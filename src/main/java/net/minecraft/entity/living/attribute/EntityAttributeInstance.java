@@ -24,6 +24,8 @@ public interface EntityAttributeInstance {
 
     void removeModifier(AttributeModifier attributeModifier);
 
+    void removeModifier(UUID uUID);
+
     @Environment(EnvType.CLIENT)
     void clearModifiers();
 

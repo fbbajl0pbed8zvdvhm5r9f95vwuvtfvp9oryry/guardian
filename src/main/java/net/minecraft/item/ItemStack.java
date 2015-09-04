@@ -313,8 +313,20 @@ public final class ItemStack {
         }
     }
 
+    public static boolean matchesItemIgnoreDamage(ItemStack itemStack, ItemStack itemStack2) {
+        if (itemStack == itemStack2) {
+            return true;
+        } else {
+            return itemStack != null && itemStack2 != null ? itemStack.matchesItemIgnoreDamage(itemStack2) : false;
+        }
+    }
+
     public boolean matchesItem(ItemStack itemStack) {
         return itemStack != null && this.item == itemStack.item && this.metadata == itemStack.metadata;
+    }
+
+    public boolean matchesItemIgnoreDamage(ItemStack itemStack) {
+        return !this.isDamageable() ? this.matchesItem(itemStack) : itemStack != null && this.item == itemStack.item;
     }
 
     public String getTranslationKey() {

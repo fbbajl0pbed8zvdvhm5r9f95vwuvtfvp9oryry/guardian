@@ -1518,8 +1518,8 @@ public abstract class Entity implements CommandSource {
             this.portalCooldown = this.getPortalCooldown();
         } else {
             if (!this.world.isClient && !blockPos.equals(this.lastPortalPos)) {
-                this.lastPortalPos = blockPos;
-                BlockPattern.Match match = Blocks.NETHER_PORTAL.findPortalShape(this.world, blockPos);
+                this.lastPortalPos = new BlockPos(blockPos);
+                BlockPattern.Match match = Blocks.NETHER_PORTAL.findPortalShape(this.world, this.lastPortalPos);
                 double d = match.getForward().getAxis() == Direction.Axis.X ? match.getTopLeftFront().getZ() : match.getTopLeftFront().getX();
                 double e = match.getForward().getAxis() == Direction.Axis.X ? this.z : this.x;
                 e = Math.abs(

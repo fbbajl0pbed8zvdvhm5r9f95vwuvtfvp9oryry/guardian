@@ -273,11 +273,6 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    public int getArmorProtection() {
-        return this.getSkin() == 99 ? 8 : super.getArmorProtection();
-    }
-
-    @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
     }
@@ -330,6 +325,7 @@ public class RabbitEntity extends AnimalEntity {
 
     public void setVariant(int i) {
         if (i == 99) {
+            this.getAttribute(EntityAttributes.ARMOR).setBase(8.0);
             this.goalSelector.removeGoal(this.fleeWolfGoal);
             this.goalSelector.addGoal(4, new RabbitEntity.EvilAttackGoal(this));
             this.targetSelector.addGoal(1, new RevengeGoal(this, false));

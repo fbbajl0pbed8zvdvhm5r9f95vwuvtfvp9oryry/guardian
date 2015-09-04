@@ -24,6 +24,7 @@ import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttribute;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -57,6 +58,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final EntityAttribute JUMP_STRENGTH_ATTRIBUTE = new RangedEntityAttribute(null, "horse.jumpStrength", 0.7, 0.0, 2.0)
         .setDisplayName("Jump Strength")
         .setTrackable(true);
+    private static final UUID HORSE_ARMOR_BONUS_MODIFIER_ID = UUID.fromString("556E1665-8B10-40C8-8F9D-CF9B1667F295");
     private static final DataAttribute<Byte> HORSE_FLAGS = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.BYTE);
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Integer> VARIANT = SyncedData.registerSerializer(HorseBaseEntity.class, DataSerializers.INTEGER);
@@ -291,8 +293,17 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void setArmor(ItemStack itemStack) {
-        this.syncedData.set(ARMOR_TIER, this.getArmorTier(itemStack));
+        int i = this.getArmorTier(itemStack);
+        this.syncedData.set(ARMOR_TIER, i);
         this.deleteName();
+        if (!this.world.isClient) {
+            this.getAttribute(EntityAttributes.ARMOR).removeModifier(HORSE_ARMOR_BONUS_MODIFIER_ID);
+            int j = HORSE_ARMOR_PROTECTION[i];
+            if (j != 0) {
+                this.getAttribute(EntityAttributes.ARMOR)
+                    .addModifier(new AttributeModifier(HORSE_ARMOR_BONUS_MODIFIER_ID, "Horse armor bonus", j, 0).setSerialized(false));
+            }
+        }
     }
 
     public void setBred(boolean bl) {
@@ -329,11 +340,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     public boolean takeDamage(DamageSource damageSource, float f) {
         Entity entity = damageSource.getAttacker();
         return this.rider != null && this.rider.equals(entity) ? false : super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    public int getArmorProtection() {
-        return HORSE_ARMOR_PROTECTION[this.getArmorTier()];
     }
 
     @Override

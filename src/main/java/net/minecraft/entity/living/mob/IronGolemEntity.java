@@ -66,7 +66,7 @@ public class IronGolemEntity extends GolemEntity {
         this.targetSelector.addGoal(2, new RevengeGoal(this, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, MobEntity.class, 10, false, true, new Predicate<MobEntity>() {
             public boolean apply(MobEntity mobEntity) {
-                return !(mobEntity instanceof CreeperEntity);
+                return mobEntity != null && Monster.VISIBLE_MONSTER_FILTER.apply(mobEntity) && !(mobEntity instanceof CreeperEntity);
             }
         }));
     }

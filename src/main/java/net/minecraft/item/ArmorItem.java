@@ -1,7 +1,9 @@
 package net.minecraft.item;
 
 import com.google.common.base.Predicates;
+import com.google.common.collect.Multimap;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DispenserBlock;
@@ -10,6 +12,8 @@ import net.minecraft.block.dispenser.DispenseItemBehavior;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.attribute.AttributeModifier;
+import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
@@ -23,6 +27,12 @@ import net.minecraft.world.World;
 
 public class ArmorItem extends Item {
     private static final int[] BASE_DURABILITY = new int[]{13, 15, 16, 11};
+    private static final UUID[] ARMOR_MODIFIER_UUIDS = new UUID[]{
+        UUID.fromString("845DB27C-C624-495F-8C9F-6020A9A58B6B"),
+        UUID.fromString("D8499B04-0E66-4726-AB29-64469D734E0D"),
+        UUID.fromString("9F3D476D-C118-4544-8365-64846904B48E"),
+        UUID.fromString("2AD3F246-FEE1-4E67-B886-69FD380BB150")
+    };
     public static final String[] EMPTY_SLOTS = new String[]{
         "minecraft:items/empty_armor_slot_boots",
         "minecraft:items/empty_armor_slot_leggings",
@@ -174,6 +184,18 @@ public class ArmorItem extends Item {
         } else {
             return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
         }
+    }
+
+    @Override
+    public Multimap<String, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
+        Multimap<String, AttributeModifier> multimap = super.getDefaultAttributeModifiers(equipmentSlot);
+        if (equipmentSlot == this.slot) {
+            multimap.put(
+                EntityAttributes.ARMOR.getName(), new AttributeModifier(ARMOR_MODIFIER_UUIDS[equipmentSlot.getId()], "Armor modifier", this.protection, 0)
+            );
+        }
+
+        return multimap;
     }
 
     public enum Tier {

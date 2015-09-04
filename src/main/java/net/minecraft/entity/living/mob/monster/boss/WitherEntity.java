@@ -370,11 +370,6 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.bossBar.removePlayer(serverPlayerEntity);
     }
 
-    @Override
-    public int getArmorProtection() {
-        return 4;
-    }
-
     private double getHeadX(int i) {
         if (i <= 0) {
             return this.x;
@@ -519,6 +514,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(300.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.6F);
         this.getAttribute(EntityAttributes.FOLLOW_RANGE).setBase(40.0);
+        this.getAttribute(EntityAttributes.ARMOR).setBase(4.0);
     }
 
     public int getInvulnerabilityTimer() {
