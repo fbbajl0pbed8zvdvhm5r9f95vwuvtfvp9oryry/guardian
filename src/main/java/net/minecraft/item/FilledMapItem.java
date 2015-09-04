@@ -184,7 +184,7 @@ public class FilledMapItem extends NetworkSyncedItem {
                 savedMapData.tickHolder(playerEntity, itemStack);
             }
 
-            if (bl) {
+            if (bl || entity instanceof PlayerEntity && ((PlayerEntity)entity).getItemInOffHand() == itemStack) {
                 this.update(world, entity, savedMapData);
             }
         }

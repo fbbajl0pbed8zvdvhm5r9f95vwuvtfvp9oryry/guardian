@@ -264,8 +264,11 @@ public abstract class PlayerEntity extends LivingEntity {
         this.lastAttackedTicks++;
         ItemStack itemStack = this.getItemInMainHand();
         if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
+            if (!ItemStack.matchesItemIgnoreDamage(this.lastItemInMainHand, itemStack)) {
+                this.resetLastAttackedTicks();
+            }
+
             this.lastItemInMainHand = itemStack == null ? null : itemStack.copy();
-            this.resetLastAttackedTicks();
         }
 
         this.itemCooldownManager.update();
@@ -664,7 +667,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 125);
+        nbtCompound.putInt("DataVersion", 126);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

@@ -26,8 +26,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = FacingBlock.FACING;
     public static final BooleanProperty CONDITIONAL = BooleanProperty.of("conditional");
 
-    public CommandBlock() {
-        super(Material.IRON, MapColor.PURPLE);
+    public CommandBlock(MapColor mapColor) {
+        super(Material.IRON, mapColor);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(CONDITIONAL, false));
     }
 

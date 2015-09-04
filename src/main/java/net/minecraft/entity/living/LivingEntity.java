@@ -43,7 +43,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.PotionItem;
@@ -165,6 +164,7 @@ public abstract class LivingEntity extends Entity {
         this.getAttributes().register(EntityAttributes.MAX_HEALTH);
         this.getAttributes().register(EntityAttributes.KNOCKBACK_RESISTANCE);
         this.getAttributes().register(EntityAttributes.MOVEMENT_SPEED);
+        this.getAttributes().register(EntityAttributes.ARMOR);
     }
 
     @Override
@@ -911,22 +911,8 @@ public abstract class LivingEntity extends Entity {
     }
 
     public int getArmorProtection() {
-        int i = 0;
-
-        for (ItemStack itemStack : this.getArmor()) {
-            if (itemStack != null && itemStack.getItem() instanceof ArmorItem) {
-                int j = ((ArmorItem)itemStack.getItem()).protection;
-                int k = itemStack.getMaxDamage();
-                int l = itemStack.getDamage();
-                if (l > k / 2) {
-                    j = MathHelper.ceil((float)j * (k - l) / (k / 2));
-                }
-
-                i += j;
-            }
-        }
-
-        return i;
+        EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.ARMOR);
+        return MathHelper.floor(entityAttributeInstance.get());
     }
 
     protected void damageArmor(float f) {
@@ -1247,7 +1233,7 @@ public abstract class LivingEntity extends Entity {
                     this.updateVelocity(f, g, m);
                     k = 0.91F;
                     if (this.onGround) {
-                        k = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
+                        k = this.world.getBlockState(pooledMutable.m_44491138(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
                     }
 
                     if (this.isClimbing()) {
@@ -1273,7 +1259,7 @@ public abstract class LivingEntity extends Entity {
                     if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
                         this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 0.2;
                     } else {
-                        pooledMutable.m_27170483(this);
+                        pooledMutable.m_44491138(this.x, 0.0, this.z);
                         if (this.world.isClient && (!this.world.isChunkLoaded(pooledMutable) || !this.world.getChunk(pooledMutable).isLoaded())) {
                             if (this.y > 0.0) {
                                 this.velocityY = -0.1;

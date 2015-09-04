@@ -359,10 +359,6 @@ public class BlockPos extends Vec3i {
             return this;
         }
 
-        public BlockPos.PooledMutable m_27170483(Entity entity) {
-            return this.m_44491138(entity.x, entity.y, entity.z);
-        }
-
         public BlockPos.PooledMutable m_44491138(double d, double e, double f) {
             return this.m_68581797(MathHelper.floor(d), MathHelper.floor(e), MathHelper.floor(f));
         }

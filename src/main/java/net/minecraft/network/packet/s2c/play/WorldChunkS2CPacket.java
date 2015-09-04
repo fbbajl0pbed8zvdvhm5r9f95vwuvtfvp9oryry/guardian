@@ -38,7 +38,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = packetByteBuf.readInt();
         this.chunkZ = packetByteBuf.readInt();
         this.full = packetByteBuf.readBoolean();
-        this.sections = packetByteBuf.readInt();
+        this.sections = packetByteBuf.readVarInt();
         this.data = m_93433216(1, this.sections);
         int i = packetByteBuf.readVarInt();
         packetByteBuf.readBytes(this.data, i);
@@ -49,7 +49,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.chunkX);
         packetByteBuf.writeInt(this.chunkZ);
         packetByteBuf.writeBoolean(this.full);
-        packetByteBuf.writeInt(this.sections);
+        packetByteBuf.writeVarInt(this.sections);
         packetByteBuf.writeVarInt(this.data.readableBytes());
         packetByteBuf.writeBytes(this.data);
         this.data.release();
