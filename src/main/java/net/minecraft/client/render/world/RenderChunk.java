@@ -14,6 +14,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderer;
 import net.minecraft.client.render.platform.GLX;
@@ -125,7 +126,7 @@ public class RenderChunk {
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos, blockPos2)) {
                 BlockState blockState = worldView.getBlockState(mutable);
                 Block block = blockState.getBlock();
-                if (block.isSolidRender()) {
+                if (blockState.isSolidRender()) {
                     chunkOcclusionGraph.close(mutable);
                 }
 
@@ -142,7 +143,7 @@ public class RenderChunk {
 
                 BlockLayer blockLayer = block.getRenderLayer();
                 int j = blockLayer.ordinal();
-                if (block.getRenderType() != -1) {
+                if (block.defaultState().getRenderType() != RenderType.INVISIBLE) {
                     BufferBuilder bufferBuilder = chunkCompileTask.getBuffers().get(j);
                     if (!compiledChunk.hasLayer(blockLayer)) {
                         compiledChunk.setLayer(blockLayer);
@@ -303,6 +304,10 @@ public class RenderChunk {
 
     public BlockPos getRelativeOrigin(Direction direction) {
         return this.relativeOrigins.get(direction);
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 }
 

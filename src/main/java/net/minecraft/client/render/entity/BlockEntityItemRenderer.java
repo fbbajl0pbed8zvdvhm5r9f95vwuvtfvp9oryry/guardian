@@ -36,10 +36,15 @@ public class BlockEntityItemRenderer {
             this.banner.set(itemStack);
             BlockEntityRenderDispatcher.INSTANCE.render(this.banner, 0.0, 0.0, 0.0, 0.0F);
         } else if (itemStack.getItem() == Items.SHIELD) {
-            this.banner.set(itemStack);
-            Minecraft.getInstance()
-                .getTextureManager()
-                .bind(BannerTextures.SHIELD_CACHE.get(this.banner.getTexture(), this.banner.getPatterns(), this.banner.getColors()));
+            if (itemStack.getNbt("BlockEntityTag", false) != null) {
+                this.banner.set(itemStack);
+                Minecraft.getInstance()
+                    .getTextureManager()
+                    .bind(BannerTextures.SHIELD_CACHE.get(this.banner.getTexture(), this.banner.getPatterns(), this.banner.getColors()));
+            } else {
+                Minecraft.getInstance().getTextureManager().bind(BannerTextures.NO_PATTERN_SHIELD);
+            }
+
             GlStateManager.pushMatrix();
             GlStateManager.scalef(1.0F, -1.0F, -1.0F);
             this.tridentModel.render();

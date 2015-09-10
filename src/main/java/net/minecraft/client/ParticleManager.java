@@ -12,7 +12,6 @@ import java.util.Random;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.particle.BarrierParticle;
@@ -52,6 +51,7 @@ import net.minecraft.client.entity.particle.WakeParticle;
 import net.minecraft.client.entity.particle.WaterBubbleParticle;
 import net.minecraft.client.entity.particle.WaterSplashParticle;
 import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureManager;
@@ -65,6 +65,7 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -361,8 +362,8 @@ public class ParticleManager {
     }
 
     public void addBlockMiningParticles(BlockPos blockPos, BlockState blockState) {
-        if (blockState.getBlock().getMaterial() != Material.AIR) {
-            blockState = blockState.getBlock().resolveVirtualProperties(blockState, this.world, blockPos);
+        if (blockState.getMaterial() != Material.AIR) {
+            blockState = blockState.resolveVirtualProperties(this.world, blockPos);
             int i = 4;
 
             for (int j = 0; j < i; j++) {
@@ -383,37 +384,37 @@ public class ParticleManager {
 
     public void addBlockMiningParticles(BlockPos blockPos, Direction direction) {
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block.getRenderType() != -1) {
+        if (blockState.getRenderType() != RenderType.INVISIBLE) {
             int i = blockPos.getX();
             int j = blockPos.getY();
             int k = blockPos.getZ();
             float f = 0.1F;
-            double d = i + this.random.nextDouble() * (block.getMaxX() - block.getMinX() - f * 2.0F) + f + block.getMinX();
-            double e = j + this.random.nextDouble() * (block.getMaxY() - block.getMinY() - f * 2.0F) + f + block.getMinY();
-            double g = k + this.random.nextDouble() * (block.getMaxZ() - block.getMinZ() - f * 2.0F) + f + block.getMinZ();
+            Box box = blockState.getShape();
+            double d = i + this.random.nextDouble() * (box.maxX - box.minX - f * 2.0F) + f + box.minX;
+            double e = j + this.random.nextDouble() * (box.maxY - box.minY - f * 2.0F) + f + box.minY;
+            double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - f * 2.0F) + f + box.minZ;
             if (direction == Direction.DOWN) {
-                e = j + block.getMinY() - f;
+                e = j + box.minY - f;
             }
 
             if (direction == Direction.UP) {
-                e = j + block.getMaxY() + f;
+                e = j + box.maxY + f;
             }
 
             if (direction == Direction.NORTH) {
-                g = k + block.getMinZ() - f;
+                g = k + box.minZ - f;
             }
 
             if (direction == Direction.SOUTH) {
-                g = k + block.getMaxZ() + f;
+                g = k + box.maxZ + f;
             }
 
             if (direction == Direction.WEST) {
-                d = i + block.getMinX() - f;
+                d = i + box.minX - f;
             }
 
             if (direction == Direction.EAST) {
-                d = i + block.getMaxX() + f;
+                d = i + box.maxX + f;
             }
 
             this.add(new BlockParticle(this.world, d, e, g, 0.0, 0.0, 0.0, blockState).init(blockPos).multiplyVelocity(0.2F).multiplySize(0.6F));

@@ -7,6 +7,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.piston.PistonMoveStructureResolver;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
@@ -36,7 +37,7 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -143,7 +144,8 @@ public class PistonBaseBlock extends FacingBlock {
             world.setBlockEntity(blockPos, MovingBlock.createMovingBlockEntity(this.getStateFromMetadata(j), direction, false, true));
             if (this.sticky) {
                 BlockPos blockPos2 = blockPos.add(direction.getOffsetX() * 2, direction.getOffsetY() * 2, direction.getOffsetZ() * 2);
-                Block block = world.getBlockState(blockPos2).getBlock();
+                BlockState blockState2 = world.getBlockState(blockPos2);
+                Block block = blockState2.getBlock();
                 boolean bl2 = false;
                 if (block == Blocks.MOVING_BLOCK) {
                     BlockEntity blockEntity2 = world.getBlockEntity(blockPos2);
@@ -157,9 +159,9 @@ public class PistonBaseBlock extends FacingBlock {
                 }
 
                 if (!bl2
-                    && block.getMaterial() != Material.AIR
-                    && canMoveBlock(block, world, blockPos2, direction.getOpposite(), false)
-                    && (block.getPistonMoveBehavior() == 0 || block == Blocks.PISTON || block == Blocks.STICKY_PISTON)) {
+                    && blockState2.getMaterial() != Material.AIR
+                    && canMoveBlock(blockState2, world, blockPos2, direction.getOpposite(), false)
+                    && (blockState2.getPistonMoveBehavior() == PistonMoveBehavior.NORMAL || block == Blocks.PISTON || block == Blocks.STICKY_PISTON)) {
                     this.move(world, blockPos, direction, false);
                 }
             } else {
@@ -186,48 +188,48 @@ public class PistonBaseBlock extends FacingBlock {
             if (direction != null) {
                 switch (direction) {
                     case DOWN:
-                        this.setShape(0.0F, 0.25F, 0.0F, 1.0F, 1.0F, 1.0F);
+                        this.setShape(new Box(0.0, 0.25, 0.0, 1.0, 1.0, 1.0));
                         break;
                     case UP:
-                        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
+                        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0));
                         break;
                     case NORTH:
-                        this.setShape(0.0F, 0.0F, 0.25F, 1.0F, 1.0F, 1.0F);
+                        this.setShape(new Box(0.0, 0.0, 0.25, 1.0, 1.0, 1.0));
                         break;
                     case SOUTH:
-                        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.75F);
+                        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.75));
                         break;
                     case WEST:
-                        this.setShape(0.25F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                        this.setShape(new Box(0.25, 0.0, 0.0, 1.0, 1.0, 1.0));
                         break;
                     case EAST:
-                        this.setShape(0.0F, 0.0F, 0.0F, 0.75F, 1.0F, 1.0F);
+                        this.setShape(new Box(0.0, 0.0, 0.0, 0.75, 1.0, 1.0));
                 }
             }
         } else {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         }
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        return super.getCollisionShape(world, blockPos, blockState);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -251,8 +253,8 @@ public class PistonBaseBlock extends FacingBlock {
         return livingEntity.getHorizontalFacing().getOpposite();
     }
 
-    public static boolean canMoveBlock(Block block, World world, BlockPos blockPos, Direction direction, boolean bl) {
-        if (block == Blocks.OBSIDIAN) {
+    public static boolean canMoveBlock(BlockState blockState, World world, BlockPos blockPos, Direction direction, boolean bl) {
+        if (blockState == Blocks.OBSIDIAN) {
             return false;
         }
 
@@ -262,16 +264,16 @@ public class PistonBaseBlock extends FacingBlock {
 
         if (blockPos.getY() >= 0 && (direction != Direction.DOWN || blockPos.getY() != 0)) {
             if (blockPos.getY() <= world.getHeight() - 1 && (direction != Direction.UP || blockPos.getY() != world.getHeight() - 1)) {
-                if (block != Blocks.PISTON && block != Blocks.STICKY_PISTON) {
-                    if (block.getMiningTime(world, blockPos) == -1.0F) {
+                if (blockState != Blocks.PISTON && blockState != Blocks.STICKY_PISTON) {
+                    if (blockState.getMiningSpeed(world, blockPos) == -1.0F) {
                         return false;
                     }
 
-                    if (block.getPistonMoveBehavior() == 2) {
+                    if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.BLOCK) {
                         return false;
                     }
 
-                    if (block.getPistonMoveBehavior() == 1) {
+                    if (blockState.getPistonMoveBehavior() == PistonMoveBehavior.DESTROY) {
                         if (!bl) {
                             return false;
                         }
@@ -282,7 +284,7 @@ public class PistonBaseBlock extends FacingBlock {
                     return false;
                 }
 
-                return !(block instanceof BlockEntityProvider);
+                return !(blockState.getBlock() instanceof BlockEntityProvider);
             } else {
                 return false;
             }
@@ -378,13 +380,13 @@ public class PistonBaseBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

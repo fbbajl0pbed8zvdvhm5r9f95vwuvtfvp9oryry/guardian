@@ -84,7 +84,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
                 int n = l - 1;
                 if (k * k + l * l <= j || m * m + n * n <= j || k * k + n * n <= j || m * m + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    Material material = world.getBlockState(blockPos2).getMaterial();
                     if (material == Material.AIR || material == Material.LEAVES) {
                         this.setBlockState(world, blockPos2, this.leaves);
                     }
@@ -100,7 +100,7 @@ public abstract class GiantTreeFeature extends AbstractTreeFeature {
             for (int l = -i; l <= i; l++) {
                 if (k * k + l * l <= j) {
                     BlockPos blockPos2 = blockPos.add(k, 0, l);
-                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    Material material = world.getBlockState(blockPos2).getMaterial();
                     if (material == Material.AIR || material == Material.LEAVES) {
                         this.setBlockState(world, blockPos2, this.leaves);
                     }

@@ -13,12 +13,12 @@ public class RedstoneBlock extends Block {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 15;
     }
 }

@@ -17,8 +17,6 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -33,17 +31,17 @@ public class TrapdoorBlock extends Block {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock.Half.BOTTOM));
         float f = 0.5F;
         float g = 1.0F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -54,15 +52,15 @@ public class TrapdoorBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        this.updateShape(world, blockPos);
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        return super.getCollisionShape(world, blockPos, blockState);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override
@@ -76,26 +74,26 @@ public class TrapdoorBlock extends Block {
         Direction direction = blockState.get(FACING);
         float f = 0.1875F;
         if (bl) {
-            this.setShape(0.0F, 0.8125F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.8125, 0.0, 1.0, 1.0, 1.0));
         } else {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.1875F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0));
         }
 
         if (boolean_) {
             if (direction == Direction.NORTH) {
-                this.setShape(0.0F, 0.0F, 0.8125F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0));
             }
 
             if (direction == Direction.SOUTH) {
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.1875F);
+                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875));
             }
 
             if (direction == Direction.WEST) {
-                this.setShape(0.8125F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0));
             }
 
             if (direction == Direction.EAST) {
-                this.setShape(0.0F, 0.0F, 0.0F, 0.1875F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0));
             }
         }
     }
@@ -103,7 +101,7 @@ public class TrapdoorBlock extends Block {
     @Override
     public void resetShape() {
         float f = 0.1875F;
-        this.setShape(0.0F, 0.40625F, 0.0F, 1.0F, 0.59375F, 1.0F);
+        this.setShape(new Box(0.0, 0.40625, 0.0, 1.0, 0.59375, 1.0));
     }
 
     @Override
@@ -133,7 +131,7 @@ public class TrapdoorBlock extends Block {
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         if (!world.isClient) {
             boolean bl = world.hasNeighborSignal(blockPos);
-            if (bl || block.isSignalSource()) {
+            if (bl || block.defaultState().isSignalSource()) {
                 boolean bl2 = blockState.get(OPEN);
                 if (bl2 != bl) {
                     world.setBlockState(blockPos, blockState.set(OPEN, bl), 2);
@@ -141,12 +139,6 @@ public class TrapdoorBlock extends Block {
                 }
             }
         }
-    }
-
-    @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        this.updateShape(world, blockPos);
-        return super.rayTrace(world, blockPos, vec3d, vec3d2);
     }
 
     @Override
@@ -193,18 +185,18 @@ public class TrapdoorBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
     @Override
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState()
             .set(FACING, getFacing(i))
             .set(OPEN, (i & 4) != 0)
             .set(HALF, (i & 8) == 0 ? TrapdoorBlock.Half.BOTTOM : TrapdoorBlock.Half.TOP);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     @Override
@@ -223,13 +215,13 @@ public class TrapdoorBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

@@ -3,14 +3,13 @@ package net.minecraft.world.gen;
 import java.util.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.chunk.ChunkSource;
 
 public class Generator {
     protected int range = 8;
     protected Random random = new Random();
     protected World world;
 
-    public void place(ChunkSource chunkSource, World world, int i, int j, BlockStateStorage blockStateStorage) {
+    public void place(World world, int i, int j, BlockStateStorage blockStateStorage) {
         int k = this.range;
         this.world = world;
         this.random.setSeed(world.getSeed());

@@ -19,9 +19,24 @@ import java.util.regex.Pattern;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.property.Property;
+import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.IterableBuilder;
 import net.minecraft.util.MapBuilder;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class StateDefinition {
     private static final Pattern NAME_PATTERN = Pattern.compile("^[a-z0-9_]+$");
@@ -195,6 +210,166 @@ public class StateDefinition {
             Map<Property, Comparable> map = Maps.newHashMap(this.values);
             map.put(property, comparable);
             return map;
+        }
+
+        @Override
+        public Material getMaterial() {
+            return this.block.getMaterial(this);
+        }
+
+        @Override
+        public boolean isOpaque() {
+            return this.block.isOpaque(this);
+        }
+
+        @Override
+        public int getOpacity() {
+            return this.block.getOpacity(this);
+        }
+
+        @Override
+        public int getLight() {
+            return this.block.getLight(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean isTranslucent() {
+            return this.block.isTranslucent(this);
+        }
+
+        @Override
+        public boolean usesNeighborLight() {
+            return this.block.usesNeighborLight(this);
+        }
+
+        @Override
+        public MapColor getMapColor() {
+            return this.block.getMapColor(this);
+        }
+
+        @Override
+        public BlockState rotate(BlockRotation blockRotation) {
+            return this.block.rotate(this, blockRotation);
+        }
+
+        @Override
+        public BlockState mirror(BlockMirror blockMirror) {
+            return this.block.mirror(this, blockMirror);
+        }
+
+        @Override
+        public boolean isCube() {
+            return this.block.isCube(this);
+        }
+
+        @Override
+        public RenderType getRenderType() {
+            return this.block.getRenderType(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public int getLightColor(WorldView worldView, BlockPos blockPos) {
+            return this.block.getLightColor(this, worldView, blockPos);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public float getAmbientOcclusionLight() {
+            return this.block.getAmbientOcclusionLightLevel(this);
+        }
+
+        @Override
+        public boolean blocksAmbientLight() {
+            return this.block.blocksAmbientLight(this);
+        }
+
+        @Override
+        public boolean isSolid() {
+            return this.block.isSolid(this);
+        }
+
+        @Override
+        public boolean isSignalSource() {
+            return this.block.isSignalSource(this);
+        }
+
+        @Override
+        public int getSignal(WorldView worldView, BlockPos blockPos, Direction direction) {
+            return this.block.getSignal(this, worldView, blockPos, direction);
+        }
+
+        @Override
+        public boolean isAnalogSignalSource() {
+            return this.block.isAnalogSignalSource(this);
+        }
+
+        @Override
+        public int getAnalogSignal(World world, BlockPos blockPos) {
+            return this.block.getAnalogSignal(this, world, blockPos);
+        }
+
+        @Override
+        public float getMiningSpeed(World world, BlockPos blockPos) {
+            return this.block.getMiningTime(this, world, blockPos);
+        }
+
+        @Override
+        public float getMiningSpeed(PlayerEntity playerEntity, World world, BlockPos blockPos) {
+            return this.block.getMiningSpeed(this, playerEntity, world, blockPos);
+        }
+
+        @Override
+        public int getDirectSignal(WorldView worldView, BlockPos blockPos, Direction direction) {
+            return this.block.getDirectSignal(this, worldView, blockPos, direction);
+        }
+
+        @Override
+        public PistonMoveBehavior getPistonMoveBehavior() {
+            return this.block.getPistonMoveBehavior(this);
+        }
+
+        @Override
+        public BlockState resolveVirtualProperties(WorldView worldView, BlockPos blockPos) {
+            return this.block.resolveVirtualProperties(this, worldView, blockPos);
+        }
+
+        @Override
+        public boolean isSolidRender() {
+            return this.block.isSolidRender(this);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public Box getOutlineShape(World world, BlockPos blockPos) {
+            return this.block.getOutlineShape(this, world, blockPos);
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+            return this.block.shouldRenderFace(this, worldView, blockPos, direction);
+        }
+
+        @Override
+        public Box getCollisionShape(World world, BlockPos blockPos) {
+            return this.block.getCollisionShape(this, world, blockPos);
+        }
+
+        @Override
+        public void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+            this.block.addCollisions(this, world, blockPos, box, list, entity);
+        }
+
+        @Override
+        public Box getShape() {
+            return this.block.getShape(this);
+        }
+
+        @Override
+        public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+            return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
         }
     }
 }

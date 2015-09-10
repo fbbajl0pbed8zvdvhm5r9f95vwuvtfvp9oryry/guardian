@@ -64,7 +64,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
                     for (int p = -i; p <= i; p++) {
                         BlockPos blockPos2 = blockPos.add(n, o, p);
                         BlockState blockState2 = world.getBlockState(blockPos2);
-                        if (blockState2.getBlock().getMaterial() == Material.LEAVES && !blockState2.get(CHECK_DECAY)) {
+                        if (blockState2.getMaterial() == Material.LEAVES && !blockState2.get(CHECK_DECAY)) {
                             world.setBlockState(blockPos2, blockState2.set(CHECK_DECAY, true), 4);
                         }
                     }
@@ -95,9 +95,10 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
                     for (int q = -i; q <= i; q++) {
                         for (int r = -i; r <= i; r++) {
                             for (int s = -i; s <= i; s++) {
-                                Block block = world.getBlockState(mutable.set(k + q, l + r, m + s)).getBlock();
+                                BlockState blockState2 = world.getBlockState(mutable.set(k + q, l + r, m + s));
+                                Block block = blockState2.getBlock();
                                 if (block != Blocks.LOG && block != Blocks.LOG2) {
-                                    if (block.getMaterial() == Material.LEAVES) {
+                                    if (blockState2.getMaterial() == Material.LEAVES) {
                                         this.decayRegion[(q + p) * o + (r + p) * n + s + p] = -2;
                                     } else {
                                         this.decayRegion[(q + p) * o + (r + p) * n + s + p] = -1;
@@ -156,7 +157,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (world.isRaining(blockPos.up()) && !World.hasSolidTop(world, blockPos.down()) && random.nextInt(15) == 1) {
             double d = blockPos.getX() + random.nextFloat();
             double e = blockPos.getY() - 0.05;
@@ -216,7 +217,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return !this.culling;
     }
 

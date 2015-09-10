@@ -81,7 +81,7 @@ public class FollowOwnerGoal extends Goal {
     private boolean canTeleportTo(BlockPos blockPos) {
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        return block == Blocks.AIR ? true : !block.isCube();
+        return block == Blocks.AIR ? true : !blockState.isCube();
     }
 
     @Override

@@ -45,9 +45,11 @@ import org.apache.logging.log4j.Logger;
 public class DragonFight {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final Predicate<ServerPlayerEntity> VALID_PLAYER = Predicates.and(EntityFilter.ALIVE, EntityFilter.withinRange(0.0, 128.0, 0.0, 192.0));
-    private final ServerBossEvent bossEvent = new ServerBossEvent(
-        new TranslatableText("entity.EnderDragon.name"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS, false, true
-    );
+    private final ServerBossEvent bossEvent = (ServerBossEvent)new ServerBossEvent(
+            new TranslatableText("entity.EnderDragon.name"), BossEvent.BossBarColor.PINK, BossEvent.BossBarOverlay.PROGRESS
+        )
+        .setHasMusic(true)
+        .setHasFog(true);
     private final ServerWorld world;
     private final List<Integer> gateways = Lists.newArrayList();
     private final BlockPattern exitPortalPattern;

@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -143,12 +144,12 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         return blockEntity instanceof CommandBlockBlockEntity ? ((CommandBlockBlockEntity)blockEntity).getCommandExecutor().getSuccessCount() : 0;
     }
@@ -184,8 +185,8 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Environment(EnvType.CLIENT)
@@ -205,13 +206,13 @@ public class CommandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

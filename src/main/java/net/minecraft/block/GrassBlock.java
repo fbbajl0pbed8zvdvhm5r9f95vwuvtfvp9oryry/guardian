@@ -53,18 +53,22 @@ public class GrassBlock extends Block implements Fertilizable {
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (!world.isClient) {
-            if (world.getRawBrightness(blockPos.up()) < 4 && world.getBlockState(blockPos.up()).getBlock().getOpacity() > 2) {
+            if (world.getRawBrightness(blockPos.up()) < 4 && world.getBlockState(blockPos.up()).getOpacity() > 2) {
                 world.setBlockState(blockPos, Blocks.DIRT.defaultState());
             } else {
                 if (world.getRawBrightness(blockPos.up()) >= 9) {
                     for (int i = 0; i < 4; i++) {
                         BlockPos blockPos2 = blockPos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
-                        Block block = world.getBlockState(blockPos2.up()).getBlock();
-                        BlockState blockState2 = world.getBlockState(blockPos2);
-                        if (blockState2.getBlock() == Blocks.DIRT
-                            && blockState2.get(DirtBlock.VARIANT) == DirtBlock.Variant.DIRT
+                        if (blockPos2.getY() >= 0 && blockPos2.getY() < 256 && !world.isChunkLoaded(blockPos2)) {
+                            return;
+                        }
+
+                        BlockState blockState2 = world.getBlockState(blockPos2.up());
+                        BlockState blockState3 = world.getBlockState(blockPos2);
+                        if (blockState3.getBlock() == Blocks.DIRT
+                            && blockState3.get(DirtBlock.VARIANT) == DirtBlock.Variant.DIRT
                             && world.getRawBrightness(blockPos2.up()) >= 4
-                            && block.getOpacity() <= 2) {
+                            && blockState2.getOpacity() <= 2) {
                             world.setBlockState(blockPos2, Blocks.GRASS.defaultState());
                         }
                     }
@@ -98,7 +102,7 @@ public class GrassBlock extends Block implements Fertilizable {
 
             for (int j = 0; j < i / 16; j++) {
                 blockPos3 = blockPos3.add(random.nextInt(3) - 1, (random.nextInt(3) - 1) * random.nextInt(3) / 2, random.nextInt(3) - 1);
-                if (world.getBlockState(blockPos3.down()).getBlock() != Blocks.GRASS || world.getBlockState(blockPos3).getBlock().isSolid()) {
+                if (world.getBlockState(blockPos3.down()).getBlock() != Blocks.GRASS || world.getBlockState(blockPos3).isSolid()) {
                     continue label38;
                 }
             }

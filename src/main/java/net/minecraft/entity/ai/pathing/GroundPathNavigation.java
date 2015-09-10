@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.pathing;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
@@ -149,8 +150,8 @@ public class GroundPathNavigation extends PathNavigation {
                 double f = q + 0.5 - vec3d.x;
                 double g = r + 0.5 - vec3d.z;
                 if (!(f * d + g * e < 0.0)) {
-                    Block block = this.world.getBlockState(new BlockPos(q, j - 1, r)).getBlock();
-                    Material material = block.getMaterial();
+                    BlockState blockState = this.world.getBlockState(new BlockPos(q, j - 1, r));
+                    Material material = blockState.getMaterial();
                     if (material == Material.AIR) {
                         return false;
                     }

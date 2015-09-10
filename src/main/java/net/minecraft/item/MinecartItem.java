@@ -39,7 +39,7 @@ public class MinecartItem extends Item {
                     g = 0.1;
                 }
             } else {
-                if (blockState.getBlock().getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
+                if (blockState.getMaterial() != Material.AIR || !AbstractRailBlock.isRail(world.getBlockState(blockPos.down()))) {
                     return this.fallback.dispense(iBlockSource, itemStack);
                 }
 

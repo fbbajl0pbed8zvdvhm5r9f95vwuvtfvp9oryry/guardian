@@ -26,22 +26,22 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0));
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.8125F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         if (world.getBlockState(blockPos).get(EYE)) {
-            this.setShape(0.3125F, 0.8125F, 0.3125F, 0.6875F, 1.0F, 0.6875F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.3125, 0.8125, 0.3125, 0.6875, 1.0, 0.6875));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         this.resetShape();
@@ -58,13 +58,13 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).get(EYE) ? 15 : 0;
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.get(EYE) ? 15 : 0;
     }
 
     @Override
@@ -84,13 +84,13 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

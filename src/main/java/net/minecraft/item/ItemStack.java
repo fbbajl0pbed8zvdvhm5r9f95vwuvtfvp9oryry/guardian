@@ -10,6 +10,7 @@ import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -115,8 +116,8 @@ public final class ItemStack {
         return interactionResult;
     }
 
-    public float getMiningSpeed(Block block) {
-        return this.getItem().getMiningSpeed(this, block);
+    public float getMiningSpeed(BlockState blockState) {
+        return this.getItem().getMiningSpeed(this, blockState);
     }
 
     public InteractionResultHolder<ItemStack> startUsing(World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
@@ -251,8 +252,8 @@ public final class ItemStack {
         }
     }
 
-    public void mineBlock(World world, Block block, BlockPos blockPos, PlayerEntity playerEntity) {
-        boolean bl = this.item.mineBlock(this, world, block, blockPos, playerEntity);
+    public void mineBlock(World world, BlockState blockState, BlockPos blockPos, PlayerEntity playerEntity) {
+        boolean bl = this.item.mineBlock(this, world, blockState, blockPos, playerEntity);
         if (bl) {
             playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
         }

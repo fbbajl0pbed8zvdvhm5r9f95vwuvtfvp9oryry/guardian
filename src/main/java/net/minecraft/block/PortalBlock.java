@@ -43,7 +43,7 @@ public class PortalBlock extends TransparentBlock {
                 blockPos2 = blockPos2.down();
             }
 
-            if (i > 0 && !world.getBlockState(blockPos2.up()).getBlock().isSolid()) {
+            if (i > 0 && !world.getBlockState(blockPos2.up()).isSolid()) {
                 Entity entity = SpawnEggItem.spawnEntity(
                     world, Entities.getId(ZombiePigmanEntity.class), blockPos2.getX() + 0.5, blockPos2.getY() + 1.1, blockPos2.getZ() + 0.5
                 );
@@ -55,7 +55,7 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
@@ -72,7 +72,7 @@ public class PortalBlock extends TransparentBlock {
             g = 0.5F;
         }
 
-        this.setShape(0.5F - f, 0.0F, 0.5F - g, 0.5F + f, 1.0F, 0.5F + g);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - g, 0.5F + f, 1.0, 0.5F + g));
     }
 
     public static int getMetadata(Direction.Axis axis) {
@@ -84,7 +84,7 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -122,10 +122,10 @@ public class PortalBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        blockPos = blockPos.offset(direction);
         Direction.Axis axis = null;
-        BlockState blockState = worldView.getBlockState(blockPos);
-        if (worldView.getBlockState(blockPos).getBlock() == this) {
+        if (blockState.getBlock() == this) {
             axis = blockState.get(AXIS);
             if (axis == null) {
                 return false;
@@ -175,7 +175,7 @@ public class PortalBlock extends TransparentBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (random.nextInt(100) == 0) {
             world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "portal.portal", 0.5F, random.nextFloat() * 0.4F + 0.8F, false);
         }
@@ -216,12 +216,8 @@ public class PortalBlock extends TransparentBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 switch ((Direction.Axis)blockState.get(AXIS)) {
@@ -273,7 +269,7 @@ public class PortalBlock extends TransparentBlock {
             for (int k = 0; k < portalBuilder.getWidth(); k++) {
                 for (int l = 0; l < portalBuilder.getHeight(); l++) {
                     BlockPointer blockPointer = match.getBlock(k, l, 1);
-                    if (blockPointer.getState() != null && blockPointer.getState().getBlock().getMaterial() != Material.AIR) {
+                    if (blockPointer.getState() != null && blockPointer.getState().getMaterial() != Material.AIR) {
                         is[axisDirection.ordinal()]++;
                     }
                 }

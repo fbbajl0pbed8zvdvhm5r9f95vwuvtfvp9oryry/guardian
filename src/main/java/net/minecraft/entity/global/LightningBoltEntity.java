@@ -26,13 +26,13 @@ public class LightningBoltEntity extends GlobalEntity {
             && world.getGameRules().getBoolean("doFireTick")
             && (world.getDifficulty() == Difficulty.NORMAL || world.getDifficulty() == Difficulty.HARD)
             && world.isAreaLoaded(blockPos, 10)) {
-            if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos)) {
+            if (world.getBlockState(blockPos).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos)) {
                 world.setBlockState(blockPos, Blocks.FIRE.defaultState());
             }
 
             for (int i = 0; i < 4; i++) {
                 BlockPos blockPos2 = blockPos.add(this.random.nextInt(3) - 1, this.random.nextInt(3) - 1, this.random.nextInt(3) - 1);
-                if (world.getBlockState(blockPos2).getBlock().getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos2)) {
+                if (world.getBlockState(blockPos2).getMaterial() == Material.AIR && Blocks.FIRE.canBePlaced(world, blockPos2)) {
                     world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
                 }
             }
@@ -59,7 +59,7 @@ public class LightningBoltEntity extends GlobalEntity {
                 if (!this.world.isClient
                     && this.world.getGameRules().getBoolean("doFireTick")
                     && this.world.isAreaLoaded(blockPos, 10)
-                    && this.world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR
+                    && this.world.getBlockState(blockPos).getMaterial() == Material.AIR
                     && Blocks.FIRE.canBePlaced(this.world, blockPos)) {
                     this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
                 }

@@ -114,13 +114,11 @@ public class ChunkRenderDispatcher {
 
     public void runTasks() {
         this.clear();
-
-        while (this.runTasksUntil(0L)) {
-        }
-
         List<ChunkBufferBuilders> list = Lists.newArrayList();
 
         while (list.size() != 5) {
+            this.runTasksUntil(Long.MAX_VALUE);
+
             try {
                 list.add(this.takeBuffer());
             } catch (InterruptedException var3) {

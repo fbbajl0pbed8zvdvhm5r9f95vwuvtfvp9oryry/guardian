@@ -12,6 +12,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.crash.CrashReport;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -55,6 +57,17 @@ public class ChunkRenderWorker implements Runnable {
                     LOGGER.warn("Chunk render task was " + chunkCompileTask.getStatus() + " when I expected it to be pending; ignoring task");
                 }
 
+                return;
+            }
+
+            World world = chunkCompileTask.getChunk().getWorld();
+            BlockPos blockPos = chunkCompileTask.getChunk().getOrigin();
+            BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
+            boolean bl = this.exists(mutable.set(blockPos.getX() - 1, blockPos.getY(), blockPos.getZ()), world);
+            boolean bl2 = this.exists(mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ() - 1), world);
+            boolean bl3 = this.exists(mutable.set(blockPos.getX() + 16, blockPos.getY(), blockPos.getZ()), world);
+            boolean bl4 = this.exists(mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ() + 16), world);
+            if (!bl || !bl2 || !bl3 || !bl4) {
                 return;
             }
 
@@ -155,6 +168,10 @@ public class ChunkRenderWorker implements Runnable {
                 }
             );
         }
+    }
+
+    private boolean exists(BlockPos blockPos, World world) {
+        return !world.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4).isEmpty();
     }
 
     private ChunkBufferBuilders takeBuffers() throws InterruptedException {

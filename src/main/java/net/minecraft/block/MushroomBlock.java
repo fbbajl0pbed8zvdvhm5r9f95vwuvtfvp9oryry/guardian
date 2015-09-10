@@ -69,12 +69,8 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 switch ((MushroomBlock.Variant)blockState.get(VARIANT)) {
                     case STEM:
@@ -150,13 +146,9 @@ public class MushroomBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         MushroomBlock.Variant variant = blockState.get(VARIANT);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 switch (variant) {
                     case NORTH_WEST:
@@ -168,7 +160,7 @@ public class MushroomBlock extends Block {
                     case WEST:
                     case EAST:
                     default:
-                        return super.mirror(blockState, mirror);
+                        return super.mirror(blockState, blockMirror);
                     case SOUTH_WEST:
                         return blockState.set(VARIANT, MushroomBlock.Variant.NORTH_WEST);
                     case SOUTH:
@@ -197,7 +189,7 @@ public class MushroomBlock extends Block {
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(blockState, blockMirror);
     }
 
     @Override

@@ -33,19 +33,19 @@ public class LiquidRenderer {
 
     public boolean render(WorldView worldView, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder) {
         LiquidBlock liquidBlock = (LiquidBlock)blockState.getBlock();
-        liquidBlock.updateShape(worldView, blockPos);
-        TextureAtlasSprite[] textureAtlasSprites = liquidBlock.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
+        blockState.getBlock().updateShape(worldView, blockPos);
+        TextureAtlasSprite[] textureAtlasSprites = blockState.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
         int i = liquidBlock.getColor(worldView, blockPos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl = liquidBlock.shouldRenderFace(worldView, blockPos.up(), Direction.UP);
-        boolean bl2 = liquidBlock.shouldRenderFace(worldView, blockPos.down(), Direction.DOWN);
+        boolean bl = blockState.shouldRenderFace(worldView, blockPos, Direction.UP);
+        boolean bl2 = blockState.shouldRenderFace(worldView, blockPos, Direction.DOWN);
         boolean[] bls = new boolean[]{
-            liquidBlock.shouldRenderFace(worldView, blockPos.north(), Direction.NORTH),
-            liquidBlock.shouldRenderFace(worldView, blockPos.south(), Direction.SOUTH),
-            liquidBlock.shouldRenderFace(worldView, blockPos.west(), Direction.WEST),
-            liquidBlock.shouldRenderFace(worldView, blockPos.east(), Direction.EAST)
+            blockState.shouldRenderFace(worldView, blockPos, Direction.NORTH),
+            blockState.shouldRenderFace(worldView, blockPos, Direction.SOUTH),
+            blockState.shouldRenderFace(worldView, blockPos, Direction.WEST),
+            blockState.shouldRenderFace(worldView, blockPos, Direction.EAST)
         };
         if (!bl && !bl2 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
             return false;
@@ -56,7 +56,7 @@ public class LiquidRenderer {
         float k = 1.0F;
         float l = 0.8F;
         float m = 0.6F;
-        Material material = liquidBlock.getMaterial();
+        Material material = blockState.getMaterial();
         float n = this.getLiquidHeight(worldView, blockPos, material);
         float o = this.getLiquidHeight(worldView, blockPos.south(), material);
         float p = this.getLiquidHeight(worldView, blockPos.east().south(), material);
@@ -108,7 +108,7 @@ public class LiquidRenderer {
                 bb = textureAtlasSprite.getV(8.0F + (-db - cb) * 16.0F);
             }
 
-            int nb = liquidBlock.getLightColor(worldView, blockPos);
+            int nb = blockState.getLightColor(worldView, blockPos);
             int ob = nb >> 16 & 65535;
             int pb = nb & 65535;
             float qb = k * f;
@@ -131,7 +131,7 @@ public class LiquidRenderer {
             float ub = textureAtlasSprites[0].getUMax();
             float vb = textureAtlasSprites[0].getVMin();
             float wb = textureAtlasSprites[0].getVMax();
-            int xb = liquidBlock.getLightColor(worldView, blockPos.down());
+            int xb = blockState.getLightColor(worldView, blockPos.down());
             int yb = xb >> 16 & 65535;
             int zb = xb & 65535;
             bufferBuilder.vertex(d, e, r + 1.0).color(j, j, j, 1.0F).texture(tb, wb).texture(yb, zb).nextVertex();
@@ -205,7 +205,7 @@ public class LiquidRenderer {
                 float dd = textureAtlasSprite2.getV((1.0F - dc) * 16.0F * 0.5F);
                 float ed = textureAtlasSprite2.getV((1.0F - ec) * 16.0F * 0.5F);
                 float fd = textureAtlasSprite2.getV(8.0);
-                int gd = liquidBlock.getLightColor(worldView, blockPos2);
+                int gd = blockState.getLightColor(worldView, blockPos2);
                 int hd = gd >> 16 & 65535;
                 int id = gd & 65535;
                 float jd = ac < 2 ? l : m;
@@ -232,12 +232,12 @@ public class LiquidRenderer {
 
         for (int j = 0; j < 4; j++) {
             BlockPos blockPos2 = blockPos.add(-(j & 1), 0, -(j >> 1 & 1));
-            if (worldView.getBlockState(blockPos2.up()).getBlock().getMaterial() == material) {
+            if (worldView.getBlockState(blockPos2.up()).getMaterial() == material) {
                 return 1.0F;
             }
 
             BlockState blockState = worldView.getBlockState(blockPos2);
-            Material material2 = blockState.getBlock().getMaterial();
+            Material material2 = blockState.getMaterial();
             if (material2 == material) {
                 int k = blockState.get(LiquidBlock.LEVEL);
                 if (k >= 8 || k == 0) {

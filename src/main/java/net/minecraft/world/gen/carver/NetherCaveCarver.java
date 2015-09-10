@@ -9,6 +9,8 @@ import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.Generator;
 
 public class NetherCaveCarver extends Generator {
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
+
     protected void carveRoom(long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f) {
         this.carveTunnel(l, i, j, blockStateStorage, d, e, f, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
@@ -138,7 +140,7 @@ public class NetherCaveCarver extends Generator {
                                         if (blockState2.getBlock() == Blocks.NETHERRACK
                                             || blockState2.getBlock() == Blocks.DIRT
                                             || blockState2.getBlock() == Blocks.GRASS) {
-                                            blockStateStorage.set(mb, qb, ob, Blocks.AIR.defaultState());
+                                            blockStateStorage.set(mb, qb, ob, AIR);
                                         }
                                     }
                                 }

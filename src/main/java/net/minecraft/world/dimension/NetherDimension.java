@@ -6,7 +6,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.chunk.NetherChunkGenerator;
 
 public class NetherDimension extends Dimension {
@@ -34,7 +34,7 @@ public class NetherDimension extends Dimension {
     }
 
     @Override
-    public ChunkSource createChunkGenerator() {
+    public ChunkGenerator createChunkGenerator() {
         return new NetherChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed());
     }
 

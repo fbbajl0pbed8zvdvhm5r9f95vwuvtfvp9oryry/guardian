@@ -1,12 +1,13 @@
 package net.minecraft.util;
 
+import net.minecraft.util.math.MathHelper;
+
 public class Long2ObjectHashMap<V> {
     private transient Long2ObjectHashMap.Node<V>[] nodes;
     private transient int size;
     private int cap;
     private int threshold;
     private final float loadFactor = 0.75F;
-    private transient volatile int modCount;
 
     public Long2ObjectHashMap() {
         this.threshold = 3072;
@@ -15,12 +16,7 @@ public class Long2ObjectHashMap<V> {
     }
 
     private static int hash(long l) {
-        return hash((int)(l ^ l >>> 32));
-    }
-
-    private static int hash(int i) {
-        i ^= i >>> 20 ^ i >>> 12;
-        return i ^ i >>> 7 ^ i >>> 4;
+        return MathHelper.idealHash((int)(l ^ l >>> 32));
     }
 
     private static int index(int i, int j) {
@@ -70,7 +66,6 @@ public class Long2ObjectHashMap<V> {
             }
         }
 
-        this.modCount++;
         this.insertNode(i, l, object, j);
     }
 
@@ -125,7 +120,6 @@ public class Long2ObjectHashMap<V> {
         while (node2 != null) {
             Long2ObjectHashMap.Node<V> node3 = node2.next;
             if (node2.key == l) {
-                this.modCount++;
                 this.size--;
                 if (node == node2) {
                     this.nodes[j] = node3;

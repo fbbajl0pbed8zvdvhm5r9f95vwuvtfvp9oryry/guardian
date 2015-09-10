@@ -70,7 +70,7 @@ public class SpongeBlock extends Block {
 
             for (Direction direction : Direction.values()) {
                 BlockPos blockPos3 = blockPos2.offset(direction);
-                if (world.getBlockState(blockPos3).getBlock().getMaterial() == Material.WATER) {
+                if (world.getBlockState(blockPos3).getMaterial() == Material.WATER) {
                     world.setBlockState(blockPos3, Blocks.AIR.defaultState(), 2);
                     list.add(blockPos3);
                     i++;
@@ -116,7 +116,7 @@ public class SpongeBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (blockState.get(WET)) {
             Direction direction = Direction.pick(random);
             if (direction != Direction.UP && !World.hasSolidTop(world, blockPos.offset(direction))) {

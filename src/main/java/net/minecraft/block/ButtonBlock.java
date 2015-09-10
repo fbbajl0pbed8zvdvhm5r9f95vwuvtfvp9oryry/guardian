@@ -32,7 +32,7 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
@@ -42,12 +42,12 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -69,7 +69,7 @@ public abstract class ButtonBlock extends FacingBlock {
 
     protected static boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        return direction == Direction.DOWN ? World.hasSolidTop(world, blockPos2) : world.getBlockState(blockPos2).getBlock().isSolid();
+        return direction == Direction.DOWN ? World.hasSolidTop(world, blockPos2) : world.getBlockState(blockPos2).isSolid();
     }
 
     @Override
@@ -112,22 +112,22 @@ public abstract class ButtonBlock extends FacingBlock {
         float j = 0.1875F;
         switch (direction) {
             case EAST:
-                this.setShape(0.0F, 0.375F, 0.3125F, h, 0.625F, 0.6875F);
+                this.setShape(new Box(0.0, 0.375, 0.3125, h, 0.625, 0.6875));
                 break;
             case WEST:
-                this.setShape(1.0F - h, 0.375F, 0.3125F, 1.0F, 0.625F, 0.6875F);
+                this.setShape(new Box(1.0F - h, 0.375, 0.3125, 1.0, 0.625, 0.6875));
                 break;
             case SOUTH:
-                this.setShape(0.3125F, 0.375F, 0.0F, 0.6875F, 0.625F, h);
+                this.setShape(new Box(0.3125, 0.375, 0.0, 0.6875, 0.625, h));
                 break;
             case NORTH:
-                this.setShape(0.3125F, 0.375F, 1.0F - h, 0.6875F, 0.625F, 1.0F);
+                this.setShape(new Box(0.3125, 0.375, 1.0F - h, 0.6875, 0.625, 1.0));
                 break;
             case UP:
-                this.setShape(0.3125F, 0.0F, 0.375F, 0.6875F, 0.0F + h, 0.625F);
+                this.setShape(new Box(0.3125, 0.0, 0.375, 0.6875, 0.0F + h, 0.625));
                 break;
             case DOWN:
-                this.setShape(0.3125F, 1.0F - h, 0.375F, 0.6875F, 1.0F, 0.625F);
+                this.setShape(new Box(0.3125, 1.0F - h, 0.375, 0.6875, 1.0, 0.625));
         }
     }
 
@@ -166,12 +166,12 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         if (!blockState.get(POWERED)) {
             return 0;
         } else {
@@ -180,7 +180,7 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
@@ -193,7 +193,7 @@ public abstract class ButtonBlock extends FacingBlock {
         if (!world.isClient) {
             if (blockState.get(POWERED)) {
                 if (this.wooden) {
-                    this.updatePressed(world, blockPos, blockState);
+                    this.updatePressed(blockState, world, blockPos);
                 } else {
                     world.setBlockState(blockPos, blockState.set(POWERED, false));
                     this.updateNeighbors(world, blockPos, blockState.get(FACING));
@@ -209,7 +209,7 @@ public abstract class ButtonBlock extends FacingBlock {
         float f = 0.1875F;
         float g = 0.125F;
         float h = 0.125F;
-        this.setShape(0.5F - f, 0.5F - g, 0.5F - h, 0.5F + f, 0.5F + g, 0.5F + h);
+        this.setShape(new Box(0.5F - f, 0.5F - g, 0.5F - h, 0.5F + f, 0.5F + g, 0.5F + h));
     }
 
     @Override
@@ -217,25 +217,15 @@ public abstract class ButtonBlock extends FacingBlock {
         if (!world.isClient) {
             if (this.wooden) {
                 if (!blockState.get(POWERED)) {
-                    this.updatePressed(world, blockPos, blockState);
+                    this.updatePressed(blockState, world, blockPos);
                 }
             }
         }
     }
 
-    private void updatePressed(World world, BlockPos blockPos, BlockState blockState) {
+    private void updatePressed(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        List<? extends Entity> list = world.getEntitiesOfType(
-            AbstractArrowEntity.class,
-            new Box(
-                blockPos.getX() + this.minX,
-                blockPos.getY() + this.minY,
-                blockPos.getZ() + this.minZ,
-                blockPos.getX() + this.maxX,
-                blockPos.getY() + this.maxY,
-                blockPos.getZ() + this.maxZ
-            )
-        );
+        List<? extends Entity> list = world.getEntitiesOfType(AbstractArrowEntity.class, blockState.getShape().move(blockPos));
         boolean bl = !list.isEmpty();
         boolean bl2 = blockState.get(POWERED);
         if (bl && !bl2) {
@@ -321,13 +311,13 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

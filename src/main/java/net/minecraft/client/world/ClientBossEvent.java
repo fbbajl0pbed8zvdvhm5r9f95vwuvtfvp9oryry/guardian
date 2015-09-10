@@ -13,17 +13,13 @@ public class ClientBossEvent extends BossEvent {
     protected long lastProgressUpdateTime = 0L;
 
     public ClientBossEvent(BossEventS2CPacket bossEventS2CPacket) {
-        super(
-            bossEventS2CPacket.getId(),
-            bossEventS2CPacket.getName(),
-            bossEventS2CPacket.getColor(),
-            bossEventS2CPacket.getOverlay(),
-            bossEventS2CPacket.hasScreenEffects(),
-            bossEventS2CPacket.hasMusic()
-        );
+        super(bossEventS2CPacket.getId(), bossEventS2CPacket.getName(), bossEventS2CPacket.getColor(), bossEventS2CPacket.getOverlay());
         this.targetProgress = bossEventS2CPacket.getProgress();
         this.progress = bossEventS2CPacket.getProgress();
         this.lastProgressUpdateTime = Minecraft.getTime();
+        this.setHasScreenEffects(bossEventS2CPacket.hasScreenEffects());
+        this.setHasMusic(bossEventS2CPacket.hasMusic());
+        this.setHasFog(bossEventS2CPacket.hasFog());
     }
 
     @Override
@@ -54,7 +50,7 @@ public class ClientBossEvent extends BossEvent {
                 break;
             case UPDATE_PROPERTIES:
                 this.setHasScreenEffects(bossEventS2CPacket.hasScreenEffects());
-                this.setHasFog(bossEventS2CPacket.hasMusic());
+                this.setHasMusic(bossEventS2CPacket.hasMusic());
         }
     }
 }

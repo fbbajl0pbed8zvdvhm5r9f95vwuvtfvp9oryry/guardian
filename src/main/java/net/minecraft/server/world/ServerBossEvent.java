@@ -18,8 +18,8 @@ public class ServerBossEvent extends BossEvent {
     private final Set<ServerPlayerEntity> playersUnmodifiable = Collections.unmodifiableSet(this.players);
     private boolean visible = true;
 
-    public ServerBossEvent(Text text, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay, boolean bl, boolean bl2) {
-        super(MathHelper.nextUuid(), text, bossBarColor, bossBarOverlay, bl, bl2);
+    public ServerBossEvent(Text text, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
+        super(MathHelper.nextUuid(), text, bossBarColor, bossBarOverlay);
     }
 
     @Override
@@ -48,31 +48,34 @@ public class ServerBossEvent extends BossEvent {
         }
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void setHasScreenEffects(boolean bl) {
+    public BossEvent setHasScreenEffects(boolean bl) {
         if (bl != this.hasScreenEffects) {
             super.setHasScreenEffects(bl);
             this.sendPacket(BossEventS2CPacket.Action.UPDATE_PROPERTIES);
         }
+
+        return this;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public void setHasFog(boolean bl) {
+    public BossEvent setHasMusic(boolean bl) {
+        if (bl != this.hasMusic) {
+            super.setHasMusic(bl);
+            this.sendPacket(BossEventS2CPacket.Action.UPDATE_PROPERTIES);
+        }
+
+        return this;
+    }
+
+    @Override
+    public BossEvent setHasFog(boolean bl) {
         if (bl != this.hasFog) {
             super.setHasFog(bl);
             this.sendPacket(BossEventS2CPacket.Action.UPDATE_PROPERTIES);
         }
-    }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void setName(Text text) {
-        if (!Objects.equal(text, this.name)) {
-            super.setName(text);
-            this.sendPacket(BossEventS2CPacket.Action.UPDATE_NAME);
-        }
+        return this;
     }
 
     private void sendPacket(BossEventS2CPacket.Action action) {
@@ -82,6 +85,15 @@ public class ServerBossEvent extends BossEvent {
             for (ServerPlayerEntity serverPlayerEntity : this.players) {
                 serverPlayerEntity.networkHandler.sendPacket(bossEventS2CPacket);
             }
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void setName(Text text) {
+        if (!Objects.equal(text, this.name)) {
+            super.setName(text);
+            this.sendPacket(BossEventS2CPacket.Action.UPDATE_NAME);
         }
     }
 

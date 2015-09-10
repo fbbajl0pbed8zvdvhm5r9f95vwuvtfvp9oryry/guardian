@@ -11,6 +11,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -44,13 +45,13 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Override
@@ -59,21 +60,21 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        this.setShape(0.4375F, 0.0F, 0.4375F, 0.5625F, 0.875F, 0.5625F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        this.setShape(new Box(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         this.resetShape();
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
     }
 
     @Override
@@ -114,7 +115,7 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         double d = blockPos.getX() + 0.4F + random.nextFloat() * 0.2F;
         double e = blockPos.getY() + 0.7F + random.nextFloat() * 0.3F;
         double f = blockPos.getZ() + 0.4F + random.nextFloat() * 0.2F;
@@ -142,12 +143,12 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 

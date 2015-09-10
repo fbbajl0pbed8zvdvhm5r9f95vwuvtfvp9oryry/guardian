@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
@@ -10,7 +11,7 @@ import net.minecraft.world.gen.feature.HugeMushroomFeature;
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     protected MushroomPlantBlock() {
         float f = 0.2F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f));
         this.setTicksRandomly(true);
     }
 
@@ -49,7 +50,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     protected boolean canBePlacedOn(Block block) {
-        return block.isOpaque();
+        return block.defaultState().isOpaque();
     }
 
     @Override

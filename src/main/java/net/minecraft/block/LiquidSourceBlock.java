@@ -39,6 +39,10 @@ public class LiquidSourceBlock extends LiquidBlock {
 
                     for (int j = 0; j < i; j++) {
                         blockPos2 = blockPos2.add(random.nextInt(3) - 1, 1, random.nextInt(3) - 1);
+                        if (blockPos2.getY() >= 0 && blockPos2.getY() < 256 && !world.isChunkLoaded(blockPos2)) {
+                            return;
+                        }
+
                         Block block = world.getBlockState(blockPos2).getBlock();
                         if (block.material == Material.AIR) {
                             if (this.hasFlammableNeighbor(world, blockPos2)) {
@@ -52,6 +56,10 @@ public class LiquidSourceBlock extends LiquidBlock {
                 } else {
                     for (int k = 0; k < 3; k++) {
                         BlockPos blockPos3 = blockPos.add(random.nextInt(3) - 1, 0, random.nextInt(3) - 1);
+                        if (blockPos3.getY() >= 0 && blockPos3.getY() < 256 && !world.isChunkLoaded(blockPos3)) {
+                            return;
+                        }
+
                         if (world.isAir(blockPos3.up()) && this.isFlammable(world, blockPos3)) {
                             world.setBlockState(blockPos3.up(), Blocks.FIRE.defaultState());
                         }
@@ -72,7 +80,9 @@ public class LiquidSourceBlock extends LiquidBlock {
     }
 
     private boolean isFlammable(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).getBlock().getMaterial().isFlammable();
+        return blockPos.getY() >= 0 && blockPos.getY() < 256 && !world.isChunkLoaded(blockPos)
+            ? false
+            : world.getBlockState(blockPos).getMaterial().isFlammable();
     }
 }
 

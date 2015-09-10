@@ -16,9 +16,9 @@ public class ChorusFruitItem extends FoodItem {
         ItemStack itemStack2 = super.finishUsing(itemStack, world, livingEntity);
 
         for (int i = 0; i < 16; i++) {
-            double d = livingEntity.x + (livingEntity.getRandom().nextDouble() - 0.5) * 64.0;
-            double e = MathHelper.clamp(livingEntity.y + (livingEntity.getRandom().nextInt(64) - 32), 0.0, world.getDimensionHeight() - 1);
-            double f = livingEntity.z + (livingEntity.getRandom().nextDouble() - 0.5) * 64.0;
+            double d = livingEntity.x + (livingEntity.getRandom().nextDouble() - 0.5) * 16.0;
+            double e = MathHelper.clamp(livingEntity.y + (livingEntity.getRandom().nextInt(16) - 8), 0.0, world.getDimensionHeight() - 1);
+            double f = livingEntity.z + (livingEntity.getRandom().nextDouble() - 0.5) * 16.0;
             if (EndermanEntity.teleportTo(livingEntity, d, e, f)) {
                 break;
             }

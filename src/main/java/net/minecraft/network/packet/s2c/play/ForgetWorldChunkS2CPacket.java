@@ -6,7 +6,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
-import net.minecraft.world.chunk.WorldChunk;
 
 public class ForgetWorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int chunkX;
@@ -15,9 +14,9 @@ public class ForgetWorldChunkS2CPacket implements Packet<ClientPlayPacketHandler
     public ForgetWorldChunkS2CPacket() {
     }
 
-    public ForgetWorldChunkS2CPacket(WorldChunk worldChunk) {
-        this.chunkX = worldChunk.chunkX;
-        this.chunkZ = worldChunk.chunkZ;
+    public ForgetWorldChunkS2CPacket(int i, int j) {
+        this.chunkX = i;
+        this.chunkZ = j;
     }
 
     @Override

@@ -8,6 +8,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.util.Int2ObjectHashMap;
+import org.lwjgl.input.Keyboard;
 
 @Environment(EnvType.CLIENT)
 public class KeyBinding implements Comparable<KeyBinding> {
@@ -35,6 +36,15 @@ public class KeyBinding implements Comparable<KeyBinding> {
             KeyBinding keyBinding = BY_KEY_CODE.get(i);
             if (keyBinding != null) {
                 keyBinding.pressed = bl;
+            }
+        }
+    }
+
+    public static void setAll() {
+        for (KeyBinding keyBinding : ALL) {
+            try {
+                set(keyBinding.keyCode, Keyboard.isKeyDown(keyBinding.keyCode));
+            } catch (IndexOutOfBoundsException var3) {
             }
         }
     }

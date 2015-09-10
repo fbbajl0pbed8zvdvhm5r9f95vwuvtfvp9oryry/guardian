@@ -2,6 +2,9 @@ package net.minecraft.client.gui.screen.world;
 
 import java.awt.image.BufferedImage;
 import java.io.File;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import javax.imageio.ImageIO;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -28,6 +31,7 @@ import org.apache.logging.log4j.Logger;
 @Environment(EnvType.CLIENT)
 public class WorldSelectionEntry implements EntryListWidget.Entry {
     private static final Logger LOGGER = LogManager.getLogger();
+    private static final DateFormat DATE_FORMAT = new SimpleDateFormat();
     private static final Identifier ICON_MISSING_LOCATION = new Identifier("textures/misc/unknown_server.png");
     private static final Identifier ICON_OVERLAY_LOCATION = new Identifier("textures/gui/world_selection.png");
     private final Minecraft minecraft;
@@ -56,7 +60,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     @Override
     public void render(int i, int j, int k, int l, int m, int n, int o, boolean bl) {
         String string = this.info.getName();
-        String string2 = this.info.getSaveName();
+        String string2 = this.info.getSaveName() + " (" + DATE_FORMAT.format(new Date(this.info.getLastPlayed())) + ")";
         String string3 = "";
         if (StringUtils.isEmpty(string)) {
             string = I18n.translate("selectWorld.world") + " " + (i + 1);

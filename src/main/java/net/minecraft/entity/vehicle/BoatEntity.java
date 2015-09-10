@@ -428,7 +428,7 @@ public class BoatEntity extends Entity {
 
                 this.fallDistance = 0.0F;
             }
-        } else if (this.world.getBlockState(new BlockPos(this).down()).getBlock().getMaterial() != Material.WATER && d < 0.0) {
+        } else if (this.world.getBlockState(new BlockPos(this).down()).getMaterial() != Material.WATER && d < 0.0) {
             this.fallDistance = (float)(this.fallDistance - d);
         }
     }

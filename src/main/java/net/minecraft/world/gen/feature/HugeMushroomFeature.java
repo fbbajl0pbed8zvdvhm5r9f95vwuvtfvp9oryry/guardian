@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.MushroomBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -40,8 +41,8 @@ public class HugeMushroomFeature extends Feature {
                 for (int l = blockPos.getX() - k; l <= blockPos.getX() + k && bl; l++) {
                     for (int m = blockPos.getZ() - k; m <= blockPos.getZ() + k && bl; m++) {
                         if (j >= 0 && j < 256) {
-                            Block block = world.getBlockState(mutable.set(l, j, m)).getBlock();
-                            if (block.getMaterial() != Material.AIR && block.getMaterial() != Material.LEAVES) {
+                            Material material = world.getBlockState(mutable.set(l, j, m)).getMaterial();
+                            if (material != Material.AIR && material != Material.LEAVES) {
                                 bl = false;
                             }
                         } else {
@@ -55,8 +56,8 @@ public class HugeMushroomFeature extends Feature {
                 return false;
             }
 
-            Block block2 = world.getBlockState(blockPos.down()).getBlock();
-            if (block2 != Blocks.DIRT && block2 != Blocks.GRASS && block2 != Blocks.MYCELIUM) {
+            Block block = world.getBlockState(blockPos.down()).getBlock();
+            if (block != Blocks.DIRT && block != Blocks.GRASS && block != Blocks.MYCELIUM) {
                 return false;
             }
 
@@ -140,7 +141,7 @@ public class HugeMushroomFeature extends Feature {
 
                         if (blockPos.getY() >= blockPos.getY() + i - 1 || variant != MushroomBlock.Variant.ALL_INSIDE) {
                             BlockPos blockPos2 = new BlockPos(u, o, v);
-                            if (!world.getBlockState(blockPos2).getBlock().isOpaque()) {
+                            if (!world.getBlockState(blockPos2).isOpaque()) {
                                 this.setBlockState(world, blockPos2, this.mushroom.defaultState().set(MushroomBlock.VARIANT, variant));
                             }
                         }
@@ -149,8 +150,8 @@ public class HugeMushroomFeature extends Feature {
             }
 
             for (int x = 0; x < i; x++) {
-                Block block3 = world.getBlockState(blockPos.up(x)).getBlock();
-                if (!block3.isOpaque()) {
+                BlockState blockState = world.getBlockState(blockPos.up(x));
+                if (!blockState.isOpaque()) {
                     this.setBlockState(world, blockPos.up(x), this.mushroom.defaultState().set(MushroomBlock.VARIANT, MushroomBlock.Variant.STEM));
                 }
             }

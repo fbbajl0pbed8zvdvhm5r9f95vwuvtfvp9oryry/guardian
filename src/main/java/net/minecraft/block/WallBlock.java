@@ -51,7 +51,7 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -61,7 +61,7 @@ public class WallBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -102,24 +102,26 @@ public class WallBlock extends Block {
             i = 0.6875F;
         }
 
-        this.setShape(f, 0.0F, h, g, j, i);
+        this.setShape(new Box(f, 0.0, h, g, j, i));
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
-        this.maxY = 1.5;
-        return super.getCollisionShape(world, blockPos, blockState);
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        Box box = blockState.getShape();
+        this.setShape(new Box(box.minX, box.minY, box.minZ, box.maxX, 1.5, box.maxZ));
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
         if (block == Blocks.BARRIER) {
             return false;
         } else if (block == this || block instanceof FenceGateBlock) {
             return true;
         } else {
-            return block.material.isSolidBlocking() && block.isCube() ? block.material != Material.PUMPKIN : false;
+            return block.material.isSolidBlocking() && blockState.isCube() ? block.material != Material.PUMPKIN : false;
         }
     }
 
@@ -143,8 +145,8 @@ public class WallBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : true;
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? super.shouldRenderFace(blockState, worldView, blockPos, direction) : true;
     }
 
     @Override

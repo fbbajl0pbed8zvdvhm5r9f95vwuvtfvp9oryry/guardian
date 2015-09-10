@@ -23,23 +23,23 @@ public class SignBlock extends BlockWithBlockEntity {
         super(Material.WOOD);
         float f = 0.25F;
         float g = 1.0F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, g, 0.5F + f));
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        this.updateShape(world, blockPos);
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -49,7 +49,7 @@ public class SignBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 

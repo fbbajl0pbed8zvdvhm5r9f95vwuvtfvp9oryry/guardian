@@ -13,6 +13,7 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -23,7 +24,7 @@ public class CarpetBlock extends Block {
     protected CarpetBlock() {
         super(Material.CARPET);
         this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.updateShape();
@@ -35,12 +36,12 @@ public class CarpetBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -55,7 +56,7 @@ public class CarpetBlock extends Block {
     }
 
     protected void updateShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.0625F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0));
     }
 
     @Override
@@ -84,8 +85,8 @@ public class CarpetBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? true : super.shouldRenderFace(worldView, blockPos, direction);
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? true : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 
     @Override

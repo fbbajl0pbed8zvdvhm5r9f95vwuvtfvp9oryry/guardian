@@ -6,6 +6,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
@@ -35,36 +36,36 @@ public class ChestBlock extends BlockWithBlockEntity {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.type = i;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
+        this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public int getRenderType() {
-        return 2;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         if (worldView.getBlockState(blockPos.north()).getBlock() == this) {
-            this.setShape(0.0625F, 0.0F, 0.0F, 0.9375F, 0.875F, 0.9375F);
+            this.setShape(new Box(0.0625, 0.0, 0.0, 0.9375, 0.875, 0.9375));
         } else if (worldView.getBlockState(blockPos.south()).getBlock() == this) {
-            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 1.0F);
+            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 1.0));
         } else if (worldView.getBlockState(blockPos.west()).getBlock() == this) {
-            this.setShape(0.0F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
+            this.setShape(new Box(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
         } else if (worldView.getBlockState(blockPos.east()).getBlock() == this) {
-            this.setShape(0.0625F, 0.0F, 0.0625F, 1.0F, 0.875F, 0.9375F);
+            this.setShape(new Box(0.0625, 0.0, 0.0625, 1.0, 0.875, 0.9375));
         } else {
-            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.875F, 0.9375F);
+            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
         }
     }
 
@@ -138,20 +139,16 @@ public class ChestBlock extends BlockWithBlockEntity {
         BlockState blockState4 = world.getBlockState(blockPos.west());
         BlockState blockState5 = world.getBlockState(blockPos.east());
         Direction direction = blockState.get(FACING);
-        Block block = blockState2.getBlock();
-        Block block2 = blockState3.getBlock();
-        Block block3 = blockState4.getBlock();
-        Block block4 = blockState5.getBlock();
-        if (block != this && block2 != this) {
-            boolean bl = block.isOpaque();
-            boolean bl2 = block2.isOpaque();
-            if (block3 == this || block4 == this) {
-                BlockPos blockPos3 = block3 == this ? blockPos.west() : blockPos.east();
+        if (blockState2.getBlock() != this && blockState3.getBlock() != this) {
+            boolean bl = blockState2.isOpaque();
+            boolean bl2 = blockState3.isOpaque();
+            if (blockState4.getBlock() == this || blockState5.getBlock() == this) {
+                BlockPos blockPos3 = blockState4.getBlock() == this ? blockPos.west() : blockPos.east();
                 BlockState blockState8 = world.getBlockState(blockPos3.north());
                 BlockState blockState9 = world.getBlockState(blockPos3.south());
                 direction = Direction.SOUTH;
                 Direction direction4;
-                if (block3 == this) {
+                if (blockState4.getBlock() == this) {
                     direction4 = blockState4.get(FACING);
                 } else {
                     direction4 = blockState5.get(FACING);
@@ -161,23 +158,21 @@ public class ChestBlock extends BlockWithBlockEntity {
                     direction = Direction.NORTH;
                 }
 
-                Block block7 = blockState8.getBlock();
-                Block block8 = blockState9.getBlock();
-                if ((bl || block7.isOpaque()) && !bl2 && !block8.isOpaque()) {
+                if ((bl || blockState8.isOpaque()) && !bl2 && !blockState9.isOpaque()) {
                     direction = Direction.SOUTH;
                 }
 
-                if ((bl2 || block8.isOpaque()) && !bl && !block7.isOpaque()) {
+                if ((bl2 || blockState9.isOpaque()) && !bl && !blockState8.isOpaque()) {
                     direction = Direction.NORTH;
                 }
             }
         } else {
-            BlockPos blockPos2 = block == this ? blockPos.north() : blockPos.south();
+            BlockPos blockPos2 = blockState2.getBlock() == this ? blockPos.north() : blockPos.south();
             BlockState blockState6 = world.getBlockState(blockPos2.west());
             BlockState blockState7 = world.getBlockState(blockPos2.east());
             direction = Direction.EAST;
             Direction direction2;
-            if (block == this) {
+            if (blockState2.getBlock() == this) {
                 direction2 = blockState2.get(FACING);
             } else {
                 direction2 = blockState3.get(FACING);
@@ -187,13 +182,11 @@ public class ChestBlock extends BlockWithBlockEntity {
                 direction = Direction.WEST;
             }
 
-            Block block5 = blockState6.getBlock();
-            Block block6 = blockState7.getBlock();
-            if ((block3.isOpaque() || block5.isOpaque()) && !block4.isOpaque() && !block6.isOpaque()) {
+            if ((blockState4.isOpaque() || blockState6.isOpaque()) && !blockState5.isOpaque() && !blockState7.isOpaque()) {
                 direction = Direction.EAST;
             }
 
-            if ((block4.isOpaque() || block6.isOpaque()) && !block3.isOpaque() && !block5.isOpaque()) {
+            if ((blockState5.isOpaque() || blockState7.isOpaque()) && !blockState4.isOpaque() && !blockState6.isOpaque()) {
                 direction = Direction.WEST;
             }
         }
@@ -212,7 +205,7 @@ public class ChestBlock extends BlockWithBlockEntity {
                 return blockState;
             }
 
-            if (blockState2.getBlock().isOpaque()) {
+            if (blockState2.isOpaque()) {
                 if (direction != null) {
                     direction = null;
                     break;
@@ -227,15 +220,15 @@ public class ChestBlock extends BlockWithBlockEntity {
         }
 
         Direction direction3 = blockState.get(FACING);
-        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isOpaque()) {
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
             direction3 = direction3.getOpposite();
         }
 
-        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isOpaque()) {
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
             direction3 = direction3.clockwiseY();
         }
 
-        if (world.getBlockState(blockPos.offset(direction3)).getBlock().isOpaque()) {
+        if (world.getBlockState(blockPos.offset(direction3)).isOpaque()) {
             direction3 = direction3.getOpposite();
         }
 
@@ -387,13 +380,13 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return this.type == 1;
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
-        if (!this.isSignalSource()) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        if (!blockState.isSignalSource()) {
             return 0;
         }
 
@@ -407,8 +400,8 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
-        return direction == Direction.UP ? this.getSignal(worldView, blockPos, blockState, direction) : 0;
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? blockState.getSignal(worldView, blockPos, direction) : 0;
     }
 
     private boolean isLocked(World world, BlockPos blockPos) {
@@ -416,7 +409,7 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     private boolean isLockedByBlock(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.up()).getBlock().isSolid();
+        return world.getBlockState(blockPos.up()).isSolid();
     }
 
     private boolean isLockedByOcelot(World world, BlockPos blockPos) {
@@ -433,12 +426,12 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(this.getInventory(world, blockPos));
     }
 
@@ -458,13 +451,13 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

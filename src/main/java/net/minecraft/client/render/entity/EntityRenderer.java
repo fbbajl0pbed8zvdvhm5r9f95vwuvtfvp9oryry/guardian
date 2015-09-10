@@ -2,10 +2,11 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.Culler;
 import net.minecraft.client.render.TextRenderer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
@@ -159,9 +160,9 @@ public abstract class EntityRenderer<T extends Entity> {
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
 
         for (BlockPos blockPos : BlockPos.iterateRegionMutable(new BlockPos(m, o, q), new BlockPos(n, p, r))) {
-            Block block = world.getBlockState(blockPos.down()).getBlock();
-            if (block.getRenderType() != -1 && world.getRawBrightness(blockPos) > 3) {
-                this.renderShadowOnBlock(block, d, e, f, blockPos, g, i, s, t, u);
+            BlockState blockState = world.getBlockState(blockPos.down());
+            if (blockState.getRenderType() != RenderType.INVISIBLE && world.getRawBrightness(blockPos) > 3) {
+                this.renderShadowOnBlock(blockState, d, e, f, blockPos, g, i, s, t, u);
             }
         }
 
@@ -175,8 +176,8 @@ public abstract class EntityRenderer<T extends Entity> {
         return this.dispatcher.world;
     }
 
-    private void renderShadowOnBlock(Block block, double d, double e, double f, BlockPos blockPos, float g, float h, double i, double j, double k) {
-        if (block.isCube()) {
+    private void renderShadowOnBlock(BlockState blockState, double d, double e, double f, BlockPos blockPos, float g, float h, double i, double j, double k) {
+        if (blockState.isCube()) {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             double l = (g - (e - (blockPos.getY() + j)) / 2.0) * 0.5 * this.getWorld().getBrightness(blockPos);
@@ -185,11 +186,12 @@ public abstract class EntityRenderer<T extends Entity> {
                     l = 1.0;
                 }
 
-                double m = blockPos.getX() + block.getMinX() + i;
-                double n = blockPos.getX() + block.getMaxX() + i;
-                double o = blockPos.getY() + block.getMinY() + j + 0.015625;
-                double p = blockPos.getZ() + block.getMinZ() + k;
-                double q = blockPos.getZ() + block.getMaxZ() + k;
+                Box box = blockState.getShape();
+                double m = blockPos.getX() + box.minX + i;
+                double n = blockPos.getX() + box.maxX + i;
+                double o = blockPos.getY() + box.minY + j + 0.015625;
+                double p = blockPos.getZ() + box.minZ + k;
+                double q = blockPos.getZ() + box.maxZ + k;
                 float r = (float)((d - m) / 2.0 / h + 0.5);
                 float s = (float)((d - n) / 2.0 / h + 0.5);
                 float t = (float)((f - p) / 2.0 / h + 0.5);

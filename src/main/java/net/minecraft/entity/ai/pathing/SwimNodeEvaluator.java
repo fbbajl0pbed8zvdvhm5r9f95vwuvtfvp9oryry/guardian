@@ -1,7 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
-import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -58,8 +58,8 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         for (int l = i; l < i + this.entityWidth; l++) {
             for (int m = j; m < j + this.entityHeight; m++) {
                 for (int n = k; n < k + this.entityDepth; n++) {
-                    Block block = this.world.getBlockState(mutable.set(l, m, n)).getBlock();
-                    if (block.getMaterial() != Material.WATER) {
+                    BlockState blockState = this.world.getBlockState(mutable.set(l, m, n));
+                    if (blockState.getMaterial() != Material.WATER) {
                         return PathBlockingType.BLOCKED;
                     }
                 }

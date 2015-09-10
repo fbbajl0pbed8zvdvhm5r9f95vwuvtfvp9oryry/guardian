@@ -11,6 +11,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
@@ -20,6 +21,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -44,21 +46,21 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     public void resetShape() {
         float f = 0.375F;
         float g = f / 2.0F;
-        this.setShape(0.5F - g, 0.0F, 0.5F - g, 0.5F + g, f, 0.5F + g);
+        this.setShape(new Box(0.5F - g, 0.0, 0.5F - g, 0.5F + g, f, 0.5F + g));
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 

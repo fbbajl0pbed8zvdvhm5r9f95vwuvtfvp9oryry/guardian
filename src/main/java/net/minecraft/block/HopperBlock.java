@@ -13,6 +13,7 @@ import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -40,28 +41,28 @@ public class HopperBlock extends BlockWithBlockEntity {
         super(Material.IRON, MapColor.STONE);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.DOWN).set(ENABLED, true));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         float f = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
@@ -145,23 +146,23 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
@@ -174,12 +175,12 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
@@ -206,13 +207,13 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

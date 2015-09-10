@@ -22,7 +22,7 @@ public class LiquidPocketFeature extends Feature {
             return false;
         }
 
-        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
+        if (world.getBlockState(blockPos).getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.NETHERRACK) {
             return false;
         }
 

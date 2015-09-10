@@ -46,59 +46,61 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return worldView.getBlockState(blockPos).getBlock() == this ? false : super.shouldRenderFace(worldView, blockPos, direction);
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return worldView.getBlockState(blockPos.offset(direction)).getBlock() == this
+            ? false
+            : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
         boolean bl = this.shouldConnectTo(world.getBlockState(blockPos.north()).getBlock());
         boolean bl2 = this.shouldConnectTo(world.getBlockState(blockPos.south()).getBlock());
         boolean bl3 = this.shouldConnectTo(world.getBlockState(blockPos.west()).getBlock());
         boolean bl4 = this.shouldConnectTo(world.getBlockState(blockPos.east()).getBlock());
         if (bl3 && bl4) {
-            this.setShape(0.0F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.0, 0.0, 0.4375, 1.0, 1.0, 0.5625));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (!bl3 && !bl4 && !bl && !bl2) {
-            this.setShape(0.4375F, 0.4375F, 0.4375F, 0.5625F, 0.5625F, 0.5625F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.4375, 0.4375, 0.4375, 0.5625, 0.5625, 0.5625));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (bl3) {
-            this.setShape(0.0F, 0.0F, 0.4375F, 0.5F, 1.0F, 0.5625F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.0, 0.0, 0.4375, 0.5, 1.0, 0.5625));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (bl4) {
-            this.setShape(0.5F, 0.0F, 0.4375F, 1.0F, 1.0F, 0.5625F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.5, 0.0, 0.4375, 1.0, 1.0, 0.5625));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (bl && bl2) {
-            this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 1.0F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.4375, 0.0, 0.0, 0.5625, 1.0, 1.0));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (!bl3 && !bl4 && !bl && !bl2) {
-            this.setShape(0.4375F, 0.0F, 0.4375F, 0.5625F, 1.0F, 0.5625F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.4375, 0.0, 0.4375, 0.5625, 1.0, 0.5625));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (bl) {
-            this.setShape(0.4375F, 0.0F, 0.0F, 0.5625F, 1.0F, 0.5F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.4375, 0.0, 0.0, 0.5625, 1.0, 0.5));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         } else if (bl2) {
-            this.setShape(0.4375F, 0.0F, 0.5F, 0.5625F, 1.0F, 1.0F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.4375, 0.0, 0.5, 0.5625, 1.0, 1.0));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.4375F, 0.4375F, 0.0F, 0.5625F, 1.0F, 0.5625F);
+        this.setShape(new Box(0.4375, 0.4375, 0.0, 0.5625, 1.0, 0.5625));
     }
 
     @Override
@@ -129,11 +131,11 @@ public class PaneBlock extends Block {
             i = 1.0F;
         }
 
-        this.setShape(f, 0.0F, h, g, 1.0F, i);
+        this.setShape(new Box(f, 0.0, h, g, 1.0, i));
     }
 
     public final boolean shouldConnectTo(Block block) {
-        return block.isOpaque()
+        return block.defaultState().isOpaque()
             || block == this
             || block == Blocks.GLASS
             || block == Blocks.STAINED_GLASS
@@ -158,12 +160,8 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return blockState.set(NORTH, blockState.get(SOUTH))
                     .set(EAST, blockState.get(WEST))
@@ -185,18 +183,14 @@ public class PaneBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
             case FRONT_BACK:
                 return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(blockState, blockMirror);
         }
     }
 

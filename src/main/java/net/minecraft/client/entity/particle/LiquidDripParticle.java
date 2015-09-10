@@ -89,7 +89,7 @@ public class LiquidDripParticle extends Particle {
 
         BlockPos blockPos = new BlockPos(this.x, this.y, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
-        Material material = blockState.getBlock().getMaterial();
+        Material material = blockState.getMaterial();
         if (material.isLiquid() || material.isSolid()) {
             double d = 0.0;
             if (blockState.getBlock() instanceof LiquidBlock) {

@@ -10,6 +10,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class NetherWartBlock extends PlantBlock {
@@ -20,7 +21,7 @@ public class NetherWartBlock extends PlantBlock {
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
         float f = 0.5F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
     }
 

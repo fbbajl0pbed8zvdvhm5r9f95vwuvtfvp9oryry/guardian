@@ -12,7 +12,7 @@ import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
 import net.minecraft.world.biome.source.FixedBiomeSource;
 import net.minecraft.world.border.WorldBorder;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.chunk.DebugChunkGenerator;
 import net.minecraft.world.gen.chunk.FlatChunkGenerator;
@@ -59,7 +59,7 @@ public abstract class Dimension {
         }
     }
 
-    public ChunkSource createChunkGenerator() {
+    public ChunkGenerator createChunkGenerator() {
         if (this.generatorType == WorldGeneratorType.FLAT) {
             return new FlatChunkGenerator(this.world, this.world.getSeed(), this.world.getData().allowStructures(), this.generatorOptions);
         } else if (this.generatorType == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
@@ -72,7 +72,7 @@ public abstract class Dimension {
     }
 
     public boolean isValidSpawnPoint(int i, int j) {
-        return this.world.getSurfaceBlock(new BlockPos(i, 0, j)) == Blocks.GRASS;
+        return this.world.getTopBlockState(new BlockPos(i, 0, j)).getBlock() == Blocks.GRASS;
     }
 
     public float getTimeOfDay(long l, float f) {

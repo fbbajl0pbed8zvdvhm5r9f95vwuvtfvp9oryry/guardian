@@ -149,7 +149,7 @@ public class EndermanEntity extends MonsterEntity {
             blockState = Block.byId(nbtCompound.getShort("carried")).getStateFromMetadata(nbtCompound.getShort("carriedData") & 65535);
         }
 
-        if (blockState == null || blockState.getBlock() == null || blockState.getBlock().getMaterial() == Material.AIR) {
+        if (blockState == null || blockState.getBlock() == null || blockState.getMaterial() == Material.AIR) {
             blockState = null;
         }
 
@@ -248,8 +248,8 @@ public class EndermanEntity extends MonsterEntity {
 
             while (!bl2 && blockPos.getY() > 0) {
                 BlockPos blockPos2 = blockPos.down();
-                Block block = world.getBlockState(blockPos2).getBlock();
-                if (block.getMaterial().blocksMovement()) {
+                BlockState blockState = world.getBlockState(blockPos2);
+                if (blockState.getMaterial().blocksMovement()) {
                     bl2 = true;
                 } else {
                     livingEntity.y--;
@@ -517,22 +517,22 @@ public class EndermanEntity extends MonsterEntity {
             int j = MathHelper.floor(this.enderman.y + random.nextDouble() * 2.0);
             int k = MathHelper.floor(this.enderman.z - 1.0 + random.nextDouble() * 2.0);
             BlockPos blockPos = new BlockPos(i, j, k);
-            Block block = world.getBlockState(blockPos).getBlock();
-            Block block2 = world.getBlockState(blockPos.down()).getBlock();
-            BlockState blockState = this.enderman.getCarriedBlock();
-            if (blockState != null && this.canPlaceBlock(world, blockPos, blockState.getBlock(), block, block2)) {
-                world.setBlockState(blockPos, blockState, 3);
+            BlockState blockState = world.getBlockState(blockPos);
+            BlockState blockState2 = world.getBlockState(blockPos.down());
+            BlockState blockState3 = this.enderman.getCarriedBlock();
+            if (blockState3 != null && this.canPlaceBlock(world, blockPos, blockState3.getBlock(), blockState, blockState2)) {
+                world.setBlockState(blockPos, blockState3, 3);
                 this.enderman.setCarriedBlock(null);
             }
         }
 
-        private boolean canPlaceBlock(World world, BlockPos blockPos, Block block, Block block2, Block block3) {
+        private boolean canPlaceBlock(World world, BlockPos blockPos, Block block, BlockState blockState, BlockState blockState2) {
             if (!block.canBePlaced(world, blockPos)) {
                 return false;
-            } else if (block2.getMaterial() != Material.AIR) {
+            } else if (blockState.getMaterial() != Material.AIR) {
                 return false;
             } else {
-                return block3.getMaterial() == Material.AIR ? false : block3.isCube();
+                return blockState2.getMaterial() == Material.AIR ? false : blockState2.isCube();
             }
         }
     }

@@ -5,7 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.network.PacketByteBuf;
 
-interface Palette {
+public interface Palette {
     int idFor(BlockState blockState);
 
     BlockState valueFor(int i);

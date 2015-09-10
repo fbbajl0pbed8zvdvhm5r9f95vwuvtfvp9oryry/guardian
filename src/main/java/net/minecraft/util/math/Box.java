@@ -22,21 +22,49 @@ public class Box {
     }
 
     public Box(BlockPos blockPos) {
-        this.minX = blockPos.getX();
-        this.minY = blockPos.getY();
-        this.minZ = blockPos.getZ();
-        this.maxX = blockPos.getX() + 1;
-        this.maxY = blockPos.getY() + 1;
-        this.maxZ = blockPos.getZ() + 1;
+        this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
     }
 
     public Box(BlockPos blockPos, BlockPos blockPos2) {
-        this.minX = blockPos.getX();
-        this.minY = blockPos.getY();
-        this.minZ = blockPos.getZ();
-        this.maxX = blockPos2.getX();
-        this.maxY = blockPos2.getY();
-        this.maxZ = blockPos2.getZ();
+        this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (!(object instanceof Box)) {
+            return false;
+        } else {
+            Box box = (Box)object;
+            if (Double.compare(box.minX, this.minX) != 0) {
+                return false;
+            } else if (Double.compare(box.minY, this.minY) != 0) {
+                return false;
+            } else if (Double.compare(box.minZ, this.minZ) != 0) {
+                return false;
+            } else if (Double.compare(box.maxX, this.maxX) != 0) {
+                return false;
+            } else {
+                return Double.compare(box.maxY, this.maxY) != 0 ? false : Double.compare(box.maxZ, this.maxZ) == 0;
+            }
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        long l = Double.doubleToLongBits(this.minX);
+        int i = (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.minY);
+        i = 31 * i + (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.minZ);
+        i = 31 * i + (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.maxX);
+        i = 31 * i + (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.maxY);
+        i = 31 * i + (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.maxZ);
+        return 31 * i + (int)(l ^ l >>> 32);
     }
 
     public Box expanded(double d, double e, double f) {
@@ -87,18 +115,19 @@ public class Box {
         return new Box(d, e, f, g, h, i);
     }
 
-    public static Box of(double d, double e, double f, double g, double h, double i) {
-        double j = Math.min(d, g);
-        double k = Math.min(e, h);
-        double l = Math.min(f, i);
-        double m = Math.max(d, g);
-        double n = Math.max(e, h);
-        double o = Math.max(f, i);
-        return new Box(j, k, l, m, n, o);
-    }
-
     public Box moved(double d, double e, double f) {
         return new Box(this.minX + d, this.minY + e, this.minZ + f, this.maxX + d, this.maxY + e, this.maxZ + f);
+    }
+
+    public Box move(BlockPos blockPos) {
+        return new Box(
+            this.minX + blockPos.getX(),
+            this.minY + blockPos.getY(),
+            this.minZ + blockPos.getZ(),
+            this.maxX + blockPos.getX(),
+            this.maxY + blockPos.getY(),
+            this.maxZ + blockPos.getZ()
+        );
     }
 
     public double intersectX(Box box, double d) {
@@ -162,11 +191,11 @@ public class Box {
     }
 
     public boolean intersects(Box box) {
-        if (box.maxX <= this.minX || box.minX >= this.maxX) {
-            return false;
-        } else {
-            return box.maxY <= this.minY || box.minY >= this.maxY ? false : !(box.maxZ <= this.minZ) && !(box.minZ >= this.maxZ);
-        }
+        return this.intersects(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+    }
+
+    public boolean intersects(double d, double e, double f, double g, double h, double i) {
+        return this.minX < g && this.maxX > d && this.minY < h && this.maxY > e && this.minZ < i && this.maxZ > f;
     }
 
     public boolean contains(Vec3d vec3d) {
@@ -185,103 +214,74 @@ public class Box {
     }
 
     public Box contract(double d, double e, double f) {
-        double g = this.minX + d;
-        double h = this.minY + e;
-        double i = this.minZ + f;
-        double j = this.maxX - d;
-        double k = this.maxY - e;
-        double l = this.maxZ - f;
-        return new Box(g, h, i, j, k, l);
+        return this.grown(-d, -e, -f);
     }
 
     public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {
-        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, this.minX);
-        Vec3d vec3d4 = vec3d.intermediateWithX(vec3d2, this.maxX);
-        Vec3d vec3d5 = vec3d.intermediateWithY(vec3d2, this.minY);
-        Vec3d vec3d6 = vec3d.intermediateWithY(vec3d2, this.maxY);
-        Vec3d vec3d7 = vec3d.intermediateWithZ(vec3d2, this.minZ);
-        Vec3d vec3d8 = vec3d.intermediateWithZ(vec3d2, this.maxZ);
-        if (!this.containsYZ(vec3d3)) {
-            vec3d3 = null;
-        }
-
-        if (!this.containsYZ(vec3d4)) {
-            vec3d4 = null;
-        }
-
-        if (!this.containsXZ(vec3d5)) {
-            vec3d5 = null;
-        }
-
-        if (!this.containsXZ(vec3d6)) {
-            vec3d6 = null;
-        }
-
-        if (!this.containsXY(vec3d7)) {
-            vec3d7 = null;
-        }
-
-        if (!this.containsXY(vec3d8)) {
-            vec3d8 = null;
-        }
-
-        Vec3d vec3d9 = null;
-        if (vec3d3 != null) {
-            vec3d9 = vec3d3;
-        }
-
-        if (vec3d4 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d4) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d4;
-        }
-
-        if (vec3d5 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d5) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d5;
-        }
-
-        if (vec3d6 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d6) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d6;
-        }
-
-        if (vec3d7 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d7) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d7;
-        }
-
-        if (vec3d8 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d8) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d8;
-        }
-
-        if (vec3d9 == null) {
-            return null;
-        }
-
-        Direction direction = null;
-        if (vec3d9 == vec3d3) {
-            direction = Direction.WEST;
-        } else if (vec3d9 == vec3d4) {
+        Vec3d vec3d3 = this.clipX(this.minX, vec3d, vec3d2);
+        Direction direction = Direction.WEST;
+        Vec3d vec3d4 = this.clipX(this.maxX, vec3d, vec3d2);
+        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
+            vec3d3 = vec3d4;
             direction = Direction.EAST;
-        } else if (vec3d9 == vec3d5) {
+        }
+
+        vec3d4 = this.clipY(this.minY, vec3d, vec3d2);
+        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
+            vec3d3 = vec3d4;
             direction = Direction.DOWN;
-        } else if (vec3d9 == vec3d6) {
+        }
+
+        vec3d4 = this.clipY(this.maxY, vec3d, vec3d2);
+        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
+            vec3d3 = vec3d4;
             direction = Direction.UP;
-        } else if (vec3d9 == vec3d7) {
+        }
+
+        vec3d4 = this.clipZ(this.minZ, vec3d, vec3d2);
+        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
+            vec3d3 = vec3d4;
             direction = Direction.NORTH;
-        } else {
+        }
+
+        vec3d4 = this.clipZ(this.maxZ, vec3d, vec3d2);
+        if (vec3d4 != null && this.isNearer(vec3d, vec3d3, vec3d4)) {
+            vec3d3 = vec3d4;
             direction = Direction.SOUTH;
         }
 
-        return new HitResult(vec3d9, direction);
+        return vec3d3 == null ? null : new HitResult(vec3d3, direction);
     }
 
-    private boolean containsYZ(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
+    boolean isNearer(Vec3d vec3d, Vec3d vec3d2, Vec3d vec3d3) {
+        return vec3d2 == null || vec3d.squaredDistanceTo(vec3d3) < vec3d.squaredDistanceTo(vec3d2);
     }
 
-    private boolean containsXZ(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
+    Vec3d clipX(double d, Vec3d vec3d, Vec3d vec3d2) {
+        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, d);
+        return vec3d3 != null && this.containsYZ(vec3d3) ? vec3d3 : null;
     }
 
-    private boolean containsXY(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
+    Vec3d clipY(double d, Vec3d vec3d, Vec3d vec3d2) {
+        Vec3d vec3d3 = vec3d.intermediateWithY(vec3d2, d);
+        return vec3d3 != null && this.containsXZ(vec3d3) ? vec3d3 : null;
+    }
+
+    Vec3d clipZ(double d, Vec3d vec3d, Vec3d vec3d2) {
+        Vec3d vec3d3 = vec3d.intermediateWithZ(vec3d2, d);
+        return vec3d3 != null && this.containsXY(vec3d3) ? vec3d3 : null;
+    }
+
+    public boolean containsYZ(Vec3d vec3d) {
+        return vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
+    }
+
+    public boolean containsXZ(Vec3d vec3d) {
+        return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
+    }
+
+    public boolean containsXY(Vec3d vec3d) {
+        return vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
     }
 
     @Override

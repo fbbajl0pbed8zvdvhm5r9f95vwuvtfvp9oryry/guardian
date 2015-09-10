@@ -34,17 +34,17 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -137,28 +137,28 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        Direction direction = world.getBlockState(blockPos).get(FACING);
+    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+        Direction direction = blockState.get(FACING);
         float f = 0.15F;
         if (direction == Direction.EAST) {
-            this.setShape(0.0F, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f);
+            this.setShape(new Box(0.0, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f));
         } else if (direction == Direction.WEST) {
-            this.setShape(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0F, 0.8F, 0.5F + f);
+            this.setShape(new Box(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0, 0.8F, 0.5F + f));
         } else if (direction == Direction.SOUTH) {
-            this.setShape(0.5F - f, 0.2F, 0.0F, 0.5F + f, 0.8F, f * 2.0F);
+            this.setShape(new Box(0.5F - f, 0.2F, 0.0, 0.5F + f, 0.8F, f * 2.0F));
         } else if (direction == Direction.NORTH) {
-            this.setShape(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0F);
+            this.setShape(new Box(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0));
         } else {
             f = 0.1F;
-            this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f);
+            this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f));
         }
 
-        return super.rayTrace(world, blockPos, vec3d, vec3d2);
+        return super.rayTrace(blockState, world, blockPos, vec3d, vec3d2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         Direction direction = blockState.get(FACING);
         double d = blockPos.getX() + 0.5;
         double e = blockPos.getY() + 0.7;
@@ -231,13 +231,13 @@ public class TorchBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

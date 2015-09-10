@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -50,7 +51,7 @@ public class IceBlock extends TransparentBlock {
 
             int i = EnchantmentHelper.getLevel(Enchantments.FORTUNE, itemStack);
             this.dropItems(world, blockPos, blockState, i);
-            Material material = world.getBlockState(blockPos.down()).getBlock().getMaterial();
+            Material material = world.getBlockState(blockPos.down()).getMaterial();
             if (material.blocksMovement() || material.isLiquid()) {
                 world.setBlockState(blockPos, Blocks.FLOWING_WATER.defaultState());
             }
@@ -64,7 +65,7 @@ public class IceBlock extends TransparentBlock {
 
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.getOpacity()) {
+        if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.defaultState().getOpacity()) {
             if (world.dimension.yeetsWater()) {
                 world.removeBlock(blockPos);
             } else {
@@ -75,8 +76,8 @@ public class IceBlock extends TransparentBlock {
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 0;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.NORMAL;
     }
 }
 

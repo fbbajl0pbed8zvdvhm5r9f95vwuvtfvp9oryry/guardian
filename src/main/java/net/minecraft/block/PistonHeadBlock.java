@@ -59,12 +59,12 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -84,12 +84,12 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
         this.setHeadShapeForCollisions(blockState);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         this.setArmShapeForCollisions(blockState);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     private void setArmShapeForCollisions(BlockState blockState) {
@@ -100,22 +100,22 @@ public class PistonHeadBlock extends FacingBlock {
         float j = 0.75F;
         switch ((Direction)blockState.get(FACING)) {
             case DOWN:
-                this.setShape(0.375F, 0.25F, 0.375F, 0.625F, 1.0F, 0.625F);
+                this.setShape(new Box(0.375, 0.25, 0.375, 0.625, 1.0, 0.625));
                 break;
             case UP:
-                this.setShape(0.375F, 0.0F, 0.375F, 0.625F, 0.75F, 0.625F);
+                this.setShape(new Box(0.375, 0.0, 0.375, 0.625, 0.75, 0.625));
                 break;
             case NORTH:
-                this.setShape(0.25F, 0.375F, 0.25F, 0.75F, 0.625F, 1.0F);
+                this.setShape(new Box(0.25, 0.375, 0.25, 0.75, 0.625, 1.0));
                 break;
             case SOUTH:
-                this.setShape(0.25F, 0.375F, 0.0F, 0.75F, 0.625F, 0.75F);
+                this.setShape(new Box(0.25, 0.375, 0.0, 0.75, 0.625, 0.75));
                 break;
             case WEST:
-                this.setShape(0.375F, 0.25F, 0.25F, 0.625F, 0.75F, 1.0F);
+                this.setShape(new Box(0.375, 0.25, 0.25, 0.625, 0.75, 1.0));
                 break;
             case EAST:
-                this.setShape(0.0F, 0.375F, 0.25F, 0.75F, 0.625F, 0.75F);
+                this.setShape(new Box(0.0, 0.375, 0.25, 0.75, 0.625, 0.75));
         }
     }
 
@@ -129,22 +129,22 @@ public class PistonHeadBlock extends FacingBlock {
         Direction direction = blockState.get(FACING);
         switch (direction) {
             case DOWN:
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.25F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0));
                 break;
             case UP:
-                this.setShape(0.0F, 0.75F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.75, 0.0, 1.0, 1.0, 1.0));
                 break;
             case NORTH:
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 0.25F);
+                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.25));
                 break;
             case SOUTH:
-                this.setShape(0.0F, 0.0F, 0.75F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.75, 1.0, 1.0, 1.0));
                 break;
             case WEST:
-                this.setShape(0.0F, 0.0F, 0.0F, 0.25F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.0, 0.25, 1.0, 1.0));
                 break;
             case EAST:
-                this.setShape(0.75F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.75, 0.0, 0.0, 1.0, 1.0, 1.0));
         }
     }
 
@@ -162,7 +162,7 @@ public class PistonHeadBlock extends FacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
@@ -193,13 +193,13 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

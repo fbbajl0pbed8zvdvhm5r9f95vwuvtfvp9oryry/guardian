@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -16,6 +17,7 @@ import net.minecraft.item.Items;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -106,12 +108,12 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -141,7 +143,7 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     private void setDefaultShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5625F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0));
     }
 
     public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {
@@ -175,8 +177,8 @@ public class BedBlock extends HorizontalFacingBlock {
 
     protected static boolean isValidSpawnPos(World world, BlockPos blockPos) {
         return World.hasSolidTop(world, blockPos.down())
-            && !world.getBlockState(blockPos).getBlock().getMaterial().isSolid()
-            && !world.getBlockState(blockPos.up()).getBlock().getMaterial().isSolid();
+            && !world.getBlockState(blockPos).getMaterial().isSolid()
+            && !world.getBlockState(blockPos.up()).getMaterial().isSolid();
     }
 
     @Override
@@ -187,8 +189,8 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 1;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.DESTROY;
     }
 
     @Environment(EnvType.CLIENT)
@@ -233,13 +235,13 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

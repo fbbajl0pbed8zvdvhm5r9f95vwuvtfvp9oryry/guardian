@@ -39,13 +39,13 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override
@@ -106,13 +106,13 @@ public class RepeaterBlock extends DiodeBlock {
     }
 
     @Override
-    protected boolean isValidSideInput(Block block) {
-        return isDiode(block);
+    protected boolean isValidSideInput(BlockState blockState) {
+        return isDiode(blockState);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (this.powered) {
             Direction direction = blockState.get(FACING);
             double d = blockPos.getX() + 0.5F + (random.nextFloat() - 0.5F) * 0.2;

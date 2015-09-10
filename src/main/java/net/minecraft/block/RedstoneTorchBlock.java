@@ -72,7 +72,7 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return this.lit && blockState.get(FACING) != direction ? 15 : 0;
     }
 
@@ -132,8 +132,8 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
-        return direction == Direction.DOWN ? this.getSignal(worldView, blockPos, blockState, direction) : 0;
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? blockState.getSignal(worldView, blockPos, direction) : 0;
     }
 
     @Override
@@ -142,13 +142,13 @@ public class RedstoneTorchBlock extends TorchBlock {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (this.lit) {
             double d = blockPos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.2;
             double e = blockPos.getY() + 0.7 + (random.nextDouble() - 0.5) * 0.2;

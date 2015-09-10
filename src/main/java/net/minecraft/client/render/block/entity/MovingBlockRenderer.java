@@ -28,7 +28,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
         BlockPos blockPos = movingBlockEntity.getPos();
         BlockState blockState = movingBlockEntity.getMovedState();
         Block block = blockState.getBlock();
-        if (block.getMaterial() != Material.AIR && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
+        if (blockState.getMaterial() != Material.AIR && !(movingBlockEntity.getProgress(g) >= 1.0F)) {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);

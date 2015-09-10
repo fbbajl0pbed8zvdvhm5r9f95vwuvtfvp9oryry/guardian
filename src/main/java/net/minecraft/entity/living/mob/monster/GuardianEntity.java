@@ -246,7 +246,7 @@ public class GuardianEntity extends MonsterEntity {
 
     @Override
     public float getPathfindingFavor(BlockPos blockPos) {
-        return this.world.getBlockState(blockPos).getBlock().getMaterial() == Material.WATER
+        return this.world.getBlockState(blockPos).getMaterial() == Material.WATER
             ? 10.0F + this.world.getBrightness(blockPos) - 0.5F
             : super.getPathfindingFavor(blockPos);
     }

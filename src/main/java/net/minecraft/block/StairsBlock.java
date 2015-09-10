@@ -53,33 +53,35 @@ public class StairsBlock extends Block {
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         if (this.isCorner) {
             this.setShape(
-                0.5F * (this.stairType % 2),
-                0.5F * (this.stairType / 4 % 2),
-                0.5F * (this.stairType / 2 % 2),
-                0.5F + 0.5F * (this.stairType % 2),
-                0.5F + 0.5F * (this.stairType / 4 % 2),
-                0.5F + 0.5F * (this.stairType / 2 % 2)
+                new Box(
+                    0.5F * (this.stairType % 2),
+                    0.5F * (this.stairType / 4 % 2),
+                    0.5F * (this.stairType / 2 % 2),
+                    0.5F + 0.5F * (this.stairType % 2),
+                    0.5F + 0.5F * (this.stairType / 4 % 2),
+                    0.5F + 0.5F * (this.stairType / 2 % 2)
+                )
             );
         } else {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         }
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     public void setBaseShapeForCollisions(WorldView worldView, BlockPos blockPos) {
         if (worldView.getBlockState(blockPos).get(HALF) == StairsBlock.Half.TOP) {
-            this.setShape(0.0F, 0.5F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0));
         } else {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
         }
     }
 
@@ -294,7 +296,7 @@ public class StairsBlock extends Block {
             }
         }
 
-        this.setShape(h, f, j, i, g, k);
+        this.setShape(new Box(h, f, j, i, g, k));
         return bl2;
     }
 
@@ -378,29 +380,29 @@ public class StairsBlock extends Block {
         }
 
         if (bl2) {
-            this.setShape(h, f, j, i, g, k);
+            this.setShape(new Box(h, f, j, i, g, k));
         }
 
         return bl2;
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
         this.setBaseShapeForCollisions(world, blockPos);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         boolean bl = this.isInnerStair(world, blockPos);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         if (bl && this.setStepShapeForCollisions(world, blockPos)) {
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        this.baseBlock.randomDisplayTick(world, blockPos, blockState, random);
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        this.baseBlock.randomDisplayTick(blockState, world, blockPos, random);
     }
 
     @Override
@@ -415,8 +417,8 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public int getLightColor(WorldView worldView, BlockPos blockPos) {
-        return this.baseBlock.getLightColor(worldView, blockPos);
+    public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return this.baseState.getLightColor(worldView, blockPos);
     }
 
     @Override
@@ -437,8 +439,8 @@ public class StairsBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        return this.baseBlock.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        return this.baseState.getOutlineShape(world, blockPos);
     }
 
     @Override
@@ -518,9 +520,8 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         HitResult[] hitResults = new HitResult[8];
-        BlockState blockState = world.getBlockState(blockPos);
         int i = blockState.get(FACING).getIdHorizontal();
         boolean bl = blockState.get(HALF) == StairsBlock.Half.TOP;
         int[] is = ROTATIONS[i + (bl ? 4 : 0)];
@@ -529,7 +530,7 @@ public class StairsBlock extends Block {
         for (int j = 0; j < 8; j++) {
             this.stairType = j;
             if (Arrays.binarySearch(is, j) < 0) {
-                hitResults[j] = super.rayTrace(world, blockPos, vec3d, vec3d2);
+                hitResults[j] = super.rayTrace(blockState, world, blockPos, vec3d, vec3d2);
             }
         }
 
@@ -599,32 +600,28 @@ public class StairsBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         Direction direction = blockState.get(FACING);
         StairsBlock.Shape shape = blockState.get(SHAPE);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 if (direction.getAxis() == Direction.Axis.Z) {
                     switch (shape) {
                         case INNER_LEFT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
                         case INNER_RIGHT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
                         case OUTER_LEFT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
                         case OUTER_RIGHT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
                         default:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
                 }
                 break;
@@ -632,20 +629,20 @@ public class StairsBlock extends Block {
                 if (direction.getAxis() == Direction.Axis.X) {
                     switch (shape) {
                         case INNER_LEFT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_LEFT);
                         case INNER_RIGHT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.INNER_RIGHT);
                         case OUTER_LEFT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_RIGHT);
                         case OUTER_RIGHT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180).set(SHAPE, StairsBlock.Shape.OUTER_LEFT);
                         case STRAIGHT:
-                            return this.rotate(blockState, Block.Rotation.CLOCKWISE_180);
+                            return blockState.rotate(BlockRotation.CLOCKWISE_180);
                     }
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(blockState, blockMirror);
     }
 
     @Override

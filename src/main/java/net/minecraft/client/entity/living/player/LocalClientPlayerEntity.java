@@ -362,7 +362,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     private boolean canSurvive(BlockPos blockPos) {
-        return !this.world.getBlockState(blockPos).getBlock().isSolid() && !this.world.getBlockState(blockPos.up()).getBlock().isSolid();
+        return !this.world.getBlockState(blockPos).isSolid() && !this.world.getBlockState(blockPos.up()).isSolid();
     }
 
     @Override

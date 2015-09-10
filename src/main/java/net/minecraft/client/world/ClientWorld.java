@@ -98,6 +98,11 @@ public class ClientWorld extends World {
         return this.chunkCache;
     }
 
+    @Override
+    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+        return bl || !this.getChunkSource().getChunk(i, j).isEmpty();
+    }
+
     protected void purgeTickingChunks() {
         this.tickingChunks.clear();
         int i = this.minecraft.options.viewDistance;
@@ -251,10 +256,10 @@ public class ClientWorld extends World {
             int m = k >> 8 & 15;
             int n = k >> 16 & 0xFF;
             BlockPos blockPos = new BlockPos(l, n, m);
-            Block block = worldChunk.getBlock(blockPos);
+            BlockState blockState = worldChunk.getBlockState(blockPos);
             l += i;
             m += j;
-            if (block.getMaterial() == Material.AIR
+            if (blockState.getMaterial() == Material.AIR
                 && this.getActualLight(blockPos) <= this.random.nextInt(8)
                 && this.getLight(LightType.SKY, blockPos) <= 0
                 && this.minecraft.player != null
@@ -286,7 +291,7 @@ public class ClientWorld extends World {
         int o = k + this.random.nextInt(l) - this.random.nextInt(l);
         mutable.set(m, n, o);
         BlockState blockState = this.getBlockState(mutable);
-        blockState.getBlock().randomDisplayTick(this, mutable, blockState, random);
+        blockState.getBlock().randomDisplayTick(blockState, this, mutable, random);
         if (bl && blockState.getBlock() == Blocks.BARRIER) {
             this.addParticle(ParticleType.BARRIER, m + 0.5F, n + 0.5F, o + 0.5F, 0.0, 0.0, 0.0);
         }
@@ -395,6 +400,10 @@ public class ClientWorld extends World {
         }
 
         super.setTimeOfDay(l);
+    }
+
+    public ClientChunkCache getChunkSource() {
+        return (ClientChunkCache)super.getChunkSource();
     }
 }
 

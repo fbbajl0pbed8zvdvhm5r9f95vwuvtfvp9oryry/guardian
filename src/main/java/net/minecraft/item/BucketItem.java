@@ -43,7 +43,7 @@ public class BucketItem extends Item {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 } else {
                     BlockState blockState = world.getBlockState(blockPos);
-                    Material material = blockState.getBlock().getMaterial();
+                    Material material = blockState.getMaterial();
                     if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
                         world.removeBlock(blockPos);
                         playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
@@ -95,7 +95,7 @@ public class BucketItem extends Item {
             return false;
         }
 
-        Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+        Material material = world.getBlockState(blockPos).getMaterial();
         boolean bl = !material.isSolid();
         if (!world.isAir(blockPos) && !bl) {
             return false;

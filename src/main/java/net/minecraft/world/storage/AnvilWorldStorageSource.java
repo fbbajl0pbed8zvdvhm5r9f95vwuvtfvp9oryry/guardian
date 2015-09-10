@@ -76,19 +76,14 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     }
 
     @Override
-    public void flush() {
-        RegionIo.flush();
-    }
-
-    @Override
     public WorldStorage get(String string, boolean bl) {
         return new AnvilWorldStorage(this.dir, string, bl, this.datafixer);
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean needsConversion(String string) {
-        WorldData worldData = this.getData(string);
-        return worldData != null && worldData.getVersion() != this.getVersion();
+    public void flush() {
+        RegionIo.flush();
     }
 
     @Environment(EnvType.CLIENT)
@@ -96,6 +91,12 @@ public class AnvilWorldStorageSource extends AlphaWorldStorageSource {
     public boolean isConvertible(String string) {
         WorldData worldData = this.getData(string);
         return worldData != null && worldData.getVersion() == 19132;
+    }
+
+    @Override
+    public boolean needsConversion(String string) {
+        WorldData worldData = this.getData(string);
+        return worldData != null && worldData.getVersion() != this.getVersion();
     }
 
     @Override

@@ -24,7 +24,7 @@ public class SugarCaneBlock extends Block {
         super(Material.PLANT);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         float f = 0.375F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 1.0F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 1.0, 0.5F + f));
         this.setTicksRandomly(true);
     }
 
@@ -63,7 +63,7 @@ public class SugarCaneBlock extends Block {
         }
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (world.getBlockState(blockPos.offset(direction).down()).getBlock().getMaterial() == Material.WATER) {
+            if (world.getBlockState(blockPos.offset(direction).down()).getMaterial() == Material.WATER) {
                 return true;
             }
         }
@@ -91,7 +91,7 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
@@ -101,12 +101,12 @@ public class SugarCaneBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 

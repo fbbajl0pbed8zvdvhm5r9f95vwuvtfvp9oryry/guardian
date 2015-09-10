@@ -23,14 +23,14 @@ public class EndIslandDecorator extends FeatureDecorator {
     private final EndPillarFeature pillarFeature = new EndPillarFeature();
 
     @Override
-    protected void decorate(Biome biome) {
-        this.placeVeins();
-        EndPillarFeature.Instance[] instances = getPillars(this.world);
+    protected void decorate(Biome biome, World world, Random random) {
+        this.placeVeins(world, random);
+        EndPillarFeature.Instance[] instances = getPillars(world);
 
         for (EndPillarFeature.Instance instance : instances) {
             if (instance.isCenterInsideChunk(this.pos)) {
                 this.pillarFeature.prime(instance);
-                this.pillarFeature.place(this.world, this.random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
+                this.pillarFeature.place(world, random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
             }
         }
     }

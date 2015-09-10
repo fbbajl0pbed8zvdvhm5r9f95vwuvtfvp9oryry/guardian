@@ -64,7 +64,6 @@ public class Vec3d {
         return new Vec3d(this.x + d, this.y + e, this.z + f);
     }
 
-    @Environment(EnvType.CLIENT)
     public double distanceTo(Vec3d vec3d) {
         double d = vec3d.x - this.x;
         double e = vec3d.y - this.y;
@@ -128,6 +127,32 @@ public class Vec3d {
 
         double h = (d - this.z) / g;
         return !(h < 0.0) && !(h > 1.0) ? new Vec3d(this.x + e * h, this.y + f * h, this.z + g * h) : null;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        } else if (!(object instanceof Vec3d)) {
+            return false;
+        } else {
+            Vec3d vec3d = (Vec3d)object;
+            if (Double.compare(vec3d.x, this.x) != 0) {
+                return false;
+            } else {
+                return Double.compare(vec3d.y, this.y) != 0 ? false : Double.compare(vec3d.z, this.z) == 0;
+            }
+        }
+    }
+
+    @Override
+    public int hashCode() {
+        long l = Double.doubleToLongBits(this.x);
+        int i = (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.y);
+        i = 31 * i + (int)(l ^ l >>> 32);
+        l = Double.doubleToLongBits(this.z);
+        return 31 * i + (int)(l ^ l >>> 32);
     }
 
     @Override

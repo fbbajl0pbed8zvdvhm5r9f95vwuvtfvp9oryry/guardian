@@ -9,6 +9,7 @@ import java.util.UUID;
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
@@ -93,7 +94,7 @@ public class Village {
         for (int k = i; k < i + blockPos.getX(); k++) {
             for (int l = blockPos2.getY(); l < blockPos2.getY() + blockPos.getY(); l++) {
                 for (int m = j; m < j + blockPos.getZ(); m++) {
-                    if (this.world.getBlockState(new BlockPos(k, l, m)).getBlock().isSolid()) {
+                    if (this.world.getBlockState(new BlockPos(k, l, m)).isSolid()) {
                         return false;
                     }
                 }
@@ -312,8 +313,9 @@ public class Village {
     }
 
     private boolean isWoodenDoor(BlockPos blockPos) {
-        Block block = this.world.getBlockState(blockPos).getBlock();
-        return block instanceof DoorBlock ? block.getMaterial() == Material.WOOD : false;
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        return block instanceof DoorBlock ? blockState.getMaterial() == Material.WOOD : false;
     }
 
     private void updateCenterAndRadius() {

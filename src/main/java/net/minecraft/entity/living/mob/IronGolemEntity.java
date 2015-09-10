@@ -130,8 +130,7 @@ public class IronGolemEntity extends GolemEntity {
             int j = MathHelper.floor(this.y - 0.2F);
             int k = MathHelper.floor(this.z);
             BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-            Block block = blockState.getBlock();
-            if (block.getMaterial() != Material.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 this.world
                     .addParticle(
                         ParticleType.BLOCK_CRACK,

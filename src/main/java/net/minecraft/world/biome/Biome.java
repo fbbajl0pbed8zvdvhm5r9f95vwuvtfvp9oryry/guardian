@@ -53,6 +53,14 @@ import org.apache.logging.log4j.Logger;
 
 public abstract class Biome {
     private static final Logger LOGGER = LogManager.getLogger();
+    protected static final BlockState STONE = Blocks.STONE.defaultState();
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
+    protected static final BlockState BEDROCK = Blocks.BEDROCK.defaultState();
+    protected static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
+    protected static final BlockState RED_SANDSTONE = Blocks.RED_SANDSTONE.defaultState();
+    protected static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultState();
+    protected static final BlockState ICE = Blocks.ICE.defaultState();
+    protected static final BlockState WATER = Blocks.WATER.defaultState();
     protected static final Biome.Height DEFAULT_HEIGHT = new Biome.Height(0.1F, 0.2F);
     protected static final Biome.Height RIVER_HEIGHT = new Biome.Height(-0.5F, 0.0F);
     protected static final Biome.Height OCEAN_HEIGHT = new Biome.Height(-1.0F, 0.1F);
@@ -234,6 +242,7 @@ public abstract class Biome {
     public static final Biome MESA = new MesaBiome(37, false, false).setColor(14238997).setName("Mesa");
     public static final Biome MESA_PLATEAU_F = new MesaBiome(38, false, true).setColor(11573093).setName("Mesa Plateau F").setHeight(PLATEAU_HEIGHT);
     public static final Biome MESA_PLATEAU = new MesaBiome(39, false, false).setColor(13274213).setName("Mesa Plateau").setHeight(PLATEAU_HEIGHT);
+    public static final Biome VOID = new VoidBiome(127).setColor(0).setName("The Void").disableRain();
     public static final Biome DEFAULT = OCEAN;
     protected static final PerlinSimplexNoise TEMPERATURE_NOISE;
     protected static final PerlinSimplexNoise FOLIAGE_NOISE;
@@ -461,26 +470,26 @@ public abstract class Biome {
 
         for (int p = 255; p >= 0; p--) {
             if (p <= random.nextInt(5)) {
-                blockStateStorage.set(o, p, n, Blocks.BEDROCK.defaultState());
+                blockStateStorage.set(o, p, n, BEDROCK);
             } else {
                 BlockState blockState3 = blockStateStorage.get(o, p, n);
-                if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                if (blockState3.getMaterial() == Material.AIR) {
                     l = -1;
                 } else if (blockState3.getBlock() == Blocks.STONE) {
                     if (l == -1) {
                         if (m <= 0) {
-                            blockState = null;
-                            blockState2 = Blocks.STONE.defaultState();
+                            blockState = AIR;
+                            blockState2 = STONE;
                         } else if (p >= k - 4 && p <= k + 1) {
                             blockState = this.surfaceBlock;
                             blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (p < k && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
+                        if (p < k && (blockState == null || blockState.getMaterial() == Material.AIR)) {
                             if (this.getTemperature(mutable.set(i, p, j)) < 0.15F) {
-                                blockState = Blocks.ICE.defaultState();
+                                blockState = ICE;
                             } else {
-                                blockState = Blocks.WATER.defaultState();
+                                blockState = WATER;
                             }
                         }
 
@@ -488,9 +497,9 @@ public abstract class Biome {
                         if (p >= k - 1) {
                             blockStateStorage.set(o, p, n, blockState);
                         } else if (p < k - 7 - m) {
-                            blockState = null;
-                            blockState2 = Blocks.STONE.defaultState();
-                            blockStateStorage.set(o, p, n, Blocks.GRAVEL.defaultState());
+                            blockState = AIR;
+                            blockState2 = STONE;
+                            blockStateStorage.set(o, p, n, GRAVEL);
                         } else {
                             blockStateStorage.set(o, p, n, blockState2);
                         }
@@ -499,9 +508,7 @@ public abstract class Biome {
                         blockStateStorage.set(o, p, n, blockState2);
                         if (l == 0 && blockState2.getBlock() == Blocks.SAND) {
                             l = random.nextInt(4) + Math.max(0, p - 63);
-                            blockState2 = blockState2.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND
-                                ? Blocks.RED_SANDSTONE.defaultState()
-                                : Blocks.SANDSTONE.defaultState();
+                            blockState2 = blockState2.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND ? RED_SANDSTONE : SANDSTONE;
                         }
                     }
                 }

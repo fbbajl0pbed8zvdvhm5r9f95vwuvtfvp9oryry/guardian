@@ -12,6 +12,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -27,7 +28,7 @@ public class StemBlock extends PlantBlock implements Fertilizable {
         this.plant = block;
         this.setTicksRandomly(true);
         float f = 0.125F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
     }
 
@@ -106,14 +107,14 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public void resetShape() {
         float f = 0.125F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
     }
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.maxY = (worldView.getBlockState(blockPos).get(AGE) * 2 + 2) / 16.0F;
+        double d = (worldView.getBlockState(blockPos).get(AGE) * 2 + 2) / 16.0F;
         float f = 0.125F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, (float)this.maxY, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, d, 0.5F + f));
     }
 
     @Override

@@ -12,15 +12,14 @@ public abstract class BossEvent {
     protected BossEvent.BossBarColor color;
     protected BossEvent.BossBarOverlay overlay;
     protected boolean hasScreenEffects;
+    protected boolean hasMusic;
     protected boolean hasFog;
 
-    public BossEvent(UUID uUID, Text text, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay, boolean bl, boolean bl2) {
+    public BossEvent(UUID uUID, Text text, BossEvent.BossBarColor bossBarColor, BossEvent.BossBarOverlay bossBarOverlay) {
         this.id = uUID;
         this.name = text;
         this.color = bossBarColor;
         this.overlay = bossBarOverlay;
-        this.hasScreenEffects = bl;
-        this.hasFog = bl2;
         this.progress = 1.0F;
     }
 
@@ -67,18 +66,27 @@ public abstract class BossEvent {
         return this.hasScreenEffects;
     }
 
+    public BossEvent setHasScreenEffects(boolean bl) {
+        this.hasScreenEffects = bl;
+        return this;
+    }
+
+    public boolean hasMusic() {
+        return this.hasMusic;
+    }
+
+    public BossEvent setHasMusic(boolean bl) {
+        this.hasMusic = bl;
+        return this;
+    }
+
+    public BossEvent setHasFog(boolean bl) {
+        this.hasFog = bl;
+        return this;
+    }
+
     public boolean hasFog() {
         return this.hasFog;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setHasScreenEffects(boolean bl) {
-        this.hasScreenEffects = bl;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void setHasFog(boolean bl) {
-        this.hasFog = bl;
     }
 
     public enum BossBarColor {

@@ -2,7 +2,8 @@ package net.minecraft.world.gen.structure;
 
 import java.util.List;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.DoorBlock;
@@ -19,8 +20,8 @@ import net.minecraft.world.World;
 public abstract class StructurePiece {
     protected StructureBox bounds;
     private Direction facing;
-    private Block.Mirror mirror;
-    private Block.Rotation rotation;
+    private BlockMirror mirror;
+    private BlockRotation rotation;
     protected int generationDepth;
 
     public StructurePiece() {
@@ -94,11 +95,11 @@ public abstract class StructurePiece {
 
         for (int o = i; o <= l; o++) {
             for (int p = k; p <= n; p++) {
-                if (world.getBlockState(mutable.set(o, j, p)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(o, j, p)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(o, m, p)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(o, m, p)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -106,11 +107,11 @@ public abstract class StructurePiece {
 
         for (int q = i; q <= l; q++) {
             for (int r = j; r <= m; r++) {
-                if (world.getBlockState(mutable.set(q, r, k)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(q, r, k)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(q, r, n)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(q, r, n)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -118,11 +119,11 @@ public abstract class StructurePiece {
 
         for (int s = k; s <= n; s++) {
             for (int t = j; t <= m; t++) {
-                if (world.getBlockState(mutable.set(i, t, s)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(i, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
 
-                if (world.getBlockState(mutable.set(l, t, s)).getBlock().getMaterial().isLiquid()) {
+                if (world.getBlockState(mutable.set(l, t, s)).getMaterial().isLiquid()) {
                     return true;
                 }
             }
@@ -176,12 +177,12 @@ public abstract class StructurePiece {
     protected void setBlockState(World world, BlockState blockState, int i, int j, int k, StructureBox structureBox) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos)) {
-            if (this.mirror != Block.Mirror.NONE) {
-                blockState = blockState.getBlock().mirror(blockState, this.mirror);
+            if (this.mirror != BlockMirror.NONE) {
+                blockState = blockState.mirror(this.mirror);
             }
 
-            if (this.rotation != Block.Rotation.NONE) {
-                blockState = blockState.getBlock().rotate(blockState, this.rotation);
+            if (this.rotation != BlockRotation.NONE) {
+                blockState = blockState.rotate(this.rotation);
             }
 
             world.setBlockState(blockPos, blockState, 2);
@@ -212,7 +213,7 @@ public abstract class StructurePiece {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getBlock().getMaterial() != Material.AIR) {
+                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
                         if (o != j && o != m && p != i && p != l && q != k && q != n) {
                             this.setBlockState(world, blockState2, p, o, q, structureBox);
                         } else {
@@ -230,7 +231,7 @@ public abstract class StructurePiece {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getBlock().getMaterial() != Material.AIR) {
+                    if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
                         blockPicker.pick(random, p, o, q, o == j || o == m || p == i || p == l || q == k || q == n);
                         this.setBlockState(world, blockPicker.getBlockState(), p, o, q, structureBox);
                     }
@@ -257,7 +258,7 @@ public abstract class StructurePiece {
         for (int o = j; o <= m; o++) {
             for (int p = i; p <= l; p++) {
                 for (int q = k; q <= n; q++) {
-                    if (!(random.nextFloat() > f) && (!bl || this.getBlockState(world, p, o, q, structureBox).getBlock().getMaterial() != Material.AIR)) {
+                    if (!(random.nextFloat() > f) && (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR)) {
                         if (o != j && o != m && p != i && p != l && q != k && q != n) {
                             this.setBlockState(world, blockState2, p, o, q, structureBox);
                         } else {
@@ -290,7 +291,7 @@ public abstract class StructurePiece {
 
                 for (int u = k; u <= n; u++) {
                     float v = (u - p) / (h * 0.5F);
-                    if (!bl || this.getBlockState(world, s, q, u, structureBox).getBlock().getMaterial() != Material.AIR) {
+                    if (!bl || this.getBlockState(world, s, q, u, structureBox).getMaterial() != Material.AIR) {
                         float w = t * t + r * r + v * v;
                         if (w <= 1.05F) {
                             this.setBlockState(world, blockState, s, q, u, structureBox);
@@ -316,7 +317,7 @@ public abstract class StructurePiece {
         int m = this.transformY(j);
         int n = this.transformZ(i, k);
         if (structureBox.contains(new BlockPos(l, m, n))) {
-            while ((world.isAir(new BlockPos(l, m, n)) || world.getBlockState(new BlockPos(l, m, n)).getBlock().getMaterial().isLiquid()) && m > 1) {
+            while ((world.isAir(new BlockPos(l, m, n)) || world.getBlockState(new BlockPos(l, m, n)).getMaterial().isLiquid()) && m > 1) {
                 world.setBlockState(new BlockPos(l, m, n), blockState, 2);
                 m--;
             }
@@ -374,25 +375,25 @@ public abstract class StructurePiece {
     public void setFacing(Direction direction) {
         this.facing = direction;
         if (direction == null) {
-            this.rotation = Block.Rotation.NONE;
-            this.mirror = Block.Mirror.NONE;
+            this.rotation = BlockRotation.NONE;
+            this.mirror = BlockMirror.NONE;
         } else {
             switch (direction) {
                 case SOUTH:
-                    this.mirror = Block.Mirror.LEFT_RIGHT;
-                    this.rotation = Block.Rotation.NONE;
+                    this.mirror = BlockMirror.LEFT_RIGHT;
+                    this.rotation = BlockRotation.NONE;
                     break;
                 case WEST:
-                    this.mirror = Block.Mirror.LEFT_RIGHT;
-                    this.rotation = Block.Rotation.CLOCKWISE_90;
+                    this.mirror = BlockMirror.LEFT_RIGHT;
+                    this.rotation = BlockRotation.CLOCKWISE_90;
                     break;
                 case EAST:
-                    this.mirror = Block.Mirror.NONE;
-                    this.rotation = Block.Rotation.CLOCKWISE_90;
+                    this.mirror = BlockMirror.NONE;
+                    this.rotation = BlockRotation.CLOCKWISE_90;
                     break;
                 default:
-                    this.mirror = Block.Mirror.NONE;
-                    this.rotation = Block.Rotation.NONE;
+                    this.mirror = BlockMirror.NONE;
+                    this.rotation = BlockRotation.NONE;
             }
         }
     }

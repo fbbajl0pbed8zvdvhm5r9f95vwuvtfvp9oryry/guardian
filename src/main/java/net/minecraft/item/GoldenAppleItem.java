@@ -28,17 +28,15 @@ public class GoldenAppleItem extends FoodItem {
     @Override
     protected void addEatEffects(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         if (!world.isClient) {
-            playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 0));
-        }
-
-        if (itemStack.getMetadata() > 0) {
-            if (!world.isClient) {
-                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 600, 4));
+            if (itemStack.getMetadata() > 0) {
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 400, 1));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 6000, 0));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 6000, 0));
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 3));
+            } else {
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 0));
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 0));
             }
-        } else {
-            super.addEatEffects(itemStack, world, playerEntity);
         }
     }
 

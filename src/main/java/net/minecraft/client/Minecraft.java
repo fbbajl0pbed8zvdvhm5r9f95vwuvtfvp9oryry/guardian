@@ -484,7 +484,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w36d");
+        Display.setTitle("Minecraft 15w37a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1105,6 +1105,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public void lockMouse() {
         if (Display.isActive()) {
             if (!this.focused) {
+                KeyBinding.setAll();
                 this.focused = true;
                 this.mouse.lock();
                 this.openScreen(null);
@@ -1138,7 +1139,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         if (this.attackCooldown <= 0 && !this.player.isUsingItem()) {
             if (bl && this.crosshairTarget != null && this.crosshairTarget.type == HitResult.Type.BLOCK) {
                 BlockPos blockPos = this.crosshairTarget.getPos();
-                if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR
+                if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR
                     && this.interactionManager.tickBlockMining(blockPos, this.crosshairTarget.face)) {
                     this.particleManager.addBlockMiningParticles(blockPos, this.crosshairTarget.face);
                     this.player.swingArm(InteractionHand.MAIN_HAND);
@@ -1163,7 +1164,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                         break;
                     case BLOCK:
                         BlockPos blockPos = this.crosshairTarget.getPos();
-                        if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                        if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
                             this.interactionManager.startMiningBlock(blockPos, this.crosshairTarget.face);
                             break;
                         }
@@ -1212,7 +1213,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                             break;
                         case BLOCK:
                             BlockPos blockPos = this.crosshairTarget.getPos();
-                            if (this.world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                            if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
                                 int k = itemStack != null ? itemStack.size : 0;
                                 InteractionResult interactionResult = this.interactionManager
                                     .useBlock(
@@ -1758,7 +1759,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(70, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(71, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -1825,9 +1826,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             if (this.player == null) {
                 this.player = this.interactionManager.createPlayer(clientWorld, new PlayerStats());
                 this.interactionManager.initPlayer(this.player);
-                if (this.isIntegratedServerRunning) {
-                    this.player.setClientPermissionLevel(clientWorld.getData().allowCommands() ? 4 : 0);
-                }
             }
 
             this.player.resetPos();
@@ -1865,10 +1863,6 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.player.setServerBrand(string);
         this.world.addEntity(this.player);
         this.interactionManager.initPlayer(this.player);
-        if (this.isIntegratedServerRunning) {
-            this.player.setClientPermissionLevel(this.world.getData().allowCommands() ? 4 : 0);
-        }
-
         this.player.input = new KeyboardInput(this.options);
         this.player.setNetworkId(j);
         this.interactionManager.adjustPlayer(this.player);
@@ -1907,7 +1901,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 BlockPos blockPos = this.crosshairTarget.getPos();
                 BlockState blockState = this.world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                if (block.getMaterial() == Material.AIR) {
+                if (blockState.getMaterial() == Material.AIR) {
                     return;
                 }
 
@@ -2472,7 +2466,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w36d");
+        map.put("X-Minecraft-Version", "15w37a");
         return map;
     }
 

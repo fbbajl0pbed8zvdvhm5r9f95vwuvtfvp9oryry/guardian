@@ -51,7 +51,7 @@ public class ChorusPlantBlock extends Block {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = this.resolveVirtualProperties(worldView.getBlockState(blockPos), worldView, blockPos);
+        BlockState blockState = worldView.getBlockState(blockPos).resolveVirtualProperties(worldView, blockPos);
         float f = 0.1875F;
         float g = blockState.get(WEST) ? 0.0F : 0.1875F;
         float h = blockState.get(DOWN) ? 0.0F : 0.1875F;
@@ -59,44 +59,44 @@ public class ChorusPlantBlock extends Block {
         float j = blockState.get(EAST) ? 1.0F : 0.8125F;
         float k = blockState.get(UP) ? 1.0F : 0.8125F;
         float l = blockState.get(SOUTH) ? 1.0F : 0.8125F;
-        this.setShape(g, h, i, j, k, l);
+        this.setShape(new Box(g, h, i, j, k, l));
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        blockState = blockState.resolveVirtualProperties(world, blockPos);
         float f = 0.1875F;
         float g = 0.8125F;
-        this.setShape(0.1875F, 0.1875F, 0.1875F, 0.8125F, 0.8125F, 0.8125F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setShape(new Box(0.1875, 0.1875, 0.1875, 0.8125, 0.8125, 0.8125));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         if (blockState.get(WEST)) {
-            this.setShape(0.0F, 0.1875F, 0.1875F, 0.1875F, 0.8125F, 0.8125F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.0, 0.1875, 0.1875, 0.1875, 0.8125, 0.8125));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (blockState.get(EAST)) {
-            this.setShape(0.8125F, 0.1875F, 0.1875F, 1.0F, 0.8125F, 0.8125F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.8125, 0.1875, 0.1875, 1.0, 0.8125, 0.8125));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (blockState.get(UP)) {
-            this.setShape(0.1875F, 0.8125F, 0.1875F, 0.8125F, 1.0F, 0.8125F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.1875, 0.8125, 0.1875, 0.8125, 1.0, 0.8125));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (blockState.get(DOWN)) {
-            this.setShape(0.1875F, 0.0F, 0.1875F, 0.8125F, 0.1875F, 0.8125F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.1875, 0.0, 0.1875, 0.8125, 0.1875, 0.8125));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (blockState.get(NORTH)) {
-            this.setShape(0.1875F, 0.1875F, 0.0F, 0.8125F, 0.8125F, 0.1875F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.1875, 0.1875, 0.0, 0.8125, 0.8125, 0.1875));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (blockState.get(SOUTH)) {
-            this.setShape(0.1875F, 0.1875F, 0.8125F, 0.8125F, 0.8125F, 1.0F);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(0.1875, 0.1875, 0.8125, 0.8125, 0.8125, 1.0));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
     }
 
@@ -123,23 +123,23 @@ public class ChorusPlantBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        return super.getCollisionShape(world, blockPos, blockState);
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -191,8 +191,8 @@ public class ChorusPlantBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        Block block = worldView.getBlockState(blockPos.offset(direction)).getBlock();
         return block != this && block != Blocks.CHORUS_FLOWER && (direction != Direction.DOWN || block != Blocks.END_STONE);
     }
 }

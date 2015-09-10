@@ -82,7 +82,7 @@ public class ItemEntity extends Entity {
             this.move(this.velocityX, this.velocityY, this.velocityZ);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
-                if (this.world.getBlockState(new BlockPos(this)).getBlock().getMaterial() == Material.LAVA) {
+                if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;

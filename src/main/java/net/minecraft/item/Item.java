@@ -24,6 +24,7 @@ import net.minecraft.block.SandstoneBlock;
 import net.minecraft.block.StoneBlock;
 import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.WallBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -166,7 +167,7 @@ public class Item {
         return InteractionResult.PASS;
     }
 
-    public float getMiningSpeed(ItemStack itemStack, Block block) {
+    public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
         return 1.0F;
     }
 
@@ -217,7 +218,7 @@ public class Item {
         return false;
     }
 
-    public boolean mineBlock(ItemStack itemStack, World world, Block block, BlockPos blockPos, LivingEntity livingEntity) {
+    public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
         return false;
     }
 
@@ -678,14 +679,7 @@ public class Item {
         register(319, "porkchop", new FoodItem(3, 0.3F, true).setKey("porkchopRaw"));
         register(320, "cooked_porkchop", new FoodItem(8, 0.8F, true).setKey("porkchopCooked"));
         register(321, "painting", new DecorationItem(PaintingEntity.class).setKey("painting"));
-        register(
-            322,
-            "golden_apple",
-            new GoldenAppleItem(4, 1.2F, false)
-                .setAlwaysEdible()
-                .setStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1), 1.0F)
-                .setKey("appleGold")
-        );
+        register(322, "golden_apple", new GoldenAppleItem(4, 1.2F, false).setAlwaysEdible().setKey("appleGold"));
         register(323, "sign", new SignItem().setKey("sign"));
         register(324, "wooden_door", new DoorItem(Blocks.WOODEN_DOOR).setKey("doorOak"));
         Item item = new BucketItem(Blocks.AIR).setKey("bucket").setMaxStackSize(16);

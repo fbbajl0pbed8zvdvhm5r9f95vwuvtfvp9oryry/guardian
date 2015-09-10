@@ -44,8 +44,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 for (int o = blockPos.getX() - n; o <= blockPos.getX() + n && bl; o++) {
                     for (int p = blockPos.getZ() - n; p <= blockPos.getZ() + n && bl; p++) {
                         if (m >= 0 && m < 256) {
-                            Block block = world.getBlockState(mutable.set(o, m, p)).getBlock();
-                            if (block.getMaterial() != Material.AIR && block.getMaterial() != Material.LEAVES) {
+                            Material material = world.getBlockState(mutable.set(o, m, p)).getMaterial();
+                            if (material != Material.AIR && material != Material.LEAVES) {
                                 bl = false;
                             }
                         } else {
@@ -59,8 +59,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 return false;
             }
 
-            Block block2 = world.getBlockState(blockPos.down()).getBlock();
-            if ((block2 == Blocks.GRASS || block2 == Blocks.DIRT || block2 == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
+            Block block = world.getBlockState(blockPos.down()).getBlock();
+            if ((block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND) && blockPos.getY() < 256 - i - 1) {
                 this.placeDirt(world, blockPos.down());
                 int q = random.nextInt(2);
                 int r = 1;
@@ -76,7 +76,7 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                             int y = x - blockPos.getZ();
                             if (Math.abs(w) != q || Math.abs(y) != q || q <= 0) {
                                 BlockPos blockPos2 = new BlockPos(v, u, x);
-                                if (!world.getBlockState(blockPos2).getBlock().isOpaque()) {
+                                if (!world.getBlockState(blockPos2).isOpaque()) {
                                     this.setBlockState(world, blockPos2, LEAVES);
                                 }
                             }
@@ -97,8 +97,8 @@ public class SpruceTreeFeature extends AbstractTreeFeature {
                 int z = random.nextInt(3);
 
                 for (int ab = 0; ab < i - z; ab++) {
-                    Block block3 = world.getBlockState(blockPos.up(ab)).getBlock();
-                    if (block3.getMaterial() == Material.AIR || block3.getMaterial() == Material.LEAVES) {
+                    Material material2 = world.getBlockState(blockPos.up(ab)).getMaterial();
+                    if (material2 == Material.AIR || material2 == Material.LEAVES) {
                         this.setBlockState(world, blockPos.up(ab), LOG);
                     }
                 }

@@ -34,18 +34,18 @@ public class CakeBlock extends Block {
         float f = 0.0625F;
         float g = (1 + worldView.getBlockState(blockPos).get(BITES) * 2) / 16.0F;
         float h = 0.5F;
-        this.setShape(g, 0.0F, f, 1.0F - f, h, 1.0F - f);
+        this.setShape(new Box(g, 0.0, f, 1.0F - f, h, 1.0F - f));
     }
 
     @Override
     public void resetShape() {
         float f = 0.0625F;
         float g = 0.5F;
-        this.setShape(f, 0.0F, f, 1.0F - f, g, 1.0F - f);
+        this.setShape(new Box(f, 0.0, f, 1.0F - f, g, 1.0F - f));
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         float f = 0.0625F;
         float g = (1 + blockState.get(BITES) * 2) / 16.0F;
         float h = 0.5F;
@@ -54,17 +54,17 @@ public class CakeBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        return this.getCollisionShape(world, blockPos, world.getBlockState(blockPos));
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        return this.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -116,7 +116,7 @@ public class CakeBlock extends Block {
     }
 
     private boolean canSurvive(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).getBlock().getMaterial().isSolid();
+        return world.getBlockState(blockPos.down()).getMaterial().isSolid();
     }
 
     @Override
@@ -156,12 +156,12 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
-        return (7 - world.getBlockState(blockPos).get(BITES)) * 2;
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
+        return (7 - blockState.get(BITES)) * 2;
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 }

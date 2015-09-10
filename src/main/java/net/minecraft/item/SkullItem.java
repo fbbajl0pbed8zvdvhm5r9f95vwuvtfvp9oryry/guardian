@@ -50,7 +50,7 @@ public class SkullItem extends Item {
         Block block = blockState.getBlock();
         boolean bl = block.canBeReplaced(world, blockPos);
         if (!bl) {
-            if (!world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
+            if (!world.getBlockState(blockPos).getMaterial().isSolid()) {
                 return InteractionResult.FAIL;
             }
 

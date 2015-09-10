@@ -6,11 +6,13 @@ import java.util.Random;
 import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.SpawnPlacement;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.ChunkHolder;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
@@ -44,7 +46,10 @@ public final class NaturalSpawner {
                         if (!this.mobSpawningChunks.contains(chunkPos)) {
                             i++;
                             if (!bl4 && serverWorld.getWorldBorder().contains(chunkPos)) {
-                                this.mobSpawningChunks.add(chunkPos);
+                                ChunkHolder chunkHolder = serverWorld.getChunkMap().getChunk(chunkPos.x, chunkPos.z);
+                                if (chunkHolder != null && chunkHolder.isPopulated()) {
+                                    this.mobSpawningChunks.add(chunkPos);
+                                }
                             }
                         }
                     }
@@ -60,14 +65,14 @@ public final class NaturalSpawner {
                 int r = serverWorld.getEntityCount(mobCategory.getType());
                 int s = mobCategory.getCap() * i / MOB_CAPACITY_CHUNK_AREA;
                 if (r <= s) {
-                    label129:
+                    label133:
                     for (ChunkPos chunkPos2 : this.mobSpawningChunks) {
                         BlockPos blockPos2 = getRandomPosInChunk(serverWorld, chunkPos2.x, chunkPos2.z);
                         int t = blockPos2.getX();
                         int u = blockPos2.getY();
                         int v = blockPos2.getZ();
-                        Block block = serverWorld.getBlockState(blockPos2).getBlock();
-                        if (!block.isSolid()) {
+                        BlockState blockState = serverWorld.getBlockState(blockPos2);
+                        if (!blockState.isSolid()) {
                             int w = 0;
 
                             for (int x = 0; x < 3; x++) {
@@ -112,7 +117,7 @@ public final class NaturalSpawner {
                                                 }
 
                                                 if (w >= mobEntity.getLimitPerChunk()) {
-                                                    continue label129;
+                                                    continue label133;
                                                 }
                                             }
 
@@ -144,11 +149,11 @@ public final class NaturalSpawner {
             return false;
         }
 
-        Block block = world.getBlockState(blockPos).getBlock();
+        BlockState blockState = world.getBlockState(blockPos);
         if (spawnEnvironment == MobEntity.SpawnEnvironment.IN_WATER) {
-            return block.getMaterial().isLiquid()
-                && world.getBlockState(blockPos.down()).getBlock().getMaterial().isLiquid()
-                && !world.getBlockState(blockPos.up()).getBlock().isSolid();
+            return blockState.getMaterial().isLiquid()
+                && world.getBlockState(blockPos.down()).getMaterial().isLiquid()
+                && !world.getBlockState(blockPos.up()).isSolid();
         }
 
         BlockPos blockPos2 = blockPos.down();
@@ -156,9 +161,9 @@ public final class NaturalSpawner {
             return false;
         }
 
-        Block block2 = world.getBlockState(blockPos2).getBlock();
-        boolean bl = block2 != Blocks.BEDROCK && block2 != Blocks.BARRIER;
-        return bl && !block.isSolid() && !block.getMaterial().isLiquid() && !world.getBlockState(blockPos.up()).getBlock().isSolid();
+        Block block = world.getBlockState(blockPos2).getBlock();
+        boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
+        return bl && !blockState.isSolid() && !blockState.getMaterial().isLiquid() && !world.getBlockState(blockPos.up()).isSolid();
     }
 
     public static void populateChunk(World world, Biome biome, int i, int j, int k, int l, Random random) {

@@ -85,7 +85,7 @@ public class Explosion {
                         while (h > 0.0F) {
                             BlockPos blockPos = new BlockPos(m, n, o);
                             BlockState blockState = this.world.getBlockState(blockPos);
-                            if (blockState.getBlock().getMaterial() != Material.AIR) {
+                            if (blockState.getMaterial() != Material.AIR) {
                                 float q = this.source != null
                                     ? this.source.getBlastResistance(this, this.world, blockPos, blockState)
                                     : blockState.getBlock().getBlastResistance(null);
@@ -161,7 +161,8 @@ public class Explosion {
 
         if (this.destructive) {
             for (BlockPos blockPos : this.damagedBlocks) {
-                Block block = this.world.getBlockState(blockPos).getBlock();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                Block block = blockState.getBlock();
                 if (bl) {
                     double d = blockPos.getX() + this.world.random.nextFloat();
                     double e = blockPos.getY() + this.world.random.nextFloat();
@@ -183,7 +184,7 @@ public class Explosion {
                     this.world.addParticle(ParticleType.SMOKE_NORMAL, d, e, f, g, h, i);
                 }
 
-                if (block.getMaterial() != Material.AIR) {
+                if (blockState.getMaterial() != Material.AIR) {
                     if (block.shouldDropItemsOnExplosion(this)) {
                         block.dropItems(this.world, blockPos, this.world.getBlockState(blockPos), 1.0F / this.power, 0);
                     }
@@ -196,8 +197,8 @@ public class Explosion {
 
         if (this.createFire) {
             for (BlockPos blockPos2 : this.damagedBlocks) {
-                if (this.world.getBlockState(blockPos2).getBlock().getMaterial() == Material.AIR
-                    && this.world.getBlockState(blockPos2.down()).getBlock().isOpaque()
+                if (this.world.getBlockState(blockPos2).getMaterial() == Material.AIR
+                    && this.world.getBlockState(blockPos2.down()).isOpaque()
                     && this.random.nextInt(3) == 0) {
                     this.world.setBlockState(blockPos2, Blocks.FIRE.defaultState());
                 }

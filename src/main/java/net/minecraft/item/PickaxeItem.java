@@ -5,6 +5,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 
 public class PickaxeItem extends ToolItem {
     private static final Set<Block> EFFECTIVE_BLOCKS = Sets.newHashSet(
@@ -66,10 +67,11 @@ public class PickaxeItem extends ToolItem {
         }
 
         if (block != Blocks.REDSTONE_ORE && block != Blocks.LIT_REDSTONE_ORE) {
-            if (block.getMaterial() == Material.STONE) {
+            Material material = block.defaultState().getMaterial();
+            if (material == Material.STONE) {
                 return true;
             } else {
-                return block.getMaterial() == Material.IRON ? true : block.getMaterial() == Material.ANVIL;
+                return material == Material.IRON ? true : material == Material.ANVIL;
             }
         } else {
             return this.tier.getLevel() >= 2;
@@ -77,9 +79,10 @@ public class PickaxeItem extends ToolItem {
     }
 
     @Override
-    public float getMiningSpeed(ItemStack itemStack, Block block) {
-        return block.getMaterial() != Material.IRON && block.getMaterial() != Material.ANVIL && block.getMaterial() != Material.STONE
-            ? super.getMiningSpeed(itemStack, block)
+    public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
+        Material material = blockState.getMaterial();
+        return material != Material.IRON && material != Material.ANVIL && material != Material.STONE
+            ? super.getMiningSpeed(itemStack, blockState)
             : this.miningSpeed;
     }
 }

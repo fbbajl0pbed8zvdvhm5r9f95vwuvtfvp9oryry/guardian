@@ -49,11 +49,6 @@ public class EmptyWorldStorage implements WorldStorage {
     }
 
     @Override
-    public String getName() {
-        return "none";
-    }
-
-    @Override
     public File getDirectory() {
         return null;
     }

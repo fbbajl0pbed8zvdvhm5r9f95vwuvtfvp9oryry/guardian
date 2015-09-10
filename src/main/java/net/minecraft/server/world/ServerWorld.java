@@ -92,7 +92,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     private final Set<ScheduledTick> scheduledTicks = Sets.newHashSet();
     private final TreeSet<ScheduledTick> scheduledTicksInOrder = new TreeSet<>();
     private final Map<UUID, Entity> entitiesByUuid = Maps.newHashMap();
-    public ServerChunkCache chunkCache;
     public boolean savingDisabled;
     private boolean allPlayersSleeping;
     private int idleTimeout;
@@ -286,7 +285,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         int j = this.data.getSpawnZ();
         int k = 0;
 
-        while (this.getSurfaceBlock(new BlockPos(i, 0, j)).getMaterial() == Material.AIR) {
+        while (this.getTopBlockState(new BlockPos(i, 0, j)).getMaterial() == Material.AIR) {
             i += this.random.nextInt(8) - this.random.nextInt(8);
             j += this.random.nextInt(8) - this.random.nextInt(8);
             if (++k == 10000) {
@@ -296,6 +295,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         this.data.setSpawnX(i);
         this.data.setSpawnZ(j);
+    }
+
+    @Override
+    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
+        return this.getChunkSource().isChunkLoaded(i, j);
     }
 
     protected void playerCheckLight() {
@@ -428,15 +432,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
             LogManager.getLogger().warn("Tried to assign a mutable BlockPos to tick data...", new Error(blockPos.getClass().toString()));
         }
 
-        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
         int k = 0;
-        if (this.doTicksImmediately && block.getMaterial() != Material.AIR) {
+        Material material = block.defaultState().getMaterial();
+        if (this.doTicksImmediately && material != Material.AIR) {
             if (block.acceptsImmediateTicks()) {
                 int var8 = 8;
-                if (this.isAreaLoaded(scheduledTick.pos.add(-var8, -var8, -var8), scheduledTick.pos.add(var8, var8, var8))) {
-                    BlockState blockState = this.getBlockState(scheduledTick.pos);
-                    if (blockState.getBlock().getMaterial() != Material.AIR && blockState.getBlock() == scheduledTick.getBlock()) {
-                        blockState.getBlock().tick(this, scheduledTick.pos, blockState, this.random);
+                if (this.isAreaLoaded(blockPos.add(-var8, -var8, -var8), blockPos.add(var8, var8, var8))) {
+                    BlockState blockState = this.getBlockState(blockPos);
+                    if (blockState.getMaterial() != Material.AIR && blockState.getBlock() == block) {
+                        blockState.getBlock().tick(this, blockPos, blockState, this.random);
                     }
                 }
 
@@ -446,8 +450,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             i = 1;
         }
 
+        ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
         if (this.isAreaLoaded(blockPos.add(-k, -k, -k), blockPos.add(k, k, k))) {
-            if (block.getMaterial() != Material.AIR) {
+            if (material != Material.AIR) {
                 scheduledTick.setTime(i + this.data.getTime());
                 scheduledTick.setPriority(j);
             }
@@ -468,7 +473,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         ScheduledTick scheduledTick = new ScheduledTick(blockPos, block);
         scheduledTick.setPriority(j);
-        if (block.getMaterial() != Material.AIR) {
+        Material material = block.defaultState().getMaterial();
+        if (material != Material.AIR) {
             scheduledTick.setTime(i + this.data.getTime());
         }
 
@@ -534,7 +540,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
             int k = 0;
             if (this.isAreaLoaded(scheduledTick2.pos.add(-k, -k, -k), scheduledTick2.pos.add(k, k, k))) {
                 BlockState blockState = this.getBlockState(scheduledTick2.pos);
-                if (blockState.getBlock().getMaterial() != Material.AIR && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
+                if (blockState.getMaterial() != Material.AIR && Block.areEqual(blockState.getBlock(), scheduledTick2.getBlock())) {
                     try {
                         blockState.getBlock().tick(this, scheduledTick2.pos, blockState, this.random);
                     } catch (Throwable throwable) {
@@ -627,8 +633,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     protected ChunkSource createChunkCache() {
         ChunkStorage chunkStorage = this.storage.getChunkStorage(this.dimension);
-        this.chunkCache = new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator());
-        return this.chunkCache;
+        return new ServerChunkCache(this, chunkStorage, this.dimension.createChunkGenerator());
     }
 
     public List<BlockEntity> getBlockEntities(int i, int j, int k, int l, int m, int n) {
@@ -746,7 +751,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     public void save(boolean bl, ProgressListener progressListener) throws SessionLockException {
-        if (this.chunkSource.shouldSave()) {
+        ServerChunkCache serverChunkCache = this.getChunkSource();
+        if (serverChunkCache.shouldSave()) {
             if (progressListener != null) {
                 progressListener.progressStartNoAbort("Saving level");
             }
@@ -756,19 +762,20 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 progressListener.progressStage("Saving chunks");
             }
 
-            this.chunkSource.save(bl, progressListener);
+            serverChunkCache.save(bl);
 
-            for (WorldChunk worldChunk : Lists.newArrayList(this.chunkCache.getChunks())) {
+            for (WorldChunk worldChunk : Lists.newArrayList(serverChunkCache.getLoadedChunks())) {
                 if (worldChunk != null && !this.chunkMap.hasChunk(worldChunk.chunkX, worldChunk.chunkZ)) {
-                    this.chunkCache.unloadChunk(worldChunk.chunkX, worldChunk.chunkZ);
+                    serverChunkCache.unloadChunk(worldChunk.chunkX, worldChunk.chunkZ);
                 }
             }
         }
     }
 
     public void flushChunks() {
-        if (this.chunkSource.shouldSave()) {
-            this.chunkSource.flush();
+        ServerChunkCache serverChunkCache = this.getChunkSource();
+        if (serverChunkCache.shouldSave()) {
+            serverChunkCache.flush();
         }
     }
 
@@ -875,6 +882,10 @@ public class ServerWorld extends World implements BlockableEventLoop {
     @Override
     public void doEntityEvent(Entity entity, byte b) {
         this.getEntityMap().sendPacketToAll(entity, new EntityEventS2CPacket(entity, b));
+    }
+
+    public ServerChunkCache getChunkSource() {
+        return (ServerChunkCache)super.getChunkSource();
     }
 
     @Override

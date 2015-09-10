@@ -191,8 +191,7 @@ public class PortalForcer {
                                         int bb = t + z;
                                         int cb = s + (y - 1) * w - x * v;
                                         mutable.set(ab, bb, cb);
-                                        if (z < 0 && !this.world.getBlockState(mutable).getBlock().getMaterial().isSolid()
-                                            || z >= 0 && !this.world.isAir(mutable)) {
+                                        if (z < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || z >= 0 && !this.world.isAir(mutable)) {
                                             continue label296;
                                         }
                                     }
@@ -238,8 +237,7 @@ public class PortalForcer {
                                         int ob = hb + mb;
                                         int pb = fb + (lb - 1) * kb;
                                         mutable.set(nb, ob, pb);
-                                        if (mb < 0 && !this.world.getBlockState(mutable).getBlock().getMaterial().isSolid()
-                                            || mb >= 0 && !this.world.isAir(mutable)) {
+                                        if (mb < 0 && !this.world.getBlockState(mutable).getMaterial().isSolid() || mb >= 0 && !this.world.isAir(mutable)) {
                                             continue label233;
                                         }
                                     }

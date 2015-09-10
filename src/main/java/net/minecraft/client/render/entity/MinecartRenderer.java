@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.entity.MinecartModel;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -75,7 +76,7 @@ public class MinecartRenderer<T extends MinecartEntity> extends EntityRenderer<T
 
         int t = minecartEntity.getDisplayBlockOffset();
         BlockState blockState = minecartEntity.getDisplayBlock();
-        if (blockState.getBlock().getRenderType() != -1) {
+        if (blockState.getRenderType() != RenderType.INVISIBLE) {
             GlStateManager.pushMatrix();
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             float u = 0.75F;

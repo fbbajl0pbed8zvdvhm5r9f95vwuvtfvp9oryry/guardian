@@ -7,6 +7,7 @@ import net.minecraft.entity.EnderEyeEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -130,7 +131,7 @@ public class EnderEyeItem extends Item {
         }
 
         if (!world.isClient) {
-            BlockPos blockPos = world.findNearestStructure("Stronghold", new BlockPos(playerEntity));
+            BlockPos blockPos = ((ServerWorld)world).getChunkSource().findNearestStructure(world, "Stronghold", new BlockPos(playerEntity));
             if (blockPos != null) {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);

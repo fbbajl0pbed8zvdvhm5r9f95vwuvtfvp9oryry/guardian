@@ -232,12 +232,12 @@ public class Bootstrap {
                 double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
                 double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
                 BlockPos blockPos = iBlockSource.getPos().offset(direction);
-                Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+                Material material = world.getBlockState(blockPos).getMaterial();
                 double g;
                 if (Material.WATER.equals(material)) {
                     g = 1.0;
                 } else {
-                    if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getBlock().getMaterial())) {
+                    if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getMaterial())) {
                         return this.fallback.dispense(iBlockSource, itemStack);
                     }
 
@@ -282,7 +282,7 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
                 BlockState blockState = world.getBlockState(blockPos);
                 Block block = blockState.getBlock();
-                Material material = block.getMaterial();
+                Material material = blockState.getMaterial();
                 Item item;
                 if (Material.WATER.equals(material) && block instanceof LiquidBlock && blockState.get(LiquidBlock.LEVEL) == 0) {
                     item = Items.WATER_BUCKET;

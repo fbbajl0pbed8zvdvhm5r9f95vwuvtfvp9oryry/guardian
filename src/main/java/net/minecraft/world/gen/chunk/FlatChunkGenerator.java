@@ -7,13 +7,12 @@ import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.feature.DungeonFeature;
@@ -25,9 +24,9 @@ import net.minecraft.world.gen.structure.StructureFeature;
 import net.minecraft.world.gen.structure.TempleStructure;
 import net.minecraft.world.gen.structure.VillageStructure;
 
-public class FlatChunkGenerator implements ChunkSource {
-    private World world;
-    private Random random;
+public class FlatChunkGenerator implements ChunkGenerator {
+    private final World world;
+    private final Random random;
     private final BlockState[] blocks = new BlockState[256];
     private final FlatWorldGeneratorSettings settings;
     private final List<StructureFeature> structures = Lists.newArrayList();
@@ -99,11 +98,11 @@ public class FlatChunkGenerator implements ChunkSource {
         }
 
         world.setSeaLevel(i);
-        this.hasDecoration = bl2 ? false : this.settings.getFeatures().containsKey("decoration");
+        this.hasDecoration = bl2 && this.settings.getBiome() != Biome.VOID.id ? false : this.settings.getFeatures().containsKey("decoration");
     }
 
     @Override
-    public WorldChunk getChunk(int i, int j) {
+    public WorldChunk generateChunk(int i, int j) {
         BlockStateStorage blockStateStorage = new BlockStateStorage();
 
         for (int k = 0; k < this.blocks.length; k++) {
@@ -118,7 +117,7 @@ public class FlatChunkGenerator implements ChunkSource {
         }
 
         for (Generator generator : this.structures) {
-            generator.place(this, this.world, i, j, blockStateStorage);
+            generator.place(this.world, i, j, blockStateStorage);
         }
 
         WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
@@ -134,12 +133,7 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean hasChunk(int i, int j) {
-        return true;
-    }
-
-    @Override
-    public void populateChunk(ChunkSource chunkSource, int i, int j) {
+    public void populateChunk(int i, int j) {
         int k = i * 16;
         int l = j * 16;
         BlockPos blockPos = new BlockPos(k, 0, l);
@@ -182,32 +176,8 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
+    public boolean populateChunkAfterTerrain(WorldChunk worldChunk, int i, int j) {
         return false;
-    }
-
-    @Override
-    public boolean save(boolean bl, ProgressListener progressListener) {
-        return true;
-    }
-
-    @Override
-    public void flush() {
-    }
-
-    @Override
-    public boolean tick() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldSave() {
-        return true;
-    }
-
-    @Override
-    public String getDebugInfo() {
-        return "FlatLevelSource";
     }
 
     @Override
@@ -230,20 +200,10 @@ public class FlatChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public int size() {
-        return 0;
-    }
-
-    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
         for (StructureFeature structureFeature : this.structures) {
-            structureFeature.place(this, this.world, i, j, null);
+            structureFeature.place(this.world, i, j, null);
         }
-    }
-
-    @Override
-    public WorldChunk getChunk(BlockPos blockPos) {
-        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 }
 

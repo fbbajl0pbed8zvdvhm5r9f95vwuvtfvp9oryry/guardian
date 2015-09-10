@@ -209,11 +209,6 @@ public class AlphaWorldStorage implements WorldStorage, PlayerDataStorage {
     }
 
     @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
     public StructureManager getStructureManager() {
         return this.structureManager;
     }

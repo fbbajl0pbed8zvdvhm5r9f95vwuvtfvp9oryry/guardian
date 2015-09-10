@@ -17,7 +17,7 @@ public class RailBlock extends AbstractRailBlock {
 
     @Override
     protected void updateState(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        if (block.isSignalSource() && new AbstractRailBlock.RailNode(world, blockPos, blockState).countConnections() == 3) {
+        if (block.defaultState().isSignalSource() && new AbstractRailBlock.RailNode(world, blockPos, blockState).countConnections() == 3) {
             this.updateShape(world, blockPos, blockState, false);
         }
     }
@@ -38,12 +38,8 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
                     case ASCENDING_EAST:
@@ -115,13 +111,9 @@ public class RailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         AbstractRailBlock.Shape shape = blockState.get(SHAPE);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 switch (shape) {
                     case ASCENDING_NORTH:
@@ -137,7 +129,7 @@ public class RailBlock extends AbstractRailBlock {
                     case NORTH_EAST:
                         return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
                     default:
-                        return super.mirror(blockState, mirror);
+                        return super.mirror(blockState, blockMirror);
                 }
             case FRONT_BACK:
                 switch (shape) {
@@ -160,7 +152,7 @@ public class RailBlock extends AbstractRailBlock {
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(blockState, blockMirror);
     }
 
     @Override

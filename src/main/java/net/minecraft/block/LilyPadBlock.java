@@ -17,27 +17,20 @@ public class LilyPadBlock extends PlantBlock {
     protected LilyPadBlock() {
         float f = 0.5F;
         float g = 0.015625F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, g, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, g, 0.5F + f));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
         if (entity == null || !(entity instanceof BoatEntity)) {
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        return new Box(
-            blockPos.getX() + this.minX,
-            blockPos.getY() + this.minY,
-            blockPos.getZ() + this.minZ,
-            blockPos.getX() + this.maxX,
-            blockPos.getY() + this.maxY,
-            blockPos.getZ() + this.maxZ
-        );
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.getShape().move(blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -67,7 +60,7 @@ public class LilyPadBlock extends PlantBlock {
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
             BlockState blockState2 = world.getBlockState(blockPos.down());
-            return blockState2.getBlock().getMaterial() == Material.WATER && blockState2.get(LiquidBlock.LEVEL) == 0;
+            return blockState2.getMaterial() == Material.WATER && blockState2.get(LiquidBlock.LEVEL) == 0;
         } else {
             return false;
         }

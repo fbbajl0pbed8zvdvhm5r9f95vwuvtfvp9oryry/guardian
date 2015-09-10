@@ -78,7 +78,7 @@ public class BossEventOverlay extends GuiElement {
     public boolean hasMusic() {
         if (!this.bossEvents.isEmpty()) {
             for (BossEvent bossEvent : this.bossEvents.values()) {
-                if (bossEvent.hasFog()) {
+                if (bossEvent.hasMusic()) {
                     return true;
                 }
             }
@@ -91,6 +91,18 @@ public class BossEventOverlay extends GuiElement {
         if (!this.bossEvents.isEmpty()) {
             for (BossEvent bossEvent : this.bossEvents.values()) {
                 if (bossEvent.hasScreenEffects()) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    public boolean hasFog() {
+        if (!this.bossEvents.isEmpty()) {
+            for (BossEvent bossEvent : this.bossEvents.values()) {
+                if (bossEvent.hasFog()) {
                     return true;
                 }
             }

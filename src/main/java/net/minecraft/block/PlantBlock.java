@@ -25,7 +25,7 @@ public class PlantBlock extends Block {
         super(material, mapColor);
         this.setTicksRandomly(true);
         float f = 0.2F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -61,17 +61,17 @@ public class PlantBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 

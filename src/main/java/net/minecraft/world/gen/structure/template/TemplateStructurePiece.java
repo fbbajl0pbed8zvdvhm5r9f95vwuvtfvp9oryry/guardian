@@ -2,7 +2,7 @@ package net.minecraft.world.gen.structure.template;
 
 import java.util.Map;
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
@@ -61,10 +61,10 @@ public abstract class TemplateStructurePiece extends StructurePiece {
     protected abstract void handleDataMarker(String string, BlockPos blockPos, World world, Random random, StructureBox structureBox);
 
     private void setup() {
-        Block.Rotation rotation = this.settings.getRotation();
-        BlockPos blockPos = this.template.getSize(rotation);
+        BlockRotation blockRotation = this.settings.getRotation();
+        BlockPos blockPos = this.template.getSize(blockRotation);
         this.bounds = new StructureBox(0, 0, 0, blockPos.getX(), blockPos.getY() - 1, blockPos.getZ());
-        switch (rotation) {
+        switch (blockRotation) {
             case NONE:
             default:
                 break;

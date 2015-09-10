@@ -175,9 +175,8 @@ public abstract class LivingEntity extends Entity {
 
         if (!this.world.isClient && this.fallDistance > 3.0F && bl) {
             BlockState blockState = this.world.getBlockState(blockPos);
-            Block block2 = blockState.getBlock();
             float f = MathHelper.ceil(this.fallDistance - 3.0F);
-            if (block2.getMaterial() != Material.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 double e = Math.min(0.2F + f / 15.0F, 10.0F);
                 if (e > 2.5) {
                     e = 2.5;
@@ -750,7 +749,7 @@ public abstract class LivingEntity extends Entity {
             }
         }
 
-        return true;
+        return !bl || f > 0.0F;
     }
 
     private boolean bypassesShield(DamageSource damageSource) {
@@ -891,9 +890,9 @@ public abstract class LivingEntity extends Entity {
             int j = MathHelper.floor(this.x);
             int k = MathHelper.floor(this.y - 0.2F);
             int l = MathHelper.floor(this.z);
-            Block block = this.world.getBlockState(new BlockPos(j, k, l)).getBlock();
-            if (block.getMaterial() != Material.AIR) {
-                Block.Sounds sounds = block.sounds;
+            BlockState blockState = this.world.getBlockState(new BlockPos(j, k, l));
+            if (blockState.getMaterial() != Material.AIR) {
+                Block.Sounds sounds = blockState.getBlock().sounds;
                 this.playSound(sounds.getStepping(), sounds.getVolume() * 0.5F, sounds.getPitch() * 0.75F);
             }
         }
@@ -1166,7 +1165,7 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         if (World.hasSolidTop(this.world, new BlockPos(l, (int)this.y - 1, m))
-                            || this.world.getBlockState(new BlockPos(l, (int)this.y - 1, m)).getBlock().getMaterial() == Material.WATER) {
+                            || this.world.getBlockState(new BlockPos(l, (int)this.y - 1, m)).getMaterial() == Material.WATER) {
                             d = this.x + j;
                             e = this.y + 1.0;
                             f = this.z + k;
@@ -1919,7 +1918,7 @@ public abstract class LivingEntity extends Entity {
     public boolean isBlockingWithShield() {
         if (this.isUsingItem() && this.itemInUse != null) {
             Item item = this.itemInUse.getItem();
-            return item.getUseAction(this.itemInUse) != UseAction.BLOCK ? false : item.getUseDuration(this.itemInUse) - this.itemInUseDuration >= 10;
+            return item.getUseAction(this.itemInUse) != UseAction.BLOCK ? false : item.getUseDuration(this.itemInUse) - this.itemInUseDuration >= 5;
         } else {
             return false;
         }

@@ -53,6 +53,7 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         return list;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
     public void flush() {
     }
@@ -85,33 +86,6 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
             LOGGER.error("Exception reading " + file, exception);
             return null;
         }
-    }
-
-    @Override
-    public boolean delete(String string) {
-        File file = new File(this.dir, string);
-        if (!file.exists()) {
-            return true;
-        }
-
-        LOGGER.info("Deleting level " + string);
-
-        for (int i = 1; i <= 5; i++) {
-            LOGGER.info("Attempt " + i + "...");
-            if (deleteFilesAndDirs(file.listFiles())) {
-                break;
-            }
-
-            LOGGER.warn("Unsuccessful in deleting contents.");
-            if (i < 5) {
-                try {
-                    Thread.sleep(500L);
-                } catch (InterruptedException var5) {
-                }
-            }
-        }
-
-        return file.delete();
     }
 
     @Environment(EnvType.CLIENT)
@@ -151,6 +125,35 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean delete(String string) {
+        File file = new File(this.dir, string);
+        if (!file.exists()) {
+            return true;
+        }
+
+        LOGGER.info("Deleting level " + string);
+
+        for (int i = 1; i <= 5; i++) {
+            LOGGER.info("Attempt " + i + "...");
+            if (deleteFilesAndDirs(file.listFiles())) {
+                break;
+            }
+
+            LOGGER.warn("Unsuccessful in deleting contents.");
+            if (i < 5) {
+                try {
+                    Thread.sleep(500L);
+                } catch (InterruptedException var5) {
+                }
+            }
+        }
+
+        return file.delete();
+    }
+
+    @Environment(EnvType.CLIENT)
     protected static boolean deleteFilesAndDirs(File[] files) {
         for (int i = 0; i < files.length; i++) {
             File file = files[i];
@@ -174,14 +177,14 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         return new AlphaWorldStorage(this.dir, string, bl, this.datafixer);
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
-    public boolean isConvertible(String string) {
+    public boolean needsConversion(String string) {
         return false;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public boolean needsConversion(String string) {
+    public boolean isConvertible(String string) {
         return false;
     }
 
@@ -190,16 +193,16 @@ public class AlphaWorldStorageSource implements WorldStorageSource {
         return false;
     }
 
+    @Override
+    public File getFile(String string, String string2) {
+        return new File(new File(this.dir, string), string2);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public boolean exists(String string) {
         File file = new File(this.dir, string);
         return file.isDirectory();
-    }
-
-    @Override
-    public File getFile(String string, String string2) {
-        return new File(new File(this.dir, string), string2);
     }
 }
 

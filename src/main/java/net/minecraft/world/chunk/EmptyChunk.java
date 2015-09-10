@@ -5,15 +5,16 @@ import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.LightType;
 import net.minecraft.world.World;
 
+@Environment(EnvType.CLIENT)
 public class EmptyChunk extends WorldChunk {
     public EmptyChunk(World world, int i, int j) {
         super(world, i, j);
@@ -29,7 +30,6 @@ public class EmptyChunk extends WorldChunk {
         return 0;
     }
 
-    @Environment(EnvType.CLIENT)
     @Override
     public void populateHeightMapOnly() {
     }
@@ -39,18 +39,13 @@ public class EmptyChunk extends WorldChunk {
     }
 
     @Override
-    public Block getBlock(BlockPos blockPos) {
-        return Blocks.AIR;
+    public BlockState getBlockState(BlockPos blockPos) {
+        return Blocks.AIR.defaultState();
     }
 
     @Override
     public int getOpacity(BlockPos blockPos) {
         return 255;
-    }
-
-    @Override
-    public int getBlockMetadata(BlockPos blockPos) {
-        return 0;
     }
 
     @Override

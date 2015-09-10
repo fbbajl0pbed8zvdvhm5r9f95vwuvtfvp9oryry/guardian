@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
@@ -25,17 +26,17 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, mirror.apply(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.set(FACING, blockMirror.apply(blockState.get(FACING)));
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         float f = 0.4375F;
         float g = 0.5625F;
@@ -49,12 +50,12 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -95,24 +96,24 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        Direction direction = world.getBlockState(blockPos).get(FACING);
+    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+        Direction direction = blockState.get(FACING);
         float f = 0.375F;
         float g = 0.625F;
         if (direction == Direction.EAST || direction == Direction.WEST) {
-            this.setShape(0.0F, f, f, 1.0F, g, g);
+            this.setShape(new Box(0.0, f, f, 1.0, g, g));
         } else if (direction != Direction.SOUTH && direction != Direction.NORTH) {
-            this.setShape(f, 0.0F, f, g, 1.0F, g);
+            this.setShape(new Box(f, 0.0, f, g, 1.0, g));
         } else {
-            this.setShape(f, f, 0.0F, g, g, 1.0F);
+            this.setShape(new Box(f, f, 0.0, g, g, 1.0));
         }
 
-        return super.rayTrace(world, blockPos, vec3d, vec3d2);
+        return super.rayTrace(blockState, world, blockPos, vec3d, vec3d2);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         Direction direction = blockState.get(FACING);
         double d = blockPos.getX() + 0.55 - random.nextFloat() * 0.1F;
         double e = blockPos.getY() + 0.55 - random.nextFloat() * 0.1F;
@@ -154,8 +155,8 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 0;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.NORMAL;
     }
 }
 

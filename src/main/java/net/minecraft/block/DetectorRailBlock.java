@@ -47,7 +47,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
@@ -72,12 +72,12 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWERED) ? 15 : 0;
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         if (!blockState.get(POWERED)) {
             return 0;
         } else {
@@ -126,13 +126,13 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
-        if (world.getBlockState(blockPos).get(POWERED)) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
+        if (blockState.get(POWERED)) {
             List<CommandBlockMinecartEntity> list = this.getMinecarts(world, blockPos, CommandBlockMinecartEntity.class);
             if (!list.isEmpty()) {
                 return list.get(0).getCommandExecutor().getSuccessCount();
@@ -176,12 +176,8 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
                     case ASCENDING_EAST:
@@ -253,13 +249,9 @@ public class DetectorRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         AbstractRailBlock.Shape shape = blockState.get(SHAPE);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 switch (shape) {
                     case ASCENDING_NORTH:
@@ -275,7 +267,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
                     case NORTH_EAST:
                         return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
                     default:
-                        return super.mirror(blockState, mirror);
+                        return super.mirror(blockState, blockMirror);
                 }
             case FRONT_BACK:
                 switch (shape) {
@@ -298,7 +290,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(blockState, blockMirror);
     }
 
     @Override

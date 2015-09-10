@@ -296,7 +296,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                if (world.getBlockState(blockPos).getMaterial() != Material.AIR) {
                     return blockPos.getY() + 1;
                 }
             }
@@ -309,7 +309,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
             while (blockPos.getY() > 0) {
                 blockPos = blockPos.down();
-                Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+                Material material = world.getBlockState(blockPos).getMaterial();
                 if (material != Material.AIR) {
                     return !material.isLiquid() && material != Material.FIRE;
                 }

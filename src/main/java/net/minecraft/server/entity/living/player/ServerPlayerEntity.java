@@ -15,6 +15,7 @@ import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
@@ -66,7 +67,6 @@ import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -88,12 +88,10 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
-import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.village.trade.TradeOffers;
 import net.minecraft.world.village.trade.Trader;
 import org.apache.logging.log4j.LogManager;
@@ -107,7 +105,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public final ServerPlayerInteractionManager interactionManager;
     public double trackedX;
     public double trackedZ;
-    public final List<ChunkPos> pendingChunks = Lists.newLinkedList();
     private final List<Integer> removedEntities = Lists.newLinkedList();
     private final ServerPlayerStats stats;
     private float completeHealth = Float.MIN_VALUE;
@@ -238,51 +235,6 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             }
 
             this.networkHandler.sendPacket(new RemoveEntitiesS2CPacket(is));
-        }
-
-        if (!this.pendingChunks.isEmpty()) {
-            List<WorldChunk> list = Lists.newArrayList();
-            Iterator<ChunkPos> iterator2 = this.pendingChunks.iterator();
-            List<BlockEntity> list2 = Lists.newArrayList();
-
-            while (iterator2.hasNext() && list.size() < 10) {
-                ChunkPos chunkPos = iterator2.next();
-                if (chunkPos != null) {
-                    if (this.world.isChunkLoaded(new BlockPos(chunkPos.x << 4, 0, chunkPos.z << 4))) {
-                        WorldChunk worldChunk = this.world.getChunkAt(chunkPos.x, chunkPos.z);
-                        if (worldChunk.isPopulated()) {
-                            list.add(worldChunk);
-                            list2.addAll(
-                                ((ServerWorld)this.world)
-                                    .getBlockEntities(chunkPos.x * 16, 0, chunkPos.z * 16, chunkPos.x * 16 + 16, 256, chunkPos.z * 16 + 16)
-                            );
-                            iterator2.remove();
-                        }
-                    }
-                } else {
-                    iterator2.remove();
-                }
-            }
-
-            if (!list.isEmpty()) {
-                if (list.size() == 1) {
-                    this.networkHandler.sendPacket(new WorldChunkS2CPacket(list.get(0), true, 65535));
-                } else {
-                    int k = 0;
-
-                    for (int l = list.size(); k < l; k++) {
-                        this.networkHandler.sendPacket(new WorldChunkS2CPacket(list.get(k), true, 65535));
-                    }
-                }
-
-                for (BlockEntity blockEntity : list2) {
-                    this.updateBlockEntity(blockEntity);
-                }
-
-                for (WorldChunk worldChunk2 : list) {
-                    this.getServerWorld().getEntityMap().addPlayer(this, worldChunk2);
-                }
-            }
         }
 
         Entity entity = this.getCamera();
@@ -581,8 +533,9 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int j = MathHelper.floor(this.y - 0.2F);
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = this.world.getBlockState(blockPos).getBlock();
-        if (block.getMaterial() == Material.AIR) {
+        BlockState blockState = this.world.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        if (blockState.getMaterial() == Material.AIR) {
             Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
             if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
                 blockPos = blockPos.down();

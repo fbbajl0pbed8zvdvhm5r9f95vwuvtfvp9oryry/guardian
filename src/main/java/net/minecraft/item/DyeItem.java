@@ -114,9 +114,9 @@ public class DyeItem extends Item {
             i = 15;
         }
 
-        Block block = world.getBlockState(blockPos).getBlock();
-        if (block.getMaterial() != Material.AIR) {
-            block.updateShape(world, blockPos);
+        BlockState blockState = world.getBlockState(blockPos);
+        if (blockState.getMaterial() != Material.AIR) {
+            blockState.getBlock().updateShape(world, blockPos);
 
             for (int j = 0; j < i; j++) {
                 double d = random.nextGaussian() * 0.02;
@@ -125,7 +125,7 @@ public class DyeItem extends Item {
                 world.addParticle(
                     ParticleType.VILLAGER_HAPPY,
                     blockPos.getX() + random.nextFloat(),
-                    blockPos.getY() + random.nextFloat() * block.getMaxY(),
+                    blockPos.getY() + random.nextFloat() * blockState.getShape().maxY,
                     blockPos.getZ() + random.nextFloat(),
                     d,
                     e,

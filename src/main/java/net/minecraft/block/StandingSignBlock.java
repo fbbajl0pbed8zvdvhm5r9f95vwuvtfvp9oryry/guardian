@@ -15,7 +15,7 @@ public class StandingSignBlock extends SignBlock {
 
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        if (!world.getBlockState(blockPos.down()).getBlock().getMaterial().isSolid()) {
+        if (!world.getBlockState(blockPos.down()).getMaterial().isSolid()) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
@@ -34,13 +34,13 @@ public class StandingSignBlock extends SignBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, rotation.apply(blockState.get(ROTATION), 16));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(ROTATION, blockRotation.apply(blockState.get(ROTATION), 16));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : blockState.set(ROTATION, mirror.apply(blockState.get(ROTATION), 16));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.set(ROTATION, blockMirror.apply(blockState.get(ROTATION), 16));
     }
 
     @Override

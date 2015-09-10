@@ -8,6 +8,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -18,7 +19,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         this.setDefaultState(this.stateDefinition.any().set(this.getAgeProperty(), 0));
         this.setTicksRandomly(true);
         float f = 0.5F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.25F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);

@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal.tameable;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -263,8 +264,9 @@ public class OcelotEntity extends TameableEntity {
                 return false;
             }
 
-            Block block = this.world.getBlockState(blockPos.down()).getBlock();
-            if (block == Blocks.GRASS || block.getMaterial() == Material.LEAVES) {
+            BlockState blockState = this.world.getBlockState(blockPos.down());
+            Block block = blockState.getBlock();
+            if (block == Blocks.GRASS || blockState.getMaterial() == Material.LEAVES) {
                 return true;
             }
         }

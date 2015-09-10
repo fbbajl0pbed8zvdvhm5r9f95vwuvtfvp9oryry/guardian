@@ -428,8 +428,8 @@ public class GameRenderer implements ResourceReloadListener {
             g /= (1.0F - 500.0F / (h + 500.0F)) * 2.0F + 1.0F;
         }
 
-        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
-        if (block.getMaterial() == Material.WATER) {
+        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
+        if (blockState.getMaterial() == Material.WATER) {
             g = g * 60.0F / 70.0F;
         }
 
@@ -1224,32 +1224,31 @@ public class GameRenderer implements ResourceReloadListener {
                 );
                 Biome biome = world.getBiome(blockPos2);
                 BlockPos blockPos3 = blockPos2.down();
-                Block block = world.getBlockState(blockPos3).getBlock();
+                BlockState blockState = world.getBlockState(blockPos3);
                 if (blockPos2.getY() <= blockPos.getY() + i
                     && blockPos2.getY() >= blockPos.getY() - i
                     && biome.isRainy()
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
-                    if (block.getMaterial() == Material.LAVA) {
+                    Box box = blockState.getShape();
+                    if (blockState.getMaterial() == Material.LAVA) {
                         this.minecraft
                             .world
                             .addParticle(
-                                ParticleType.SMOKE_NORMAL, blockPos2.getX() + h, blockPos2.getY() + 0.1F - block.getMinY(), blockPos2.getZ() + m, 0.0, 0.0, 0.0
+                                ParticleType.SMOKE_NORMAL, blockPos2.getX() + h, blockPos2.getY() + 0.1F - box.minY, blockPos2.getZ() + m, 0.0, 0.0, 0.0
                             );
-                    } else if (block.getMaterial() != Material.AIR) {
-                        block.updateShape(world, blockPos3);
+                    } else if (blockState.getMaterial() != Material.AIR) {
+                        blockState.getBlock().updateShape(world, blockPos3);
                         if (this.random.nextInt(++j) == 0) {
                             d = blockPos3.getX() + h;
-                            e = blockPos3.getY() + 0.1F + block.getMaxY() - 1.0;
+                            e = blockPos3.getY() + 0.1F + box.maxY - 1.0;
                             g = blockPos3.getZ() + m;
                         }
 
                         this.minecraft
                             .world
-                            .addParticle(
-                                ParticleType.WATER_DROP, blockPos3.getX() + h, blockPos3.getY() + 0.1F + block.getMaxY(), blockPos3.getZ() + m, 0.0, 0.0, 0.0
-                            );
+                            .addParticle(ParticleType.WATER_DROP, blockPos3.getX() + h, blockPos3.getY() + 0.1F + box.maxY, blockPos3.getZ() + m, 0.0, 0.0, 0.0);
                     }
                 }
             }
@@ -1489,13 +1488,13 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogBlue *= p;
         }
 
-        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
+        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
         if (this.thiccFog) {
             Vec3d vec3d4 = world.getCloudColor(f);
             this.fogRed = (float)vec3d4.x;
             this.fogGreen = (float)vec3d4.y;
             this.fogBlue = (float)vec3d4.z;
-        } else if (block.getMaterial() == Material.WATER) {
+        } else if (blockState.getMaterial() == Material.WATER) {
             float q = 0.0F;
             if (entity instanceof LivingEntity) {
                 q = EnchantmentHelper.getRespirationLevel((LivingEntity)entity) * 0.2F;
@@ -1507,7 +1506,7 @@ public class GameRenderer implements ResourceReloadListener {
             this.fogRed = 0.02F + q;
             this.fogGreen = 0.02F + q;
             this.fogBlue = 0.2F + q;
-        } else if (block.getMaterial() == Material.LAVA) {
+        } else if (blockState.getMaterial() == Material.LAVA) {
             this.fogRed = 0.6F;
             this.fogGreen = 0.1F;
             this.fogBlue = 0.0F;
@@ -1578,7 +1577,7 @@ public class GameRenderer implements ResourceReloadListener {
         GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
         GL11.glNormal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-        Block block = Camera.getBlockInside(this.minecraft.world, entity, f);
+        BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
             float g = 5.0F;
             int j = ((LivingEntity)entity).getEffectInstance(StatusEffects.BLINDNESS).getDuration();
@@ -1601,7 +1600,7 @@ public class GameRenderer implements ResourceReloadListener {
         } else if (this.thiccFog) {
             GlStateManager.fogMode(2048);
             GlStateManager.fogDensity(0.1F);
-        } else if (block.getMaterial() == Material.WATER) {
+        } else if (blockState.getMaterial() == Material.WATER) {
             GlStateManager.fogMode(2048);
             if (entity instanceof LivingEntity) {
                 if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
@@ -1612,7 +1611,7 @@ public class GameRenderer implements ResourceReloadListener {
             } else {
                 GlStateManager.fogDensity(0.1F);
             }
-        } else if (block.getMaterial() == Material.LAVA) {
+        } else if (blockState.getMaterial() == Material.LAVA) {
             GlStateManager.fogMode(2048);
             GlStateManager.fogDensity(2.0F);
         } else {
@@ -1630,7 +1629,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GL11.glFogi(34138, 34139);
             }
 
-            if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z)) {
+            if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {
                 GlStateManager.fogStart(h * 0.05F);
                 GlStateManager.fogEnd(Math.min(h, 192.0F) * 0.5F);
             }

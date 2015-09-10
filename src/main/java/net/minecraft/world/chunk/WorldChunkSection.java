@@ -46,15 +46,6 @@ public class WorldChunkSection {
         this.blockStates.set(i, j, k, blockState);
     }
 
-    public Block getBlock(int i, int j, int k) {
-        return this.getBlockState(i, j, k).getBlock();
-    }
-
-    public int getBlockMetadata(int i, int j, int k) {
-        BlockState blockState = this.getBlockState(i, j, k);
-        return blockState.getBlock().getMetadataFromState(blockState);
-    }
-
     public boolean isEmpty() {
         return this.nonAirBlockCount == 0;
     }
@@ -90,7 +81,7 @@ public class WorldChunkSection {
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 16; j++) {
                 for (int k = 0; k < 16; k++) {
-                    Block block = this.getBlock(i, j, k);
+                    Block block = this.getBlockState(i, j, k).getBlock();
                     if (block != Blocks.AIR) {
                         this.nonAirBlockCount++;
                         if (block.ticksRandomly()) {

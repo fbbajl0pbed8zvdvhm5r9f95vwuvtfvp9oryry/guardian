@@ -6,6 +6,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.BufferBuilder;
@@ -31,8 +32,8 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
             Block block = blockState.getBlock();
             BlockPos blockPos = new BlockPos(fallingBlockEntity);
             World world = fallingBlockEntity.getWorld();
-            if (blockState != world.getBlockState(blockPos) && block.getRenderType() != -1) {
-                if (block.getRenderType() == 3) {
+            if (blockState != world.getBlockState(blockPos) && blockState.getRenderType() != RenderType.INVISIBLE) {
+                if (blockState.getRenderType() == RenderType.MODEL) {
                     GlStateManager.pushMatrix();
                     GlStateManager.translatef((float)d, (float)e, (float)f);
                     GlStateManager.disableLighting();

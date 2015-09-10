@@ -1,5 +1,7 @@
 package net.minecraft.block.material;
 
+import net.minecraft.block.piston.PistonMoveBehavior;
+
 public class Material {
     public static final Material AIR = new AirMaterial(MapColor.AIR);
     public static final Material GRASS = new Material(MapColor.GRASS);
@@ -46,7 +48,7 @@ public class Material {
     private boolean translucent;
     private final MapColor color;
     private boolean toolNotRequired = true;
-    private int pistonMoveBehavior;
+    private PistonMoveBehavior pistonMoveBehavior = PistonMoveBehavior.NORMAL;
     private boolean canBeBrokenInAdventureMode;
 
     public Material(MapColor mapColor) {
@@ -105,17 +107,17 @@ public class Material {
         return this.toolNotRequired;
     }
 
-    public int getPistonMoveBehavior() {
+    public PistonMoveBehavior getPistonMoveBehavior() {
         return this.pistonMoveBehavior;
     }
 
     protected Material setDestroyOnPistonMove() {
-        this.pistonMoveBehavior = 1;
+        this.pistonMoveBehavior = PistonMoveBehavior.DESTROY;
         return this;
     }
 
     protected Material setBlocksPistonMove() {
-        this.pistonMoveBehavior = 2;
+        this.pistonMoveBehavior = PistonMoveBehavior.BLOCK;
         return this;
     }
 

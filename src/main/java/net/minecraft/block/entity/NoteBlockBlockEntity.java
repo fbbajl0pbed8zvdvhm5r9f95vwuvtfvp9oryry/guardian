@@ -32,8 +32,8 @@ public class NoteBlockBlockEntity extends BlockEntity {
     }
 
     public void playNote(World world, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR) {
-            Material material = world.getBlockState(blockPos.down()).getBlock().getMaterial();
+        if (world.getBlockState(blockPos.up()).getMaterial() == Material.AIR) {
+            Material material = world.getBlockState(blockPos.down()).getMaterial();
             int i = 0;
             if (material == Material.STONE) {
                 i = 1;

@@ -75,7 +75,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                     }
 
                     BlockPos blockPos2 = new BlockPos(p, t, q);
-                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    Material material = world.getBlockState(blockPos2).getMaterial();
                     if (material == Material.AIR || material == Material.LEAVES) {
                         this.placeLog(world, blockPos2);
                         r = t;
@@ -118,7 +118,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
                             p += direction2.getOffsetX();
                             q += direction2.getOffsetZ();
                             BlockPos blockPos4 = new BlockPos(p, bb, q);
-                            Material material2 = world.getBlockState(blockPos4).getBlock().getMaterial();
+                            Material material2 = world.getBlockState(blockPos4).getMaterial();
                             if (material2 == Material.AIR || material2 == Material.LEAVES) {
                                 this.placeLog(world, blockPos4);
                                 r = bb;
@@ -163,7 +163,7 @@ public class AcaciaTreeFeature extends AbstractTreeFeature {
     }
 
     private void placeLeaves(World world, BlockPos blockPos) {
-        Material material = world.getBlockState(blockPos).getBlock().getMaterial();
+        Material material = world.getBlockState(blockPos).getMaterial();
         if (material == Material.AIR || material == Material.LEAVES) {
             this.setBlockState(world, blockPos, LEAVES);
         }

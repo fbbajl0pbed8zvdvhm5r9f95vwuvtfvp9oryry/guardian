@@ -14,10 +14,13 @@ public interface WorldStorageSource {
 
     WorldStorage get(String string, boolean bl);
 
-    void flush();
+    boolean needsConversion(String string);
 
     @Environment(EnvType.CLIENT)
     List<WorldSaveInfo> getAll() throws WorldStorageException;
+
+    @Environment(EnvType.CLIENT)
+    void flush();
 
     @Environment(EnvType.CLIENT)
     WorldData getData(String string);
@@ -25,9 +28,8 @@ public interface WorldStorageSource {
     @Environment(EnvType.CLIENT)
     boolean canCreate(String string);
 
+    @Environment(EnvType.CLIENT)
     boolean delete(String string);
-
-    boolean needsConversion(String string);
 
     @Environment(EnvType.CLIENT)
     void rename(String string, String string2);
