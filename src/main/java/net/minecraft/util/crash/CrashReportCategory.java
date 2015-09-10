@@ -3,6 +3,8 @@ package net.minecraft.util.crash;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.concurrent.Callable;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
@@ -18,14 +20,16 @@ public class CrashReportCategory {
         this.title = string;
     }
 
+    @Environment(EnvType.CLIENT)
     public static String formatPosition(double d, double e, double f) {
         return String.format("%.2f,%.2f,%.2f - %s", d, e, f, formatPosition(new BlockPos(d, e, f)));
     }
 
     public static String formatPosition(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
+        return formatPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+    }
+
+    public static String formatPosition(int i, int j, int k) {
         StringBuilder stringBuilder = new StringBuilder();
 
         try {

@@ -24,7 +24,7 @@ public class LiquidFallFeature extends Feature {
             return false;
         }
 
-        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.STONE) {
+        if (world.getBlockState(blockPos).getMaterial() != Material.AIR && world.getBlockState(blockPos).getBlock() != Blocks.STONE) {
             return false;
         }
 

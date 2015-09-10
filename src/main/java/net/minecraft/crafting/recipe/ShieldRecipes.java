@@ -12,14 +12,7 @@ import net.minecraft.world.World;
 
 public class ShieldRecipes {
     public void register(CraftingManager craftingManager) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            ItemStack itemStack = new ItemStack(Items.SHIELD, 1, 0);
-            BannerBlockEntity.setBaseColor(itemStack, dyeColor);
-            craftingManager.registerShaped(
-                itemStack, "#W ", "#Wo", "#W ", '#', new ItemStack(Blocks.WOOL, 1, dyeColor.getId()), 'W', Blocks.PLANKS, 'o', Items.IRON_INGOT
-            );
-        }
-
+        craftingManager.registerShaped(new ItemStack(Items.SHIELD), "WoW", "WWW", " W ", 'W', Blocks.PLANKS, 'o', Items.IRON_INGOT);
         craftingManager.register(new ShieldRecipes.Decoration());
     }
 
@@ -40,10 +33,6 @@ public class ShieldRecipes {
                             return false;
                         }
 
-                        if (BannerBlockEntity.getPatternCount(itemStack3) == 0) {
-                            return false;
-                        }
-
                         itemStack2 = itemStack3;
                     } else {
                         if (itemStack3.getItem() != Items.SHIELD) {
@@ -54,7 +43,7 @@ public class ShieldRecipes {
                             return false;
                         }
 
-                        if (BannerBlockEntity.getPatternCount(itemStack3) > 0) {
+                        if (itemStack3.getNbt("BlockEntityTag", false) != null) {
                             return false;
                         }
 
@@ -63,7 +52,7 @@ public class ShieldRecipes {
                 }
             }
 
-            return itemStack == null || itemStack2 == null ? false : BannerBlockEntity.getBaseColor(itemStack) == BannerBlockEntity.getBaseColor(itemStack2);
+            return itemStack != null && itemStack2 != null;
         }
 
         @Override

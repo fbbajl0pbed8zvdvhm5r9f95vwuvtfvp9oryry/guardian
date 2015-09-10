@@ -46,26 +46,26 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        return super.getCollisionShape(world, blockPos, blockState);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        this.updateShape(world, blockPos);
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
@@ -81,27 +81,27 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         float f = j / 2.0F;
         switch (direction) {
             case SOUTH:
-                this.setShape((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, (15.0F - j) / 16.0F, (8.0F + f) / 16.0F, 0.75F, 0.9375F);
+                this.setShape(new Box((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, (15.0F - j) / 16.0F, (8.0F + f) / 16.0F, 0.75, 0.9375));
                 break;
             case NORTH:
-                this.setShape((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, 0.0625F, (8.0F + f) / 16.0F, 0.75F, (1.0F + j) / 16.0F);
+                this.setShape(new Box((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, 0.0625, (8.0F + f) / 16.0F, 0.75, (1.0F + j) / 16.0F));
                 break;
             case WEST:
-                this.setShape(0.0625F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, (1.0F + j) / 16.0F, 0.75F, (8.0F + f) / 16.0F);
+                this.setShape(new Box(0.0625, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, (1.0F + j) / 16.0F, 0.75, (8.0F + f) / 16.0F));
                 break;
             case EAST:
-                this.setShape((15.0F - j) / 16.0F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, 0.9375F, 0.75F, (8.0F + f) / 16.0F);
+                this.setShape(new Box((15.0F - j) / 16.0F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, 0.9375, 0.75, (8.0F + f) / 16.0F));
         }
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

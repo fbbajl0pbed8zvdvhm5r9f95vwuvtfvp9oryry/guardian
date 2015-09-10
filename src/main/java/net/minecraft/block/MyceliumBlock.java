@@ -34,18 +34,18 @@ public class MyceliumBlock extends Block {
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (!world.isClient) {
-            if (world.getRawBrightness(blockPos.up()) < 4 && world.getBlockState(blockPos.up()).getBlock().getOpacity() > 2) {
+            if (world.getRawBrightness(blockPos.up()) < 4 && world.getBlockState(blockPos.up()).getOpacity() > 2) {
                 world.setBlockState(blockPos, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT));
             } else {
                 if (world.getRawBrightness(blockPos.up()) >= 9) {
                     for (int i = 0; i < 4; i++) {
                         BlockPos blockPos2 = blockPos.add(random.nextInt(3) - 1, random.nextInt(5) - 3, random.nextInt(3) - 1);
                         BlockState blockState2 = world.getBlockState(blockPos2);
-                        Block block = world.getBlockState(blockPos2.up()).getBlock();
+                        BlockState blockState3 = world.getBlockState(blockPos2.up());
                         if (blockState2.getBlock() == Blocks.DIRT
                             && blockState2.get(DirtBlock.VARIANT) == DirtBlock.Variant.DIRT
                             && world.getRawBrightness(blockPos2.up()) >= 4
-                            && block.getOpacity() <= 2) {
+                            && blockState3.getOpacity() <= 2) {
                             world.setBlockState(blockPos2, this.defaultState());
                         }
                     }
@@ -56,8 +56,8 @@ public class MyceliumBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        super.randomDisplayTick(world, blockPos, blockState, random);
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        super.randomDisplayTick(blockState, world, blockPos, random);
         if (random.nextInt(10) == 0) {
             world.addParticle(
                 ParticleType.TOWN_AURA, blockPos.getX() + random.nextFloat(), blockPos.getY() + 1.1F, blockPos.getZ() + random.nextFloat(), 0.0, 0.0, 0.0

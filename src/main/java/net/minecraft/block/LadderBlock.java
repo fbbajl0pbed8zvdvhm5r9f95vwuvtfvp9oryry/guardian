@@ -25,16 +25,16 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        return super.getCollisionShape(world, blockPos, blockState);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        this.updateShape(world, blockPos);
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
@@ -46,38 +46,38 @@ public class LadderBlock extends Block {
         float f = 0.1875F;
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
-                this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
                 break;
             case SOUTH:
-                this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
                 break;
             case WEST:
-                this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
                 break;
             case EAST:
             default:
-                this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+                this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
         }
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        if (world.getBlockState(blockPos.west()).getBlock().isSolid()) {
+        if (world.getBlockState(blockPos.west()).isSolid()) {
             return true;
-        } else if (world.getBlockState(blockPos.east()).getBlock().isSolid()) {
+        } else if (world.getBlockState(blockPos.east()).isSolid()) {
             return true;
         } else {
-            return world.getBlockState(blockPos.north()).getBlock().isSolid() ? true : world.getBlockState(blockPos.south()).getBlock().isSolid();
+            return world.getBlockState(blockPos.north()).isSolid() ? true : world.getBlockState(blockPos.south()).isSolid();
         }
     }
 
@@ -108,7 +108,7 @@ public class LadderBlock extends Block {
     }
 
     protected boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
-        return world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock().isSolid();
+        return world.getBlockState(blockPos.offset(direction.getOpposite())).isSolid();
     }
 
     @Environment(EnvType.CLIENT)
@@ -133,13 +133,13 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

@@ -1342,7 +1342,7 @@ public class OceanMonumentPieces {
             for (int o = j; o <= m; o++) {
                 for (int p = i; p <= l; p++) {
                     for (int q = k; q <= n; q++) {
-                        if (!bl || this.getBlockState(world, p, o, q, structureBox).getBlock().getMaterial() != Material.AIR) {
+                        if (!bl || this.getBlockState(world, p, o, q, structureBox).getMaterial() != Material.AIR) {
                             if (this.transformY(o) >= world.getSeaLevel()) {
                                 this.setBlockState(world, Blocks.AIR.defaultState(), p, o, q, structureBox);
                             } else {

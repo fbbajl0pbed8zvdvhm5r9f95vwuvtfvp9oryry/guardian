@@ -5,6 +5,7 @@ import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
@@ -15,8 +16,8 @@ import net.minecraft.world.World;
 public class ToolItem extends Item {
     private Set<Block> effectiveBlocks;
     protected float miningSpeed = 4.0F;
-    private float attackDamage;
-    private float attackSpeed;
+    protected float attackDamage;
+    protected float attackSpeed;
     protected Item.Tier tier;
 
     protected ToolItem(float f, float g, Item.Tier tier, Set<Block> set) {
@@ -30,9 +31,13 @@ public class ToolItem extends Item {
         this.setCreativeModeTab(CreativeModeTab.TOOLS);
     }
 
+    protected ToolItem(Item.Tier tier, Set<Block> set) {
+        this(0.0F, 0.0F, tier, set);
+    }
+
     @Override
-    public float getMiningSpeed(ItemStack itemStack, Block block) {
-        return this.effectiveBlocks.contains(block) ? this.miningSpeed : 1.0F;
+    public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
+        return this.effectiveBlocks.contains(blockState.getBlock()) ? this.miningSpeed : 1.0F;
     }
 
     @Override
@@ -42,8 +47,8 @@ public class ToolItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack itemStack, World world, Block block, BlockPos blockPos, LivingEntity livingEntity) {
-        if (block.getMiningTime(world, blockPos) != 0.0) {
+    public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
+        if (blockState.getMiningSpeed(world, blockPos) != 0.0) {
             itemStack.takeDamageAndBreak(1, livingEntity);
         }
 

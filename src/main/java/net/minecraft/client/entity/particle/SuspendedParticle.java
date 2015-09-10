@@ -28,7 +28,7 @@ public class SuspendedParticle extends Particle {
         this.lastY = this.y;
         this.lastZ = this.z;
         this.move(this.velocityX, this.velocityY, this.velocityZ);
-        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getBlock().getMaterial() != Material.WATER) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getMaterial() != Material.WATER) {
             this.remove();
         }
 

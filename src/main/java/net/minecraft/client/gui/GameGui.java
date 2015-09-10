@@ -615,93 +615,93 @@ public class GameGui extends GuiElement {
             int n = window.getWidth() / 2 + 91;
             int o = window.getHeight() - 39;
             float f = (float)entityAttributeInstance.get();
-            float g = playerEntity.getAbsorption();
-            int p = MathHelper.ceil((f + g) / 2.0F / 10.0F);
-            int q = Math.max(10 - (p - 2), 3);
-            int r = o - (p - 1) * q - 10;
-            float h = g;
-            int s = playerEntity.getArmorProtection();
-            int t = -1;
+            int p = MathHelper.ceil(playerEntity.getAbsorption());
+            int q = MathHelper.ceil((f + p) / 2.0F / 10.0F);
+            int r = Math.max(10 - (q - 2), 3);
+            int s = o - (q - 1) * r - 10;
+            int t = p;
+            int u = playerEntity.getArmorProtection();
+            int v = -1;
             if (playerEntity.hasStatusEffect(StatusEffects.REGENERATION)) {
-                t = this.ticks % MathHelper.ceil(f + 5.0F);
+                v = this.ticks % MathHelper.ceil(f + 5.0F);
             }
 
             this.minecraft.profiler.push("armor");
 
-            for (int u = 0; u < 10; u++) {
-                if (s > 0) {
-                    int v = m + u * 8;
-                    if (u * 2 + 1 < s) {
-                        this.drawTexture(v, r, 34, 9, 9, 9);
+            for (int w = 0; w < 10; w++) {
+                if (u > 0) {
+                    int x = m + w * 8;
+                    if (w * 2 + 1 < u) {
+                        this.drawTexture(x, s, 34, 9, 9, 9);
                     }
 
-                    if (u * 2 + 1 == s) {
-                        this.drawTexture(v, r, 25, 9, 9, 9);
+                    if (w * 2 + 1 == u) {
+                        this.drawTexture(x, s, 25, 9, 9, 9);
                     }
 
-                    if (u * 2 + 1 > s) {
-                        this.drawTexture(v, r, 16, 9, 9, 9);
+                    if (w * 2 + 1 > u) {
+                        this.drawTexture(x, s, 16, 9, 9, 9);
                     }
                 }
             }
 
             this.minecraft.profiler.swap("health");
 
-            for (int w = MathHelper.ceil((f + g) / 2.0F) - 1; w >= 0; w--) {
-                int x = 16;
+            for (int y = MathHelper.ceil((f + p) / 2.0F) - 1; y >= 0; y--) {
+                int z = 16;
                 if (playerEntity.hasStatusEffect(StatusEffects.POISON)) {
-                    x += 36;
+                    z += 36;
                 } else if (playerEntity.hasStatusEffect(StatusEffects.WITHER)) {
-                    x += 72;
+                    z += 72;
                 }
 
-                int y = 0;
+                int ab = 0;
                 if (bl) {
-                    y = 1;
+                    ab = 1;
                 }
 
-                int z = MathHelper.ceil((w + 1) / 10.0F) - 1;
-                int ab = m + w % 10 * 8;
-                int bb = o - z * q;
+                int bb = MathHelper.ceil((y + 1) / 10.0F) - 1;
+                int cb = m + y % 10 * 8;
+                int db = o - bb * r;
                 if (i <= 4) {
-                    bb += this.random.nextInt(2);
+                    db += this.random.nextInt(2);
                 }
 
-                if (w == t) {
-                    bb -= 2;
+                if (t <= 0 && y == v) {
+                    db -= 2;
                 }
 
-                int cb = 0;
+                int eb = 0;
                 if (playerEntity.world.getData().isHardcore()) {
-                    cb = 5;
+                    eb = 5;
                 }
 
-                this.drawTexture(ab, bb, 16 + y * 9, 9 * cb, 9, 9);
+                this.drawTexture(cb, db, 16 + ab * 9, 9 * eb, 9, 9);
                 if (bl) {
-                    if (w * 2 + 1 < j) {
-                        this.drawTexture(ab, bb, x + 54, 9 * cb, 9, 9);
+                    if (y * 2 + 1 < j) {
+                        this.drawTexture(cb, db, z + 54, 9 * eb, 9, 9);
                     }
 
-                    if (w * 2 + 1 == j) {
-                        this.drawTexture(ab, bb, x + 63, 9 * cb, 9, 9);
+                    if (y * 2 + 1 == j) {
+                        this.drawTexture(cb, db, z + 63, 9 * eb, 9, 9);
                     }
                 }
 
-                if (h > 0.0F) {
-                    if (h == g && g % 2.0F == 1.0F) {
-                        this.drawTexture(ab, bb, x + 153, 9 * cb, 9, 9);
+                if (t > 0) {
+                    if (t == p && p % 2 == 1) {
+                        this.drawTexture(cb, db, z + 153, 9 * eb, 9, 9);
+                        t--;
                     } else {
-                        this.drawTexture(ab, bb, x + 144, 9 * cb, 9, 9);
+                        this.drawTexture(cb, db, z + 144, 9 * eb, 9, 9);
+                        t -= 2;
                     }
-
-                    h -= 2.0F;
                 } else {
-                    if (w * 2 + 1 < i) {
-                        this.drawTexture(ab, bb, x + 36, 9 * cb, 9, 9);
+                    if (y * 2 + 1 < i) {
+                        this.drawTexture(cb, db, z + 36, 9 * eb, 9, 9);
                     }
 
-                    if (w * 2 + 1 == i) {
-                        this.drawTexture(ab, bb, x + 45, 9 * cb, 9, 9);
+                    if (y * 2 + 1 == i) {
+                        this.drawTexture(cb, db, z + 45, 9 * eb, 9, 9);
                     }
                 }
             }
@@ -710,92 +710,92 @@ public class GameGui extends GuiElement {
             if (entity == null) {
                 this.minecraft.profiler.swap("food");
 
-                for (int db = 0; db < 10; db++) {
-                    int eb = o;
-                    int fb = 16;
-                    int gb = 0;
+                for (int fb = 0; fb < 10; fb++) {
+                    int gb = o;
+                    int hb = 16;
+                    int ib = 0;
                     if (playerEntity.hasStatusEffect(StatusEffects.HUNGER)) {
-                        fb += 36;
-                        gb = 13;
+                        hb += 36;
+                        ib = 13;
                     }
 
                     if (playerEntity.getHungerManager().getSaturationLevel() <= 0.0F && this.ticks % (k * 3 + 1) == 0) {
-                        eb += this.random.nextInt(3) - 1;
+                        gb += this.random.nextInt(3) - 1;
                     }
 
                     if (bl2) {
-                        gb = 1;
+                        ib = 1;
                     }
 
-                    int hb = n - db * 8 - 9;
-                    this.drawTexture(hb, eb, 16 + gb * 9, 27, 9, 9);
+                    int jb = n - fb * 8 - 9;
+                    this.drawTexture(jb, gb, 16 + ib * 9, 27, 9, 9);
                     if (bl2) {
-                        if (db * 2 + 1 < l) {
-                            this.drawTexture(hb, eb, fb + 54, 27, 9, 9);
+                        if (fb * 2 + 1 < l) {
+                            this.drawTexture(jb, gb, hb + 54, 27, 9, 9);
                         }
 
-                        if (db * 2 + 1 == l) {
-                            this.drawTexture(hb, eb, fb + 63, 27, 9, 9);
+                        if (fb * 2 + 1 == l) {
+                            this.drawTexture(jb, gb, hb + 63, 27, 9, 9);
                         }
                     }
 
-                    if (db * 2 + 1 < k) {
-                        this.drawTexture(hb, eb, fb + 36, 27, 9, 9);
+                    if (fb * 2 + 1 < k) {
+                        this.drawTexture(jb, gb, hb + 36, 27, 9, 9);
                     }
 
-                    if (db * 2 + 1 == k) {
-                        this.drawTexture(hb, eb, fb + 45, 27, 9, 9);
+                    if (fb * 2 + 1 == k) {
+                        this.drawTexture(jb, gb, hb + 45, 27, 9, 9);
                     }
                 }
             } else if (entity instanceof LivingEntity) {
                 this.minecraft.profiler.swap("mountHealth");
                 LivingEntity livingEntity = (LivingEntity)entity;
-                int ib = (int)Math.ceil(livingEntity.getHealth());
-                float jb = livingEntity.getMaxHealth();
-                int kb = (int)(jb + 0.5F) / 2;
-                if (kb > 30) {
-                    kb = 30;
+                int kb = (int)Math.ceil(livingEntity.getHealth());
+                float g = livingEntity.getMaxHealth();
+                int lb = (int)(g + 0.5F) / 2;
+                if (lb > 30) {
+                    lb = 30;
                 }
 
-                int lb = o;
+                int mb = o;
 
-                for (int mb = 0; kb > 0; mb += 20) {
-                    int nb = Math.min(kb, 10);
-                    kb -= nb;
+                for (int nb = 0; lb > 0; nb += 20) {
+                    int ob = Math.min(lb, 10);
+                    lb -= ob;
 
-                    for (int ob = 0; ob < nb; ob++) {
-                        int pb = 52;
-                        int qb = 0;
+                    for (int pb = 0; pb < ob; pb++) {
+                        int qb = 52;
+                        int rb = 0;
                         if (bl2) {
-                            qb = 1;
+                            rb = 1;
                         }
 
-                        int rb = n - ob * 8 - 9;
-                        this.drawTexture(rb, lb, pb + qb * 9, 9, 9, 9);
-                        if (ob * 2 + 1 + mb < ib) {
-                            this.drawTexture(rb, lb, pb + 36, 9, 9, 9);
+                        int sb = n - pb * 8 - 9;
+                        this.drawTexture(sb, mb, qb + rb * 9, 9, 9, 9);
+                        if (pb * 2 + 1 + nb < kb) {
+                            this.drawTexture(sb, mb, qb + 36, 9, 9, 9);
                         }
 
-                        if (ob * 2 + 1 + mb == ib) {
-                            this.drawTexture(rb, lb, pb + 45, 9, 9, 9);
+                        if (pb * 2 + 1 + nb == kb) {
+                            this.drawTexture(sb, mb, qb + 45, 9, 9, 9);
                         }
                     }
 
-                    lb -= 10;
+                    mb -= 10;
                 }
             }
 
             this.minecraft.profiler.swap("air");
             if (playerEntity.isSubmergedIn(Material.WATER)) {
-                int sb = this.minecraft.player.getBreath();
-                int tb = MathHelper.ceil((sb - 2) * 10.0 / 300.0);
-                int ub = MathHelper.ceil(sb * 10.0 / 300.0) - tb;
+                int tb = this.minecraft.player.getBreath();
+                int ub = MathHelper.ceil((tb - 2) * 10.0 / 300.0);
+                int vb = MathHelper.ceil(tb * 10.0 / 300.0) - ub;
 
-                for (int vb = 0; vb < tb + ub; vb++) {
-                    if (vb < tb) {
-                        this.drawTexture(n - vb * 8 - 9, r, 16, 18, 9, 9);
+                for (int wb = 0; wb < ub + vb; wb++) {
+                    if (wb < ub) {
+                        this.drawTexture(n - wb * 8 - 9, s, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(n - vb * 8 - 9, r, 25, 18, 9, 9);
+                        this.drawTexture(n - wb * 8 - 9, s, 25, 18, 9, 9);
                     }
                 }
             }

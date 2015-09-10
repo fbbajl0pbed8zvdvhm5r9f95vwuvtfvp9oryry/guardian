@@ -35,7 +35,7 @@ public class FireChargeItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
+        if (world.getBlockState(blockPos).getMaterial() == Material.AIR) {
             world.playSound(
                 blockPos.getX() + 0.5,
                 blockPos.getY() + 0.5,

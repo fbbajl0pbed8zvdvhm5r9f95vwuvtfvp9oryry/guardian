@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
@@ -17,18 +18,18 @@ public class BarrierBlock extends Block {
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.INVISIBLE;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public float getAmbientOcclusionLight() {
+    public float getAmbientOcclusionLightLevel(BlockState blockState) {
         return 1.0F;
     }
 

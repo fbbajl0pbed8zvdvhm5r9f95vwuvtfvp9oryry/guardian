@@ -7,7 +7,6 @@ import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.stat.Stats;
@@ -47,19 +46,23 @@ public class BowItem extends Item {
         });
     }
 
-    private int getSlotWithArrow(PlayerInventory playerInventory) {
-        if (this.isArrow(playerInventory.getItem(40))) {
-            return 40;
+    private ItemStack getSlotWithArrow(PlayerEntity playerEntity) {
+        if (this.isArrow(playerEntity.getItemInHand(InteractionHand.OFF_HAND))) {
+            return playerEntity.getItemInHand(InteractionHand.OFF_HAND);
         }
 
-        for (int i = 0; i < playerInventory.getSize(); i++) {
-            ItemStack itemStack = playerInventory.getItem(i);
+        if (this.isArrow(playerEntity.getItemInHand(InteractionHand.MAIN_HAND))) {
+            return playerEntity.getItemInHand(InteractionHand.MAIN_HAND);
+        }
+
+        for (int i = 0; i < playerEntity.inventory.getSize(); i++) {
+            ItemStack itemStack = playerEntity.inventory.getItem(i);
             if (this.isArrow(itemStack)) {
-                return i;
+                return itemStack;
             }
         }
 
-        return -1;
+        return null;
     }
 
     protected boolean isArrow(ItemStack itemStack) {
@@ -71,16 +74,15 @@ public class BowItem extends Item {
         if (livingEntity instanceof PlayerEntity) {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantments.INFINITY, itemStack) > 0;
-            int j = this.getSlotWithArrow(playerEntity.inventory);
-            if (bl || j > -1) {
-                ItemStack itemStack2 = j > -1 ? playerEntity.inventory.getItem(j) : null;
+            ItemStack itemStack2 = this.getSlotWithArrow(playerEntity);
+            if (bl || itemStack2 != null) {
                 if (itemStack2 == null) {
                     itemStack2 = new ItemStack(Items.ARROW);
                 }
 
                 ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
-                int k = this.getUseDuration(itemStack) - i;
-                float f = getPower(k);
+                int j = this.getUseDuration(itemStack) - i;
+                float f = getPower(j);
                 if (!(f < 0.1)) {
                     AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(world, itemStack2, playerEntity);
                     abstractArrowEntity.shoot(playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
@@ -88,14 +90,14 @@ public class BowItem extends Item {
                         abstractArrowEntity.setCritical(true);
                     }
 
-                    int l = EnchantmentHelper.getLevel(Enchantments.POWER, itemStack);
-                    if (l > 0) {
-                        abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + l * 0.5 + 0.5);
+                    int k = EnchantmentHelper.getLevel(Enchantments.POWER, itemStack);
+                    if (k > 0) {
+                        abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + k * 0.5 + 0.5);
                     }
 
-                    int m = EnchantmentHelper.getLevel(Enchantments.PUNCH, itemStack);
-                    if (m > 0) {
-                        abstractArrowEntity.setPunchLevel(m);
+                    int l = EnchantmentHelper.getLevel(Enchantments.PUNCH, itemStack);
+                    if (l > 0) {
+                        abstractArrowEntity.setPunchLevel(l);
                     }
 
                     if (EnchantmentHelper.getLevel(Enchantments.FLAME, itemStack) > 0) {
@@ -107,7 +109,10 @@ public class BowItem extends Item {
                     if (bl) {
                         abstractArrowEntity.pickup = 2;
                     } else {
-                        playerEntity.inventory.removeItem(j, 1);
+                        itemStack2.size--;
+                        if (itemStack2.size == 0) {
+                            playerEntity.inventory.removeItem(itemStack2);
+                        }
                     }
 
                     playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
@@ -141,8 +146,8 @@ public class BowItem extends Item {
 
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
-        boolean bl = this.getSlotWithArrow(playerEntity.inventory) > -1;
-        if ((playerEntity.abilities.creativeMode || bl) && interactionHand == InteractionHand.MAIN_HAND) {
+        boolean bl = this.getSlotWithArrow(playerEntity) != null;
+        if (playerEntity.abilities.creativeMode || bl) {
             playerEntity.setHandInUse(interactionHand);
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {

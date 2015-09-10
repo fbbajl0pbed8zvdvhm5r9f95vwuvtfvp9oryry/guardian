@@ -111,7 +111,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                 fs = SheepEntity.getColorRgb(blockState.get(StainedGlassBlock.COLOR));
             } else {
                 if (blockState.getBlock() != Blocks.STAINED_GLASS_PANE) {
-                    if (blockState.getBlock().getOpacity() >= 15 && blockState.getBlock() != Blocks.BEDROCK) {
+                    if (blockState.getOpacity() >= 15 && blockState.getBlock() != Blocks.BEDROCK) {
                         this.active = false;
                         this.beamSections.clear();
                         break;

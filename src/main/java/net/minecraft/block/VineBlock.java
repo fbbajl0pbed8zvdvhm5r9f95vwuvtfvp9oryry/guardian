@@ -40,21 +40,21 @@ public class VineBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(UP, worldView.getBlockState(blockPos.up()).getBlock().blocksAmbientLight());
+        return blockState.set(UP, worldView.getBlockState(blockPos.up()).blocksAmbientLight());
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -123,11 +123,11 @@ public class VineBlock extends Block {
             l = 1.0F;
         }
 
-        this.setShape(g, h, i, j, k, l);
+        this.setShape(new Box(g, h, i, j, k, l));
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
@@ -147,7 +147,7 @@ public class VineBlock extends Block {
     }
 
     private boolean canGrowOn(Block block) {
-        return block.isCube() && block.material.blocksMovement();
+        return this.defaultState().isCube() && block.material.blocksMovement();
     }
 
     private boolean hasConnections(World world, BlockPos blockPos, BlockState blockState) {
@@ -239,38 +239,39 @@ public class VineBlock extends Block {
                 } else if (!direction.getAxis().isHorizontal() || blockState.get(getPropertyForDirection(direction))) {
                     if (blockPos.getY() > 1) {
                         BlockPos blockPos6 = blockPos.down();
-                        BlockState blockState3 = world.getBlockState(blockPos6);
-                        Block block2 = blockState3.getBlock();
+                        BlockState blockState4 = world.getBlockState(blockPos6);
+                        Block block2 = blockState4.getBlock();
                         if (block2.material == Material.AIR) {
-                            BlockState blockState4 = blockState;
+                            BlockState blockState5 = blockState;
 
                             for (Direction direction5 : Direction.Plane.HORIZONTAL) {
                                 if (random.nextBoolean()) {
-                                    blockState4 = blockState4.set(getPropertyForDirection(direction5), false);
-                                }
-                            }
-
-                            if (blockState4.get(NORTH) || blockState4.get(EAST) || blockState4.get(SOUTH) || blockState4.get(WEST)) {
-                                world.setBlockState(blockPos6, blockState4, 2);
-                            }
-                        } else if (block2 == this) {
-                            BlockState blockState5 = blockState3;
-
-                            for (Direction direction6 : Direction.Plane.HORIZONTAL) {
-                                BooleanProperty booleanProperty = getPropertyForDirection(direction6);
-                                if (random.nextBoolean() && blockState.get(booleanProperty)) {
-                                    blockState5 = blockState5.set(booleanProperty, true);
+                                    blockState5 = blockState5.set(getPropertyForDirection(direction5), false);
                                 }
                             }
 
                             if (blockState5.get(NORTH) || blockState5.get(EAST) || blockState5.get(SOUTH) || blockState5.get(WEST)) {
                                 world.setBlockState(blockPos6, blockState5, 2);
                             }
+                        } else if (block2 == this) {
+                            BlockState blockState6 = blockState4;
+
+                            for (Direction direction6 : Direction.Plane.HORIZONTAL) {
+                                BooleanProperty booleanProperty = getPropertyForDirection(direction6);
+                                if (random.nextBoolean() && blockState.get(booleanProperty)) {
+                                    blockState6 = blockState6.set(booleanProperty, true);
+                                }
+                            }
+
+                            if (blockState6.get(NORTH) || blockState6.get(EAST) || blockState6.get(SOUTH) || blockState6.get(WEST)) {
+                                world.setBlockState(blockPos6, blockState6, 2);
+                            }
                         }
                     }
                 } else if (!bl) {
                     BlockPos blockPos3 = blockPos.offset(direction);
-                    Block block = world.getBlockState(blockPos3).getBlock();
+                    BlockState blockState3 = world.getBlockState(blockPos3);
+                    Block block = blockState3.getBlock();
                     if (block.material == Material.AIR) {
                         Direction direction3 = direction.clockwiseY();
                         Direction direction4 = direction.counterClockwiseY();
@@ -289,7 +290,7 @@ public class VineBlock extends Block {
                         } else if (this.canGrowOn(world.getBlockState(blockPos3.up()).getBlock())) {
                             world.setBlockState(blockPos3, this.defaultState(), 2);
                         }
-                    } else if (block.material.isSolidBlocking() && block.isCube()) {
+                    } else if (block.material.isSolidBlocking() && blockState3.isCube()) {
                         world.setBlockState(blockPos, blockState.set(getPropertyForDirection(direction), true), 2);
                     }
                 }
@@ -364,12 +365,8 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return blockState.set(NORTH, blockState.get(SOUTH))
                     .set(EAST, blockState.get(WEST))
@@ -391,18 +388,14 @@ public class VineBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
             case FRONT_BACK:
                 return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(blockState, blockMirror);
         }
     }
 

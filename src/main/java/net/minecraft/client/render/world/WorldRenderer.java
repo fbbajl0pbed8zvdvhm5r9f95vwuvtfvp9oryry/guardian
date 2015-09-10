@@ -719,7 +719,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 if (bl4 && !bl) {
                     this.compiledChunks.add(renderChunkInfo);
                 } else {
-                    if (bl && this.world.getBlockState(blockPos).getBlock().isSolidRender()) {
+                    if (bl && this.world.getBlockState(blockPos).isSolidRender()) {
                         bl3 = false;
                     }
 
@@ -806,7 +806,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         WorldChunk worldChunk = this.world.getChunk(blockPos2);
 
         for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos2, blockPos2.add(15, 15, 15))) {
-            if (worldChunk.getBlock(mutable).isSolidRender()) {
+            if (worldChunk.getBlockState(mutable).isSolidRender()) {
                 chunkOcclusionGraph.close(mutable);
             }
         }
@@ -1679,7 +1679,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         iterator.remove();
                     } else {
                         BlockState blockState = this.world.getBlockState(blockPos);
-                        if (blockState.getBlock().getMaterial() != Material.AIR) {
+                        if (blockState.getMaterial() != Material.AIR) {
                             int k = blockMiningProgress.getProgress();
                             TextureAtlasSprite textureAtlasSprite = this.miningProgressSprites[k];
                             BlockRenderDispatcher blockRenderDispatcher = this.minecraft.getBlockRenderDispatcher();
@@ -1705,13 +1705,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.depthMask(false);
             float g = 0.002F;
             BlockPos blockPos = hitResult.getPos();
-            Block block = this.world.getBlockState(blockPos).getBlock();
-            if (block.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(blockPos)) {
-                block.updateShape(this.world, blockPos);
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(blockPos)) {
+                blockState.getBlock().updateShape(this.world, blockPos);
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
                 double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-                renderOutlineShape(block.getOutlineShape(this.world, blockPos).grown(0.002F, 0.002F, 0.002F).moved(-d, -e, -h));
+                renderOutlineShape(blockState.getOutlineShape(this.world, blockPos).grown(0.002F, 0.002F, 0.002F).moved(-d, -e, -h));
             }
 
             GlStateManager.depthMask(true);
@@ -2007,7 +2007,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 break;
             case 2001:
                 Block block = Block.byId(j & 4095);
-                if (block.getMaterial() != Material.AIR) {
+                if (block.defaultState().getMaterial() != Material.AIR) {
                     this.minecraft
                         .getSoundManager()
                         .play(

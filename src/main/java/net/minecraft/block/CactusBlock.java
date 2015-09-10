@@ -51,25 +51,25 @@ public class CactusBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         float f = 0.0625F;
         return new Box(blockPos.getX() + f, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + 1 - f, blockPos.getZ() + 1 - f);
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
         float f = 0.0625F;
         return new Box(blockPos.getX() + f, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + 1, blockPos.getZ() + 1 - f);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -87,7 +87,7 @@ public class CactusBlock extends Block {
 
     public boolean canSurvive(World world, BlockPos blockPos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (world.getBlockState(blockPos.offset(direction)).getBlock().getMaterial().isSolid()) {
+            if (world.getBlockState(blockPos.offset(direction)).getMaterial().isSolid()) {
                 return false;
             }
         }

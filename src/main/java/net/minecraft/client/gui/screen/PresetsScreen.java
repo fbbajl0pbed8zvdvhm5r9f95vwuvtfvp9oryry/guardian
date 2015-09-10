@@ -226,6 +226,7 @@ public class PresetsScreen extends Screen {
             new FlatWorldLayer(3, Blocks.STONE),
             new FlatWorldLayer(1, Blocks.BEDROCK)
         );
+        addFlatWorldPreset("The Void", Item.byBlock(Blocks.BARRIER), Biome.VOID, Arrays.asList("decoration"), new FlatWorldLayer(1, Blocks.AIR));
     }
 
     @Environment(EnvType.CLIENT)

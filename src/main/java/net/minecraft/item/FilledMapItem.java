@@ -7,7 +7,6 @@ import com.google.common.collect.Multisets;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.StoneBlock;
@@ -96,11 +95,9 @@ public class FilledMapItem extends NetworkSyncedItem {
                                     int x = s + t * 231871;
                                     x = x * x * 31287121 + x * 11;
                                     if ((x >> 20 & 1) == 0) {
-                                        multiset.add(Blocks.DIRT.getMapColor(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT)), 10);
+                                        multiset.add(Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.DIRT).getMapColor(), 10);
                                     } else {
-                                        multiset.add(
-                                            Blocks.STONE.getMapColor(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE)), 100
-                                        );
+                                        multiset.add(Blocks.STONE.defaultState().set(StoneBlock.VARIANT, StoneBlock.Variant.STONE).getMapColor(), 100);
                                     }
 
                                     e = 100.0;
@@ -114,21 +111,21 @@ public class FilledMapItem extends NetworkSyncedItem {
                                             if (ab > 1) {
                                                 do {
                                                     blockState = worldChunk.getBlockState(mutable.set(y + u, --ab, z + v));
-                                                } while (blockState.getBlock().getMapColor(blockState) == MapColor.AIR && ab > 0);
+                                                } while (blockState.getMapColor() == MapColor.AIR && ab > 0);
 
-                                                if (ab > 0 && blockState.getBlock().getMaterial().isLiquid()) {
+                                                if (ab > 0 && blockState.getMaterial().isLiquid()) {
                                                     int bb = ab - 1;
 
-                                                    Block block;
+                                                    BlockState blockState2;
                                                     do {
-                                                        block = worldChunk.getBlock(y + u, bb--, z + v);
+                                                        blockState2 = worldChunk.getBlockState(y + u, bb--, z + v);
                                                         w++;
-                                                    } while (bb > 0 && block.getMaterial().isLiquid());
+                                                    } while (bb > 0 && blockState2.getMaterial().isLiquid());
                                                 }
                                             }
 
                                             e += (double)ab / (i * i);
-                                            multiset.add(blockState.getBlock().getMapColor(blockState));
+                                            multiset.add(blockState.getMapColor());
                                         }
                                     }
                                 }

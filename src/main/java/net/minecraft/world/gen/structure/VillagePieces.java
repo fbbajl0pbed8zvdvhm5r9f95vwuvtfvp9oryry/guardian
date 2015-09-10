@@ -315,8 +315,8 @@ public class VillagePieces {
             }
 
             for (int i = 6; i <= 8; i++) {
-                if (this.getBlockState(world, i, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                    && this.getBlockState(world, i, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+                if (this.getBlockState(world, i, 0, -1, structureBox).getMaterial() == Material.AIR
+                    && this.getBlockState(world, i, -1, -1, structureBox).getMaterial() != Material.AIR) {
                     this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), i, 0, -1, structureBox);
                 }
             }
@@ -424,8 +424,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
             this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 3, 1, structureBox);
             this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, blockState, 2, 0, -1, structureBox);
             }
 
@@ -747,8 +747,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
             this.placeWoodenDoor(world, structureBox, random, 1, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 1, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 1, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), 1, 0, -1, structureBox);
             }
 
@@ -920,8 +920,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH), 2, 3, 1, structureBox);
             this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
             this.fillWithOutline(world, structureBox, 1, 0, -1, 3, 2, -1, Blocks.AIR.defaultState(), Blocks.AIR.defaultState(), false);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, blockState, 2, 0, -1, structureBox);
             }
 
@@ -1035,8 +1035,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 1, 2, 0, structureBox);
             this.placeWoodenDoor(world, structureBox, random, 1, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 1, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 1, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 1, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 1, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), 1, 0, -1, structureBox);
             }
 
@@ -1145,8 +1145,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 1, 0, structureBox);
             this.setBlockState(world, Blocks.AIR.defaultState(), 2, 2, 0, structureBox);
             this.placeWoodenDoor(world, structureBox, random, 2, 1, 0, Direction.NORTH);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, blockState, 2, 0, -1, structureBox);
             }
 
@@ -1431,8 +1431,8 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.PLANKS.defaultState(), 3, 3, 0, structureBox);
             this.setBlockState(world, Blocks.PLANKS.defaultState(), 3, 2, 0, structureBox);
             this.setBlockState(world, Blocks.PLANKS.defaultState(), 3, 1, 0, structureBox);
-            if (this.getBlockState(world, 2, 0, -1, structureBox).getBlock().getMaterial() == Material.AIR
-                && this.getBlockState(world, 2, -1, -1, structureBox).getBlock().getMaterial() != Material.AIR) {
+            if (this.getBlockState(world, 2, 0, -1, structureBox).getMaterial() == Material.AIR
+                && this.getBlockState(world, 2, -1, -1, structureBox).getMaterial() != Material.AIR) {
                 this.setBlockState(world, Blocks.STONE_STAIRS.defaultState().set(StairsBlock.FACING, Direction.NORTH), 2, 0, -1, structureBox);
             }
 

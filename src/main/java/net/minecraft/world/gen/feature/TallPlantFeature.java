@@ -1,7 +1,6 @@
 package net.minecraft.world.gen.feature;
 
 import java.util.Random;
-import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.TallPlantBlock;
 import net.minecraft.block.material.Material;
@@ -18,9 +17,9 @@ public class TallPlantFeature extends Feature {
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        Block block;
+        BlockState blockState;
         while (
-            ((block = world.getBlockState(blockPos).getBlock()).getMaterial() == Material.AIR || block.getMaterial() == Material.LEAVES) && blockPos.getY() > 0
+            ((blockState = world.getBlockState(blockPos)).getMaterial() == Material.AIR || blockState.getMaterial() == Material.LEAVES) && blockPos.getY() > 0
         ) {
             blockPos = blockPos.down();
         }

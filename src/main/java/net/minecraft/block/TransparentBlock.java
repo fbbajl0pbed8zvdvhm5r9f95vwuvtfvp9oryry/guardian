@@ -22,17 +22,17 @@ public class TransparentBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        Block block = blockState.getBlock();
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
+        Block block = blockState2.getBlock();
         if (this == Blocks.GLASS || this == Blocks.STAINED_GLASS) {
-            if (worldView.getBlockState(blockPos.offset(direction.getOpposite())) != blockState) {
+            if (blockState != blockState2) {
                 return true;
             }
 
@@ -41,7 +41,7 @@ public class TransparentBlock extends Block {
             }
         }
 
-        return !this.culling && block == this ? false : super.shouldRenderFace(worldView, blockPos, direction);
+        return !this.culling && block == this ? false : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 }
 

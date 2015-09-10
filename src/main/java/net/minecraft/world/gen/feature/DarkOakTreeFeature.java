@@ -61,7 +61,7 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
                 int s = k + r;
                 BlockPos blockPos3 = new BlockPos(o, s, p);
-                Material material = world.getBlockState(blockPos3).getBlock().getMaterial();
+                Material material = world.getBlockState(blockPos3).getMaterial();
                 if (material == Material.AIR || material == Material.LEAVES) {
                     this.placeLog(world, blockPos3);
                     this.placeLog(world, blockPos3.east());
@@ -170,8 +170,8 @@ public class DarkOakTreeFeature extends AbstractTreeFeature {
 
     private void placeLeaves(World world, int i, int j, int k) {
         BlockPos blockPos = new BlockPos(i, j, k);
-        Block block = world.getBlockState(blockPos).getBlock();
-        if (block.getMaterial() == Material.AIR) {
+        Material material = world.getBlockState(blockPos).getMaterial();
+        if (material == Material.AIR) {
             this.setBlockState(world, blockPos, LEAVES);
         }
     }

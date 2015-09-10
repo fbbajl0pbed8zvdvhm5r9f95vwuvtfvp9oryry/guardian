@@ -18,6 +18,7 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -28,7 +29,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
         super(Material.REPLACEABLE_PLANT);
         this.setDefaultState(this.stateDefinition.any().set(TYPE, TallPlantBlock.Type.DEAD_BUSH));
         float f = 0.4F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f));
     }
 
     @Environment(EnvType.CLIENT)

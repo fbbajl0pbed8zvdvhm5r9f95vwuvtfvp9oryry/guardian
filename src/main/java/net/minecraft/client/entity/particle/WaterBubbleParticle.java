@@ -32,7 +32,7 @@ public class WaterBubbleParticle extends Particle {
         this.velocityX *= 0.85F;
         this.velocityY *= 0.85F;
         this.velocityZ *= 0.85F;
-        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getBlock().getMaterial() != Material.WATER) {
+        if (this.world.getBlockState(new BlockPos(this.x, this.y, this.z)).getMaterial() != Material.WATER) {
             this.remove();
         }
 

@@ -4,11 +4,9 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -49,10 +47,14 @@ public class ShieldItem extends Item {
 
     @Override
     public String getName(ItemStack itemStack) {
-        String string = "item.shield.";
-        DyeColor dyeColor = BannerItem.getBaseColor(itemStack);
-        string = string + dyeColor.getName() + ".name";
-        return I18n.translate(string);
+        if (itemStack.getNbt("BlockEntityTag", false) != null) {
+            String string = "item.shield.";
+            DyeColor dyeColor = BannerItem.getBaseColor(itemStack);
+            string = string + dyeColor.getName() + ".name";
+            return I18n.translate(string);
+        } else {
+            return I18n.translate("item.shield.name");
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -75,15 +77,8 @@ public class ShieldItem extends Item {
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        for (DyeColor dyeColor : DyeColor.values()) {
-            NbtCompound nbtCompound = new NbtCompound();
-            BannerBlockEntity.writeNbt(nbtCompound, dyeColor.getMetadata(), null);
-            NbtCompound nbtCompound2 = new NbtCompound();
-            nbtCompound2.put("BlockEntityTag", nbtCompound);
-            ItemStack itemStack = new ItemStack(item, 1, 0);
-            itemStack.setNbt(nbtCompound2);
-            list.add(itemStack);
-        }
+        ItemStack itemStack = new ItemStack(item, 1, 0);
+        list.add(itemStack);
     }
 
     @Environment(EnvType.CLIENT)

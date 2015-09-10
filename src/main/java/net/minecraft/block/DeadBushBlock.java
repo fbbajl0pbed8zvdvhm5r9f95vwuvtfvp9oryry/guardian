@@ -11,13 +11,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class DeadBushBlock extends PlantBlock {
     protected DeadBushBlock() {
         super(Material.REPLACEABLE_PLANT);
         float f = 0.4F;
-        this.setShape(0.5F - f, 0.0F, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f);
+        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f));
     }
 
     @Override

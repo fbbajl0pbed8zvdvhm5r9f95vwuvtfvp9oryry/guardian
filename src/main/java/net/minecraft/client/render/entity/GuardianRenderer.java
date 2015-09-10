@@ -37,7 +37,7 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             if (livingEntity != null) {
                 Vec3d vec3d = this.getLerpedPos(livingEntity, livingEntity.height * 0.5, 1.0F);
                 Vec3d vec3d2 = this.getLerpedPos(guardianEntity, guardianEntity.getEyeHeight(), 1.0F);
-                if (culler.isVisible(Box.of(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
+                if (culler.isVisible(new Box(vec3d2.x, vec3d2.y, vec3d2.z, vec3d.x, vec3d.y, vec3d.z))) {
                     return true;
                 }
             }

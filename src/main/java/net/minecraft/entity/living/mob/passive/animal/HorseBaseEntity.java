@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
@@ -381,8 +382,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 this.rider.takeDamage(DamageSource.FALL, i);
             }
 
-            Block block = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z)).getBlock();
-            if (block.getMaterial() != Material.AIR && !this.isSilent()) {
+            BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
+            Block block = blockState.getBlock();
+            if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
                 Block.Sounds sounds = block.sounds;
                 this.world.playSound(this, sounds.getStepping(), sounds.getVolume() * 0.5F, sounds.getPitch() * 0.75F);
             }
@@ -548,7 +550,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             sounds = Blocks.SNOW_LAYER.sounds;
         }
 
-        if (!block.getMaterial().isLiquid()) {
+        if (!block.defaultState().getMaterial().isLiquid()) {
             int i = this.getType();
             if (this.rider != null && i != 1 && i != 2) {
                 this.soundTicks++;

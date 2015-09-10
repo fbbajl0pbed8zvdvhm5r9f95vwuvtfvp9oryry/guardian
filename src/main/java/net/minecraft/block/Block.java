@@ -7,9 +7,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.Entity;
@@ -104,12 +106,7 @@ public class Block {
     protected boolean stats = true;
     protected boolean ticksRandomly;
     protected boolean hasBlockEntity;
-    protected double minX;
-    protected double minY;
-    protected double minZ;
-    protected double maxX;
-    protected double maxY;
-    protected double maxZ;
+    private Box shape = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     public Block.Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
     protected final Material material;
@@ -155,28 +152,28 @@ public class Block {
         }
     }
 
-    public boolean isOpaque() {
+    public boolean isOpaque(BlockState blockState) {
         return this.opaqueCube;
     }
 
-    public int getOpacity() {
+    public int getOpacity(BlockState blockState) {
         return this.opacity;
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean isTranslucent() {
+    public boolean isTranslucent(BlockState blockState) {
         return this.isTranslucent;
     }
 
-    public int getLight() {
+    public int getLight(BlockState blockState) {
         return this.light;
     }
 
-    public boolean usesNeighborLight() {
+    public boolean usesNeighborLight(BlockState blockState) {
         return this.useNeighborLight;
     }
 
-    public Material getMaterial() {
+    public Material getMaterial(BlockState blockState) {
         return this.material;
     }
 
@@ -200,23 +197,23 @@ public class Block {
         return blockState;
     }
 
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
         return blockState;
     }
 
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         return blockState;
     }
 
     public Block(Material material, MapColor mapColor) {
         this.material = material;
         this.mapColor = mapColor;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        this.opaqueCube = this.isSolidRender();
-        this.opacity = this.isSolidRender() ? 255 : 0;
-        this.isTranslucent = !material.isOpaque();
         this.stateDefinition = this.createStateDefinition();
         this.setDefaultState(this.stateDefinition.any());
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+        this.opaqueCube = this.defaultState().isSolidRender();
+        this.opacity = this.opaqueCube ? 255 : 0;
+        this.isTranslucent = !material.isOpaque();
     }
 
     protected Block(Material material) {
@@ -243,19 +240,19 @@ public class Block {
         return this;
     }
 
-    public boolean blocksAmbientLight() {
-        return this.material.blocksMovement() && this.isCube();
+    public boolean blocksAmbientLight(BlockState blockState) {
+        return blockState.getMaterial().blocksMovement() && blockState.isCube();
     }
 
-    public boolean isSolid() {
-        return this.material.isSolidBlocking() && this.isCube() && !this.isSignalSource();
+    public boolean isSolid(BlockState blockState) {
+        return blockState.getMaterial().isSolidBlocking() && blockState.isCube() && !blockState.isSignalSource();
     }
 
     public boolean isViewBlocking() {
-        return this.material.blocksMovement() && this.isCube();
+        return this.material.blocksMovement() && this.defaultState().isCube();
     }
 
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return true;
     }
 
@@ -263,8 +260,8 @@ public class Block {
         return !this.material.blocksMovement();
     }
 
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     public boolean canBeReplaced(World world, BlockPos blockPos) {
@@ -285,7 +282,7 @@ public class Block {
         return this;
     }
 
-    public float getMiningTime(World world, BlockPos blockPos) {
+    public float getMiningTime(BlockState blockState, World world, BlockPos blockPos) {
         return this.miningTime;
     }
 
@@ -302,80 +299,85 @@ public class Block {
         return this.hasBlockEntity;
     }
 
-    protected final void setShape(float f, float g, float h, float i, float j, float k) {
-        this.minX = f;
-        this.minY = g;
-        this.minZ = h;
-        this.maxX = i;
-        this.maxY = j;
-        this.maxZ = k;
+    public void setShape(Box box) {
+        this.shape = box;
     }
 
-    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return worldView.getBlockState(blockPos).getBlock().getMaterial().isSolid();
+    public Box getShape(BlockState blockState) {
+        return this.shape;
     }
 
     @Environment(EnvType.CLIENT)
-    public int getLightColor(WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
-        int i = worldView.getLightColor(blockPos, block.getLight());
-        if (i == 0 && block instanceof SlabBlock) {
+    public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        int i = worldView.getLightColor(blockPos, blockState.getLight());
+        if (i == 0 && blockState.getBlock() instanceof SlabBlock) {
             blockPos = blockPos.down();
-            block = worldView.getBlockState(blockPos).getBlock();
-            return worldView.getLightColor(blockPos, block.getLight());
+            blockState = worldView.getBlockState(blockPos);
+            return worldView.getLightColor(blockPos, blockState.getLight());
         } else {
             return i;
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        if (direction == Direction.DOWN && this.minY > 0.0) {
-            return true;
-        } else if (direction == Direction.UP && this.maxY < 1.0) {
-            return true;
-        } else if (direction == Direction.NORTH && this.minZ > 0.0) {
-            return true;
-        } else if (direction == Direction.SOUTH && this.maxZ < 1.0) {
-            return true;
-        } else if (direction == Direction.WEST && this.minX > 0.0) {
-            return true;
-        } else {
-            return direction == Direction.EAST && this.maxX < 1.0 ? true : !worldView.getBlockState(blockPos).getBlock().isSolidRender();
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        Box box = blockState.getShape();
+        switch (direction) {
+            case DOWN:
+                if (box.minY > 0.0) {
+                    return true;
+                }
+                break;
+            case UP:
+                if (box.maxY < 1.0) {
+                    return true;
+                }
+                break;
+            case NORTH:
+                if (box.minZ > 0.0) {
+                    return true;
+                }
+                break;
+            case SOUTH:
+                if (box.maxZ < 1.0) {
+                    return true;
+                }
+                break;
+            case WEST:
+                if (box.minX > 0.0) {
+                    return true;
+                }
+                break;
+            case EAST:
+                if (box.maxX < 1.0) {
+                    return true;
+                }
         }
+
+        return !worldView.getBlockState(blockPos.offset(direction)).isSolidRender();
     }
 
-    @Environment(EnvType.CLIENT)
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        return new Box(
-            blockPos.getX() + this.minX,
-            blockPos.getY() + this.minY,
-            blockPos.getZ() + this.minZ,
-            blockPos.getX() + this.maxX,
-            blockPos.getY() + this.maxY,
-            blockPos.getZ() + this.maxZ
-        );
+    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return worldView.getBlockState(blockPos).getMaterial().isSolid();
     }
 
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        Box box2 = this.getCollisionShape(world, blockPos, blockState);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        Box box2 = blockState.getCollisionShape(world, blockPos);
         if (box2 != null && box.intersects(box2)) {
             list.add(box2);
         }
     }
 
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        return new Box(
-            blockPos.getX() + this.minX,
-            blockPos.getY() + this.minY,
-            blockPos.getZ() + this.minZ,
-            blockPos.getX() + this.maxX,
-            blockPos.getY() + this.maxY,
-            blockPos.getZ() + this.maxZ
-        );
+    @Environment(EnvType.CLIENT)
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.getShape().move(blockPos);
     }
 
-    public boolean isSolidRender() {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.getShape().move(blockPos);
+    }
+
+    public boolean isSolidRender(BlockState blockState) {
         return true;
     }
 
@@ -394,11 +396,11 @@ public class Block {
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
     }
 
-    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
+    @Environment(EnvType.CLIENT)
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
     }
 
-    @Environment(EnvType.CLIENT)
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void onBroken(World world, BlockPos blockPos, BlockState blockState) {
     }
 
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
@@ -422,12 +424,14 @@ public class Block {
         return Item.byBlock(this);
     }
 
-    public float getMiningSpeed(PlayerEntity playerEntity, World world, BlockPos blockPos) {
-        float f = this.getMiningTime(world, blockPos);
+    public float getMiningSpeed(BlockState blockState, PlayerEntity playerEntity, World world, BlockPos blockPos) {
+        float f = blockState.getMiningSpeed(world, blockPos);
         if (f < 0.0F) {
             return 0.0F;
         } else {
-            return !playerEntity.canMineBlock(this) ? playerEntity.getMiningSpeed(this) / f / 100.0F : playerEntity.getMiningSpeed(this) / f / 30.0F;
+            return !playerEntity.canMineBlock(this)
+                ? playerEntity.getMiningSpeed(blockState) / f / 100.0F
+                : playerEntity.getMiningSpeed(blockState) / f / 30.0F;
         }
     }
 
@@ -480,119 +484,28 @@ public class Block {
         return this.blastResistance / 5.0F;
     }
 
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         this.updateShape(world, blockPos);
-        vec3d = vec3d.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
-        vec3d2 = vec3d2.add(-blockPos.getX(), -blockPos.getY(), -blockPos.getZ());
-        Vec3d vec3d3 = vec3d.intermediateWithX(vec3d2, this.minX);
-        Vec3d vec3d4 = vec3d.intermediateWithX(vec3d2, this.maxX);
-        Vec3d vec3d5 = vec3d.intermediateWithY(vec3d2, this.minY);
-        Vec3d vec3d6 = vec3d.intermediateWithY(vec3d2, this.maxY);
-        Vec3d vec3d7 = vec3d.intermediateWithZ(vec3d2, this.minZ);
-        Vec3d vec3d8 = vec3d.intermediateWithZ(vec3d2, this.maxZ);
-        if (!this.containsX(vec3d3)) {
-            vec3d3 = null;
-        }
-
-        if (!this.containsX(vec3d4)) {
-            vec3d4 = null;
-        }
-
-        if (!this.containsY(vec3d5)) {
-            vec3d5 = null;
-        }
-
-        if (!this.containsY(vec3d6)) {
-            vec3d6 = null;
-        }
-
-        if (!this.containsZ(vec3d7)) {
-            vec3d7 = null;
-        }
-
-        if (!this.containsZ(vec3d8)) {
-            vec3d8 = null;
-        }
-
-        Vec3d vec3d9 = null;
-        if (vec3d3 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d3) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d3;
-        }
-
-        if (vec3d4 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d4) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d4;
-        }
-
-        if (vec3d5 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d5) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d5;
-        }
-
-        if (vec3d6 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d6) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d6;
-        }
-
-        if (vec3d7 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d7) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d7;
-        }
-
-        if (vec3d8 != null && (vec3d9 == null || vec3d.squaredDistanceTo(vec3d8) < vec3d.squaredDistanceTo(vec3d9))) {
-            vec3d9 = vec3d8;
-        }
-
-        if (vec3d9 == null) {
-            return null;
-        }
-
-        Direction direction = null;
-        if (vec3d9 == vec3d3) {
-            direction = Direction.WEST;
-        }
-
-        if (vec3d9 == vec3d4) {
-            direction = Direction.EAST;
-        }
-
-        if (vec3d9 == vec3d5) {
-            direction = Direction.DOWN;
-        }
-
-        if (vec3d9 == vec3d6) {
-            direction = Direction.UP;
-        }
-
-        if (vec3d9 == vec3d7) {
-            direction = Direction.NORTH;
-        }
-
-        if (vec3d9 == vec3d8) {
-            direction = Direction.SOUTH;
-        }
-
-        return new HitResult(vec3d9.add(blockPos.getX(), blockPos.getY(), blockPos.getZ()), direction, blockPos);
+        return this.rayTrace(blockPos, vec3d, vec3d2, blockState.getShape());
     }
 
-    private boolean containsX(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.y >= this.minY && vec3d.y <= this.maxY && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
-    }
-
-    private boolean containsY(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.z >= this.minZ && vec3d.z <= this.maxZ;
-    }
-
-    private boolean containsZ(Vec3d vec3d) {
-        return vec3d == null ? false : vec3d.x >= this.minX && vec3d.x <= this.maxX && vec3d.y >= this.minY && vec3d.y <= this.maxY;
+    protected HitResult rayTrace(BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2, Box box) {
+        Vec3d vec3d3 = vec3d.subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        Vec3d vec3d4 = vec3d2.subtract(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        HitResult hitResult = box.clip(vec3d3, vec3d4);
+        return hitResult == null ? null : new HitResult(hitResult.facePos.add(blockPos.getX(), blockPos.getY(), blockPos.getZ()), hitResult.face, blockPos);
     }
 
     public void onExploded(World world, BlockPos blockPos, Explosion explosion) {
     }
 
+    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, ItemStack itemStack) {
+        return this.canBePlaced(world, blockPos, direction);
+    }
+
     @Environment(EnvType.CLIENT)
     public BlockLayer getRenderLayer() {
         return BlockLayer.SOLID;
-    }
-
-    public boolean canBePlaced(World world, BlockPos blockPos, Direction direction, ItemStack itemStack) {
-        return this.canBePlaced(world, blockPos, direction);
     }
 
     public boolean canBePlaced(World world, BlockPos blockPos, Direction direction) {
@@ -635,34 +548,6 @@ public class Block {
     public void updateShape(WorldView worldView, BlockPos blockPos) {
     }
 
-    public final double getMinX() {
-        return this.minX;
-    }
-
-    public final double getMaxX() {
-        return this.maxX;
-    }
-
-    public final double getMinY() {
-        return this.minY;
-    }
-
-    public final double getMaxY() {
-        return this.maxY;
-    }
-
-    public final double getMinZ() {
-        return this.minZ;
-    }
-
-    public final double getMaxZ() {
-        return this.maxZ;
-    }
-
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
-        return 0;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getColor() {
         return 16777215;
@@ -683,14 +568,18 @@ public class Block {
         return this.getColor(worldView, blockPos, 0);
     }
 
-    public boolean isSignalSource() {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return 0;
+    }
+
+    public boolean isSignalSource(BlockState blockState) {
         return false;
     }
 
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
     }
 
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 0;
     }
 
@@ -714,7 +603,7 @@ public class Block {
     }
 
     protected boolean hasSilkTouchDrops() {
-        return this.isCube() && !this.hasBlockEntity;
+        return this.defaultState().isCube() && !this.hasBlockEntity;
     }
 
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
@@ -764,17 +653,17 @@ public class Block {
         return this;
     }
 
-    public int getPistonMoveBehavior() {
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
         return this.material.getPistonMoveBehavior();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public float getAmbientOcclusionLightLevel(BlockState blockState) {
+        return blockState.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
     public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
         entity.takeFallDamage(f, 1.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public float getAmbientOcclusionLight() {
-        return this.blocksAmbientLight() ? 0.2F : 1.0F;
     }
 
     public void beforeCollision(World world, Entity entity) {
@@ -785,6 +674,11 @@ public class Block {
         return new ItemStack(Item.byBlock(this), 1, this.getDropItemMetadata(blockState));
     }
 
+    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
+        this.creativeModeTab = creativeModeTab;
+        return this;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
         list.add(new ItemStack(item));
@@ -793,11 +687,6 @@ public class Block {
     @Environment(EnvType.CLIENT)
     public CreativeModeTab getCreativeModeTab() {
         return this.creativeModeTab;
-    }
-
-    public Block setCreativeModeTab(CreativeModeTab creativeModeTab) {
-        this.creativeModeTab = creativeModeTab;
-        return this;
     }
 
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
@@ -826,21 +715,21 @@ public class Block {
         }
     }
 
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return false;
     }
 
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return 0;
-    }
-
-    protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this);
     }
 
     @Environment(EnvType.CLIENT)
     public BlockState getStateForRendering(BlockState blockState) {
         return blockState;
+    }
+
+    protected StateDefinition createStateDefinition() {
+        return new StateDefinition(this);
     }
 
     public StateDefinition stateDefinition() {
@@ -855,14 +744,14 @@ public class Block {
         return this.defaultState;
     }
 
-    @Override
-    public String toString() {
-        return "Block{" + REGISTRY.getKey(this) + "}";
-    }
-
     @Environment(EnvType.CLIENT)
     public Block.OffsetType getOffsetType() {
         return Block.OffsetType.NONE;
+    }
+
+    @Override
+    public String toString() {
+        return "Block{" + REGISTRY.getKey(this) + "}";
     }
 
     public static void init() {
@@ -1415,171 +1304,11 @@ public class Block {
         register(i, new Identifier(string), block);
     }
 
-    public enum Mirror {
-        NONE("no_mirror"),
-        LEFT_RIGHT("mirror_left_right"),
-        FRONT_BACK("mirror_front_back");
-
-        private final String key;
-        private static String[] KEYS = new String[values().length];
-
-        Mirror(String string) {
-            this.key = string;
-        }
-
-        public int apply(int i, int j) {
-            int k = j / 2;
-            int l = i > k ? i - j : i;
-            switch (this) {
-                case LEFT_RIGHT:
-                    return (j - l) % j;
-                case FRONT_BACK:
-                    return (k - l + j) % j;
-                default:
-                    return i;
-            }
-        }
-
-        public Block.Rotation rotation(Direction direction) {
-            Direction.Axis axis = direction.getAxis();
-            return (this != LEFT_RIGHT || axis != Direction.Axis.Z) && (this != FRONT_BACK || axis != Direction.Axis.X)
-                ? Block.Rotation.NONE
-                : Block.Rotation.CLOCKWISE_180;
-        }
-
-        public Direction apply(Direction direction) {
-            switch (this) {
-                case LEFT_RIGHT:
-                    if (direction == Direction.WEST) {
-                        return Direction.EAST;
-                    } else {
-                        if (direction == Direction.EAST) {
-                            return Direction.WEST;
-                        }
-
-                        return direction;
-                    }
-                case FRONT_BACK:
-                    if (direction == Direction.NORTH) {
-                        return Direction.SOUTH;
-                    } else {
-                        if (direction == Direction.SOUTH) {
-                            return Direction.NORTH;
-                        }
-
-                        return direction;
-                    }
-                default:
-                    return direction;
-            }
-        }
-
-        static {
-            int i = 0;
-
-            for (Block.Mirror mirror : values()) {
-                KEYS[i++] = mirror.key;
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public enum OffsetType {
         NONE,
         XZ,
         XYZ;
-    }
-
-    public enum Rotation {
-        NONE("rotate_0"),
-        CLOCKWISE_90("rotate_90"),
-        CLOCKWISE_180("rotate_180"),
-        COUNTERCLOCKWISE_90("rotate_270");
-
-        private final String key;
-        private static String[] KEYS = new String[values().length];
-
-        Rotation(String string) {
-            this.key = string;
-        }
-
-        public Block.Rotation apply(Block.Rotation rotation) {
-            switch (rotation) {
-                case CLOCKWISE_180:
-                    switch (this) {
-                        case NONE:
-                            return CLOCKWISE_180;
-                        case CLOCKWISE_90:
-                            return COUNTERCLOCKWISE_90;
-                        case CLOCKWISE_180:
-                            return NONE;
-                        case COUNTERCLOCKWISE_90:
-                            return CLOCKWISE_90;
-                    }
-                case COUNTERCLOCKWISE_90:
-                    switch (this) {
-                        case NONE:
-                            return COUNTERCLOCKWISE_90;
-                        case CLOCKWISE_90:
-                            return NONE;
-                        case CLOCKWISE_180:
-                            return CLOCKWISE_90;
-                        case COUNTERCLOCKWISE_90:
-                            return CLOCKWISE_180;
-                    }
-                case CLOCKWISE_90:
-                    switch (this) {
-                        case NONE:
-                            return CLOCKWISE_90;
-                        case CLOCKWISE_90:
-                            return CLOCKWISE_180;
-                        case CLOCKWISE_180:
-                            return COUNTERCLOCKWISE_90;
-                        case COUNTERCLOCKWISE_90:
-                            return NONE;
-                    }
-                default:
-                    return this;
-            }
-        }
-
-        public Direction apply(Direction direction) {
-            if (direction.getAxis() == Direction.Axis.Y) {
-                return direction;
-            }
-
-            switch (this) {
-                case CLOCKWISE_90:
-                    return direction.clockwiseY();
-                case CLOCKWISE_180:
-                    return direction.getOpposite();
-                case COUNTERCLOCKWISE_90:
-                    return direction.counterClockwiseY();
-                default:
-                    return direction;
-            }
-        }
-
-        public int apply(int i, int j) {
-            switch (this) {
-                case CLOCKWISE_90:
-                    return (i + j / 4) % j;
-                case CLOCKWISE_180:
-                    return (i + j / 2) % j;
-                case COUNTERCLOCKWISE_90:
-                    return (i + j * 3 / 4) % j;
-                default:
-                    return i;
-            }
-        }
-
-        static {
-            int i = 0;
-
-            for (Block.Rotation rotation : values()) {
-                KEYS[i++] = rotation.key;
-            }
-        }
     }
 
     public static class Sounds {

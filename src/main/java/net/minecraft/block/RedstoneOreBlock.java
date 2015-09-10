@@ -102,7 +102,7 @@ public class RedstoneOreBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (this.lit) {
             this.addParticles(world, blockPos);
         }
@@ -116,27 +116,27 @@ public class RedstoneOreBlock extends Block {
             double e = blockPos.getX() + random.nextFloat();
             double f = blockPos.getY() + random.nextFloat();
             double g = blockPos.getZ() + random.nextFloat();
-            if (i == 0 && !world.getBlockState(blockPos.up()).getBlock().isSolidRender()) {
+            if (i == 0 && !world.getBlockState(blockPos.up()).isSolidRender()) {
                 f = blockPos.getY() + d + 1.0;
             }
 
-            if (i == 1 && !world.getBlockState(blockPos.down()).getBlock().isSolidRender()) {
+            if (i == 1 && !world.getBlockState(blockPos.down()).isSolidRender()) {
                 f = blockPos.getY() - d;
             }
 
-            if (i == 2 && !world.getBlockState(blockPos.south()).getBlock().isSolidRender()) {
+            if (i == 2 && !world.getBlockState(blockPos.south()).isSolidRender()) {
                 g = blockPos.getZ() + d + 1.0;
             }
 
-            if (i == 3 && !world.getBlockState(blockPos.north()).getBlock().isSolidRender()) {
+            if (i == 3 && !world.getBlockState(blockPos.north()).isSolidRender()) {
                 g = blockPos.getZ() - d;
             }
 
-            if (i == 4 && !world.getBlockState(blockPos.east()).getBlock().isSolidRender()) {
+            if (i == 4 && !world.getBlockState(blockPos.east()).isSolidRender()) {
                 e = blockPos.getX() + d + 1.0;
             }
 
-            if (i == 5 && !world.getBlockState(blockPos.west()).getBlock().isSolidRender()) {
+            if (i == 5 && !world.getBlockState(blockPos.west()).isSolidRender()) {
                 e = blockPos.getX() - d;
             }
 

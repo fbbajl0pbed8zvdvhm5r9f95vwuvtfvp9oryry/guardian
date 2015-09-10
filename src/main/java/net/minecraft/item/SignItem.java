@@ -31,7 +31,7 @@ public class SignItem extends Item {
         float g,
         float h
     ) {
-        if (direction != Direction.DOWN && world.getBlockState(blockPos).getBlock().getMaterial().isSolid()) {
+        if (direction != Direction.DOWN && world.getBlockState(blockPos).getMaterial().isSolid()) {
             blockPos = blockPos.offset(direction);
             if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.STANDING_SIGN.canBePlaced(world, blockPos)) {
                 return InteractionResult.FAIL;

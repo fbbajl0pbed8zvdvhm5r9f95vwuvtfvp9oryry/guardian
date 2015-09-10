@@ -55,7 +55,7 @@ public class ShovelItem extends ToolItem {
 
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR && block == Blocks.GRASS) {
+        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getMaterial() == Material.AIR && block == Blocks.GRASS) {
             BlockState blockState2 = Blocks.GRASS_PATH.defaultState();
             Block block2 = blockState2.getBlock();
             world.playSound(

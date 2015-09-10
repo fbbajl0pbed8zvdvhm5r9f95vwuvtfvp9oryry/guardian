@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
@@ -58,9 +59,10 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     private int[] skullCooldowns = new int[2];
     private int[] chargedSkullCooldowns = new int[2];
     private int blockBreakingCooldown;
-    private final ServerBossEvent bossBar = new ServerBossEvent(
-        this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS, true, false
-    );
+    private final ServerBossEvent bossBar = (ServerBossEvent)new ServerBossEvent(
+            this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS
+        )
+        .setHasScreenEffects(true);
     private static final Predicate<Entity> UNDEAD_FILTER = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return entity instanceof LivingEntity && ((LivingEntity)entity).getMobType() != MobType.UNDEAD;
@@ -317,8 +319,9 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                                 int t = m + r;
                                 int u = o + q;
                                 BlockPos blockPos = new BlockPos(s, t, u);
-                                Block block = this.world.getBlockState(blockPos).getBlock();
-                                if (block.getMaterial() != Material.AIR && canDestroy(block)) {
+                                BlockState blockState = this.world.getBlockState(blockPos);
+                                Block block = blockState.getBlock();
+                                if (blockState.getMaterial() != Material.AIR && canDestroy(block)) {
                                     bl = this.world.breakBlock(blockPos, true) || bl;
                                 }
                             }

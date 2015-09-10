@@ -60,12 +60,8 @@ public class StainedGlassPaneBlock extends PaneBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return blockState.set(NORTH, blockState.get(SOUTH))
                     .set(EAST, blockState.get(WEST))
@@ -87,18 +83,14 @@ public class StainedGlassPaneBlock extends PaneBlock {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
             case FRONT_BACK:
                 return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(blockState, blockMirror);
         }
     }
 

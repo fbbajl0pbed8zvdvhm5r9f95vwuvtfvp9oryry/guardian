@@ -1,7 +1,7 @@
 package net.minecraft.world.gen.structure;
 
 import java.util.Random;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -63,17 +63,17 @@ public class EndCityStructure extends StructureFeature {
         }
 
         private void generatePieces(World world, TheEndChunkGenerator theEndChunkGenerator, Random random, int i, int j) {
-            Block.Rotation rotation = Block.Rotation.values()[random.nextInt(Block.Rotation.values().length)];
+            BlockRotation blockRotation = BlockRotation.values()[random.nextInt(BlockRotation.values().length)];
             BlockStateStorage blockStateStorage = new BlockStateStorage();
             theEndChunkGenerator.buildTerrain(i, j, blockStateStorage);
             int k = 5;
             int l = 5;
-            if (rotation == Block.Rotation.CLOCKWISE_90) {
+            if (blockRotation == BlockRotation.CLOCKWISE_90) {
                 k = -5;
-            } else if (rotation == Block.Rotation.CLOCKWISE_180) {
+            } else if (blockRotation == BlockRotation.CLOCKWISE_180) {
                 k = -5;
                 l = -5;
-            } else if (rotation == Block.Rotation.COUNTERCLOCKWISE_90) {
+            } else if (blockRotation == BlockRotation.COUNTERCLOCKWISE_90) {
                 l = -5;
             }
 
@@ -86,7 +86,7 @@ public class EndCityStructure extends StructureFeature {
                 this.valid = false;
             } else {
                 BlockPos blockPos = new BlockPos(i * 16 + 8, q, j * 16 + 8);
-                EndCityPieces.startHouseTower(blockPos, rotation, this.pieces, random);
+                EndCityPieces.startHouseTower(blockPos, blockRotation, this.pieces, random);
                 this.findBounds();
                 this.valid = true;
             }

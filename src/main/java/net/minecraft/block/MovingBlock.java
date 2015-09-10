@@ -69,12 +69,12 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -116,7 +116,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
+    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
         return null;
     }
 
@@ -128,7 +128,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
         if (movingBlockEntity == null) {
             return null;
@@ -148,7 +148,7 @@ public class MovingBlock extends BlockWithBlockEntity {
         if (movingBlockEntity != null) {
             BlockState blockState = movingBlockEntity.getMovedState();
             Block block = blockState.getBlock();
-            if (block == this || block.getMaterial() == Material.AIR) {
+            if (block == this || blockState.getMaterial() == Material.AIR) {
                 return;
             }
 
@@ -170,13 +170,14 @@ public class MovingBlock extends BlockWithBlockEntity {
             double i;
             double j;
             try {
-                block.updateShape(worldView, blockPos);
-                d = block.getMinX();
-                e = block.getMinY();
-                g = block.getMinZ();
-                h = block.getMaxX();
-                i = block.getMaxY();
-                j = block.getMaxZ();
+                blockState.getBlock().updateShape(worldView, blockPos);
+                Box box = blockState.getShape();
+                d = box.minX;
+                e = box.minY;
+                g = box.minZ;
+                h = box.maxX;
+                i = box.maxY;
+                j = box.maxZ;
             } catch (RuntimeException runtimeException) {
                 d = 0.0;
                 e = 0.0;
@@ -186,18 +187,21 @@ public class MovingBlock extends BlockWithBlockEntity {
                 j = 1.0;
             }
 
-            this.minX = d - direction.getOffsetX() * f;
-            this.minY = e - direction.getOffsetY() * f;
-            this.minZ = g - direction.getOffsetZ() * f;
-            this.maxX = h - direction.getOffsetX() * f;
-            this.maxY = i - direction.getOffsetY() * f;
-            this.maxZ = j - direction.getOffsetZ() * f;
+            Box box2 = new Box(
+                d - direction.getOffsetX() * f,
+                e - direction.getOffsetY() * f,
+                g - direction.getOffsetZ() * f,
+                h - direction.getOffsetX() * f,
+                i - direction.getOffsetY() * f,
+                j - direction.getOffsetZ() * f
+            );
+            this.setShape(box2);
         }
     }
 
     public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState, float f, Direction direction) {
-        if (blockState.getBlock() != this && blockState.getBlock().getMaterial() != Material.AIR) {
-            Box box = blockState.getBlock().getCollisionShape(world, blockPos, blockState);
+        if (blockState.getBlock() != this && blockState.getMaterial() != Material.AIR) {
+            Box box = blockState.getCollisionShape(world, blockPos);
             if (box == null) {
                 return null;
             }
@@ -250,13 +254,13 @@ public class MovingBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

@@ -293,7 +293,7 @@ public class ShulkerBulletEntity extends Entity {
             ((ServerWorld)this.world).addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
             this.playSound("mob.irongolem.hit", 1.0F, 1.0F);
         } else {
-            boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner), 4.0F);
+            boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner).setProjectile(), 4.0F);
             if (bl) {
                 this.damageEntity(this.owner, hitResult.entity);
                 if (hitResult.entity instanceof LivingEntity) {

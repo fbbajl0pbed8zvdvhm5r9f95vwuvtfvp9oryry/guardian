@@ -185,7 +185,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
                     for (int l = 255; l > (blockPos2 == null ? 0 : blockPos2.getY()); l--) {
                         BlockPos blockPos3 = new BlockPos(blockPos.getX() + j, l, blockPos.getZ() + k);
                         BlockState blockState = world.getBlockState(blockPos3);
-                        if (blockState.getBlock().blocksAmbientLight() && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
+                        if (blockState.blocksAmbientLight() && (bl || blockState.getBlock() != Blocks.BEDROCK)) {
                             blockPos2 = blockPos3;
                             break;
                         }
@@ -211,8 +211,8 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
         for (BlockPos blockPos4 : BlockPos.iterateRegion(blockPos, blockPos2)) {
             BlockState blockState = worldChunk.getBlockState(blockPos4);
             if (blockState.getBlock() == Blocks.END_STONE
-                && !worldChunk.getBlock(blockPos4.up(1)).blocksAmbientLight()
-                && !worldChunk.getBlock(blockPos4.up(2)).blocksAmbientLight()) {
+                && !worldChunk.getBlockState(blockPos4.up(1)).blocksAmbientLight()
+                && !worldChunk.getBlockState(blockPos4.up(2)).blocksAmbientLight()) {
                 double e = blockPos4.squaredDistanceToCenter(0.0, 0.0, 0.0);
                 if (blockPos3 == null || e < d) {
                     blockPos3 = blockPos4;
@@ -238,7 +238,7 @@ public class EndGatewayBlockEntity extends BlockEntity implements Tickable {
 
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderFace(Direction direction) {
-        return this.getBlock().shouldRenderFace(this.world, this.getPos(), direction);
+        return this.getBlock().defaultState().shouldRenderFace(this.world, this.getPos(), direction);
     }
 
     @Environment(EnvType.CLIENT)

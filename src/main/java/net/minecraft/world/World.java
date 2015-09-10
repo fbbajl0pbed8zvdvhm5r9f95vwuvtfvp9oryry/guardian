@@ -153,14 +153,14 @@ public abstract class World implements WorldView {
         this.setSpawnPoint(new BlockPos(8, 64, 8));
     }
 
-    public Block getSurfaceBlock(BlockPos blockPos) {
+    public BlockState getTopBlockState(BlockPos blockPos) {
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), this.getSeaLevel(), blockPos.getZ());
 
         while (!this.isAir(blockPos2.up())) {
             blockPos2 = blockPos2.up();
         }
 
-        return this.getBlockState(blockPos2).getBlock();
+        return this.getBlockState(blockPos2);
     }
 
     private boolean contains(BlockPos blockPos) {
@@ -174,7 +174,7 @@ public abstract class World implements WorldView {
 
     @Override
     public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR;
+        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
     }
 
     public boolean isChunkLoaded(BlockPos blockPos) {
@@ -232,9 +232,7 @@ public abstract class World implements WorldView {
         }
     }
 
-    protected boolean isChunkLoadedAt(int i, int j, boolean bl) {
-        return this.chunkSource.hasChunk(i, j) && (bl || !this.chunkSource.getChunk(i, j).isEmpty());
-    }
+    protected abstract boolean isChunkLoadedAt(int i, int j, boolean bl);
 
     public WorldChunk getChunk(BlockPos blockPos) {
         return this.getChunkAt(blockPos.getX() >> 4, blockPos.getZ() >> 4);
@@ -260,8 +258,7 @@ public abstract class World implements WorldView {
             return false;
         }
 
-        Block block2 = blockState2.getBlock();
-        if (block.getOpacity() != block2.getOpacity() || block.getLight() != block2.getLight()) {
+        if (blockState.getOpacity() != blockState2.getOpacity() || blockState.getLight() != blockState2.getLight()) {
             this.profiler.push("checkLight");
             this.checkLight(blockPos);
             this.profiler.pop();
@@ -273,7 +270,7 @@ public abstract class World implements WorldView {
 
         if (!this.isClient && (i & 1) != 0) {
             this.onBlockChanged(blockPos, blockState2.getBlock());
-            if (block.isAnalogSignalSource()) {
+            if (blockState.isAnalogSignalSource()) {
                 this.updateNeighborComparators(blockPos, block);
             }
         }
@@ -288,7 +285,7 @@ public abstract class World implements WorldView {
     public boolean breakBlock(BlockPos blockPos, boolean bl) {
         BlockState blockState = this.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block.getMaterial() == Material.AIR) {
+        if (blockState.getMaterial() == Material.AIR) {
             return false;
         }
 
@@ -420,8 +417,8 @@ public abstract class World implements WorldView {
         }
 
         for (BlockPos var4 = blockPos2.down(); var4.getY() > blockPos.getY(); var4 = var4.down()) {
-            Block block = this.getBlockState(var4).getBlock();
-            if (block.getOpacity() > 0 && !block.getMaterial().isLiquid()) {
+            BlockState blockState = this.getBlockState(var4);
+            if (blockState.getOpacity() > 0 && !blockState.getMaterial().isLiquid()) {
                 return false;
             }
         }
@@ -450,7 +447,7 @@ public abstract class World implements WorldView {
             return 15;
         }
 
-        if (bl && this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+        if (bl && this.getBlockState(blockPos).usesNeighborLight()) {
             int i = this.getRawBrightness(blockPos.up(), false);
             int j = this.getRawBrightness(blockPos.east(), false);
             int k = this.getRawBrightness(blockPos.west(), false);
@@ -550,7 +547,7 @@ public abstract class World implements WorldView {
             return lightType.defaultValue;
         }
 
-        if (this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+        if (this.getBlockState(blockPos).usesNeighborLight()) {
             int i = this.getLight(lightType, blockPos.up());
             int j = this.getLight(lightType, blockPos.east());
             int k = this.getLight(lightType, blockPos.west());
@@ -648,8 +645,8 @@ public abstract class World implements WorldView {
             BlockPos blockPos = new BlockPos(l, m, n);
             BlockState blockState = this.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if ((!bl2 || block.getCollisionShape(this, blockPos, blockState) != null) && block.canRayTrace(blockState, bl)) {
-                HitResult hitResult = block.rayTrace(this, blockPos, vec3d, vec3d2);
+            if ((!bl2 || blockState.getCollisionShape(this, blockPos) != null) && block.canRayTrace(blockState, bl)) {
+                HitResult hitResult = blockState.rayTrace(this, blockPos, vec3d, vec3d2);
                 if (hitResult != null) {
                     return hitResult;
                 }
@@ -745,9 +742,9 @@ public abstract class World implements WorldView {
                 blockPos = new BlockPos(l, m, n);
                 BlockState blockState2 = this.getBlockState(blockPos);
                 Block block2 = blockState2.getBlock();
-                if (!bl2 || block2.getCollisionShape(this, blockPos, blockState2) != null) {
+                if (!bl2 || blockState2.getCollisionShape(this, blockPos) != null || blockState2.getMaterial() == Material.PORTAL) {
                     if (block2.canRayTrace(blockState2, bl)) {
-                        HitResult hitResult3 = block2.rayTrace(this, blockPos, vec3d, vec3d2);
+                        HitResult hitResult3 = blockState2.rayTrace(this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
                             return hitResult3;
                         }
@@ -921,7 +918,7 @@ public abstract class World implements WorldView {
                             blockState2 = this.getBlockState(pooledMutable);
                         }
 
-                        blockState2.getBlock().addCollisions(this, pooledMutable, blockState2, box, list, entity);
+                        blockState2.addCollisions(this, pooledMutable, box, list, entity);
                     }
                 }
             }
@@ -993,7 +990,7 @@ public abstract class World implements WorldView {
                             blockState2 = Blocks.BEDROCK.defaultState();
                         }
 
-                        blockState2.getBlock().addCollisions(this, pooledMutable, blockState2, box, list, null);
+                        blockState2.addCollisions(this, pooledMutable, box, list, null);
                     }
                 }
             }
@@ -1142,7 +1139,7 @@ public abstract class World implements WorldView {
 
         while (blockPos2.getY() >= 0) {
             BlockPos blockPos3 = blockPos2.down();
-            Material material = worldChunk.getBlock(blockPos3).getMaterial();
+            Material material = worldChunk.getBlockState(blockPos3).getMaterial();
             if (material.blocksMovement() && material != Material.LEAVES) {
                 break;
             }
@@ -1443,8 +1440,8 @@ public abstract class World implements WorldView {
         for (int o = i; o <= j; o++) {
             for (int p = k; p <= l; p++) {
                 for (int q = m; q <= n; q++) {
-                    Block block = this.getBlockState(pooledMutable.m_3506749(o, p, q)).getBlock();
-                    if (block.getMaterial() != Material.AIR) {
+                    BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
+                    if (blockState.getMaterial() != Material.AIR) {
                         pooledMutable.release();
                         return true;
                     }
@@ -1468,8 +1465,8 @@ public abstract class World implements WorldView {
         for (int o = i; o <= j; o++) {
             for (int p = k; p <= l; p++) {
                 for (int q = m; q <= n; q++) {
-                    Block block = this.getBlockState(pooledMutable.m_3506749(o, p, q)).getBlock();
-                    if (block.getMaterial().isLiquid()) {
+                    BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
+                    if (blockState.getMaterial().isLiquid()) {
                         pooledMutable.release();
                         return true;
                     }
@@ -1530,7 +1527,7 @@ public abstract class World implements WorldView {
                     pooledMutable.m_3506749(o, p, q);
                     BlockState blockState = this.getBlockState(pooledMutable);
                     Block block = blockState.getBlock();
-                    if (block.getMaterial() == material) {
+                    if (blockState.getMaterial() == material) {
                         double d = p + 1 - LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL));
                         if (l >= d) {
                             bl = true;
@@ -1565,7 +1562,7 @@ public abstract class World implements WorldView {
         for (int o = i; o < j; o++) {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
-                    if (this.getBlockState(pooledMutable.m_3506749(o, p, q)).getBlock().getMaterial() == material) {
+                    if (this.getBlockState(pooledMutable.m_3506749(o, p, q)).getMaterial() == material) {
                         pooledMutable.release();
                         return true;
                     }
@@ -1590,8 +1587,7 @@ public abstract class World implements WorldView {
             for (int p = k; p < l; p++) {
                 for (int q = m; q < n; q++) {
                     BlockState blockState = this.getBlockState(pooledMutable.m_3506749(o, p, q));
-                    Block block = blockState.getBlock();
-                    if (block.getMaterial() == material) {
+                    if (blockState.getMaterial() == material) {
                         int r = blockState.get(LiquidBlock.LEVEL);
                         double d = p + 1;
                         if (r < 8) {
@@ -1752,38 +1748,40 @@ public abstract class World implements WorldView {
 
     public boolean isFullCube(BlockPos blockPos) {
         BlockState blockState = this.getBlockState(blockPos);
-        Box box = blockState.getBlock().getCollisionShape(this, blockPos, blockState);
+        Box box = blockState.getCollisionShape(this, blockPos);
         return box != null && box.getAverageSideLength() >= 1.0;
     }
 
     public static boolean hasSolidTop(WorldView worldView, BlockPos blockPos) {
         BlockState blockState = worldView.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block.getMaterial().isSolidBlocking() && block.isCube()) {
-            return true;
-        } else if (block instanceof StairsBlock) {
-            return blockState.get(StairsBlock.HALF) == StairsBlock.Half.TOP;
-        } else if (block instanceof SlabBlock) {
-            return blockState.get(SlabBlock.HALF) == SlabBlock.Half.TOP;
-        } else if (block instanceof HopperBlock) {
+        if (blockState.getMaterial().isSolidBlocking() && blockState.isCube()) {
             return true;
         } else {
-            return block instanceof SnowLayerBlock ? blockState.get(SnowLayerBlock.LAYERS) == 7 : false;
+            Block block = blockState.getBlock();
+            if (block instanceof StairsBlock) {
+                return blockState.get(StairsBlock.HALF) == StairsBlock.Half.TOP;
+            } else if (block instanceof SlabBlock) {
+                return blockState.get(SlabBlock.HALF) == SlabBlock.Half.TOP;
+            } else if (block instanceof HopperBlock) {
+                return true;
+            } else {
+                return block instanceof SnowLayerBlock ? blockState.get(SnowLayerBlock.LAYERS) == 7 : false;
+            }
         }
     }
 
     public boolean isSolidBlockingCube(BlockPos blockPos, boolean bl) {
         if (!this.contains(blockPos)) {
             return bl;
+        } else {
+            WorldChunk worldChunk = this.chunkSource.getLoadedChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+            if (worldChunk != null && !worldChunk.isEmpty()) {
+                BlockState blockState = this.getBlockState(blockPos);
+                return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
+            } else {
+                return bl;
+            }
         }
-
-        WorldChunk worldChunk = this.chunkSource.getChunk(blockPos);
-        if (worldChunk.isEmpty()) {
-            return bl;
-        }
-
-        Block block = this.getBlockState(blockPos).getBlock();
-        return block.getMaterial().isSolidBlocking() && block.isCube();
     }
 
     public void initAmbientDarkness() {
@@ -1920,7 +1918,7 @@ public abstract class World implements WorldView {
     }
 
     private boolean isWater(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.WATER;
+        return this.getBlockState(blockPos).getMaterial() == Material.WATER;
     }
 
     public boolean canSnowFall(BlockPos blockPos, boolean bl) {
@@ -1935,8 +1933,8 @@ public abstract class World implements WorldView {
         }
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256 && this.getLight(LightType.BLOCK, blockPos) < 10) {
-            Block block = this.getBlockState(blockPos).getBlock();
-            if (block.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, blockPos)) {
+            BlockState blockState = this.getBlockState(blockPos);
+            if (blockState.getMaterial() == Material.AIR && Blocks.SNOW_LAYER.canBePlaced(this, blockPos)) {
                 return true;
             }
         }
@@ -1958,10 +1956,10 @@ public abstract class World implements WorldView {
             return 15;
         }
 
-        Block block = this.getBlockState(blockPos).getBlock();
-        int i = lightType == LightType.SKY ? 0 : block.getLight();
-        int j = block.getOpacity();
-        if (j >= 15 && block.getLight() > 0) {
+        BlockState blockState = this.getBlockState(blockPos);
+        int i = lightType == LightType.SKY ? 0 : blockState.getLight();
+        int j = blockState.getOpacity();
+        if (j >= 15 && blockState.getLight() > 0) {
             j = 1;
         }
 
@@ -2035,7 +2033,7 @@ public abstract class World implements WorldView {
                                 int bb = r + direction.getOffsetY();
                                 int cb = s + direction.getOffsetZ();
                                 pooledMutable.m_3506749(ab, bb, cb);
-                                int db = Math.max(1, this.getBlockState(pooledMutable).getBlock().getOpacity());
+                                int db = Math.max(1, this.getBlockState(pooledMutable).getOpacity());
                                 u = this.getLight(lightType, pooledMutable);
                                 if (u == t - db && j < this.lightPropagation.length) {
                                     this.lightPropagation[j++] = ab - m + 32 | bb - n + 32 << 6 | cb - o + 32 << 12 | t - db << 18;
@@ -2241,14 +2239,14 @@ public abstract class World implements WorldView {
     }
 
     public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, Entity entity, ItemStack itemStack) {
-        Block block2 = this.getBlockState(blockPos).getBlock();
-        Box box = bl ? null : block.getCollisionShape(this, blockPos, block.defaultState());
+        BlockState blockState = this.getBlockState(blockPos);
+        Box box = bl ? null : block.defaultState().getCollisionShape(this, blockPos);
         if (box != null && !this.isUnobstructed(box, entity)) {
             return false;
         } else {
-            return block2.getMaterial() == Material.DECORATION && block == Blocks.ANVIL
+            return blockState.getMaterial() == Material.DECORATION && block == Blocks.ANVIL
                 ? true
-                : block2.getMaterial().isReplaceable() && block.canBePlaced(this, blockPos, direction, itemStack);
+                : blockState.getMaterial().isReplaceable() && block.canBePlaced(this, blockPos, direction, itemStack);
         }
     }
 
@@ -2262,8 +2260,7 @@ public abstract class World implements WorldView {
 
     @Override
     public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        BlockState blockState = this.getBlockState(blockPos);
-        return blockState.getBlock().getDirectSignal(this, blockPos, blockState, direction);
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
     }
 
     @Override
@@ -2308,8 +2305,7 @@ public abstract class World implements WorldView {
 
     public int getSignal(BlockPos blockPos, Direction direction) {
         BlockState blockState = this.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        return block.isSolid() ? this.getDirectNeighborSignal(blockPos) : block.getSignal(this, blockPos, blockState, direction);
+        return blockState.isSolid() ? this.getDirectNeighborSignal(blockPos) : blockState.getSignal(this, blockPos, direction);
     }
 
     public boolean hasNeighborSignal(BlockPos blockPos) {
@@ -2645,8 +2641,15 @@ public abstract class World implements WorldView {
         return this.random;
     }
 
-    public BlockPos findNearestStructure(String string, BlockPos blockPos) {
-        return this.getChunkSource().findNearestStructure(this, string, blockPos);
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
     }
 
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
@@ -2672,17 +2675,6 @@ public abstract class World implements WorldView {
         return crashReportCategory;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -2698,12 +2690,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
-    }
-
     public Scoreboard getScoreboard() {
         return this.scoreboard;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
@@ -2711,12 +2703,12 @@ public abstract class World implements WorldView {
             BlockPos blockPos2 = blockPos.offset(direction);
             if (this.isChunkLoaded(blockPos2)) {
                 BlockState blockState = this.getBlockState(blockPos2);
-                if (Blocks.COMPARATOR.isSameDiode(blockState.getBlock())) {
+                if (Blocks.COMPARATOR.isSameDiode(blockState)) {
                     blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
-                } else if (blockState.getBlock().isSolid()) {
+                } else if (blockState.isSolid()) {
                     blockPos2 = blockPos2.offset(direction);
                     blockState = this.getBlockState(blockPos2);
-                    if (Blocks.COMPARATOR.isSameDiode(blockState.getBlock())) {
+                    if (Blocks.COMPARATOR.isSameDiode(blockState)) {
                         blockState.getBlock().neighborChanged(this, blockPos2, blockState, block);
                     }
                 }
@@ -2747,17 +2739,13 @@ public abstract class World implements WorldView {
         this.ambientDarkness = i;
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getLightningCooldown() {
-        return this.lightningCooldown;
-    }
-
     public void setLightningCooldown(int i) {
         this.lightningCooldown = i;
     }
 
-    public boolean isSearchingSpawnPoint() {
-        return this.searchingSpawnPoint;
+    @Environment(EnvType.CLIENT)
+    public int getLightningCooldown() {
+        return this.lightningCooldown;
     }
 
     public SavedVillageData getVillages() {

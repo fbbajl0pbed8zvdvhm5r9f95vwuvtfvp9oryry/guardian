@@ -32,26 +32,26 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         float f = 0.0625F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, f, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, f, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.DOWN ? super.shouldRenderFace(worldView, blockPos, direction) : false;
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.DOWN ? super.shouldRenderFace(blockState, worldView, blockPos, direction) : false;
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -74,7 +74,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         double d = blockPos.getX() + random.nextFloat();
         double e = blockPos.getY() + 0.8F;
         double f = blockPos.getZ() + random.nextFloat();

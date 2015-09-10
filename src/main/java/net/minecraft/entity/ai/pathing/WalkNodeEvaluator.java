@@ -163,11 +163,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                     mutable.set(o, p, q);
                     BlockState blockState = worldView.getBlockState(mutable);
                     Block block = blockState.getBlock();
-                    if (block.getMaterial() != Material.AIR) {
+                    Material material = blockState.getMaterial();
+                    if (material != Material.AIR) {
                         if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
                             bl4 = true;
                         } else if (block != Blocks.FLOWING_WATER && block != Blocks.WATER) {
-                            if (!bl3 && block instanceof DoorBlock && block.getMaterial() == Material.WOOD) {
+                            if (!bl3 && block instanceof DoorBlock && material == Material.WOOD) {
                                 return PathBlockingType.BLOCKED;
                             }
                         } else {
@@ -183,9 +184,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 && !(worldView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return PathBlockingType.FENCE;
                             }
-                        } else if (!block.canWalkThrough(worldView, mutable) && (!bl2 || !(block instanceof DoorBlock) || block.getMaterial() != Material.WOOD)
-                            )
-                         {
+                        } else if (!block.canWalkThrough(worldView, mutable) && (!bl2 || !(block instanceof DoorBlock) || material != Material.WOOD)) {
                             if (block instanceof FenceBlock || block instanceof FenceGateBlock || block instanceof WallBlock) {
                                 return PathBlockingType.FENCE;
                             }
@@ -194,7 +193,6 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 return PathBlockingType.TRAPDOOR;
                             }
 
-                            Material material = block.getMaterial();
                             if (material != Material.LAVA) {
                                 return PathBlockingType.BLOCKED;
                             }

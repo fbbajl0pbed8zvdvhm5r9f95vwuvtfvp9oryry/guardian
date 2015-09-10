@@ -68,7 +68,7 @@ public class FallingBlockEntity extends Entity {
     @Override
     public void tick() {
         Block block = this.state.getBlock();
-        if (block.getMaterial() == Material.AIR) {
+        if (this.state.getMaterial() == Material.AIR) {
             this.remove();
         } else {
             this.lastX = this.x;
@@ -209,7 +209,7 @@ public class FallingBlockEntity extends Entity {
             this.nbt = nbtCompound.getCompound("TileEntityData");
         }
 
-        if (block == null || block.getMaterial() == Material.AIR) {
+        if (block == null || block.defaultState().getMaterial() == Material.AIR) {
             this.state = Blocks.SAND.defaultState();
         }
     }

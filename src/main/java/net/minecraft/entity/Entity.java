@@ -11,6 +11,8 @@ import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FenceBlock;
 import net.minecraft.block.FenceGateBlock;
@@ -19,6 +21,7 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.ProtectionEnchantment;
 import net.minecraft.entity.damage.DamageSource;
@@ -559,23 +562,23 @@ public abstract class Entity implements CommandSource {
                     fb = list2.get(gb).intersectY(box5, fb);
                 }
 
-                Box var78 = box5.moved(0.0, fb, 0.0);
+                Box var80 = box5.moved(0.0, fb, 0.0);
                 double ib = d;
                 int jb = 0;
 
                 for (int kb = list2.size(); jb < kb; jb++) {
-                    ib = list2.get(jb).intersectX(var78, ib);
+                    ib = list2.get(jb).intersectX(var80, ib);
                 }
 
-                Box var79 = var78.moved(ib, 0.0, 0.0);
+                Box var81 = var80.moved(ib, 0.0, 0.0);
                 double lb = f;
                 int mb = 0;
 
                 for (int nb = list2.size(); mb < nb; mb++) {
-                    lb = list2.get(mb).intersectZ(var79, lb);
+                    lb = list2.get(mb).intersectZ(var81, lb);
                 }
 
-                Box var80 = var79.moved(0.0, 0.0, lb);
+                Box var82 = var81.moved(0.0, 0.0, lb);
                 double ob = z * z + cb * cb;
                 double pb = ib * ib + lb * lb;
                 if (ob > pb) {
@@ -587,7 +590,7 @@ public abstract class Entity implements CommandSource {
                     d = ib;
                     f = lb;
                     e = -fb;
-                    this.setShape(var80);
+                    this.setShape(var82);
                 }
 
                 int qb = 0;
@@ -616,8 +619,9 @@ public abstract class Entity implements CommandSource {
             int tb = MathHelper.floor(this.y - 0.2F);
             int ub = MathHelper.floor(this.z);
             BlockPos blockPos = new BlockPos(p, tb, ub);
-            Block block = this.world.getBlockState(blockPos).getBlock();
-            if (block.getMaterial() == Material.AIR) {
+            BlockState blockState = this.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (blockState.getMaterial() == Material.AIR) {
                 Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
                 if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
                     block = block2;
@@ -652,7 +656,7 @@ public abstract class Entity implements CommandSource {
 
                 this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(vb * vb + xb * xb) * 0.6);
                 this.distanceMoved = (float)(this.distanceMoved + MathHelper.sqrt(vb * vb + wb * wb + xb * xb) * 0.6);
-                if (this.distanceMoved > this.blocksWalkedOn && block.getMaterial() != Material.AIR) {
+                if (this.distanceMoved > this.blocksWalkedOn && blockState.getMaterial() != Material.AIR) {
                     this.blocksWalkedOn = (int)this.distanceMoved + 1;
                     if (this.isInWater()) {
                         float yb = MathHelper.sqrt(
@@ -746,7 +750,7 @@ public abstract class Entity implements CommandSource {
         if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
             sounds = Blocks.SNOW_LAYER.sounds;
             this.playSound(sounds.getStepping(), sounds.getVolume() * 0.15F, sounds.getPitch());
-        } else if (!block.getMaterial().isLiquid()) {
+        } else if (!block.defaultState().getMaterial().isLiquid()) {
             this.playSound(sounds.getStepping(), sounds.getVolume() * 0.15F, sounds.getPitch());
         }
     }
@@ -883,8 +887,7 @@ public abstract class Entity implements CommandSource {
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block.getRenderType() != -1) {
+        if (blockState.getRenderType() != RenderType.INVISIBLE) {
             this.world
                 .addParticle(
                     ParticleType.BLOCK_CRACK,
@@ -907,8 +910,7 @@ public abstract class Entity implements CommandSource {
         double d = this.y + this.getEyeHeight();
         BlockPos blockPos = new BlockPos(this.x, d, this.z);
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block.getMaterial() == material) {
+        if (blockState.getMaterial() == material) {
             float f = LiquidBlock.getHeightLoss(blockState.getBlock().getMetadataFromState(blockState)) - 0.11111111F;
             float g = blockPos.getY() + 1 - f;
             boolean bl = d < g;
@@ -2115,9 +2117,9 @@ public abstract class Entity implements CommandSource {
     public void stopTrackedBy(ServerPlayerEntity serverPlayerEntity) {
     }
 
-    public float rotate(Block.Rotation rotation) {
+    public float rotate(BlockRotation blockRotation) {
         float f = MathHelper.wrapDegrees(this.yaw);
-        switch (rotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return f + 180.0F;
             case COUNTERCLOCKWISE_90:
@@ -2129,9 +2131,9 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public float mirror(Block.Mirror mirror) {
+    public float mirror(BlockMirror blockMirror) {
         float f = MathHelper.wrapDegrees(this.yaw);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return -f;
             case FRONT_BACK:

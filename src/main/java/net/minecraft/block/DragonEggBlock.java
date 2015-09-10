@@ -11,6 +11,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -19,7 +20,7 @@ import net.minecraft.world.WorldView;
 public class DragonEggBlock extends Block {
     public DragonEggBlock() {
         super(Material.EGG, MapColor.BLACK);
-        this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 1.0F, 0.9375F);
+        this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375));
     }
 
     @Override
@@ -117,18 +118,18 @@ public class DragonEggBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 

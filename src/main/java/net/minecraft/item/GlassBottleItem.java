@@ -45,7 +45,7 @@ public class GlassBottleItem extends Item {
                 return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
             }
 
-            if (world.getBlockState(blockPos).getBlock().getMaterial() == Material.WATER) {
+            if (world.getBlockState(blockPos).getMaterial() == Material.WATER) {
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, new ItemStack(Items.POTION)));
             }
         }

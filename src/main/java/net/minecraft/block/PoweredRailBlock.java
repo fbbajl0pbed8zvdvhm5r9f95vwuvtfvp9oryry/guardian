@@ -169,12 +169,8 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 switch ((AbstractRailBlock.Shape)blockState.get(SHAPE)) {
                     case ASCENDING_EAST:
@@ -246,13 +242,9 @@ public class PoweredRailBlock extends AbstractRailBlock {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
         AbstractRailBlock.Shape shape = blockState.get(SHAPE);
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 switch (shape) {
                     case ASCENDING_NORTH:
@@ -268,7 +260,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
                     case NORTH_EAST:
                         return blockState.set(SHAPE, AbstractRailBlock.Shape.SOUTH_EAST);
                     default:
-                        return super.mirror(blockState, mirror);
+                        return super.mirror(blockState, blockMirror);
                 }
             case FRONT_BACK:
                 switch (shape) {
@@ -291,7 +283,7 @@ public class PoweredRailBlock extends AbstractRailBlock {
                 }
         }
 
-        return super.mirror(blockState, mirror);
+        return super.mirror(blockState, blockMirror);
     }
 
     @Override

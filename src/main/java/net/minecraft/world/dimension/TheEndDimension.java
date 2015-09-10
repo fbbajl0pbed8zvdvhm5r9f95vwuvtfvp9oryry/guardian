@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.FixedBiomeSource;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.dimension.end.DragonFight;
 import net.minecraft.world.gen.chunk.TheEndChunkGenerator;
 
@@ -25,7 +25,7 @@ public class TheEndDimension extends Dimension {
     }
 
     @Override
-    public ChunkSource createChunkGenerator() {
+    public ChunkGenerator createChunkGenerator() {
         return new TheEndChunkGenerator(this.world, this.world.getSeed());
     }
 
@@ -79,7 +79,7 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public boolean isValidSpawnPoint(int i, int j) {
-        return this.world.getSurfaceBlock(new BlockPos(i, 0, j)).getMaterial().blocksMovement();
+        return this.world.getTopBlockState(new BlockPos(i, 0, j)).getMaterial().blocksMovement();
     }
 
     @Override
@@ -100,7 +100,7 @@ public class TheEndDimension extends Dimension {
     @Environment(EnvType.CLIENT)
     @Override
     public boolean isFogThick(int i, int j) {
-        return true;
+        return false;
     }
 
     @Override

@@ -143,12 +143,14 @@ public class HopperMinecartEntity extends InventoryMinecartEntity implements Hop
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("TransferCooldown", this.transferCooldown);
+        nbtCompound.putBoolean("Enabled", this.enabled);
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
         this.transferCooldown = nbtCompound.getInt("TransferCooldown");
+        this.enabled = nbtCompound.getBoolean("Enabled");
     }
 
     public void setTransferCooldown(int i) {

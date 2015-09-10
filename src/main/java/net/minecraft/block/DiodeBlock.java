@@ -9,6 +9,7 @@ import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -19,11 +20,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected DiodeBlock(boolean bl) {
         super(Material.DECORATION);
         this.powered = bl;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -57,7 +58,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return direction.getAxis() != Direction.Axis.Y;
     }
 
@@ -66,12 +67,12 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
-        return this.getSignal(worldView, blockPos, blockState, direction);
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return blockState.getSignal(worldView, blockPos, direction);
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         if (!this.isPowered(blockState)) {
             return 0;
         } else {
@@ -142,7 +143,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     protected int getInputSignalFromSide(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (this.isValidSideInput(block)) {
+        if (this.isValidSideInput(blockState)) {
             return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : worldView.getDirectSignal(blockPos, direction);
         } else {
             return 0;
@@ -150,7 +151,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
@@ -190,30 +191,31 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
-    protected boolean isValidSideInput(Block block) {
-        return block.isSignalSource();
+    protected boolean isValidSideInput(BlockState blockState) {
+        return blockState.isSignalSource();
     }
 
     protected int getOutputSignal(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         return 15;
     }
 
-    public static boolean isDiode(Block block) {
-        return Blocks.REPEATER.isSameDiode(block) || Blocks.COMPARATOR.isSameDiode(block);
+    public static boolean isDiode(BlockState blockState) {
+        return Blocks.REPEATER.isSameDiode(blockState) || Blocks.COMPARATOR.isSameDiode(blockState);
     }
 
-    public boolean isSameDiode(Block block) {
+    public boolean isSameDiode(BlockState blockState) {
+        Block block = blockState.getBlock();
         return block == this.setUnpowered(this.defaultState()).getBlock() || block == this.setPowered(this.defaultState()).getBlock();
     }
 
     public boolean shouldPrioritize(World world, BlockPos blockPos, BlockState blockState) {
         Direction direction = blockState.get(FACING).getOpposite();
         BlockPos blockPos2 = blockPos.offset(direction);
-        return isDiode(world.getBlockState(blockPos2).getBlock()) ? world.getBlockState(blockPos2).get(FACING) != direction : false;
+        return isDiode(world.getBlockState(blockPos2)) ? world.getBlockState(blockPos2).get(FACING) != direction : false;
     }
 
     protected int getTickingDelay(BlockState blockState) {
@@ -228,7 +230,7 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean is(Block block) {
-        return this.isSameDiode(block);
+        return this.isSameDiode(block.defaultState());
     }
 
     @Environment(EnvType.CLIENT)

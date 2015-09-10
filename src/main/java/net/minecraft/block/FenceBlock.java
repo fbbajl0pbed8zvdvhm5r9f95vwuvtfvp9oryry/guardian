@@ -37,7 +37,7 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
         boolean bl = this.shouldConnectTo(world, blockPos.north());
         boolean bl2 = this.shouldConnectTo(world, blockPos.south());
         boolean bl3 = this.shouldConnectTo(world, blockPos.west());
@@ -55,8 +55,8 @@ public class FenceBlock extends Block {
         }
 
         if (bl || bl2) {
-            this.setShape(f, 0.0F, h, g, 1.5F, i);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(f, 0.0, h, g, 1.5, i));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         h = 0.375F;
@@ -70,8 +70,8 @@ public class FenceBlock extends Block {
         }
 
         if (bl3 || bl4 || !bl && !bl2) {
-            this.setShape(f, 0.0F, h, g, 1.5F, i);
-            super.addCollisions(world, blockPos, blockState, box, list, entity);
+            this.setShape(new Box(f, 0.0, h, g, 1.5, i));
+            super.addCollisions(blockState, world, blockPos, box, list, entity);
         }
 
         if (bl) {
@@ -82,7 +82,7 @@ public class FenceBlock extends Block {
             i = 1.0F;
         }
 
-        this.setShape(f, 0.0F, h, g, 1.0F, i);
+        this.setShape(new Box(f, 0.0, h, g, 1.0, i));
     }
 
     @Override
@@ -111,16 +111,16 @@ public class FenceBlock extends Block {
             g = 1.0F;
         }
 
-        this.setShape(f, 0.0F, h, g, 1.0F, i);
+        this.setShape(new Box(f, 0.0, h, g, 1.0, i));
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -130,11 +130,12 @@ public class FenceBlock extends Block {
     }
 
     public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
-        Block block = worldView.getBlockState(blockPos).getBlock();
+        BlockState blockState = worldView.getBlockState(blockPos);
+        Block block = blockState.getBlock();
         if (block == Blocks.BARRIER) {
             return false;
         } else if ((!(block instanceof FenceBlock) || block.material != this.material) && !(block instanceof FenceGateBlock)) {
-            return block.material.isSolidBlocking() && block.isCube() ? block.material != Material.PUMPKIN : false;
+            return block.material.isSolidBlocking() && blockState.isCube() ? block.material != Material.PUMPKIN : false;
         } else {
             return true;
         }
@@ -142,7 +143,7 @@ public class FenceBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
@@ -176,12 +177,8 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return blockState.set(NORTH, blockState.get(SOUTH))
                     .set(EAST, blockState.get(WEST))
@@ -203,18 +200,14 @@ public class FenceBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
             case FRONT_BACK:
                 return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(blockState, blockMirror);
         }
     }
 

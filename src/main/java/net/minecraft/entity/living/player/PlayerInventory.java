@@ -5,6 +5,7 @@ import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
@@ -348,6 +349,17 @@ public class PlayerInventory implements Inventory {
         return itemStack2;
     }
 
+    public void removeItem(ItemStack itemStack) {
+        for (ItemStack[] itemStacks2 : this.compartments) {
+            for (int k = 0; k < itemStacks2.length; k++) {
+                if (itemStacks2[k] == itemStack) {
+                    itemStacks2[k] = null;
+                    break;
+                }
+            }
+        }
+    }
+
     @Override
     public ItemStack removeItemQuietly(int i) {
         ItemStack[] itemStacks = null;
@@ -388,10 +400,10 @@ public class PlayerInventory implements Inventory {
         }
     }
 
-    public float getMiningSpeed(Block block) {
+    public float getMiningSpeed(BlockState blockState) {
         float f = 1.0F;
         if (this.items[this.selectedSlot] != null) {
-            f *= this.items[this.selectedSlot].getMiningSpeed(block);
+            f *= this.items[this.selectedSlot].getMiningSpeed(blockState);
         }
 
         return f;
@@ -491,12 +503,17 @@ public class PlayerInventory implements Inventory {
     }
 
     public boolean canMineBlock(Block block) {
-        if (block.getMaterial().isToolNotRequired()) {
+        if (block.defaultState().getMaterial().isToolNotRequired()) {
             return true;
         }
 
         ItemStack itemStack = this.getItem(this.selectedSlot);
         return itemStack != null ? itemStack.canMineBlock(block) : false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public ItemStack getArmor(int i) {
+        return this.armor[i];
     }
 
     public void damageArmor(float f) {
@@ -513,11 +530,6 @@ public class PlayerInventory implements Inventory {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public ItemStack getArmor(int i) {
-        return this.armor[i];
     }
 
     public void dropAll() {

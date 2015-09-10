@@ -20,6 +20,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -37,12 +38,12 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -81,9 +82,9 @@ public class AnvilBlock extends FallingBlock {
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         Direction direction = worldView.getBlockState(blockPos).get(FACING);
         if (direction.getAxis() == Direction.Axis.X) {
-            this.setShape(0.0F, 0.0F, 0.125F, 1.0F, 1.0F, 0.875F);
+            this.setShape(new Box(0.0, 0.0, 0.125, 1.0, 1.0, 0.875));
         } else {
-            this.setShape(0.125F, 0.0F, 0.0F, 0.875F, 1.0F, 1.0F);
+            this.setShape(new Box(0.125, 0.0, 0.0, 0.875, 1.0, 1.0));
         }
     }
 
@@ -107,7 +108,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 
@@ -130,8 +131,8 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.getBlock() != this ? blockState : blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override

@@ -44,7 +44,7 @@ public class TripwireBlock extends Block {
                 .set(SOUTH, false)
                 .set(WEST, false)
         );
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.15625F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.15625, 1.0));
         this.setTicksRandomly(true);
     }
 
@@ -57,17 +57,17 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -103,11 +103,11 @@ public class TripwireBlock extends Block {
         boolean bl = blockState.get(ATTACHED);
         boolean bl2 = blockState.get(SUSPENDED);
         if (!bl2) {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.09375F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.09375, 1.0));
         } else if (!bl) {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.5F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
         } else {
-            this.setShape(0.0F, 0.0625F, 0.0F, 1.0F, 0.15625F, 1.0F);
+            this.setShape(new Box(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0));
         }
     }
 
@@ -177,17 +177,7 @@ public class TripwireBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.get(POWERED);
         boolean bl2 = false;
-        List<? extends Entity> list = world.getEntities(
-            null,
-            new Box(
-                blockPos.getX() + this.minX,
-                blockPos.getY() + this.minY,
-                blockPos.getZ() + this.minZ,
-                blockPos.getX() + this.maxX,
-                blockPos.getY() + this.maxY,
-                blockPos.getZ() + this.maxZ
-            )
-        );
+        List<? extends Entity> list = world.getEntities(null, blockState.getShape().move(blockPos));
         if (!list.isEmpty()) {
             for (Entity entity : list) {
                 if (!entity.canAvoidTraps()) {
@@ -252,12 +242,8 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case CLOCKWISE_180:
                 return blockState.set(NORTH, blockState.get(SOUTH))
                     .set(EAST, blockState.get(WEST))
@@ -279,18 +265,14 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (mirror) {
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 return blockState.set(NORTH, blockState.get(SOUTH)).set(SOUTH, blockState.get(NORTH));
             case FRONT_BACK:
                 return blockState.set(EAST, blockState.get(WEST)).set(WEST, blockState.get(EAST));
             default:
-                return super.mirror(blockState, mirror);
+                return super.mirror(blockState, blockMirror);
         }
     }
 

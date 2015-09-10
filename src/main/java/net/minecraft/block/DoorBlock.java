@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -19,8 +20,6 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -51,7 +50,7 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
@@ -61,21 +60,21 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public Box getOutlineShape(World world, BlockPos blockPos) {
-        this.updateShape(world, blockPos);
-        return super.getOutlineShape(world, blockPos);
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getOutlineShape(blockState, world, blockPos);
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
-        this.updateShape(world, blockPos);
-        return super.getCollisionShape(world, blockPos, blockState);
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState.getBlock().updateShape(world, blockPos);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override
@@ -85,44 +84,44 @@ public class DoorBlock extends Block {
 
     private void updateShape(int i) {
         float f = 0.1875F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 2.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 2.0, 1.0));
         Direction direction = getFacing(i);
         boolean bl = isOpen(i);
         boolean bl2 = isRightHinge(i);
         if (bl) {
             if (direction == Direction.EAST) {
                 if (!bl2) {
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+                    this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
                 } else {
-                    this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+                    this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
                 }
             } else if (direction == Direction.SOUTH) {
                 if (!bl2) {
-                    this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
                 } else {
-                    this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+                    this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
                 }
             } else if (direction == Direction.WEST) {
                 if (!bl2) {
-                    this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+                    this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
                 } else {
-                    this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+                    this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
                 }
             } else if (direction == Direction.NORTH) {
                 if (!bl2) {
-                    this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+                    this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
                 } else {
-                    this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+                    this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
                 }
             }
         } else if (direction == Direction.EAST) {
-            this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
         } else if (direction == Direction.SOUTH) {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
         } else if (direction == Direction.WEST) {
-            this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
         } else if (direction == Direction.NORTH) {
-            this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
         }
     }
 
@@ -202,7 +201,7 @@ public class DoorBlock extends Block {
                 }
             } else {
                 boolean bl2 = world.hasNeighborSignal(blockPos) || world.hasNeighborSignal(blockPos3);
-                if ((bl2 || block.isSignalSource()) && block != this && bl2 != blockState3.get(POWERED)) {
+                if (block != this && (bl2 || block.defaultState().isSignalSource()) && bl2 != blockState3.get(POWERED)) {
                     world.setBlockState(blockPos3, blockState3.set(POWERED, bl2), 2);
                     if (bl2 != blockState.get(OPEN)) {
                         world.setBlockState(blockPos, blockState.set(OPEN, bl2), 2);
@@ -220,12 +219,6 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        this.updateShape(world, blockPos);
-        return super.rayTrace(world, blockPos, vec3d, vec3d2);
-    }
-
-    @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return blockPos.getY() >= 255
             ? false
@@ -233,8 +226,8 @@ public class DoorBlock extends Block {
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 1;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.DESTROY;
     }
 
     public static int getCombinedMetadata(WorldView worldView, BlockPos blockPos) {
@@ -281,12 +274,6 @@ public class DoorBlock extends Block {
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
-    }
-
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(HALF) == DoorBlock.Half.LOWER) {
@@ -304,18 +291,20 @@ public class DoorBlock extends Block {
         return blockState;
     }
 
+    @Environment(EnvType.CLIENT)
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() == this && blockState.get(HALF) == DoorBlock.Half.LOWER
-            ? blockState.set(FACING, rotation.apply(blockState.get(FACING)))
-            : blockState;
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() == this && blockState.get(HALF) == DoorBlock.Half.LOWER
-            ? this.rotate(blockState, mirror.rotation(blockState.get(FACING)))
-            : blockState;
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.get(HALF) != DoorBlock.Half.LOWER ? blockState : blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
+    }
+
+    @Override
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

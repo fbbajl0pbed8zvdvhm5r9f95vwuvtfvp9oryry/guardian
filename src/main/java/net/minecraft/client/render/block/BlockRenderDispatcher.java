@@ -37,10 +37,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     }
 
     public void renderMiningProgress(BlockState blockState, BlockPos blockPos, TextureAtlasSprite textureAtlasSprite, WorldView worldView) {
-        Block block = blockState.getBlock();
-        int i = block.getRenderType();
-        if (i == 3) {
-            blockState = block.resolveVirtualProperties(blockState, worldView, blockPos);
+        if (blockState.getRenderType() == RenderType.MODEL) {
+            blockState = blockState.resolveVirtualProperties(worldView, blockPos);
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, blockPos).build();
             this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer());
@@ -49,25 +47,25 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
     public boolean render(BlockState blockState, BlockPos blockPos, WorldView worldView, BufferBuilder bufferBuilder) {
         try {
-            int i = blockState.getBlock().getRenderType();
-            if (i == -1) {
+            RenderType renderType = blockState.getRenderType();
+            if (renderType == RenderType.INVISIBLE) {
                 return false;
             }
 
             if (worldView.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
                 try {
-                    blockState = blockState.getBlock().resolveVirtualProperties(blockState, worldView, blockPos);
+                    blockState = blockState.resolveVirtualProperties(worldView, blockPos);
                 } catch (Exception var8) {
                 }
             }
 
-            switch (i) {
-                case 1:
-                    return this.liquidRenderer.render(worldView, blockState, blockPos, bufferBuilder);
-                case 2:
-                    return false;
-                case 3:
+            switch (renderType) {
+                case MODEL:
                     return this.modelRenderer.render(worldView, this.getModel(blockState, worldView, blockPos), blockState, blockPos, bufferBuilder);
+                case ENTITYBLOCK_ANIMATED:
+                    return false;
+                case LIQUID:
+                    return this.liquidRenderer.render(worldView, blockState, blockPos, bufferBuilder);
                 default:
                     return false;
             }
@@ -92,29 +90,27 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
     }
 
     public void renderAsItem(BlockState blockState, float f) {
-        int i = blockState.getBlock().getRenderType();
-        if (i != -1) {
-            switch (i) {
-                case 1:
-                default:
-                    break;
-                case 2:
-                    this.blockEntityRenderer.render(blockState.getBlock(), f);
-                    break;
-                case 3:
+        RenderType renderType = blockState.getRenderType();
+        if (renderType != RenderType.INVISIBLE) {
+            switch (renderType) {
+                case MODEL:
                     BakedModel bakedModel = this.getModel(blockState);
                     this.modelRenderer.render(bakedModel, blockState, f, true);
+                    break;
+                case ENTITYBLOCK_ANIMATED:
+                    this.blockEntityRenderer.render(blockState.getBlock(), f);
+                case LIQUID:
             }
         }
     }
 
-    public boolean isItem3d(Block block, int i) {
+    public boolean isItem3d(Block block) {
         if (block == null) {
             return false;
         }
 
-        int j = block.getRenderType();
-        return j == 3 ? false : j == 2;
+        RenderType renderType = block.defaultState().getRenderType();
+        return renderType == RenderType.MODEL ? false : renderType == RenderType.ENTITYBLOCK_ANIMATED;
     }
 
     @Override

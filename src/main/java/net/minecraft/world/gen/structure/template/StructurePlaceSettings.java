@@ -1,12 +1,14 @@
 package net.minecraft.world.gen.structure.template;
 
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.gen.structure.StructureBox;
 
 public class StructurePlaceSettings {
-    private Block.Mirror mirror;
-    private Block.Rotation rotation;
+    private BlockMirror mirror;
+    private BlockRotation rotation;
     private boolean ignoreEntities;
     private Block ignoredBlock;
     private ChunkPos pos;
@@ -14,12 +16,12 @@ public class StructurePlaceSettings {
     private boolean removeStructureBlocks;
 
     public StructurePlaceSettings() {
-        this(Block.Mirror.NONE, Block.Rotation.NONE, false, null, null);
+        this(BlockMirror.NONE, BlockRotation.NONE, false, null, null);
     }
 
-    public StructurePlaceSettings(Block.Mirror mirror, Block.Rotation rotation, boolean bl, Block block, StructureBox structureBox) {
-        this.rotation = rotation;
-        this.mirror = mirror;
+    public StructurePlaceSettings(BlockMirror blockMirror, BlockRotation blockRotation, boolean bl, Block block, StructureBox structureBox) {
+        this.rotation = blockRotation;
+        this.mirror = blockMirror;
         this.ignoreEntities = bl;
         this.ignoredBlock = block;
         this.pos = null;
@@ -33,13 +35,13 @@ public class StructurePlaceSettings {
             .setKeepLiquids(this.removeStructureBlocks);
     }
 
-    public StructurePlaceSettings setMirror(Block.Mirror mirror) {
-        this.mirror = mirror;
+    public StructurePlaceSettings setMirror(BlockMirror blockMirror) {
+        this.mirror = blockMirror;
         return this;
     }
 
-    public StructurePlaceSettings setRotation(Block.Rotation rotation) {
-        this.rotation = rotation;
+    public StructurePlaceSettings setRotation(BlockRotation blockRotation) {
+        this.rotation = blockRotation;
         return this;
     }
 
@@ -63,7 +65,7 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public Block.Mirror getMirror() {
+    public BlockMirror getMirror() {
         return this.mirror;
     }
 
@@ -72,7 +74,7 @@ public class StructurePlaceSettings {
         return this;
     }
 
-    public Block.Rotation getRotation() {
+    public BlockRotation getRotation() {
         return this.rotation;
     }
 

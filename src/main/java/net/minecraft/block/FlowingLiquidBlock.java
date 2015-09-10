@@ -53,9 +53,9 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
             if (this.adjacentSources >= 2 && this.material == Material.WATER) {
                 BlockState blockState2 = world.getBlockState(blockPos.down());
-                if (blockState2.getBlock().getMaterial().isSolid()) {
+                if (blockState2.getMaterial().isSolid()) {
                     m = 0;
-                } else if (blockState2.getBlock().getMaterial() == this.material && blockState2.get(LEVEL) == 0) {
+                } else if (blockState2.getMaterial() == this.material && blockState2.get(LEVEL) == 0) {
                     m = 0;
                 }
             }
@@ -83,7 +83,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
 
         BlockState blockState3 = world.getBlockState(blockPos.down());
         if (this.canSpreadTo(world, blockPos.down(), blockState3)) {
-            if (this.material == Material.LAVA && world.getBlockState(blockPos.down()).getBlock().getMaterial() == Material.WATER) {
+            if (this.material == Material.LAVA && world.getBlockState(blockPos.down()).getMaterial() == Material.WATER) {
                 world.setBlockState(blockPos.down(), Blocks.STONE.defaultState());
                 this.fizz(world, blockPos.down());
                 return;
@@ -132,9 +132,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
             if (direction2 != direction) {
                 BlockPos blockPos2 = blockPos.offset(direction2);
                 BlockState blockState = world.getBlockState(blockPos2);
-                if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getBlock().getMaterial() != this.material || blockState.get(LEVEL) > 0)
-                    )
-                 {
+                if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getMaterial() != this.material || blockState.get(LEVEL) > 0)) {
                     if (!this.isLiquidBlocking(world, blockPos2.down(), blockState)) {
                         return i;
                     }
@@ -159,7 +157,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
             BlockPos blockPos2 = blockPos.offset(direction);
             BlockState blockState = world.getBlockState(blockPos2);
-            if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getBlock().getMaterial() != this.material || blockState.get(LEVEL) > 0)) {
+            if (!this.isLiquidBlocking(world, blockPos2, blockState) && (blockState.getMaterial() != this.material || blockState.get(LEVEL) > 0)) {
                 int j;
                 if (this.isLiquidBlocking(world, blockPos2.down(), world.getBlockState(blockPos2.down()))) {
                     j = this.getDistanceToGap(world, blockPos2, 1, direction.getOpposite());
@@ -208,7 +206,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
     }
 
     private boolean canSpreadTo(World world, BlockPos blockPos, BlockState blockState) {
-        Material material = blockState.getBlock().getMaterial();
+        Material material = blockState.getMaterial();
         return material != this.material && material != Material.LAVA && !this.isLiquidBlocking(world, blockPos, blockState);
     }
 

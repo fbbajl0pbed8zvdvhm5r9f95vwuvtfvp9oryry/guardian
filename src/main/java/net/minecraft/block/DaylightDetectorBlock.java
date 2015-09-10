@@ -10,11 +10,13 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
@@ -30,7 +32,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         super(Material.WOOD);
         this.inverted = bl;
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setStrength(0.2F);
         this.setSounds(WOOD_SOUNDS);
@@ -39,11 +41,11 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.375F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0));
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return blockState.get(POWER);
     }
 
@@ -109,22 +111,22 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 

@@ -34,7 +34,7 @@ public class PalettedContainer implements PaletteResizer {
                 this.palette = new HashMapPalette(this.bits, this);
             } else {
                 this.palette = GLOBAL_PALETTE;
-                this.bits = MathHelper.log2(MathHelper.smallestEncompassingPowerOfTwo(Block.STATE_REGISTRY.size()));
+                this.bits = MathHelper.log2DeBruijn(Block.STATE_REGISTRY.size());
             }
 
             this.palette.idFor(DEFAULT_STATE);

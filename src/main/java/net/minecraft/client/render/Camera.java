@@ -4,7 +4,6 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.platform.GlStateManager;
@@ -59,12 +58,11 @@ public class Camera {
         return new Vec3d(h, i, j);
     }
 
-    public static Block getBlockInside(World world, Entity entity, float f) {
+    public static BlockState getBlockInside(World world, Entity entity, float f) {
         Vec3d vec3d = getPos(entity, f);
         BlockPos blockPos = new BlockPos(vec3d);
         BlockState blockState = world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
-        if (block.getMaterial().isLiquid()) {
+        if (blockState.getMaterial().isLiquid()) {
             float g = 0.0F;
             if (blockState.getBlock() instanceof LiquidBlock) {
                 g = LiquidBlock.getHeightLoss(blockState.get(LiquidBlock.LEVEL)) - 0.11111111F;
@@ -72,11 +70,11 @@ public class Camera {
 
             float h = blockPos.getY() + 1 - g;
             if (vec3d.y >= h) {
-                block = world.getBlockState(blockPos.up()).getBlock();
+                blockState = world.getBlockState(blockPos.up());
             }
         }
 
-        return block;
+        return blockState;
     }
 
     public static Vec3d offset() {

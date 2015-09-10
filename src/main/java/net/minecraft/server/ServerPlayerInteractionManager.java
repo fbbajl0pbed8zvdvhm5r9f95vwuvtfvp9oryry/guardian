@@ -47,6 +47,7 @@ public class ServerPlayerInteractionManager {
         gameMode.apply(this.player.abilities);
         this.player.syncAbilities();
         this.player.server.getPlayerManager().sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.UPDATE_GAME_MODE, this.player));
+        this.world.updatePlayersSleepingStatus();
     }
 
     public WorldSettings.GameMode getGameMode() {
@@ -73,11 +74,12 @@ public class ServerPlayerInteractionManager {
         this.ticks++;
         if (this.wasMiningBlock) {
             int i = this.ticks - this.prevMiningStartTime;
-            Block block = this.world.getBlockState(this.prevTarget).getBlock();
-            if (block.getMaterial() == Material.AIR) {
+            BlockState blockState = this.world.getBlockState(this.prevTarget);
+            Block block = blockState.getBlock();
+            if (blockState.getMaterial() == Material.AIR) {
                 this.wasMiningBlock = false;
             } else {
-                float f = block.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (i + 1);
+                float f = blockState.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (i + 1);
                 int j = (int)(f * 10.0F);
                 if (j != this.prevMiningProgress) {
                     this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.prevTarget, j);
@@ -90,14 +92,15 @@ public class ServerPlayerInteractionManager {
                 }
             }
         } else if (this.isMiningBlock) {
-            Block block2 = this.world.getBlockState(this.target).getBlock();
-            if (block2.getMaterial() == Material.AIR) {
+            BlockState blockState2 = this.world.getBlockState(this.target);
+            Block block2 = blockState2.getBlock();
+            if (blockState2.getMaterial() == Material.AIR) {
                 this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, -1);
                 this.prevMiningProgress = -1;
                 this.isMiningBlock = false;
             } else {
                 int k = this.ticks - this.miningStartTime;
-                float g = block2.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (k + 1);
+                float g = blockState2.getMiningSpeed(this.player, this.player.world, this.prevTarget) * (k + 1);
                 int l = (int)(g * 10.0F);
                 if (l != this.prevMiningProgress) {
                     this.world.updateBlockMiningProgress(this.player.getNetworkId(), this.target, l);
@@ -113,7 +116,8 @@ public class ServerPlayerInteractionManager {
                 this.tryMineBlock(blockPos);
             }
         } else {
-            Block block = this.world.getBlockState(blockPos).getBlock();
+            BlockState blockState = this.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
             if (this.gameMode.restrictsWorldModification()) {
                 if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
                     return;
@@ -134,12 +138,12 @@ public class ServerPlayerInteractionManager {
             this.world.extinguishFire(null, blockPos, direction);
             this.miningStartTime = this.ticks;
             float f = 1.0F;
-            if (block.getMaterial() != Material.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 block.startMining(this.world, blockPos, this.player);
-                f = block.getMiningSpeed(this.player, this.player.world, blockPos);
+                f = blockState.getMiningSpeed(this.player, this.player.world, blockPos);
             }
 
-            if (block.getMaterial() != Material.AIR && f >= 1.0F) {
+            if (blockState.getMaterial() != Material.AIR && f >= 1.0F) {
                 this.tryMineBlock(blockPos);
             } else {
                 this.isMiningBlock = true;
@@ -154,9 +158,10 @@ public class ServerPlayerInteractionManager {
     public void finishMiningBlock(BlockPos blockPos) {
         if (blockPos.equals(this.target)) {
             int i = this.ticks - this.miningStartTime;
-            Block block = this.world.getBlockState(blockPos).getBlock();
-            if (block.getMaterial() != Material.AIR) {
-                float f = block.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
+            BlockState blockState = this.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (blockState.getMaterial() != Material.AIR) {
+                float f = blockState.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
                 if (f >= 0.7F) {
                     this.isMiningBlock = false;
                     this.world.updateBlockMiningProgress(this.player.getNetworkId(), blockPos, -1);
@@ -225,7 +230,7 @@ public class ServerPlayerInteractionManager {
             ItemStack itemStack3 = itemStack2 == null ? null : itemStack2.copy();
             boolean bl2 = this.player.canMineBlock(blockState.getBlock());
             if (itemStack2 != null) {
-                itemStack2.mineBlock(this.world, blockState.getBlock(), blockPos, this.player);
+                itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
                 if (itemStack2.size == 0) {
                     this.player.setItemInHand(InteractionHand.MAIN_HAND, null);
                 }
@@ -306,7 +311,7 @@ public class ServerPlayerInteractionManager {
 
             return InteractionResult.PASS;
         } else {
-            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand() == null) {
+            if (!playerEntity.isSneaking() || playerEntity.getItemInMainHand() == null && playerEntity.getItemInOffHand() == null) {
                 BlockState blockState = world.getBlockState(blockPos);
                 if (blockState.getBlock().use(world, blockPos, blockState, playerEntity, interactionHand, itemStack, direction, f, g, h)) {
                     return InteractionResult.SUCCESS;

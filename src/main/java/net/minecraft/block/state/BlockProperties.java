@@ -1,0 +1,90 @@
+package net.minecraft.block.state;
+
+import java.util.List;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
+import net.minecraft.block.material.MapColor;
+import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
+import net.minecraft.client.render.block.RenderType;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+public interface BlockProperties {
+    Material getMaterial();
+
+    boolean isOpaque();
+
+    int getOpacity();
+
+    int getLight();
+
+    @Environment(EnvType.CLIENT)
+    boolean isTranslucent();
+
+    boolean usesNeighborLight();
+
+    MapColor getMapColor();
+
+    BlockState rotate(BlockRotation blockRotation);
+
+    BlockState mirror(BlockMirror blockMirror);
+
+    boolean isCube();
+
+    RenderType getRenderType();
+
+    @Environment(EnvType.CLIENT)
+    int getLightColor(WorldView worldView, BlockPos blockPos);
+
+    @Environment(EnvType.CLIENT)
+    float getAmbientOcclusionLight();
+
+    boolean blocksAmbientLight();
+
+    boolean isSolid();
+
+    boolean isSignalSource();
+
+    int getSignal(WorldView worldView, BlockPos blockPos, Direction direction);
+
+    boolean isAnalogSignalSource();
+
+    int getAnalogSignal(World world, BlockPos blockPos);
+
+    float getMiningSpeed(World world, BlockPos blockPos);
+
+    float getMiningSpeed(PlayerEntity playerEntity, World world, BlockPos blockPos);
+
+    int getDirectSignal(WorldView worldView, BlockPos blockPos, Direction direction);
+
+    PistonMoveBehavior getPistonMoveBehavior();
+
+    BlockState resolveVirtualProperties(WorldView worldView, BlockPos blockPos);
+
+    boolean isSolidRender();
+
+    @Environment(EnvType.CLIENT)
+    Box getOutlineShape(World world, BlockPos blockPos);
+
+    @Environment(EnvType.CLIENT)
+    boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction);
+
+    Box getCollisionShape(World world, BlockPos blockPos);
+
+    void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, Entity entity);
+
+    Box getShape();
+
+    HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
+}
+

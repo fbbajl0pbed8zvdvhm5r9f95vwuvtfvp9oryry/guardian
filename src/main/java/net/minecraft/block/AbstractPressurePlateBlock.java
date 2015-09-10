@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.CreativeModeTab;
@@ -32,9 +33,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
         boolean bl = this.getOutputSignal(blockState) > 0;
         float f = 0.0625F;
         if (bl) {
-            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.03125F, 0.9375F);
+            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375));
         } else {
-            this.setShape(0.0625F, 0.0F, 0.0625F, 0.9375F, 0.0625F, 0.9375F);
+            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375));
         }
     }
 
@@ -44,17 +45,17 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -158,17 +159,17 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public int getSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return this.getOutputSignal(blockState);
     }
 
     @Override
-    public int getDirectSignal(WorldView worldView, BlockPos blockPos, BlockState blockState, Direction direction) {
+    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return direction == Direction.UP ? this.getOutputSignal(blockState) : 0;
     }
 
     @Override
-    public boolean isSignalSource() {
+    public boolean isSignalSource(BlockState blockState) {
         return true;
     }
 
@@ -177,12 +178,12 @@ public abstract class AbstractPressurePlateBlock extends Block {
         float f = 0.5F;
         float g = 0.125F;
         float h = 0.5F;
-        this.setShape(0.0F, 0.375F, 0.0F, 1.0F, 0.625F, 1.0F);
+        this.setShape(new Box(0.0, 0.375, 0.0, 1.0, 0.625, 1.0));
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 1;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.DESTROY;
     }
 
     protected abstract int calculateOutputSignal(World world, BlockPos blockPos);

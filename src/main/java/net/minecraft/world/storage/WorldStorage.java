@@ -27,8 +27,6 @@ public interface WorldStorage {
 
     File getDataFile(String string);
 
-    String getName();
-
     StructureManager getStructureManager();
 }
 

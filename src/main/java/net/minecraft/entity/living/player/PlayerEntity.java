@@ -579,8 +579,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.incrementStat(Stats.itemDropped(Item.getId(itemStack.getItem())), itemStack.size);
     }
 
-    public float getMiningSpeed(Block block) {
-        float f = this.inventory.getMiningSpeed(block);
+    public float getMiningSpeed(BlockState blockState) {
+        float f = this.inventory.getMiningSpeed(blockState);
         if (f > 1.0F) {
             int i = EnchantmentHelper.getEfficiencyLevel(this);
             ItemStack itemStack = this.getItemInMainHand();
@@ -667,7 +667,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 126);
+        nbtCompound.putInt("DataVersion", 127);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

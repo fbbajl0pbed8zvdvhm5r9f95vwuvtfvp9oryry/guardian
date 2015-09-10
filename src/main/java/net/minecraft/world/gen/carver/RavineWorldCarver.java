@@ -10,6 +10,8 @@ import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.Generator;
 
 public class RavineWorldCarver extends Generator {
+    protected static final BlockState FLOWING_LAVA = Blocks.FLOWING_LAVA.defaultState();
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
     private float[] buffer = new float[1024];
 
     protected void carveRavine(
@@ -139,9 +141,9 @@ public class RavineWorldCarver extends Generator {
                                                 || blockState2.getBlock() == Blocks.DIRT
                                                 || blockState2.getBlock() == Blocks.GRASS) {
                                                 if (rb - 1 < 10) {
-                                                    blockStateStorage.set(nb, rb, pb, Blocks.FLOWING_LAVA.defaultState());
+                                                    blockStateStorage.set(nb, rb, pb, FLOWING_LAVA);
                                                 } else {
-                                                    blockStateStorage.set(nb, rb, pb, Blocks.AIR.defaultState());
+                                                    blockStateStorage.set(nb, rb, pb, AIR);
                                                     if (bl3 && blockStateStorage.get(nb, rb - 1, pb).getBlock() == Blocks.DIRT) {
                                                         mutable.set(nb + i * 16, 0, pb + j * 16);
                                                         blockStateStorage.set(nb, rb - 1, pb, this.world.getBiome(mutable).surfaceBlock);

@@ -13,7 +13,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.concurrent.Callable;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.entity.BlockEntity;
@@ -82,7 +83,6 @@ import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerBanEntry;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -100,6 +100,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.WorldSettings;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -443,6 +444,11 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 return;
             case RELEASE_USE_ITEM:
                 this.player.stopUsingItem();
+                ItemStack itemStack2 = this.player.getItemInMainHand();
+                if (itemStack2 != null && itemStack2.size == 0) {
+                    this.player.setItemInHand(InteractionHand.MAIN_HAND, null);
+                }
+
                 return;
             case START_DESTROY_BLOCK:
             case ABORT_DESTROY_BLOCK:
@@ -469,7 +475,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.interactionManager.stopMiningBlock();
                         }
 
-                        if (serverWorld.getBlockState(blockPos).getBlock().getMaterial() != Material.AIR) {
+                        if (serverWorld.getBlockState(blockPos).getMaterial() != Material.AIR) {
                             this.player.networkHandler.sendPacket(new BlockUpdateS2CPacket(serverWorld, blockPos));
                         }
                     }
@@ -571,6 +577,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.interactionManager.getGameMode()
                         )
                     );
+                    this.server.getPlayerManager().updatePermissions(this.player);
                     serverWorld2.removeEntityNow(this.player);
                     this.player.removed = false;
                     this.player.setPositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
@@ -776,23 +783,16 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             case PERFORM_RESPAWN:
                 if (this.player.leavingTheEnd) {
                     this.player = this.server.getPlayerManager().respawn(this.player, 0, true);
-                } else if (this.player.getServerWorld().getData().isHardcore()) {
-                    if (this.server.isSingleplayer() && this.player.getName().equals(this.server.getUsername())) {
-                        this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
-                        this.server.deleteWorldAndStop();
-                    } else {
-                        PlayerBanEntry playerBanEntry = new PlayerBanEntry(
-                            this.player.getGameProfile(), null, "(You just lost the game)", null, "Death in Hardcore"
-                        );
-                        this.server.getPlayerManager().getBans().add(playerBanEntry);
-                        this.player.networkHandler.disconnect("You have died. Game over, man, it's game over!");
-                    }
                 } else {
                     if (this.player.getHealth() > 0.0F) {
                         return;
                     }
 
                     this.player = this.server.getPlayerManager().respawn(this.player, 0, false);
+                    if (this.server.isHardcore()) {
+                        this.player.setGameMode(WorldSettings.GameMode.SPECTATOR);
+                        this.player.getServerWorld().getGameRules().set("spectatorsGenerateChunks", "false");
+                    }
                 }
                 break;
             case REQUEST_STATS:
@@ -1237,9 +1237,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         structureBlockEntity.setStructurePos(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
                         structureBlockEntity.setSize(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
                         String string6 = packetByteBuf6.readString(32);
-                        structureBlockEntity.setMirror(Block.Mirror.valueOf(string6));
+                        structureBlockEntity.setMirror(BlockMirror.valueOf(string6));
                         String string7 = packetByteBuf6.readString(32);
-                        structureBlockEntity.setRotation(Block.Rotation.valueOf(string7));
+                        structureBlockEntity.setRotation(BlockRotation.valueOf(string7));
                         structureBlockEntity.setStructureMetadata(packetByteBuf6.readString(128));
                         structureBlockEntity.setIgnoreEntities(packetByteBuf6.readBoolean());
                         if (n == 2) {

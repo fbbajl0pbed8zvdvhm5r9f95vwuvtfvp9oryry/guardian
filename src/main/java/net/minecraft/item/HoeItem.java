@@ -49,7 +49,7 @@ public class HoeItem extends Item {
 
         BlockState blockState = world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getBlock().getMaterial() == Material.AIR) {
+        if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getMaterial() == Material.AIR) {
             if (block == Blocks.GRASS || block == Blocks.GRASS_PATH) {
                 this.tillBlock(itemStack, playerEntity, world, blockPos, Blocks.FARMLAND.defaultState());
                 return InteractionResult.SUCCESS;

@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -15,14 +16,14 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public boolean mineBlock(ItemStack itemStack, World world, Block block, BlockPos blockPos, LivingEntity livingEntity) {
-        if (block.getMaterial() != Material.LEAVES
-            && block != Blocks.WEB
-            && block != Blocks.TALLGRASS
-            && block != Blocks.VINE
-            && block != Blocks.TRIPWIRE
-            && block != Blocks.WOOL) {
-            return super.mineBlock(itemStack, world, block, blockPos, livingEntity);
+    public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
+        if (blockState.getMaterial() != Material.LEAVES
+            && blockState != Blocks.WEB
+            && blockState != Blocks.TALLGRASS
+            && blockState != Blocks.VINE
+            && blockState != Blocks.TRIPWIRE
+            && blockState != Blocks.WOOL) {
+            return super.mineBlock(itemStack, world, blockState, blockPos, livingEntity);
         }
 
         itemStack.takeDamageAndBreak(1, livingEntity);
@@ -35,11 +36,12 @@ public class ShearsItem extends Item {
     }
 
     @Override
-    public float getMiningSpeed(ItemStack itemStack, Block block) {
-        if (block == Blocks.WEB || block.getMaterial() == Material.LEAVES) {
+    public float getMiningSpeed(ItemStack itemStack, BlockState blockState) {
+        Block block = blockState.getBlock();
+        if (block == Blocks.WEB || blockState.getMaterial() == Material.LEAVES) {
             return 15.0F;
         } else {
-            return block == Blocks.WOOL ? 5.0F : super.getMiningSpeed(itemStack, block);
+            return block == Blocks.WOOL ? 5.0F : super.getMiningSpeed(itemStack, blockState);
         }
     }
 }

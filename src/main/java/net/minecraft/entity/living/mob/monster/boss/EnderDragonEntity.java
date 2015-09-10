@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
@@ -402,8 +403,9 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             for (int p = j; p <= m; p++) {
                 for (int q = k; q <= n; q++) {
                     BlockPos blockPos = new BlockPos(o, p, q);
-                    Block block = this.world.getBlockState(blockPos).getBlock();
-                    if (block.getMaterial() != Material.AIR && block.getMaterial() != Material.FIRE) {
+                    BlockState blockState = this.world.getBlockState(blockPos);
+                    Block block = blockState.getBlock();
+                    if (blockState.getMaterial() != Material.AIR && blockState.getMaterial() != Material.FIRE) {
                         if (!this.world.getGameRules().getBoolean("mobGriefing")) {
                             bl = true;
                         } else if (block == Blocks.BARRIER

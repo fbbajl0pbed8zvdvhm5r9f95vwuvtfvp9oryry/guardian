@@ -10,6 +10,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.ItemRenderer;
@@ -381,7 +382,7 @@ public class ItemInHandRenderer {
                 }
             }
 
-            if (blockState.getBlock().getRenderType() != -1) {
+            if (blockState.getRenderType() != RenderType.INVISIBLE) {
                 this.renderInWallEffect(f, this.minecraft.getBlockRenderDispatcher().getModelShaper().getParticleIcon(blockState));
             }
         }

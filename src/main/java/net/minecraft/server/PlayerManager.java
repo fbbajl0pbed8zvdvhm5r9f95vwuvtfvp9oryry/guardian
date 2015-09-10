@@ -144,10 +144,7 @@ public abstract class PlayerManager {
         serverPlayNetworkHandler.sendPacket(new SpawnPointS2CPacket(blockPos));
         serverPlayNetworkHandler.sendPacket(new PlayerAbilitiesS2CPacket(serverPlayerEntity.abilities));
         serverPlayNetworkHandler.sendPacket(new SelectSlotS2CPacket(serverPlayerEntity.inventory.selectedSlot));
-        int i = this.isOp(gameProfile) ? this.ops.getOpPermissionLevel(gameProfile) : 0;
-        i = this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() ? 4 : i;
-        i = this.allowCommands ? 4 : i;
-        this.updatePermissions(serverPlayerEntity, i);
+        this.updatePermissions(serverPlayerEntity);
         serverPlayerEntity.getStats().markAllDirty();
         serverPlayerEntity.getStats().sendAchievements(serverPlayerEntity);
         this.updateScoreboard((ServerScoreboard)serverWorld.getScoreboard(), serverPlayerEntity);
@@ -248,7 +245,7 @@ public abstract class PlayerManager {
         }
 
         serverWorld2.getChunkMap().addPlayer(serverPlayerEntity);
-        serverWorld2.chunkCache.loadChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
+        serverWorld2.getChunkSource().getChunk((int)serverPlayerEntity.x >> 4, (int)serverPlayerEntity.z >> 4);
     }
 
     public int getViewDistance() {
@@ -416,7 +413,7 @@ public abstract class PlayerManager {
             }
         }
 
-        serverWorld.chunkCache.loadChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4);
+        serverWorld.getChunkSource().getChunk((int)serverPlayerEntity2.x >> 4, (int)serverPlayerEntity2.z >> 4);
 
         while (!serverWorld.getCollisions(serverPlayerEntity2, serverPlayerEntity2.getShape()).isEmpty() && serverPlayerEntity2.y < 256.0) {
             serverPlayerEntity2.setPosition(serverPlayerEntity2.x, serverPlayerEntity2.y + 1.0, serverPlayerEntity2.z);
@@ -438,6 +435,7 @@ public abstract class PlayerManager {
         serverPlayerEntity2.networkHandler
             .sendPacket(new PlayerXpS2CPacket(serverPlayerEntity2.xpProgress, serverPlayerEntity2.xp, serverPlayerEntity2.xpLevel));
         this.sendWorldInfo(serverPlayerEntity2, serverWorld);
+        this.updatePermissions(serverPlayerEntity2);
         serverWorld.getChunkMap().addPlayer(serverPlayerEntity2);
         serverWorld.addEntity(serverPlayerEntity2);
         this.players.add(serverPlayerEntity2);
@@ -445,6 +443,14 @@ public abstract class PlayerManager {
         serverPlayerEntity2.initMenu();
         serverPlayerEntity2.setHealth(serverPlayerEntity2.getHealth());
         return serverPlayerEntity2;
+    }
+
+    public void updatePermissions(ServerPlayerEntity serverPlayerEntity) {
+        GameProfile gameProfile = serverPlayerEntity.getGameProfile();
+        int i = this.isOp(gameProfile) ? this.ops.getOpPermissionLevel(gameProfile) : 0;
+        i = this.server.isSingleplayer() && this.server.worlds[0].getData().allowCommands() ? 4 : i;
+        i = this.allowCommands ? 4 : i;
+        this.updatePermissions(serverPlayerEntity, i);
     }
 
     public void changeDimension(ServerPlayerEntity serverPlayerEntity, int i, BlockPos blockPos) {
@@ -461,6 +467,7 @@ public abstract class PlayerManager {
                     serverPlayerEntity.interactionManager.getGameMode()
                 )
             );
+        this.updatePermissions(serverPlayerEntity);
         serverWorld.removeEntityNow(serverPlayerEntity);
         serverPlayerEntity.removed = false;
         if (blockPos == null) {

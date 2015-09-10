@@ -4,6 +4,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -23,26 +24,26 @@ public class WallSignBlock extends SignBlock {
         float h = 0.0F;
         float i = 1.0F;
         float j = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         switch (direction) {
             case NORTH:
-                this.setShape(h, f, 1.0F - j, i, g, 1.0F);
+                this.setShape(new Box(h, f, 1.0F - j, i, g, 1.0));
                 break;
             case SOUTH:
-                this.setShape(h, f, 0.0F, i, g, j);
+                this.setShape(new Box(h, f, 0.0, i, g, j));
                 break;
             case WEST:
-                this.setShape(1.0F - j, f, h, 1.0F, g, i);
+                this.setShape(new Box(1.0F - j, f, h, 1.0, g, i));
                 break;
             case EAST:
-                this.setShape(0.0F, f, h, j, g, i);
+                this.setShape(new Box(0.0, f, h, j, g, i));
         }
     }
 
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         Direction direction = blockState.get(FACING);
-        if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getBlock().getMaterial().isSolid()) {
+        if (!world.getBlockState(blockPos.offset(direction.getOpposite())).getMaterial().isSolid()) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }
@@ -66,13 +67,13 @@ public class WallSignBlock extends SignBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

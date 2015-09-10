@@ -18,7 +18,7 @@ public class BlockPatchFeature extends Feature {
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
-        if (world.getBlockState(blockPos).getBlock().getMaterial() != Material.WATER) {
+        if (world.getBlockState(blockPos).getMaterial() != Material.WATER) {
             return false;
         }
 

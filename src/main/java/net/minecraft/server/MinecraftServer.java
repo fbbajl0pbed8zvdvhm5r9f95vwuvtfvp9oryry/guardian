@@ -119,7 +119,6 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     private String worldName;
     private boolean demo;
     private boolean bonusChestEnabled;
-    private boolean stopping;
     private String resourcePackUrl;
     private String resourcePackHash;
     private boolean loading;
@@ -297,7 +296,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 }
 
                 m++;
-                serverWorld.chunkCache.loadChunk(blockPos.getX() + p >> 4, blockPos.getZ() + q >> 4);
+                serverWorld.getChunkSource().getChunk(blockPos.getX() + p >> 4, blockPos.getZ() + q >> 4);
             }
         }
 
@@ -337,49 +336,45 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public void saveWorlds(boolean bl) {
-        if (!this.stopping) {
-            for (ServerWorld serverWorld : this.worlds) {
-                if (serverWorld != null) {
-                    if (!bl) {
-                        LOGGER.info("Saving chunks for level '" + serverWorld.getData().getName() + "'/" + serverWorld.dimension.getType().getName());
-                    }
+        for (ServerWorld serverWorld : this.worlds) {
+            if (serverWorld != null) {
+                if (!bl) {
+                    LOGGER.info("Saving chunks for level '" + serverWorld.getData().getName() + "'/" + serverWorld.dimension.getType().getName());
+                }
 
-                    try {
-                        serverWorld.save(true, null);
-                    } catch (SessionLockException sessionLockException) {
-                        LOGGER.warn(sessionLockException.getMessage());
-                    }
+                try {
+                    serverWorld.save(true, null);
+                } catch (SessionLockException sessionLockException) {
+                    LOGGER.warn(sessionLockException.getMessage());
                 }
             }
         }
     }
 
     public void shutdown() {
-        if (!this.stopping) {
-            LOGGER.info("Stopping server");
-            if (this.getConnection() != null) {
-                this.getConnection().close();
-            }
+        LOGGER.info("Stopping server");
+        if (this.getConnection() != null) {
+            this.getConnection().close();
+        }
 
-            if (this.playerManager != null) {
-                LOGGER.info("Saving players");
-                this.playerManager.saveAll();
-                this.playerManager.onServerClosed();
-            }
+        if (this.playerManager != null) {
+            LOGGER.info("Saving players");
+            this.playerManager.saveAll();
+            this.playerManager.onServerClosed();
+        }
 
-            if (this.worlds != null) {
-                LOGGER.info("Saving worlds");
-                this.saveWorlds(false);
+        if (this.worlds != null) {
+            LOGGER.info("Saving worlds");
+            this.saveWorlds(false);
 
-                for (int i = 0; i < this.worlds.length; i++) {
-                    ServerWorld serverWorld = this.worlds[i];
-                    serverWorld.forceSave();
-                }
+            for (int i = 0; i < this.worlds.length; i++) {
+                ServerWorld serverWorld = this.worlds[i];
+                serverWorld.forceSave();
             }
+        }
 
-            if (this.snooper.isInitialized()) {
-                this.snooper.interrupt();
-            }
+        if (this.snooper.isInitialized()) {
+            this.snooper.interrupt();
         }
     }
 
@@ -408,7 +403,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w36d", 70));
+                this.status.setVersion(new ServerStatus.Version("15w37a", 71));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -765,7 +760,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w36d";
+        return "15w37a";
     }
 
     public int getPlayerCount() {
@@ -974,21 +969,6 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.worldStorageSource;
     }
 
-    public void deleteWorldAndStop() {
-        this.stopping = true;
-        this.getWorldStorageSource().flush();
-
-        for (int i = 0; i < this.worlds.length; i++) {
-            ServerWorld serverWorld = this.worlds[i];
-            if (serverWorld != null) {
-                serverWorld.forceSave();
-            }
-        }
-
-        this.getWorldStorageSource().delete(this.worlds[0].getStorage().getName());
-        this.stop();
-    }
-
     public String getResourcePackUrl() {
         return this.resourcePackUrl;
     }
@@ -1135,13 +1115,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.connection;
     }
 
-    public boolean hasGui() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isLoading() {
         return this.loading;
+    }
+
+    public boolean hasGui() {
+        return false;
     }
 
     public abstract String publish(WorldSettings.GameMode gameMode, boolean bl);
@@ -1154,14 +1134,14 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         this.profiling = true;
     }
 
-    @Override
-    public BlockPos getCommandSourceBlockPos() {
-        return BlockPos.ORIGIN;
-    }
-
     @Environment(EnvType.CLIENT)
     public Snooper getSnooper() {
         return this.snooper;
+    }
+
+    @Override
+    public BlockPos getCommandSourceBlockPos() {
+        return BlockPos.ORIGIN;
     }
 
     @Override
@@ -1309,13 +1289,13 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         return this.nextTickTime;
     }
 
-    public DataFixerUpper getDataFixerUpper() {
-        return this.dfu;
-    }
-
     @Environment(EnvType.SERVER)
     public Thread getThread() {
         return this.thread;
+    }
+
+    public DataFixerUpper getDataFixerUpper() {
+        return this.dfu;
     }
 }
 

@@ -27,7 +27,7 @@ public abstract class AbstractLogBlock extends AxisBlock {
         if (world.isAreaLoaded(blockPos.add(-j, -j, -j), blockPos.add(j, j, j))) {
             for (BlockPos blockPos2 : BlockPos.iterateRegion(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
                 BlockState blockState2 = world.getBlockState(blockPos2);
-                if (blockState2.getBlock().getMaterial() == Material.LEAVES && !blockState2.get(AbstractLeavesBlock.CHECK_DECAY)) {
+                if (blockState2.getMaterial() == Material.LEAVES && !blockState2.get(AbstractLeavesBlock.CHECK_DECAY)) {
                     world.setBlockState(blockPos2, blockState2.set(AbstractLeavesBlock.CHECK_DECAY, true), 4);
                 }
             }
@@ -40,12 +40,8 @@ public abstract class AbstractLogBlock extends AxisBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 switch ((AbstractLogBlock.LogAxis)blockState.get(LOG_AXIS)) {

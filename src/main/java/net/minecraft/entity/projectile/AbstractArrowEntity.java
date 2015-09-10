@@ -130,9 +130,9 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
         BlockPos blockPos = new BlockPos(this.blockX, this.blockY, this.blockZ);
         BlockState blockState = this.world.getBlockState(blockPos);
         Block block = blockState.getBlock();
-        if (block.getMaterial() != Material.AIR) {
-            block.updateShape(this.world, blockPos);
-            Box box = block.getCollisionShape(this.world, blockPos, blockState);
+        if (blockState.getMaterial() != Material.AIR) {
+            blockState.getBlock().updateShape(this.world, blockPos);
+            Box box = blockState.getCollisionShape(this.world, blockPos);
             if (box != null && box.contains(new Vec3d(this.x, this.y, this.z))) {
                 this.inGround = true;
             }
@@ -363,7 +363,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
-            if (this.block.getMaterial() != Material.AIR) {
+            if (blockState.getMaterial() != Material.AIR) {
                 this.block.onEntityCollision(this.world, blockPos, blockState, this);
             }
         }

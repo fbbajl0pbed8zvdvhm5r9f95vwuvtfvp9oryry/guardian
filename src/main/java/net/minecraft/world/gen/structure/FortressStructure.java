@@ -11,7 +11,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class FortressStructure extends StructureFeature {
-    private List<Biome.SpawnEntry> monsterSpawnEntries = Lists.newArrayList();
+    private final List<Biome.SpawnEntry> monsterSpawnEntries = Lists.newArrayList();
 
     public FortressStructure() {
         this.monsterSpawnEntries.add(new Biome.SpawnEntry(BlazeEntity.class, 10, 2, 3));

@@ -8,14 +8,13 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.predicate.BlockPredicate;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.Generator;
 import net.minecraft.world.gen.carver.NetherCaveCarver;
@@ -29,7 +28,13 @@ import net.minecraft.world.gen.feature.VeinFeature;
 import net.minecraft.world.gen.noise.PerlinNoise;
 import net.minecraft.world.gen.structure.FortressStructure;
 
-public class NetherChunkGenerator implements ChunkSource {
+public class NetherChunkGenerator implements ChunkGenerator {
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
+    protected static final BlockState NETHERRACK = Blocks.NETHERRACK.defaultState();
+    protected static final BlockState BEDROCK = Blocks.BEDROCK.defaultState();
+    protected static final BlockState LAVA = Blocks.LAVA.defaultState();
+    protected static final BlockState GRAVEL = Blocks.GRAVEL.defaultState();
+    protected static final BlockState SOUL_SAND = Blocks.SOUL_SAND.defaultState();
     private final World world;
     private final boolean placeStructures;
     private final Random random;
@@ -110,11 +115,11 @@ public class NetherChunkGenerator implements ChunkSource {
                             for (int gb = 0; gb < 4; gb++) {
                                 BlockState blockState = null;
                                 if (r * 8 + w < l) {
-                                    blockState = Blocks.LAVA.defaultState();
+                                    blockState = LAVA;
                                 }
 
                                 if (eb > 0.0) {
-                                    blockState = Blocks.NETHERRACK.defaultState();
+                                    blockState = NETHERRACK;
                                 }
 
                                 int hb = cb + p * 4;
@@ -151,35 +156,35 @@ public class NetherChunkGenerator implements ChunkSource {
                 boolean bl2 = this.gravelBuffer[l + m * 16] + this.random.nextDouble() * 0.2 > 0.0;
                 int n = (int)(this.depthBuffer[l + m * 16] / 3.0 + 3.0 + this.random.nextDouble() * 0.25);
                 int o = -1;
-                BlockState blockState = Blocks.NETHERRACK.defaultState();
-                BlockState blockState2 = Blocks.NETHERRACK.defaultState();
+                BlockState blockState = NETHERRACK;
+                BlockState blockState2 = NETHERRACK;
 
                 for (int p = 127; p >= 0; p--) {
                     if (p < 127 - this.random.nextInt(5) && p > this.random.nextInt(5)) {
                         BlockState blockState3 = blockStateStorage.get(m, p, l);
-                        if (blockState3.getBlock() == null || blockState3.getBlock().getMaterial() == Material.AIR) {
+                        if (blockState3.getBlock() == null || blockState3.getMaterial() == Material.AIR) {
                             o = -1;
                         } else if (blockState3.getBlock() == Blocks.NETHERRACK) {
                             if (o == -1) {
                                 if (n <= 0) {
-                                    blockState = null;
-                                    blockState2 = Blocks.NETHERRACK.defaultState();
+                                    blockState = AIR;
+                                    blockState2 = NETHERRACK;
                                 } else if (p >= k - 4 && p <= k + 1) {
-                                    blockState = Blocks.NETHERRACK.defaultState();
-                                    blockState2 = Blocks.NETHERRACK.defaultState();
+                                    blockState = NETHERRACK;
+                                    blockState2 = NETHERRACK;
                                     if (bl2) {
-                                        blockState = Blocks.GRAVEL.defaultState();
-                                        blockState2 = Blocks.NETHERRACK.defaultState();
+                                        blockState = GRAVEL;
+                                        blockState2 = NETHERRACK;
                                     }
 
                                     if (bl) {
-                                        blockState = Blocks.SOUL_SAND.defaultState();
-                                        blockState2 = Blocks.SOUL_SAND.defaultState();
+                                        blockState = SOUL_SAND;
+                                        blockState2 = SOUL_SAND;
                                     }
                                 }
 
-                                if (p < k && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
-                                    blockState = Blocks.LAVA.defaultState();
+                                if (p < k && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                                    blockState = LAVA;
                                 }
 
                                 o = n;
@@ -194,7 +199,7 @@ public class NetherChunkGenerator implements ChunkSource {
                             }
                         }
                     } else {
-                        blockStateStorage.set(m, p, l, Blocks.BEDROCK.defaultState());
+                        blockStateStorage.set(m, p, l, BEDROCK);
                     }
                 }
             }
@@ -202,14 +207,14 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk getChunk(int i, int j) {
+    public WorldChunk generateChunk(int i, int j) {
         this.random.setSeed(i * 341873128712L + j * 132897987541L);
         BlockStateStorage blockStateStorage = new BlockStateStorage();
         this.buildTerrain(i, j, blockStateStorage);
         this.buildSurfaces(i, j, blockStateStorage);
-        this.cave.place(this, this.world, i, j, blockStateStorage);
+        this.cave.place(this.world, i, j, blockStateStorage);
         if (this.placeStructures) {
-            this.fortress.place(this, this.world, i, j, blockStateStorage);
+            this.fortress.place(this.world, i, j, blockStateStorage);
         }
 
         WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
@@ -292,12 +297,7 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean hasChunk(int i, int j) {
-        return true;
-    }
-
-    @Override
-    public void populateChunk(ChunkSource chunkSource, int i, int j) {
+    public void populateChunk(int i, int j) {
         FallingBlock.fallImmediately = true;
         BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
         ChunkPos chunkPos = new ChunkPos(i, j);
@@ -343,32 +343,8 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
+    public boolean populateChunkAfterTerrain(WorldChunk worldChunk, int i, int j) {
         return false;
-    }
-
-    @Override
-    public boolean save(boolean bl, ProgressListener progressListener) {
-        return true;
-    }
-
-    @Override
-    public void flush() {
-    }
-
-    @Override
-    public boolean tick() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldSave() {
-        return true;
-    }
-
-    @Override
-    public String getDebugInfo() {
-        return "HellRandomLevelSource";
     }
 
     @Override
@@ -393,18 +369,8 @@ public class NetherChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public int size() {
-        return 0;
-    }
-
-    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
-        this.fortress.place(this, this.world, i, j, null);
-    }
-
-    @Override
-    public WorldChunk getChunk(BlockPos blockPos) {
-        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
+        this.fortress.place(this.world, i, j, null);
     }
 }
 

@@ -276,7 +276,7 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
                 return 150;
             }
 
-            if (block.getMaterial() == Material.WOOD) {
+            if (block.defaultState().getMaterial() == Material.WOOD) {
                 return 300;
             }
 

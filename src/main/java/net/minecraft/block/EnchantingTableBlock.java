@@ -8,12 +8,14 @@ import net.minecraft.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -21,20 +23,20 @@ import net.minecraft.world.World;
 public class EnchantingTableBlock extends BlockWithBlockEntity {
     protected EnchantingTableBlock() {
         super(Material.STONE, MapColor.RED);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.75F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0));
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
-        super.randomDisplayTick(world, blockPos, blockState, random);
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
+        super.randomDisplayTick(blockState, world, blockPos, random);
 
         for (int i = -2; i <= 2; i++) {
             for (int j = -2; j <= 2; j++) {
@@ -67,13 +69,13 @@ public class EnchantingTableBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Override

@@ -6,19 +6,20 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobCategory;
-import net.minecraft.util.ProgressListener;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.BlockStateStorage;
-import net.minecraft.world.chunk.ChunkSource;
+import net.minecraft.world.chunk.ChunkGenerator;
 import net.minecraft.world.chunk.WorldChunk;
 
-public class DebugChunkGenerator implements ChunkSource {
+public class DebugChunkGenerator implements ChunkGenerator {
     private static final List<BlockState> BLOCK_STATES = Lists.newArrayList();
     private static final int GRID_LENGTH;
     private static final int GRID_WIDTH;
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
+    protected static final BlockState BARRIER = Blocks.BARRIER.defaultState();
     private final World world;
 
     public DebugChunkGenerator(World world) {
@@ -26,14 +27,14 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public WorldChunk getChunk(int i, int j) {
+    public WorldChunk generateChunk(int i, int j) {
         BlockStateStorage blockStateStorage = new BlockStateStorage();
 
         for (int k = 0; k < 16; k++) {
             for (int l = 0; l < 16; l++) {
                 int m = i * 16 + k;
                 int n = j * 16 + l;
-                blockStateStorage.set(k, 60, l, Blocks.BARRIER.defaultState());
+                blockStateStorage.set(k, 60, l, BARRIER);
                 BlockState blockState = getBlockState(m, n);
                 if (blockState != null) {
                     blockStateStorage.set(k, 70, l, blockState);
@@ -55,7 +56,7 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     public static BlockState getBlockState(int i, int j) {
-        BlockState blockState = null;
+        BlockState blockState = AIR;
         if (i > 0 && j > 0 && i % 2 != 0 && j % 2 != 0) {
             i /= 2;
             j /= 2;
@@ -71,41 +72,12 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public boolean hasChunk(int i, int j) {
-        return true;
+    public void populateChunk(int i, int j) {
     }
 
     @Override
-    public void populateChunk(ChunkSource chunkSource, int i, int j) {
-    }
-
-    @Override
-    public boolean populateChunkAfterTerrain(ChunkSource chunkSource, WorldChunk worldChunk, int i, int j) {
+    public boolean populateChunkAfterTerrain(WorldChunk worldChunk, int i, int j) {
         return false;
-    }
-
-    @Override
-    public boolean save(boolean bl, ProgressListener progressListener) {
-        return true;
-    }
-
-    @Override
-    public void flush() {
-    }
-
-    @Override
-    public boolean tick() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldSave() {
-        return true;
-    }
-
-    @Override
-    public String getDebugInfo() {
-        return "DebugLevelSource";
     }
 
     @Override
@@ -120,17 +92,7 @@ public class DebugChunkGenerator implements ChunkSource {
     }
 
     @Override
-    public int size() {
-        return 0;
-    }
-
-    @Override
     public void placeStructures(WorldChunk worldChunk, int i, int j) {
-    }
-
-    @Override
-    public WorldChunk getChunk(BlockPos blockPos) {
-        return this.getChunk(blockPos.getX() >> 4, blockPos.getZ() >> 4);
     }
 
     static {

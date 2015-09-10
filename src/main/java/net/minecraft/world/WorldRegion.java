@@ -98,7 +98,7 @@ public class WorldRegion implements WorldView {
         }
 
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
-            if (this.getBlockState(blockPos).getBlock().usesNeighborLight()) {
+            if (this.getBlockState(blockPos).usesNeighborLight()) {
                 int i = 0;
 
                 for (Direction direction : Direction.values()) {
@@ -125,13 +125,12 @@ public class WorldRegion implements WorldView {
 
     @Override
     public boolean isAir(BlockPos blockPos) {
-        return this.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR;
+        return this.getBlockState(blockPos).getMaterial() == Material.AIR;
     }
 
     @Override
     public int getDirectSignal(BlockPos blockPos, Direction direction) {
-        BlockState blockState = this.getBlockState(blockPos);
-        return blockState.getBlock().getDirectSignal(this, blockPos, blockState, direction);
+        return this.getBlockState(blockPos).getDirectSignal(this, blockPos, direction);
     }
 
     @Environment(EnvType.CLIENT)

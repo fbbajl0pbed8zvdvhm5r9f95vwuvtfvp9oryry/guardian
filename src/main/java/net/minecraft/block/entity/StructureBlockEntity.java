@@ -4,7 +4,8 @@ import com.google.common.base.Predicate;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.StructureBlock;
 import net.minecraft.block.state.BlockState;
@@ -30,8 +31,8 @@ public class StructureBlockEntity extends BlockEntity {
     private String structureMetadata = "";
     private BlockPos structurePos = new BlockPos(1, 1, 1);
     private BlockPos size = new BlockPos(0, 0, 0);
-    private Block.Mirror mirror = Block.Mirror.NONE;
-    private Block.Rotation rotation = Block.Rotation.NONE;
+    private BlockMirror mirror = BlockMirror.NONE;
+    private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockEntity.Mode mode = StructureBlockEntity.Mode.DATA;
     private boolean ignoreEntities;
 
@@ -63,15 +64,15 @@ public class StructureBlockEntity extends BlockEntity {
         this.size = new BlockPos(nbtCompound.getInt("sizeX"), nbtCompound.getInt("sizeY"), nbtCompound.getInt("sizeZ"));
 
         try {
-            this.rotation = Block.Rotation.valueOf(nbtCompound.getString("rotation"));
+            this.rotation = BlockRotation.valueOf(nbtCompound.getString("rotation"));
         } catch (IllegalArgumentException illegalArgumentException) {
-            this.rotation = Block.Rotation.NONE;
+            this.rotation = BlockRotation.NONE;
         }
 
         try {
-            this.mirror = Block.Mirror.valueOf(nbtCompound.getString("mirror"));
+            this.mirror = BlockMirror.valueOf(nbtCompound.getString("mirror"));
         } catch (IllegalArgumentException illegalArgumentException2) {
-            this.mirror = Block.Mirror.NONE;
+            this.mirror = BlockMirror.NONE;
         }
 
         try {
@@ -102,12 +103,12 @@ public class StructureBlockEntity extends BlockEntity {
         this.size = blockPos;
     }
 
-    public void setMirror(Block.Mirror mirror) {
-        this.mirror = mirror;
+    public void setMirror(BlockMirror blockMirror) {
+        this.mirror = blockMirror;
     }
 
-    public void setRotation(Block.Rotation rotation) {
-        this.rotation = rotation;
+    public void setRotation(BlockRotation blockRotation) {
+        this.rotation = blockRotation;
     }
 
     public void setStructureMetadata(String string) {

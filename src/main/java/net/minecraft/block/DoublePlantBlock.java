@@ -19,6 +19,7 @@ import net.minecraft.item.Items;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
@@ -40,7 +41,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Environment(EnvType.CLIENT)
@@ -50,7 +51,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
 
     private DoublePlantBlock.Variant getVariant(WorldView worldView, BlockPos blockPos, BlockState blockState) {
         if (blockState.getBlock() == this) {
-            blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+            blockState = blockState.resolveVirtualProperties(worldView, blockPos);
             return blockState.get(VARIANT);
         } else {
             return DoublePlantBlock.Variant.FERN;
@@ -69,7 +70,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             return true;
         }
 
-        DoublePlantBlock.Variant variant = this.resolveVirtualProperties(blockState, world, blockPos).get(VARIANT);
+        DoublePlantBlock.Variant variant = blockState.resolveVirtualProperties(world, blockPos).get(VARIANT);
         return variant == DoublePlantBlock.Variant.FERN || variant == DoublePlantBlock.Variant.GRASS;
     }
 
@@ -182,7 +183,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
                     world.removeBlock(blockPos.down());
                 }
             }
-        } else if (playerEntity.abilities.creativeMode && world.getBlockState(blockPos.up()).getBlock() == this) {
+        } else if (world.getBlockState(blockPos.up()).getBlock() == this) {
             world.setBlockState(blockPos.up(), Blocks.AIR.defaultState(), 2);
         }
 

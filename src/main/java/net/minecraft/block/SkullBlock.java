@@ -48,7 +48,7 @@ public class SkullBlock extends BlockWithBlockEntity {
     protected SkullBlock() {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(NODROP, false));
-        this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
+        this.setShape(new Box(0.25, 0.0, 0.25, 0.75, 0.5, 0.75));
     }
 
     @Override
@@ -57,12 +57,12 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -75,26 +75,26 @@ public class SkullBlock extends BlockWithBlockEntity {
         switch ((Direction)blockState.get(FACING)) {
             case UP:
             default:
-                this.setShape(0.25F, 0.0F, 0.25F, 0.75F, 0.5F, 0.75F);
+                this.setShape(new Box(0.25, 0.0, 0.25, 0.75, 0.5, 0.75));
                 break;
             case NORTH:
-                this.setShape(0.25F, 0.25F, 0.5F, 0.75F, 0.75F, 1.0F);
+                this.setShape(new Box(0.25, 0.25, 0.5, 0.75, 0.75, 1.0));
                 break;
             case SOUTH:
-                this.setShape(0.25F, 0.25F, 0.0F, 0.75F, 0.75F, 0.5F);
+                this.setShape(new Box(0.25, 0.25, 0.0, 0.75, 0.75, 0.5));
                 break;
             case WEST:
-                this.setShape(0.5F, 0.25F, 0.25F, 1.0F, 0.75F, 0.75F);
+                this.setShape(new Box(0.5, 0.25, 0.25, 1.0, 0.75, 0.75));
                 break;
             case EAST:
-                this.setShape(0.0F, 0.25F, 0.25F, 0.5F, 0.75F, 0.75F);
+                this.setShape(new Box(0.0, 0.25, 0.25, 0.5, 0.75, 0.75));
         }
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         this.updateShape(blockState);
-        return super.getCollisionShape(world, blockPos, blockState);
+        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override
@@ -241,13 +241,13 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

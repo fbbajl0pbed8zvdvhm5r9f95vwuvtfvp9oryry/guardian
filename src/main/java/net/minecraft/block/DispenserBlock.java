@@ -13,6 +13,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.InventoryUtils;
@@ -57,15 +58,15 @@ public class DispenserBlock extends BlockWithBlockEntity {
     private void updateFacing(World world, BlockPos blockPos, BlockState blockState) {
         if (!world.isClient) {
             Direction direction = blockState.get(FACING);
-            boolean bl = world.getBlockState(blockPos.north()).getBlock().isOpaque();
-            boolean bl2 = world.getBlockState(blockPos.south()).getBlock().isOpaque();
+            boolean bl = world.getBlockState(blockPos.north()).isOpaque();
+            boolean bl2 = world.getBlockState(blockPos.south()).isOpaque();
             if (direction == Direction.NORTH && bl && !bl2) {
                 direction = Direction.SOUTH;
             } else if (direction == Direction.SOUTH && bl2 && !bl) {
                 direction = Direction.NORTH;
             } else {
-                boolean bl3 = world.getBlockState(blockPos.west()).getBlock().isOpaque();
-                boolean bl4 = world.getBlockState(blockPos.east()).getBlock().isOpaque();
+                boolean bl3 = world.getBlockState(blockPos.west()).isOpaque();
+                boolean bl4 = world.getBlockState(blockPos.east()).isOpaque();
                 if (direction == Direction.WEST && bl3 && !bl4) {
                     direction = Direction.EAST;
                 } else if (direction == Direction.EAST && bl4 && !bl3) {
@@ -193,18 +194,18 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Environment(EnvType.CLIENT)
@@ -230,13 +231,13 @@ public class DispenserBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

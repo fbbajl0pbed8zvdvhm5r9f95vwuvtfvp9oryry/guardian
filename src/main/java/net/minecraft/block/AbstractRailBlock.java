@@ -5,6 +5,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.client.render.block.BlockLayer;
@@ -13,8 +14,6 @@ import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
@@ -33,24 +32,18 @@ public abstract class AbstractRailBlock extends Block {
     protected AbstractRailBlock(boolean bl) {
         super(Material.DECORATION);
         this.alwaysStraight = bl;
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         return null;
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        this.updateShape(world, blockPos);
-        return super.rayTrace(world, blockPos, vec3d, vec3d2);
     }
 
     @Override
@@ -58,14 +51,14 @@ public abstract class AbstractRailBlock extends Block {
         BlockState blockState = worldView.getBlockState(blockPos);
         AbstractRailBlock.Shape shape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
         if (shape != null && shape.isAscending()) {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.625F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0));
         } else {
-            this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
         }
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -122,8 +115,8 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public int getPistonMoveBehavior() {
-        return 0;
+    public PistonMoveBehavior getPistonMoveBehavior(BlockState blockState) {
+        return PistonMoveBehavior.NORMAL;
     }
 
     @Environment(EnvType.CLIENT)

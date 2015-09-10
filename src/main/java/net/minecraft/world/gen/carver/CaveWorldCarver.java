@@ -13,6 +13,11 @@ import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.Generator;
 
 public class CaveWorldCarver extends Generator {
+    protected static final BlockState LAVA = Blocks.LAVA.defaultState();
+    protected static final BlockState AIR = Blocks.AIR.defaultState();
+    protected static final BlockState SANDSTONE = Blocks.SANDSTONE.defaultState();
+    protected static final BlockState RED_SANDSTONE = Blocks.RED_SANDSTONE.defaultState();
+
     protected void carveRoom(long l, int i, int j, BlockStateStorage blockStateStorage, double d, double e, double f) {
         this.carveTunnel(l, i, j, blockStateStorage, d, e, f, 1.0F + this.random.nextFloat() * 6.0F, 0.0F, 0.0F, -1, -1, 0.5);
     }
@@ -142,26 +147,22 @@ public class CaveWorldCarver extends Generator {
                                         double rb = (qb - 1 + 0.5 - e) / w;
                                         if (rb > -0.7 && nb * nb + rb * rb + pb * pb < 1.0) {
                                             BlockState blockState2 = blockStateStorage.get(mb, qb, ob);
-                                            BlockState blockState3 = (BlockState)Objects.firstNonNull(
-                                                blockStateStorage.get(mb, qb + 1, ob), Blocks.AIR.defaultState()
-                                            );
+                                            BlockState blockState3 = (BlockState)Objects.firstNonNull(blockStateStorage.get(mb, qb + 1, ob), AIR);
                                             if (blockState2.getBlock() == Blocks.GRASS || blockState2.getBlock() == Blocks.MYCELIUM) {
                                                 bl4 = true;
                                             }
 
                                             if (this.canReplace(blockState2, blockState3)) {
                                                 if (qb - 1 < 10) {
-                                                    blockStateStorage.set(mb, qb, ob, Blocks.LAVA.defaultState());
+                                                    blockStateStorage.set(mb, qb, ob, LAVA);
                                                 } else {
-                                                    blockStateStorage.set(mb, qb, ob, Blocks.AIR.defaultState());
+                                                    blockStateStorage.set(mb, qb, ob, AIR);
                                                     if (blockState3.getBlock() == Blocks.SAND) {
                                                         blockStateStorage.set(
                                                             mb,
                                                             qb + 1,
                                                             ob,
-                                                            blockState3.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND
-                                                                ? Blocks.RED_SANDSTONE.defaultState()
-                                                                : Blocks.SANDSTONE.defaultState()
+                                                            blockState3.get(SandBlock.VARIANT) == SandBlock.Variant.RED_SAND ? RED_SANDSTONE : SANDSTONE
                                                         );
                                                     }
 
@@ -210,7 +211,7 @@ public class CaveWorldCarver extends Generator {
         } else {
             return blockState.getBlock() == Blocks.SNOW_LAYER
                 ? true
-                : (blockState.getBlock() == Blocks.SAND || blockState.getBlock() == Blocks.GRAVEL) && blockState2.getBlock().getMaterial() != Material.WATER;
+                : (blockState.getBlock() == Blocks.SAND || blockState.getBlock() == Blocks.GRAVEL) && blockState2.getMaterial() != Material.WATER;
         }
     }
 

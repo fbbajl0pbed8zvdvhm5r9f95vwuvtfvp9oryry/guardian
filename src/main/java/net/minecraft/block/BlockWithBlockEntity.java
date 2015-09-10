@@ -5,6 +5,7 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -20,7 +21,7 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     protected boolean isNeighboringCactus(World world, BlockPos blockPos, Direction direction) {
-        return world.getBlockState(blockPos.offset(direction)).getBlock().getMaterial() == Material.CACTUS;
+        return world.getBlockState(blockPos.offset(direction)).getMaterial() == Material.CACTUS;
     }
 
     protected boolean isNeighboringCactus(World world, BlockPos blockPos) {
@@ -31,8 +32,8 @@ public abstract class BlockWithBlockEntity extends Block implements BlockEntityP
     }
 
     @Override
-    public int getRenderType() {
-        return -1;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.INVISIBLE;
     }
 
     @Override

@@ -21,6 +21,7 @@ public class BannerTextures {
     public static final BannerTextures.Cache SHIELD_CACHE = new BannerTextures.Cache(
         "S", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
     );
+    public static final Identifier NO_PATTERN_SHIELD = new Identifier("textures/entity/shield_base_nopattern.png");
 
     @Environment(EnvType.CLIENT)
     public static class Cache {

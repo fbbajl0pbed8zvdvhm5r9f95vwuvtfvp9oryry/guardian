@@ -38,7 +38,7 @@ public class WitchItemInHandLayer implements EntityRenderLayer<WitchEntity> {
             GlStateManager.translatef(-0.0625F, 0.53125F, 0.21875F);
             Item item = itemStack.getItem();
             Minecraft minecraft = Minecraft.getInstance();
-            if (item instanceof BlockItem && minecraft.getBlockRenderDispatcher().isItem3d(Block.byItem(item), itemStack.getMetadata())) {
+            if (item instanceof BlockItem && minecraft.getBlockRenderDispatcher().isItem3d(Block.byItem(item))) {
                 GlStateManager.translatef(0.0F, 0.0625F, -0.25F);
                 GlStateManager.rotatef(30.0F, 1.0F, 0.0F, 0.0F);
                 GlStateManager.rotatef(-5.0F, 0.0F, 1.0F, 0.0F);

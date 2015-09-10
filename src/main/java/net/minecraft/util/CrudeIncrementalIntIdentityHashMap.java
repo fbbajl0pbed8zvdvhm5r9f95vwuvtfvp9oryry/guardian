@@ -147,7 +147,7 @@ public class CrudeIncrementalIntIdentityHashMap<K> implements IdObjectIterable<K
     }
 
     public int size() {
-        return this.size;
+        return this.size + 1;
     }
 }
 

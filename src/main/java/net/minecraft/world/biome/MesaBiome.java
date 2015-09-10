@@ -18,6 +18,12 @@ import net.minecraft.world.gen.feature.AbstractTreeFeature;
 import net.minecraft.world.gen.noise.PerlinSimplexNoise;
 
 public class MesaBiome extends Biome {
+    protected static final BlockState COARSE_DIRT = Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT);
+    protected static final BlockState GRASS_BLOCK = Blocks.GRASS.defaultState();
+    protected static final BlockState HARDENED_CLAY = Blocks.HARDENED_CLAY.defaultState();
+    protected static final BlockState STAINED_HARDENED_CLAY = Blocks.STAINED_HARDENED_CLAY.defaultState();
+    protected static final BlockState ORANGE_TERRACOTTA = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.ORANGE);
+    protected static final BlockState RED_SAND = Blocks.SAND.defaultState().set(SandBlock.VARIANT, SandBlock.Variant.RED_SAND);
     private BlockState[] clayLayers;
     private long seed;
     private PerlinSimplexNoise clayPillarNoise;
@@ -33,8 +39,8 @@ public class MesaBiome extends Biome {
         this.disableRain();
         this.setTemperatureAndDownfall(2.0F, 0.0F);
         this.passiveEntries.clear();
-        this.surfaceBlock = Blocks.SAND.defaultState().set(SandBlock.VARIANT, SandBlock.Variant.RED_SAND);
-        this.subsurfaceBlock = Blocks.STAINED_HARDENED_CLAY.defaultState();
+        this.surfaceBlock = RED_SAND;
+        this.subsurfaceBlock = STAINED_HARDENED_CLAY;
         this.decorator.treeAttempts = -999;
         this.decorator.deadBushAttempts = 20;
         this.decorator.sugarcaneAttempts = 3;
@@ -102,7 +108,7 @@ public class MesaBiome extends Biome {
         int n = i & 15;
         int o = j & 15;
         int p = world.getSeaLevel();
-        BlockState blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
+        BlockState blockState = STAINED_HARDENED_CLAY;
         BlockState blockState2 = this.subsurfaceBlock;
         int q = (int)(d / 3.0 + 3.0 + random.nextDouble() * 0.25);
         boolean bl = Math.cos(d / 3.0 * Math.PI) > 0.0;
@@ -110,29 +116,29 @@ public class MesaBiome extends Biome {
         boolean bl2 = false;
 
         for (int s = 255; s >= 0; s--) {
-            if (blockStateStorage.get(o, s, n).getBlock().getMaterial() == Material.AIR && s < (int)e) {
-                blockStateStorage.set(o, s, n, Blocks.STONE.defaultState());
+            if (blockStateStorage.get(o, s, n).getMaterial() == Material.AIR && s < (int)e) {
+                blockStateStorage.set(o, s, n, STONE);
             }
 
             if (s <= random.nextInt(5)) {
-                blockStateStorage.set(o, s, n, Blocks.BEDROCK.defaultState());
+                blockStateStorage.set(o, s, n, BEDROCK);
             } else {
                 BlockState blockState3 = blockStateStorage.get(o, s, n);
-                if (blockState3.getBlock().getMaterial() == Material.AIR) {
+                if (blockState3.getMaterial() == Material.AIR) {
                     r = -1;
                 } else if (blockState3.getBlock() == Blocks.STONE) {
                     if (r == -1) {
                         bl2 = false;
                         if (q <= 0) {
-                            blockState = null;
-                            blockState2 = Blocks.STONE.defaultState();
+                            blockState = AIR;
+                            blockState2 = STONE;
                         } else if (s >= p - 4 && s <= p + 1) {
-                            blockState = Blocks.STAINED_HARDENED_CLAY.defaultState();
+                            blockState = STAINED_HARDENED_CLAY;
                             blockState2 = this.subsurfaceBlock;
                         }
 
-                        if (s < p && (blockState == null || blockState.getBlock().getMaterial() == Material.AIR)) {
-                            blockState = Blocks.WATER.defaultState();
+                        if (s < p && (blockState == null || blockState.getMaterial() == Material.AIR)) {
+                            blockState = WATER;
                         }
 
                         r = q + Math.max(0, s - p);
@@ -141,9 +147,9 @@ public class MesaBiome extends Biome {
                                 if (s > p + 3 + q) {
                                     BlockState blockState4;
                                     if (s < 64 || s > 127) {
-                                        blockState4 = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+                                        blockState4 = ORANGE_TERRACOTTA;
                                     } else if (bl) {
-                                        blockState4 = Blocks.HARDENED_CLAY.defaultState();
+                                        blockState4 = HARDENED_CLAY;
                                     } else {
                                         blockState4 = this.getClayLayer(i, s, j);
                                     }
@@ -154,23 +160,22 @@ public class MesaBiome extends Biome {
                                     bl2 = true;
                                 }
                             } else if (bl) {
-                                blockStateStorage.set(o, s, n, Blocks.DIRT.defaultState().set(DirtBlock.VARIANT, DirtBlock.Variant.COARSE_DIRT));
+                                blockStateStorage.set(o, s, n, COARSE_DIRT);
                             } else {
-                                blockStateStorage.set(o, s, n, Blocks.GRASS.defaultState());
+                                blockStateStorage.set(o, s, n, GRASS_BLOCK);
                             }
                         } else {
                             blockStateStorage.set(o, s, n, blockState2);
                             if (blockState2.getBlock() == Blocks.STAINED_HARDENED_CLAY) {
-                                blockStateStorage.set(o, s, n, blockState2.getBlock().defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
+                                blockStateStorage.set(o, s, n, ORANGE_TERRACOTTA);
                             }
                         }
                     } else if (r > 0) {
                         r--;
                         if (bl2) {
-                            blockStateStorage.set(o, s, n, Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE));
+                            blockStateStorage.set(o, s, n, ORANGE_TERRACOTTA);
                         } else {
-                            BlockState blockState7 = this.getClayLayer(i, s, j);
-                            blockStateStorage.set(o, s, n, blockState7);
+                            blockStateStorage.set(o, s, n, this.getClayLayer(i, s, j));
                         }
                     }
                 }
@@ -180,14 +185,14 @@ public class MesaBiome extends Biome {
 
     private void placeClayLayers(long l) {
         this.clayLayers = new BlockState[64];
-        Arrays.fill(this.clayLayers, Blocks.HARDENED_CLAY.defaultState());
+        Arrays.fill(this.clayLayers, HARDENED_CLAY);
         Random random = new Random(l);
         this.clayOffsetNoise = new PerlinSimplexNoise(random, 1);
 
         for (int i = 0; i < 64; i++) {
             i += random.nextInt(5) + 1;
             if (i < 64) {
-                this.clayLayers[i] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.ORANGE);
+                this.clayLayers[i] = ORANGE_TERRACOTTA;
             }
         }
 
@@ -198,7 +203,7 @@ public class MesaBiome extends Biome {
             int n = random.nextInt(64);
 
             for (int o = 0; n + o < 64 && o < m; o++) {
-                this.clayLayers[n + o] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.YELLOW);
+                this.clayLayers[n + o] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.YELLOW);
             }
         }
 
@@ -209,7 +214,7 @@ public class MesaBiome extends Biome {
             int s = random.nextInt(64);
 
             for (int t = 0; s + t < 64 && t < r; t++) {
-                this.clayLayers[s + t] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.BROWN);
+                this.clayLayers[s + t] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.BROWN);
             }
         }
 
@@ -220,7 +225,7 @@ public class MesaBiome extends Biome {
             int x = random.nextInt(64);
 
             for (int y = 0; x + y < 64 && y < w; y++) {
-                this.clayLayers[x + y] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.RED);
+                this.clayLayers[x + y] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.RED);
             }
         }
 
@@ -232,13 +237,13 @@ public class MesaBiome extends Biome {
             ab += random.nextInt(16) + 4;
 
             for (int db = 0; ab + db < 64 && db < cb; db++) {
-                this.clayLayers[ab + db] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.WHITE);
+                this.clayLayers[ab + db] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.WHITE);
                 if (ab + db > 1 && random.nextBoolean()) {
-                    this.clayLayers[ab + db - 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
+                    this.clayLayers[ab + db - 1] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
 
                 if (ab + db < 63 && random.nextBoolean()) {
-                    this.clayLayers[ab + db + 1] = Blocks.STAINED_HARDENED_CLAY.defaultState().set(ColoredBlock.COLOR, DyeColor.SILVER);
+                    this.clayLayers[ab + db + 1] = STAINED_HARDENED_CLAY.set(ColoredBlock.COLOR, DyeColor.SILVER);
                 }
             }
         }

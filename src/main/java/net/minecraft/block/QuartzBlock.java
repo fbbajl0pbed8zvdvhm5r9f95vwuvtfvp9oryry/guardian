@@ -83,12 +83,8 @@ public class QuartzBlock extends Block {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        if (blockState.getBlock() != this) {
-            return blockState;
-        }
-
-        switch (rotation) {
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 switch ((QuartzBlock.Variant)blockState.get(VARIANT)) {

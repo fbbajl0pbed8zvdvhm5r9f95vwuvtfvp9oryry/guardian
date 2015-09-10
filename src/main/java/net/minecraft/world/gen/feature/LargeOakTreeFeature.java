@@ -80,7 +80,7 @@ public class LargeOakTreeFeature extends AbstractTreeFeature {
             for (int k = -i; k <= i; k++) {
                 if (Math.pow(Math.abs(j) + 0.5, 2.0) + Math.pow(Math.abs(k) + 0.5, 2.0) <= f * f) {
                     BlockPos blockPos2 = blockPos.add(j, 0, k);
-                    Material material = this.world.getBlockState(blockPos2).getBlock().getMaterial();
+                    Material material = this.world.getBlockState(blockPos2).getMaterial();
                     if (material == Material.AIR || material == Material.LEAVES) {
                         this.setBlockState(this.world, blockPos2, blockState);
                     }

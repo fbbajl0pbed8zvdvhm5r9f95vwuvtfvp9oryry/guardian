@@ -19,6 +19,7 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private BossEvent.BossBarOverlay overlay;
     private boolean hasScreenEffects;
     private boolean hasMusic;
+    private boolean hasFog;
 
     public BossEventS2CPacket() {
     }
@@ -31,7 +32,8 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.color = bossEvent.getColor();
         this.overlay = bossEvent.getOverlay();
         this.hasScreenEffects = bossEvent.hasScreenEffects();
-        this.hasMusic = bossEvent.hasFog();
+        this.hasMusic = bossEvent.hasMusic();
+        this.hasFog = bossEvent.hasFog();
     }
 
     @Override
@@ -66,6 +68,7 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     private void decodeProperties(int i) {
         this.hasScreenEffects = (i & 1) > 0;
         this.hasMusic = (i & 2) > 0;
+        this.hasFog = (i & 2) > 0;
     }
 
     @Override
@@ -104,6 +107,10 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
         }
 
         if (this.hasMusic) {
+            i |= 2;
+        }
+
+        if (this.hasFog) {
             i |= 2;
         }
 
@@ -152,6 +159,11 @@ public class BossEventS2CPacket implements Packet<ClientPlayPacketHandler> {
     @Environment(EnvType.CLIENT)
     public boolean hasMusic() {
         return this.hasMusic;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean hasFog() {
+        return this.hasFog;
     }
 
     public enum Action {

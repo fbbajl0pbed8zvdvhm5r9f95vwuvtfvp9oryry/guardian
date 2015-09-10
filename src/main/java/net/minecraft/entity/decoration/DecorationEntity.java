@@ -1,8 +1,10 @@
 package net.minecraft.entity.decoration;
 
 import com.google.common.base.Predicate;
-import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.DiodeBlock;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -108,9 +110,11 @@ public abstract class DecorationEntity extends Entity {
 
         for (int k = 0; k < i; k++) {
             for (int l = 0; l < j; l++) {
-                BlockPos blockPos2 = blockPos.offset(direction, k).up(l);
-                Block block = this.world.getBlockState(blockPos2).getBlock();
-                if (!block.getMaterial().isSolid() && !DiodeBlock.isDiode(block)) {
+                int m = i > 2 ? -1 : 0;
+                int n = j > 2 ? -1 : 0;
+                BlockPos blockPos2 = blockPos.offset(direction, k + m).up(l + n);
+                BlockState blockState = this.world.getBlockState(blockPos2);
+                if (!blockState.getMaterial().isSolid() && !DiodeBlock.isDiode(blockState)) {
                     return false;
                 }
             }
@@ -209,9 +213,9 @@ public abstract class DecorationEntity extends Entity {
     }
 
     @Override
-    public float rotate(Block.Rotation rotation) {
+    public float rotate(BlockRotation blockRotation) {
         if (this.dir.getAxis() != Direction.Axis.Y) {
-            switch (rotation) {
+            switch (blockRotation) {
                 case CLOCKWISE_180:
                     this.dir = this.dir.getOpposite();
                     break;
@@ -223,12 +227,12 @@ public abstract class DecorationEntity extends Entity {
             }
         }
 
-        return super.rotate(rotation);
+        return super.rotate(blockRotation);
     }
 
     @Override
-    public float mirror(Block.Mirror mirror) {
-        return this.rotate(mirror.rotation(this.dir));
+    public float mirror(BlockMirror blockMirror) {
+        return this.rotate(blockMirror.rotation(this.dir));
     }
 }
 

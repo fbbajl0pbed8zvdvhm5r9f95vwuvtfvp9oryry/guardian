@@ -86,15 +86,14 @@ public class WorldChunk {
         for (int l = 0; l < 16; l++) {
             for (int m = 0; m < 16; m++) {
                 for (int n = 0; n < k; n++) {
-                    int o = l * k * 16 | m * k | n;
-                    BlockState blockState = blockStateStorage.get(o);
-                    if (blockState.getBlock().getMaterial() != Material.AIR) {
-                        int p = n >> 4;
-                        if (this.sections[p] == EMPTY) {
-                            this.sections[p] = new WorldChunkSection(p << 4, bl);
+                    BlockState blockState = blockStateStorage.get(l, n, m);
+                    if (blockState.getMaterial() != Material.AIR) {
+                        int o = n >> 4;
+                        if (this.sections[o] == EMPTY) {
+                            this.sections[o] = new WorldChunkSection(o << 4, bl);
                         }
 
-                        this.sections[p].setBlockState(l, n & 15, m, blockState);
+                        this.sections[o].setBlockState(l, n & 15, m, blockState);
                     }
                 }
             }
@@ -142,8 +141,8 @@ public class WorldChunk {
                 this.precipitationHeight[j + (k << 4)] = -999;
 
                 for (int l = i + 16; l > 0; l--) {
-                    Block block = this.getBlockAt(j, l - 1, k);
-                    if (block.getOpacity() != 0) {
+                    BlockState blockState = this.getBlockState(j, l - 1, k);
+                    if (blockState.getOpacity() != 0) {
                         this.heightMap[k << 4 | j] = l;
                         if (l < this.lowestHeight) {
                             this.lowestHeight = l;
@@ -166,7 +165,7 @@ public class WorldChunk {
                 this.precipitationHeight[j + (k << 4)] = -999;
 
                 for (int l = i + 16; l > 0; l--) {
-                    if (this.getOpacityAt(j, l - 1, k) != 0) {
+                    if (this.getOpacity(j, l - 1, k) != 0) {
                         this.heightMap[k << 4 | j] = l;
                         if (l < this.lowestHeight) {
                             this.lowestHeight = l;
@@ -180,7 +179,7 @@ public class WorldChunk {
                     int n = i + 16 - 1;
 
                     while (true) {
-                        int o = this.getOpacityAt(j, n, k);
+                        int o = this.getOpacity(j, n, k);
                         if (o == 0 && m != 15) {
                             o = 1;
                         }
@@ -272,7 +271,7 @@ public class WorldChunk {
             m = j;
         }
 
-        while (m > 0 && this.getOpacityAt(i, m - 1, k) == 0) {
+        while (m > 0 && this.getOpacity(i, m - 1, k) == 0) {
             m--;
         }
 
@@ -303,7 +302,7 @@ public class WorldChunk {
                 int r = 15;
 
                 while (m > 0 && r > 0) {
-                    int s = this.getOpacityAt(i, --m, k);
+                    int s = this.getOpacity(i, --m, k);
                     if (s == 0) {
                         s = 1;
                     }
@@ -346,79 +345,35 @@ public class WorldChunk {
     }
 
     public int getOpacity(BlockPos blockPos) {
-        return this.getBlock(blockPos).getOpacity();
+        return this.getBlockState(blockPos).getOpacity();
     }
 
-    private int getOpacityAt(int i, int j, int k) {
-        return this.getBlockAt(i, j, k).getOpacity();
+    private int getOpacity(int i, int j, int k) {
+        return this.getBlockState(i, j, k).getOpacity();
     }
 
-    private Block getBlockAt(int i, int j, int k) {
-        Block block = Blocks.AIR;
-        if (j >= 0 && j >> 4 < this.sections.length) {
-            WorldChunkSection worldChunkSection = this.sections[j >> 4];
-            if (worldChunkSection != EMPTY) {
-                try {
-                    block = worldChunkSection.getBlock(i, j & 15, k);
-                } catch (Throwable throwable) {
-                    CrashReport crashReport = CrashReport.of(throwable, "Getting block");
-                    throw new CrashException(crashReport);
-                }
-            }
-        }
-
-        return block;
+    public BlockState getBlockState(BlockPos blockPos) {
+        return this.getBlockState(blockPos.getX(), blockPos.getY(), blockPos.getZ());
     }
 
-    public Block getBlock(final int i, final int j, final int k) {
-        try {
-            return this.getBlockAt(i & 15, j, k & 15);
-        } catch (CrashException crashException) {
-            CrashReportCategory crashReportCategory = crashException.getReport().addCategory("Block being got");
-            crashReportCategory.add("Location", new Callable<String>() {
-                public String call() throws Exception {
-                    return CrashReportCategory.formatPosition(new BlockPos(WorldChunk.this.chunkX * 16 + i, j, WorldChunk.this.chunkZ * 16 + k));
-                }
-            });
-            throw crashException;
-        }
-    }
-
-    public Block getBlock(final BlockPos blockPos) {
-        try {
-            return this.getBlockAt(blockPos.getX() & 15, blockPos.getY(), blockPos.getZ() & 15);
-        } catch (CrashException crashException) {
-            CrashReportCategory crashReportCategory = crashException.getReport().addCategory("Block being got");
-            crashReportCategory.add("Location", new Callable<String>() {
-                public String call() throws Exception {
-                    return CrashReportCategory.formatPosition(blockPos);
-                }
-            });
-            throw crashException;
-        }
-    }
-
-    public BlockState getBlockState(final BlockPos blockPos) {
+    public BlockState getBlockState(final int i, final int j, final int k) {
         if (this.world.getGeneratorType() == WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
             BlockState blockState = null;
-            if (blockPos.getY() == 60) {
+            if (j == 60) {
                 blockState = Blocks.BARRIER.defaultState();
             }
 
-            if (blockPos.getY() == 70) {
-                blockState = DebugChunkGenerator.getBlockState(blockPos.getX(), blockPos.getZ());
+            if (j == 70) {
+                blockState = DebugChunkGenerator.getBlockState(i, k);
             }
 
             return blockState == null ? Blocks.AIR.defaultState() : blockState;
         } else {
             try {
-                if (blockPos.getY() >= 0 && blockPos.getY() >> 4 < this.sections.length) {
-                    WorldChunkSection worldChunkSection = this.sections[blockPos.getY() >> 4];
+                if (j >= 0 && j >> 4 < this.sections.length) {
+                    WorldChunkSection worldChunkSection = this.sections[j >> 4];
                     if (worldChunkSection != EMPTY) {
-                        int i = blockPos.getX() & 15;
-                        int j = blockPos.getY() & 15;
-                        int k = blockPos.getZ() & 15;
-                        return worldChunkSection.getBlockState(i, j, k);
+                        return worldChunkSection.getBlockState(i & 15, j & 15, k & 15);
                     }
                 }
 
@@ -428,25 +383,12 @@ public class WorldChunk {
                 CrashReportCategory crashReportCategory = crashReport.addCategory("Block being got");
                 crashReportCategory.add("Location", new Callable<String>() {
                     public String call() throws Exception {
-                        return CrashReportCategory.formatPosition(blockPos);
+                        return CrashReportCategory.formatPosition(i, j, k);
                     }
                 });
                 throw new CrashException(crashReport);
             }
         }
-    }
-
-    private int getBlockMetadataAt(int i, int j, int k) {
-        if (j >> 4 >= this.sections.length) {
-            return 0;
-        }
-
-        WorldChunkSection worldChunkSection = this.sections[j >> 4];
-        return worldChunkSection != EMPTY ? worldChunkSection.getBlockMetadata(i, j & 15, k) : 0;
-    }
-
-    public int getBlockMetadata(BlockPos blockPos) {
-        return this.getBlockMetadataAt(blockPos.getX() & 15, blockPos.getY(), blockPos.getZ() & 15);
     }
 
     public BlockState setBlockState(BlockPos blockPos, BlockState blockState) {
@@ -486,15 +428,15 @@ public class WorldChunk {
             }
         }
 
-        if (worldChunkSection.getBlock(i, j & 15, k) != block) {
+        if (worldChunkSection.getBlockState(i, j & 15, k).getBlock() != block) {
             return null;
         }
 
         if (bl) {
             this.populateHeightMap();
         } else {
-            int n = block.getOpacity();
-            int o = block2.getOpacity();
+            int n = blockState.getOpacity();
+            int o = blockState2.getOpacity();
             if (n > 0) {
                 if (j >= m) {
                     this.updateHeightMap(i, j + 1, k);
@@ -637,8 +579,11 @@ public class WorldChunk {
     }
 
     private BlockEntity createBlockEntity(BlockPos blockPos) {
-        Block block = this.getBlock(blockPos);
-        return !block.hasBlockEntity() ? null : ((BlockEntityProvider)block).createBlockEntity(this.world, this.getBlockMetadata(blockPos));
+        BlockState blockState = this.getBlockState(blockPos);
+        Block block = blockState.getBlock();
+        return !block.hasBlockEntity()
+            ? null
+            : ((BlockEntityProvider)block).createBlockEntity(this.world, blockState.getBlock().getMetadataFromState(blockState));
     }
 
     public BlockEntity getBlockEntity(BlockPos blockPos, WorldChunk.BlockEntityCreationType blockEntityCreationType) {
@@ -668,7 +613,7 @@ public class WorldChunk {
     public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
         blockEntity.setWorld(this.world);
         blockEntity.setPos(blockPos);
-        if (this.getBlock(blockPos) instanceof BlockEntityProvider) {
+        if (this.getBlockState(blockPos).getBlock() instanceof BlockEntityProvider) {
             if (this.blockEntities.containsKey(blockPos)) {
                 this.blockEntities.get(blockPos).markRemoved();
             }
@@ -783,48 +728,40 @@ public class WorldChunk {
         return false;
     }
 
-    public void populate(ChunkSource chunkSource, ChunkSource chunkSource2, int i, int j) {
-        boolean bl = chunkSource.hasChunk(i, j - 1);
-        boolean bl2 = chunkSource.hasChunk(i + 1, j);
-        boolean bl3 = chunkSource.hasChunk(i, j + 1);
-        boolean bl4 = chunkSource.hasChunk(i - 1, j);
-        boolean bl5 = chunkSource.hasChunk(i - 1, j - 1);
-        boolean bl6 = chunkSource.hasChunk(i + 1, j + 1);
-        boolean bl7 = chunkSource.hasChunk(i - 1, j + 1);
-        boolean bl8 = chunkSource.hasChunk(i + 1, j - 1);
-        if (bl2 && bl3 && bl6) {
-            if (!this.terrainPopulated) {
-                chunkSource.populateChunk(chunkSource2, i, j);
-            } else {
-                chunkSource.populateChunkAfterTerrain(chunkSource2, this, i, j);
-            }
+    public void populate(ChunkSource chunkSource, ChunkGenerator chunkGenerator) {
+        WorldChunk worldChunk = chunkSource.getLoadedChunk(this.chunkX, this.chunkZ - 1);
+        WorldChunk worldChunk2 = chunkSource.getLoadedChunk(this.chunkX + 1, this.chunkZ);
+        WorldChunk worldChunk3 = chunkSource.getLoadedChunk(this.chunkX, this.chunkZ + 1);
+        WorldChunk worldChunk4 = chunkSource.getLoadedChunk(this.chunkX - 1, this.chunkZ);
+        if (worldChunk2 != null && worldChunk3 != null && chunkSource.getLoadedChunk(this.chunkX + 1, this.chunkZ + 1) != null) {
+            this.populate(chunkGenerator);
         }
 
-        if (bl4 && bl3 && bl7) {
-            WorldChunk worldChunk = chunkSource.getChunk(i - 1, j);
-            if (!worldChunk.terrainPopulated) {
-                chunkSource.populateChunk(chunkSource2, i - 1, j);
-            } else {
-                chunkSource.populateChunkAfterTerrain(chunkSource2, worldChunk, i - 1, j);
-            }
+        if (worldChunk4 != null && worldChunk3 != null && chunkSource.getLoadedChunk(this.chunkX - 1, this.chunkZ + 1) != null) {
+            worldChunk4.populate(chunkGenerator);
         }
 
-        if (bl && bl2 && bl8) {
-            WorldChunk worldChunk2 = chunkSource.getChunk(i, j - 1);
-            if (!worldChunk2.terrainPopulated) {
-                chunkSource.populateChunk(chunkSource2, i, j - 1);
-            } else {
-                chunkSource.populateChunkAfterTerrain(chunkSource2, worldChunk2, i, j - 1);
-            }
+        if (worldChunk != null && worldChunk2 != null && chunkSource.getLoadedChunk(this.chunkX + 1, this.chunkZ - 1) != null) {
+            worldChunk.populate(chunkGenerator);
         }
 
-        if (bl5 && bl && bl4) {
-            WorldChunk worldChunk3 = chunkSource.getChunk(i - 1, j - 1);
-            if (!worldChunk3.terrainPopulated) {
-                chunkSource.populateChunk(chunkSource2, i - 1, j - 1);
-            } else {
-                chunkSource.populateChunkAfterTerrain(chunkSource2, worldChunk3, i - 1, j - 1);
+        if (worldChunk != null && worldChunk4 != null) {
+            WorldChunk worldChunk5 = chunkSource.getLoadedChunk(this.chunkX - 1, this.chunkZ - 1);
+            if (worldChunk5 != null) {
+                worldChunk5.populate(chunkGenerator);
             }
+        }
+    }
+
+    protected void populate(ChunkGenerator chunkGenerator) {
+        if (this.isTerrainPopulated()) {
+            if (chunkGenerator.populateChunkAfterTerrain(this, this.chunkX, this.chunkZ)) {
+                this.markDirty();
+            }
+        } else {
+            this.populateLight();
+            chunkGenerator.populateChunk(this.chunkX, this.chunkZ);
+            this.markDirty();
         }
     }
 
@@ -839,8 +776,8 @@ public class WorldChunk {
             int m = -1;
 
             while (blockPos2.getY() > 0 && m == -1) {
-                Block block = this.getBlock(blockPos2);
-                Material material = block.getMaterial();
+                BlockState blockState = this.getBlockState(blockPos2);
+                Material material = blockState.getMaterial();
                 if (!material.blocksMovement() && !material.isLiquid()) {
                     blockPos2 = blockPos2.down();
                 } else {
@@ -866,7 +803,7 @@ public class WorldChunk {
 
         while (!this.blockEntitiesToCreate.isEmpty()) {
             BlockPos blockPos = this.blockEntitiesToCreate.poll();
-            if (this.getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.CHECK) == null && this.getBlock(blockPos).hasBlockEntity()) {
+            if (this.getBlockEntity(blockPos, WorldChunk.BlockEntityCreationType.CHECK) == null && this.getBlockState(blockPos).getBlock().hasBlockEntity()) {
                 BlockEntity blockEntity = this.createBlockEntity(blockPos);
                 this.world.setBlockEntity(blockPos, blockEntity);
                 this.world.notifyRegionChanged(blockPos, blockPos);
@@ -913,20 +850,6 @@ public class WorldChunk {
         }
     }
 
-    public Biome getBiome(BlockPos blockPos, BiomeSource biomeSource) {
-        int i = blockPos.getX() & 15;
-        int j = blockPos.getZ() & 15;
-        int k = this.biomes[j << 4 | i] & 255;
-        if (k == 255) {
-            Biome biome = biomeSource.getBiome(blockPos, Biome.PLAINS);
-            k = biome.id;
-            this.biomes[j << 4 | i] = (byte)(k & 0xFF);
-        }
-
-        Biome biome2 = Biome.byId(k);
-        return biome2 == null ? Biome.PLAINS : biome2;
-    }
-
     @Environment(EnvType.CLIENT)
     public void update(PacketByteBuf packetByteBuf, int i, boolean bl) {
         boolean bl2 = !this.world.dimension.hasNoSky();
@@ -970,6 +893,20 @@ public class WorldChunk {
         }
     }
 
+    public Biome getBiome(BlockPos blockPos, BiomeSource biomeSource) {
+        int i = blockPos.getX() & 15;
+        int j = blockPos.getZ() & 15;
+        int k = this.biomes[j << 4 | i] & 255;
+        if (k == 255) {
+            Biome biome = biomeSource.getBiome(blockPos, Biome.PLAINS);
+            k = biome.id;
+            this.biomes[j << 4 | i] = (byte)(k & 0xFF);
+        }
+
+        Biome biome2 = Biome.byId(k);
+        return biome2 == null ? Biome.PLAINS : biome2;
+    }
+
     public byte[] getBiomes() {
         return this.biomes;
     }
@@ -1005,10 +942,10 @@ public class WorldChunk {
                 for (int m = 0; m < 16; m++) {
                     BlockPos blockPos2 = blockPos.add(k, (j << 4) + m, l);
                     boolean bl = m == 0 || m == 15 || k == 0 || k == 15 || l == 0 || l == 15;
-                    if (this.sections[j] == EMPTY && bl || this.sections[j] != EMPTY && this.sections[j].getBlock(k, m, l).getMaterial() == Material.AIR) {
+                    if (this.sections[j] == EMPTY && bl || this.sections[j] != EMPTY && this.sections[j].getBlockState(k, m, l).getMaterial() == Material.AIR) {
                         for (Direction direction : Direction.values()) {
                             BlockPos blockPos3 = blockPos2.offset(direction);
-                            if (this.world.getBlockState(blockPos3).getBlock().getLight() > 0) {
+                            if (this.world.getBlockState(blockPos3).getLight() > 0) {
                                 this.world.checkLight(blockPos3);
                             }
                         }
@@ -1102,7 +1039,7 @@ public class WorldChunk {
 
         for (int n = mutable.getY(); n > 0; n--) {
             mutable.set(mutable.getX(), n, mutable.getZ());
-            if (this.getBlock(mutable).getLight() > 0) {
+            if (this.getBlockState(mutable).getLight() > 0) {
                 this.world.checkLight(mutable);
             }
         }
@@ -1114,13 +1051,13 @@ public class WorldChunk {
         return this.loaded;
     }
 
-    public World getWorld() {
-        return this.world;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setLoaded(boolean bl) {
         this.loaded = bl;
+    }
+
+    public World getWorld() {
+        return this.world;
     }
 
     public int[] getHeightMap() {

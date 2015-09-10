@@ -58,7 +58,7 @@ public class ClientPlayerInteractionManager {
         Minecraft minecraft, ClientPlayerInteractionManager clientPlayerInteractionManager, BlockPos blockPos, Direction direction
     ) {
         if (!minecraft.world.extinguishFire(minecraft.player, blockPos, direction)) {
-            clientPlayerInteractionManager.finishMiningBlock(blockPos, direction);
+            clientPlayerInteractionManager.finishMiningBlock(blockPos);
         }
     }
 
@@ -83,20 +83,19 @@ public class ClientPlayerInteractionManager {
         return this.gameMode.isSurvival();
     }
 
-    public boolean finishMiningBlock(BlockPos blockPos, Direction direction) {
+    public boolean finishMiningBlock(BlockPos blockPos) {
         if (this.gameMode.restrictsWorldModification()) {
             if (this.gameMode == WorldSettings.GameMode.SPECTATOR) {
                 return false;
             }
 
             if (!this.minecraft.player.canModifyWorld()) {
-                Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
                 ItemStack itemStack = this.minecraft.player.getItemInMainHand();
                 if (itemStack == null) {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(block)) {
+                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getBlockState(blockPos).getBlock())) {
                     return false;
                 }
             }
@@ -110,26 +109,27 @@ public class ClientPlayerInteractionManager {
 
         World world = this.minecraft.world;
         BlockState blockState = world.getBlockState(blockPos);
-        Block block2 = blockState.getBlock();
-        if (block2 instanceof CommandBlock && !this.minecraft.player.canUseCommand(2, "")) {
+        Block block = blockState.getBlock();
+        if (block instanceof CommandBlock && !this.minecraft.player.canUseCommand(2, "")) {
             return false;
         }
 
-        if (block2.getMaterial() == Material.AIR) {
+        if (blockState.getMaterial() == Material.AIR) {
             return false;
         }
 
         world.doEvent(2001, blockPos, Block.serialize(blockState));
+        block.beforeMinedByPlayer(world, blockPos, blockState, this.minecraft.player);
         boolean bl = world.removeBlock(blockPos);
         if (bl) {
-            block2.onBroken(world, blockPos, blockState);
+            block.onBroken(world, blockPos, blockState);
         }
 
         this.target = new BlockPos(this.target.getX(), -1, this.target.getZ());
         if (!this.gameMode.isCreative()) {
             ItemStack itemStack2 = this.minecraft.player.getItemInMainHand();
             if (itemStack2 != null) {
-                itemStack2.mineBlock(world, block2, blockPos, this.minecraft.player);
+                itemStack2.mineBlock(world, blockState, blockPos, this.minecraft.player);
                 if (itemStack2.size == 0) {
                     this.minecraft.player.setItemInHand(InteractionHand.MAIN_HAND, null);
                 }
@@ -146,13 +146,12 @@ public class ClientPlayerInteractionManager {
             }
 
             if (!this.minecraft.player.canModifyWorld()) {
-                Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
                 ItemStack itemStack = this.minecraft.player.getItemInMainHand();
                 if (itemStack == null) {
                     return false;
                 }
 
-                if (!itemStack.hasMineBlockOverride(block)) {
+                if (!itemStack.hasMineBlockOverride(this.minecraft.world.getBlockState(blockPos).getBlock())) {
                     return false;
                 }
             }
@@ -172,14 +171,14 @@ public class ClientPlayerInteractionManager {
             }
 
             this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.START_DESTROY_BLOCK, blockPos, direction));
-            Block block2 = this.minecraft.world.getBlockState(blockPos).getBlock();
-            boolean bl = block2.getMaterial() != Material.AIR;
+            BlockState blockState = this.minecraft.world.getBlockState(blockPos);
+            boolean bl = blockState.getMaterial() != Material.AIR;
             if (bl && this.miningProgress == 0.0F) {
-                block2.startMining(this.minecraft.world, blockPos, this.minecraft.player);
+                blockState.getBlock().startMining(this.minecraft.world, blockPos, this.minecraft.player);
             }
 
-            if (bl && block2.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos) >= 1.0F) {
-                this.finishMiningBlock(blockPos, direction);
+            if (bl && blockState.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos) >= 1.0F) {
+                this.finishMiningBlock(blockPos);
             } else {
                 this.isMiningBlock = true;
                 this.target = blockPos;
@@ -218,13 +217,14 @@ public class ClientPlayerInteractionManager {
         }
 
         if (this.isMiningBlock(blockPos)) {
-            Block block = this.minecraft.world.getBlockState(blockPos).getBlock();
-            if (block.getMaterial() == Material.AIR) {
+            BlockState blockState = this.minecraft.world.getBlockState(blockPos);
+            Block block = blockState.getBlock();
+            if (blockState.getMaterial() == Material.AIR) {
                 this.isMiningBlock = false;
                 return false;
             }
 
-            this.miningProgress = this.miningProgress + block.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos);
+            this.miningProgress = this.miningProgress + blockState.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos);
             if (this.miningSoundTimer % 4.0F == 0.0F) {
                 this.minecraft
                     .getSoundManager()
@@ -244,7 +244,7 @@ public class ClientPlayerInteractionManager {
             if (this.miningProgress >= 1.0F) {
                 this.isMiningBlock = false;
                 this.networkHandler.sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.STOP_DESTROY_BLOCK, blockPos, direction));
-                this.finishMiningBlock(blockPos, direction);
+                this.finishMiningBlock(blockPos);
                 this.miningProgress = 0.0F;
                 this.miningSoundTimer = 0.0F;
                 this.miningCooldown = 5;
@@ -310,7 +310,10 @@ public class ClientPlayerInteractionManager {
 
         if (this.gameMode != WorldSettings.GameMode.SPECTATOR) {
             BlockState blockState = clientWorld.getBlockState(blockPos);
-            if ((!localClientPlayerEntity.isSneaking() || localClientPlayerEntity.getItemInMainHand() == null)
+            if ((
+                    !localClientPlayerEntity.isSneaking()
+                        || localClientPlayerEntity.getItemInMainHand() == null && localClientPlayerEntity.getItemInOffHand() == null
+                )
                 && blockState.getBlock().use(clientWorld, blockPos, blockState, localClientPlayerEntity, interactionHand, itemStack, direction, f, g, h)) {
                 bl = true;
             }

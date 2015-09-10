@@ -308,7 +308,7 @@ public class MineshaftPieces {
         @Override
         protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, List<LootEntry> list, int l) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
-            if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock().getMaterial() == Material.AIR) {
+            if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getMaterial() == Material.AIR) {
                 BlockState blockState = Blocks.RAIL
                     .defaultState()
                     .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
@@ -411,7 +411,7 @@ public class MineshaftPieces {
                 for (int t = 0; t <= m; t++) {
                     int u = -1;
                     BlockState blockState = this.getBlockState(world, s, u, t, structureBox);
-                    if (blockState.getBlock().getMaterial() == Material.AIR) {
+                    if (blockState.getMaterial() == Material.AIR) {
                         int v = -1;
                         this.setBlockState(world, Blocks.PLANKS.defaultState(), s, v, t, structureBox);
                     }
@@ -423,7 +423,7 @@ public class MineshaftPieces {
 
                 for (int w = 0; w <= m; w++) {
                     BlockState blockState3 = this.getBlockState(world, 1, -1, w, structureBox);
-                    if (blockState3.getBlock().getMaterial() != Material.AIR && blockState3.getBlock().isOpaque()) {
+                    if (blockState3.getMaterial() != Material.AIR && blockState3.isOpaque()) {
                         this.setBlockStateWithThreshold(world, structureBox, random, 0.7F, 1, 0, w, blockState2);
                     }
                 }
@@ -722,7 +722,7 @@ public class MineshaftPieces {
 
             for (int i = this.bounds.minX; i <= this.bounds.maxX; i++) {
                 for (int j = this.bounds.minZ; j <= this.bounds.maxZ; j++) {
-                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).getBlock().getMaterial() == Material.AIR) {
+                    if (this.getBlockState(world, i, this.bounds.minY - 1, j, structureBox).getMaterial() == Material.AIR) {
                         this.setBlockState(world, Blocks.PLANKS.defaultState(), i, this.bounds.minY - 1, j, structureBox);
                     }
                 }

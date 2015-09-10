@@ -1,15 +1,15 @@
 package net.minecraft.server;
 
+import com.google.common.base.Predicate;
 import com.google.common.collect.AbstractIterator;
+import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
+import com.google.common.collect.Sets;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.BlocksUpdateS2CPacket;
-import net.minecraft.network.packet.s2c.play.ForgetWorldChunkS2CPacket;
-import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
+import java.util.Set;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Long2ObjectHashMap;
@@ -18,19 +18,30 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 
 public class ChunkMap {
-    private static final Logger LOGGER = LogManager.getLogger();
+    private static final Predicate<ServerPlayerEntity> TICKS_CHUNKS = new Predicate<ServerPlayerEntity>() {
+        public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+            return serverPlayerEntity != null && !serverPlayerEntity.isSpectator();
+        }
+    };
+    private static final Predicate<ServerPlayerEntity> GENERATES_CHUNKS = new Predicate<ServerPlayerEntity>() {
+        public boolean apply(ServerPlayerEntity serverPlayerEntity) {
+            return serverPlayerEntity != null
+                && (!serverPlayerEntity.isSpectator() || serverPlayerEntity.getServerWorld().getGameRules().getBoolean("spectatorsGenerateChunks"));
+        }
+    };
     private final ServerWorld world;
     private final List<ServerPlayerEntity> players = Lists.newArrayList();
-    private final Long2ObjectHashMap<ChunkMap.ChunkHolder> chunksByPos = new Long2ObjectHashMap<>();
-    private final List<ChunkMap.ChunkHolder> dirty = Lists.newArrayList();
-    private final List<ChunkMap.ChunkHolder> chunks = Lists.newArrayList();
+    private final Long2ObjectHashMap<ChunkHolder> chunksByPos = new Long2ObjectHashMap<>();
+    private final Set<ChunkHolder> dirty = Sets.newHashSet();
+    private final List<ChunkHolder> populating = Lists.newLinkedList();
+    private final List<ChunkHolder> loading = Lists.newLinkedList();
+    private final List<ChunkHolder> chunks = Lists.newArrayList();
     private int chunkViewDistance;
     private long lastUpdateTime;
-    private final int[][] adjacentChunkCoords = new int[][]{{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+    private boolean sortLoading = true;
+    private boolean sortPopulating = true;
 
     public ChunkMap(ServerWorld serverWorld) {
         this.world = serverWorld;
@@ -42,25 +53,22 @@ public class ChunkMap {
     }
 
     public Iterator<WorldChunk> getTickingChunks() {
-        final Iterator<ChunkMap.ChunkHolder> iterator = this.chunks.iterator();
+        final Iterator<ChunkHolder> iterator = this.chunks.iterator();
         return new AbstractIterator<WorldChunk>() {
             protected WorldChunk computeNext() {
                 while (iterator.hasNext()) {
-                    ChunkMap.ChunkHolder chunkHolder = iterator.next();
-                    WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(chunkHolder.pos.x, chunkHolder.pos.z);
-                    if (!worldChunk.isLightPopulated() && worldChunk.isTerrainPopulated()) {
-                        return worldChunk;
-                    }
+                    ChunkHolder chunkHolder = iterator.next();
+                    WorldChunk worldChunk = chunkHolder.getChunk();
+                    if (worldChunk != null) {
+                        if (!worldChunk.isLightPopulated() && worldChunk.isTerrainPopulated()) {
+                            return worldChunk;
+                        }
 
-                    if (!worldChunk.hasTicked()) {
-                        return worldChunk;
-                    }
+                        if (!worldChunk.hasTicked()) {
+                            return worldChunk;
+                        }
 
-                    int i = 0;
-
-                    for (int j = chunkHolder.players.size(); i < j; i++) {
-                        ServerPlayerEntity serverPlayerEntity = chunkHolder.players.get(i);
-                        if (chunkHolder.pos.squaredDistanceTo(serverPlayerEntity) < 16384.0) {
+                        if (chunkHolder.hasPlayer(128.0, ChunkMap.TICKS_CHUNKS)) {
                             return worldChunk;
                         }
                     }
@@ -77,38 +85,116 @@ public class ChunkMap {
             this.lastUpdateTime = l;
 
             for (int i = 0; i < this.chunks.size(); i++) {
-                ChunkMap.ChunkHolder chunkHolder = this.chunks.get(i);
+                ChunkHolder chunkHolder = this.chunks.get(i);
                 chunkHolder.sendChanges();
                 chunkHolder.updateInhabitedTime();
             }
-        } else {
-            for (int j = 0; j < this.dirty.size(); j++) {
-                ChunkMap.ChunkHolder chunkHolder2 = this.dirty.get(j);
+        }
+
+        if (!this.dirty.isEmpty()) {
+            for (ChunkHolder chunkHolder2 : this.dirty) {
                 chunkHolder2.sendChanges();
+            }
+
+            this.dirty.clear();
+        }
+
+        if (this.sortLoading && l % 4L == 0L) {
+            this.sortLoading = false;
+            Collections.sort(
+                this.loading,
+                new Comparator<ChunkHolder>() {
+                    public int compare(ChunkHolder chunkHolder, ChunkHolder chunkHolder2) {
+                        return ComparisonChain.start()
+                            .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
+                            .result();
+                    }
+                }
+            );
+        }
+
+        if (this.sortPopulating && l % 4L == 2L) {
+            this.sortPopulating = false;
+            Collections.sort(
+                this.populating,
+                new Comparator<ChunkHolder>() {
+                    public int compare(ChunkHolder chunkHolder, ChunkHolder chunkHolder2) {
+                        return ComparisonChain.start()
+                            .compare(chunkHolder.squaredDistanceToNearestPlayer(), chunkHolder2.squaredDistanceToNearestPlayer())
+                            .result();
+                    }
+                }
+            );
+        }
+
+        if (!this.loading.isEmpty()) {
+            int j = 49;
+            Iterator<ChunkHolder> iterator2 = this.loading.iterator();
+
+            while (iterator2.hasNext()) {
+                ChunkHolder chunkHolder3 = iterator2.next();
+                if (chunkHolder3.getChunk() == null) {
+                    boolean bl = chunkHolder3.hasPlayer(GENERATES_CHUNKS);
+                    if (chunkHolder3.load(bl)) {
+                        iterator2.remove();
+                        if (chunkHolder3.populate()) {
+                            this.populating.remove(chunkHolder3);
+                        }
+
+                        if (--j < 0) {
+                            break;
+                        }
+                    }
+                }
             }
         }
 
-        this.dirty.clear();
+        if (!this.populating.isEmpty()) {
+            int k = 49;
+            Iterator<ChunkHolder> iterator3 = this.populating.iterator();
+
+            while (iterator3.hasNext()) {
+                ChunkHolder chunkHolder4 = iterator3.next();
+                if (chunkHolder4.populate()) {
+                    iterator3.remove();
+                    if (--k < 0) {
+                        break;
+                    }
+                }
+            }
+        }
+
         if (this.players.isEmpty()) {
             Dimension dimension = this.world.dimension;
             if (!dimension.hasSpawnPoint()) {
-                this.world.chunkCache.unloadAllChunks();
+                this.world.getChunkSource().unloadAllChunks();
             }
         }
     }
 
     public boolean hasChunk(int i, int j) {
-        long l = i + 2147483647L | j + 2147483647L << 32;
+        long l = chunkPosToLong(i, j);
         return this.chunksByPos.get(l) != null;
     }
 
-    private ChunkMap.ChunkHolder getChunk(int i, int j, boolean bl) {
-        long l = i + 2147483647L | j + 2147483647L << 32;
-        ChunkMap.ChunkHolder chunkHolder = this.chunksByPos.get(l);
-        if (chunkHolder == null && bl) {
-            chunkHolder = new ChunkMap.ChunkHolder(i, j);
+    public ChunkHolder getChunk(int i, int j) {
+        return this.chunksByPos.get(chunkPosToLong(i, j));
+    }
+
+    private ChunkHolder getOrAddChunk(int i, int j) {
+        long l = chunkPosToLong(i, j);
+        ChunkHolder chunkHolder = this.chunksByPos.get(l);
+        if (chunkHolder == null) {
+            chunkHolder = new ChunkHolder(this, i, j);
             this.chunksByPos.put(l, chunkHolder);
             this.chunks.add(chunkHolder);
+            if (chunkHolder.getChunk() == null) {
+                this.loading.add(chunkHolder);
+            }
+
+            if (!chunkHolder.populate()) {
+                this.populating.add(chunkHolder);
+            }
         }
 
         return chunkHolder;
@@ -117,7 +203,7 @@ public class ChunkMap {
     public void onBlockChanged(BlockPos blockPos) {
         int i = blockPos.getX() >> 4;
         int j = blockPos.getZ() >> 4;
-        ChunkMap.ChunkHolder chunkHolder = this.getChunk(i, j, false);
+        ChunkHolder chunkHolder = this.getChunk(i, j);
         if (chunkHolder != null) {
             chunkHolder.onBlockChanged(blockPos.getX() & 15, blockPos.getY(), blockPos.getZ() & 15);
         }
@@ -131,53 +217,12 @@ public class ChunkMap {
 
         for (int k = i - this.chunkViewDistance; k <= i + this.chunkViewDistance; k++) {
             for (int l = j - this.chunkViewDistance; l <= j + this.chunkViewDistance; l++) {
-                this.getChunk(k, l, true).addPlayer(serverPlayerEntity);
+                this.getOrAddChunk(k, l).addPlayer(serverPlayerEntity);
             }
         }
 
         this.players.add(serverPlayerEntity);
-        this.trackNewLoadedChunks(serverPlayerEntity);
-    }
-
-    public void trackNewLoadedChunks(ServerPlayerEntity serverPlayerEntity) {
-        List<ChunkPos> list = Lists.newArrayList(serverPlayerEntity.pendingChunks);
-        int i = 0;
-        int j = this.chunkViewDistance;
-        int k = (int)serverPlayerEntity.x >> 4;
-        int l = (int)serverPlayerEntity.z >> 4;
-        int m = 0;
-        int n = 0;
-        ChunkPos chunkPos = this.getChunk(k, l, true).pos;
-        serverPlayerEntity.pendingChunks.clear();
-        if (list.contains(chunkPos)) {
-            serverPlayerEntity.pendingChunks.add(chunkPos);
-        }
-
-        for (int o = 1; o <= j * 2; o++) {
-            for (int p = 0; p < 2; p++) {
-                int[] is = this.adjacentChunkCoords[i++ % 4];
-
-                for (int q = 0; q < o; q++) {
-                    m += is[0];
-                    n += is[1];
-                    chunkPos = this.getChunk(k + m, l + n, true).pos;
-                    if (list.contains(chunkPos)) {
-                        serverPlayerEntity.pendingChunks.add(chunkPos);
-                    }
-                }
-            }
-        }
-
-        i %= 4;
-
-        for (int r = 0; r < j * 2; r++) {
-            m += this.adjacentChunkCoords[i][0];
-            n += this.adjacentChunkCoords[i][1];
-            chunkPos = this.getChunk(k + m, l + n, true).pos;
-            if (list.contains(chunkPos)) {
-                serverPlayerEntity.pendingChunks.add(chunkPos);
-            }
-        }
+        this.markNeedsSorting();
     }
 
     public void removePlayer(ServerPlayerEntity serverPlayerEntity) {
@@ -186,7 +231,7 @@ public class ChunkMap {
 
         for (int k = i - this.chunkViewDistance; k <= i + this.chunkViewDistance; k++) {
             for (int l = j - this.chunkViewDistance; l <= j + this.chunkViewDistance; l++) {
-                ChunkMap.ChunkHolder chunkHolder = this.getChunk(k, l, false);
+                ChunkHolder chunkHolder = this.getChunk(k, l);
                 if (chunkHolder != null) {
                     chunkHolder.removePlayer(serverPlayerEntity);
                 }
@@ -194,6 +239,7 @@ public class ChunkMap {
         }
 
         this.players.remove(serverPlayerEntity);
+        this.markNeedsSorting();
     }
 
     private boolean isChunkWithinView(int i, int j, int k, int l, int m) {
@@ -218,11 +264,11 @@ public class ChunkMap {
                 for (int p = i - m; p <= i + m; p++) {
                     for (int q = j - m; q <= j + m; q++) {
                         if (!this.isChunkWithinView(p, q, k, l, m)) {
-                            this.getChunk(p, q, true).addPlayer(serverPlayerEntity);
+                            this.getOrAddChunk(p, q).addPlayer(serverPlayerEntity);
                         }
 
                         if (!this.isChunkWithinView(p - n, q - o, i, j, m)) {
-                            ChunkMap.ChunkHolder chunkHolder = this.getChunk(p - n, q - o, false);
+                            ChunkHolder chunkHolder = this.getChunk(p - n, q - o);
                             if (chunkHolder != null) {
                                 chunkHolder.removePlayer(serverPlayerEntity);
                             }
@@ -230,16 +276,16 @@ public class ChunkMap {
                     }
                 }
 
-                this.trackNewLoadedChunks(serverPlayerEntity);
                 serverPlayerEntity.trackedX = serverPlayerEntity.x;
                 serverPlayerEntity.trackedZ = serverPlayerEntity.z;
+                this.markNeedsSorting();
             }
         }
     }
 
     public boolean isChunkWithinView(ServerPlayerEntity serverPlayerEntity, int i, int j) {
-        ChunkMap.ChunkHolder chunkHolder = this.getChunk(i, j, false);
-        return chunkHolder != null && chunkHolder.players.contains(serverPlayerEntity) && !serverPlayerEntity.pendingChunks.contains(chunkHolder.pos);
+        ChunkHolder chunkHolder = this.getChunk(i, j);
+        return chunkHolder != null && chunkHolder.hasPlayer(serverPlayerEntity) && chunkHolder.isPopulated();
     }
 
     public void updateViewDistance(int i) {
@@ -253,8 +299,8 @@ public class ChunkMap {
                 if (j > 0) {
                     for (int m = k - i; m <= k + i; m++) {
                         for (int n = l - i; n <= l + i; n++) {
-                            ChunkMap.ChunkHolder chunkHolder = this.getChunk(m, n, true);
-                            if (!chunkHolder.players.contains(serverPlayerEntity)) {
+                            ChunkHolder chunkHolder = this.getOrAddChunk(m, n);
+                            if (!chunkHolder.hasPlayer(serverPlayerEntity)) {
                                 chunkHolder.addPlayer(serverPlayerEntity);
                             }
                         }
@@ -263,7 +309,7 @@ public class ChunkMap {
                     for (int o = k - this.chunkViewDistance; o <= k + this.chunkViewDistance; o++) {
                         for (int p = l - this.chunkViewDistance; p <= l + this.chunkViewDistance; p++) {
                             if (!this.isChunkWithinView(o, p, k, l, i)) {
-                                this.getChunk(o, p, true).removePlayer(serverPlayerEntity);
+                                this.getOrAddChunk(o, p).removePlayer(serverPlayerEntity);
                             }
                         }
                     }
@@ -271,152 +317,37 @@ public class ChunkMap {
             }
 
             this.chunkViewDistance = i;
+            this.markNeedsSorting();
         }
+    }
+
+    private void markNeedsSorting() {
+        this.sortLoading = true;
+        this.sortPopulating = true;
     }
 
     public static int getViewDistance(int i) {
         return i * 16 - 16;
     }
 
-    class ChunkHolder {
-        private final List<ServerPlayerEntity> players = Lists.newArrayList();
-        private final ChunkPos pos;
-        private final short[] dirtyBlocks = new short[64];
-        private int blocksChanged;
-        private int dirtySections;
-        private long lastUpdateTime;
+    private static long chunkPosToLong(int i, int j) {
+        return i + 2147483647L | j + 2147483647L << 32;
+    }
 
-        public ChunkHolder(int i, int j) {
-            this.pos = new ChunkPos(i, j);
-            ChunkMap.this.getWorld().chunkCache.loadChunk(i, j);
-        }
+    public void markDirty(ChunkHolder chunkHolder) {
+        this.dirty.add(chunkHolder);
+    }
 
-        public void addPlayer(ServerPlayerEntity serverPlayerEntity) {
-            if (this.players.contains(serverPlayerEntity)) {
-                ChunkMap.LOGGER.debug("Failed to add player. {} already is in chunk {}, {}", serverPlayerEntity, this.pos.x, this.pos.z);
-            } else {
-                if (this.players.isEmpty()) {
-                    this.lastUpdateTime = ChunkMap.this.world.getTime();
-                }
-
-                this.players.add(serverPlayerEntity);
-                serverPlayerEntity.pendingChunks.add(this.pos);
-            }
-        }
-
-        public void removePlayer(ServerPlayerEntity serverPlayerEntity) {
-            if (this.players.contains(serverPlayerEntity)) {
-                WorldChunk worldChunk = ChunkMap.this.world.getChunkAt(this.pos.x, this.pos.z);
-                if (worldChunk.isPopulated()) {
-                    serverPlayerEntity.networkHandler.sendPacket(new ForgetWorldChunkS2CPacket(worldChunk));
-                }
-
-                this.players.remove(serverPlayerEntity);
-                serverPlayerEntity.pendingChunks.remove(this.pos);
-                if (this.players.isEmpty()) {
-                    long l = this.pos.x + 2147483647L | this.pos.z + 2147483647L << 32;
-                    this.updateInhabitedTime(worldChunk);
-                    ChunkMap.this.chunksByPos.remove(l);
-                    ChunkMap.this.chunks.remove(this);
-                    if (this.blocksChanged > 0) {
-                        ChunkMap.this.dirty.remove(this);
-                    }
-
-                    ChunkMap.this.getWorld().chunkCache.unloadChunk(this.pos.x, this.pos.z);
-                }
-            }
-        }
-
-        public void updateInhabitedTime() {
-            this.updateInhabitedTime(ChunkMap.this.world.getChunkAt(this.pos.x, this.pos.z));
-        }
-
-        private void updateInhabitedTime(WorldChunk worldChunk) {
-            worldChunk.setInhabitedTime(worldChunk.getInhabitedTime() + ChunkMap.this.world.getTime() - this.lastUpdateTime);
-            this.lastUpdateTime = ChunkMap.this.world.getTime();
-        }
-
-        public void onBlockChanged(int i, int j, int k) {
-            if (this.blocksChanged == 0) {
-                ChunkMap.this.dirty.add(this);
-            }
-
-            this.dirtySections |= 1 << (j >> 4);
-            if (this.blocksChanged < 64) {
-                short s = (short)(i << 12 | k << 8 | j);
-
-                for (int l = 0; l < this.blocksChanged; l++) {
-                    if (this.dirtyBlocks[l] == s) {
-                        return;
-                    }
-                }
-
-                this.dirtyBlocks[this.blocksChanged++] = s;
-            }
-        }
-
-        public void sendPacket(Packet packet) {
-            for (int i = 0; i < this.players.size(); i++) {
-                ServerPlayerEntity serverPlayerEntity = this.players.get(i);
-                if (!serverPlayerEntity.pendingChunks.contains(this.pos)) {
-                    serverPlayerEntity.networkHandler.sendPacket(packet);
-                }
-            }
-        }
-
-        public void sendChanges() {
-            if (this.blocksChanged != 0) {
-                if (this.blocksChanged == 1) {
-                    int i = (this.dirtyBlocks[0] >> 12 & 15) + this.pos.x * 16;
-                    int j = this.dirtyBlocks[0] & 255;
-                    int k = (this.dirtyBlocks[0] >> 8 & 15) + this.pos.z * 16;
-                    BlockPos blockPos = new BlockPos(i, j, k);
-                    this.sendPacket(new BlockUpdateS2CPacket(ChunkMap.this.world, blockPos));
-                    if (ChunkMap.this.world.getBlockState(blockPos).getBlock().hasBlockEntity()) {
-                        this.sendBlockEntityUpdate(ChunkMap.this.world.getBlockEntity(blockPos));
-                    }
-                } else if (this.blocksChanged == 64) {
-                    int l = this.pos.x * 16;
-                    int m = this.pos.z * 16;
-                    this.sendPacket(new WorldChunkS2CPacket(ChunkMap.this.world.getChunkAt(this.pos.x, this.pos.z), false, this.dirtySections));
-
-                    for (int n = 0; n < 16; n++) {
-                        if ((this.dirtySections & 1 << n) != 0) {
-                            int o = n << 4;
-                            List<BlockEntity> list = ChunkMap.this.world.getBlockEntities(l, o, m, l + 16, o + 16, m + 16);
-
-                            for (int p = 0; p < list.size(); p++) {
-                                this.sendBlockEntityUpdate(list.get(p));
-                            }
-                        }
-                    }
-                } else {
-                    this.sendPacket(new BlocksUpdateS2CPacket(this.blocksChanged, this.dirtyBlocks, ChunkMap.this.world.getChunkAt(this.pos.x, this.pos.z)));
-
-                    for (int q = 0; q < this.blocksChanged; q++) {
-                        int r = (this.dirtyBlocks[q] >> 12 & 15) + this.pos.x * 16;
-                        int s = this.dirtyBlocks[q] & 255;
-                        int t = (this.dirtyBlocks[q] >> 8 & 15) + this.pos.z * 16;
-                        BlockPos blockPos2 = new BlockPos(r, s, t);
-                        if (ChunkMap.this.world.getBlockState(blockPos2).getBlock().hasBlockEntity()) {
-                            this.sendBlockEntityUpdate(ChunkMap.this.world.getBlockEntity(blockPos2));
-                        }
-                    }
-                }
-
-                this.blocksChanged = 0;
-                this.dirtySections = 0;
-            }
-        }
-
-        private void sendBlockEntityUpdate(BlockEntity blockEntity) {
-            if (blockEntity != null) {
-                Packet packet = blockEntity.createUpdatePacket();
-                if (packet != null) {
-                    this.sendPacket(packet);
-                }
-            }
-        }
+    public void unload(ChunkHolder chunkHolder) {
+        ChunkPos chunkPos = chunkHolder.getPos();
+        long l = chunkPosToLong(chunkPos.x, chunkPos.z);
+        chunkHolder.updateInhabitedTime();
+        this.chunksByPos.remove(l);
+        this.chunks.remove(chunkHolder);
+        this.dirty.remove(chunkHolder);
+        this.populating.remove(chunkHolder);
+        this.loading.remove(chunkHolder);
+        this.getWorld().getChunkSource().unloadChunk(chunkPos.x, chunkPos.z);
     }
 }
 

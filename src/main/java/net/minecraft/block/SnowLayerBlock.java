@@ -27,7 +27,7 @@ public class SnowLayerBlock extends Block {
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
         this.setDefaultState(this.stateDefinition.any().set(LAYERS, 1));
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.125F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.resetShape();
@@ -39,26 +39,27 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         int i = blockState.get(LAYERS) - 1;
         float f = 0.125F;
+        Box box = blockState.getShape();
         return new Box(
-            blockPos.getX() + this.minX,
-            blockPos.getY() + this.minY,
-            blockPos.getZ() + this.minZ,
-            blockPos.getX() + this.maxX,
+            blockPos.getX() + box.minX,
+            blockPos.getY() + box.minY,
+            blockPos.getZ() + box.minZ,
+            blockPos.getX() + box.maxX,
             blockPos.getY() + i * f,
-            blockPos.getZ() + this.maxZ
+            blockPos.getZ() + box.maxZ
         );
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -74,7 +75,7 @@ public class SnowLayerBlock extends Block {
     }
 
     protected void updateShape(int i) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, i / 8.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, i / 8.0F, 1.0));
     }
 
     @Override
@@ -82,10 +83,10 @@ public class SnowLayerBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos.down());
         Block block = blockState.getBlock();
         if (block != Blocks.ICE && block != Blocks.PACKED_ICE) {
-            if (block.getMaterial() == Material.LEAVES) {
+            if (blockState.getMaterial() == Material.LEAVES) {
                 return true;
             } else {
-                return block == this && blockState.get(LAYERS) >= 7 ? true : block.isSolidRender() && block.material.blocksMovement();
+                return block == this && blockState.get(LAYERS) >= 7 ? true : blockState.isSolidRender() && blockState.getMaterial().blocksMovement();
             }
         } else {
             return false;
@@ -136,8 +137,8 @@ public class SnowLayerBlock extends Block {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return direction == Direction.UP ? true : super.shouldRenderFace(worldView, blockPos, direction);
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return direction == Direction.UP ? true : super.shouldRenderFace(blockState, worldView, blockPos, direction);
     }
 
     @Override

@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.SlimeEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -13,6 +14,8 @@ import net.minecraft.world.chunk.BlockStateStorage;
 import net.minecraft.world.gen.feature.AbstractTreeFeature;
 
 public class SwampBiome extends Biome {
+    protected static final BlockState f_3254874 = Blocks.LILY_PAD.defaultState();
+
     protected SwampBiome(int i) {
         super(i);
         this.decorator.treeAttempts = 2;
@@ -60,11 +63,11 @@ public class SwampBiome extends Biome {
             int l = j & 15;
 
             for (int m = 255; m >= 0; m--) {
-                if (blockStateStorage.get(l, m, k).getBlock().getMaterial() != Material.AIR) {
+                if (blockStateStorage.get(l, m, k).getMaterial() != Material.AIR) {
                     if (m == 62 && blockStateStorage.get(l, m, k).getBlock() != Blocks.WATER) {
-                        blockStateStorage.set(l, m, k, Blocks.WATER.defaultState());
+                        blockStateStorage.set(l, m, k, WATER);
                         if (e < 0.12) {
-                            blockStateStorage.set(l, m + 1, k, Blocks.LILY_PAD.defaultState());
+                            blockStateStorage.set(l, m + 1, k, f_3254874);
                         }
                     }
                     break;

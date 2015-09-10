@@ -94,7 +94,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 15w36d (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 15w37a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -123,7 +123,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 15w36d (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 15w37a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -143,27 +143,31 @@ public class DebugOverlay extends GuiElement {
             ),
             String.format("Facing: %s (%s) (%.1f / %.1f)", direction, string, MathHelper.wrapDegrees(entity.yaw), MathHelper.wrapDegrees(entity.pitch))
         );
-        if (this.minecraft.world != null && this.minecraft.world.isChunkLoaded(blockPos)) {
+        if (this.minecraft.world != null) {
             WorldChunk worldChunk = this.minecraft.world.getChunk(blockPos);
-            list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).name);
-            list.add(
-                "Light: "
-                    + worldChunk.getLight(blockPos, 0)
-                    + " ("
-                    + worldChunk.getLight(LightType.SKY, blockPos)
-                    + " sky, "
-                    + worldChunk.getLight(LightType.BLOCK, blockPos)
-                    + " block)"
-            );
-            LocalDifficulty localDifficulty = this.minecraft.world.getLocalDifficulty(blockPos);
-            if (this.minecraft.isIntegratedServerRunning() && this.minecraft.getServer() != null) {
-                ServerPlayerEntity serverPlayerEntity = this.minecraft.getServer().getPlayerManager().get(this.minecraft.player.getUuid());
-                if (serverPlayerEntity != null) {
-                    localDifficulty = serverPlayerEntity.world.getLocalDifficulty(new BlockPos(serverPlayerEntity));
+            if (!worldChunk.isEmpty()) {
+                list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).name);
+                list.add(
+                    "Light: "
+                        + worldChunk.getLight(blockPos, 0)
+                        + " ("
+                        + worldChunk.getLight(LightType.SKY, blockPos)
+                        + " sky, "
+                        + worldChunk.getLight(LightType.BLOCK, blockPos)
+                        + " block)"
+                );
+                LocalDifficulty localDifficulty = this.minecraft.world.getLocalDifficulty(blockPos);
+                if (this.minecraft.isIntegratedServerRunning() && this.minecraft.getServer() != null) {
+                    ServerPlayerEntity serverPlayerEntity = this.minecraft.getServer().getPlayerManager().get(this.minecraft.player.getUuid());
+                    if (serverPlayerEntity != null) {
+                        localDifficulty = serverPlayerEntity.world.getLocalDifficulty(new BlockPos(serverPlayerEntity));
+                    }
                 }
-            }
 
-            list.add(String.format("Local Difficulty: %.2f (Day %d)", localDifficulty.get(), this.minecraft.world.getTimeOfDay() / 24000L));
+                list.add(String.format("Local Difficulty: %.2f (Day %d)", localDifficulty.get(), this.minecraft.world.getTimeOfDay() / 24000L));
+            } else {
+                list.add("Waiting for chunk...");
+            }
         }
 
         if (this.minecraft.gameRenderer != null && this.minecraft.gameRenderer.hasShader()) {
@@ -206,7 +210,7 @@ public class DebugOverlay extends GuiElement {
             BlockPos blockPos = this.minecraft.crosshairTarget.getPos();
             BlockState blockState = this.minecraft.world.getBlockState(blockPos);
             if (this.minecraft.world.getGeneratorType() != WorldGeneratorType.DEBUG_ALL_BLOCK_STATES) {
-                blockState = blockState.getBlock().resolveVirtualProperties(blockState, this.minecraft.world, blockPos);
+                blockState = blockState.resolveVirtualProperties(this.minecraft.world, blockPos);
             }
 
             list.add("");

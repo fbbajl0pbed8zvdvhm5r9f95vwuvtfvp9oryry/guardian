@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.StructureBlockEntity;
@@ -70,7 +72,7 @@ public class StructureTemplate {
                         nbtCompound.remove("y");
                         nbtCompound.remove("z");
                         list2.add(new StructureTemplate.StructureBlock(blockPos6, blockState, nbtCompound));
-                    } else if (!blockState.getBlock().isOpaque() && !blockState.getBlock().isCube()) {
+                    } else if (!blockState.isOpaque() && !blockState.isCube()) {
                         list3.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
                     } else {
                         list.add(new StructureTemplate.StructureBlock(blockPos6, blockState, null));
@@ -160,8 +162,8 @@ public class StructureTemplate {
                 if ((block == null || block != block2) && (!structurePlaceSettings.removeStructureBlocks() || block2 != Blocks.STRUCTURE_BLOCK)) {
                     BlockPos blockPos2 = calculateRelativePos(structurePlaceSettings, structureBlock.pos).add(blockPos);
                     if (structureBox == null || structureBox.contains(blockPos2)) {
-                        BlockState blockState = block2.mirror(structureBlock.state, structurePlaceSettings.getMirror());
-                        BlockState blockState2 = block2.rotate(blockState, structurePlaceSettings.getRotation());
+                        BlockState blockState = structureBlock.state.mirror(structurePlaceSettings.getMirror());
+                        BlockState blockState2 = blockState.rotate(structurePlaceSettings.getRotation());
                         if (structureBlock.nbt != null) {
                             BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                             if (blockEntity != null) {
@@ -207,12 +209,12 @@ public class StructureTemplate {
         }
     }
 
-    private void placeEntities(World world, BlockPos blockPos, Block.Mirror mirror, Block.Rotation rotation, StructureBox structureBox) {
+    private void placeEntities(World world, BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation, StructureBox structureBox) {
         for (StructureTemplate.StructureEntity structureEntity : this.entities) {
-            BlockPos blockPos2 = transform(structureEntity.blockPos, mirror, rotation).add(blockPos);
+            BlockPos blockPos2 = transform(structureEntity.blockPos, blockMirror, blockRotation).add(blockPos);
             if (structureBox == null || structureBox.contains(blockPos2)) {
                 NbtCompound nbtCompound = structureEntity.nbt;
-                Vec3d vec3d = transform(structureEntity.pos, mirror, rotation);
+                Vec3d vec3d = transform(structureEntity.pos, blockMirror, blockRotation);
                 Vec3d vec3d2 = vec3d.add(blockPos.getX(), blockPos.getY(), blockPos.getZ());
                 NbtList nbtList = new NbtList();
                 nbtList.addElement(new NbtDouble(vec3d2.x));
@@ -230,13 +232,13 @@ public class StructureTemplate {
 
                 if (entity != null) {
                     if (entity instanceof PaintingEntity) {
-                        entity.mirror(mirror);
-                        entity.rotate(rotation);
+                        entity.mirror(blockMirror);
+                        entity.rotate(blockRotation);
                         entity.setPosition(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
                         entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, entity.yaw, entity.pitch);
                     } else {
-                        float f = entity.mirror(mirror);
-                        f += entity.yaw - entity.rotate(rotation);
+                        float f = entity.mirror(blockMirror);
+                        f += entity.yaw - entity.rotate(blockRotation);
                         entity.setPositionAndAngles(vec3d2.x, vec3d2.y, vec3d2.z, f, entity.pitch);
                     }
 
@@ -246,8 +248,8 @@ public class StructureTemplate {
         }
     }
 
-    public BlockPos getSize(Block.Rotation rotation) {
-        switch (rotation) {
+    public BlockPos getSize(BlockRotation blockRotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
             case CLOCKWISE_90:
                 return new BlockPos(this.size.getZ(), this.size.getY(), this.size.getX());
@@ -256,12 +258,12 @@ public class StructureTemplate {
         }
     }
 
-    private static BlockPos transform(BlockPos blockPos, Block.Mirror mirror, Block.Rotation rotation) {
+    private static BlockPos transform(BlockPos blockPos, BlockMirror blockMirror, BlockRotation blockRotation) {
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();
         boolean bl = true;
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 k = -k;
                 break;
@@ -272,7 +274,7 @@ public class StructureTemplate {
                 bl = false;
         }
 
-        switch (rotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
                 return new BlockPos(k, j, -i);
             case CLOCKWISE_90:
@@ -284,12 +286,12 @@ public class StructureTemplate {
         }
     }
 
-    private static Vec3d transform(Vec3d vec3d, Block.Mirror mirror, Block.Rotation rotation) {
+    private static Vec3d transform(Vec3d vec3d, BlockMirror blockMirror, BlockRotation blockRotation) {
         double d = vec3d.x;
         double e = vec3d.y;
         double f = vec3d.z;
         boolean bl = true;
-        switch (mirror) {
+        switch (blockMirror) {
             case LEFT_RIGHT:
                 f = 1.0 - f;
                 break;
@@ -300,7 +302,7 @@ public class StructureTemplate {
                 bl = false;
         }
 
-        switch (rotation) {
+        switch (blockRotation) {
             case COUNTERCLOCKWISE_90:
                 return new Vec3d(f, e, 1.0 - d);
             case CLOCKWISE_90:

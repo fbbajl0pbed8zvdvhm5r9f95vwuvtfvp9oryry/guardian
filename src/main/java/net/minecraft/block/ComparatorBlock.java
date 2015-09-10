@@ -110,15 +110,16 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         int i = super.getInputSignal(world, blockPos, blockState);
         Direction direction = blockState.get(FACING);
         BlockPos blockPos2 = blockPos.offset(direction);
-        Block block = world.getBlockState(blockPos2).getBlock();
-        if (block.isAnalogSignalSource()) {
-            i = block.getAnalogSignal(world, blockPos2);
-        } else if (i < 15 && block.isSolid()) {
+        BlockState blockState2 = world.getBlockState(blockPos2);
+        Block block = blockState2.getBlock();
+        if (blockState2.isAnalogSignalSource()) {
+            i = blockState2.getAnalogSignal(world, blockPos2);
+        } else if (i < 15 && blockState2.isSolid()) {
             blockPos2 = blockPos2.offset(direction);
-            block = world.getBlockState(blockPos2).getBlock();
-            if (block.isAnalogSignalSource()) {
-                i = block.getAnalogSignal(world, blockPos2);
-            } else if (block.getMaterial() == Material.AIR) {
+            blockState2 = world.getBlockState(blockPos2);
+            if (blockState2.isAnalogSignalSource()) {
+                i = blockState2.getAnalogSignal(world, blockPos2);
+            } else if (blockState2.getMaterial() == Material.AIR) {
                 ItemFrameEntity itemFrameEntity = this.getItemFrame(world, direction, blockPos2);
                 if (itemFrameEntity != null) {
                     i = itemFrameEntity.getAnalogSignal();
@@ -270,13 +271,13 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

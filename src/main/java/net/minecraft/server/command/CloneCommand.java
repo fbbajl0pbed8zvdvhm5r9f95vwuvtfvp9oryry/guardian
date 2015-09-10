@@ -104,7 +104,7 @@ public class CloneCommand extends AbstractCommand {
                                     blockEntity.writeNbt(nbtCompound);
                                     list2.add(new CloneCommand.ClonedBlock(blockPos6, blockState, nbtCompound));
                                     linkedList.addLast(blockPos5);
-                                } else if (!blockState.getBlock().isOpaque() && !blockState.getBlock().isCube()) {
+                                } else if (!blockState.isOpaque() && !blockState.isCube()) {
                                     list3.add(new CloneCommand.ClonedBlock(blockPos6, blockState, null));
                                     linkedList.addFirst(blockPos5);
                                 } else {

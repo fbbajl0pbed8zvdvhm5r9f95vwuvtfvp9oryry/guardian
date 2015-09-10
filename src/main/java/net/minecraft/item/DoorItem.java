@@ -52,8 +52,8 @@ public class DoorItem extends Item {
     public static void place(World world, BlockPos blockPos, Direction direction, Block block) {
         BlockPos blockPos2 = blockPos.offset(direction.clockwiseY());
         BlockPos blockPos3 = blockPos.offset(direction.counterClockwiseY());
-        int i = (world.getBlockState(blockPos3).getBlock().isSolid() ? 1 : 0) + (world.getBlockState(blockPos3.up()).getBlock().isSolid() ? 1 : 0);
-        int j = (world.getBlockState(blockPos2).getBlock().isSolid() ? 1 : 0) + (world.getBlockState(blockPos2.up()).getBlock().isSolid() ? 1 : 0);
+        int i = (world.getBlockState(blockPos3).isSolid() ? 1 : 0) + (world.getBlockState(blockPos3.up()).isSolid() ? 1 : 0);
+        int j = (world.getBlockState(blockPos2).isSolid() ? 1 : 0) + (world.getBlockState(blockPos2.up()).isSolid() ? 1 : 0);
         boolean bl = world.getBlockState(blockPos3).getBlock() == block || world.getBlockState(blockPos3.up()).getBlock() == block;
         boolean bl2 = world.getBlockState(blockPos2).getBlock() == block || world.getBlockState(blockPos2.up()).getBlock() == block;
         boolean bl3 = false;

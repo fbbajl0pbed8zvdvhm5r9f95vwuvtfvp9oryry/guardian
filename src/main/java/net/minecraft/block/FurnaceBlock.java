@@ -9,6 +9,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.DirectionProperty;
+import net.minecraft.client.render.block.RenderType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -45,18 +46,18 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     private void updateFacing(World world, BlockPos blockPos, BlockState blockState) {
         if (!world.isClient) {
-            Block block = world.getBlockState(blockPos.north()).getBlock();
-            Block block2 = world.getBlockState(blockPos.south()).getBlock();
-            Block block3 = world.getBlockState(blockPos.west()).getBlock();
-            Block block4 = world.getBlockState(blockPos.east()).getBlock();
+            BlockState blockState2 = world.getBlockState(blockPos.north());
+            BlockState blockState3 = world.getBlockState(blockPos.south());
+            BlockState blockState4 = world.getBlockState(blockPos.west());
+            BlockState blockState5 = world.getBlockState(blockPos.east());
             Direction direction = blockState.get(FACING);
-            if (direction == Direction.NORTH && block.isOpaque() && !block2.isOpaque()) {
+            if (direction == Direction.NORTH && blockState2.isOpaque() && !blockState3.isOpaque()) {
                 direction = Direction.SOUTH;
-            } else if (direction == Direction.SOUTH && block2.isOpaque() && !block.isOpaque()) {
+            } else if (direction == Direction.SOUTH && blockState3.isOpaque() && !blockState2.isOpaque()) {
                 direction = Direction.NORTH;
-            } else if (direction == Direction.WEST && block3.isOpaque() && !block4.isOpaque()) {
+            } else if (direction == Direction.WEST && blockState4.isOpaque() && !blockState5.isOpaque()) {
                 direction = Direction.EAST;
-            } else if (direction == Direction.EAST && block4.isOpaque() && !block3.isOpaque()) {
+            } else if (direction == Direction.EAST && blockState5.isOpaque() && !blockState4.isOpaque()) {
                 direction = Direction.WEST;
             }
 
@@ -66,7 +67,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public void randomDisplayTick(World world, BlockPos blockPos, BlockState blockState, Random random) {
+    public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (this.lit) {
             Direction direction = blockState.get(FACING);
             double d = blockPos.getX() + 0.5;
@@ -174,12 +175,12 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return InventoryMenu.getAnalogSignal(world.getBlockEntity(blockPos));
     }
 
@@ -189,8 +190,8 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public int getRenderType() {
-        return 3;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.MODEL;
     }
 
     @Environment(EnvType.CLIENT)
@@ -215,13 +216,13 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override

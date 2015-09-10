@@ -23,11 +23,16 @@ public class DeathScreen extends Screen implements ConfirmationListener {
         this.buttons.clear();
         this.ticksSinceDeath = 0;
         if (this.minecraft.world.getData().isHardcore()) {
-            if (this.minecraft.isIntegratedServerRunning()) {
-                this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.deleteWorld")));
-            } else {
-                this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.leaveServer")));
-            }
+            this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.spectate")));
+            this.buttons
+                .add(
+                    new ButtonWidget(
+                        1,
+                        this.width / 2 - 100,
+                        this.height / 4 + 96,
+                        I18n.translate("deathScreen." + (this.minecraft.isIntegratedServerRunning() ? "deleteWorld" : "leaveServer"))
+                    )
+                );
         } else {
             this.buttons.add(new ButtonWidget(0, this.width / 2 - 100, this.height / 4 + 72, I18n.translate("deathScreen.respawn")));
             this.buttons.add(new ButtonWidget(1, this.width / 2 - 100, this.height / 4 + 96, I18n.translate("deathScreen.titleScreen")));
@@ -73,7 +78,10 @@ public class DeathScreen extends Screen implements ConfirmationListener {
     @Override
     public void confirmResult(boolean bl, int i) {
         if (bl) {
-            this.minecraft.world.disconnect();
+            if (this.minecraft.world != null) {
+                this.minecraft.world.disconnect();
+            }
+
             this.minecraft.setWorld(null);
             this.minecraft.openScreen(new TitleScreen());
         } else {
@@ -92,10 +100,6 @@ public class DeathScreen extends Screen implements ConfirmationListener {
             this.textRenderer, bl ? I18n.translate("deathScreen.title.hardcore") : I18n.translate("deathScreen.title"), this.width / 2 / 2, 30, 16777215
         );
         GlStateManager.popMatrix();
-        if (bl) {
-            this.drawCenteredString(this.textRenderer, I18n.translate("deathScreen.hardcoreInfo"), this.width / 2, 144, 16777215);
-        }
-
         if (this.text != null) {
             this.drawCenteredString(this.textRenderer, this.text.getFormattedString(), this.width / 2, 85, 16777215);
         }

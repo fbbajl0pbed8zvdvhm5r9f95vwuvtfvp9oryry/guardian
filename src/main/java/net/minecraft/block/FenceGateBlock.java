@@ -48,22 +48,22 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public BlockState rotate(BlockState blockState, Block.Rotation rotation) {
-        return blockState.getBlock() != this ? blockState : blockState.set(FACING, rotation.apply(blockState.get(FACING)));
+    public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
+        return blockState.set(FACING, blockRotation.apply(blockState.get(FACING)));
     }
 
     @Override
-    public BlockState mirror(BlockState blockState, Block.Mirror mirror) {
-        return blockState.getBlock() != this ? blockState : this.rotate(blockState, mirror.rotation(blockState.get(FACING)));
+    public BlockState mirror(BlockState blockState, BlockMirror blockMirror) {
+        return blockState.rotate(blockMirror.rotation(blockState.get(FACING)));
     }
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos.down()).getBlock().getMaterial().isSolid() ? super.canBePlaced(world, blockPos) : false;
+        return world.getBlockState(blockPos.down()).getMaterial().isSolid() ? super.canBePlaced(world, blockPos) : false;
     }
 
     @Override
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState) {
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         if (blockState.get(OPEN)) {
             return null;
         }
@@ -78,19 +78,19 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public void updateShape(WorldView worldView, BlockPos blockPos) {
         Direction.Axis axis = worldView.getBlockState(blockPos).get(FACING).getAxis();
         if (axis == Direction.Axis.Z) {
-            this.setShape(0.0F, 0.0F, 0.375F, 1.0F, 1.0F, 0.625F);
+            this.setShape(new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625));
         } else {
-            this.setShape(0.375F, 0.0F, 0.0F, 0.625F, 1.0F, 1.0F);
+            this.setShape(new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0));
         }
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -138,7 +138,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         if (!world.isClient) {
             boolean bl = world.hasNeighborSignal(blockPos);
-            if (bl || block.isSignalSource()) {
+            if (bl || block.defaultState().isSignalSource()) {
                 if (bl && !blockState.get(OPEN) && !blockState.get(POWERED)) {
                     world.setBlockState(blockPos, blockState.set(OPEN, true).set(POWERED, true), 2);
                     world.doEvent(null, 1003, blockPos, 0);
@@ -154,7 +154,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
 
     @Environment(EnvType.CLIENT)
     @Override
-    public boolean shouldRenderFace(WorldView worldView, BlockPos blockPos, Direction direction) {
+    public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return true;
     }
 

@@ -35,33 +35,33 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public void addCollisions(World world, BlockPos blockPos, BlockState blockState, Box box, List<Box> list, Entity entity) {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 0.3125F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         float f = 0.125F;
-        this.setShape(0.0F, 0.0F, 0.0F, f, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, f);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(1.0F - f, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
-        this.setShape(0.0F, 0.0F, 1.0F - f, 1.0F, 1.0F, 1.0F);
-        super.addCollisions(world, blockPos, blockState, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
+        super.addCollisions(blockState, world, blockPos, box, list, entity);
         this.resetShape();
     }
 
     @Override
     public void resetShape() {
-        this.setShape(0.0F, 0.0F, 0.0F, 1.0F, 1.0F, 1.0F);
+        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
-    public boolean isSolidRender() {
+    public boolean isSolidRender(BlockState blockState) {
         return false;
     }
 
     @Override
-    public boolean isCube() {
+    public boolean isCube(BlockState blockState) {
         return false;
     }
 
@@ -192,13 +192,13 @@ public class CauldronBlock extends Block {
     }
 
     @Override
-    public boolean isAnalogSignalSource() {
+    public boolean isAnalogSignalSource(BlockState blockState) {
         return true;
     }
 
     @Override
-    public int getAnalogSignal(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).get(LEVEL);
+    public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.get(LEVEL);
     }
 
     @Override

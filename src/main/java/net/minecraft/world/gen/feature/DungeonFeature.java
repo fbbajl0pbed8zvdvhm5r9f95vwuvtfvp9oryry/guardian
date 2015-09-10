@@ -54,7 +54,7 @@ public class DungeonFeature extends Feature {
             for (int t = -1; t <= 4; t++) {
                 for (int u = p; u <= q; u++) {
                     BlockPos blockPos2 = blockPos.add(s, t, u);
-                    Material material = world.getBlockState(blockPos2).getBlock().getMaterial();
+                    Material material = world.getBlockState(blockPos2).getMaterial();
                     boolean bl = material.isSolid();
                     if (t == -1 && !bl) {
                         return false;
@@ -80,10 +80,9 @@ public class DungeonFeature extends Feature {
                             if (world.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                                 world.removeBlock(blockPos3);
                             }
-                        } else if (blockPos3.getY() >= 0 && !world.getBlockState(blockPos3.down()).getBlock().getMaterial().isSolid()) {
+                        } else if (blockPos3.getY() >= 0 && !world.getBlockState(blockPos3.down()).getMaterial().isSolid()) {
                             world.removeBlock(blockPos3);
-                        } else if (world.getBlockState(blockPos3).getBlock().getMaterial().isSolid()
-                            && world.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
+                        } else if (world.getBlockState(blockPos3).getMaterial().isSolid() && world.getBlockState(blockPos3).getBlock() != Blocks.CHEST) {
                             if (w == -1 && random.nextInt(4) != 0) {
                                 world.setBlockState(blockPos3, Blocks.MOSSY_COBBLESTONE.defaultState(), 2);
                             } else {
@@ -104,7 +103,7 @@ public class DungeonFeature extends Feature {
                         int db = 0;
 
                         for (Direction direction : Direction.Plane.HORIZONTAL) {
-                            if (world.getBlockState(blockPos4.offset(direction)).getBlock().getMaterial().isSolid()) {
+                            if (world.getBlockState(blockPos4.offset(direction)).getMaterial().isSolid()) {
                                 db++;
                             }
                         }
