@@ -14,11 +14,14 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class EndRodBlock extends FacingBlock {
+    protected static final Box SHAPE_Y = new Box(0.375, 0.0, 0.375, 0.625, 1.0, 0.625);
+    protected static final Box SHAPE_Z = new Box(0.375, 0.375, 0.0, 0.625, 0.625, 1.0);
+    protected static final Box SHAPE_X = new Box(0.0, 0.375, 0.375, 1.0, 0.625, 0.625);
+
     protected EndRodBlock() {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.UP));
@@ -36,16 +39,15 @@ public class EndRodBlock extends FacingBlock {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        Direction direction = blockState.get(FACING);
-        float f = 0.4375F;
-        float g = 0.5625F;
-        if (direction == Direction.EAST || direction == Direction.WEST) {
-            return new Box(blockPos.getX() + 0, blockPos.getY() + f, blockPos.getZ() + f, blockPos.getX() + 1, blockPos.getY() + g, blockPos.getZ() + g);
-        } else {
-            return direction != Direction.SOUTH && direction != Direction.NORTH
-                ? new Box(blockPos.getX() + f, blockPos.getY() + 0, blockPos.getZ() + f, blockPos.getX() + g, blockPos.getY() + 1, blockPos.getZ() + g)
-                : new Box(blockPos.getX() + f, blockPos.getY() + f, blockPos.getZ() + 0, blockPos.getX() + g, blockPos.getY() + g, blockPos.getZ() + 1);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch (blockState.get(FACING).getAxis()) {
+            case X:
+            default:
+                return SHAPE_X;
+            case Z:
+                return SHAPE_Z;
+            case Y:
+                return SHAPE_Y;
         }
     }
 
@@ -93,22 +95,6 @@ public class EndRodBlock extends FacingBlock {
 
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-    }
-
-    @Override
-    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        Direction direction = blockState.get(FACING);
-        float f = 0.375F;
-        float g = 0.625F;
-        if (direction == Direction.EAST || direction == Direction.WEST) {
-            this.setShape(new Box(0.0, f, f, 1.0, g, g));
-        } else if (direction != Direction.SOUTH && direction != Direction.NORTH) {
-            this.setShape(new Box(f, 0.0, f, g, 1.0, g));
-        } else {
-            this.setShape(new Box(f, f, 0.0, g, g, 1.0));
-        }
-
-        return super.rayTrace(blockState, world, blockPos, vec3d, vec3d2);
     }
 
     @Environment(EnvType.CLIENT)

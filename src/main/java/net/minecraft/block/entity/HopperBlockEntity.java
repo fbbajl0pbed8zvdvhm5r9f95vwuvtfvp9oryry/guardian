@@ -428,9 +428,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     private Inventory getTargetInventory() {
         Direction direction = HopperBlock.getFacing(this.getBlockMetadata());
-        return getInventoryAt(
-            this.getWorld(), this.pos.getX() + direction.getOffsetX(), this.pos.getY() + direction.getOffsetY(), this.pos.getZ() + direction.getOffsetZ()
-        );
+        return getInventoryAt(this.getWorld(), this.getX() + direction.getOffsetX(), this.getY() + direction.getOffsetY(), this.getZ() + direction.getOffsetZ());
     }
 
     public static Inventory getInventoryAbove(Hopper hopper) {

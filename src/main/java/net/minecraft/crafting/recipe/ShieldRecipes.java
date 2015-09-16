@@ -67,8 +67,18 @@ public class ShieldRecipes {
             }
 
             ItemStack itemStack3 = new ItemStack(Items.SHIELD, 1, 0);
-            itemStack3.setNbt((NbtCompound)itemStack.getNbt().copy());
-            BannerBlockEntity.setBaseColor(itemStack3, DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack)));
+            DyeColor dyeColor;
+            NbtCompound nbtCompound;
+            if (itemStack.hasNbt()) {
+                nbtCompound = (NbtCompound)itemStack.getNbt().copy();
+                dyeColor = DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack));
+            } else {
+                nbtCompound = new NbtCompound();
+                dyeColor = DyeColor.BLACK;
+            }
+
+            itemStack3.setNbt(nbtCompound);
+            BannerBlockEntity.setBaseColor(itemStack3, dyeColor);
             return itemStack3;
         }
 
@@ -93,6 +103,7 @@ public class ShieldRecipes {
                         itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
                     } else if (itemStack.getItem() == Items.BANNER) {
                         itemStacks[i] = itemStack.copy();
+                        itemStacks[i].size = 1;
                     }
                 }
             }

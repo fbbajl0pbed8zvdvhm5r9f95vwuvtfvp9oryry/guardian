@@ -109,14 +109,18 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             this.applyScale(livingEntity, h);
             float o = 0.0625F;
             GlStateManager.translatef(0.0F, -1.5078125F, 0.0F);
-            float p = livingEntity.lastWalkAnimationSpeed + (livingEntity.walkAnimationSpeed - livingEntity.lastWalkAnimationSpeed) * h;
-            float q = livingEntity.walkAnimationProgress - livingEntity.walkAnimationSpeed * (1.0F - h);
-            if (livingEntity.isBaby()) {
-                q *= 3.0F;
-            }
+            float p = 0.0F;
+            float q = 0.0F;
+            if (!livingEntity.isRiding()) {
+                p = livingEntity.lastWalkAnimationSpeed + (livingEntity.walkAnimationSpeed - livingEntity.lastWalkAnimationSpeed) * h;
+                q = livingEntity.walkAnimationProgress - livingEntity.walkAnimationSpeed * (1.0F - h);
+                if (livingEntity.isBaby()) {
+                    q *= 3.0F;
+                }
 
-            if (p > 1.0F) {
-                p = 1.0F;
+                if (p > 1.0F) {
+                    p = 1.0F;
+                }
             }
 
             GlStateManager.enableAlphaTest();

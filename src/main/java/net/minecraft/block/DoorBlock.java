@@ -30,6 +30,10 @@ public class DoorBlock extends Block {
     public static final EnumProperty<DoorBlock.Hinge> HINGE = EnumProperty.of("hinge", DoorBlock.Hinge.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final EnumProperty<DoorBlock.Half> HALF = EnumProperty.of("half", DoorBlock.Half.class);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
 
     protected DoorBlock(Material material) {
         super(material);
@@ -42,6 +46,25 @@ public class DoorBlock extends Block {
                 .set(POWERED, false)
                 .set(HALF, DoorBlock.Half.LOWER)
         );
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        blockState = blockState.resolveVirtualProperties(worldView, blockPos);
+        Direction direction = blockState.get(FACING);
+        boolean bl = !blockState.get(OPEN);
+        boolean bl2 = blockState.get(HINGE) == DoorBlock.Hinge.RIGHT;
+        switch (direction) {
+            case EAST:
+            default:
+                return bl ? EAST_SHAPE : (bl2 ? NORTH_SHAPE : SOUTH_SHAPE);
+            case SOUTH:
+                return bl ? SOUTH_SHAPE : (bl2 ? EAST_SHAPE : WEST_SHAPE);
+            case WEST:
+                return bl ? WEST_SHAPE : (bl2 ? SOUTH_SHAPE : NORTH_SHAPE);
+            case NORTH:
+                return bl ? NORTH_SHAPE : (bl2 ? WEST_SHAPE : EAST_SHAPE);
+        }
     }
 
     @Override
@@ -62,67 +85,6 @@ public class DoorBlock extends Block {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getCollisionShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(getCombinedMetadata(worldView, blockPos));
-    }
-
-    private void updateShape(int i) {
-        float f = 0.1875F;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 2.0, 1.0));
-        Direction direction = getFacing(i);
-        boolean bl = isOpen(i);
-        boolean bl2 = isRightHinge(i);
-        if (bl) {
-            if (direction == Direction.EAST) {
-                if (!bl2) {
-                    this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-                } else {
-                    this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-                }
-            } else if (direction == Direction.SOUTH) {
-                if (!bl2) {
-                    this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-                } else {
-                    this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
-                }
-            } else if (direction == Direction.WEST) {
-                if (!bl2) {
-                    this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-                } else {
-                    this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-                }
-            } else if (direction == Direction.NORTH) {
-                if (!bl2) {
-                    this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
-                } else {
-                    this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-                }
-            }
-        } else if (direction == Direction.EAST) {
-            this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
-        } else if (direction == Direction.SOUTH) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-        } else if (direction == Direction.WEST) {
-            this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-        } else if (direction == Direction.NORTH) {
-            this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-        }
     }
 
     @Override
@@ -274,6 +236,12 @@ public class DoorBlock extends Block {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public BlockLayer getRenderLayer() {
+        return BlockLayer.CUTOUT;
+    }
+
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (blockState.get(HALF) == DoorBlock.Half.LOWER) {
@@ -289,12 +257,6 @@ public class DoorBlock extends Block {
         }
 
         return blockState;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockLayer getRenderLayer() {
-        return BlockLayer.CUTOUT;
     }
 
     @Override
@@ -361,10 +323,6 @@ public class DoorBlock extends Block {
 
     protected static boolean isUpperHalf(int i) {
         return (i & 8) != 0;
-    }
-
-    protected static boolean isRightHinge(int i) {
-        return (i & 16) != 0;
     }
 
     @Override

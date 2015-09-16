@@ -21,11 +21,20 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty IN_WALL = BooleanProperty.of("in_wall");
+    protected static final Box SHAPE_Z = new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
+    protected static final Box SHAPE_X = new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
+    protected static final Box COLLISION_SHAPE_Z = new Box(0.0, 0.0, 0.375, 1.0, 1.5, 0.625);
+    protected static final Box COLLISION_SHAPE_X = new Box(0.375, 0.0, 0.0, 0.625, 1.5, 1.0);
 
     public FenceGateBlock(PlanksBlock.Variant variant) {
         super(Material.WOOD, variant.getColor());
         this.setDefaultState(this.stateDefinition.any().set(OPEN, false).set(POWERED, false).set(IN_WALL, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return blockState.get(FACING).getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
     }
 
     @Override
@@ -65,22 +74,9 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         if (blockState.get(OPEN)) {
-            return null;
-        }
-
-        Direction.Axis axis = blockState.get(FACING).getAxis();
-        return axis == Direction.Axis.Z
-            ? new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ() + 0.375F, blockPos.getX() + 1, blockPos.getY() + 1.5F, blockPos.getZ() + 0.625F)
-            : new Box(blockPos.getX() + 0.375F, blockPos.getY(), blockPos.getZ(), blockPos.getX() + 0.625F, blockPos.getY() + 1.5F, blockPos.getZ() + 1);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        Direction.Axis axis = worldView.getBlockState(blockPos).get(FACING).getAxis();
-        if (axis == Direction.Axis.Z) {
-            this.setShape(new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625));
+            return EMPTY_BLOCK_SHAPE;
         } else {
-            this.setShape(new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0));
+            return blockState.get(FACING).getAxis() == Direction.Axis.Z ? COLLISION_SHAPE_Z : COLLISION_SHAPE_X;
         }
     }
 

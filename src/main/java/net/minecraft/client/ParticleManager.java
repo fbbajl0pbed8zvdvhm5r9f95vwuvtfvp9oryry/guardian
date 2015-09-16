@@ -389,7 +389,7 @@ public class ParticleManager {
             int j = blockPos.getY();
             int k = blockPos.getZ();
             float f = 0.1F;
-            Box box = blockState.getShape();
+            Box box = blockState.getShape(this.world, blockPos);
             double d = i + this.random.nextDouble() * (box.maxX - box.minX - f * 2.0F) + f + box.minX;
             double e = j + this.random.nextDouble() * (box.maxY - box.minY - f * 2.0F) + f + box.minY;
             double g = k + this.random.nextDouble() * (box.maxZ - box.minZ - f * 2.0F) + f + box.minZ;

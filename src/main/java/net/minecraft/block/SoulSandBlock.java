@@ -10,6 +10,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class SoulSandBlock extends Block {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0);
+
     public SoulSandBlock() {
         super(Material.SAND, MapColor.BROWN);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
@@ -17,8 +19,7 @@ public class SoulSandBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        float f = 0.125F;
-        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1 - f, blockPos.getZ() + 1);
+        return SHAPE;
     }
 
     @Override

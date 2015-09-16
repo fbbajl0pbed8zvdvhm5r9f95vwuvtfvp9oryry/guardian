@@ -130,12 +130,12 @@ public class CommandBlockMinecartEntity extends MinecartEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (dataAttribute == LAST_OUTPUT) {
+        if (LAST_OUTPUT.equals(dataAttribute)) {
             try {
                 this.executor.setLastOutput(this.getSyncedData().get(LAST_OUTPUT));
             } catch (Throwable var3) {
             }
-        } else if (dataAttribute == COMMAND) {
+        } else if (COMMAND.equals(dataAttribute)) {
             this.executor.setCommand(this.getSyncedData().get(COMMAND));
         }
     }

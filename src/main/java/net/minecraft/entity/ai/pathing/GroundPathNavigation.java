@@ -5,8 +5,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
-import net.minecraft.entity.living.mob.monster.ZombieEntity;
-import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -29,9 +27,7 @@ public class GroundPathNavigation extends PathNavigation {
 
     @Override
     protected boolean canUpdatePath() {
-        return this.mob.onGround
-            || this.canFloat() && this.isInLiquid()
-            || this.mob.isRiding() && this.mob instanceof ZombieEntity && this.mob.vehicle instanceof ChickenEntity;
+        return this.mob.onGround || this.canFloat() && this.isInLiquid() || this.mob.isRiding();
     }
 
     @Override

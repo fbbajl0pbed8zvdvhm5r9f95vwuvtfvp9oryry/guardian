@@ -22,6 +22,15 @@ import net.minecraft.world.WorldView;
 
 public class CakeBlock extends Block {
     public static final IntegerProperty BITES = IntegerProperty.of("bites", 0, 6);
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.0625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.1875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.3125, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.4375, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.5625, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.6875, 0.0, 0.0625, 0.9375, 0.5, 0.9375),
+        new Box(0.8125, 0.0, 0.0625, 0.9375, 0.5, 0.9375)
+    };
 
     protected CakeBlock() {
         super(Material.CAKE);
@@ -30,32 +39,14 @@ public class CakeBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        float f = 0.0625F;
-        float g = (1 + worldView.getBlockState(blockPos).get(BITES) * 2) / 16.0F;
-        float h = 0.5F;
-        this.setShape(new Box(g, 0.0, f, 1.0F - f, h, 1.0F - f));
-    }
-
-    @Override
-    public void resetShape() {
-        float f = 0.0625F;
-        float g = 0.5F;
-        this.setShape(new Box(f, 0.0, f, 1.0F - f, g, 1.0F - f));
-    }
-
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        float f = 0.0625F;
-        float g = (1 + blockState.get(BITES) * 2) / 16.0F;
-        float h = 0.5F;
-        return new Box(blockPos.getX() + g, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + h, blockPos.getZ() + 1 - f);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES[blockState.get(BITES)];
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        return this.getCollisionShape(blockState, world, blockPos);
+        return blockState.getCollisionShape(world, blockPos);
     }
 
     @Override

@@ -81,6 +81,9 @@ public class VillagerFarmGoal extends GoToBlockGoal {
                         } else if (itemStack.getItem() == Items.CARROT) {
                             world.setBlockState(blockPos, Blocks.CARROTS.defaultState(), 3);
                             bl = true;
+                        } else if (itemStack.getItem() == Items.BEETROOT_SEEDS) {
+                            world.setBlockState(blockPos, Blocks.BEETROOTS.defaultState(), 3);
+                            bl = true;
                         }
                     }
 

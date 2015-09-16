@@ -22,10 +22,11 @@ public class BannerTextures {
         "S", new Identifier("textures/entity/shield_base.png"), "textures/entity/shield/"
     );
     public static final Identifier NO_PATTERN_SHIELD = new Identifier("textures/entity/shield_base_nopattern.png");
+    public static final Identifier DEFAULT_PATTERN_BANNER = new Identifier("textures/entity/banner/base.png");
 
     @Environment(EnvType.CLIENT)
     public static class Cache {
-        private final Map<String, BannerTextures.CachedTexture> textures = Maps.newHashMap();
+        private final Map<String, BannerTextures.CachedTexture> textures = Maps.newLinkedHashMap();
         private final Identifier baseLocation;
         private final String basePatternName;
         private String prefix;
@@ -44,22 +45,8 @@ public class BannerTextures {
             string = this.prefix + string;
             BannerTextures.CachedTexture cachedTexture = this.textures.get(string);
             if (cachedTexture == null) {
-                if (this.textures.size() >= 256) {
-                    long l = System.currentTimeMillis();
-                    Iterator<String> iterator = this.textures.keySet().iterator();
-
-                    while (iterator.hasNext()) {
-                        String string2 = iterator.next();
-                        BannerTextures.CachedTexture cachedTexture2 = this.textures.get(string2);
-                        if (l - cachedTexture2.timestamp > 60000L) {
-                            Minecraft.getInstance().getTextureManager().close(cachedTexture2.location);
-                            iterator.remove();
-                        }
-                    }
-
-                    if (this.textures.size() >= 256) {
-                        return null;
-                    }
+                if (this.textures.size() >= 256 && !this.freeCacheSlot()) {
+                    return BannerTextures.DEFAULT_PATTERN_BANNER;
                 }
 
                 List<String> list3 = Lists.newArrayList();
@@ -76,6 +63,23 @@ public class BannerTextures {
 
             cachedTexture.timestamp = System.currentTimeMillis();
             return cachedTexture.location;
+        }
+
+        private boolean freeCacheSlot() {
+            long l = System.currentTimeMillis();
+            Iterator<String> iterator = this.textures.keySet().iterator();
+
+            while (iterator.hasNext()) {
+                String string = iterator.next();
+                BannerTextures.CachedTexture cachedTexture = this.textures.get(string);
+                if (l - cachedTexture.timestamp > 5000L) {
+                    Minecraft.getInstance().getTextureManager().close(cachedTexture.location);
+                    iterator.remove();
+                    return true;
+                }
+            }
+
+            return this.textures.size() < 256;
         }
     }
 

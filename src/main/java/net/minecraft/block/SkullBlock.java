@@ -42,13 +42,17 @@ public class SkullBlock extends BlockWithBlockEntity {
                 && ((SkullBlockEntity)blockPointer.getBlockEntity()).getType() == 1;
         }
     };
+    protected static final Box FLOOR_SHAPE = new Box(0.25, 0.0, 0.25, 0.75, 0.5, 0.75);
+    protected static final Box NORTH_SHAPE = new Box(0.25, 0.25, 0.5, 0.75, 0.75, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.25, 0.25, 0.0, 0.75, 0.75, 0.5);
+    protected static final Box WEST_SHAPE = new Box(0.5, 0.25, 0.25, 1.0, 0.75, 0.75);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.25, 0.25, 0.5, 0.75, 0.75);
     private BlockPattern basePattern;
     private BlockPattern pattern;
 
     protected SkullBlock() {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(NODROP, false));
-        this.setShape(new Box(0.25, 0.0, 0.25, 0.75, 0.5, 0.75));
     }
 
     @Override
@@ -67,34 +71,20 @@ public class SkullBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    private void updateShape(BlockState blockState) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case UP:
             default:
-                this.setShape(new Box(0.25, 0.0, 0.25, 0.75, 0.5, 0.75));
-                break;
+                return FLOOR_SHAPE;
             case NORTH:
-                this.setShape(new Box(0.25, 0.25, 0.5, 0.75, 0.75, 1.0));
-                break;
+                return NORTH_SHAPE;
             case SOUTH:
-                this.setShape(new Box(0.25, 0.25, 0.0, 0.75, 0.75, 0.5));
-                break;
+                return SOUTH_SHAPE;
             case WEST:
-                this.setShape(new Box(0.5, 0.25, 0.25, 1.0, 0.75, 0.75));
-                break;
+                return WEST_SHAPE;
             case EAST:
-                this.setShape(new Box(0.0, 0.25, 0.25, 0.5, 0.75, 0.75));
+                return EAST_SHAPE;
         }
-    }
-
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        this.updateShape(blockState);
-        return super.getCollisionShape(blockState, world, blockPos);
     }
 
     @Override

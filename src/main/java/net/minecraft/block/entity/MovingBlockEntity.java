@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import com.google.common.collect.Lists;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -10,8 +9,10 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.World;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
     private BlockState movedState;
@@ -20,7 +21,6 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     private boolean source;
     private float progress;
     private float lastProgress;
-    private List<Entity> movedEntities = Lists.newArrayList();
 
     public MovingBlockEntity() {
     }
@@ -54,6 +54,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.source;
     }
 
+    @Environment(EnvType.CLIENT)
     public float getProgress(float f) {
         if (f > 1.0F) {
             f = 1.0F;
@@ -62,54 +63,91 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.lastProgress + (this.progress - this.lastProgress) * f;
     }
 
-    private void moveEntities(float f, float g) {
-        if (this.extending) {
-            f = 1.0F - f;
-        } else {
-            f--;
-        }
-
-        Box box = Blocks.MOVING_BLOCK.getCollisionShape(this.world, this.pos, this.movedState, f, this.facing);
-        if (box != null) {
-            List<Entity> list = this.world.getEntities(null, box);
-            if (!list.isEmpty()) {
-                this.movedEntities.addAll(list);
-
-                for (Entity entity : this.movedEntities) {
-                    if (this.movedState.getBlock() == Blocks.SLIME && this.extending) {
-                        switch (this.facing.getAxis()) {
-                            case X:
-                                entity.velocityX = this.facing.getOffsetX();
-                                break;
-                            case Y:
-                                entity.velocityY = this.facing.getOffsetY();
-                                break;
-                            case Z:
-                                entity.velocityZ = this.facing.getOffsetZ();
-                        }
-                    } else {
-                        entity.move(g * this.facing.getOffsetX(), g * this.facing.getOffsetY(), g * this.facing.getOffsetZ());
-                    }
-                }
-
-                this.movedEntities.clear();
-            }
-        }
-    }
-
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetX(float f) {
-        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetX() : (1.0F - this.getProgress(f)) * this.facing.getOffsetX();
+        return this.facing.getOffsetX() * this.getAmountExtended(this.getProgress(f));
     }
 
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetY(float f) {
-        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetY() : (1.0F - this.getProgress(f)) * this.facing.getOffsetY();
+        return this.facing.getOffsetY() * this.getAmountExtended(this.getProgress(f));
     }
 
     @Environment(EnvType.CLIENT)
     public float getRenderOffsetZ(float f) {
-        return this.extending ? (this.getProgress(f) - 1.0F) * this.facing.getOffsetZ() : (1.0F - this.getProgress(f)) * this.facing.getOffsetZ();
+        return this.facing.getOffsetZ() * this.getAmountExtended(this.getProgress(f));
+    }
+
+    private float getAmountExtended(float f) {
+        return this.extending ? f - 1.0F : 1.0F - f;
+    }
+
+    public Box getShape(World world, BlockPos blockPos) {
+        return this.getShape(world, blockPos, this.progress).union(this.getShape(world, blockPos, this.lastProgress));
+    }
+
+    public Box getShape(World world, BlockPos blockPos, float f) {
+        f = this.getAmountExtended(f);
+        return this.movedState.getShape(world, blockPos).moved(f * this.facing.getOffsetX(), f * this.facing.getOffsetY(), f * this.facing.getOffsetZ());
+    }
+
+    private void moveEntities() {
+        Box box = this.getShape(this.world, this.pos, this.progress);
+        List<Entity> list = this.world.getEntities(null, box);
+        if (!list.isEmpty()) {
+            Direction direction = this.extending ? this.facing : this.facing.getOpposite();
+
+            for (int i = 0; i < list.size(); i++) {
+                Entity entity = list.get(i);
+                if (this.movedState.getBlock() == Blocks.SLIME) {
+                    switch (direction.getAxis()) {
+                        case X:
+                            entity.velocityX = direction.getOffsetX();
+                            break;
+                        case Y:
+                            entity.velocityY = direction.getOffsetY();
+                            break;
+                        case Z:
+                            entity.velocityZ = direction.getOffsetZ();
+                    }
+                }
+
+                double d = 0.0;
+                double e = 0.0;
+                double f = 0.0;
+                Box box2 = entity.getShape();
+                switch (direction.getAxis()) {
+                    case X:
+                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                            d = box.maxX - box2.minX;
+                        } else {
+                            d = box2.maxX - box.minX;
+                        }
+
+                        d += 0.01;
+                        break;
+                    case Y:
+                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                            e = box.maxY - box2.minY;
+                        } else {
+                            e = box2.maxY - box.minY;
+                        }
+
+                        e += 0.01;
+                        break;
+                    case Z:
+                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                            f = box.maxZ - box2.minZ;
+                        } else {
+                            f = box2.maxZ - box.minZ;
+                        }
+
+                        f += 0.01;
+                }
+
+                entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
+            }
+        }
     }
 
     public void finish() {
@@ -128,7 +166,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     public void tick() {
         this.lastProgress = this.progress;
         if (this.lastProgress >= 1.0F) {
-            this.moveEntities(1.0F, 0.25F);
+            this.moveEntities();
             this.world.removeBlockEntity(this.pos);
             this.markRemoved();
             if (this.world.getBlockState(this.pos).getBlock() == Blocks.MOVING_BLOCK) {
@@ -141,9 +179,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
                 this.progress = 1.0F;
             }
 
-            if (this.extending) {
-                this.moveEntities(this.progress, this.progress - this.lastProgress + 0.0625F);
-            }
+            this.moveEntities();
         }
     }
 

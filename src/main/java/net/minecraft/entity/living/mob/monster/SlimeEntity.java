@@ -148,7 +148,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == SIZE) {
+        if (SIZE.equals(dataAttribute)) {
             int i = this.getSize();
             this.setSize(0.51000005F * i, 0.51000005F * i);
             this.yaw = this.headYaw;
@@ -385,7 +385,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         public void setSpeed(double d) {
             this.speed = d;
-            this.moving = true;
+            this.operation = net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO;
         }
 
         @Override
@@ -393,10 +393,10 @@ public class SlimeEntity extends MobEntity implements Monster {
             this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, this.yaw, 30.0F);
             this.mob.headYaw = this.mob.yaw;
             this.mob.bodyYaw = this.mob.yaw;
-            if (!this.moving) {
+            if (this.operation != net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO) {
                 this.mob.setForwardsSpeed(0.0F);
             } else {
-                this.moving = false;
+                this.operation = net.minecraft.entity.ai.control.MovementControl.Operation.WAIT;
                 if (this.mob.onGround) {
                     this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
                     if (this.jumpCooldownTicks-- <= 0) {

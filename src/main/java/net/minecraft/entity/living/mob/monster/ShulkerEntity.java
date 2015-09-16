@@ -289,7 +289,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == POSITION && this.world.isClient && !this.isRiding()) {
+        if (POSITION.equals(dataAttribute) && this.world.isClient && !this.isRiding()) {
             BlockPos blockPos = this.getShulkerPos();
             if (blockPos != null) {
                 if (this.prevAttachedBlock == null) {

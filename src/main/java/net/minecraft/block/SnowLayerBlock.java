@@ -23,14 +23,28 @@ import net.minecraft.world.WorldView;
 
 public class SnowLayerBlock extends Block {
     public static final IntegerProperty LAYERS = IntegerProperty.of("layers", 1, 8);
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.0, 0.0, 0.0, 1.0, 0.0, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    };
 
     protected SnowLayerBlock() {
         super(Material.SNOW_LAYER);
         this.setDefaultState(this.stateDefinition.any().set(LAYERS, 1));
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.resetShape();
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES[blockState.get(LAYERS)];
     }
 
     @Override
@@ -42,15 +56,8 @@ public class SnowLayerBlock extends Block {
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         int i = blockState.get(LAYERS) - 1;
         float f = 0.125F;
-        Box box = blockState.getShape();
-        return new Box(
-            blockPos.getX() + box.minX,
-            blockPos.getY() + box.minY,
-            blockPos.getZ() + box.minZ,
-            blockPos.getX() + box.maxX,
-            blockPos.getY() + i * f,
-            blockPos.getZ() + box.maxZ
-        );
+        Box box = blockState.getShape(world, blockPos);
+        return new Box(box.minX, box.minY, box.minZ, box.maxX, i * f, box.maxZ);
     }
 
     @Override
@@ -61,21 +68,6 @@ public class SnowLayerBlock extends Block {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    public void resetShape() {
-        this.updateShape(0);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        this.updateShape(blockState.get(LAYERS));
-    }
-
-    protected void updateShape(int i) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, i / 8.0F, 1.0));
     }
 
     @Override

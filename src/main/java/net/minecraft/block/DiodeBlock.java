@@ -15,12 +15,17 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class DiodeBlock extends HorizontalFacingBlock {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
     protected final boolean powered;
 
     protected DiodeBlock(boolean bl) {
         super(Material.DECORATION);
         this.powered = bl;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

@@ -22,14 +22,27 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
     public static final DirectionProperty FACING = TorchBlock.FACING;
     private final Block plant;
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.375, 0.0, 0.375, 0.625, 0.125, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.25, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.375, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.5, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.625, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.75, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 0.875, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 1.0, 0.625)
+    };
 
     protected StemBlock(Block block) {
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0).set(FACING, Direction.UP));
         this.plant = block;
         this.setTicksRandomly(true);
-        float f = 0.125F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES[blockState.get(AGE)];
     }
 
     @Override
@@ -102,19 +115,6 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     @Override
     public int getColor(WorldView worldView, BlockPos blockPos, int i) {
         return this.getColor(worldView.getBlockState(blockPos));
-    }
-
-    @Override
-    public void resetShape() {
-        float f = 0.125F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        double d = (worldView.getBlockState(blockPos).get(AGE) * 2 + 2) / 16.0F;
-        float f = 0.125F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, d, 0.5F + f));
     }
 
     @Override

@@ -33,7 +33,7 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
 
     @Override
     protected int calculateOutputSignal(World world, BlockPos blockPos) {
-        Box box = this.getActivationBounds(blockPos);
+        Box box = COLLISION_SHAPE.move(blockPos);
         List<? extends Entity> list;
         switch (this.rule) {
             case EVERYTHING:

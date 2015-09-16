@@ -186,7 +186,7 @@ public abstract class EntityRenderer<T extends Entity> {
                     l = 1.0;
                 }
 
-                Box box = blockState.getShape();
+                Box box = blockState.getShape(this.getWorld(), blockPos);
                 double m = blockPos.getX() + box.minX + i;
                 double n = blockPos.getX() + box.maxX + i;
                 double o = blockPos.getY() + box.minY + j + 0.015625;

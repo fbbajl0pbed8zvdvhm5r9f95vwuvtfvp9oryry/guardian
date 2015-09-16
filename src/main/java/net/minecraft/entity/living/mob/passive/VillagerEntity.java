@@ -846,7 +846,13 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     private boolean isFood(Item item) {
-        return item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.WHEAT || item == Items.WHEAT_SEEDS;
+        return item == Items.BREAD
+            || item == Items.POTATO
+            || item == Items.CARROT
+            || item == Items.WHEAT
+            || item == Items.WHEAT_SEEDS
+            || item == Items.BEETROOT
+            || item == Items.BEETROOT_SEEDS;
     }
 
     public boolean hasExcessFood() {
@@ -870,7 +876,8 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             if (itemStack != null) {
                 if (itemStack.getItem() == Items.BREAD && itemStack.size >= 3 * i
                     || itemStack.getItem() == Items.POTATO && itemStack.size >= 12 * i
-                    || itemStack.getItem() == Items.CARROT && itemStack.size >= 12 * i) {
+                    || itemStack.getItem() == Items.CARROT && itemStack.size >= 12 * i
+                    || itemStack.getItem() == Items.BEETROOT && itemStack.size >= 12 * i) {
                     return true;
                 }
 
@@ -886,7 +893,13 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public boolean hasPlantableItems() {
         for (int i = 0; i < this.inventory.getSize(); i++) {
             ItemStack itemStack = this.inventory.getItem(i);
-            if (itemStack != null && (itemStack.getItem() == Items.WHEAT_SEEDS || itemStack.getItem() == Items.POTATO || itemStack.getItem() == Items.CARROT)) {
+            if (itemStack != null
+                && (
+                    itemStack.getItem() == Items.WHEAT_SEEDS
+                        || itemStack.getItem() == Items.POTATO
+                        || itemStack.getItem() == Items.CARROT
+                        || itemStack.getItem() == Items.BEETROOT_SEEDS
+                )) {
                 return true;
             }
         }

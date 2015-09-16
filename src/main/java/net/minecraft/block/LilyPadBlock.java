@@ -14,23 +14,22 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.015625, 1.0);
+
     protected LilyPadBlock() {
-        float f = 0.5F;
-        float g = 0.015625F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, g, 0.5F + f));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        if (entity == null || !(entity instanceof BoatEntity)) {
-            super.addCollisions(blockState, world, blockPos, box, list, entity);
+        if (!(entity instanceof BoatEntity)) {
+            addCollision(blockPos, box, list, SHAPE);
         }
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.getShape().move(blockPos);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Environment(EnvType.CLIENT)

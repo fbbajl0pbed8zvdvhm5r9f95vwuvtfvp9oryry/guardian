@@ -26,11 +26,6 @@ import net.minecraft.world.WorldView;
 
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
-    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder) {
-        blockState.getBlock().updateShape(worldView, blockPos);
-        return this.render(worldView, bakedModel, blockState, blockPos, bufferBuilder, true);
-    }
-
     public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
         boolean bl2 = Minecraft.isAmbientOcclusionEnabled() && blockState.getLight() == 0 && bakedModel.useAmbientOcclusion();
 
@@ -294,7 +289,6 @@ public class BlockModelRenderer {
 
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
         Block block = blockState.getBlock();
-        block.resetShape();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
         int i = block.getColor(block.getStateForRendering(blockState));
         if (GameRenderer.anaglyphEnabled) {

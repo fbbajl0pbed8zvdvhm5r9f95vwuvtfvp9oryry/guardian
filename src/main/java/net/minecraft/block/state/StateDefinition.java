@@ -363,8 +363,8 @@ public class StateDefinition {
         }
 
         @Override
-        public Box getShape() {
-            return this.block.getShape(this);
+        public Box getShape(WorldView worldView, BlockPos blockPos) {
+            return this.block.getShape(this, worldView, blockPos);
         }
 
         @Override

@@ -35,7 +35,7 @@ public abstract class CommandExecutor implements CommandSource {
     }
 
     public Text getLastOutput() {
-        return this.lastOutput;
+        return this.lastOutput == null ? new LiteralText("") : this.lastOutput;
     }
 
     public void writeNbt(NbtCompound nbtCompound) {
@@ -63,6 +63,8 @@ public abstract class CommandExecutor implements CommandSource {
 
         if (nbtCompound.contains("LastOutput", 8) && this.trackOutput) {
             this.lastOutput = Text.Serializer.fromJson(nbtCompound.getString("LastOutput"));
+        } else {
+            this.lastOutput = null;
         }
 
         this.results.readNbt(nbtCompound);

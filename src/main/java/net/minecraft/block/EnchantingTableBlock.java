@@ -19,13 +19,20 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class EnchantingTableBlock extends BlockWithBlockEntity {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0);
+
     protected EnchantingTableBlock() {
         super(Material.STONE, MapColor.RED);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0));
         this.setOpacity(0);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

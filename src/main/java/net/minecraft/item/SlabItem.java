@@ -57,7 +57,7 @@ public class SlabItem extends BlockItem {
                 if ((direction == Direction.UP && half == SlabBlock.Half.BOTTOM || direction == Direction.DOWN && half == SlabBlock.Half.TOP)
                     && comparable == object) {
                     BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
-                    if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos)) && world.setBlockState(blockPos, blockState2, 3)) {
+                    if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos).move(blockPos)) && world.setBlockState(blockPos, blockState2, 3)) {
                         world.playSound(
                             blockPos.getX() + 0.5F,
                             blockPos.getY() + 0.5F,
@@ -108,7 +108,7 @@ public class SlabItem extends BlockItem {
             Comparable comparable = blockState.get((Property<Comparable>)this.singleSlab.getVariantProperty());
             if (comparable == object) {
                 BlockState blockState2 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), comparable);
-                if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos)) && world.setBlockState(blockPos, blockState2, 3)) {
+                if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos).move(blockPos)) && world.setBlockState(blockPos, blockState2, 3)) {
                     world.playSound(
                         blockPos.getX() + 0.5F,
                         blockPos.getY() + 0.5F,

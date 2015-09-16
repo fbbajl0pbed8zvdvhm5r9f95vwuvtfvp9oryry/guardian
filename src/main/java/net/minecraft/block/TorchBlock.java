@@ -15,9 +15,8 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class TorchBlock extends Block {
     public static final DirectionProperty FACING = DirectionProperty.of("facing", new Predicate<Direction>() {
@@ -25,6 +24,11 @@ public class TorchBlock extends Block {
             return direction != Direction.DOWN;
         }
     });
+    protected static final Box FLOOR_SHAPE = new Box(0.4F, 0.0, 0.4F, 0.6F, 0.6F, 0.6F);
+    protected static final Box NORTH_SHAPE = new Box(0.35F, 0.2F, 0.7F, 0.65F, 0.8F, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.35F, 0.2F, 0.0, 0.65F, 0.8F, 0.3F);
+    protected static final Box WEST_SHAPE = new Box(0.7F, 0.2F, 0.35F, 1.0, 0.8F, 0.65F);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.2F, 0.35F, 0.3F, 0.8F, 0.65F);
 
     protected TorchBlock() {
         super(Material.DECORATION);
@@ -34,8 +38,24 @@ public class TorchBlock extends Block {
     }
 
     @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
+            case EAST:
+                return EAST_SHAPE;
+            case WEST:
+                return WEST_SHAPE;
+            case SOUTH:
+                return SOUTH_SHAPE;
+            case NORTH:
+                return NORTH_SHAPE;
+            default:
+                return FLOOR_SHAPE;
+        }
+    }
+
+    @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -134,26 +154,6 @@ public class TorchBlock extends Block {
         }
 
         return false;
-    }
-
-    @Override
-    public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        Direction direction = blockState.get(FACING);
-        float f = 0.15F;
-        if (direction == Direction.EAST) {
-            this.setShape(new Box(0.0, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f));
-        } else if (direction == Direction.WEST) {
-            this.setShape(new Box(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0, 0.8F, 0.5F + f));
-        } else if (direction == Direction.SOUTH) {
-            this.setShape(new Box(0.5F - f, 0.2F, 0.0, 0.5F + f, 0.8F, f * 2.0F));
-        } else if (direction == Direction.NORTH) {
-            this.setShape(new Box(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0));
-        } else {
-            f = 0.1F;
-            this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f));
-        }
-
-        return super.rayTrace(blockState, world, blockPos, vec3d, vec3d2);
     }
 
     @Environment(EnvType.CLIENT)

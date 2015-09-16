@@ -9,16 +9,12 @@ import net.minecraft.client.render.model.entity.HorseModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.LayeredTexture;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseType;
 import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public class HorseRenderer extends MobRenderer<HorseBaseEntity> {
     private static final Map<String, Identifier> ARMORED_TEXTURE_LOCATIONS = Maps.newHashMap();
-    private static final Identifier WHITE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_white.png");
-    private static final Identifier MULE_LOCATION = new Identifier("textures/entity/horse/mule.png");
-    private static final Identifier DONKEY_LOCATION = new Identifier("textures/entity/horse/donkey.png");
-    private static final Identifier ZOMBIE_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_zombie.png");
-    private static final Identifier SKELETON_HORSE_LOCATION = new Identifier("textures/entity/horse/horse_skeleton.png");
 
     public HorseRenderer(EntityRenderDispatcher entityRenderDispatcher, HorseModel horseModel, float f) {
         super(entityRenderDispatcher, horseModel, f);
@@ -26,10 +22,10 @@ public class HorseRenderer extends MobRenderer<HorseBaseEntity> {
 
     protected void applyScale(HorseBaseEntity horseBaseEntity, float f) {
         float g = 1.0F;
-        int i = horseBaseEntity.getType();
-        if (i == 1) {
+        HorseType horseType = horseBaseEntity.getType();
+        if (horseType == HorseType.DONKEY) {
             g *= 0.87F;
-        } else if (i == 2) {
+        } else if (horseType == HorseType.MULE) {
             g *= 0.92F;
         }
 
@@ -38,23 +34,7 @@ public class HorseRenderer extends MobRenderer<HorseBaseEntity> {
     }
 
     protected Identifier getTextureLocation(HorseBaseEntity horseBaseEntity) {
-        if (!horseBaseEntity.hasArmor()) {
-            switch (horseBaseEntity.getType()) {
-                case 0:
-                default:
-                    return WHITE_HORSE_LOCATION;
-                case 1:
-                    return DONKEY_LOCATION;
-                case 2:
-                    return MULE_LOCATION;
-                case 3:
-                    return ZOMBIE_HORSE_LOCATION;
-                case 4:
-                    return SKELETON_HORSE_LOCATION;
-            }
-        } else {
-            return this.getArmoredTextureLocation(horseBaseEntity);
-        }
+        return !horseBaseEntity.hasArmor() ? horseBaseEntity.getType().getTexture() : this.getArmoredTextureLocation(horseBaseEntity);
     }
 
     private Identifier getArmoredTextureLocation(HorseBaseEntity horseBaseEntity) {

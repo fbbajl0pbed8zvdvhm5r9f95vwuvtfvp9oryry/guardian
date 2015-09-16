@@ -37,7 +37,7 @@ public class EndGatewayBlock extends BlockWithBlockEntity {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override

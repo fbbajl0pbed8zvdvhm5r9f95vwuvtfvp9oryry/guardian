@@ -23,15 +23,21 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class EnderChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
 
     protected EnderChestBlock() {
         super(Material.STONE);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

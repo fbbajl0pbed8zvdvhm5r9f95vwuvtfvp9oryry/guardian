@@ -107,7 +107,7 @@ public class PrimedTntEntity extends Entity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == fuseTimer) {
+        if (fuseTimer.equals(dataAttribute)) {
             this.fuse = this.getFuseTimer();
         }
     }

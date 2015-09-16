@@ -24,6 +24,10 @@ public class TripwireHookBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
     public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
+    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.2F, 0.625, 0.6875, 0.8F, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.2F, 0.0, 0.6875, 0.8F, 0.375);
+    protected static final Box WEST_SHAPE = new Box(0.625, 0.2F, 0.3125, 1.0, 0.8F, 0.6875);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.2F, 0.3125, 0.375, 0.8F, 0.6875);
 
     public TripwireHookBlock() {
         super(Material.DECORATION);
@@ -33,13 +37,28 @@ public class TripwireHookBlock extends Block {
     }
 
     @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
+            case EAST:
+            default:
+                return EAST_SHAPE;
+            case WEST:
+                return WEST_SHAPE;
+            case SOUTH:
+                return SOUTH_SHAPE;
+            case NORTH:
+                return NORTH_SHAPE;
+        }
+    }
+
+    @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         return blockState.set(SUSPENDED, !World.hasSolidTop(worldView, blockPos.down()));
     }
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -202,24 +221,6 @@ public class TripwireHookBlock extends Block {
             return false;
         } else {
             return true;
-        }
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        float f = 0.1875F;
-        switch ((Direction)worldView.getBlockState(blockPos).get(FACING)) {
-            case EAST:
-                this.setShape(new Box(0.0, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f));
-                break;
-            case WEST:
-                this.setShape(new Box(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0, 0.8F, 0.5F + f));
-                break;
-            case SOUTH:
-                this.setShape(new Box(0.5F - f, 0.2F, 0.0, 0.5F + f, 0.8F, f * 2.0F));
-                break;
-            case NORTH:
-                this.setShape(new Box(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0));
         }
     }
 

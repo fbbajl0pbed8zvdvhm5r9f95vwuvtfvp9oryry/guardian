@@ -29,6 +29,11 @@ import net.minecraft.world.WorldView;
 
 public class ChestBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    protected static final Box NORTH_SHAPE = new Box(0.0625, 0.0, 0.0, 0.9375, 0.875, 0.9375);
+    protected static final Box SOUTH_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
+    protected static final Box EAST_SHAPE = new Box(0.0625, 0.0, 0.0625, 1.0, 0.875, 0.9375);
+    protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
     public final int type;
 
     protected ChestBlock(int i) {
@@ -36,7 +41,6 @@ public class ChestBlock extends BlockWithBlockEntity {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         this.type = i;
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
     }
 
     @Override
@@ -55,17 +59,15 @@ public class ChestBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (worldView.getBlockState(blockPos.north()).getBlock() == this) {
-            this.setShape(new Box(0.0625, 0.0, 0.0, 0.9375, 0.875, 0.9375));
+            return NORTH_SHAPE;
         } else if (worldView.getBlockState(blockPos.south()).getBlock() == this) {
-            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 1.0));
+            return SOUTH_SHAPE;
         } else if (worldView.getBlockState(blockPos.west()).getBlock() == this) {
-            this.setShape(new Box(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
-        } else if (worldView.getBlockState(blockPos.east()).getBlock() == this) {
-            this.setShape(new Box(0.0625, 0.0, 0.0625, 1.0, 0.875, 0.9375));
+            return WEST_SHAPE;
         } else {
-            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375));
+            return worldView.getBlockState(blockPos.east()).getBlock() == this ? EAST_SHAPE : SHAPE;
         }
     }
 

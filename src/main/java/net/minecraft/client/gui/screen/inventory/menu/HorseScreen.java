@@ -43,7 +43,7 @@ public class HorseScreen extends InventoryMenuScreen {
             this.drawTexture(k + 79, l + 17, 0, this.backgroundHeight, 90, 54);
         }
 
-        if (this.horse.canHaveArmor()) {
+        if (this.horse.getType().setHasChest()) {
             this.drawTexture(k + 7, l + 35, 0, this.backgroundHeight + 54, 18, 18);
         }
 

@@ -14,9 +14,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class GrassPathBlock extends Block {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
+
     protected GrassPathBlock() {
         super(Material.DIRT);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0));
         this.setOpacity(255);
     }
 
@@ -39,8 +40,8 @@ public class GrassPathBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 0.9375F, blockPos.getZ() + 1);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

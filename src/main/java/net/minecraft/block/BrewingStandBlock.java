@@ -28,11 +28,14 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BrewingStandBlock extends BlockWithBlockEntity {
     public static final BooleanProperty[] HAS_BOTTLE = new BooleanProperty[]{
         BooleanProperty.of("has_bottle_0"), BooleanProperty.of("has_bottle_1"), BooleanProperty.of("has_bottle_2")
     };
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
+    protected static final Box COLLISION_SHAPE = new Box(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625);
 
     public BrewingStandBlock() {
         super(Material.IRON);
@@ -66,15 +69,13 @@ public class BrewingStandBlock extends BlockWithBlockEntity {
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        this.setShape(new Box(0.4375, 0.0, 0.4375, 0.5625, 0.875, 0.5625));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.resetShape();
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        addCollision(blockPos, box, list, COLLISION_SHAPE);
+        addCollision(blockPos, box, list, SHAPE);
     }
 
     @Override
-    public void resetShape() {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

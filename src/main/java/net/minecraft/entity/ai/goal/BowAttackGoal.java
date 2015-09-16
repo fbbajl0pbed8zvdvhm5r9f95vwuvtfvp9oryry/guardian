@@ -13,6 +13,9 @@ public class BowAttackGoal extends Goal {
     private final float maxDistance;
     private int attackCountdown = -1;
     private int targetVisibleTicks;
+    private boolean f_9615663;
+    private boolean f_8465725;
+    private int f_3034846 = -1;
 
     public BowAttackGoal(SkeletonEntity skeletonEntity, double d, int i, float f) {
         this.mobEntity = skeletonEntity;
@@ -70,11 +73,37 @@ public class BowAttackGoal extends Goal {
 
             if (!(d > this.maxDistance) && this.targetVisibleTicks >= 20) {
                 this.mobEntity.getNavigation().stop();
+                this.f_3034846++;
             } else {
                 this.mobEntity.getNavigation().moveTo(livingEntity, this.speed);
+                this.f_3034846 = -1;
             }
 
-            this.mobEntity.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+            if (this.f_3034846 >= 20) {
+                if (this.mobEntity.getRandom().nextFloat() < 0.3) {
+                    this.f_9615663 = !this.f_9615663;
+                }
+
+                if (this.mobEntity.getRandom().nextFloat() < 0.3) {
+                    this.f_8465725 = !this.f_8465725;
+                }
+
+                this.f_3034846 = 0;
+            }
+
+            if (this.f_3034846 > -1) {
+                if (d > this.maxDistance * 0.75F) {
+                    this.f_8465725 = false;
+                } else if (d < this.maxDistance * 0.25F) {
+                    this.f_8465725 = true;
+                }
+
+                this.mobEntity.getMovementControl().strafe(this.f_8465725 ? -0.5F : 0.5F, this.f_9615663 ? 0.5F : -0.5F);
+                this.mobEntity.lookAt(livingEntity, 30.0F, 30.0F);
+            } else {
+                this.mobEntity.getLookControl().setLookatValues(livingEntity, 30.0F, 30.0F);
+            }
+
             if (this.mobEntity.isUsingItem()) {
                 if (!bl && this.targetVisibleTicks < -60) {
                     this.mobEntity.clearItemInUse();

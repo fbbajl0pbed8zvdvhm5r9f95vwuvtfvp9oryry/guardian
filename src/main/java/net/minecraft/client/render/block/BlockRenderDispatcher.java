@@ -41,7 +41,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
             blockState = blockState.resolveVirtualProperties(worldView, blockPos);
             BakedModel bakedModel = this.modelShaper.getModel(blockState);
             BakedModel bakedModel2 = new BasicBakedModel.Builder(blockState, bakedModel, textureAtlasSprite, blockPos).build();
-            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer());
+            this.modelRenderer.render(worldView, bakedModel2, blockState, blockPos, Tesselator.getInstance().getBuffer(), true);
         }
     }
 
@@ -61,7 +61,7 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
 
             switch (renderType) {
                 case MODEL:
-                    return this.modelRenderer.render(worldView, this.getModel(blockState, worldView, blockPos), blockState, blockPos, bufferBuilder);
+                    return this.modelRenderer.render(worldView, this.getModel(blockState), blockState, blockPos, bufferBuilder, true);
                 case ENTITYBLOCK_ANIMATED:
                     return false;
                 case LIQUID:
@@ -81,12 +81,8 @@ public class BlockRenderDispatcher implements ResourceReloadListener {
         return this.modelRenderer;
     }
 
-    private BakedModel getModel(BlockState blockState) {
+    public BakedModel getModel(BlockState blockState) {
         return this.modelShaper.getModel(blockState);
-    }
-
-    public BakedModel getModel(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return this.getModel(blockState);
     }
 
     public void renderAsItem(BlockState blockState, float f) {

@@ -347,7 +347,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public double getRideHeight() {
-        return this.isBaby() ? 0.0 : -0.35;
+        return -0.35;
     }
 
     @Environment(EnvType.CLIENT)

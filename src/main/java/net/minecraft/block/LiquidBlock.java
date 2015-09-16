@@ -27,8 +27,17 @@ public abstract class LiquidBlock extends Block {
     protected LiquidBlock(Material material) {
         super(material);
         this.setDefaultState(this.stateDefinition.any().set(LEVEL, 0));
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return FULL_BLOCK_SHAPE;
+    }
+
+    @Override
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -87,8 +96,8 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+    public RenderType getRenderType(BlockState blockState) {
+        return RenderType.LIQUID;
     }
 
     @Environment(EnvType.CLIENT)
@@ -113,11 +122,6 @@ public abstract class LiquidBlock extends Block {
         }
 
         return false;
-    }
-
-    @Override
-    public RenderType getRenderType(BlockState blockState) {
-        return RenderType.LIQUID;
     }
 
     @Override
@@ -189,6 +193,11 @@ public abstract class LiquidBlock extends Block {
         }
     }
 
+    @Override
+    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
+        this.checkSpreadCollisions(world, blockPos, blockState);
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public int getLightColor(BlockState blockState, WorldView worldView, BlockPos blockPos) {
@@ -229,7 +238,7 @@ public abstract class LiquidBlock extends Block {
             && !world.getBlockState(blockPos.up()).isSolidRender()) {
             if (random.nextInt(100) == 0) {
                 double g = d + random.nextFloat();
-                double h = e + blockState.getShape().maxY;
+                double h = e + blockState.getShape(world, blockPos).maxY;
                 double j = f + random.nextFloat();
                 world.addParticle(ParticleType.LAVA, g, h, j, 0.0, 0.0, 0.0);
                 world.playSound(g, h, j, "liquid.lavapop", 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
@@ -259,11 +268,6 @@ public abstract class LiquidBlock extends Block {
     public static double getFlowAngle(WorldView worldView, BlockPos blockPos, Material material) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos);
         return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0 : MathHelper.fastAtan2(vec3d.z, vec3d.x) - (Math.PI / 2);
-    }
-
-    @Override
-    public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        this.checkSpreadCollisions(world, blockPos, blockState);
     }
 
     @Override

@@ -25,10 +25,29 @@ public class FenceBlock extends Block {
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
-
-    public FenceBlock(Material material) {
-        this(material, material.getColor());
-    }
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.375, 0.0, 0.375, 0.625, 1.0, 0.625),
+        new Box(0.375, 0.0, 0.375, 0.625, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.375, 0.625, 1.0, 0.625),
+        new Box(0.0, 0.0, 0.375, 0.625, 1.0, 1.0),
+        new Box(0.375, 0.0, 0.0, 0.625, 1.0, 0.625),
+        new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.0, 0.625, 1.0, 0.625),
+        new Box(0.0, 0.0, 0.0, 0.625, 1.0, 1.0),
+        new Box(0.375, 0.0, 0.375, 1.0, 1.0, 0.625),
+        new Box(0.375, 0.0, 0.375, 1.0, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625),
+        new Box(0.0, 0.0, 0.375, 1.0, 1.0, 1.0),
+        new Box(0.375, 0.0, 0.0, 1.0, 1.0, 0.625),
+        new Box(0.375, 0.0, 0.0, 1.0, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.625),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    };
+    public static final Box COLLISION_SHAPE = new Box(0.375, 0.0, 0.375, 0.625, 1.5, 0.625);
+    public static final Box SOUTH_COLLISION_SHAPE = new Box(0.375, 0.0, 0.625, 0.625, 1.5, 1.0);
+    public static final Box WEST_COLLISION_SHAPE = new Box(0.0, 0.0, 0.375, 0.375, 1.5, 0.625);
+    public static final Box NORTH_COLLISION_SHAPE = new Box(0.375, 0.0, 0.0, 0.625, 1.5, 0.375);
+    public static final Box EAST_COLLISION_SHAPE = new Box(0.625, 0.0, 0.375, 1.0, 1.5, 0.625);
 
     public FenceBlock(Material material, MapColor mapColor) {
         super(material, mapColor);
@@ -38,80 +57,50 @@ public class FenceBlock extends Block {
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        boolean bl = this.shouldConnectTo(world, blockPos.north());
-        boolean bl2 = this.shouldConnectTo(world, blockPos.south());
-        boolean bl3 = this.shouldConnectTo(world, blockPos.west());
-        boolean bl4 = this.shouldConnectTo(world, blockPos.east());
-        float f = 0.375F;
-        float g = 0.625F;
-        float h = 0.375F;
-        float i = 0.625F;
-        if (bl) {
-            h = 0.0F;
+        blockState = blockState.resolveVirtualProperties(world, blockPos);
+        addCollision(blockPos, box, list, COLLISION_SHAPE);
+        if (blockState.get(NORTH)) {
+            addCollision(blockPos, box, list, NORTH_COLLISION_SHAPE);
         }
 
-        if (bl2) {
-            i = 1.0F;
+        if (blockState.get(EAST)) {
+            addCollision(blockPos, box, list, EAST_COLLISION_SHAPE);
         }
 
-        if (bl || bl2) {
-            this.setShape(new Box(f, 0.0, h, g, 1.5, i));
-            super.addCollisions(blockState, world, blockPos, box, list, entity);
+        if (blockState.get(SOUTH)) {
+            addCollision(blockPos, box, list, SOUTH_COLLISION_SHAPE);
         }
 
-        h = 0.375F;
-        i = 0.625F;
-        if (bl3) {
-            f = 0.0F;
+        if (blockState.get(WEST)) {
+            addCollision(blockPos, box, list, WEST_COLLISION_SHAPE);
         }
-
-        if (bl4) {
-            g = 1.0F;
-        }
-
-        if (bl3 || bl4 || !bl && !bl2) {
-            this.setShape(new Box(f, 0.0, h, g, 1.5, i));
-            super.addCollisions(blockState, world, blockPos, box, list, entity);
-        }
-
-        if (bl) {
-            h = 0.0F;
-        }
-
-        if (bl2) {
-            i = 1.0F;
-        }
-
-        this.setShape(new Box(f, 0.0, h, g, 1.0, i));
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
-        boolean bl2 = this.shouldConnectTo(worldView, blockPos.south());
-        boolean bl3 = this.shouldConnectTo(worldView, blockPos.west());
-        boolean bl4 = this.shouldConnectTo(worldView, blockPos.east());
-        float f = 0.375F;
-        float g = 0.625F;
-        float h = 0.375F;
-        float i = 0.625F;
-        if (bl) {
-            h = 0.0F;
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        return SHAPES[getShapeIndex(blockState)];
+    }
+
+    private static int getShapeIndex(BlockState blockState) {
+        int i = 0;
+        if (blockState.get(NORTH)) {
+            i |= 1 << Direction.NORTH.getIdHorizontal();
         }
 
-        if (bl2) {
-            i = 1.0F;
+        if (blockState.get(EAST)) {
+            i |= 1 << Direction.EAST.getIdHorizontal();
         }
 
-        if (bl3) {
-            f = 0.0F;
+        if (blockState.get(SOUTH)) {
+            i |= 1 << Direction.SOUTH.getIdHorizontal();
         }
 
-        if (bl4) {
-            g = 1.0F;
+        if (blockState.get(WEST)) {
+            i |= 1 << Direction.WEST.getIdHorizontal();
         }
 
-        this.setShape(new Box(f, 0.0, h, g, 1.0, i));
+        return i;
     }
 
     @Override

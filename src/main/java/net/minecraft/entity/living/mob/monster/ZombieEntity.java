@@ -36,7 +36,6 @@ import net.minecraft.entity.living.attribute.RangedEntityAttribute;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
-import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -181,7 +180,7 @@ public class ZombieEntity extends MonsterEntity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == BABY) {
+        if (BABY.equals(dataAttribute)) {
             this.updateDimensions(this.isBaby());
         }
 
@@ -212,10 +211,6 @@ public class ZombieEntity extends MonsterEntity {
                     this.setOnFireFor(8);
                 }
             }
-        }
-
-        if (this.isRiding() && this.getAttackTarget() != null && this.vehicle instanceof ChickenEntity) {
-            ((MobEntity)this.vehicle).getNavigation().moveAlong(this.getNavigation().getPath(), 1.5);
         }
 
         super.mobTick();

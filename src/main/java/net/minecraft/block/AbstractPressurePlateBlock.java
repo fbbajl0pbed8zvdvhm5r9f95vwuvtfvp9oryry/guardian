@@ -14,6 +14,10 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractPressurePlateBlock extends Block {
+    protected static final Box PRESSED_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375);
+    protected static final Box UNPRESSED_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375);
+    protected static final Box COLLISION_SHAPE = new Box(0.125, 0.0, 0.125, 0.875, 0.25, 0.875);
+
     protected AbstractPressurePlateBlock(Material material) {
         this(material, material.getColor());
     }
@@ -25,18 +29,9 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    protected void updateShape(BlockState blockState) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         boolean bl = this.getOutputSignal(blockState) > 0;
-        float f = 0.0625F;
-        if (bl) {
-            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.03125, 0.9375));
-        } else {
-            this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 0.0625, 0.9375));
-        }
+        return bl ? PRESSED_SHAPE : UNPRESSED_SHAPE;
     }
 
     @Override
@@ -46,7 +41,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -132,18 +127,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
     }
 
-    protected Box getActivationBounds(BlockPos blockPos) {
-        float f = 0.125F;
-        return new Box(
-            blockPos.getX() + 0.125F,
-            blockPos.getY(),
-            blockPos.getZ() + 0.125F,
-            blockPos.getX() + 1 - 0.125F,
-            blockPos.getY() + 0.25,
-            blockPos.getZ() + 1 - 0.125F
-        );
-    }
-
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
         if (this.getOutputSignal(blockState) > 0) {
@@ -171,14 +154,6 @@ public abstract class AbstractPressurePlateBlock extends Block {
     @Override
     public boolean isSignalSource(BlockState blockState) {
         return true;
-    }
-
-    @Override
-    public void resetShape() {
-        float f = 0.5F;
-        float g = 0.125F;
-        float h = 0.5F;
-        this.setShape(new Box(0.0, 0.375, 0.0, 1.0, 0.625, 1.0));
     }
 
     @Override

@@ -128,7 +128,7 @@ public class FishingBobberEntity extends Entity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == HOOKED_ENTITY) {
+        if (HOOKED_ENTITY.equals(dataAttribute)) {
             int i = this.getSyncedData().get(HOOKED_ENTITY);
             if (i > 0 && this.hookedEntity != null) {
                 this.hookedEntity = null;

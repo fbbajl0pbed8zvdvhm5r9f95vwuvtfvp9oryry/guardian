@@ -11,32 +11,27 @@ import net.minecraft.world.WorldView;
 
 public class WallSignBlock extends SignBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.28125, 0.0, 0.125, 0.78125, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.875, 0.28125, 0.0, 1.0, 0.78125, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.28125, 0.0, 1.0, 0.78125, 0.125);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.28125, 0.875, 1.0, 0.78125, 1.0);
 
     public WallSignBlock() {
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        Direction direction = worldView.getBlockState(blockPos).get(FACING);
-        float f = 0.28125F;
-        float g = 0.78125F;
-        float h = 0.0F;
-        float i = 1.0F;
-        float j = 0.125F;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
-        switch (direction) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
             case NORTH:
-                this.setShape(new Box(h, f, 1.0F - j, i, g, 1.0));
-                break;
+            default:
+                return NORTH_SHAPE;
             case SOUTH:
-                this.setShape(new Box(h, f, 0.0, i, g, j));
-                break;
+                return SOUTH_SHAPE;
             case WEST:
-                this.setShape(new Box(1.0F - j, f, h, 1.0, g, i));
-                break;
+                return WEST_SHAPE;
             case EAST:
-                this.setShape(new Box(0.0, f, h, j, g, i));
+                return EAST_SHAPE;
         }
     }
 

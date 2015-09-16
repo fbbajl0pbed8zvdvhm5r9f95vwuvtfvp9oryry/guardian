@@ -42,7 +42,7 @@ public class FallingBlockEntity extends Entity {
         this.state = blockState;
         this.blocksBuilding = true;
         this.setSize(0.98F, 0.98F);
-        this.setPosition(d, e, f);
+        this.setPosition(d, e + (1.0F - this.height) / 2.0F, f);
         this.velocityX = 0.0;
         this.velocityY = 0.0;
         this.velocityZ = 0.0;
@@ -92,14 +92,20 @@ public class FallingBlockEntity extends Entity {
             if (!this.world.isClient) {
                 BlockPos blockPos2 = new BlockPos(this);
                 if (this.onGround) {
+                    BlockState blockState = this.world.getBlockState(blockPos2);
+                    if (FallingBlock.canFallThrough(this.world.getBlockState(new BlockPos(this.x, this.y - 0.01F, this.z)))) {
+                        this.onGround = false;
+                        return;
+                    }
+
                     this.velocityX *= 0.7F;
                     this.velocityZ *= 0.7F;
                     this.velocityY *= -0.5;
-                    if (this.world.getBlockState(blockPos2).getBlock() != Blocks.MOVING_BLOCK) {
+                    if (blockState.getBlock() != Blocks.MOVING_BLOCK) {
                         this.remove();
                         if (!this.brokeAnvil) {
                             if (this.world.canPlace(block, blockPos2, true, Direction.UP, null, null)
-                                && !FallingBlock.canFallThrough(this.world, blockPos2.down())
+                                && !FallingBlock.canFallThrough(this.world.getBlockState(blockPos2.down()))
                                 && this.world.setBlockState(blockPos2, this.state, 3)) {
                                 if (block instanceof FallingBlock) {
                                     ((FallingBlock)block).onTickFallingBlockEntity(this.world, blockPos2);

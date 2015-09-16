@@ -36,33 +36,30 @@ public class HopperBlock extends BlockWithBlockEntity {
         }
     });
     public static final BooleanProperty ENABLED = BooleanProperty.of("enabled");
+    protected static final Box DOWN_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.125);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.875, 1.0, 1.0, 1.0);
+    protected static final Box EAST_SHAPE = new Box(0.875, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.125, 1.0, 1.0);
 
     public HopperBlock() {
         super(Material.IRON, MapColor.STONE);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.DOWN).set(ENABLED, true));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return FULL_BLOCK_SHAPE;
     }
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        float f = 0.125F;
-        this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+        addCollision(blockPos, box, list, DOWN_SHAPE);
+        addCollision(blockPos, box, list, WEST_SHAPE);
+        addCollision(blockPos, box, list, EAST_SHAPE);
+        addCollision(blockPos, box, list, NORTH_SHAPE);
+        addCollision(blockPos, box, list, SOUTH_SHAPE);
     }
 
     @Override

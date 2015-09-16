@@ -493,6 +493,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public PlayerEntity.SleepAllowedStatus trySleep(BlockPos blockPos) {
         PlayerEntity.SleepAllowedStatus sleepAllowedStatus = super.trySleep(blockPos);
         if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
+            this.incrementStat(Stats.SLEEP_IN_BED);
             Packet packet = new PlayerSleepS2CPacket(this, blockPos);
             this.getServerWorld().getEntityMap().sendPacket(this, packet);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);

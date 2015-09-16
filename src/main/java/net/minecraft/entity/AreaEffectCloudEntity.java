@@ -339,7 +339,7 @@ public class AreaEffectCloudEntity extends Entity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == RADIUS) {
+        if (RADIUS.equals(dataAttribute)) {
             this.setRadius(this.getRadius());
         }
 

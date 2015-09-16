@@ -25,11 +25,27 @@ import net.minecraft.world.WorldView;
 
 public class PortalBlock extends TransparentBlock {
     public static final EnumProperty<Direction.Axis> AXIS = EnumProperty.of("axis", Direction.Axis.class, Direction.Axis.X, Direction.Axis.Z);
+    protected static final Box SHAPE_X = new Box(0.0, 0.0, 0.375, 1.0, 1.0, 0.625);
+    protected static final Box SHAPE_Z = new Box(0.375, 0.0, 0.0, 0.625, 1.0, 1.0);
+    protected static final Box SHAPE_Y = new Box(0.375, 0.0, 0.375, 0.625, 1.0, 0.625);
 
     public PortalBlock() {
         super(Material.PORTAL, false);
         this.setDefaultState(this.stateDefinition.any().set(AXIS, Direction.Axis.X));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction.Axis)blockState.get(AXIS)) {
+            case X:
+                return SHAPE_X;
+            case Y:
+            default:
+                return SHAPE_Y;
+            case Z:
+                return SHAPE_Z;
+        }
     }
 
     @Override
@@ -56,23 +72,7 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        Direction.Axis axis = worldView.getBlockState(blockPos).get(AXIS);
-        float f = 0.125F;
-        float g = 0.125F;
-        if (axis == Direction.Axis.X) {
-            f = 0.5F;
-        }
-
-        if (axis == Direction.Axis.Z) {
-            g = 0.5F;
-        }
-
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - g, 0.5F + f, 1.0, 0.5F + g));
+        return EMPTY_BLOCK_SHAPE;
     }
 
     public static int getMetadata(Direction.Axis axis) {

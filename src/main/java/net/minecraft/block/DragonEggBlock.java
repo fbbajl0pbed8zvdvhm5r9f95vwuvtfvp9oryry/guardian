@@ -18,9 +18,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class DragonEggBlock extends Block {
+    protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
+
     public DragonEggBlock() {
         super(Material.EGG, MapColor.BLACK);
-        this.setShape(new Box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override
@@ -39,7 +45,7 @@ public class DragonEggBlock extends Block {
     }
 
     private void tryFall(World world, BlockPos blockPos) {
-        if (FallingBlock.canFallThrough(world, blockPos.down()) && blockPos.getY() >= 0) {
+        if (FallingBlock.canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
             int i = 32;
             if (!FallingBlock.fallImmediately && world.isAreaLoaded(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
                 world.addEntity(new FallingBlockEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, this.defaultState()));
@@ -47,7 +53,7 @@ public class DragonEggBlock extends Block {
                 world.removeBlock(blockPos);
                 BlockPos blockPos2 = blockPos;
 
-                while (FallingBlock.canFallThrough(world, blockPos2) && blockPos2.getY() > 0) {
+                while (FallingBlock.canFallThrough(world.getBlockState(blockPos2)) && blockPos2.getY() > 0) {
                     blockPos2 = blockPos2.down();
                 }
 

@@ -1,7 +1,5 @@
 package net.minecraft.world;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.math.MathHelper;
 
 public class LocalDifficulty {
@@ -13,7 +11,6 @@ public class LocalDifficulty {
         this.difficulty = this.calculate(difficulty, l, m, f);
     }
 
-    @Environment(EnvType.CLIENT)
     public float get() {
         return this.difficulty;
     }

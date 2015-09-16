@@ -26,6 +26,43 @@ public class WallBlock extends Block {
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
     public static final EnumProperty<WallBlock.Variant> VARIANT = EnumProperty.of("variant", WallBlock.Variant.class);
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.25, 0.0, 0.25, 0.75, 1.0, 0.75),
+        new Box(0.25, 0.0, 0.25, 0.75, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.25, 0.75, 1.0, 0.75),
+        new Box(0.0, 0.0, 0.25, 0.75, 1.0, 1.0),
+        new Box(0.25, 0.0, 0.0, 0.75, 1.0, 0.75),
+        new Box(0.3125, 0.0, 0.0, 0.6875, 0.8125, 1.0),
+        new Box(0.0, 0.0, 0.0, 0.75, 1.0, 0.75),
+        new Box(0.0, 0.0, 0.0, 0.75, 1.0, 1.0),
+        new Box(0.25, 0.0, 0.25, 1.0, 1.0, 0.75),
+        new Box(0.25, 0.0, 0.25, 1.0, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.3125, 1.0, 0.8125, 0.6875),
+        new Box(0.0, 0.0, 0.25, 1.0, 1.0, 1.0),
+        new Box(0.25, 0.0, 0.0, 1.0, 1.0, 0.75),
+        new Box(0.25, 0.0, 0.0, 1.0, 1.0, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.75),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    };
+    protected static final Box EXTRA_COLLISION_SHAPE = new Box(1.0, 1.0, 1.0, 0.0, 1.5, 0.0);
+    protected static final Box[] COLLISION_SHAPES = new Box[]{
+        SHAPES[0].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[1].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[2].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[3].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[4].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[5].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[6].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[7].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[8].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[9].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[10].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[11].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[12].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[13].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[14].union(EXTRA_COLLISION_SHAPE),
+        SHAPES[15].union(EXTRA_COLLISION_SHAPE)
+    };
 
     public WallBlock(Block block) {
         super(block.material);
@@ -43,6 +80,39 @@ public class WallBlock extends Block {
         this.setBlastResistance(block.blastResistance / 3.0F);
         this.setSounds(block.sounds);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        blockState = this.resolveVirtualProperties(blockState, worldView, blockPos);
+        return SHAPES[getShapeIndex(blockState)];
+    }
+
+    @Override
+    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
+        blockState = this.resolveVirtualProperties(blockState, world, blockPos);
+        return COLLISION_SHAPES[getShapeIndex(blockState)];
+    }
+
+    private static int getShapeIndex(BlockState blockState) {
+        int i = 0;
+        if (blockState.get(NORTH)) {
+            i |= 1 << Direction.NORTH.getIdHorizontal();
+        }
+
+        if (blockState.get(EAST)) {
+            i |= 1 << Direction.EAST.getIdHorizontal();
+        }
+
+        if (blockState.get(SOUTH)) {
+            i |= 1 << Direction.SOUTH.getIdHorizontal();
+        }
+
+        if (blockState.get(WEST)) {
+            i |= 1 << Direction.WEST.getIdHorizontal();
+        }
+
+        return i;
     }
 
     @Override
@@ -65,55 +135,7 @@ public class WallBlock extends Block {
         return false;
     }
 
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        boolean bl = this.shouldConnectTo(worldView, blockPos.north());
-        boolean bl2 = this.shouldConnectTo(worldView, blockPos.south());
-        boolean bl3 = this.shouldConnectTo(worldView, blockPos.west());
-        boolean bl4 = this.shouldConnectTo(worldView, blockPos.east());
-        float f = 0.25F;
-        float g = 0.75F;
-        float h = 0.25F;
-        float i = 0.75F;
-        float j = 1.0F;
-        if (bl) {
-            h = 0.0F;
-        }
-
-        if (bl2) {
-            i = 1.0F;
-        }
-
-        if (bl3) {
-            f = 0.0F;
-        }
-
-        if (bl4) {
-            g = 1.0F;
-        }
-
-        if (bl && bl2 && !bl3 && !bl4) {
-            j = 0.8125F;
-            f = 0.3125F;
-            g = 0.6875F;
-        } else if (!bl && !bl2 && bl3 && bl4) {
-            j = 0.8125F;
-            h = 0.3125F;
-            i = 0.6875F;
-        }
-
-        this.setShape(new Box(f, 0.0, h, g, j, i));
-    }
-
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        Box box = blockState.getShape();
-        this.setShape(new Box(box.minX, box.minY, box.minZ, box.maxX, 1.5, box.maxZ));
-        return super.getCollisionShape(blockState, world, blockPos);
-    }
-
-    public boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
+    private boolean shouldConnectTo(WorldView worldView, BlockPos blockPos) {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (block == Blocks.BARRIER) {

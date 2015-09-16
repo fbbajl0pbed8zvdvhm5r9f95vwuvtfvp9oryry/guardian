@@ -14,6 +14,7 @@ public class GoalSelector {
     private final Profiler profiler;
     private int ticks;
     private int constantThree = 3;
+    private int disabledControlFlags = 0;
 
     public GoalSelector(Profiler profiler) {
         this.profiler = profiler;
@@ -92,6 +93,10 @@ public class GoalSelector {
             return true;
         }
 
+        if (this.isControlFlagDisabled(entry.goal.getControls())) {
+            return false;
+        }
+
         for (GoalSelector.Entry entry2 : this.activeGoals) {
             if (entry2 != entry) {
                 if (entry.priority >= entry2.priority) {
@@ -109,6 +114,26 @@ public class GoalSelector {
 
     private boolean differentControlBits(GoalSelector.Entry entry, GoalSelector.Entry entry2) {
         return (entry.goal.getControls() & entry2.goal.getControls()) == 0;
+    }
+
+    public boolean isControlFlagDisabled(int i) {
+        return (this.disabledControlFlags & i) > 0;
+    }
+
+    public void disableControlFlag(int i) {
+        this.disabledControlFlags |= i;
+    }
+
+    public void enableControlFlag(int i) {
+        this.disabledControlFlags &= ~i;
+    }
+
+    public void setControlFlag(int i, boolean bl) {
+        if (bl) {
+            this.enableControlFlag(i);
+        } else {
+            this.disableControlFlag(i);
+        }
     }
 
     class Entry {

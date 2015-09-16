@@ -24,12 +24,16 @@ import net.minecraft.world.WorldView;
 
 public class TallPlantBlock extends PlantBlock implements Fertilizable {
     public static final EnumProperty<TallPlantBlock.Type> TYPE = EnumProperty.of("type", TallPlantBlock.Type.class);
+    protected static final Box SHAPE = new Box(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
 
     protected TallPlantBlock() {
         super(Material.REPLACEABLE_PLANT);
         this.setDefaultState(this.stateDefinition.any().set(TYPE, TallPlantBlock.Type.DEAD_BUSH));
-        float f = 0.4F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.8F, 0.5F + f));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Environment(EnvType.CLIENT)

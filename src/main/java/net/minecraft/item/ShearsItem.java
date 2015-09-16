@@ -17,12 +17,13 @@ public class ShearsItem extends Item {
 
     @Override
     public boolean mineBlock(ItemStack itemStack, World world, BlockState blockState, BlockPos blockPos, LivingEntity livingEntity) {
+        Block block = blockState.getBlock();
         if (blockState.getMaterial() != Material.LEAVES
-            && blockState != Blocks.WEB
-            && blockState != Blocks.TALLGRASS
-            && blockState != Blocks.VINE
-            && blockState != Blocks.TRIPWIRE
-            && blockState != Blocks.WOOL) {
+            && block != Blocks.WEB
+            && block != Blocks.TALLGRASS
+            && block != Blocks.VINE
+            && block != Blocks.TRIPWIRE
+            && block != Blocks.WOOL) {
             return super.mineBlock(itemStack, world, blockState, blockPos, livingEntity);
         }
 

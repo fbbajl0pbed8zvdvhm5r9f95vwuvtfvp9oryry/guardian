@@ -15,6 +15,7 @@ import net.minecraft.locale.I18n;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.AcaciaTreeFeature;
 import net.minecraft.world.gen.feature.BirchTreeFeature;
 import net.minecraft.world.gen.feature.DarkOakTreeFeature;
@@ -28,12 +29,16 @@ import net.minecraft.world.gen.feature.TreeFeature;
 public class SaplingBlock extends PlantBlock implements Fertilizable {
     public static final EnumProperty<PlanksBlock.Variant> TYPE = EnumProperty.of("type", PlanksBlock.Variant.class);
     public static final IntegerProperty STAGE = IntegerProperty.of("stage", 0, 1);
+    protected static final Box SHAPE = new Box(0.099999994F, 0.0, 0.099999994F, 0.9F, 0.8F, 0.9F);
 
     protected SaplingBlock() {
         this.setDefaultState(this.stateDefinition.any().set(TYPE, PlanksBlock.Variant.OAK).set(STAGE, 0));
-        float f = 0.4F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

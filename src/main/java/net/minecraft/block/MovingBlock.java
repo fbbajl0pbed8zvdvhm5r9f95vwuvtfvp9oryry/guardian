@@ -130,110 +130,13 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(world, blockPos);
-        if (movingBlockEntity == null) {
-            return null;
-        }
-
-        float f = movingBlockEntity.getProgress(0.0F);
-        if (movingBlockEntity.isExtending()) {
-            f = 1.0F - f;
-        }
-
-        return this.getCollisionShape(world, blockPos, movingBlockEntity.getMovedState(), f, movingBlockEntity.getFacing());
+        return movingBlockEntity == null ? null : movingBlockEntity.getShape(world, blockPos);
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
-        if (movingBlockEntity != null) {
-            BlockState blockState = movingBlockEntity.getMovedState();
-            Block block = blockState.getBlock();
-            if (block == this || blockState.getMaterial() == Material.AIR) {
-                return;
-            }
-
-            float f = movingBlockEntity.getProgress(0.0F);
-            if (movingBlockEntity.isExtending()) {
-                f = 1.0F - f;
-            }
-
-            if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
-                f = 0.0F;
-            }
-
-            Direction direction = movingBlockEntity.getFacing();
-
-            double d;
-            double e;
-            double g;
-            double h;
-            double i;
-            double j;
-            try {
-                blockState.getBlock().updateShape(worldView, blockPos);
-                Box box = blockState.getShape();
-                d = box.minX;
-                e = box.minY;
-                g = box.minZ;
-                h = box.maxX;
-                i = box.maxY;
-                j = box.maxZ;
-            } catch (RuntimeException runtimeException) {
-                d = 0.0;
-                e = 0.0;
-                g = 0.0;
-                h = 1.0;
-                i = 1.0;
-                j = 1.0;
-            }
-
-            Box box2 = new Box(
-                d - direction.getOffsetX() * f,
-                e - direction.getOffsetY() * f,
-                g - direction.getOffsetZ() * f,
-                h - direction.getOffsetX() * f,
-                i - direction.getOffsetY() * f,
-                j - direction.getOffsetZ() * f
-            );
-            this.setShape(box2);
-        }
-    }
-
-    public Box getCollisionShape(World world, BlockPos blockPos, BlockState blockState, float f, Direction direction) {
-        if (blockState.getBlock() != this && blockState.getMaterial() != Material.AIR) {
-            Box box = blockState.getCollisionShape(world, blockPos);
-            if (box == null) {
-                return null;
-            }
-
-            double d = box.minX;
-            double e = box.minY;
-            double g = box.minZ;
-            double h = box.maxX;
-            double i = box.maxY;
-            double j = box.maxZ;
-            if (direction.getOffsetX() < 0) {
-                d -= direction.getOffsetX() * f;
-            } else {
-                h -= direction.getOffsetX() * f;
-            }
-
-            if (direction.getOffsetY() < 0) {
-                e -= direction.getOffsetY() * f;
-            } else {
-                i -= direction.getOffsetY() * f;
-            }
-
-            if (direction.getOffsetZ() < 0) {
-                g -= direction.getOffsetZ() * f;
-            } else {
-                j -= direction.getOffsetZ() * f;
-            }
-
-            return new Box(d, e, g, h, i, j);
-        } else {
-            return null;
-        }
+        return movingBlockEntity != null ? movingBlockEntity.getShape((World)worldView, blockPos) : FULL_BLOCK_SHAPE;
     }
 
     private MovingBlockEntity getMovingBlockEntity(WorldView worldView, BlockPos blockPos) {

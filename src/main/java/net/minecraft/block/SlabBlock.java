@@ -1,6 +1,5 @@
 package net.minecraft.block;
 
-import java.util.List;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -8,7 +7,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.block.state.property.Property;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StringSerializable;
@@ -20,15 +18,12 @@ import net.minecraft.world.WorldView;
 
 public abstract class SlabBlock extends Block {
     public static final EnumProperty<SlabBlock.Half> HALF = EnumProperty.of("half", SlabBlock.Half.class);
+    protected static final Box BOTTOM_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+    protected static final Box TOP_SHAPE = new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0);
 
     public SlabBlock(Material material) {
         super(material);
-        if (this.isDouble()) {
-            this.opaqueCube = true;
-        } else {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
-        }
-
+        this.opaqueCube = this.isDouble();
         this.setOpacity(255);
     }
 
@@ -38,34 +33,12 @@ public abstract class SlabBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         if (this.isDouble()) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+            return FULL_BLOCK_SHAPE;
         } else {
-            BlockState blockState = worldView.getBlockState(blockPos);
-            if (blockState.getBlock() == this) {
-                if (blockState.get(HALF) == SlabBlock.Half.TOP) {
-                    this.setShape(new Box(0.0, 0.5, 0.0, 1.0, 1.0, 1.0));
-                } else {
-                    this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
-                }
-            }
+            return blockState.get(HALF) == SlabBlock.Half.TOP ? TOP_SHAPE : BOTTOM_SHAPE;
         }
-    }
-
-    @Override
-    public void resetShape() {
-        if (this.isDouble()) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
-        } else {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
-        }
-    }
-
-    @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        blockState.getBlock().updateShape(world, blockPos);
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
     }
 
     @Override

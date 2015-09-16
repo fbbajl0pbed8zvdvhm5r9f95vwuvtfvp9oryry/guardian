@@ -20,14 +20,18 @@ import net.minecraft.world.WorldView;
 
 public class CarpetBlock extends Block {
     public static final EnumProperty<DyeColor> COLOR = EnumProperty.of("color", DyeColor.class);
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
 
     protected CarpetBlock() {
         super(Material.CARPET);
         this.setDefaultState(this.stateDefinition.any().set(COLOR, DyeColor.WHITE));
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0));
         this.setTicksRandomly(true);
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
-        this.updateShape();
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override
@@ -43,20 +47,6 @@ public class CarpetBlock extends Block {
     @Override
     public boolean isCube(BlockState blockState) {
         return false;
-    }
-
-    @Override
-    public void resetShape() {
-        this.updateShape();
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape();
-    }
-
-    protected void updateShape() {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0));
     }
 
     @Override

@@ -40,8 +40,8 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return FULL_BLOCK_SHAPE;
     }
 
     @Environment(EnvType.CLIENT)

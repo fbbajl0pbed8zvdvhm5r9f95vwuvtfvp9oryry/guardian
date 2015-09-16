@@ -238,7 +238,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
 
         @Override
         public void tick() {
-            if (this.moving) {
+            if (this.operation == net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO) {
                 double d = this.x - this.ghast.x;
                 double e = this.y - this.ghast.y;
                 double f = this.z - this.ghast.z;
@@ -251,7 +251,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                         this.ghast.velocityY += e / g * 0.1;
                         this.ghast.velocityZ += f / g * 0.1;
                     } else {
-                        this.moving = false;
+                        this.operation = net.minecraft.entity.ai.control.MovementControl.Operation.WAIT;
                     }
                 }
             }

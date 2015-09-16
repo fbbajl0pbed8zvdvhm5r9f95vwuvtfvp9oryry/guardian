@@ -14,15 +14,18 @@ public class LightningBoltEntity extends GlobalEntity {
     private int stage;
     public long seed;
     private int fireAttempts;
+    private final boolean trap;
 
-    public LightningBoltEntity(World world, double d, double e, double f) {
+    public LightningBoltEntity(World world, double d, double e, double f, boolean bl) {
         super(world);
         this.setPositionAndAngles(d, e, f, 0.0F, 0.0F);
         this.stage = 2;
         this.seed = this.random.nextLong();
         this.fireAttempts = this.random.nextInt(3) + 1;
+        this.trap = bl;
         BlockPos blockPos = new BlockPos(this);
-        if (!world.isClient
+        if (!bl
+            && !world.isClient
             && world.getGameRules().getBoolean("doFireTick")
             && (world.getDifficulty() == Difficulty.NORMAL || world.getDifficulty() == Difficulty.HARD)
             && world.isAreaLoaded(blockPos, 10)) {
@@ -54,14 +57,15 @@ public class LightningBoltEntity extends GlobalEntity {
             } else if (this.stage < -this.random.nextInt(10)) {
                 this.fireAttempts--;
                 this.stage = 1;
-                this.seed = this.random.nextLong();
-                BlockPos blockPos = new BlockPos(this);
-                if (!this.world.isClient
-                    && this.world.getGameRules().getBoolean("doFireTick")
-                    && this.world.isAreaLoaded(blockPos, 10)
-                    && this.world.getBlockState(blockPos).getMaterial() == Material.AIR
-                    && Blocks.FIRE.canBePlaced(this.world, blockPos)) {
-                    this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+                if (!this.trap && !this.world.isClient) {
+                    this.seed = this.random.nextLong();
+                    BlockPos blockPos = new BlockPos(this);
+                    if (this.world.getGameRules().getBoolean("doFireTick")
+                        && this.world.isAreaLoaded(blockPos, 10)
+                        && this.world.getBlockState(blockPos).getMaterial() == Material.AIR
+                        && Blocks.FIRE.canBePlaced(this.world, blockPos)) {
+                        this.world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+                    }
                 }
             }
         }
@@ -69,7 +73,7 @@ public class LightningBoltEntity extends GlobalEntity {
         if (this.stage >= 0) {
             if (this.world.isClient) {
                 this.world.setLightningCooldown(2);
-            } else {
+            } else if (!this.trap) {
                 double d = 3.0;
                 List<Entity> list = this.world.getEntities(this, new Box(this.x - d, this.y - d, this.z - d, this.x + d, this.y + 6.0 + d, this.z + d));
 
