@@ -222,7 +222,7 @@ public class CommandBlock extends BlockWithBlockEntity {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(world, blockPos, livingEntity)).set(CONDITIONAL, false);
+        return this.defaultState().set(FACING, PistonBaseBlock.getFacingForPlacement(blockPos, livingEntity)).set(CONDITIONAL, false);
     }
 
     public void runChain(World world, BlockPos blockPos) {

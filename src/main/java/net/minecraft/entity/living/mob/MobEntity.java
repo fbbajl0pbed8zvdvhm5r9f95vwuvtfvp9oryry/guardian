@@ -239,6 +239,9 @@ public abstract class MobEntity extends LivingEntity {
         super.tick();
         if (!this.world.isClient) {
             this.updateLeashStatus();
+            if (this.ticks % 5 == 0) {
+                this.goalSelector.setControlFlag(7, !(this.rider instanceof MobEntity));
+            }
         }
     }
 
@@ -387,6 +390,10 @@ public abstract class MobEntity extends LivingEntity {
 
     public void setForwardsSpeed(float f) {
         this.forwardSpeed = f;
+    }
+
+    public void setSidewaysSpeed(float f) {
+        this.sidewaysSpeed = f;
     }
 
     @Override
@@ -538,6 +545,12 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.push("mob tick");
         this.mobAiTick();
         this.world.profiler.pop();
+        if (this.isRiding() && this.vehicle instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)this.vehicle;
+            mobEntity.getNavigation().moveAlong(this.getNavigation().getPath(), 1.5);
+            mobEntity.getMovementControl().set(this.getMovementControl());
+        }
+
         this.world.profiler.push("controls");
         this.world.profiler.push("move");
         this.movementControl.tick();
@@ -601,13 +614,13 @@ public abstract class MobEntity extends LivingEntity {
             && !this.world.containsLiquid(this.getShape());
     }
 
+    public int getLimitPerChunk() {
+        return 4;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getShadowScale() {
         return 1.0F;
-    }
-
-    public int getLimitPerChunk() {
-        return 4;
     }
 
     @Override

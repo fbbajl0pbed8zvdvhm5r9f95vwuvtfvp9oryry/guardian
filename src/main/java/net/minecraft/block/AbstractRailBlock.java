@@ -18,6 +18,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public abstract class AbstractRailBlock extends Block {
+    protected static final Box FLAT_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0);
+    protected static final Box ASCENDING_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.15625, 1.0);
     protected final boolean alwaysStraight;
 
     public static boolean isRail(World world, BlockPos blockPos) {
@@ -32,13 +34,12 @@ public abstract class AbstractRailBlock extends Block {
     protected AbstractRailBlock(boolean bl) {
         super(Material.DECORATION);
         this.alwaysStraight = bl;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
     }
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -47,14 +48,9 @@ public abstract class AbstractRailBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         AbstractRailBlock.Shape shape = blockState.getBlock() == this ? blockState.get(this.getShapeProperty()) : null;
-        if (shape != null && shape.isAscending()) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0));
-        } else {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0));
-        }
+        return shape != null && shape.isAscending() ? ASCENDING_SHAPE : FLAT_SHAPE;
     }
 
     @Override

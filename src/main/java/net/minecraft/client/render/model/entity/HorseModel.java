@@ -8,6 +8,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseType;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -196,13 +197,13 @@ public class HorseModel extends Model {
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         HorseBaseEntity horseBaseEntity = (HorseBaseEntity)entity;
-        int l = horseBaseEntity.getType();
-        float m = horseBaseEntity.getGrassAnimationProgress(0.0F);
+        HorseType horseType = horseBaseEntity.getType();
+        float l = horseBaseEntity.getGrassAnimationProgress(0.0F);
         boolean bl = horseBaseEntity.isOldEnoughForBreeding();
         boolean bl2 = bl && horseBaseEntity.isSaddled();
         boolean bl3 = bl && horseBaseEntity.hasChest();
-        boolean bl4 = l == 1 || l == 2;
-        float n = horseBaseEntity.getSize();
+        boolean bl4 = horseType.isVehicle();
+        float m = horseBaseEntity.getSize();
         boolean bl5 = horseBaseEntity.rider != null;
         if (bl2) {
             this.halster.render(k);
@@ -223,8 +224,8 @@ public class HorseModel extends Model {
 
         if (!bl) {
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(n, 0.5F + n * 0.5F, n);
-            GlStateManager.translatef(0.0F, 0.95F * (1.0F - n), 0.0F);
+            GlStateManager.scalef(m, 0.5F + m * 0.5F, m);
+            GlStateManager.translatef(0.0F, 0.95F * (1.0F - m), 0.0F);
         }
 
         this.leftThigh.render(k);
@@ -242,8 +243,8 @@ public class HorseModel extends Model {
         if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(n, n, n);
-            GlStateManager.translatef(0.0F, 1.35F * (1.0F - n), 0.0F);
+            GlStateManager.scalef(m, m, m);
+            GlStateManager.translatef(0.0F, 1.35F * (1.0F - m), 0.0F);
         }
 
         this.mainBody.render(k);
@@ -255,12 +256,12 @@ public class HorseModel extends Model {
         if (!bl) {
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            float o = 0.5F + n * n * 0.5F;
-            GlStateManager.scalef(o, o, o);
-            if (m <= 0.0F) {
-                GlStateManager.translatef(0.0F, 1.35F * (1.0F - n), 0.0F);
+            float n = 0.5F + m * m * 0.5F;
+            GlStateManager.scalef(n, n, n);
+            if (l <= 0.0F) {
+                GlStateManager.translatef(0.0F, 1.35F * (1.0F - m), 0.0F);
             } else {
-                GlStateManager.translatef(0.0F, 0.9F * (1.0F - n) * m + 1.35F * (1.0F - n) * (1.0F - m), 0.15F * (1.0F - n) * m);
+                GlStateManager.translatef(0.0F, 0.9F * (1.0F - m) * l + 1.35F * (1.0F - m) * (1.0F - l), 0.15F * (1.0F - m) * l);
             }
         }
 

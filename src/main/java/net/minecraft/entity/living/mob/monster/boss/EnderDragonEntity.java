@@ -833,7 +833,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == PHASE_TYPE && this.world.isClient) {
+        if (PHASE_TYPE.equals(dataAttribute) && this.world.isClient) {
             this.phaseManager.setPhase(EnderDragonPhase.byId(this.getSyncedData().get(PHASE_TYPE)));
         }
 

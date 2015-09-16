@@ -33,7 +33,6 @@ public class LiquidRenderer {
 
     public boolean render(WorldView worldView, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder) {
         LiquidBlock liquidBlock = (LiquidBlock)blockState.getBlock();
-        blockState.getBlock().updateShape(worldView, blockPos);
         TextureAtlasSprite[] textureAtlasSprites = blockState.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
         int i = liquidBlock.getColor(worldView, blockPos);
         float f = (i >> 16 & 0xFF) / 255.0F;

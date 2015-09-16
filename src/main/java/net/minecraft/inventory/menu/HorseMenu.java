@@ -2,6 +2,7 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.entity.living.mob.passive.animal.HorseArmorTier;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
@@ -28,13 +29,13 @@ public class HorseMenu extends InventoryMenu {
         this.addSlot(new InventorySlot(inventory2, 1, 8, 36) {
             @Override
             public boolean isItemAllowed(ItemStack itemStack) {
-                return super.isItemAllowed(itemStack) && horseBaseEntity.canHaveArmor() && HorseBaseEntity.isHorseArmor(itemStack.getItem());
+                return super.isItemAllowed(itemStack) && horseBaseEntity.getType().setHasChest() && HorseArmorTier.isArmor(itemStack.getItem());
             }
 
             @Environment(EnvType.CLIENT)
             @Override
             public boolean isActive() {
-                return horseBaseEntity.canHaveArmor();
+                return horseBaseEntity.getType().setHasChest();
             }
         });
         if (horseBaseEntity.hasChest()) {

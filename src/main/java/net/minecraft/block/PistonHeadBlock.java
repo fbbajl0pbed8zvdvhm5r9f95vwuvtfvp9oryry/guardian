@@ -22,6 +22,18 @@ import net.minecraft.world.WorldView;
 public class PistonHeadBlock extends FacingBlock {
     public static final EnumProperty<PistonHeadBlock.Type> TYPE = EnumProperty.of("type", PistonHeadBlock.Type.class);
     public static final BooleanProperty SHORT = BooleanProperty.of("short");
+    protected static final Box EAST_SHAPE = new Box(0.75, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.25, 1.0, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.75, 1.0, 1.0, 1.0);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.25);
+    protected static final Box UP_SHAPE = new Box(0.0, 0.75, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box DOWN_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
+    protected static final Box UP_ARM_SHAPE = new Box(0.375, -0.25, 0.375, 0.625, 0.75, 0.625);
+    protected static final Box DOWN_ARM_SHAPE = new Box(0.375, 0.25, 0.375, 0.625, 1.25, 0.625);
+    protected static final Box SOUTH_ARM_SHAPE = new Box(0.375, 0.375, -0.25, 0.625, 0.625, 0.75);
+    protected static final Box NORTH_ARM_SHAPE = new Box(0.375, 0.375, 0.25, 0.625, 0.625, 1.25);
+    protected static final Box EAST_ARM_SHAPE = new Box(-0.25, 0.375, 0.375, 0.75, 0.625, 0.625);
+    protected static final Box WEST_ARM_SHAPE = new Box(0.25, 0.375, 0.375, 1.25, 0.625, 0.625);
 
     public PistonHeadBlock() {
         super(Material.PISTON);
@@ -31,15 +43,55 @@ public class PistonHeadBlock extends FacingBlock {
     }
 
     @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((Direction)blockState.get(FACING)) {
+            case DOWN:
+            default:
+                return DOWN_SHAPE;
+            case UP:
+                return UP_SHAPE;
+            case NORTH:
+                return NORTH_SHAPE;
+            case SOUTH:
+                return SOUTH_SHAPE;
+            case WEST:
+                return WEST_SHAPE;
+            case EAST:
+                return EAST_SHAPE;
+        }
+    }
+
+    @Override
+    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
+        addCollision(blockPos, box, list, blockState.getShape(world, blockPos));
+        addCollision(blockPos, box, list, this.getArmShape(blockState));
+    }
+
+    private Box getArmShape(BlockState blockState) {
+        switch ((Direction)blockState.get(FACING)) {
+            case DOWN:
+            default:
+                return DOWN_ARM_SHAPE;
+            case UP:
+                return UP_ARM_SHAPE;
+            case NORTH:
+                return NORTH_ARM_SHAPE;
+            case SOUTH:
+                return SOUTH_ARM_SHAPE;
+            case WEST:
+                return WEST_ARM_SHAPE;
+            case EAST:
+                return EAST_ARM_SHAPE;
+        }
+    }
+
+    @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (playerEntity.abilities.creativeMode) {
-            Direction direction = blockState.get(FACING);
-            if (direction != null) {
-                BlockPos blockPos2 = blockPos.offset(direction.getOpposite());
-                Block block = world.getBlockState(blockPos2).getBlock();
-                if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
-                    world.removeBlock(blockPos2);
-                }
+            BlockPos blockPos2 = blockPos.offset(blockState.get(FACING).getOpposite());
+            Block block = world.getBlockState(blockPos2).getBlock();
+            if (block == Blocks.PISTON || block == Blocks.STICKY_PISTON) {
+                world.removeBlock(blockPos2);
             }
         }
 
@@ -81,71 +133,6 @@ public class PistonHeadBlock extends FacingBlock {
     @Override
     public int getBaseDropCount(Random random) {
         return 0;
-    }
-
-    @Override
-    public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        this.setHeadShapeForCollisions(blockState);
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setArmShapeForCollisions(blockState);
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
-    }
-
-    private void setArmShapeForCollisions(BlockState blockState) {
-        float f = 0.25F;
-        float g = 0.375F;
-        float h = 0.625F;
-        float i = 0.25F;
-        float j = 0.75F;
-        switch ((Direction)blockState.get(FACING)) {
-            case DOWN:
-                this.setShape(new Box(0.375, 0.25, 0.375, 0.625, 1.0, 0.625));
-                break;
-            case UP:
-                this.setShape(new Box(0.375, 0.0, 0.375, 0.625, 0.75, 0.625));
-                break;
-            case NORTH:
-                this.setShape(new Box(0.25, 0.375, 0.25, 0.75, 0.625, 1.0));
-                break;
-            case SOUTH:
-                this.setShape(new Box(0.25, 0.375, 0.0, 0.75, 0.625, 0.75));
-                break;
-            case WEST:
-                this.setShape(new Box(0.375, 0.25, 0.25, 0.625, 0.75, 1.0));
-                break;
-            case EAST:
-                this.setShape(new Box(0.0, 0.375, 0.25, 0.75, 0.625, 0.75));
-        }
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setHeadShapeForCollisions(worldView.getBlockState(blockPos));
-    }
-
-    public void setHeadShapeForCollisions(BlockState blockState) {
-        float f = 0.25F;
-        Direction direction = blockState.get(FACING);
-        switch (direction) {
-            case DOWN:
-                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0));
-                break;
-            case UP:
-                this.setShape(new Box(0.0, 0.75, 0.0, 1.0, 1.0, 1.0));
-                break;
-            case NORTH:
-                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.25));
-                break;
-            case SOUTH:
-                this.setShape(new Box(0.0, 0.0, 0.75, 1.0, 1.0, 1.0));
-                break;
-            case WEST:
-                this.setShape(new Box(0.0, 0.0, 0.0, 0.25, 1.0, 1.0));
-                break;
-            case EAST:
-                this.setShape(new Box(0.75, 0.0, 0.0, 1.0, 1.0, 1.0));
-        }
     }
 
     @Override

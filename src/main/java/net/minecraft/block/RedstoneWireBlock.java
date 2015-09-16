@@ -32,6 +32,7 @@ public class RedstoneWireBlock extends Block {
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> SOUTH = EnumProperty.of("south", RedstoneWireBlock.ConnectionSide.class);
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> WEST = EnumProperty.of("west", RedstoneWireBlock.ConnectionSide.class);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
+    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
     private boolean shouldSignal = true;
     private final Set<BlockPos> neighborsToUpdate = Sets.newHashSet();
 
@@ -46,7 +47,11 @@ public class RedstoneWireBlock extends Block {
                 .set(WEST, RedstoneWireBlock.ConnectionSide.NONE)
                 .set(POWER, 0)
         );
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES;
     }
 
     @Override
@@ -74,7 +79,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override

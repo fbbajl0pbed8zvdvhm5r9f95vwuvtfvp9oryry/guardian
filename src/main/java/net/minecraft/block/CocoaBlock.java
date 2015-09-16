@@ -20,6 +20,26 @@ import net.minecraft.world.WorldView;
 
 public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 2);
+    protected static final Box[] EAST_SHAPE = new Box[]{
+        new Box(0.6875, 0.4375, 0.375, 0.9375, 0.75, 0.625),
+        new Box(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875),
+        new Box(0.5625, 0.3125, 0.3125, 0.9375, 0.75, 0.6875)
+    };
+    protected static final Box[] WEST_SHAPE = new Box[]{
+        new Box(0.0625, 0.4375, 0.375, 0.3125, 0.75, 0.625),
+        new Box(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875),
+        new Box(0.0625, 0.3125, 0.3125, 0.4375, 0.75, 0.6875)
+    };
+    protected static final Box[] NORTH_SHAPE = new Box[]{
+        new Box(0.375, 0.4375, 0.0625, 0.625, 0.75, 0.3125),
+        new Box(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375),
+        new Box(0.3125, 0.3125, 0.0625, 0.6875, 0.75, 0.4375)
+    };
+    protected static final Box[] SOUTH_SHAPE = new Box[]{
+        new Box(0.375, 0.4375, 0.6875, 0.625, 0.75, 0.9375),
+        new Box(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375),
+        new Box(0.3125, 0.3125, 0.5625, 0.6875, 0.75, 0.9375)
+    };
 
     public CocoaBlock() {
         super(Material.PLANT);
@@ -56,41 +76,18 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        this.updateShape(blockState);
-        return super.getCollisionShape(blockState, world, blockPos);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    private void updateShape(BlockState blockState) {
-        Direction direction = blockState.get(FACING);
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         int i = blockState.get(AGE);
-        int j = 4 + i * 2;
-        int k = 5 + i * 2;
-        float f = j / 2.0F;
-        switch (direction) {
+        switch ((Direction)blockState.get(FACING)) {
             case SOUTH:
-                this.setShape(new Box((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, (15.0F - j) / 16.0F, (8.0F + f) / 16.0F, 0.75, 0.9375));
-                break;
+                return SOUTH_SHAPE[i];
             case NORTH:
-                this.setShape(new Box((8.0F - f) / 16.0F, (12.0F - k) / 16.0F, 0.0625, (8.0F + f) / 16.0F, 0.75, (1.0F + j) / 16.0F));
-                break;
+            default:
+                return NORTH_SHAPE[i];
             case WEST:
-                this.setShape(new Box(0.0625, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, (1.0F + j) / 16.0F, 0.75, (8.0F + f) / 16.0F));
-                break;
+                return WEST_SHAPE[i];
             case EAST:
-                this.setShape(new Box((15.0F - j) / 16.0F, (12.0F - k) / 16.0F, (8.0F - f) / 16.0F, 0.9375, 0.75, (8.0F + f) / 16.0F));
+                return EAST_SHAPE[i];
         }
     }
 
@@ -164,15 +161,15 @@ public class CocoaBlock extends HorizontalFacingBlock implements Fertilizable {
         world.setBlockState(blockPos, blockState.set(AGE, blockState.get(AGE) + 1), 2);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(FACING, Direction.byIdHorizontal(i)).set(AGE, (i & 15) >> 2);
     }
 
     @Override

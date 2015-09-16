@@ -28,6 +28,8 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobCategory;
 import net.minecraft.entity.living.mob.passive.Npc;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
+import net.minecraft.entity.living.mob.passive.animal.HorseType;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -59,6 +61,7 @@ import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.profiler.Profiler;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.NaturalSpawner;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldData;
@@ -346,7 +349,18 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     int l = this.randomTickLCG >> 2;
                     BlockPos blockPos = this.findLightningTarget(new BlockPos(j + (l & 15), 0, k + (l >> 8 & 15)));
                     if (this.isRaining(blockPos)) {
-                        this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ()));
+                        LocalDifficulty localDifficulty = this.getLocalDifficulty(blockPos);
+                        if (this.random.nextDouble() < localDifficulty.get() * 0.05) {
+                            HorseBaseEntity horseBaseEntity = new HorseBaseEntity(this);
+                            horseBaseEntity.setType(HorseType.SKELETON);
+                            horseBaseEntity.setSkeletonTrap(true);
+                            horseBaseEntity.setBreedingAge(0);
+                            horseBaseEntity.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+                            this.addEntity(horseBaseEntity);
+                            this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), true));
+                        } else {
+                            this.addGlobalEntity(new LightningBoltEntity(this, blockPos.getX(), blockPos.getY(), blockPos.getZ(), false));
+                        }
                     }
                 }
 
@@ -405,7 +419,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
                 return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getCommandSourceBlockPos());
             }
         });
-        return !list.isEmpty() ? list.get(this.random.nextInt(list.size())).getCommandSourceBlockPos() : blockPos2;
+        if (!list.isEmpty()) {
+            return list.get(this.random.nextInt(list.size())).getCommandSourceBlockPos();
+        }
+
+        if (blockPos2.getY() == -1) {
+            blockPos2 = blockPos2.up(2);
+        }
+
+        return blockPos2;
     }
 
     @Override

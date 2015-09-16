@@ -38,13 +38,13 @@ public class FallingBlock extends Block {
     }
 
     private void tryFall(World world, BlockPos blockPos) {
-        if (canFallThrough(world, blockPos.down()) && blockPos.getY() >= 0) {
+        if (canFallThrough(world.getBlockState(blockPos.down())) && blockPos.getY() >= 0) {
             int i = 32;
             if (fallImmediately || !world.isAreaLoaded(blockPos.add(-i, -i, -i), blockPos.add(i, i, i))) {
                 world.removeBlock(blockPos);
                 BlockPos blockPos2 = blockPos.down();
 
-                while (canFallThrough(world, blockPos2) && blockPos2.getY() > 0) {
+                while (canFallThrough(world.getBlockState(blockPos2)) && blockPos2.getY() > 0) {
                     blockPos2 = blockPos2.down();
                 }
 
@@ -69,9 +69,9 @@ public class FallingBlock extends Block {
         return 2;
     }
 
-    public static boolean canFallThrough(World world, BlockPos blockPos) {
-        Block block = world.getBlockState(blockPos).getBlock();
-        Material material = block.material;
+    public static boolean canFallThrough(BlockState blockState) {
+        Block block = blockState.getBlock();
+        Material material = blockState.getMaterial();
         return block == Blocks.FIRE || material == Material.AIR || material == Material.WATER || material == Material.LAVA;
     }
 

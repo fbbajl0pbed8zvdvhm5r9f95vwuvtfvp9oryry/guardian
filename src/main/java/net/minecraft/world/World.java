@@ -888,12 +888,12 @@ public abstract class World implements WorldView {
 
     public List<Box> getCollisions(Entity entity, Box box) {
         List<Box> list = Lists.newArrayList();
-        int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
-        int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
-        int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int i = MathHelper.floor(box.minX) - 1;
+        int j = MathHelper.ceil(box.maxX) + 1;
+        int k = MathHelper.floor(box.minY) - 1;
+        int l = MathHelper.ceil(box.maxY) + 1;
+        int m = MathHelper.floor(box.minZ) - 1;
+        int n = MathHelper.ceil(box.maxZ) + 1;
         WorldBorder worldBorder = this.getWorldBorder();
         boolean bl = entity != null && entity.isOutsideWorldBorder();
         boolean bl2 = entity != null && this.isWithinBorder(worldBorder, entity);
@@ -902,23 +902,26 @@ public abstract class World implements WorldView {
 
         for (int o = i; o < j; o++) {
             for (int p = m; p < n; p++) {
-                if (this.isChunkLoaded(pooledMutable.m_68581797(o, 64, p))) {
-                    for (int q = k - 1; q < l; q++) {
-                        pooledMutable.m_68581797(o, q, p);
-                        if (entity != null) {
-                            if (bl && bl2) {
-                                entity.setOutsideWorldBorder(false);
-                            } else if (!bl && !bl2) {
-                                entity.setOutsideWorldBorder(true);
+                int q = (o != i && o != j - 1 ? 0 : 1) + (p != m && p != n - 1 ? 0 : 1);
+                if (q != 2 && this.isChunkLoaded(pooledMutable.m_68581797(o, 64, p))) {
+                    for (int r = k; r < l; r++) {
+                        if (q <= 0 || r != k && r != l - 1) {
+                            pooledMutable.m_68581797(o, r, p);
+                            if (entity != null) {
+                                if (bl && bl2) {
+                                    entity.setOutsideWorldBorder(false);
+                                } else if (!bl && !bl2) {
+                                    entity.setOutsideWorldBorder(true);
+                                }
                             }
-                        }
 
-                        BlockState blockState2 = blockState;
-                        if (worldBorder.contains(pooledMutable) || !bl2) {
-                            blockState2 = this.getBlockState(pooledMutable);
-                        }
+                            BlockState blockState2 = blockState;
+                            if (worldBorder.contains(pooledMutable) || !bl2) {
+                                blockState2 = this.getBlockState(pooledMutable);
+                            }
 
-                        blockState2.addCollisions(this, pooledMutable, box, list, entity);
+                            blockState2.addCollisions(this, pooledMutable, box, list, entity);
+                        }
                     }
                 }
             }
@@ -929,8 +932,8 @@ public abstract class World implements WorldView {
             double d = 0.25;
             List<Entity> list2 = this.getEntities(entity, box.grown(d, d, d));
 
-            for (int r = 0; r < list2.size(); r++) {
-                Entity entity2 = list2.get(r);
+            for (int s = 0; s < list2.size(); s++) {
+                Entity entity2 = list2.get(s);
                 if (entity.rider != entity2 && entity.vehicle != entity2) {
                     Box box2 = entity2.getCollisionShape();
                     if (box2 != null && box2.intersects(box)) {
@@ -970,27 +973,30 @@ public abstract class World implements WorldView {
 
     public List<Box> getBlockCollisions(Box box) {
         List<Box> list = Lists.newArrayList();
-        int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
-        int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
-        int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int i = MathHelper.floor(box.minX) - 1;
+        int j = MathHelper.ceil(box.maxX) + 1;
+        int k = MathHelper.floor(box.minY) - 1;
+        int l = MathHelper.ceil(box.maxY) + 1;
+        int m = MathHelper.floor(box.minZ) - 1;
+        int n = MathHelper.ceil(box.maxZ) + 1;
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (int o = i; o < j; o++) {
             for (int p = m; p < n; p++) {
-                if (this.isChunkLoaded(pooledMutable.m_68581797(o, 64, p))) {
-                    for (int q = k - 1; q < l; q++) {
-                        pooledMutable.m_68581797(o, q, p);
-                        BlockState blockState2;
-                        if (o >= -30000000 && o < 30000000 && p >= -30000000 && p < 30000000) {
-                            blockState2 = this.getBlockState(pooledMutable);
-                        } else {
-                            blockState2 = Blocks.BEDROCK.defaultState();
-                        }
+                int q = (o != i && o != j - 1 ? 0 : 1) + (p != m && p != n - 1 ? 0 : 1);
+                if (q != 2 && this.isChunkLoaded(pooledMutable.m_68581797(o, 64, p))) {
+                    for (int r = k; r < l; r++) {
+                        if (q <= 0 || r != k && r != l - 1) {
+                            pooledMutable.m_68581797(o, r, p);
+                            BlockState blockState2;
+                            if (o >= -30000000 && o < 30000000 && p >= -30000000 && p < 30000000) {
+                                blockState2 = this.getBlockState(pooledMutable);
+                            } else {
+                                blockState2 = Blocks.BEDROCK.defaultState();
+                            }
 
-                        blockState2.addCollisions(this, pooledMutable, box, list, null);
+                            blockState2.addCollisions(this, pooledMutable, box, list, null);
+                        }
                     }
                 }
             }
@@ -1332,10 +1338,7 @@ public abstract class World implements WorldView {
             this.pendingBlockEntities.addAll(collection);
         } else {
             for (BlockEntity blockEntity : collection) {
-                this.blockEntities.add(blockEntity);
-                if (blockEntity instanceof Tickable) {
-                    this.tickingBlockEntities.add(blockEntity);
-                }
+                this.addBlockEntity(blockEntity);
             }
         }
     }
@@ -1430,16 +1433,16 @@ public abstract class World implements WorldView {
 
     public boolean containsNonAir(Box box) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ);
+        int n = MathHelper.ceil(box.maxZ);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o <= j; o++) {
-            for (int p = k; p <= l; p++) {
-                for (int q = m; q <= n; q++) {
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
                     BlockState blockState = this.getBlockState(pooledMutable.m_68581797(o, p, q));
                     if (blockState.getMaterial() != Material.AIR) {
                         pooledMutable.release();
@@ -1455,16 +1458,16 @@ public abstract class World implements WorldView {
 
     public boolean containsLiquid(Box box) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ);
+        int n = MathHelper.ceil(box.maxZ);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
-        for (int o = i; o <= j; o++) {
-            for (int p = k; p <= l; p++) {
-                for (int q = m; q <= n; q++) {
+        for (int o = i; o < j; o++) {
+            for (int p = k; p < l; p++) {
+                for (int q = m; q < n; q++) {
                     BlockState blockState = this.getBlockState(pooledMutable.m_68581797(o, p, q));
                     if (blockState.getMaterial().isLiquid()) {
                         pooledMutable.release();
@@ -1480,11 +1483,11 @@ public abstract class World implements WorldView {
 
     public boolean containsFireSource(Box box) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int n = MathHelper.ceil(box.maxZ);
         if (this.isAreaLoaded(i, k, m, j, l, n, true)) {
             BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
@@ -1508,11 +1511,11 @@ public abstract class World implements WorldView {
 
     public boolean applyLiquidDrag(Box box, Material material, Entity entity) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int n = MathHelper.ceil(box.maxZ);
         if (!this.isAreaLoaded(i, k, m, j, l, n, true)) {
             return false;
         }
@@ -1552,11 +1555,11 @@ public abstract class World implements WorldView {
 
     public boolean containsMaterial(Box box, Material material) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int n = MathHelper.ceil(box.maxZ);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (int o = i; o < j; o++) {
@@ -1576,11 +1579,11 @@ public abstract class World implements WorldView {
 
     public boolean containsLiquid(Box box, Material material) {
         int i = MathHelper.floor(box.minX);
-        int j = MathHelper.floor(box.maxX + 1.0);
+        int j = MathHelper.ceil(box.maxX);
         int k = MathHelper.floor(box.minY);
-        int l = MathHelper.floor(box.maxY + 1.0);
+        int l = MathHelper.ceil(box.maxY);
         int m = MathHelper.floor(box.minZ);
-        int n = MathHelper.floor(box.maxZ + 1.0);
+        int n = MathHelper.ceil(box.maxZ);
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (int o = i; o < j; o++) {
@@ -2164,13 +2167,13 @@ public abstract class World implements WorldView {
 
     public <T extends Entity> List<T> getEntitiesOfType(Class<? extends T> class_, Box box, Predicate<? super T> predicate) {
         int i = MathHelper.floor((box.minX - 2.0) / 16.0);
-        int j = MathHelper.floor((box.maxX + 2.0) / 16.0);
+        int j = MathHelper.ceil((box.maxX + 2.0) / 16.0);
         int k = MathHelper.floor((box.minZ - 2.0) / 16.0);
-        int l = MathHelper.floor((box.maxZ + 2.0) / 16.0);
+        int l = MathHelper.ceil((box.maxZ + 2.0) / 16.0);
         List<T> list = Lists.newArrayList();
 
-        for (int m = i; m <= j; m++) {
-            for (int n = k; n <= l; n++) {
+        for (int m = i; m < j; m++) {
+            for (int n = k; n < l; n++) {
                 if (this.isChunkLoadedAt(m, n, true)) {
                     this.getChunkAt(m, n).getEntitiesOfType(class_, box, list, predicate);
                 }
@@ -2241,7 +2244,7 @@ public abstract class World implements WorldView {
     public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, Entity entity, ItemStack itemStack) {
         BlockState blockState = this.getBlockState(blockPos);
         Box box = bl ? null : block.defaultState().getCollisionShape(this, blockPos);
-        if (box != null && !this.isUnobstructed(box, entity)) {
+        if (box != null && !this.isUnobstructed(box.move(blockPos), entity)) {
             return false;
         } else {
             return blockState.getMaterial() == Material.DECORATION && block == Blocks.ANVIL
@@ -2494,9 +2497,9 @@ public abstract class World implements WorldView {
         int j = MathHelper.floor(entity.z / 16.0);
         int k = 2;
 
-        for (int l = i - k; l <= i + k; l++) {
-            for (int m = j - k; m <= j + k; m++) {
-                this.getChunkAt(l, m);
+        for (int l = -k; l <= k; l++) {
+            for (int m = -k; m <= k; m++) {
+                this.getChunkAt(i + l, j + m);
             }
         }
 

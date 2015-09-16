@@ -30,11 +30,11 @@ import net.minecraft.world.WorldView;
 public class FlowerPotBlock extends BlockWithBlockEntity {
     public static final IntegerProperty LEGACY_DATA = IntegerProperty.of("legacy_data", 0, 15);
     public static final EnumProperty<FlowerPotBlock.Contents> CONTENTS = EnumProperty.of("contents", FlowerPotBlock.Contents.class);
+    protected static final Box SHAPE = new Box(0.3125, 0.0, 0.3125, 0.6875, 0.375, 0.6875);
 
     public FlowerPotBlock() {
         super(Material.DECORATION);
         this.setDefaultState(this.stateDefinition.any().set(CONTENTS, FlowerPotBlock.Contents.EMPTY).set(LEGACY_DATA, 0));
-        this.resetShape();
     }
 
     @Override
@@ -43,10 +43,8 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void resetShape() {
-        float f = 0.375F;
-        float g = f / 2.0F;
-        this.setShape(new Box(0.5F - g, 0.0, 0.5F - g, 0.5F + g, f, 0.5F + g));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

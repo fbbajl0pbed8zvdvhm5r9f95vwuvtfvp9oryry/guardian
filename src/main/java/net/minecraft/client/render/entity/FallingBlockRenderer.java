@@ -45,7 +45,7 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
                     int k = blockPos.getZ();
                     bufferBuilder.offset(-i - 0.5F, -j, -k - 0.5F);
                     BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
-                    BakedModel bakedModel = blockRenderDispatcher.getModel(blockState, world, null);
+                    BakedModel bakedModel = blockRenderDispatcher.getModel(blockState);
                     blockRenderDispatcher.getModelRenderer().render(world, bakedModel, blockState, blockPos, bufferBuilder, false);
                     bufferBuilder.offset(0.0, 0.0, 0.0);
                     tesselator.end();

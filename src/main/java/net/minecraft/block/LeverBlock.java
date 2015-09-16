@@ -20,6 +20,12 @@ import net.minecraft.world.WorldView;
 public class LeverBlock extends Block {
     public static final EnumProperty<LeverBlock.Facing> FACING = EnumProperty.of("facing", LeverBlock.Facing.class);
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.2F, 0.625, 0.6875, 0.8F, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.2F, 0.0, 0.6875, 0.8F, 0.375);
+    protected static final Box WEST_SHAPE = new Box(0.625, 0.2F, 0.3125, 1.0, 0.8F, 0.6875);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.2F, 0.3125, 0.375, 0.8F, 0.6875);
+    protected static final Box CEILING_SHAPE = new Box(0.25, 0.0, 0.25, 0.75, 0.6F, 0.75);
+    protected static final Box FLOOR_SHAPE = new Box(0.25, 0.4F, 0.25, 0.75, 1.0, 0.75);
 
     protected LeverBlock() {
         super(Material.DECORATION);
@@ -29,7 +35,7 @@ public class LeverBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -99,30 +105,23 @@ public class LeverBlock extends Block {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        float f = 0.1875F;
-        switch ((LeverBlock.Facing)worldView.getBlockState(blockPos).get(FACING)) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        switch ((LeverBlock.Facing)blockState.get(FACING)) {
             case EAST:
-                this.setShape(new Box(0.0, 0.2F, 0.5F - f, f * 2.0F, 0.8F, 0.5F + f));
-                break;
+            default:
+                return EAST_SHAPE;
             case WEST:
-                this.setShape(new Box(1.0F - f * 2.0F, 0.2F, 0.5F - f, 1.0, 0.8F, 0.5F + f));
-                break;
+                return WEST_SHAPE;
             case SOUTH:
-                this.setShape(new Box(0.5F - f, 0.2F, 0.0, 0.5F + f, 0.8F, f * 2.0F));
-                break;
+                return SOUTH_SHAPE;
             case NORTH:
-                this.setShape(new Box(0.5F - f, 0.2F, 1.0F - f * 2.0F, 0.5F + f, 0.8F, 1.0));
-                break;
+                return NORTH_SHAPE;
             case UP_Z:
             case UP_X:
-                f = 0.25F;
-                this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.6F, 0.5F + f));
-                break;
+                return CEILING_SHAPE;
             case DOWN_X:
             case DOWN_Z:
-                f = 0.25F;
-                this.setShape(new Box(0.5F - f, 0.4F, 0.5F - f, 0.5F + f, 1.0, 0.5F + f));
+                return FLOOR_SHAPE;
         }
     }
 

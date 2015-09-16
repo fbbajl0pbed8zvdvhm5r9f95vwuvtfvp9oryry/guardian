@@ -29,6 +29,9 @@ public class TripwireBlock extends Block {
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
+    protected static final Box NOT_SUSPENDED_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.09375, 1.0);
+    protected static final Box ATTACHED_SHAPE = new Box(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0);
+    protected static final Box FREE_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
 
     public TripwireBlock() {
         super(Material.DECORATION);
@@ -44,8 +47,16 @@ public class TripwireBlock extends Block {
                 .set(SOUTH, false)
                 .set(WEST, false)
         );
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.15625, 1.0));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        if (!blockState.get(SUSPENDED)) {
+            return NOT_SUSPENDED_SHAPE;
+        } else {
+            return !blockState.get(ATTACHED) ? FREE_SHAPE : ATTACHED_SHAPE;
+        }
     }
 
     @Override
@@ -58,7 +69,7 @@ public class TripwireBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -94,20 +105,6 @@ public class TripwireBlock extends Block {
         if (bl != bl2) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
-        }
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        BlockState blockState = worldView.getBlockState(blockPos);
-        boolean bl = blockState.get(ATTACHED);
-        boolean bl2 = blockState.get(SUSPENDED);
-        if (!bl2) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.09375, 1.0));
-        } else if (!bl) {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0));
-        } else {
-            this.setShape(new Box(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0));
         }
     }
 
@@ -177,7 +174,7 @@ public class TripwireBlock extends Block {
         BlockState blockState = world.getBlockState(blockPos);
         boolean bl = blockState.get(POWERED);
         boolean bl2 = false;
-        List<? extends Entity> list = world.getEntities(null, blockState.getShape().move(blockPos));
+        List<? extends Entity> list = world.getEntities(null, blockState.getShape(world, blockPos).move(blockPos));
         if (!list.isEmpty()) {
             for (Entity entity : list) {
                 if (!entity.canAvoidTraps()) {

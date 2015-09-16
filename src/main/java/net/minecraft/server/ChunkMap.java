@@ -128,6 +128,7 @@ public class ChunkMap {
         }
 
         if (!this.loading.isEmpty()) {
+            long m = System.nanoTime() + 50000000L;
             int j = 49;
             Iterator<ChunkHolder> iterator2 = this.loading.iterator();
 
@@ -141,7 +142,7 @@ public class ChunkMap {
                             this.populating.remove(chunkHolder3);
                         }
 
-                        if (--j < 0) {
+                        if (--j < 0 || System.nanoTime() > m) {
                             break;
                         }
                     }
@@ -150,7 +151,7 @@ public class ChunkMap {
         }
 
         if (!this.populating.isEmpty()) {
-            int k = 49;
+            int k = 81;
             Iterator<ChunkHolder> iterator3 = this.populating.iterator();
 
             while (iterator3.hasNext()) {

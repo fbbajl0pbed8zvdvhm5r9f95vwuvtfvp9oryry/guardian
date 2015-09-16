@@ -1818,7 +1818,7 @@ public abstract class LivingEntity extends Entity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (dataAttribute == SHARED_FLAGS && this.world.isClient) {
+        if (SHARED_FLAGS.equals(dataAttribute) && this.world.isClient) {
             if (this.isUsingItem() && this.itemInUse == null) {
                 this.itemInUse = this.getItemInHand(this.getHandInUse());
                 if (this.itemInUse != null) {

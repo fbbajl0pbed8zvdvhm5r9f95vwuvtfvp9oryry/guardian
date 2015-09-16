@@ -40,7 +40,7 @@ public class TradeWithVillagerGoal extends GoToEntityGoal {
                     ItemStack itemStack2 = null;
                     if (itemStack != null) {
                         Item item = itemStack.getItem();
-                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT) && itemStack.size > 3) {
+                        if ((item == Items.BREAD || item == Items.POTATO || item == Items.CARROT || item == Items.BEETROOT) && itemStack.size > 3) {
                             int j = itemStack.size / 2;
                             itemStack.size -= j;
                             itemStack2 = new ItemStack(item, j, itemStack.getMetadata());

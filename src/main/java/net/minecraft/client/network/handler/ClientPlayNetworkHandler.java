@@ -451,7 +451,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         double f = addGlobalEntityS2CPacket.getZ() / 32.0;
         Entity entity = null;
         if (addGlobalEntityS2CPacket.getType() == 1) {
-            entity = new LightningBoltEntity(this.world, d, e, f);
+            entity = new LightningBoltEntity(this.world, d, e, f, false);
         }
 
         if (entity != null) {

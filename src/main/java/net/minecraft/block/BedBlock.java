@@ -27,11 +27,11 @@ import net.minecraft.world.biome.Biome;
 public class BedBlock extends HorizontalFacingBlock {
     public static final EnumProperty<BedBlock.Part> PART = EnumProperty.of("part", BedBlock.Part.class);
     public static final BooleanProperty OCCUPIED = BooleanProperty.of("occupied");
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0);
 
     public BedBlock() {
         super(Material.WOOL);
         this.setDefaultState(this.stateDefinition.any().set(PART, BedBlock.Part.FOOT).set(OCCUPIED, false));
-        this.setDefaultShape();
     }
 
     @Override
@@ -118,11 +118,6 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setDefaultShape();
-    }
-
-    @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
         Direction direction = blockState.get(FACING);
         if (blockState.get(PART) == BedBlock.Part.HEAD) {
@@ -142,8 +137,9 @@ public class BedBlock extends HorizontalFacingBlock {
         return blockState.get(PART) == BedBlock.Part.HEAD ? null : Items.BED;
     }
 
-    private void setDefaultShape() {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.5625, 1.0));
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     public static BlockPos getSpawnPoint(World world, BlockPos blockPos, int i) {

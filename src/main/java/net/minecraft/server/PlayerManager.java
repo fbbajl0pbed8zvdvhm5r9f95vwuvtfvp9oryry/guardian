@@ -279,13 +279,14 @@ public abstract class PlayerManager {
         this.playersByUuid.put(serverPlayerEntity.getUuid(), serverPlayerEntity);
         this.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, serverPlayerEntity));
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
-        serverWorld.addEntity(serverPlayerEntity);
-        this.onChangedDimension(serverPlayerEntity, null);
 
         for (int i = 0; i < this.players.size(); i++) {
             ServerPlayerEntity serverPlayerEntity2 = this.players.get(i);
             serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, serverPlayerEntity2));
         }
+
+        serverWorld.addEntity(serverPlayerEntity);
+        this.onChangedDimension(serverPlayerEntity, null);
     }
 
     public void move(ServerPlayerEntity serverPlayerEntity) {

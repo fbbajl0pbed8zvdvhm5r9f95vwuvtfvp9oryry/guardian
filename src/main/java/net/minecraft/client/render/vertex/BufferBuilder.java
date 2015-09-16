@@ -41,22 +41,23 @@ public class BufferBuilder {
     }
 
     private void grow(int i) {
-        if (i > this.intBuffer.remaining()) {
-            int j = this.byteBuffer.capacity();
-            int k = j % 2097152;
-            int l = k + (((this.intBuffer.position() + i) * 4 - k) / 2097152 + 1) * 2097152;
-            LogManager.getLogger().warn("Needed to grow BufferBuilder buffer: Old size " + j + " bytes, new size " + l + " bytes.");
-            int m = this.intBuffer.position();
-            ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(l);
+        int j = (this.vertexCount + 1) * this.format.getVertexSize() + this.format.getOffset(this.color);
+        if (i > this.intBuffer.remaining() || j >= this.byteBuffer.capacity()) {
+            int k = this.byteBuffer.capacity();
+            int l = k % 2097152;
+            int m = l + (((this.intBuffer.position() + i) * 4 - l) / 2097152 + 1) * 2097152;
+            LogManager.getLogger().warn("Needed to grow BufferBuilder buffer: Old size " + k + " bytes, new size " + m + " bytes.");
+            int n = this.intBuffer.position();
+            ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(m);
             ((Buffer)this.byteBuffer).position(0);
             byteBuffer.put(this.byteBuffer);
             ((Buffer)byteBuffer).rewind();
             this.byteBuffer = byteBuffer;
             this.floatBuffer = this.byteBuffer.asFloatBuffer().asReadOnlyBuffer();
             this.intBuffer = this.byteBuffer.asIntBuffer();
-            ((Buffer)this.intBuffer).position(m);
+            ((Buffer)this.intBuffer).position(n);
             this.shortBuffer = this.byteBuffer.asShortBuffer();
-            ((Buffer)this.shortBuffer).position(m << 1);
+            ((Buffer)this.shortBuffer).position(n << 1);
         }
     }
 

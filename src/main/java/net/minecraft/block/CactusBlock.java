@@ -18,6 +18,7 @@ import net.minecraft.world.World;
 
 public class CactusBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    protected static final Box COLLISION_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.9375, 0.9375);
 
     protected CactusBlock() {
         super(Material.CACTUS);
@@ -52,8 +53,7 @@ public class CactusBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        float f = 0.0625F;
-        return new Box(blockPos.getX() + f, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + 1 - f, blockPos.getZ() + 1 - f);
+        return COLLISION_SHAPE;
     }
 
     @Environment(EnvType.CLIENT)

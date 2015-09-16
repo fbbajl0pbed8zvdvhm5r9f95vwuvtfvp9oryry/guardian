@@ -106,10 +106,14 @@ public class CraftingResultSlot extends InventorySlot {
             ItemStack itemStack3 = itemStacks[i];
             if (itemStack2 != null) {
                 this.craftingInventory.removeItem(i, 1);
+                itemStack2 = this.craftingInventory.getItem(i);
             }
 
             if (itemStack3 != null) {
-                if (this.craftingInventory.getItem(i) == null) {
+                if (itemStack2 == null) {
+                    this.craftingInventory.setItem(i, itemStack3);
+                } else if (ItemStack.matchesItem(itemStack2, itemStack3) && ItemStack.matchesNbt(itemStack2, itemStack3)) {
+                    itemStack3.size = itemStack3.size + itemStack2.size;
                     this.craftingInventory.setItem(i, itemStack3);
                 } else if (!this.player.inventory.addItem(itemStack3)) {
                     this.player.dropItem(itemStack3, false);

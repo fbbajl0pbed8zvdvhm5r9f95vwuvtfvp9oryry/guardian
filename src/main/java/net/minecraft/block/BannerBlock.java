@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
@@ -25,12 +23,10 @@ import net.minecraft.world.WorldView;
 public class BannerBlock extends BlockWithBlockEntity {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final IntegerProperty ROTATION = IntegerProperty.of("rotation", 0, 15);
+    protected static final Box SHAPE = new Box(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 
     protected BannerBlock() {
         super(Material.WOOD);
-        float f = 0.25F;
-        float g = 1.0F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, g, 0.5F + f));
     }
 
     @Override
@@ -40,14 +36,7 @@ public class BannerBlock extends BlockWithBlockEntity {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -130,6 +119,11 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
+        public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+            return SHAPE;
+        }
+
+        @Override
         public BlockState rotate(BlockState blockState, BlockRotation blockRotation) {
             return blockState.set(ROTATION, blockRotation.apply(blockState.get(ROTATION), 16));
         }
@@ -166,6 +160,11 @@ public class BannerBlock extends BlockWithBlockEntity {
     }
 
     public static class Wall extends BannerBlock {
+        protected static final Box SHAPE_NORTH = new Box(0.0, 0.0, 0.875, 1.0, 0.78125, 1.0);
+        protected static final Box SHAPE_SOUTH = new Box(0.0, 0.0, 0.0, 1.0, 0.78125, 0.125);
+        protected static final Box SHAPE_WEST = new Box(0.875, 0.0, 0.0, 1.0, 0.78125, 1.0);
+        protected static final Box SHAPE_EAST = new Box(0.0, 0.0, 0.0, 0.125, 0.78125, 1.0);
+
         public Wall() {
             this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
         }
@@ -181,27 +180,17 @@ public class BannerBlock extends BlockWithBlockEntity {
         }
 
         @Override
-        public void updateShape(WorldView worldView, BlockPos blockPos) {
-            Direction direction = worldView.getBlockState(blockPos).get(FACING);
-            float f = 0.0F;
-            float g = 0.78125F;
-            float h = 0.0F;
-            float i = 1.0F;
-            float j = 0.125F;
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
-            switch (direction) {
+        public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+            switch ((Direction)blockState.get(FACING)) {
                 case NORTH:
                 default:
-                    this.setShape(new Box(h, f, 1.0F - j, i, g, 1.0));
-                    break;
+                    return SHAPE_NORTH;
                 case SOUTH:
-                    this.setShape(new Box(h, f, 0.0, i, g, j));
-                    break;
+                    return SHAPE_SOUTH;
                 case WEST:
-                    this.setShape(new Box(1.0F - j, f, h, 1.0, g, i));
-                    break;
+                    return SHAPE_WEST;
                 case EAST:
-                    this.setShape(new Box(0.0, f, h, j, g, i));
+                    return SHAPE_EAST;
             }
         }
 

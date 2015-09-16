@@ -26,13 +26,13 @@ import net.minecraft.world.WorldView;
 
 public class DaylightDetectorBlock extends BlockWithBlockEntity {
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0);
     private final boolean inverted;
 
     public DaylightDetectorBlock(boolean bl) {
         super(Material.WOOD);
         this.inverted = bl;
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setStrength(0.2F);
         this.setSounds(WOOD_SOUNDS);
@@ -40,8 +40,8 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

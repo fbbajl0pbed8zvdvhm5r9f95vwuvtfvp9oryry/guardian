@@ -19,13 +19,17 @@ import net.minecraft.world.WorldView;
 
 public class SugarCaneBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
+    protected static final Box SHAPE = new Box(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
 
     protected SugarCaneBlock() {
         super(Material.PLANT);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
-        float f = 0.375F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 1.0, 0.5F + f));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override
@@ -92,7 +96,7 @@ public class SugarCaneBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override

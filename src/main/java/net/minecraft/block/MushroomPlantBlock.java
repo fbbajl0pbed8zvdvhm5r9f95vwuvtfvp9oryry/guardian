@@ -5,14 +5,20 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.HugeMushroomFeature;
 
 public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
+    protected static final Box SHAPE = new Box(0.3F, 0.0, 0.3F, 0.7F, 0.4F, 0.7F);
+
     protected MushroomPlantBlock() {
-        float f = 0.2F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, f * 2.0F, 0.5F + f));
         this.setTicksRandomly(true);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override

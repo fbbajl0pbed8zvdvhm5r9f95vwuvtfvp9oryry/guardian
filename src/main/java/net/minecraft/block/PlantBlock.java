@@ -13,6 +13,8 @@ import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PlantBlock extends Block {
+    protected static final Box SHAPE = new Box(0.3F, 0.0, 0.3F, 0.7F, 0.6F, 0.7F);
+
     protected PlantBlock() {
         this(Material.PLANT);
     }
@@ -24,8 +26,6 @@ public class PlantBlock extends Block {
     protected PlantBlock(Material material, MapColor mapColor) {
         super(material, mapColor);
         this.setTicksRandomly(true);
-        float f = 0.2F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, f * 3.0F, 0.5F + f));
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
     }
 
@@ -62,7 +62,7 @@ public class PlantBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override

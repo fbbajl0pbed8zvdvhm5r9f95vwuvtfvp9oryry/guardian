@@ -197,11 +197,8 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.world.isClient
-            && this.world.getGameRules().getBoolean("showDeathMessages")
-            && this.hasCustomName()
-            && this.getOwner() instanceof ServerPlayerEntity) {
-            ((ServerPlayerEntity)this.getOwner()).sendMessage(this.getDamageTracker().getDeathMessage());
+        if (!this.world.isClient && this.world.getGameRules().getBoolean("showDeathMessages") && this.getOwner() instanceof ServerPlayerEntity) {
+            this.getOwner().sendMessage(this.getDamageTracker().getDeathMessage());
         }
 
         super.die(damageSource);

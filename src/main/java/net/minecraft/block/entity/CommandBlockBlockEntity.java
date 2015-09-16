@@ -82,8 +82,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
         super.writeNbt(nbtCompound);
         this.executor.writeNbt(nbtCompound);
         nbtCompound.putBoolean("powered", this.isPowered());
-        nbtCompound.putBoolean("auto", this.isAuto());
         nbtCompound.putBoolean("conditionMet", this.wasConditionMet());
+        nbtCompound.putBoolean("auto", this.isAuto());
     }
 
     @Override
@@ -91,8 +91,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
         super.readNbt(nbtCompound);
         this.executor.readNbt(nbtCompound);
         this.setPowered(nbtCompound.getBoolean("powered"));
-        this.setAuto(nbtCompound.getBoolean("auto"));
         this.markConditionMet(nbtCompound.getBoolean("conditionMet"));
+        this.setAuto(nbtCompound.getBoolean("auto"));
     }
 
     @Override

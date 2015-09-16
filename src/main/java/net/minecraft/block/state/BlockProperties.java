@@ -83,7 +83,7 @@ public interface BlockProperties {
 
     void addCollisions(World world, BlockPos blockPos, Box box, List<Box> list, Entity entity);
 
-    Box getShape();
+    Box getShape(WorldView worldView, BlockPos blockPos);
 
     HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
 }

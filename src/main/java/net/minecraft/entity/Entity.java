@@ -705,10 +705,11 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    private void setPositionFromShape() {
-        this.x = (this.getShape().minX + this.getShape().maxX) / 2.0;
-        this.y = this.getShape().minY;
-        this.z = (this.getShape().minZ + this.getShape().maxZ) / 2.0;
+    public void setPositionFromShape() {
+        Box box = this.getShape();
+        this.x = (box.minX + box.maxX) / 2.0;
+        this.y = box.minY;
+        this.z = (box.minZ + box.maxZ) / 2.0;
     }
 
     protected String getSwimSound() {
@@ -1494,21 +1495,6 @@ public abstract class Entity implements CommandSource {
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
-        if (!this.noClip) {
-            List<Box> list = this.world.getCollisions(this, this.getShape().contract(0.03125, 0.0, 0.03125));
-            if (!list.isEmpty()) {
-                double j = 0.0;
-
-                for (Box box : list) {
-                    if (box.maxY > j) {
-                        j = box.maxY;
-                    }
-                }
-
-                e += j - this.getShape().minY;
-                this.setPosition(d, e, f);
-            }
-        }
     }
 
     public Vec3d getLookVector() {
@@ -1671,59 +1657,59 @@ public abstract class Entity implements CommandSource {
         double h = e - blockPos.getY();
         double i = f - blockPos.getZ();
         List<Box> list = this.world.getBlockCollisions(this.getShape());
-        if (list.isEmpty() && !this.world.isFullCube(blockPos)) {
+        if (!list.isEmpty()) {
+            int j = 3;
+            double k = 9999.0;
+            if (!this.world.isFullCube(blockPos.west()) && g < k) {
+                k = g;
+                j = 0;
+            }
+
+            if (!this.world.isFullCube(blockPos.east()) && 1.0 - g < k) {
+                k = 1.0 - g;
+                j = 1;
+            }
+
+            if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < k) {
+                k = 1.0 - h;
+                j = 3;
+            }
+
+            if (!this.world.isFullCube(blockPos.north()) && i < k) {
+                k = i;
+                j = 4;
+            }
+
+            if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < k) {
+                k = 1.0 - i;
+                j = 5;
+            }
+
+            float l = this.random.nextFloat() * 0.2F + 0.1F;
+            if (j == 0) {
+                this.velocityX = -l;
+            }
+
+            if (j == 1) {
+                this.velocityX = l;
+            }
+
+            if (j == 3) {
+                this.velocityY = l;
+            }
+
+            if (j == 4) {
+                this.velocityZ = -l;
+            }
+
+            if (j == 5) {
+                this.velocityZ = l;
+            }
+
+            return true;
+        } else {
             return false;
         }
-
-        int j = 3;
-        double k = 9999.0;
-        if (!this.world.isFullCube(blockPos.west()) && g < k) {
-            k = g;
-            j = 0;
-        }
-
-        if (!this.world.isFullCube(blockPos.east()) && 1.0 - g < k) {
-            k = 1.0 - g;
-            j = 1;
-        }
-
-        if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < k) {
-            k = 1.0 - h;
-            j = 3;
-        }
-
-        if (!this.world.isFullCube(blockPos.north()) && i < k) {
-            k = i;
-            j = 4;
-        }
-
-        if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < k) {
-            k = 1.0 - i;
-            j = 5;
-        }
-
-        float l = this.random.nextFloat() * 0.2F + 0.1F;
-        if (j == 0) {
-            this.velocityX = -l;
-        }
-
-        if (j == 1) {
-            this.velocityX = l;
-        }
-
-        if (j == 3) {
-            this.velocityY = l;
-        }
-
-        if (j == 4) {
-            this.velocityZ = -l;
-        }
-
-        if (j == 5) {
-            this.velocityZ = l;
-        }
-
-        return true;
     }
 
     public void onCobwebCollision() {

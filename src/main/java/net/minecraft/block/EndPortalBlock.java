@@ -19,6 +19,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class EndPortalBlock extends BlockWithBlockEntity {
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
+
     protected EndPortalBlock(Material material) {
         super(material);
         this.setLight(1.0F);
@@ -30,9 +32,8 @@ public class EndPortalBlock extends BlockWithBlockEntity {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        float f = 0.0625F;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, f, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Environment(EnvType.CLIENT)

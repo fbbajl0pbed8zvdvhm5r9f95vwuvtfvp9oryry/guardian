@@ -1707,7 +1707,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             BlockPos blockPos = hitResult.getPos();
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(blockPos)) {
-                blockState.getBlock().updateShape(this.world, blockPos);
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
                 double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;

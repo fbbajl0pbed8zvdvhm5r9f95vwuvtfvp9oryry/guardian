@@ -61,7 +61,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
                 blockState2 = blockState2.set(PistonHeadBlock.SHORT, movingBlockEntity.getProgress(g) >= 0.5F);
                 this.m_32018801(blockPos, blockState2, bufferBuilder, world, true);
                 bufferBuilder.offset((float)d - blockPos.getX(), (float)e - blockPos.getY(), (float)f - blockPos.getZ());
-                blockState.set(PistonBaseBlock.EXTENDED, true);
+                blockState = blockState.set(PistonBaseBlock.EXTENDED, true);
                 this.m_32018801(blockPos, blockState, bufferBuilder, world, true);
             } else {
                 this.m_32018801(blockPos, blockState, bufferBuilder, world, false);
@@ -76,7 +76,7 @@ public class MovingBlockRenderer extends BlockEntityRenderer<MovingBlockEntity> 
     private boolean m_32018801(BlockPos blockPos, BlockState blockState, BufferBuilder bufferBuilder, World world, boolean bl) {
         return this.blockRenderDispatcher
             .getModelRenderer()
-            .render(world, this.blockRenderDispatcher.getModel(blockState, world, blockPos), blockState, blockPos, bufferBuilder, bl);
+            .render(world, this.blockRenderDispatcher.getModel(blockState), blockState, blockPos, bufferBuilder, bl);
     }
 }
 

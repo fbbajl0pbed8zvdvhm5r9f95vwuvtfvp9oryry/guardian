@@ -306,7 +306,7 @@ public class ResourcePacks {
         }
 
         public int getFormat() {
-            return this.metadata.getFormat();
+            return this.metadata == null ? 0 : this.metadata.getFormat();
         }
 
         @Override

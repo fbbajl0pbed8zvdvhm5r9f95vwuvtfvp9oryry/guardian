@@ -122,7 +122,7 @@ public class EndermanEntity extends MonsterEntity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == ANGRY && this.isAngry() && this.world.isClient) {
+        if (ANGRY.equals(dataAttribute) && this.isAngry() && this.world.isClient) {
             this.playCreepySound();
         }
 

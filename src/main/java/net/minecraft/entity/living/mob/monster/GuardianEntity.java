@@ -192,11 +192,11 @@ public class GuardianEntity extends MonsterEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (dataAttribute == SPIKES_RETRACTED) {
+        if (SPIKES_RETRACTED.equals(dataAttribute)) {
             if (this.isElder() && this.width < 1.0F) {
                 this.setSize(1.9975F, 1.9975F);
             }
-        } else if (dataAttribute == BEAM_TARGET_ID) {
+        } else if (BEAM_TARGET_ID.equals(dataAttribute)) {
             this.beamTicks = 0;
             this.cachedBeamTarget = null;
         }
@@ -551,7 +551,7 @@ public class GuardianEntity extends MonsterEntity {
 
         @Override
         public void tick() {
-            if (this.moving && !this.guardianEntity.getNavigation().isDone()) {
+            if (this.operation == MovementControl.Operation.MOVE_TO && !this.guardianEntity.getNavigation().isDone()) {
                 double d = this.x - this.guardianEntity.x;
                 double e = this.y - this.guardianEntity.y;
                 double f = this.z - this.guardianEntity.z;

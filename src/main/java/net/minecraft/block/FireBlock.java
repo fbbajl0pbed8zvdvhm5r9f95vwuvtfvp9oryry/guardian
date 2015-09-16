@@ -92,7 +92,7 @@ public class FireBlock extends Block {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -128,10 +128,10 @@ public class FireBlock extends Block {
                 bl = true;
             }
 
-            if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos)) {
+            int i = blockState.get(AGE);
+            if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < i * 0.03F) {
                 world.removeBlock(blockPos);
             } else {
-                int i = blockState.get(AGE);
                 if (i < 15) {
                     blockState = blockState.set(AGE, i + random.nextInt(3) / 2);
                     world.setBlockState(blockPos, blockState, 4);

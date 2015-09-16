@@ -95,7 +95,7 @@ public class ActiveTargetGoal<T extends LivingEntity> extends TrackTargetGoal {
                             return 1.0;
                         }
                     },
-                    null
+                    this.targetFilter
                 );
             return this.target != null;
         }

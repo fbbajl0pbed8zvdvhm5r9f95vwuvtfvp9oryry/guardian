@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.SignBlockEntity;
 import net.minecraft.block.material.Material;
@@ -19,23 +17,20 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class SignBlock extends BlockWithBlockEntity {
+    protected static final Box SHAPE = new Box(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
+
     protected SignBlock() {
         super(Material.WOOD);
-        float f = 0.25F;
-        float g = 1.0F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, g, 0.5F + f));
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override

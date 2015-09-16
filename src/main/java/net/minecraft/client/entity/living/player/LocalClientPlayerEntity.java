@@ -440,7 +440,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
         super.onDataValueChanged(dataAttribute);
-        if (dataAttribute == SHARED_FLAGS) {
+        if (SHARED_FLAGS.equals(dataAttribute)) {
             boolean bl = (this.syncedData.get(SHARED_FLAGS) & 1) > 0;
             InteractionHand interactionHand = (this.syncedData.get(SHARED_FLAGS) & 2) > 0 ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
             if (bl && !this.usingItem) {

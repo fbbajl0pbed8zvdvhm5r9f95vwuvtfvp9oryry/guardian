@@ -21,6 +21,18 @@ import net.minecraft.world.WorldView;
 
 public abstract class ButtonBlock extends FacingBlock {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
+    protected static final Box CEILING_SHAPE_Z = new Box(0.3125, 0.875, 0.375, 0.6875, 1.0, 0.625);
+    protected static final Box FLOOR_SHAPE_Z = new Box(0.3125, 0.0, 0.375, 0.6875, 0.125, 0.625);
+    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.375, 0.875, 0.6875, 0.625, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.375, 0.0, 0.6875, 0.625, 0.125);
+    protected static final Box WEST_SHAPE = new Box(0.875, 0.375, 0.3125, 1.0, 0.625, 0.6875);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.375, 0.3125, 0.125, 0.625, 0.6875);
+    protected static final Box PRESSED_CEILING_SHAPE_Z = new Box(0.3125, 0.9375, 0.375, 0.6875, 1.0, 0.625);
+    protected static final Box PRESSED_FLOOR_SHAPE_Z = new Box(0.3125, 0.0, 0.375, 0.6875, 0.0625, 0.625);
+    protected static final Box PRESSED_NORTH_SHAPE = new Box(0.3125, 0.375, 0.9375, 0.6875, 0.625, 1.0);
+    protected static final Box PRESSED_SOUTH_SHAPE = new Box(0.3125, 0.375, 0.0, 0.6875, 0.625, 0.0625);
+    protected static final Box PRESSED_WEST_SHAPE = new Box(0.9375, 0.375, 0.3125, 1.0, 0.625, 0.6875);
+    protected static final Box PRESSED_EAST_SHAPE = new Box(0.0, 0.375, 0.3125, 0.0625, 0.625, 0.6875);
     private final boolean wooden;
 
     protected ButtonBlock(boolean bl) {
@@ -33,7 +45,7 @@ public abstract class ButtonBlock extends FacingBlock {
 
     @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return null;
+        return EMPTY_BLOCK_SHAPE;
     }
 
     @Override
@@ -98,36 +110,23 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    private void updateShape(BlockState blockState) {
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         boolean bl = blockState.get(POWERED);
-        float f = 0.25F;
-        float g = 0.375F;
-        float h = (bl ? 1 : 2) / 16.0F;
-        float i = 0.125F;
-        float j = 0.1875F;
         switch (direction) {
             case EAST:
-                this.setShape(new Box(0.0, 0.375, 0.3125, h, 0.625, 0.6875));
-                break;
+                return bl ? PRESSED_EAST_SHAPE : EAST_SHAPE;
             case WEST:
-                this.setShape(new Box(1.0F - h, 0.375, 0.3125, 1.0, 0.625, 0.6875));
-                break;
+                return bl ? PRESSED_WEST_SHAPE : WEST_SHAPE;
             case SOUTH:
-                this.setShape(new Box(0.3125, 0.375, 0.0, 0.6875, 0.625, h));
-                break;
+                return bl ? PRESSED_SOUTH_SHAPE : SOUTH_SHAPE;
             case NORTH:
-                this.setShape(new Box(0.3125, 0.375, 1.0F - h, 0.6875, 0.625, 1.0));
-                break;
+            default:
+                return bl ? PRESSED_NORTH_SHAPE : NORTH_SHAPE;
             case UP:
-                this.setShape(new Box(0.3125, 0.0, 0.375, 0.6875, 0.0F + h, 0.625));
-                break;
+                return bl ? PRESSED_FLOOR_SHAPE_Z : FLOOR_SHAPE_Z;
             case DOWN:
-                this.setShape(new Box(0.3125, 1.0F - h, 0.375, 0.6875, 1.0, 0.625));
+                return bl ? PRESSED_CEILING_SHAPE_Z : CEILING_SHAPE_Z;
         }
     }
 
@@ -205,14 +204,6 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     @Override
-    public void resetShape() {
-        float f = 0.1875F;
-        float g = 0.125F;
-        float h = 0.125F;
-        this.setShape(new Box(0.5F - f, 0.5F - g, 0.5F - h, 0.5F + f, 0.5F + g, 0.5F + h));
-    }
-
-    @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
         if (!world.isClient) {
             if (this.wooden) {
@@ -224,8 +215,7 @@ public abstract class ButtonBlock extends FacingBlock {
     }
 
     private void updatePressed(BlockState blockState, World world, BlockPos blockPos) {
-        this.updateShape(blockState);
-        List<? extends Entity> list = world.getEntitiesOfType(AbstractArrowEntity.class, blockState.getShape().move(blockPos));
+        List<? extends Entity> list = world.getEntitiesOfType(AbstractArrowEntity.class, blockState.getShape(world, blockPos).move(blockPos));
         boolean bl = !list.isEmpty();
         boolean bl2 = blockState.get(POWERED);
         if (bl && !bl2) {

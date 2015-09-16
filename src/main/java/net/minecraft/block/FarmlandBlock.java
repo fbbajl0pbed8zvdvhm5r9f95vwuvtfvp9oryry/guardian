@@ -20,18 +20,23 @@ import net.minecraft.world.WorldView;
 
 public class FarmlandBlock extends Block {
     public static final IntegerProperty MOISTURE = IntegerProperty.of("moisture", 0, 7);
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0);
 
     protected FarmlandBlock() {
         super(Material.DIRT);
         this.setDefaultState(this.stateDefinition.any().set(MOISTURE, 0));
         this.setTicksRandomly(true);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.9375, 1.0));
         this.setOpacity(255);
     }
 
     @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
+    }
+
+    @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1);
+        return FULL_BLOCK_SHAPE;
     }
 
     @Override

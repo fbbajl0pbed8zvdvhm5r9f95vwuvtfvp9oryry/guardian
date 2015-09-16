@@ -94,7 +94,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 15w37a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 15w38a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -123,7 +123,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 15w37a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 15w38a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -145,7 +145,9 @@ public class DebugOverlay extends GuiElement {
         );
         if (this.minecraft.world != null) {
             WorldChunk worldChunk = this.minecraft.world.getChunk(blockPos);
-            if (!worldChunk.isEmpty()) {
+            if (!this.minecraft.world.isChunkLoaded(blockPos)) {
+                list.add("Outside of world...");
+            } else if (!worldChunk.isEmpty()) {
                 list.add("Biome: " + worldChunk.getBiome(blockPos, this.minecraft.world.getBiomeSource()).name);
                 list.add(
                     "Light: "
@@ -164,7 +166,14 @@ public class DebugOverlay extends GuiElement {
                     }
                 }
 
-                list.add(String.format("Local Difficulty: %.2f (Day %d)", localDifficulty.get(), this.minecraft.world.getTimeOfDay() / 24000L));
+                list.add(
+                    String.format(
+                        "Local Difficulty: %.2f // %.2f (Day %d)",
+                        localDifficulty.get(),
+                        localDifficulty.getMultiplier(),
+                        this.minecraft.world.getTimeOfDay() / 24000L
+                    )
+                );
             } else {
                 list.add("Waiting for chunk...");
             }

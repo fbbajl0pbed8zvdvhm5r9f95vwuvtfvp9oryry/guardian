@@ -1231,7 +1231,7 @@ public class GameRenderer implements ResourceReloadListener {
                     && biome.getTemperature(blockPos2) >= 0.15F) {
                     double h = this.random.nextDouble();
                     double m = this.random.nextDouble();
-                    Box box = blockState.getShape();
+                    Box box = blockState.getShape(world, blockPos3);
                     if (blockState.getMaterial() == Material.LAVA) {
                         this.minecraft
                             .world
@@ -1239,7 +1239,6 @@ public class GameRenderer implements ResourceReloadListener {
                                 ParticleType.SMOKE_NORMAL, blockPos2.getX() + h, blockPos2.getY() + 0.1F - box.minY, blockPos2.getZ() + m, 0.0, 0.0, 0.0
                             );
                     } else if (blockState.getMaterial() != Material.AIR) {
-                        blockState.getBlock().updateShape(world, blockPos3);
                         if (this.random.nextInt(++j) == 0) {
                             d = blockPos3.getX() + h;
                             e = blockPos3.getY() + 0.1F + box.maxY - 1.0;

@@ -15,10 +15,13 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class EndPortalFrameBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty EYE = BooleanProperty.of("eye");
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0);
+    protected static final Box EYE_SHAPE = new Box(0.3125, 0.8125, 0.3125, 0.6875, 1.0, 0.6875);
 
     public EndPortalFrameBlock() {
         super(Material.STONE, MapColor.GREEN);
@@ -31,20 +34,16 @@ public class EndPortalFrameBlock extends Block {
     }
 
     @Override
-    public void resetShape() {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPE;
     }
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.8125, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
+        addCollision(blockPos, box, list, SHAPE);
         if (world.getBlockState(blockPos).get(EYE)) {
-            this.setShape(new Box(0.3125, 0.8125, 0.3125, 0.6875, 1.0, 0.6875));
-            super.addCollisions(blockState, world, blockPos, box, list, entity);
+            addCollision(blockPos, box, list, EYE_SHAPE);
         }
-
-        this.resetShape();
     }
 
     @Override

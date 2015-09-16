@@ -29,6 +29,8 @@ import net.minecraft.world.WorldView;
 public class AnvilBlock extends FallingBlock {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final IntegerProperty DAMAGE = IntegerProperty.of("damage", 0, 2);
+    protected static final Box SHAPE_X = new Box(0.0, 0.0, 0.125, 1.0, 1.0, 0.875);
+    protected static final Box SHAPE_Z = new Box(0.125, 0.0, 0.0, 0.875, 1.0, 1.0);
 
     protected AnvilBlock() {
         super(Material.ANVIL);
@@ -79,13 +81,9 @@ public class AnvilBlock extends FallingBlock {
     }
 
     @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        Direction direction = worldView.getBlockState(blockPos).get(FACING);
-        if (direction.getAxis() == Direction.Axis.X) {
-            this.setShape(new Box(0.0, 0.0, 0.125, 1.0, 1.0, 0.875));
-        } else {
-            this.setShape(new Box(0.125, 0.0, 0.0, 0.875, 1.0, 1.0));
-        }
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Direction direction = blockState.get(FACING);
+        return direction.getAxis() == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
     }
 
     @Environment(EnvType.CLIENT)

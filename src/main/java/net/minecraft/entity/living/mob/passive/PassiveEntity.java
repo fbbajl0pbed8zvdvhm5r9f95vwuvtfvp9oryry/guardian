@@ -10,6 +10,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.SpawnEggItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -32,7 +33,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.SPAWN_EGG) {
             if (!this.world.isClient) {
-                Class<? extends Entity> class_ = Entities.getType(itemStack.getMetadata());
+                Class<? extends Entity> class_ = Entities.getType(Entities.getId(SpawnEggItem.readTypeFromNbt(itemStack)));
                 if (class_ != null && this.getClass() == class_) {
                     PassiveEntity passiveEntity = this.makeChild(this);
                     if (passiveEntity != null) {
@@ -121,7 +122,7 @@ public abstract class PassiveEntity extends PathFinderMobEntity {
 
     @Override
     public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-        if (dataAttribute == CHILD) {
+        if (CHILD.equals(dataAttribute)) {
             this.setAgeSize(this.isBaby());
         }
 

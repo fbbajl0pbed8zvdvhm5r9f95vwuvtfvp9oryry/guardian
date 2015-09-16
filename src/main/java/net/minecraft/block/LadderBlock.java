@@ -17,6 +17,10 @@ import net.minecraft.world.WorldView;
 
 public class LadderBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
 
     protected LadderBlock() {
         super(Material.DECORATION);
@@ -25,38 +29,17 @@ public class LadderBlock extends Block {
     }
 
     @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        this.updateShape(blockState);
-        return super.getCollisionShape(blockState, world, blockPos);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    private void updateShape(BlockState blockState) {
-        float f = 0.1875F;
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
-                this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-                break;
+                return NORTH_SHAPE;
             case SOUTH:
-                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-                break;
+                return SOUTH_SHAPE;
             case WEST:
-                this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-                break;
+                return WEST_SHAPE;
             case EAST:
             default:
-                this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
+                return EAST_SHAPE;
         }
     }
 

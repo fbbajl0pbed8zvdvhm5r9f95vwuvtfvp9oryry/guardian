@@ -42,6 +42,8 @@ public class Block {
     private static final Identifier AIR_KEY = new Identifier("air");
     public static final DefaultedIdRegistry<Identifier, Block> REGISTRY = new DefaultedIdRegistry<>(AIR_KEY);
     public static final Id2ObjectBiMap<BlockState> STATE_REGISTRY = new Id2ObjectBiMap<>();
+    public static final Box FULL_BLOCK_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
+    public static final Box EMPTY_BLOCK_SHAPE = null;
     private CreativeModeTab creativeModeTab;
     public static final Block.Sounds DEFAULT_SOUNDS = new Block.Sounds("stone", 1.0F, 1.0F);
     public static final Block.Sounds WOOD_SOUNDS = new Block.Sounds("wood", 1.0F, 1.0F);
@@ -106,7 +108,6 @@ public class Block {
     protected boolean stats = true;
     protected boolean ticksRandomly;
     protected boolean hasBlockEntity;
-    private Box shape = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     public Block.Sounds sounds = DEFAULT_SOUNDS;
     public float gravity = 1.0F;
     protected final Material material;
@@ -210,7 +211,6 @@ public class Block {
         this.mapColor = mapColor;
         this.stateDefinition = this.createStateDefinition();
         this.setDefaultState(this.stateDefinition.any());
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         this.opaqueCube = this.defaultState().isSolidRender();
         this.opacity = this.opaqueCube ? 255 : 0;
         this.isTranslucent = !material.isOpaque();
@@ -299,12 +299,12 @@ public class Block {
         return this.hasBlockEntity;
     }
 
-    public void setShape(Box box) {
-        this.shape = box;
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return FULL_BLOCK_SHAPE;
     }
 
-    public Box getShape(BlockState blockState) {
-        return this.shape;
+    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
+        return worldView.getBlockState(blockPos).getMaterial().isSolid();
     }
 
     @Environment(EnvType.CLIENT)
@@ -321,7 +321,7 @@ public class Block {
 
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderFace(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        Box box = blockState.getShape();
+        Box box = blockState.getShape(worldView, blockPos);
         switch (direction) {
             case DOWN:
                 if (box.minY > 0.0) {
@@ -357,24 +357,26 @@ public class Block {
         return !worldView.getBlockState(blockPos.offset(direction)).isSolidRender();
     }
 
-    public boolean isFaceSolid(WorldView worldView, BlockPos blockPos, Direction direction) {
-        return worldView.getBlockState(blockPos).getMaterial().isSolid();
+    @Environment(EnvType.CLIENT)
+    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
+        return blockState.getShape(world, blockPos).move(blockPos);
     }
 
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        Box box2 = blockState.getCollisionShape(world, blockPos);
-        if (box2 != null && box.intersects(box2)) {
-            list.add(box2);
+        addCollision(blockPos, box, list, blockState.getCollisionShape(world, blockPos));
+    }
+
+    protected static void addCollision(BlockPos blockPos, Box box, List<Box> list, Box box2) {
+        if (box2 != EMPTY_BLOCK_SHAPE) {
+            Box box3 = box2.move(blockPos);
+            if (box.intersects(box3)) {
+                list.add(box3);
+            }
         }
     }
 
-    @Environment(EnvType.CLIENT)
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.getShape().move(blockPos);
-    }
-
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        return blockState.getShape().move(blockPos);
+        return blockState.getShape(world, blockPos);
     }
 
     public boolean isSolidRender(BlockState blockState) {
@@ -485,8 +487,7 @@ public class Block {
     }
 
     public HitResult rayTrace(BlockState blockState, World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
-        this.updateShape(world, blockPos);
-        return this.rayTrace(blockPos, vec3d, vec3d2, blockState.getShape());
+        return this.rayTrace(blockPos, vec3d, vec3d2, blockState.getShape(world, blockPos));
     }
 
     protected HitResult rayTrace(BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2, Box box) {
@@ -545,7 +546,8 @@ public class Block {
         return vec3d;
     }
 
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
+    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
+        return 0;
     }
 
     @Environment(EnvType.CLIENT)
@@ -568,10 +570,6 @@ public class Block {
         return this.getColor(worldView, blockPos, 0);
     }
 
-    public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return 0;
-    }
-
     public boolean isSignalSource(BlockState blockState) {
         return false;
     }
@@ -581,9 +579,6 @@ public class Block {
 
     public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 0;
-    }
-
-    public void resetShape() {
     }
 
     public void afterMinedByPlayer(

@@ -12,17 +12,22 @@ import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
+    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
 
     protected NetherWartBlock() {
         super(Material.PLANT, MapColor.RED);
         this.setDefaultState(this.stateDefinition.any().set(AGE, 0));
         this.setTicksRandomly(true);
-        float f = 0.5F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES;
     }
 
     @Override

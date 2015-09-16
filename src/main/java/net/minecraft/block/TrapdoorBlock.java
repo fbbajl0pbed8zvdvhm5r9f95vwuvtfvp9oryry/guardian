@@ -25,14 +25,46 @@ public class TrapdoorBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty OPEN = BooleanProperty.of("open");
     public static final EnumProperty<TrapdoorBlock.Half> HALF = EnumProperty.of("half", TrapdoorBlock.Half.class);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0);
+    protected static final Box WEST_SHAPE = new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875);
+    protected static final Box NORTH_SHAPE = new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0);
+    protected static final Box BOTTOM_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0);
+    protected static final Box TOP_SHAPE = new Box(0.0, 0.8125, 0.0, 1.0, 1.0, 1.0);
 
     protected TrapdoorBlock(Material material) {
         super(material);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(OPEN, false).set(HALF, TrapdoorBlock.Half.BOTTOM));
         float f = 0.5F;
         float g = 1.0F;
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        Box box;
+        if (blockState.get(OPEN)) {
+            switch ((Direction)blockState.get(FACING)) {
+                case NORTH:
+                default:
+                    box = NORTH_SHAPE;
+                    break;
+                case SOUTH:
+                    box = SOUTH_SHAPE;
+                    break;
+                case WEST:
+                    box = WEST_SHAPE;
+                    break;
+                case EAST:
+                    box = EAST_SHAPE;
+            }
+        } else if (blockState.get(HALF) == TrapdoorBlock.Half.TOP) {
+            box = TOP_SHAPE;
+        } else {
+            box = BOTTOM_SHAPE;
+        }
+
+        return box;
     }
 
     @Override
@@ -48,60 +80,6 @@ public class TrapdoorBlock extends Block {
     @Override
     public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
         return !worldView.getBlockState(blockPos).get(OPEN);
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        blockState.getBlock().updateShape(world, blockPos);
-        return super.getOutlineShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
-        this.updateShape(blockState);
-        return super.getCollisionShape(blockState, world, blockPos);
-    }
-
-    @Override
-    public void updateShape(WorldView worldView, BlockPos blockPos) {
-        this.updateShape(worldView.getBlockState(blockPos));
-    }
-
-    private void updateShape(BlockState blockState) {
-        boolean bl = blockState.get(HALF) == TrapdoorBlock.Half.TOP;
-        Boolean boolean_ = blockState.get(OPEN);
-        Direction direction = blockState.get(FACING);
-        float f = 0.1875F;
-        if (bl) {
-            this.setShape(new Box(0.0, 0.8125, 0.0, 1.0, 1.0, 1.0));
-        } else {
-            this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.1875, 1.0));
-        }
-
-        if (boolean_) {
-            if (direction == Direction.NORTH) {
-                this.setShape(new Box(0.0, 0.0, 0.8125, 1.0, 1.0, 1.0));
-            }
-
-            if (direction == Direction.SOUTH) {
-                this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.1875));
-            }
-
-            if (direction == Direction.WEST) {
-                this.setShape(new Box(0.8125, 0.0, 0.0, 1.0, 1.0, 1.0));
-            }
-
-            if (direction == Direction.EAST) {
-                this.setShape(new Box(0.0, 0.0, 0.0, 0.1875, 1.0, 1.0));
-            }
-        }
-    }
-
-    @Override
-    public void resetShape() {
-        float f = 0.1875F;
-        this.setShape(new Box(0.0, 0.40625, 0.0, 1.0, 0.59375, 1.0));
     }
 
     @Override

@@ -25,9 +25,15 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class CauldronBlock extends Block {
     public static final IntegerProperty LEVEL = IntegerProperty.of("level", 0, 3);
+    protected static final Box BASE_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0);
+    protected static final Box WALL_NORTH_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 1.0, 0.125);
+    protected static final Box WALL_SOUTH_SHAPE = new Box(0.0, 0.0, 0.875, 1.0, 1.0, 1.0);
+    protected static final Box WALL_EAST_SHAPE = new Box(0.875, 0.0, 0.0, 1.0, 1.0, 1.0);
+    protected static final Box WALL_WEST_SHAPE = new Box(0.0, 0.0, 0.0, 0.125, 1.0, 1.0);
 
     public CauldronBlock() {
         super(Material.IRON, MapColor.STONE);
@@ -36,23 +42,16 @@ public class CauldronBlock extends Block {
 
     @Override
     public void addCollisions(BlockState blockState, World world, BlockPos blockPos, Box box, List<Box> list, Entity entity) {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        float f = 0.125F;
-        this.setShape(new Box(0.0, 0.0, 0.0, f, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, f));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(1.0F - f, 0.0, 0.0, 1.0, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.setShape(new Box(0.0, 0.0, 1.0F - f, 1.0, 1.0, 1.0));
-        super.addCollisions(blockState, world, blockPos, box, list, entity);
-        this.resetShape();
+        addCollision(blockPos, box, list, BASE_SHAPE);
+        addCollision(blockPos, box, list, WALL_WEST_SHAPE);
+        addCollision(blockPos, box, list, WALL_NORTH_SHAPE);
+        addCollision(blockPos, box, list, WALL_EAST_SHAPE);
+        addCollision(blockPos, box, list, WALL_SOUTH_SHAPE);
     }
 
     @Override
-    public void resetShape() {
-        this.setShape(new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0));
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return FULL_BLOCK_SHAPE;
     }
 
     @Override

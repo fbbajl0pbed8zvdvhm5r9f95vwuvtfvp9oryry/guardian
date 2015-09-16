@@ -11,19 +11,24 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
+    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
 
     protected WheatBlock() {
         this.setDefaultState(this.stateDefinition.any().set(this.getAgeProperty(), 0));
         this.setTicksRandomly(true);
-        float f = 0.5F;
-        this.setShape(new Box(0.5F - f, 0.0, 0.5F - f, 0.5F + f, 0.25, 0.5F + f));
         this.setCreativeModeTab(null);
         this.setStrength(0.0F);
         this.setSounds(GRASS_SOUNDS);
         this.disableStats();
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES;
     }
 
     @Override
@@ -145,7 +150,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
                 int k = 3 + i;
 
                 for (int l = 0; l < k; l++) {
-                    if (world.random.nextInt(15) <= j) {
+                    if (world.random.nextInt(2 * this.getMaxAge()) <= j) {
                         dropItem(world, blockPos, new ItemStack(this.getSeedItem()));
                     }
                 }

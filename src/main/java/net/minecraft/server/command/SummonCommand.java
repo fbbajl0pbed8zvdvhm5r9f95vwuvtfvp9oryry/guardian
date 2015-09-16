@@ -58,7 +58,7 @@ public class SummonCommand extends AbstractCommand {
         }
 
         if ("LightningBolt".equals(string)) {
-            world.addGlobalEntity(new LightningBoltEntity(world, d, e, f));
+            world.addGlobalEntity(new LightningBoltEntity(world, d, e, f, false));
             sendSuccess(commandSource, this, "commands.summon.success");
         } else {
             NbtCompound nbtCompound = new NbtCompound();
