@@ -148,6 +148,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private double lastCameraY;
     private double lastCameraZ;
     private boolean viewChanged = true;
+    private boolean hasEntityOutlines = false;
 
     public WorldRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -496,73 +497,64 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
-            if (this.shouldRenderEntityOutlines()) {
-                GlStateManager.depthFunc(519);
-                GlStateManager.disableFog();
-                this.entityOutlineRenderTarget.clear();
-                this.entityOutlineRenderTarget.bindWrite(false);
-                this.world.profiler.swap("entityOutlines");
-                Lighting.turnOff();
-                this.entityRenderDispatcher.setSolidRender(true);
-
-                for (int l = 0; l < list.size(); l++) {
-                    Entity entity4 = list.get(l);
-                    Entity entity5 = this.minecraft.getCamera();
-                    boolean bl = entity5 instanceof LivingEntity && ((LivingEntity)entity5).isSleeping();
-                    if (entity4 != entity5 || this.minecraft.options.perspective != 0 || bl) {
-                        boolean bl2;
-                        if (this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed()) {
-                            bl2 = entity4 instanceof PlayerEntity
-                                && (entity4.ignoreCameraFrustum || culler.isVisible(entity4.getShape()) || entity4.rider == this.minecraft.player);
-                        } else {
-                            bl2 = false;
-                        }
-
-                        boolean bl4 = entity4.shouldRender(d, e, g) && (bl2 || entity4.isGlowing());
-                        if (bl4) {
-                            this.entityRenderDispatcher.render(entity4, f);
-                        }
-                    }
-                }
-
-                this.entityRenderDispatcher.setSolidRender(false);
-                Lighting.turnOn();
-                GlStateManager.depthMask(false);
-                this.entityOutline.process(f);
-                GlStateManager.enableLighting();
-                GlStateManager.depthMask(true);
-                this.minecraft.getRenderTarget().bindWrite(false);
-                GlStateManager.enableFog();
-                GlStateManager.enableBlend();
-                GlStateManager.enableColorMaterial();
-                GlStateManager.depthFunc(515);
-                GlStateManager.enableDepthTest();
-                GlStateManager.enableAlphaTest();
-            }
-
             this.world.profiler.swap("entities");
+            List<Entity> list2 = Lists.newArrayList();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo : this.compiledChunks) {
                 WorldChunk worldChunk = this.world.getChunk(renderChunkInfo.chunk.getOrigin());
                 TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
                 if (!typeInstanceMultiMap.isEmpty()) {
-                    for (Entity entity6 : typeInstanceMultiMap) {
-                        boolean bl5 = this.entityRenderDispatcher.shouldRender(entity6, culler, d, e, g) || entity6.rider == this.minecraft.player;
-                        if (bl5) {
-                            boolean bl6 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                            if (entity6 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl6
-                                || entity6.y >= 0.0 && entity6.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity6))) {
+                    for (Entity entity4 : typeInstanceMultiMap) {
+                        boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.rider == this.minecraft.player;
+                        if (bl) {
+                            boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
+                            if (entity4 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl2
+                                || entity4.y >= 0.0 && entity4.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity4))) {
                                 continue;
                             }
 
                             this.renderedEntityCount++;
-                            this.entityRenderDispatcher.render(entity6, f);
+                            this.entityRenderDispatcher.render(entity4, f);
+                            if (this.shouldRenderEntity(entity4, entity2, culler)) {
+                                list2.add(entity4);
+                            }
                         }
 
-                        if (!bl5 && entity6 instanceof WitherSkullEntity) {
-                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity6, f);
+                        if (!bl && entity4 instanceof WitherSkullEntity) {
+                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity4, f);
                         }
                     }
+                }
+            }
+
+            if (this.shouldRenderEntityOutlines() && (!list2.isEmpty() || this.hasEntityOutlines)) {
+                this.world.profiler.swap("entityOutlines");
+                this.entityOutlineRenderTarget.clear();
+                this.hasEntityOutlines = !list2.isEmpty();
+                if (!list2.isEmpty()) {
+                    GlStateManager.depthFunc(519);
+                    GlStateManager.disableFog();
+                    this.entityOutlineRenderTarget.bindWrite(false);
+                    Lighting.turnOff();
+                    this.entityRenderDispatcher.setSolidRender(true);
+
+                    for (int l = 0; l < list2.size(); l++) {
+                        this.entityRenderDispatcher.render(list2.get(l), f);
+                    }
+
+                    this.entityRenderDispatcher.setSolidRender(false);
+                    Lighting.turnOn();
+                    GlStateManager.depthMask(false);
+                    this.entityOutline.process(f);
+                    GlStateManager.enableLighting();
+                    GlStateManager.depthMask(true);
+                    this.minecraft.getRenderTarget().bindWrite(false);
+                    GlStateManager.enableFog();
+                    GlStateManager.enableBlend();
+                    GlStateManager.enableColorMaterial();
+                    GlStateManager.depthFunc(515);
+                    GlStateManager.enableDepthTest();
+                    GlStateManager.enableAlphaTest();
                 }
             }
 
@@ -570,9 +562,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             Lighting.turnOn();
 
             for (WorldRenderer.RenderChunkInfo renderChunkInfo2 : this.compiledChunks) {
-                List<BlockEntity> list2 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
-                if (!list2.isEmpty()) {
-                    for (BlockEntity blockEntity : list2) {
+                List<BlockEntity> list3 = renderChunkInfo2.chunk.getCompiledChunk().getRenderableBlockEntities();
+                if (!list3.isEmpty()) {
+                    for (BlockEntity blockEntity : list3) {
                         BlockEntityRenderDispatcher.INSTANCE.render(blockEntity, f, -1);
                     }
                 }
@@ -610,6 +602,19 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.restoreMiningProgressState();
             this.minecraft.gameRenderer.disableLightMap();
             this.minecraft.profiler.pop();
+        }
+    }
+
+    private boolean shouldRenderEntity(Entity entity, Entity entity2, Culler culler) {
+        boolean bl = entity2 instanceof LivingEntity && ((LivingEntity)entity2).isSleeping();
+        if (entity == entity2 && this.minecraft.options.perspective == 0 && !bl) {
+            return false;
+        } else if (entity.isGlowing()) {
+            return true;
+        } else {
+            return this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed() && entity instanceof PlayerEntity
+                ? entity.ignoreCameraFrustum || culler.isVisible(entity.getShape()) || entity.rider == this.minecraft.player
+                : false;
         }
     }
 

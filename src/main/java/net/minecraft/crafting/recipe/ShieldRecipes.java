@@ -74,7 +74,7 @@ public class ShieldRecipes {
                 dyeColor = DyeColor.byMetadata(BannerBlockEntity.getBaseColor(itemStack));
             } else {
                 nbtCompound = new NbtCompound();
-                dyeColor = DyeColor.BLACK;
+                dyeColor = DyeColor.byMetadata(itemStack.getDamage());
             }
 
             itemStack3.setNbt(nbtCompound);

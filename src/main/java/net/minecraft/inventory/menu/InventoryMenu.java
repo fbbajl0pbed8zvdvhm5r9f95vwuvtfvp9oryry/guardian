@@ -190,11 +190,18 @@ public abstract class InventoryMenu {
                 if (inventorySlot3 != null && inventorySlot3.canPickUp(playerEntity)) {
                     ItemStack itemStack4 = this.quickMoveItem(playerEntity, i);
                     if (itemStack4 != null) {
-                        Item item = itemStack4.getItem();
-                        itemStack = itemStack4.copy();
-                        if (inventorySlot3.getItem() != null && inventorySlot3.getItem().getItem() == item) {
-                            this.clickSlot(i, j, true, playerEntity);
+                        if (itemStack4.size > 0) {
+                            Item item = itemStack4.getItem();
+                            itemStack = itemStack4.copy();
+                            if (inventorySlot3.getItem() != null && inventorySlot3.getItem().getItem() == item) {
+                                this.clickSlot(i, j, true, playerEntity);
+                            }
+                        } else {
+                            itemStack = itemStack4.copy();
+                            inventorySlot3.setItem(null);
                         }
+                    } else {
+                        inventorySlot3.setItem(null);
                     }
                 }
             } else {
@@ -227,14 +234,19 @@ public abstract class InventoryMenu {
                         }
                     } else if (inventorySlot4.canPickUp(playerEntity)) {
                         if (itemStack6 == null) {
-                            int p = j == 0 ? itemStack5.size : (itemStack5.size + 1) / 2;
-                            ItemStack itemStack7 = inventorySlot4.removeItem(p);
-                            playerInventory.setCursorItem(itemStack7);
-                            if (itemStack5.size == 0) {
-                                inventorySlot4.setItem(null);
-                            }
+                            if (itemStack5.size > 0) {
+                                int p = j == 0 ? itemStack5.size : (itemStack5.size + 1) / 2;
+                                ItemStack itemStack7 = inventorySlot4.removeItem(p);
+                                playerInventory.setCursorItem(itemStack7);
+                                if (itemStack5.size <= 0) {
+                                    inventorySlot4.setItem(null);
+                                }
 
-                            inventorySlot4.onItemRemoved(playerEntity, playerInventory.getCursorItem());
+                                inventorySlot4.onItemRemoved(playerEntity, playerInventory.getCursorItem());
+                            } else {
+                                inventorySlot4.setItem(null);
+                                playerInventory.setCursorItem(null);
+                            }
                         } else if (inventorySlot4.isItemAllowed(itemStack6)) {
                             if (itemStack5.getItem() == itemStack6.getItem()
                                 && itemStack5.getMetadata() == itemStack6.getMetadata()
@@ -282,6 +294,11 @@ public abstract class InventoryMenu {
             InventorySlot inventorySlot5 = this.slots.get(i);
             if (inventorySlot5.canPickUp(playerEntity)) {
                 ItemStack itemStack8 = playerInventory.getItem(j);
+                if (itemStack8 != null && itemStack8.size <= 0) {
+                    itemStack8 = null;
+                    playerInventory.setItem(j, null);
+                }
+
                 boolean bl = itemStack8 == null || inventorySlot5.inventory == playerInventory && inventorySlot5.isItemAllowed(itemStack8);
                 int s = -1;
                 if (!bl) {
@@ -312,9 +329,13 @@ public abstract class InventoryMenu {
         } else if (k == 3 && playerEntity.abilities.creativeMode && playerInventory.getCursorItem() == null && i >= 0) {
             InventorySlot inventorySlot6 = this.slots.get(i);
             if (inventorySlot6 != null && inventorySlot6.hasItem()) {
-                ItemStack itemStack10 = inventorySlot6.getItem().copy();
-                itemStack10.size = itemStack10.getMaxSize();
-                playerInventory.setCursorItem(itemStack10);
+                if (inventorySlot6.getItem().size > 0) {
+                    ItemStack itemStack10 = inventorySlot6.getItem().copy();
+                    itemStack10.size = itemStack10.getMaxSize();
+                    playerInventory.setCursorItem(itemStack10);
+                } else {
+                    inventorySlot6.setItem(null);
+                }
             }
         } else if (k == 4 && playerInventory.getCursorItem() == null && i >= 0) {
             InventorySlot inventorySlot7 = this.slots.get(i);

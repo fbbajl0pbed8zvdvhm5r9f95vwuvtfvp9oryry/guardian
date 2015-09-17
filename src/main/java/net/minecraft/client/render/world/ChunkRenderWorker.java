@@ -60,15 +60,21 @@ public class ChunkRenderWorker implements Runnable {
                 return;
             }
 
-            World world = chunkCompileTask.getChunk().getWorld();
-            BlockPos blockPos = chunkCompileTask.getChunk().getOrigin();
-            BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos);
-            boolean bl = this.exists(mutable.set(blockPos.getX() - 1, blockPos.getY(), blockPos.getZ()), world);
-            boolean bl2 = this.exists(mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ() - 1), world);
-            boolean bl3 = this.exists(mutable.set(blockPos.getX() + 16, blockPos.getY(), blockPos.getZ()), world);
-            boolean bl4 = this.exists(mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ() + 16), world);
-            if (!bl || !bl2 || !bl3 || !bl4) {
-                return;
+            BlockPos blockPos = new BlockPos(Minecraft.getInstance().player);
+            BlockPos blockPos2 = chunkCompileTask.getChunk().getOrigin();
+            int i = 16;
+            int j = 8;
+            int k = 24;
+            if (blockPos2.add(8, 8, 8).squaredDistanceTo(blockPos) > 576.0) {
+                World world = chunkCompileTask.getChunk().getWorld();
+                BlockPos.Mutable mutable = new BlockPos.Mutable(blockPos2);
+                boolean bl = this.exists(mutable.set(blockPos2.getX() - 1, blockPos2.getY(), blockPos2.getZ()), world);
+                boolean bl2 = this.exists(mutable.set(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ() - 1), world);
+                boolean bl3 = this.exists(mutable.set(blockPos2.getX() + 16, blockPos2.getY(), blockPos2.getZ()), world);
+                boolean bl4 = this.exists(mutable.set(blockPos2.getX(), blockPos2.getY(), blockPos2.getZ() + 16), world);
+                if (!bl || !bl2 || !bl3 || !bl4) {
+                    return;
+                }
             }
 
             chunkCompileTask.setStatus(ChunkCompileTask.Status.COMPILING);

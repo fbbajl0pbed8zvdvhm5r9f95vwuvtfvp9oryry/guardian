@@ -11,6 +11,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
+import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -1415,6 +1416,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 return false;
             }
         }
+    }
+
+    @Override
+    public MobType getMobType() {
+        return this.getType().isUndead() ? MobType.UNDEAD : MobType.UNDEFINED;
     }
 
     public static class Data implements EntityData {

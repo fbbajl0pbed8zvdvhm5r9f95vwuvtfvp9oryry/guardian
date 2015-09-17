@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -92,7 +93,7 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     private void moveEntities() {
-        Box box = this.getShape(this.world, this.pos, this.progress);
+        Box box = this.getShape(this.world, this.pos).move(this.pos);
         List<Entity> list = this.world.getEntities(null, box);
         if (!list.isEmpty()) {
             Direction direction = this.extending ? this.facing : this.facing.getOpposite();
@@ -184,8 +185,8 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         this.movedState = Block.byId(nbtCompound.getInt("blockId")).getStateFromMetadata(nbtCompound.getInt("blockData"));
         this.facing = Direction.byId(nbtCompound.getInt("facing"));
         this.lastProgress = this.progress = nbtCompound.getFloat("progress");

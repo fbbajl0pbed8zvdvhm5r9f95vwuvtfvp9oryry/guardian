@@ -97,7 +97,6 @@ import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.WorldSettings;
@@ -347,19 +346,18 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     this.player.updatePositionAndAngles(q, r, s, t, u);
                     this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
-                    if (!this.player.noClip) {
+                    if (!this.player.noClip && !this.player.isSleeping()) {
                         boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(ab, ab, ab)).isEmpty();
-                        if (bl && (bl2 || !bl3) && !this.player.isSleeping()) {
+                        if (bl && (bl2 || !bl3)) {
                             this.teleport(this.teleportTargetX, this.teleportTargetY, this.teleportTargetZ, t, u);
                             return;
                         }
                     }
 
-                    Box box = this.player.getShape().grown(ab, ab, ab).expanded(0.0, -0.55, 0.0);
                     if (this.server.isFlightEnabled()
                         || this.player.abilities.canFly
-                        || serverWorld.containsNonAir(box)
-                        || this.player.hasStatusEffect(StatusEffects.LEVITATION)) {
+                        || this.player.hasStatusEffect(StatusEffects.LEVITATION)
+                        || serverWorld.containsNonAir(this.player.getShape().grown(ab, ab, ab).expanded(0.0, -0.55, 0.0))) {
                         this.floatingTime = 0;
                     } else if (bb >= -0.03125) {
                         this.floatingTime++;
@@ -852,7 +850,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     List<ItemStack> list2 = Lists.newArrayList();
 
                     for (int j = 0; j < this.player.menu.slots.size(); j++) {
-                        list2.add(this.player.menu.slots.get(j).getItem());
+                        ItemStack itemStack2 = this.player.menu.slots.get(j).getItem();
+                        ItemStack itemStack3 = itemStack2 != null && itemStack2.size > 0 ? itemStack2 : null;
+                        list2.add(itemStack3);
                     }
 
                     this.player.onMenuChanged(this.player.menu, list2);

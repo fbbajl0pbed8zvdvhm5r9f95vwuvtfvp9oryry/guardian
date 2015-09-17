@@ -13,6 +13,7 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -109,8 +110,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
         if (nbtCompound.contains("CustomName", 8)) {

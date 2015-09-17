@@ -4,6 +4,7 @@ import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -12,8 +13,8 @@ public abstract class InventoryBlockEntity extends BlockEntity implements MenuPr
     private InventoryLock lock = InventoryLock.NONE;
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         this.lock = InventoryLock.fromNbt(nbtCompound);
     }
 

@@ -29,6 +29,10 @@ public class Box {
         this(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos2.getX(), blockPos2.getY(), blockPos2.getZ());
     }
 
+    public Box withMaxY(double d) {
+        return new Box(this.minX, this.minY, this.minZ, this.maxX, d, this.maxZ);
+    }
+
     @Override
     public boolean equals(Object object) {
         if (this == object) {

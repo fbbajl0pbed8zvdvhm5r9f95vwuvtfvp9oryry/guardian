@@ -78,8 +78,8 @@ public class ItemEntity extends Entity {
             this.lastY = this.y;
             this.lastZ = this.z;
             this.velocityY -= 0.04F;
+            this.noClip = this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             this.move(this.velocityX, this.velocityY, this.velocityZ);
-            this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
             boolean bl = (int)this.lastX != (int)this.x || (int)this.lastY != (int)this.y || (int)this.lastZ != (int)this.z;
             if (bl || this.ticks % 25 == 0) {
                 if (this.world.getBlockState(new BlockPos(this)).getMaterial() == Material.LAVA) {

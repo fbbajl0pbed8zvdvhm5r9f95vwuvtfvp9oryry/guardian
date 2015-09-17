@@ -41,9 +41,9 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
+    public void readNbt(final MinecraftServer minecraftServer, NbtCompound nbtCompound) {
         this.editable = false;
-        super.readNbt(nbtCompound);
+        super.readNbt(minecraftServer, nbtCompound);
         CommandSource commandSource = new CommandSource() {
             @Override
             public String getName() {
@@ -95,7 +95,7 @@ public class SignBlockEntity extends BlockEntity {
 
             @Override
             public MinecraftServer getServer() {
-                return SignBlockEntity.this.world.getServer();
+                return minecraftServer;
             }
         };
 

@@ -526,7 +526,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
     public void handleFall(double d, boolean bl) {
@@ -535,16 +535,17 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         int k = MathHelper.floor(this.z);
         BlockPos blockPos = new BlockPos(i, j, k);
         BlockState blockState = this.world.getBlockState(blockPos);
-        Block block = blockState.getBlock();
         if (blockState.getMaterial() == Material.AIR) {
-            Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
-            if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
-                blockPos = blockPos.down();
-                block = this.world.getBlockState(blockPos).getBlock();
+            BlockPos blockPos2 = blockPos.down();
+            BlockState blockState2 = this.world.getBlockState(blockPos2);
+            Block block = blockState2.getBlock();
+            if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
+                blockPos = blockPos2;
+                blockState = blockState2;
             }
         }
 
-        super.checkFallDamage(d, bl, block, blockPos);
+        super.checkFallDamage(d, bl, blockState, blockPos);
     }
 
     @Override

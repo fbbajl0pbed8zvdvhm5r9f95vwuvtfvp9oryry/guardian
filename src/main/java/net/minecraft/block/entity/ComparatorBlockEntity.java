@@ -1,6 +1,7 @@
 package net.minecraft.block.entity;
 
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 
 public class ComparatorBlockEntity extends BlockEntity {
     private int outputSignal;
@@ -12,8 +13,8 @@ public class ComparatorBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         this.outputSignal = nbtCompound.getInt("OutputSignal");
     }
 

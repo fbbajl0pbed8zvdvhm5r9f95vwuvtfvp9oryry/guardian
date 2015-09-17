@@ -1,7 +1,7 @@
 package net.minecraft.entity.living.mob.ambient;
 
 import java.util.Calendar;
-import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -155,7 +155,7 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
     @Override

@@ -11,6 +11,7 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.server.GameProfileCache;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.Tickable;
 
@@ -44,8 +45,8 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         this.skullType = nbtCompound.getByte("SkullType");
         this.rotation = nbtCompound.getByte("Rot");
         if (this.skullType == 3) {

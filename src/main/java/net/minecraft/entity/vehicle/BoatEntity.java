@@ -6,6 +6,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
@@ -409,7 +410,7 @@ public class BoatEntity extends Entity {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (bl) {
             if (this.fallDistance > 3.0F) {
                 this.takeFallDamage(this.fallDistance, 1.0F);

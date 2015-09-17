@@ -11,6 +11,7 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -48,7 +49,7 @@ public abstract class BlockEntity {
         return this.world != null;
     }
 
-    public void readNbt(NbtCompound nbtCompound) {
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
         this.pos = new BlockPos(nbtCompound.getInt("x"), nbtCompound.getInt("y"), nbtCompound.getInt("z"));
     }
 
@@ -64,22 +65,28 @@ public abstract class BlockEntity {
         nbtCompound.putInt("z", this.pos.getZ());
     }
 
-    public static BlockEntity fromNbt(NbtCompound nbtCompound) {
+    public static BlockEntity fromNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
         BlockEntity blockEntity = null;
+        String string = nbtCompound.getString("id");
 
         try {
-            Class<? extends BlockEntity> class_ = ID_TO_TYPE.get(nbtCompound.getString("id"));
+            Class<? extends BlockEntity> class_ = ID_TO_TYPE.get(string);
             if (class_ != null) {
                 blockEntity = class_.newInstance();
             }
-        } catch (Exception exception) {
-            exception.printStackTrace();
+        } catch (Throwable throwable) {
+            LOGGER.error("Failed to create block entity " + string, throwable);
         }
 
         if (blockEntity != null) {
-            blockEntity.readNbt(nbtCompound);
+            try {
+                blockEntity.readNbt(minecraftServer, nbtCompound);
+            } catch (Throwable throwable2) {
+                LOGGER.error("Failed to load data for block entity " + string, throwable2);
+                blockEntity = null;
+            }
         } else {
-            LOGGER.warn("Skipping BlockEntity with id " + nbtCompound.getString("id"));
+            LOGGER.warn("Skipping BlockEntity with id " + string);
         }
 
         return blockEntity;
