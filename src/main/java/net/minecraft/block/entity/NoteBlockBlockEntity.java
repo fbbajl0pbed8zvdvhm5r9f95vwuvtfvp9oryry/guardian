@@ -3,6 +3,7 @@ package net.minecraft.block.entity;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -19,8 +20,8 @@ public class NoteBlockBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         this.note = nbtCompound.getByte("note");
         this.note = (byte)MathHelper.clamp(this.note, 0, 24);
         this.powered = nbtCompound.getBoolean("powered");

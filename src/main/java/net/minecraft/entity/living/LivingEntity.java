@@ -168,26 +168,21 @@ public abstract class LivingEntity extends Entity {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (!this.isInWater()) {
             this.checkWaterCollisions();
         }
 
         if (!this.world.isClient && this.fallDistance > 3.0F && bl) {
-            BlockState blockState = this.world.getBlockState(blockPos);
             float f = MathHelper.ceil(this.fallDistance - 3.0F);
             if (blockState.getMaterial() != Material.AIR) {
-                double e = Math.min(0.2F + f / 15.0F, 10.0F);
-                if (e > 2.5) {
-                    e = 2.5;
-                }
-
+                double e = Math.min(0.2F + f / 15.0F, 2.5);
                 int i = (int)(150.0 * e);
                 ((ServerWorld)this.world).addParticle(ParticleType.BLOCK_DUST, this.x, this.y, this.z, i, 0.0, 0.0, 0.0, 0.15F, Block.serialize(blockState));
             }
         }
 
-        super.checkFallDamage(d, bl, block, blockPos);
+        super.checkFallDamage(d, bl, blockState, blockPos);
     }
 
     public boolean canBreatheUnderwater() {
@@ -882,7 +877,7 @@ public abstract class LivingEntity extends Entity {
     public void takeFallDamage(float f, float g) {
         super.takeFallDamage(f, g);
         StatusEffectInstance statusEffectInstance = this.getEffectInstance(StatusEffects.JUMP_BOOST);
-        float h = statusEffectInstance != null ? statusEffectInstance.getAmplifier() + 1 : 0.0F;
+        float h = statusEffectInstance == null ? 0.0F : statusEffectInstance.getAmplifier() + 1;
         int i = MathHelper.ceil((f - 3.0F - h) * g);
         if (i > 0) {
             this.playSound(this.getFallSound(i), 1.0F, 1.0F);

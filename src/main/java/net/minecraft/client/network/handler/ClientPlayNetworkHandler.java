@@ -1080,7 +1080,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 || i == 6 && blockEntity instanceof BannerBlockEntity
                 || i == 7 && blockEntity instanceof StructureBlockEntity
                 || i == 8 && blockEntity instanceof EndGatewayBlockEntity) {
-                blockEntity.readNbt(blockEntityUpdateS2CPacket.getNbt());
+                blockEntity.readNbt(null, blockEntityUpdateS2CPacket.getNbt());
             }
 
             if (bl && this.minecraft.screen instanceof CommandBlockScreen) {

@@ -37,7 +37,6 @@ public class GameModeCommand extends AbstractCommand {
         WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
         PlayerEntity playerEntity = strings.length >= 2 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
         playerEntity.setGameMode(gameMode);
-        playerEntity.fallDistance = 0.0F;
         if (commandSource.getCommandSourceWorld().getGameRules().getBoolean("sendCommandFeedback")) {
             playerEntity.sendMessage(new TranslatableText("gameMode.changed"));
         }

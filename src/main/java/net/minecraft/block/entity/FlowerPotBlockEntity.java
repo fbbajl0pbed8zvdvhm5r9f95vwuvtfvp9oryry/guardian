@@ -6,6 +6,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.MinecraftServer;
 
 public class FlowerPotBlockEntity extends BlockEntity {
     private Item plant;
@@ -28,8 +29,8 @@ public class FlowerPotBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void readNbt(NbtCompound nbtCompound) {
-        super.readNbt(nbtCompound);
+    public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+        super.readNbt(minecraftServer, nbtCompound);
         if (nbtCompound.contains("Item", 8)) {
             this.plant = Item.byKey(nbtCompound.getString("Item"));
         } else {

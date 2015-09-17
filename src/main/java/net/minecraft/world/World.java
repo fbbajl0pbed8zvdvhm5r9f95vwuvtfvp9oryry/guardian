@@ -645,7 +645,7 @@ public abstract class World implements WorldView {
             BlockPos blockPos = new BlockPos(l, m, n);
             BlockState blockState = this.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if ((!bl2 || blockState.getCollisionShape(this, blockPos) != null) && block.canRayTrace(blockState, bl)) {
+            if ((!bl2 || blockState.getCollisionShape(this, blockPos) != Block.EMPTY_BLOCK_SHAPE) && block.canRayTrace(blockState, bl)) {
                 HitResult hitResult = blockState.rayTrace(this, blockPos, vec3d, vec3d2);
                 if (hitResult != null) {
                     return hitResult;
@@ -742,7 +742,7 @@ public abstract class World implements WorldView {
                 blockPos = new BlockPos(l, m, n);
                 BlockState blockState2 = this.getBlockState(blockPos);
                 Block block2 = blockState2.getBlock();
-                if (!bl2 || blockState2.getCollisionShape(this, blockPos) != null || blockState2.getMaterial() == Material.PORTAL) {
+                if (!bl2 || blockState2.getCollisionShape(this, blockPos) != Block.EMPTY_BLOCK_SHAPE || blockState2.getMaterial() == Material.PORTAL) {
                     if (block2.canRayTrace(blockState2, bl)) {
                         HitResult hitResult3 = blockState2.rayTrace(this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
@@ -2244,7 +2244,7 @@ public abstract class World implements WorldView {
     public boolean canPlace(Block block, BlockPos blockPos, boolean bl, Direction direction, Entity entity, ItemStack itemStack) {
         BlockState blockState = this.getBlockState(blockPos);
         Box box = bl ? null : block.defaultState().getCollisionShape(this, blockPos);
-        if (box != null && !this.isUnobstructed(box.move(blockPos), entity)) {
+        if (box != Block.EMPTY_BLOCK_SHAPE && !this.isUnobstructed(box.move(blockPos), entity)) {
             return false;
         } else {
             return blockState.getMaterial() == Material.DECORATION && block == Blocks.ANVIL

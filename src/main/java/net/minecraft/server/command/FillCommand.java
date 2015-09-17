@@ -148,7 +148,7 @@ public class FillCommand extends AbstractCommand {
                                     nbtCompound.putInt("x", blockPos5.getX());
                                     nbtCompound.putInt("y", blockPos5.getY());
                                     nbtCompound.putInt("z", blockPos5.getZ());
-                                    blockEntity2.readNbt(nbtCompound);
+                                    blockEntity2.readNbt(minecraftServer, nbtCompound);
                                 }
                             }
                         }

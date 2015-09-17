@@ -562,23 +562,23 @@ public abstract class Entity implements CommandSource {
                     fb = list2.get(gb).intersectY(box5, fb);
                 }
 
-                Box var80 = box5.moved(0.0, fb, 0.0);
+                Box var82 = box5.moved(0.0, fb, 0.0);
                 double ib = d;
                 int jb = 0;
 
                 for (int kb = list2.size(); jb < kb; jb++) {
-                    ib = list2.get(jb).intersectX(var80, ib);
+                    ib = list2.get(jb).intersectX(var82, ib);
                 }
 
-                Box var81 = var80.moved(ib, 0.0, 0.0);
+                Box var83 = var82.moved(ib, 0.0, 0.0);
                 double lb = f;
                 int mb = 0;
 
                 for (int nb = list2.size(); mb < nb; mb++) {
-                    lb = list2.get(mb).intersectZ(var81, lb);
+                    lb = list2.get(mb).intersectZ(var83, lb);
                 }
 
-                Box var82 = var81.moved(0.0, 0.0, lb);
+                Box var84 = var83.moved(0.0, 0.0, lb);
                 double ob = z * z + cb * cb;
                 double pb = ib * ib + lb * lb;
                 if (ob > pb) {
@@ -590,7 +590,7 @@ public abstract class Entity implements CommandSource {
                     d = ib;
                     f = lb;
                     e = -fb;
-                    this.setShape(var82);
+                    this.setShape(var84);
                 }
 
                 int qb = 0;
@@ -620,16 +620,17 @@ public abstract class Entity implements CommandSource {
             int ub = MathHelper.floor(this.z);
             BlockPos blockPos = new BlockPos(p, tb, ub);
             BlockState blockState = this.world.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             if (blockState.getMaterial() == Material.AIR) {
-                Block block2 = this.world.getBlockState(blockPos.down()).getBlock();
-                if (block2 instanceof FenceBlock || block2 instanceof WallBlock || block2 instanceof FenceGateBlock) {
-                    block = block2;
-                    blockPos = blockPos.down();
+                BlockPos blockPos2 = blockPos.down();
+                BlockState blockState2 = this.world.getBlockState(blockPos2);
+                Block block = blockState2.getBlock();
+                if (block instanceof FenceBlock || block instanceof WallBlock || block instanceof FenceGateBlock) {
+                    blockState = blockState2;
+                    blockPos = blockPos2;
                 }
             }
 
-            this.checkFallDamage(e, this.onGround, block, blockPos);
+            this.checkFallDamage(e, this.onGround, blockState, blockPos);
             if (j != d) {
                 this.velocityX = 0.0;
             }
@@ -638,20 +639,21 @@ public abstract class Entity implements CommandSource {
                 this.velocityZ = 0.0;
             }
 
+            Block block2 = blockState.getBlock();
             if (k != e) {
-                block.beforeCollision(this.world, this);
+                block2.beforeCollision(this.world, this);
             }
 
             if (this.makesSteps() && !bl && this.vehicle == null) {
                 double vb = this.x - g;
                 double wb = this.y - h;
                 double xb = this.z - i;
-                if (block != Blocks.LADDER) {
+                if (block2 != Blocks.LADDER) {
                     wb = 0.0;
                 }
 
-                if (block != null && this.onGround) {
-                    block.onSteppedOn(this.world, blockPos, this);
+                if (block2 != null && this.onGround) {
+                    block2.onSteppedOn(this.world, blockPos, this);
                 }
 
                 this.walkDistance = (float)(this.walkDistance + MathHelper.sqrt(vb * vb + xb * xb) * 0.6);
@@ -670,7 +672,7 @@ public abstract class Entity implements CommandSource {
                         this.playSound(this.getSwimSound(), yb, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                     }
 
-                    this.playStepSound(blockPos, block);
+                    this.playStepSound(blockPos, block2);
                 }
             }
 
@@ -774,17 +776,13 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
         if (bl) {
             if (this.fallDistance > 0.0F) {
-                if (block != null) {
-                    block.onFallenOn(this.world, blockPos, this, this.fallDistance);
-                } else {
-                    this.takeFallDamage(this.fallDistance, 1.0F);
-                }
-
-                this.fallDistance = 0.0F;
+                blockState.getBlock().onFallenOn(this.world, blockPos, this, this.fallDistance);
             }
+
+            this.fallDistance = 0.0F;
         } else if (d < 0.0) {
             this.fallDistance = (float)(this.fallDistance - d);
         }
@@ -1657,59 +1655,48 @@ public abstract class Entity implements CommandSource {
         double h = e - blockPos.getY();
         double i = f - blockPos.getZ();
         List<Box> list = this.world.getBlockCollisions(this.getShape());
-        if (!list.isEmpty()) {
-            int j = 3;
-            double k = 9999.0;
-            if (!this.world.isFullCube(blockPos.west()) && g < k) {
-                k = g;
-                j = 0;
-            }
-
-            if (!this.world.isFullCube(blockPos.east()) && 1.0 - g < k) {
-                k = 1.0 - g;
-                j = 1;
-            }
-
-            if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < k) {
-                k = 1.0 - h;
-                j = 3;
-            }
-
-            if (!this.world.isFullCube(blockPos.north()) && i < k) {
-                k = i;
-                j = 4;
-            }
-
-            if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < k) {
-                k = 1.0 - i;
-                j = 5;
-            }
-
-            float l = this.random.nextFloat() * 0.2F + 0.1F;
-            if (j == 0) {
-                this.velocityX = -l;
-            }
-
-            if (j == 1) {
-                this.velocityX = l;
-            }
-
-            if (j == 3) {
-                this.velocityY = l;
-            }
-
-            if (j == 4) {
-                this.velocityZ = -l;
-            }
-
-            if (j == 5) {
-                this.velocityZ = l;
-            }
-
-            return true;
-        } else {
+        if (list.isEmpty()) {
             return false;
         }
+
+        Direction direction = Direction.UP;
+        double j = Double.MAX_VALUE;
+        if (!this.world.isFullCube(blockPos.west()) && g < j) {
+            j = g;
+            direction = Direction.WEST;
+        }
+
+        if (!this.world.isFullCube(blockPos.east()) && 1.0 - g < j) {
+            j = 1.0 - g;
+            direction = Direction.EAST;
+        }
+
+        if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < j) {
+            j = 1.0 - h;
+            direction = Direction.UP;
+        }
+
+        if (!this.world.isFullCube(blockPos.north()) && i < j) {
+            j = i;
+            direction = Direction.NORTH;
+        }
+
+        if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < j) {
+            j = 1.0 - i;
+            direction = Direction.SOUTH;
+        }
+
+        float k = this.random.nextFloat() * 0.2F + 0.1F;
+        float l = direction.getAxisDirection().getOffset();
+        if (direction.getAxis() == Direction.Axis.X) {
+            this.velocityX += l * k;
+        } else if (direction.getAxis() == Direction.Axis.Y) {
+            this.velocityY += l * k;
+        } else if (direction.getAxis() == Direction.Axis.Z) {
+            this.velocityZ += l * k;
+        }
+
+        return true;
     }
 
     public void onCobwebCollision() {

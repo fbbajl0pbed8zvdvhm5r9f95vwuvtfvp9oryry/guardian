@@ -35,7 +35,6 @@ public class DefaultGameModeCommand extends GameModeCommand {
         if (minecraftServer.shouldForceGameMode()) {
             for (ServerPlayerEntity serverPlayerEntity : minecraftServer.getPlayerManager().getAll()) {
                 serverPlayerEntity.setGameMode(gameMode);
-                serverPlayerEntity.fallDistance = 0.0F;
             }
         }
     }

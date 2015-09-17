@@ -66,7 +66,7 @@ public class BlockDataCommand extends AbstractCommand {
             throw new CommandException("commands.blockdata.failed", nbtCompound.toString());
         }
 
-        blockEntity.readNbt(nbtCompound);
+        blockEntity.readNbt(minecraftServer, nbtCompound);
         blockEntity.markDirty();
         world.notifyBlockChanged(blockPos);
         commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);

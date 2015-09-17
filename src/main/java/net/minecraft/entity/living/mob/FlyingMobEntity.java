@@ -1,6 +1,6 @@
 package net.minecraft.entity.living.mob;
 
-import net.minecraft.block.Block;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -15,7 +15,7 @@ public abstract class FlyingMobEntity extends MobEntity {
     }
 
     @Override
-    protected void checkFallDamage(double d, boolean bl, Block block, BlockPos blockPos) {
+    protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
     @Override

@@ -14,6 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -144,8 +145,8 @@ public class JukeboxBlock extends BlockWithBlockEntity {
         private ItemStack record;
 
         @Override
-        public void readNbt(NbtCompound nbtCompound) {
-            super.readNbt(nbtCompound);
+        public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
+            super.readNbt(minecraftServer, nbtCompound);
             if (nbtCompound.contains("RecordItem", 10)) {
                 this.setRecord(ItemStack.fromNbt(nbtCompound.getCompound("RecordItem")));
             } else if (nbtCompound.getInt("Record") > 0) {
