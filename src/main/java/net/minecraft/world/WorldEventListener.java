@@ -1,11 +1,12 @@
 package net.minecraft.world;
 
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 
 public interface WorldEventListener {
-    void notifyBlockChanged(BlockPos blockPos);
+    void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i);
 
     void notifyLightChanged(BlockPos blockPos);
 

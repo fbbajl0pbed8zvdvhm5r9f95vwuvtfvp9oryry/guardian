@@ -1,5 +1,6 @@
 package net.minecraft.server.world;
 
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.network.packet.s2c.play.BlockMiningProgressS2CPacket;
@@ -61,7 +62,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void notifyBlockChanged(BlockPos blockPos) {
+    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
         this.world.getChunkMap().onBlockChanged(blockPos);
     }
 

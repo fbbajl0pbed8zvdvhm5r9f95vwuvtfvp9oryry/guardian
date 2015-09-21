@@ -61,7 +61,7 @@ public class ChunkCompileTask {
 
         try {
             if (this.type == ChunkCompileTask.Type.REBUILD_CHUNK && this.status != ChunkCompileTask.Status.DONE) {
-                this.chunk.setDirty(true);
+                this.chunk.setDirty(false);
             }
 
             this.cancelled = true;

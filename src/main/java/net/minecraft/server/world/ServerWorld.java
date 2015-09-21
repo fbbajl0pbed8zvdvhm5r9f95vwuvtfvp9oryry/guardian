@@ -520,6 +520,51 @@ public class ServerWorld extends World implements BlockableEventLoop {
         super.tickEntities();
     }
 
+    @Override
+    protected void tickPlayers() {
+        super.tickPlayers();
+        this.profiler.swap("players");
+
+        for (int i = 0; i < this.players.size(); i++) {
+            Entity entity = this.players.get(i);
+            if (entity.vehicle != null) {
+                if (!entity.vehicle.removed && entity.vehicle.rider == entity) {
+                    continue;
+                }
+
+                entity.vehicle.rider = null;
+                entity.vehicle = null;
+            }
+
+            this.profiler.push("tick");
+            if (!entity.removed) {
+                try {
+                    this.tickEntity(entity);
+                } catch (Throwable throwable) {
+                    CrashReport crashReport = CrashReport.of(throwable, "Ticking player");
+                    CrashReportCategory crashReportCategory = crashReport.addCategory("Player being ticked");
+                    entity.populateCrashReport(crashReportCategory);
+                    throw new CrashException(crashReport);
+                }
+            }
+
+            this.profiler.pop();
+            this.profiler.push("remove");
+            if (entity.removed) {
+                int j = entity.chunkX;
+                int k = entity.chunkZ;
+                if (entity.inChunk && this.isChunkLoadedAt(j, k, true)) {
+                    this.getChunkAt(j, k).removeEntity(entity);
+                }
+
+                this.entities.remove(entity);
+                this.notifyEntityRemoved(entity);
+            }
+
+            this.profiler.pop();
+        }
+    }
+
     public void resetIdleTimeout() {
         this.idleTimeout = 0;
     }
@@ -825,7 +870,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     @Override
     public boolean addEntity(Entity entity) {
-        return !this.canAddEntity(entity) ? false : super.addEntity(entity);
+        return this.canAddEntity(entity) ? super.addEntity(entity) : false;
     }
 
     @Override
@@ -848,8 +893,15 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (this.entitiesByUuid.containsKey(uUID)) {
             Entity entity2 = this.entitiesByUuid.get(uUID);
             if (this.entitiesToRemove.contains(entity2)) {
-                LOGGER.warn("Tried to add entity " + Entities.getKey(entity) + " with pending removal and duplicate UUID " + uUID.toString());
+                LOGGER.warn("Tried to add entity " + Entities.getKey(entity2) + " with pending removal and duplicate UUID " + uUID.toString());
                 this.entitiesToRemove.remove(entity2);
+            } else {
+                if (!(entity instanceof PlayerEntity)) {
+                    LOGGER.warn("Keeping entity " + Entities.getKey(entity2) + " that already exists with UUID " + uUID.toString());
+                    return false;
+                }
+
+                LOGGER.warn("Force-added player with duplicate UUID " + uUID.toString());
             }
 
             this.removeEntityNow(entity2);

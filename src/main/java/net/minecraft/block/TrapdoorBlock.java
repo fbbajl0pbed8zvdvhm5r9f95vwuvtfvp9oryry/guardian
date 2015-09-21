@@ -125,6 +125,9 @@ public class TrapdoorBlock extends Block {
         if (direction.getAxis().isHorizontal()) {
             blockState = blockState.set(FACING, direction).set(OPEN, false);
             blockState = blockState.set(HALF, g > 0.5F ? TrapdoorBlock.Half.TOP : TrapdoorBlock.Half.BOTTOM);
+        } else {
+            blockState = blockState.set(FACING, livingEntity.getHorizontalFacing().getOpposite()).set(OPEN, false);
+            blockState = blockState.set(HALF, direction == Direction.UP ? TrapdoorBlock.Half.BOTTOM : TrapdoorBlock.Half.TOP);
         }
 
         return blockState;

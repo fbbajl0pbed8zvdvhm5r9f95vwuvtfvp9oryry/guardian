@@ -45,7 +45,7 @@ public class SnowLayerItem extends BlockItem {
                 if (i <= 7) {
                     BlockState blockState2 = blockState.set(SnowLayerBlock.LAYERS, i + 1);
                     Box box = blockState2.getCollisionShape(world, blockPos2);
-                    if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos2)) && world.setBlockState(blockPos2, blockState2, 2)) {
+                    if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos2)) && world.setBlockState(blockPos2, blockState2, 10)) {
                         world.playSound(
                             blockPos2.getX() + 0.5F,
                             blockPos2.getY() + 0.5F,

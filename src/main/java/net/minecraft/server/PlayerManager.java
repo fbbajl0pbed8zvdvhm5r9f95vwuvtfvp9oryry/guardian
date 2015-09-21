@@ -867,6 +867,7 @@ public abstract class PlayerManager {
             for (ServerWorld serverWorld : this.server.worlds) {
                 if (serverWorld != null) {
                     serverWorld.getChunkMap().updateViewDistance(i);
+                    serverWorld.getEntityMap().updateViewDistance(i);
                 }
             }
         }

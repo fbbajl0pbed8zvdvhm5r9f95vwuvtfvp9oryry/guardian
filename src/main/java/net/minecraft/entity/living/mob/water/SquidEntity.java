@@ -30,7 +30,7 @@ public class SquidEntity extends WaterMobEntity {
 
     public SquidEntity(World world) {
         super(world);
-        this.setSize(0.95F, 0.95F);
+        this.setSize(0.8F, 0.8F);
         this.random.setSeed(1 + this.getNetworkId());
         this.tentacleSpeed = 1.0F / (this.random.nextFloat() + 1.0F) * 0.2F;
     }

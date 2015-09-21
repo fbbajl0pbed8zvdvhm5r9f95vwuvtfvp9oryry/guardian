@@ -149,7 +149,8 @@ public class StructureBlockEntity extends BlockEntity {
                         structureBox.maxX - structureBox.minX - 1, structureBox.maxY - structureBox.minY - 1, structureBox.maxZ - structureBox.minZ - 1
                     );
                     this.markDirty();
-                    this.world.notifyBlockChanged(blockPos);
+                    BlockState blockState = this.world.getBlockState(blockPos);
+                    this.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
                     return true;
                 } else {
                     return false;

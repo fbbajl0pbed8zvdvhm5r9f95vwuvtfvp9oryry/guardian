@@ -252,16 +252,8 @@ public abstract class Entity implements CommandSource {
             float h = this.width;
             this.width = f;
             this.height = g;
-            this.setShape(
-                new Box(
-                    this.getShape().minX,
-                    this.getShape().minY,
-                    this.getShape().minZ,
-                    this.getShape().minX + this.width,
-                    this.getShape().minY + this.height,
-                    this.getShape().minZ + this.width
-                )
-            );
+            Box box = this.getShape();
+            this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.width, box.minY + this.height, box.minZ + this.width));
             if (this.width > h && !this.firstTick && !this.world.isClient) {
                 this.move(h - this.width, 0.0, h - this.width);
             }
@@ -1972,6 +1964,10 @@ public abstract class Entity implements CommandSource {
 
     public Direction getHorizontalFacing() {
         return Direction.byIdHorizontal(MathHelper.floor(this.yaw * 4.0F / 360.0F + 0.5) & 3);
+    }
+
+    public Direction getMovementDirection() {
+        return this.getHorizontalFacing();
     }
 
     protected HoverEvent getHoverEvent() {

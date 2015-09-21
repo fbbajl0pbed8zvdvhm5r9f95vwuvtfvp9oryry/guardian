@@ -35,7 +35,7 @@ public class FlintAndSteelItem extends Item {
 
         if (world.getBlockState(blockPos).getMaterial() == Material.AIR) {
             world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "fire.ignite", 1.0F, random.nextFloat() * 0.4F + 0.8F);
-            world.setBlockState(blockPos, Blocks.FIRE.defaultState());
+            world.setBlockState(blockPos, Blocks.FIRE.defaultState(), 11);
         }
 
         itemStack.takeDamageAndBreak(1, playerEntity);

@@ -48,7 +48,7 @@ public class IronGolemEntity extends GolemEntity {
 
     public IronGolemEntity(World world) {
         super(world);
-        this.setSize(1.4F, 2.9F);
+        this.setSize(1.4F, 2.7F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 

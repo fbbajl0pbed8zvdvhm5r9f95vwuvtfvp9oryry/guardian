@@ -75,6 +75,7 @@ public class TrackedEntity {
     private static final Logger LOGGER = LogManager.getLogger();
     private Entity entity;
     private int trackingRange;
+    private int viewDistance;
     private int updateInterval;
     private int lastX;
     private int lastY;
@@ -98,10 +99,11 @@ public class TrackedEntity {
     public boolean moved;
     private Set<ServerPlayerEntity> players = Sets.newHashSet();
 
-    public TrackedEntity(Entity entity, int i, int j, boolean bl) {
+    public TrackedEntity(Entity entity, int i, int j, int k, boolean bl) {
         this.entity = entity;
         this.trackingRange = i;
-        this.updateInterval = j;
+        this.viewDistance = j;
+        this.updateInterval = k;
         this.syncVelocity = bl;
         this.lastX = MathHelper.floor(entity.x * 32.0);
         this.lastY = MathHelper.floor(entity.y * 32.0);
@@ -195,6 +197,7 @@ public class TrackedEntity {
                     } else {
                         this.onGround = this.entity.onGround;
                         this.ticksWithoutVehicle = 0;
+                        this.onEntityTeleported();
                         packet2 = new EntityTeleportS2CPacket(this.entity.getNetworkId(), i, j, k, (byte)l, (byte)m, this.entity.onGround);
                     }
                 }
@@ -371,6 +374,7 @@ public class TrackedEntity {
                     }
 
                     this.entity.startTrackedBy(serverPlayerEntity);
+                    serverPlayerEntity.cancelRemoveEntity(this.entity);
                 }
             } else if (this.players.contains(serverPlayerEntity)) {
                 this.players.remove(serverPlayerEntity);
@@ -383,11 +387,8 @@ public class TrackedEntity {
     public boolean broadcastTo(ServerPlayerEntity serverPlayerEntity) {
         double d = serverPlayerEntity.x - this.lastX / 32;
         double e = serverPlayerEntity.z - this.lastZ / 32;
-        return d >= -this.trackingRange
-            && d <= this.trackingRange
-            && e >= -this.trackingRange
-            && e <= this.trackingRange
-            && this.entity.broadcastTo(serverPlayerEntity);
+        int i = Math.min(this.trackingRange, this.viewDistance);
+        return d >= -i && d <= i && e >= -i && e <= i && this.entity.broadcastTo(serverPlayerEntity);
     }
 
     private boolean isInViewOfPlayer(ServerPlayerEntity serverPlayerEntity) {
@@ -547,6 +548,14 @@ public class TrackedEntity {
 
     public Entity getEntity() {
         return this.entity;
+    }
+
+    public void setViewDistance(int i) {
+        this.viewDistance = i;
+    }
+
+    public void onEntityTeleported() {
+        this.initialized = false;
     }
 }
 

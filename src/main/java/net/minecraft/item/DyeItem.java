@@ -70,7 +70,7 @@ public class DyeItem extends Item {
                     blockPos = blockPos.offset(direction);
                     if (world.isAir(blockPos)) {
                         BlockState blockState2 = Blocks.COCOA.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
-                        world.setBlockState(blockPos, blockState2, 2);
+                        world.setBlockState(blockPos, blockState2, 10);
                         if (!playerEntity.abilities.creativeMode) {
                             itemStack.size--;
                         }

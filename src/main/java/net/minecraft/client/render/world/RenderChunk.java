@@ -47,6 +47,7 @@ public class RenderChunk {
     private int lastFrame = -1;
     private boolean dirty = true;
     private EnumMap<Direction, BlockPos> relativeOrigins = Maps.newEnumMap(Direction.class);
+    private boolean playerChanged = false;
 
     public RenderChunk(World world, WorldRenderer worldRenderer, BlockPos blockPos, int i) {
         this.world = world;
@@ -295,11 +296,21 @@ public class RenderChunk {
     }
 
     public void setDirty(boolean bl) {
-        this.dirty = bl;
+        this.dirty = true;
+        this.playerChanged = bl;
+    }
+
+    public void setNotDirty() {
+        this.dirty = false;
+        this.playerChanged = false;
     }
 
     public boolean isDirty() {
         return this.dirty;
+    }
+
+    public boolean isDirtyFromPlayer() {
+        return this.dirty && this.playerChanged;
     }
 
     public BlockPos getRelativeOrigin(Direction direction) {

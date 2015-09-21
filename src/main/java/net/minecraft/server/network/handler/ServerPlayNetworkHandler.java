@@ -934,6 +934,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
         BlockPos blockPos = signUpdateC2SPacket.getPos();
         if (serverWorld.isChunkLoaded(blockPos)) {
+            BlockState blockState = serverWorld.getBlockState(blockPos);
             BlockEntity blockEntity = serverWorld.getBlockEntity(blockPos);
             if (!(blockEntity instanceof SignBlockEntity)) {
                 return;
@@ -952,7 +953,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
 
             signBlockEntity.markDirty();
-            serverWorld.notifyBlockChanged(blockPos);
+            serverWorld.notifyBlockChanged(blockPos, blockState, blockState, 3);
         }
     }
 
@@ -1162,8 +1163,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             break;
                         }
                         case AUTO:
-                            BlockState var124 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, var124.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
+                            BlockState var125 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, var125.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case REDSTONE: {
                             BlockState blockState = Blocks.COMMAND_BLOCK.defaultState();
@@ -1227,6 +1228,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             try {
                 if (this.player.canUseCommand(4, "") && this.player.abilities.creativeMode) {
                     BlockPos blockPos2 = new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt());
+                    BlockState blockState2 = this.player.world.getBlockState(blockPos2);
                     BlockEntity blockEntity3 = this.player.world.getBlockEntity(blockPos2);
                     if (blockEntity3 instanceof StructureBlockEntity) {
                         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity3;
@@ -1259,7 +1261,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         }
 
                         structureBlockEntity.markDirty();
-                        this.player.world.notifyBlockChanged(blockPos2);
+                        this.player.world.notifyBlockChanged(blockPos2, blockState2, blockState2, 3);
                     }
                 }
             } catch (Exception exception7) {

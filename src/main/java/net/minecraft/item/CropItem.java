@@ -34,7 +34,7 @@ public class CropItem extends FoodItem {
             && playerEntity.canUseItemOn(blockPos.offset(direction), direction, itemStack)
             && world.getBlockState(blockPos).getBlock() == this.soil
             && world.isAir(blockPos.up())) {
-            world.setBlockState(blockPos.up(), this.plant.defaultState());
+            world.setBlockState(blockPos.up(), this.plant.defaultState(), 11);
             itemStack.size--;
             return InteractionResult.SUCCESS;
         } else {

@@ -204,6 +204,44 @@ public abstract class PlayerEntity extends LivingEntity {
             this.extinguish();
         }
 
+        this.updateCapeAngles();
+        if (this.vehicle == null) {
+            this.minecartTravelStartPos = null;
+        }
+
+        if (!this.world.isClient) {
+            this.hungerManager.tick(this);
+            this.incrementStat(Stats.MINUTES_PLAYED);
+            if (this.isAlive()) {
+                this.incrementStat(Stats.TIME_SINCE_DEATH);
+            }
+
+            if (this.isSneaking()) {
+                this.incrementStat(Stats.SNEAK_TIME);
+            }
+        }
+
+        int i = 29999999;
+        double d = MathHelper.clamp(this.x, -2.9999999E7, 2.9999999E7);
+        double e = MathHelper.clamp(this.z, -2.9999999E7, 2.9999999E7);
+        if (d != this.x || e != this.z) {
+            this.setPosition(d, this.y, e);
+        }
+
+        this.lastAttackedTicks++;
+        ItemStack itemStack = this.getItemInMainHand();
+        if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
+            if (!ItemStack.matchesItemIgnoreDamage(this.lastItemInMainHand, itemStack)) {
+                this.resetLastAttackedTicks();
+            }
+
+            this.lastItemInMainHand = itemStack == null ? null : itemStack.copy();
+        }
+
+        this.itemCooldownManager.update();
+    }
+
+    private void updateCapeAngles() {
         this.lastCapeX = this.capeX;
         this.lastCapeY = this.capeY;
         this.lastCapeZ = this.capeZ;
@@ -238,40 +276,6 @@ public abstract class PlayerEntity extends LivingEntity {
         this.capeX += d * 0.25;
         this.capeZ += f * 0.25;
         this.capeY += e * 0.25;
-        if (this.vehicle == null) {
-            this.minecartTravelStartPos = null;
-        }
-
-        if (!this.world.isClient) {
-            this.hungerManager.tick(this);
-            this.incrementStat(Stats.MINUTES_PLAYED);
-            if (this.isAlive()) {
-                this.incrementStat(Stats.TIME_SINCE_DEATH);
-            }
-
-            if (this.isSneaking()) {
-                this.incrementStat(Stats.SNEAK_TIME);
-            }
-        }
-
-        int i = 29999999;
-        double h = MathHelper.clamp(this.x, -2.9999999E7, 2.9999999E7);
-        double j = MathHelper.clamp(this.z, -2.9999999E7, 2.9999999E7);
-        if (h != this.x || j != this.z) {
-            this.setPosition(h, this.y, j);
-        }
-
-        this.lastAttackedTicks++;
-        ItemStack itemStack = this.getItemInMainHand();
-        if (!ItemStack.matches(this.lastItemInMainHand, itemStack)) {
-            if (!ItemStack.matchesItemIgnoreDamage(this.lastItemInMainHand, itemStack)) {
-                this.resetLastAttackedTicks();
-            }
-
-            this.lastItemInMainHand = itemStack == null ? null : itemStack.copy();
-        }
-
-        this.itemCooldownManager.update();
     }
 
     @Override
@@ -667,7 +671,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 129);
+        nbtCompound.putInt("DataVersion", 130);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

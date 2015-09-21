@@ -115,7 +115,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
     ) {
         if (blockState.get(OPEN)) {
             blockState = blockState.set(OPEN, false);
-            world.setBlockState(blockPos, blockState, 2);
+            world.setBlockState(blockPos, blockState, 10);
         } else {
             Direction direction2 = Direction.byRotation(playerEntity.yaw);
             if (blockState.get(FACING) == direction2.getOpposite()) {
@@ -123,7 +123,7 @@ public class FenceGateBlock extends HorizontalFacingBlock {
             }
 
             blockState = blockState.set(OPEN, true);
-            world.setBlockState(blockPos, blockState, 2);
+            world.setBlockState(blockPos, blockState, 10);
         }
 
         world.doEvent(playerEntity, blockState.get(OPEN) ? 1003 : 1006, blockPos, 0);

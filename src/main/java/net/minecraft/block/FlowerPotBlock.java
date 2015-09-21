@@ -106,7 +106,7 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
             flowerPotBlockEntity.setPlant(itemStack.getItem(), itemStack.getMetadata());
             flowerPotBlockEntity.markDirty();
-            world.notifyBlockChanged(blockPos);
+            world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             playerEntity.incrementStat(Stats.FLOWERS_POTTED);
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;

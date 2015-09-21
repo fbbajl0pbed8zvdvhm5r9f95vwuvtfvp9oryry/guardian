@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -52,10 +53,13 @@ public class CloudParticle extends Particle {
         this.velocityY *= 0.96F;
         this.velocityZ *= 0.96F;
         PlayerEntity playerEntity = this.world.getNearestPlayer(this.x, this.y, this.z, 2.0);
-        if (playerEntity != null && this.y > playerEntity.getShape().minY) {
-            this.y = this.y + (playerEntity.getShape().minY - this.y) * 0.2;
-            this.velocityY = this.velocityY + (playerEntity.velocityY - this.velocityY) * 0.2;
-            this.setPos(this.x, this.y, this.z);
+        if (playerEntity != null) {
+            Box box = playerEntity.getShape();
+            if (this.y > box.minY) {
+                this.y = this.y + (box.minY - this.y) * 0.2;
+                this.velocityY = this.velocityY + (playerEntity.velocityY - this.velocityY) * 0.2;
+                this.setPos(this.x, this.y, this.z);
+            }
         }
 
         if (this.onGround) {

@@ -305,7 +305,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public VillagerEntity(World world, int i) {
         super(world);
         this.setProfession(i);
-        this.setSize(0.6F, 1.8F);
+        this.setSize(0.6F, 1.95F);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.setCanPickupLoot(true);
@@ -746,12 +746,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
     @Override
     public float getEyeHeight() {
-        float f = 1.62F;
-        if (this.isBaby()) {
-            f = (float)(f - 0.81);
-        }
-
-        return f;
+        return this.isBaby() ? 0.81F : 1.62F;
     }
 
     @Environment(EnvType.CLIENT)

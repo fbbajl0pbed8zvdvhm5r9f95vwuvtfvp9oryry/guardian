@@ -128,16 +128,12 @@ public class EntityMap {
     }
 
     public void startTracking(Entity entity, int i, final int j, boolean bl) {
-        if (i > this.viewDistance) {
-            i = this.viewDistance;
-        }
-
         try {
             if (this.entitiesById.containsKey(entity.getNetworkId())) {
                 throw new IllegalStateException("Entity is already tracked!");
             }
 
-            TrackedEntity trackedEntity = new TrackedEntity(entity, i, j, bl);
+            TrackedEntity trackedEntity = new TrackedEntity(entity, i, this.viewDistance, j, bl);
             this.entities.add(trackedEntity);
             this.entitiesById.put(entity.getNetworkId(), trackedEntity);
             trackedEntity.updatePlayers(this.world.players);
@@ -242,6 +238,14 @@ public class EntityMap {
             if (entity != serverPlayerEntity && entity.chunkX == worldChunk.chunkX && entity.chunkZ == worldChunk.chunkZ) {
                 trackedEntity.updatePlayer(serverPlayerEntity);
             }
+        }
+    }
+
+    public void updateViewDistance(int i) {
+        this.viewDistance = (i - 1) * 16;
+
+        for (TrackedEntity trackedEntity : this.entities) {
+            trackedEntity.setViewDistance(this.viewDistance);
         }
     }
 }

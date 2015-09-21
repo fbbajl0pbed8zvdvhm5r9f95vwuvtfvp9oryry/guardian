@@ -52,6 +52,7 @@ import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -150,8 +151,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
 
         if (this.isCamera()) {
+            Box box = this.getShape();
             double d = this.x - this.sentX;
-            double e = this.getShape().minY - this.sentY;
+            double e = box.minY - this.sentY;
             double f = this.z - this.sentZ;
             double g = this.yaw - this.sentYaw;
             double h = this.pitch - this.sentPitch;
@@ -159,10 +161,9 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             boolean bl4 = g != 0.0 || h != 0.0;
             if (this.vehicle == null) {
                 if (bl3 && bl4) {
-                    this.networkHandler
-                        .sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, this.getShape().minY, this.z, this.yaw, this.pitch, this.onGround));
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, box.minY, this.z, this.yaw, this.pitch, this.onGround));
                 } else if (bl3) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, this.getShape().minY, this.z, this.onGround));
+                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, box.minY, this.z, this.onGround));
                 } else if (bl4) {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
                 } else {
@@ -177,7 +178,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.ticksSinceSentPosition++;
             if (bl3) {
                 this.sentX = this.x;
-                this.sentY = this.getShape().minY;
+                this.sentY = box.minY;
                 this.sentZ = this.z;
                 this.ticksSinceSentPosition = 0;
             }
@@ -621,10 +622,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             this.doubleTapSprintTime = 0;
         }
 
-        this.pushAwayFrom(this.x - this.width * 0.35, this.getShape().minY + 0.5, this.z + this.width * 0.35);
-        this.pushAwayFrom(this.x - this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z - this.width * 0.35);
-        this.pushAwayFrom(this.x + this.width * 0.35, this.getShape().minY + 0.5, this.z + this.width * 0.35);
+        Box box = this.getShape();
+        this.pushAwayFrom(this.x - this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
+        this.pushAwayFrom(this.x - this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z - this.width * 0.35);
+        this.pushAwayFrom(this.x + this.width * 0.35, box.minY + 0.5, this.z + this.width * 0.35);
         boolean bl4 = this.getHungerManager().getFoodLevel() > 6.0F || this.abilities.canFly;
         if (this.onGround
             && !bl2

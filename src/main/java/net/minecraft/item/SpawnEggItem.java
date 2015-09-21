@@ -83,7 +83,7 @@ public class SpawnEggItem extends Item {
                 MobSpawner mobSpawner = ((MobSpawnerBlockEntity)blockEntity).getSpawner();
                 mobSpawner.setType(readTypeFromNbt(itemStack));
                 blockEntity.markDirty();
-                world.notifyBlockChanged(blockPos);
+                world.notifyBlockChanged(blockPos, blockState, blockState, 3);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.size--;
                 }

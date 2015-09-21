@@ -65,7 +65,7 @@ public class SkullItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        world.setBlockState(blockPos, Blocks.SKULL.defaultState().set(SkullBlock.FACING, direction), 3);
+        world.setBlockState(blockPos, Blocks.SKULL.defaultState().set(SkullBlock.FACING, direction), 11);
         int i = 0;
         if (direction == Direction.UP) {
             i = MathHelper.floor(playerEntity.yaw * 16.0F / 360.0F + 0.5) & 15;

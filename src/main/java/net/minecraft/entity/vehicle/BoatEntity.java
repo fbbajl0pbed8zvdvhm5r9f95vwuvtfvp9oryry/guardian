@@ -22,6 +22,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -142,6 +143,59 @@ public class BoatEntity extends Entity {
     }
 
     @Override
+    public Direction getMovementDirection() {
+        return this.getHorizontalFacing().clockwiseY();
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
+        if (bl && this.rider != null) {
+            this.lastX = this.x = d;
+            this.lastY = this.y = e;
+            this.lastZ = this.z = f;
+            this.yaw = g;
+            this.pitch = h;
+            this.lerpSteps = 0;
+            this.setPosition(d, e, f);
+            this.velocityX = this.lerpVelocityX = 0.0;
+            this.velocityY = this.lerpVelocityY = 0.0;
+            this.velocityZ = this.lerpVelocityZ = 0.0;
+        } else {
+            if (this.empty) {
+                this.lerpSteps = i + 5;
+            } else {
+                double j = d - this.x;
+                double k = e - this.y;
+                double l = f - this.z;
+                double m = j * j + k * k + l * l;
+                if (!(m > 1.0)) {
+                    return;
+                }
+
+                this.lerpSteps = 3;
+            }
+
+            this.lerpX = d;
+            this.lerpY = e;
+            this.lerpZ = f;
+            this.lerpYaw = g;
+            this.lerpPitch = h;
+            this.velocityX = this.lerpVelocityX;
+            this.velocityY = this.lerpVelocityY;
+            this.velocityZ = this.lerpVelocityZ;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void lerpVelocity(double d, double e, double f) {
+        this.lerpVelocityX = this.velocityX = d;
+        this.lerpVelocityY = this.velocityY = e;
+        this.lerpVelocityZ = this.velocityZ = f;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.getDamagedTimer() > 0) {
@@ -159,10 +213,11 @@ public class BoatEntity extends Entity {
         double d = 0.0;
 
         for (int j = 0; j < i; j++) {
-            double e = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (j + 0) / i - 0.125;
-            double f = this.getShape().minY + (this.getShape().maxY - this.getShape().minY) * (j + 1) / i - 0.125;
-            Box box = new Box(this.getShape().minX, e, this.getShape().minZ, this.getShape().maxX, f, this.getShape().maxZ);
-            if (this.world.containsLiquid(box, Material.WATER)) {
+            Box box = this.getShape();
+            double e = box.minY + (box.maxY - box.minY) * (j + 0) / i - 0.125;
+            double f = box.minY + (box.maxY - box.minY) * (j + 1) / i - 0.125;
+            Box box2 = new Box(box.minX, e, box.minZ, box.maxX, f, box.maxZ);
+            if (this.world.containsLiquid(box2, Material.WATER)) {
                 d += 1.0 / i;
             }
         }
@@ -329,54 +384,6 @@ public class BoatEntity extends Entity {
                 }
             }
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
-        if (bl && this.rider != null) {
-            this.lastX = this.x = d;
-            this.lastY = this.y = e;
-            this.lastZ = this.z = f;
-            this.yaw = g;
-            this.pitch = h;
-            this.lerpSteps = 0;
-            this.setPosition(d, e, f);
-            this.velocityX = this.lerpVelocityX = 0.0;
-            this.velocityY = this.lerpVelocityY = 0.0;
-            this.velocityZ = this.lerpVelocityZ = 0.0;
-        } else {
-            if (this.empty) {
-                this.lerpSteps = i + 5;
-            } else {
-                double j = d - this.x;
-                double k = e - this.y;
-                double l = f - this.z;
-                double m = j * j + k * k + l * l;
-                if (!(m > 1.0)) {
-                    return;
-                }
-
-                this.lerpSteps = 3;
-            }
-
-            this.lerpX = d;
-            this.lerpY = e;
-            this.lerpZ = f;
-            this.lerpYaw = g;
-            this.lerpPitch = h;
-            this.velocityX = this.lerpVelocityX;
-            this.velocityY = this.lerpVelocityY;
-            this.velocityZ = this.lerpVelocityZ;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public void lerpVelocity(double d, double e, double f) {
-        this.lerpVelocityX = this.velocityX = d;
-        this.lerpVelocityY = this.velocityY = e;
-        this.lerpVelocityZ = this.velocityZ = f;
     }
 
     @Override
