@@ -86,7 +86,7 @@ public class HoeItem extends Item {
             blockState.getBlock().sounds.getPitch() * 0.8F
         );
         if (!world.isClient) {
-            world.setBlockState(blockPos, blockState);
+            world.setBlockState(blockPos, blockState, 11);
             itemStack.takeDamageAndBreak(1, playerEntity);
         }
     }

@@ -200,7 +200,7 @@ public class ServerPlayerInteractionManager {
         BlockState blockState = this.world.getBlockState(blockPos);
         BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
         if (blockState.getBlock() instanceof CommandBlock && !this.player.canUseCommand(2, "")) {
-            this.world.notifyBlockChanged(blockPos);
+            this.world.notifyBlockChanged(blockPos, blockState, blockState, 3);
             return false;
         }
 

@@ -63,7 +63,7 @@ public class WolfEntity extends TameableEntity {
 
     public WolfEntity(World world) {
         super(world);
-        this.setSize(0.6F, 0.8F);
+        this.setSize(0.6F, 0.85F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.setTamed(false);
     }

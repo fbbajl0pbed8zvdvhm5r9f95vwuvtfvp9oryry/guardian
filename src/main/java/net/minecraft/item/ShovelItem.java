@@ -67,7 +67,7 @@ public class ShovelItem extends ToolItem {
                 block2.sounds.getPitch() * 0.8F
             );
             if (!world.isClient) {
-                world.setBlockState(blockPos, blockState2);
+                world.setBlockState(blockPos, blockState2, 11);
                 itemStack.takeDamageAndBreak(1, playerEntity);
             }
 

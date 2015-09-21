@@ -3,6 +3,7 @@ package net.minecraft.client;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -120,7 +121,7 @@ public class ClientPlayerInteractionManager {
 
         world.doEvent(2001, blockPos, Block.serialize(blockState));
         block.beforeMinedByPlayer(world, blockPos, blockState, this.minecraft.player);
-        boolean bl = world.removeBlock(blockPos);
+        boolean bl = world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
         if (bl) {
             block.onBroken(world, blockPos, blockState);
         }

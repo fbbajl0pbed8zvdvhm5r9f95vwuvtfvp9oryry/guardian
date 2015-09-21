@@ -907,6 +907,10 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
     }
 
+    public void cancelRemoveEntity(Entity entity) {
+        this.removedEntities.remove(Integer.valueOf(entity.getNetworkId()));
+    }
+
     @Override
     protected void updateVisibility() {
         if (this.isSpectator()) {

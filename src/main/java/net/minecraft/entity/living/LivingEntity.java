@@ -58,6 +58,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.InteractionHand;
@@ -1146,27 +1147,37 @@ public abstract class LivingEntity extends Entity {
         double e = entity.getShape().minY + entity.height;
         double f = entity.z;
         int i = 1;
+        Direction direction = entity.getMovementDirection();
+        Direction direction2 = direction.clockwiseY();
+        int[][] is = new int[][]{{0, 1}, {0, -1}, {-1, 1}, {-1, -1}, {1, 1}, {1, -1}, {-1, 0}, {1, 0}, {0, 1}};
+        double g = Math.floor(this.x) + 0.5;
+        double h = Math.floor(this.z) + 0.5;
+        double j = this.getShape().maxX - this.getShape().minX;
+        double k = this.getShape().maxZ - this.getShape().minZ;
+        Box box = new Box(g - j / 2.0, this.getShape().minY, h - k / 2.0, g + j / 2.0, this.getShape().maxY, h + k / 2.0);
 
-        for (int j = -i; j <= i; j++) {
-            for (int k = -i; k < i; k++) {
-                if (j != 0 || k != 0) {
-                    int l = (int)(this.x + j);
-                    int m = (int)(this.z + k);
-                    Box box = this.getShape().moved(j, 1.0, k);
-                    if (this.world.getBlockCollisions(box).isEmpty()) {
-                        if (World.hasSolidTop(this.world, new BlockPos(l, (int)this.y, m))) {
-                            this.teleport(this.x + j, this.y + 1.0, this.z + k);
-                            return;
-                        }
-
-                        if (World.hasSolidTop(this.world, new BlockPos(l, (int)this.y - 1, m))
-                            || this.world.getBlockState(new BlockPos(l, (int)this.y - 1, m)).getMaterial() == Material.WATER) {
-                            d = this.x + j;
-                            e = this.y + 1.0;
-                            f = this.z + k;
-                        }
-                    }
+        for (int[] ks : is) {
+            double n = direction.getOffsetX() * ks[0] + direction2.getOffsetX() * ks[1];
+            double o = direction.getOffsetZ() * ks[0] + direction2.getOffsetZ() * ks[1];
+            double p = g + n;
+            double q = h + o;
+            Box box2 = box.moved(n, 1.0, o);
+            if (this.world.getBlockCollisions(box2).isEmpty()) {
+                if (World.hasSolidTop(this.world, new BlockPos(p, this.y, q))) {
+                    this.teleport(p, this.y + 1.0, q);
+                    return;
                 }
+
+                if (World.hasSolidTop(this.world, new BlockPos(p, this.y - 1.0, q))
+                    || this.world.getBlockState(new BlockPos(p, this.y - 1.0, q)).getMaterial() == Material.WATER) {
+                    d = p;
+                    e = this.y + 1.0;
+                    f = q;
+                }
+            } else if (this.world.getBlockCollisions(box2.moved(0.0, 1.0, 0.0)).isEmpty() && World.hasSolidTop(this.world, new BlockPos(p, this.y + 1.0, q))) {
+                d = p;
+                e = this.y + 2.0;
+                f = q;
             }
         }
 

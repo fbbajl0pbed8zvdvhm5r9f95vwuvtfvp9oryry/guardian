@@ -23,7 +23,7 @@ import net.minecraft.world.World;
 public class CowEntity extends AnimalEntity {
     public CowEntity(World world) {
         super(world);
-        this.setSize(0.9F, 1.3F);
+        this.setSize(0.9F, 1.4F);
         ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 
@@ -116,7 +116,7 @@ public class CowEntity extends AnimalEntity {
 
     @Override
     public float getEyeHeight() {
-        return this.height;
+        return this.isBaby() ? this.height : 1.3F;
     }
 }
 

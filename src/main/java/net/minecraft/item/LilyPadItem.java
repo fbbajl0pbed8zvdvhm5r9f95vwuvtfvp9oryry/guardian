@@ -37,7 +37,7 @@ public class LilyPadItem extends PlantBlockItem {
             BlockPos blockPos2 = blockPos.up();
             BlockState blockState = world.getBlockState(blockPos);
             if (blockState.getMaterial() == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0 && world.isAir(blockPos2)) {
-                world.setBlockState(blockPos2, Blocks.LILY_PAD.defaultState());
+                world.setBlockState(blockPos2, Blocks.LILY_PAD.defaultState(), 11);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.size--;
                 }

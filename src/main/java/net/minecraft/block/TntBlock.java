@@ -83,7 +83,7 @@ public class TntBlock extends Block {
     ) {
         if (itemStack != null && (itemStack.getItem() == Items.FLINT_AND_STEEL || itemStack.getItem() == Items.FIRE_CHARGE)) {
             this.ignite(world, blockPos, blockState.set(EXPLODE, true), playerEntity);
-            world.removeBlock(blockPos);
+            world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
             if (itemStack.getItem() == Items.FLINT_AND_STEEL) {
                 itemStack.takeDamageAndBreak(1, playerEntity);
             } else if (!playerEntity.abilities.creativeMode) {

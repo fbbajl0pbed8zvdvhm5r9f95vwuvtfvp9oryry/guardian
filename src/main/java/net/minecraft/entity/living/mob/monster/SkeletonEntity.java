@@ -160,8 +160,8 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             }
         }
 
-        if (this.world.isClient && this.getType() == 1) {
-            this.setSize(0.72F, 2.535F);
+        if (this.world.isClient) {
+            this.onTypeChanged(this.getType());
         }
 
         super.mobTick();
@@ -308,10 +308,14 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     public void setType(int i) {
         this.syncedData.set(TYPE, i);
         this.immuneToFire = i == 1;
+        this.onTypeChanged(i);
+    }
+
+    private void onTypeChanged(int i) {
         if (i == 1) {
-            this.setSize(0.72F, 2.535F);
+            this.setSize(0.7F, 2.4F);
         } else {
-            this.setSize(0.6F, 1.95F);
+            this.setSize(0.6F, 1.99F);
         }
     }
 
@@ -342,7 +346,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public float getEyeHeight() {
-        return this.getType() == 1 ? super.getEyeHeight() : 1.74F;
+        return this.getType() == 1 ? 2.1F : 1.74F;
     }
 
     @Override

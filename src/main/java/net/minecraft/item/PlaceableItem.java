@@ -42,7 +42,7 @@ public class PlaceableItem extends Item {
             && itemStack.size != 0
             && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, 0, playerEntity);
-            if (!world.setBlockState(blockPos, blockState2, 3)) {
+            if (!world.setBlockState(blockPos, blockState2, 11)) {
                 return InteractionResult.FAIL;
             }
 

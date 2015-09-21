@@ -49,7 +49,8 @@ public class CommandBlockBlockEntity extends BlockEntity {
 
         @Override
         public void markDirty() {
-            CommandBlockBlockEntity.this.getWorld().notifyBlockChanged(CommandBlockBlockEntity.this.pos);
+            BlockState blockState = CommandBlockBlockEntity.this.world.getBlockState(CommandBlockBlockEntity.this.pos);
+            CommandBlockBlockEntity.this.getWorld().notifyBlockChanged(CommandBlockBlockEntity.this.pos, blockState, blockState, 3);
         }
 
         @Environment(EnvType.CLIENT)

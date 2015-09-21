@@ -51,7 +51,7 @@ public class BlockItem extends Item {
             && world.canPlace(this.block, blockPos, false, direction, null, itemStack)) {
             int i = this.getBlockMetadata(itemStack.getMetadata());
             BlockState blockState2 = this.block.getPlacementState(world, blockPos, direction, f, g, h, i, playerEntity);
-            if (world.setBlockState(blockPos, blockState2, 3)) {
+            if (world.setBlockState(blockPos, blockState2, 11)) {
                 blockState2 = world.getBlockState(blockPos);
                 if (blockState2.getBlock() == this.block) {
                     setBlockNbt(world, playerEntity, blockPos, itemStack);

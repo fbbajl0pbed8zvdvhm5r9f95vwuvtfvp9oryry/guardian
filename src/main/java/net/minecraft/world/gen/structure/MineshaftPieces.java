@@ -474,7 +474,7 @@ public class MineshaftPieces {
                 case SOUTH:
                     structureBox.minX = i - 1;
                     structureBox.maxX = i + 3;
-                    structureBox.maxZ = k + 4;
+                    structureBox.maxZ = k + 3 + 1;
                     break;
                 case WEST:
                     structureBox.minX = i - 4;
@@ -482,7 +482,7 @@ public class MineshaftPieces {
                     structureBox.maxZ = k + 3;
                     break;
                 case EAST:
-                    structureBox.maxX = i + 4;
+                    structureBox.maxX = i + 3 + 1;
                     structureBox.minZ = k - 1;
                     structureBox.maxZ = k + 3;
             }

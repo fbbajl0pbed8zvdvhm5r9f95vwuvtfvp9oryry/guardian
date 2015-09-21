@@ -84,7 +84,7 @@ public class RenderChunkStorage {
         return l - m / j * j;
     }
 
-    public void markDirty(int i, int j, int k, int l, int m, int n) {
+    public void setDirty(int i, int j, int k, int l, int m, int n, boolean bl) {
         int o = MathHelper.floorDiv(i, 16);
         int p = MathHelper.floorDiv(j, 16);
         int q = MathHelper.floorDiv(k, 16);
@@ -112,7 +112,7 @@ public class RenderChunkStorage {
 
                     int ab = (z * this.sizeY + x) * this.sizeX + v;
                     RenderChunk renderChunk = this.chunks[ab];
-                    renderChunk.setDirty(true);
+                    renderChunk.setDirty(bl);
                 }
             }
         }

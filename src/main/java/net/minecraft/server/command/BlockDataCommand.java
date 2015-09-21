@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtException;
 import net.minecraft.nbt.SnbtParser;
@@ -42,6 +43,7 @@ public class BlockDataCommand extends AbstractCommand {
             throw new CommandException("commands.blockdata.outOfWorld");
         }
 
+        BlockState blockState = world.getBlockState(blockPos);
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity == null) {
             throw new CommandException("commands.blockdata.notValid");
@@ -68,7 +70,7 @@ public class BlockDataCommand extends AbstractCommand {
 
         blockEntity.readNbt(minecraftServer, nbtCompound);
         blockEntity.markDirty();
-        world.notifyBlockChanged(blockPos);
+        world.notifyBlockChanged(blockPos, blockState, blockState, 3);
         commandSource.addResult(CommandResults.Type.AFFECTED_BLOCKS, 1);
         sendSuccess(commandSource, this, "commands.blockdata.success", nbtCompound.toString());
     }

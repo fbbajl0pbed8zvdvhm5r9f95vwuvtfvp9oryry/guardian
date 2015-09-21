@@ -57,9 +57,9 @@ public class BedItem extends Item {
                     .set(BedBlock.OCCUPIED, false)
                     .set(BedBlock.FACING, direction2)
                     .set(BedBlock.PART, BedBlock.Part.FOOT);
-                if (world.setBlockState(blockPos, blockState2, 3)) {
+                if (world.setBlockState(blockPos, blockState2, 11)) {
                     BlockState blockState3 = blockState2.set(BedBlock.PART, BedBlock.Part.HEAD);
-                    world.setBlockState(blockPos2, blockState3, 3);
+                    world.setBlockState(blockPos2, blockState3, 11);
                 }
 
                 itemStack.size--;

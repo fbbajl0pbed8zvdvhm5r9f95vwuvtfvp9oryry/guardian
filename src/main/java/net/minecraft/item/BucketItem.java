@@ -44,12 +44,12 @@ public class BucketItem extends Item {
                 } else {
                     BlockState blockState = world.getBlockState(blockPos);
                     Material material = blockState.getMaterial();
+                    world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
                     if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
-                        world.removeBlock(blockPos);
                         playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
                         return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
                     } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
-                        world.removeBlock(blockPos);
+                        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
                         playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
                         return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
                     } else {
@@ -115,7 +115,7 @@ public class BucketItem extends Item {
                 world.breakBlock(blockPos, true);
             }
 
-            world.setBlockState(blockPos, this.liquid.defaultState(), 3);
+            world.setBlockState(blockPos, this.liquid.defaultState(), 11);
         }
 
         return true;

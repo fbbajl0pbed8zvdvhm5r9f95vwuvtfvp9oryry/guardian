@@ -43,9 +43,9 @@ public class SignItem extends Item {
 
             if (direction == Direction.UP) {
                 int i = MathHelper.floor((playerEntity.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
-                world.setBlockState(blockPos, Blocks.STANDING_SIGN.defaultState().set(StandingSignBlock.ROTATION, i), 3);
+                world.setBlockState(blockPos, Blocks.STANDING_SIGN.defaultState().set(StandingSignBlock.ROTATION, i), 11);
             } else {
-                world.setBlockState(blockPos, Blocks.WALL_SIGN.defaultState().set(WallSignBlock.FACING, direction), 3);
+                world.setBlockState(blockPos, Blocks.WALL_SIGN.defaultState().set(WallSignBlock.FACING, direction), 11);
             }
 
             itemStack.size--;

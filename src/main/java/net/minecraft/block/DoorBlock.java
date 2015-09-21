@@ -111,7 +111,7 @@ public class DoorBlock extends Block {
         }
 
         blockState = blockState2.next(OPEN);
-        world.setBlockState(blockPos2, blockState, 2);
+        world.setBlockState(blockPos2, blockState, 10);
         world.notifyRegionChanged(blockPos2, blockPos);
         world.doEvent(playerEntity, blockState.get(OPEN) ? 1003 : 1006, blockPos, 0);
         return true;
@@ -123,7 +123,7 @@ public class DoorBlock extends Block {
             BlockPos blockPos2 = blockState.get(HALF) == DoorBlock.Half.LOWER ? blockPos : blockPos.down();
             BlockState blockState2 = blockPos == blockPos2 ? blockState : world.getBlockState(blockPos2);
             if (blockState2.getBlock() == this && blockState2.get(OPEN) != bl) {
-                world.setBlockState(blockPos2, blockState2.set(OPEN, bl), 2);
+                world.setBlockState(blockPos2, blockState2.set(OPEN, bl), 10);
                 world.notifyRegionChanged(blockPos2, blockPos);
                 world.doEvent(null, bl ? 1003 : 1006, blockPos, 0);
             }

@@ -25,32 +25,32 @@ public class WolfModel extends Model {
         float f = 0.0F;
         float g = 13.5F;
         this.head = new ModelPart(this, 0, 0);
-        this.head.addBox(-3.0F, -3.0F, -2.0F, 6, 6, 4, f);
+        this.head.addBox(-2.0F, -3.0F, -2.0F, 6, 6, 4, f);
         this.head.setPos(-1.0F, g, -7.0F);
         this.body = new ModelPart(this, 18, 14);
-        this.body.addBox(-4.0F, -2.0F, -3.0F, 6, 9, 6, f);
+        this.body.addBox(-3.0F, -2.0F, -3.0F, 6, 9, 6, f);
         this.body.setPos(0.0F, 14.0F, 2.0F);
         this.neck = new ModelPart(this, 21, 0);
-        this.neck.addBox(-4.0F, -3.0F, -3.0F, 8, 6, 7, f);
+        this.neck.addBox(-3.0F, -3.0F, -3.0F, 8, 6, 7, f);
         this.neck.setPos(-1.0F, 14.0F, 2.0F);
         this.backRightLeg = new ModelPart(this, 0, 18);
-        this.backRightLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
+        this.backRightLeg.addBox(0.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.backRightLeg.setPos(-2.5F, 16.0F, 7.0F);
         this.backLeftLeg = new ModelPart(this, 0, 18);
-        this.backLeftLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
+        this.backLeftLeg.addBox(0.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.backLeftLeg.setPos(0.5F, 16.0F, 7.0F);
         this.frontRightLeg = new ModelPart(this, 0, 18);
-        this.frontRightLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
+        this.frontRightLeg.addBox(0.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.frontRightLeg.setPos(-2.5F, 16.0F, -4.0F);
         this.frontLeftLeg = new ModelPart(this, 0, 18);
-        this.frontLeftLeg.addBox(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
+        this.frontLeftLeg.addBox(0.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.frontLeftLeg.setPos(0.5F, 16.0F, -4.0F);
         this.tail = new ModelPart(this, 9, 18);
-        this.tail.addBox(-1.0F, 0.0F, -1.0F, 2, 8, 2, f);
+        this.tail.addBox(0.0F, 0.0F, -1.0F, 2, 8, 2, f);
         this.tail.setPos(-1.0F, 12.0F, 8.0F);
-        this.head.setTextureCoords(16, 14).addBox(-3.0F, -5.0F, 0.0F, 2, 2, 1, f);
-        this.head.setTextureCoords(16, 14).addBox(1.0F, -5.0F, 0.0F, 2, 2, 1, f);
-        this.head.setTextureCoords(0, 10).addBox(-1.5F, 0.0F, -5.0F, 3, 3, 4, f);
+        this.head.setTextureCoords(16, 14).addBox(-2.0F, -5.0F, 0.0F, 2, 2, 1, f);
+        this.head.setTextureCoords(16, 14).addBox(2.0F, -5.0F, 0.0F, 2, 2, 1, f);
+        this.head.setTextureCoords(0, 10).addBox(-0.5F, 0.0F, -5.0F, 3, 3, 4, f);
     }
 
     @Override

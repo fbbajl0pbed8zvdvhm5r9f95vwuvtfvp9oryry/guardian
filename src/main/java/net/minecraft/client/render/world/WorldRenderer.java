@@ -701,6 +701,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.cameraPitch = entity.pitch;
         this.cameraYaw = entity.yaw;
         boolean bl2 = this.capturedFrustum != null;
+        this.minecraft.profiler.swap("update");
         if (!bl2 && this.viewChanged) {
             this.viewChanged = false;
             this.compiledChunks = Lists.newArrayList();
@@ -745,6 +746,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
             }
 
+            this.minecraft.profiler.push("iteration");
+
             while (!queue.isEmpty()) {
                 WorldRenderer.RenderChunkInfo renderChunkInfo2 = queue.poll();
                 RenderChunk renderChunk3 = renderChunkInfo2.chunk;
@@ -766,14 +769,17 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     }
                 }
             }
+
+            this.minecraft.profiler.pop();
         }
 
+        this.minecraft.profiler.swap("captureFrustum");
         if (this.captureFrustum) {
             this.captureFrustum(h, j, k);
             this.captureFrustum = false;
         }
 
-        this.chunkRenderDispatcher.clear();
+        this.minecraft.profiler.swap("rebuildNear");
         Set<RenderChunk> set2 = this.dirtyChunks;
         this.dirtyChunks = Sets.newLinkedHashSet();
 
@@ -781,10 +787,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             RenderChunk renderChunk5 = renderChunkInfo4.chunk;
             if (renderChunk5.isDirty() || set2.contains(renderChunk5)) {
                 this.viewChanged = true;
-                if (this.isNear(blockPos2, renderChunkInfo4.chunk)) {
+                if (renderChunk5.isDirtyFromPlayer()) {
                     this.minecraft.profiler.push("build near");
                     this.chunkRenderDispatcher.rebuildSync(renderChunk5);
-                    renderChunk5.setDirty(false);
+                    renderChunk5.setNotDirty();
                     this.minecraft.profiler.pop();
                 } else {
                     this.dirtyChunks.add(renderChunk5);
@@ -794,15 +800,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
         this.dirtyChunks.addAll(set2);
         this.minecraft.profiler.pop();
-    }
-
-    private boolean isNear(BlockPos blockPos, RenderChunk renderChunk) {
-        BlockPos blockPos2 = renderChunk.getOrigin();
-        if (MathHelper.abs(blockPos.getX() - blockPos2.getX()) > 16) {
-            return false;
-        } else {
-            return MathHelper.abs(blockPos.getY() - blockPos2.getY()) > 16 ? false : MathHelper.abs(blockPos.getZ() - blockPos2.getZ()) <= 16;
-        }
     }
 
     private Set<Direction> getOpenChunkFaces(BlockPos blockPos) {
@@ -1518,11 +1515,18 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
             while (iterator.hasNext()) {
                 RenderChunk renderChunk = iterator.next();
-                if (!this.chunkRenderDispatcher.rebuildAsync(renderChunk)) {
+                boolean bl;
+                if (renderChunk.isDirtyFromPlayer()) {
+                    bl = this.chunkRenderDispatcher.rebuildSync(renderChunk);
+                } else {
+                    bl = this.chunkRenderDispatcher.rebuildAsync(renderChunk);
+                }
+
+                if (!bl) {
                     break;
                 }
 
-                renderChunk.setDirty(false);
+                renderChunk.setNotDirty();
                 iterator.remove();
                 long m = l - System.nanoTime();
                 if (m < 0L) {
@@ -1782,16 +1786,16 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         tesselator.end();
     }
 
-    private void markDirty(int i, int j, int k, int l, int m, int n) {
-        this.chunkStorage.markDirty(i, j, k, l, m, n);
+    private void setDirty(int i, int j, int k, int l, int m, int n, boolean bl) {
+        this.chunkStorage.setDirty(i, j, k, l, m, n, bl);
     }
 
     @Override
-    public void notifyBlockChanged(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        this.markDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1);
+    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+        int j = blockPos.getX();
+        int k = blockPos.getY();
+        int l = blockPos.getZ();
+        this.setDirty(j - 1, k - 1, l - 1, j + 1, k + 1, l + 1, (i & 8) != 0);
     }
 
     @Override
@@ -1799,12 +1803,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         int i = blockPos.getX();
         int j = blockPos.getY();
         int k = blockPos.getZ();
-        this.markDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1);
+        this.setDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1, false);
     }
 
     @Override
     public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
-        this.markDirty(i - 1, j - 1, k - 1, l + 1, m + 1, n + 1);
+        this.setDirty(i - 1, j - 1, k - 1, l + 1, m + 1, n + 1, false);
     }
 
     @Override

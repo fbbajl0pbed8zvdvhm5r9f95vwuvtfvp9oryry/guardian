@@ -233,16 +233,8 @@ public class Particle {
         if (f != this.shapeWidth || g != this.shapeHeight) {
             this.shapeWidth = f;
             this.shapeHeight = g;
-            this.setShape(
-                new Box(
-                    this.getShape().minX,
-                    this.getShape().minY,
-                    this.getShape().minZ,
-                    this.getShape().minX + this.shapeWidth,
-                    this.getShape().minY + this.shapeHeight,
-                    this.getShape().minZ + this.shapeWidth
-                )
-            );
+            Box box = this.getShape();
+            this.setShape(new Box(box.minX, box.minY, box.minZ, box.minX + this.shapeWidth, box.minY + this.shapeHeight, box.minZ + this.shapeWidth));
         }
     }
 
@@ -290,9 +282,10 @@ public class Particle {
     }
 
     protected void setPosFromShape() {
-        this.x = (this.getShape().minX + this.getShape().maxX) / 2.0;
-        this.y = this.getShape().minY;
-        this.z = (this.getShape().minZ + this.getShape().maxZ) / 2.0;
+        Box box = this.getShape();
+        this.x = (box.minX + box.maxX) / 2.0;
+        this.y = box.minY;
+        this.z = (box.minZ + box.maxZ) / 2.0;
     }
 
     public int getLightColor(float f) {

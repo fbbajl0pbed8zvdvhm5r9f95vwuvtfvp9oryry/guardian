@@ -28,6 +28,7 @@ import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Nameable;
@@ -196,6 +197,11 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     @Override
     public void remove() {
         super.remove();
+    }
+
+    @Override
+    public Direction getMovementDirection() {
+        return this.flipped ? this.getHorizontalFacing().getOpposite().clockwiseY() : this.getHorizontalFacing().clockwiseY();
     }
 
     @Override
@@ -530,6 +536,43 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
+    @Environment(EnvType.CLIENT)
+    public Vec3d snapPositionToRailWithOffset(double d, double e, double f, double g) {
+        int i = MathHelper.floor(d);
+        int j = MathHelper.floor(e);
+        int k = MathHelper.floor(f);
+        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
+            j--;
+        }
+
+        BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
+        if (AbstractRailBlock.isRail(blockState)) {
+            AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
+            e = j;
+            if (shape.isAscending()) {
+                e = j + 1;
+            }
+
+            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
+            double h = is[1][0] - is[0][0];
+            double l = is[1][2] - is[0][2];
+            double m = Math.sqrt(h * h + l * l);
+            h /= m;
+            l /= m;
+            d += h * g;
+            f += l * g;
+            if (is[0][1] != 0 && MathHelper.floor(d) - i == is[0][0] && MathHelper.floor(f) - k == is[0][2]) {
+                e += is[0][1];
+            } else if (is[1][1] != 0 && MathHelper.floor(d) - i == is[1][0] && MathHelper.floor(f) - k == is[1][2]) {
+                e += is[1][1];
+            }
+
+            return this.snapPositionToRail(d, e, f);
+        } else {
+            return null;
+        }
+    }
+
     public Vec3d snapPositionToRail(double d, double e, double f) {
         int i = MathHelper.floor(d);
         int j = MathHelper.floor(e);
@@ -576,43 +619,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             }
 
             return new Vec3d(d, e, f);
-        } else {
-            return null;
-        }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public Vec3d snapPositionToRailWithOffset(double d, double e, double f, double g) {
-        int i = MathHelper.floor(d);
-        int j = MathHelper.floor(e);
-        int k = MathHelper.floor(f);
-        if (AbstractRailBlock.isRail(this.world, new BlockPos(i, j - 1, k))) {
-            j--;
-        }
-
-        BlockState blockState = this.world.getBlockState(new BlockPos(i, j, k));
-        if (AbstractRailBlock.isRail(blockState)) {
-            AbstractRailBlock.Shape shape = blockState.get(((AbstractRailBlock)blockState.getBlock()).getShapeProperty());
-            e = j;
-            if (shape.isAscending()) {
-                e = j + 1;
-            }
-
-            int[][] is = ADJACENT_RAIL_POSITIONS_BY_SHAPE[shape.getId()];
-            double h = is[1][0] - is[0][0];
-            double l = is[1][2] - is[0][2];
-            double m = Math.sqrt(h * h + l * l);
-            h /= m;
-            l /= m;
-            d += h * g;
-            f += l * g;
-            if (is[0][1] != 0 && MathHelper.floor(d) - i == is[0][0] && MathHelper.floor(f) - k == is[0][2]) {
-                e += is[0][1];
-            } else if (is[1][1] != 0 && MathHelper.floor(d) - i == is[1][0] && MathHelper.floor(f) - k == is[1][2]) {
-                e += is[1][1];
-            }
-
-            return this.snapPositionToRail(d, e, f);
         } else {
             return null;
         }
@@ -738,10 +744,6 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         }
     }
 
-    public void setDamage(float f) {
-        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
@@ -762,6 +764,10 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.lerpVelocityX = this.velocityX = d;
         this.lerpVelocityY = this.velocityY = e;
         this.lerpVelocityZ = this.velocityZ = f;
+    }
+
+    public void setDamage(float f) {
+        this.syncedData.set(DAMAGE_WOBBLE_STRENGTH, f);
     }
 
     public float getDamage() {

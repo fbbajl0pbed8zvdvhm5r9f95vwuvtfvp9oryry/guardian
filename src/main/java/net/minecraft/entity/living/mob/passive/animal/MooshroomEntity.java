@@ -13,7 +13,7 @@ import net.minecraft.world.World;
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World world) {
         super(world);
-        this.setSize(0.9F, 1.3F);
+        this.setSize(0.9F, 1.4F);
         this.spawnableBlock = Blocks.MYCELIUM;
     }
 
