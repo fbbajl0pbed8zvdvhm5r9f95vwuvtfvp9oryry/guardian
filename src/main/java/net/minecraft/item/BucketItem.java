@@ -44,8 +44,8 @@ public class BucketItem extends Item {
                 } else {
                     BlockState blockState = world.getBlockState(blockPos);
                     Material material = blockState.getMaterial();
-                    world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
                     if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
+                        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
                         playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
                         return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
                     } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
