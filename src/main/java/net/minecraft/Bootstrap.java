@@ -37,6 +37,7 @@ import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.entity.projectile.SpectralArrowEntity;
 import net.minecraft.entity.vehicle.BoatEntity;
+import net.minecraft.item.ArmorItem;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.DyeItem;
@@ -389,7 +390,10 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(direction);
                 SkullBlock skullBlock = Blocks.SKULL;
                 if (!world.isAir(blockPos) || !skullBlock.canSpawn(world, blockPos, itemStack)) {
-                    this.spawnedWither = false;
+                    ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
+                    if (itemStack2 == null) {
+                        this.spawnedWither = false;
+                    }
                 } else if (!world.isClient) {
                     world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
                     BlockEntity blockEntity = world.getBlockEntity(blockPos);
@@ -447,7 +451,10 @@ public class Bootstrap {
 
                     itemStack.size--;
                 } else {
-                    this.spawnedGolem = false;
+                    ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
+                    if (itemStack2 == null) {
+                        this.spawnedGolem = false;
+                    }
                 }
 
                 return itemStack;

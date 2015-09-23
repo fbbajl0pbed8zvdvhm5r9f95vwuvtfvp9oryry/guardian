@@ -184,6 +184,11 @@ public class BlockPos extends Vec3i {
         };
     }
 
+    @Environment(EnvType.CLIENT)
+    public BlockPos immutable() {
+        return this;
+    }
+
     public static Iterable<BlockPos.Mutable> iterateRegionMutable(BlockPos blockPos, BlockPos blockPos2) {
         final BlockPos blockPos3 = new BlockPos(
             Math.min(blockPos.getX(), blockPos2.getX()), Math.min(blockPos.getY(), blockPos2.getY()), Math.min(blockPos.getZ(), blockPos2.getZ())
@@ -277,6 +282,12 @@ public class BlockPos extends Vec3i {
             this.posX = this.posX + direction.getOffsetX();
             this.posY = this.posY + direction.getOffsetY();
             this.posZ = this.posZ + direction.getOffsetZ();
+        }
+
+        @Environment(EnvType.CLIENT)
+        @Override
+        public BlockPos immutable() {
+            return new BlockPos(this);
         }
     }
 

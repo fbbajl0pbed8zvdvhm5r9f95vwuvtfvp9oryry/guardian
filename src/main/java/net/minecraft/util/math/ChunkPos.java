@@ -11,6 +11,11 @@ public class ChunkPos {
         this.z = j;
     }
 
+    public ChunkPos(BlockPos blockPos) {
+        this.x = blockPos.getX() >> 4;
+        this.z = blockPos.getZ() >> 4;
+    }
+
     public static long toLong(int i, int j) {
         return i & 4294967295L | (j & 4294967295L) << 32;
     }

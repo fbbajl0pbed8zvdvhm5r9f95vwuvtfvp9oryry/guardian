@@ -1663,11 +1663,6 @@ public abstract class Entity implements CommandSource {
             direction = Direction.EAST;
         }
 
-        if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < j) {
-            j = 1.0 - h;
-            direction = Direction.UP;
-        }
-
         if (!this.world.isFullCube(blockPos.north()) && i < j) {
             j = i;
             direction = Direction.NORTH;
@@ -1676,6 +1671,11 @@ public abstract class Entity implements CommandSource {
         if (!this.world.isFullCube(blockPos.south()) && 1.0 - i < j) {
             j = 1.0 - i;
             direction = Direction.SOUTH;
+        }
+
+        if (!this.world.isFullCube(blockPos.up()) && 1.0 - h < j) {
+            j = 1.0 - h;
+            direction = Direction.UP;
         }
 
         float k = this.random.nextFloat() * 0.2F + 0.1F;

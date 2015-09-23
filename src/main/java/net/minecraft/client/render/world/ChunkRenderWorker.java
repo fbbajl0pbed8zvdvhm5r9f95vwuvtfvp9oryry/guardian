@@ -22,6 +22,7 @@ public class ChunkRenderWorker implements Runnable {
     private static final Logger LOGGER = LogManager.getLogger();
     private final ChunkRenderDispatcher dispatcher;
     private final ChunkBufferBuilders fixedBuffers;
+    private boolean running = true;
 
     public ChunkRenderWorker(ChunkRenderDispatcher chunkRenderDispatcher) {
         this(chunkRenderDispatcher, null);
@@ -34,11 +35,11 @@ public class ChunkRenderWorker implements Runnable {
 
     @Override
     public void run() {
-        while (true) {
+        while (this.running) {
             try {
                 this.runTask(this.dispatcher.takeTask());
             } catch (InterruptedException interruptedException) {
-                LOGGER.debug("Stopping due to interrupt");
+                LOGGER.debug("Stopping chunk worker due to interrupt");
                 return;
             } catch (Throwable throwable) {
                 CrashReport crashReport = CrashReport.of(throwable, "Batching chunks");
@@ -188,6 +189,10 @@ public class ChunkRenderWorker implements Runnable {
         if (this.fixedBuffers == null) {
             this.dispatcher.releaseBuffer(chunkCompileTask.getBuffers());
         }
+    }
+
+    public void stop() {
+        this.running = false;
     }
 }
 
