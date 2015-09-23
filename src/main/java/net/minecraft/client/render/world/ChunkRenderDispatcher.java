@@ -20,6 +20,7 @@ import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.BufferUploader;
 import net.minecraft.client.render.vertex.VertexBuffer;
 import net.minecraft.client.render.vertex.VertexBufferUploader;
+import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.opengl.GL11;
@@ -28,23 +29,33 @@ import org.lwjgl.opengl.GL11;
 public class ChunkRenderDispatcher {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final ThreadFactory CHUNK_BATCHER_FACTORY = new ThreadFactoryBuilder().setNameFormat("Chunk Batcher %d").setDaemon(true).build();
+    private final int bufferCount;
+    private final List<Thread> threads = Lists.newArrayList();
     private final List<ChunkRenderWorker> workers = Lists.newArrayList();
     private final BlockingQueue<ChunkCompileTask> pendingTasks = Queues.newArrayBlockingQueue(100);
-    private final BlockingQueue<ChunkBufferBuilders> availableBuffers = Queues.newArrayBlockingQueue(5);
+    private final BlockingQueue<ChunkBufferBuilders> availableBuffers;
     private final BufferUploader bufferUploader = new BufferUploader();
     private final VertexBufferUploader vertexBufferUploader = new VertexBufferUploader();
     private final Queue<ListenableFutureTask<?>> pendingUploads = Queues.newArrayDeque();
     private final ChunkRenderWorker localWorker;
 
     public ChunkRenderDispatcher() {
-        for (int i = 0; i < 2; i++) {
-            ChunkRenderWorker chunkRenderWorker = new ChunkRenderWorker(this);
-            Thread thread = CHUNK_BATCHER_FACTORY.newThread(chunkRenderWorker);
-            thread.start();
-            this.workers.add(chunkRenderWorker);
+        int i = Math.max(1, (int)(Runtime.getRuntime().maxMemory() * 0.3) / 10485760);
+        int j = Math.max(1, MathHelper.clamp(Runtime.getRuntime().availableProcessors(), 1, i / 5));
+        this.bufferCount = MathHelper.clamp(j * 10, 1, i);
+        if (j > 1) {
+            for (int k = 0; k < j; k++) {
+                ChunkRenderWorker chunkRenderWorker = new ChunkRenderWorker(this);
+                Thread thread = CHUNK_BATCHER_FACTORY.newThread(chunkRenderWorker);
+                thread.start();
+                this.workers.add(chunkRenderWorker);
+                this.threads.add(thread);
+            }
         }
 
-        for (int j = 0; j < 5; j++) {
+        this.availableBuffers = Queues.newArrayBlockingQueue(this.bufferCount);
+
+        for (int l = 0; l < this.bufferCount; l++) {
             this.availableBuffers.add(new ChunkBufferBuilders());
         }
 
@@ -52,7 +63,9 @@ public class ChunkRenderDispatcher {
     }
 
     public String getChunkDebugInfo() {
-        return String.format("pC: %03d, pU: %1d, aB: %1d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
+        return this.threads.isEmpty()
+            ? String.format("pC: %03d, single-threaded", this.pendingTasks.size())
+            : String.format("pC: %03d, pU: %1d, aB: %1d", this.pendingTasks.size(), this.pendingUploads.size(), this.availableBuffers.size());
     }
 
     public boolean runTasksUntil(long l) {
@@ -61,6 +74,18 @@ public class ChunkRenderDispatcher {
         boolean bl2;
         do {
             bl2 = false;
+            if (this.threads.isEmpty()) {
+                ChunkCompileTask chunkCompileTask = this.pendingTasks.poll();
+                if (chunkCompileTask != null) {
+                    try {
+                        this.localWorker.runTask(chunkCompileTask);
+                        bl2 = true;
+                    } catch (InterruptedException interruptedException) {
+                        LOGGER.warn("Skipped task due to interrupt");
+                    }
+                }
+            }
+
             synchronized (this.pendingUploads) {
                 if (!this.pendingUploads.isEmpty()) {
                     this.pendingUploads.poll().run();
@@ -116,7 +141,7 @@ public class ChunkRenderDispatcher {
         this.clear();
         List<ChunkBufferBuilders> list = Lists.newArrayList();
 
-        while (list.size() != 5) {
+        while (list.size() != this.bufferCount) {
             this.runTasksUntil(Long.MAX_VALUE);
 
             try {
@@ -212,6 +237,29 @@ public class ChunkRenderDispatcher {
 
     public boolean isQueueEmpty() {
         return this.pendingTasks.isEmpty() && this.pendingUploads.isEmpty();
+    }
+
+    public void dispose() {
+        this.clear();
+
+        for (ChunkRenderWorker chunkRenderWorker : this.workers) {
+            chunkRenderWorker.stop();
+        }
+
+        for (Thread thread : this.threads) {
+            try {
+                thread.interrupt();
+                thread.join();
+            } catch (InterruptedException interruptedException) {
+                LOGGER.warn("Interrupted whilst waiting for worker to die", interruptedException);
+            }
+        }
+
+        this.availableBuffers.clear();
+    }
+
+    public boolean areThereNoAvailableBuffers() {
+        return this.availableBuffers.size() == 0;
     }
 }
 

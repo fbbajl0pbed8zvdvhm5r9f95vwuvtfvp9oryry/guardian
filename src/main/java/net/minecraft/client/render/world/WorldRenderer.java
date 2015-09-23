@@ -131,7 +131,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private double cameraZ = Double.MIN_VALUE;
     private double cameraPitch = Double.MIN_VALUE;
     private double cameraYaw = Double.MIN_VALUE;
-    private final ChunkRenderDispatcher chunkRenderDispatcher = new ChunkRenderDispatcher();
+    private ChunkRenderDispatcher chunkRenderDispatcher = null;
     private RenderChunkList chunkList;
     private int lastViewDistance = -1;
     private int entityRenderCooldown = 2;
@@ -149,6 +149,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private double lastCameraZ;
     private boolean viewChanged = true;
     private boolean hasEntityOutlines = false;
+    private final Set<BlockPos> lightChanges = Sets.newHashSet();
 
     public WorldRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
@@ -402,11 +403,20 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.dirtyChunks.clear();
             this.compiledChunks.clear();
             this.chunkStorage = null;
+            if (this.chunkRenderDispatcher != null) {
+                this.chunkRenderDispatcher.dispose();
+            }
+
+            this.chunkRenderDispatcher = null;
         }
     }
 
     public void reload() {
         if (this.world != null) {
+            if (this.chunkRenderDispatcher == null) {
+                this.chunkRenderDispatcher = new ChunkRenderDispatcher();
+            }
+
             this.viewChanged = true;
             Blocks.LEAVES.setCulling(this.minecraft.options.fancyGraphics);
             Blocks.LEAVES2.setCulling(this.minecraft.options.fancyGraphics);
@@ -622,7 +632,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         int i = this.chunkStorage.chunks.length;
         int j = this.countRenderedChunks();
         return String.format(
-            "C: %d/%d %sD: %d, %s", j, i, this.minecraft.smartCull ? "(s) " : "", this.lastViewDistance, this.chunkRenderDispatcher.getChunkDebugInfo()
+            "C: %d/%d %sD: %d, L: %d, %s",
+            j,
+            i,
+            this.minecraft.smartCull ? "(s) " : "",
+            this.lastViewDistance,
+            this.lightChanges.size(),
+            this.chunkRenderDispatcher == null ? "null" : this.chunkRenderDispatcher.getChunkDebugInfo()
         );
     }
 
@@ -966,6 +982,19 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.ticks++;
         if (this.ticks % 20 == 0) {
             this.updateMiningProgress(this.miningProgress.values().iterator());
+        }
+
+        if (!this.lightChanges.isEmpty() && !this.chunkRenderDispatcher.areThereNoAvailableBuffers() && this.dirtyChunks.isEmpty()) {
+            Iterator<BlockPos> iterator = this.lightChanges.iterator();
+
+            while (iterator.hasNext()) {
+                BlockPos blockPos = iterator.next();
+                iterator.remove();
+                int i = blockPos.getX();
+                int j = blockPos.getY();
+                int k = blockPos.getZ();
+                this.setDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1, false);
+            }
         }
     }
 
@@ -1800,10 +1829,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
 
     @Override
     public void notifyLightChanged(BlockPos blockPos) {
-        int i = blockPos.getX();
-        int j = blockPos.getY();
-        int k = blockPos.getZ();
-        this.setDirty(i - 1, j - 1, k - 1, i + 1, j + 1, k + 1, false);
+        this.lightChanges.add(blockPos.immutable());
     }
 
     @Override

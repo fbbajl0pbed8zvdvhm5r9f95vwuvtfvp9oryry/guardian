@@ -42,34 +42,39 @@ public class ArmorItem extends Item {
     private static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
         @Override
         protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-            BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
-            int i = blockPos.getX();
-            int j = blockPos.getY();
-            int k = blockPos.getZ();
-            Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
-            List<LivingEntity> list = iBlockSource.getWorld()
-                .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
-            if (!list.isEmpty()) {
-                LivingEntity livingEntity = list.get(0);
-                EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
-                ItemStack itemStack2 = itemStack.copy();
-                itemStack2.size = 1;
-                livingEntity.setEquipment(equipmentSlot, itemStack2);
-                if (livingEntity instanceof MobEntity) {
-                    ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
-                }
-
-                itemStack.size--;
-                return itemStack;
-            } else {
-                return super.dispenseItem(iBlockSource, itemStack);
-            }
+            ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
+            return itemStack2 != null ? itemStack2 : super.dispenseItem(iBlockSource, itemStack);
         }
     };
     public final EquipmentSlot slot;
     public final int protection;
     public final int material;
     private final ArmorItem.Tier tier;
+
+    public static ItemStack dispense(IBlockSource iBlockSource, ItemStack itemStack) {
+        BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
+        int i = blockPos.getX();
+        int j = blockPos.getY();
+        int k = blockPos.getZ();
+        Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
+        List<LivingEntity> list = iBlockSource.getWorld()
+            .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
+        if (!list.isEmpty()) {
+            LivingEntity livingEntity = list.get(0);
+            EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+            ItemStack itemStack2 = itemStack.copy();
+            itemStack2.size = 1;
+            livingEntity.setEquipment(equipmentSlot, itemStack2);
+            if (livingEntity instanceof MobEntity) {
+                ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
+            }
+
+            itemStack.size--;
+            return itemStack;
+        } else {
+            return null;
+        }
+    }
 
     public ArmorItem(ArmorItem.Tier tier, int i, EquipmentSlot equipmentSlot) {
         this.tier = tier;
