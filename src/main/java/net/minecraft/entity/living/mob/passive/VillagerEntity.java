@@ -307,7 +307,6 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         this.setProfession(i);
         this.setSize(0.6F, 1.95F);
         ((GroundPathNavigation)this.getNavigation()).setCanOpenDoors(true);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.setCanPickupLoot(true);
     }
 

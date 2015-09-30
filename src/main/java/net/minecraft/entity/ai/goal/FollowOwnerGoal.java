@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
@@ -21,7 +22,7 @@ public class FollowOwnerGoal extends Goal {
     private int updateTimer;
     float maxDistance;
     float minDistance;
-    private boolean isInWater;
+    private float oldWaterWeight;
 
     public FollowOwnerGoal(TameableEntity tameableEntity, double d, float f, float g) {
         this.pet = tameableEntity;
@@ -67,15 +68,15 @@ public class FollowOwnerGoal extends Goal {
     @Override
     public void start() {
         this.updateTimer = 0;
-        this.isInWater = ((GroundPathNavigation)this.pet.getNavigation()).canSwim();
-        ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(false);
+        this.oldWaterWeight = PathBlockingType.WATER.m_1536542(this.pet);
+        PathBlockingType.WATER.m_5180250(this.pet, 1.0F);
     }
 
     @Override
     public void stop() {
         this.owner = null;
         this.navigation.stop();
-        ((GroundPathNavigation)this.pet.getNavigation()).setCanSwim(true);
+        PathBlockingType.WATER.m_5180250(this.pet, this.oldWaterWeight);
     }
 
     private boolean canTeleportTo(BlockPos blockPos) {

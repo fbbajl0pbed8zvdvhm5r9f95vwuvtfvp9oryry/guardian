@@ -125,9 +125,9 @@ public class PlayerControlGoal extends Goal {
             boolean bl = !this.canStepOnto(blockState.getBlock())
                 && (blockState.getMaterial() != Material.AIR || !this.canStepOnto(this.mob.world.getBlockState(new BlockPos(i, j - 1, k)).getBlock()));
             if (bl
-                && PathBlockingType.BLOCKED == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j, u, v, w, x, false, false, true)
-                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, i, j + 1, k, v, w, x, false, false, true)
-                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j + 1, u, v, w, x, false, false, true)) {
+                && PathBlockingType.BLOCKED == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j, u, v, w, x, false, true)
+                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, i, j + 1, k, v, w, x, false, true)
+                && PathBlockingType.OPEN == WalkNodeEvaluator.getBlockingType(this.mob.world, this.mob, t, j + 1, u, v, w, x, false, true)) {
                 pathFinderMobEntity.getJumpControl().setActive();
             }
         }

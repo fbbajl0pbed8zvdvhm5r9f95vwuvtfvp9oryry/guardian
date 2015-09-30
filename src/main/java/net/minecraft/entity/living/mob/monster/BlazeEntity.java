@@ -9,6 +9,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -31,6 +32,10 @@ public class BlazeEntity extends MonsterEntity {
 
     public BlazeEntity(World world) {
         super(world);
+        this.m_2012187(PathBlockingType.WATER, -1.0F);
+        this.m_2012187(PathBlockingType.LAVA, 8.0F);
+        this.m_2012187(PathBlockingType.DANGER_FIRE, 1.0F);
+        this.m_2012187(PathBlockingType.DAMAGE_FIRE, 1.0F);
         this.immuneToFire = true;
         this.xpDrop = 10;
     }

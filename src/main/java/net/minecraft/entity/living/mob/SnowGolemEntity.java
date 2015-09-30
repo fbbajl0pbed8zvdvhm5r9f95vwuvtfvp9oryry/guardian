@@ -7,7 +7,6 @@ import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -25,7 +24,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World world) {
         super(world);
         this.setSize(0.7F, 1.9F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 
     @Override

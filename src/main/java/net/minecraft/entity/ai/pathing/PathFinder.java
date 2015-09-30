@@ -33,7 +33,7 @@ public class PathFinder {
 
     private Path buildPath(PathNode pathNode, PathNode pathNode2, float f) {
         pathNode.distanceFromStart = 0.0F;
-        pathNode.distanceToTarget = pathNode.squaredDistanceTo(pathNode2);
+        pathNode.distanceToTarget = pathNode.manhattanDistanceTo(pathNode2);
         pathNode.weight = pathNode.distanceToTarget;
         this.heap.clear();
         this.heap.insert(pathNode);
@@ -46,7 +46,7 @@ public class PathFinder {
                 return this.buildPath(pathNode, pathNode2);
             }
 
-            if (pathNode4.squaredDistanceTo(pathNode2) < pathNode3.squaredDistanceTo(pathNode2)) {
+            if (pathNode4.manhattanDistanceTo(pathNode2) < pathNode3.manhattanDistanceTo(pathNode2)) {
                 pathNode3 = pathNode4;
             }
 
@@ -55,11 +55,11 @@ public class PathFinder {
 
             for (int k = 0; k < j; k++) {
                 PathNode pathNode5 = this.neighbors[k];
-                float g = pathNode4.distanceFromStart + pathNode4.squaredDistanceTo(pathNode5);
+                float g = pathNode4.distanceFromStart + pathNode4.manhattanDistanceTo(pathNode5) + (pathNode5.f_7376914 - PathNode.f_9380046);
                 if (g < f * 2.0F && (!pathNode5.isInHeap() || g < pathNode5.distanceFromStart)) {
                     pathNode5.prev = pathNode4;
                     pathNode5.distanceFromStart = g;
-                    pathNode5.distanceToTarget = pathNode5.squaredDistanceTo(pathNode2);
+                    pathNode5.distanceToTarget = pathNode5.manhattanDistanceTo(pathNode2) + (pathNode5.f_7376914 - PathNode.f_9380046);
                     if (pathNode5.isInHeap()) {
                         this.heap.setWeight(pathNode5, pathNode5.distanceFromStart + pathNode5.distanceToTarget);
                     } else {

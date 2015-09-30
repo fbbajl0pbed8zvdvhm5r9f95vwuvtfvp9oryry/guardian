@@ -1,5 +1,6 @@
 package net.minecraft.client;
 
+import io.netty.buffer.Unpooled;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -17,7 +18,9 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.c2s.play.CreativeMenuSlotC2SPacket;
+import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuClickSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.MenuClickButtonC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
@@ -461,6 +464,10 @@ public class ClientPlayerInteractionManager {
 
     public boolean isMiningBlock() {
         return this.isMiningBlock;
+    }
+
+    public void pickItem(int i) {
+        this.networkHandler.sendPacket(new CustomPayloadC2SPacket("MC|PickItem", new PacketByteBuf(Unpooled.buffer()).writeVarInt(i)));
     }
 }
 

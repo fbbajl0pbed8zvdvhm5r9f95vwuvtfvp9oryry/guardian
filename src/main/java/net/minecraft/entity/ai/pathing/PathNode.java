@@ -13,6 +13,9 @@ public class PathNode {
     public float weight;
     public PathNode prev;
     public boolean visited;
+    public static float f_9380046 = 1.0F;
+    public float f_7376914 = f_9380046;
+    public PathBlockingType type = PathBlockingType.BLOCKED;
 
     public PathNode(int i, int j, int k) {
         this.x = i;
@@ -37,6 +40,13 @@ public class PathNode {
         float g = pathNode.y - this.y;
         float h = pathNode.z - this.z;
         return f * f + g * g + h * h;
+    }
+
+    public float manhattanDistanceTo(PathNode pathNode) {
+        float f = Math.abs(pathNode.x - this.x);
+        float g = Math.abs(pathNode.y - this.y);
+        float h = Math.abs(pathNode.z - this.z);
+        return f + g + h;
     }
 
     @Override

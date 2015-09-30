@@ -480,7 +480,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void openEditBookScreen(ItemStack itemStack) {
+    public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITABLE_BOOK) {
             this.minecraft.openScreen(new BookEditScreen(this, itemStack, true));

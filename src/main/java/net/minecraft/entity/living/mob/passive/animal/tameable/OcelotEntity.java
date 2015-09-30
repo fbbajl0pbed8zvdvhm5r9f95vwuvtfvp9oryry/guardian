@@ -18,7 +18,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -46,7 +45,6 @@ public class OcelotEntity extends TameableEntity {
     public OcelotEntity(World world) {
         super(world);
         this.setSize(0.6F, 0.7F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 
     @Override

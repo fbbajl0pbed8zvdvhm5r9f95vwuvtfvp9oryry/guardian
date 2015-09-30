@@ -35,7 +35,7 @@ public class PlayerInventory implements Inventory {
     }
 
     public ItemStack getSelectedItem() {
-        return this.isValidSlot(this.selectedSlot) ? this.items[this.selectedSlot] : null;
+        return isValidSlot(this.selectedSlot) ? this.items[this.selectedSlot] : null;
     }
 
     public static int getHotbarSize() {
@@ -67,17 +67,12 @@ public class PlayerInventory implements Inventory {
     }
 
     @Environment(EnvType.CLIENT)
-    public void selectSlot(ItemStack itemStack, boolean bl) {
+    public void selectSlot(ItemStack itemStack) {
         int i = this.getSlot(itemStack);
-        if (this.isValidSlot(i)) {
+        if (isValidSlot(i)) {
             this.selectedSlot = i;
         } else {
-            if (this.isValidSlot(i) || i != -1) {
-                this.selectedSlot = this.getSwappableHotbarSlot();
-                ItemStack itemStack2 = this.items[this.selectedSlot];
-                this.items[this.selectedSlot] = this.items[i];
-                this.items[i] = itemStack2;
-            } else if (bl) {
+            if (i == -1) {
                 this.selectedSlot = this.getSwappableHotbarSlot();
                 if (this.items[this.selectedSlot] != null) {
                     int j = this.getEmptySlot();
@@ -87,12 +82,50 @@ public class PlayerInventory implements Inventory {
                 }
 
                 this.items[this.selectedSlot] = itemStack;
+            } else {
+                this.swapSlotWithHotbar(i);
             }
         }
     }
 
-    private boolean isValidSlot(int i) {
+    public void swapSlotWithHotbar(int i) {
+        this.selectedSlot = this.getSwappableHotbarSlot();
+        ItemStack itemStack = this.items[this.selectedSlot];
+        this.items[this.selectedSlot] = this.items[i];
+        this.items[i] = itemStack;
+    }
+
+    public static boolean isValidSlot(int i) {
         return i >= 0 && i < 9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public int getSlot(ItemStack itemStack) {
+        for (int i = 0; i < this.items.length; i++) {
+            if (this.items[i] != null && this.areItemsTheSame(itemStack, this.items[i])) {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    public int getSwappableHotbarSlot() {
+        for (int i = 0; i < 9; i++) {
+            int j = (this.selectedSlot + i) % 9;
+            if (this.items[j] == null) {
+                return j;
+            }
+        }
+
+        for (int k = 0; k < 9; k++) {
+            int l = (this.selectedSlot + k) % 9;
+            if (!this.items[l].hasEnchantments()) {
+                return l;
+            }
+        }
+
+        return this.selectedSlot;
     }
 
     public int removeAll(Item item, int i, int j, NbtCompound nbtCompound) {
@@ -147,36 +180,6 @@ public class PlayerInventory implements Inventory {
         }
 
         return k;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private int getSlot(ItemStack itemStack) {
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null && this.areItemsTheSame(itemStack, this.items[i])) {
-                return i;
-            }
-        }
-
-        return -1;
-    }
-
-    @Environment(EnvType.CLIENT)
-    private int getSwappableHotbarSlot() {
-        for (int i = 0; i < 9; i++) {
-            int j = (this.selectedSlot + i) % 9;
-            if (this.items[j] == null) {
-                return j;
-            }
-        }
-
-        for (int k = 0; k < 9; k++) {
-            int l = (this.selectedSlot + k) % 9;
-            if (!this.items[l].hasEnchantments()) {
-                return l;
-            }
-        }
-
-        return this.selectedSlot;
     }
 
     @Environment(EnvType.CLIENT)

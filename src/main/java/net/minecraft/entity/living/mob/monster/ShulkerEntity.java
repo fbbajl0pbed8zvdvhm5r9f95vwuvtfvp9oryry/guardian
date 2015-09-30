@@ -33,6 +33,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
@@ -449,7 +450,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         @Override
         public boolean canStart() {
             LivingEntity livingEntity = ShulkerEntity.this.getAttackTarget();
-            return livingEntity != null && livingEntity.isAlive();
+            return livingEntity != null && livingEntity.isAlive() ? ShulkerEntity.this.world.getDifficulty() != Difficulty.PEACEFUL : false;
         }
 
         @Override
@@ -465,26 +466,28 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
         @Override
         public void tick() {
-            this.counter--;
-            LivingEntity livingEntity = ShulkerEntity.this.getAttackTarget();
-            ShulkerEntity.this.getLookControl().setLookatValues(livingEntity, 180.0F, 180.0F);
-            double d = ShulkerEntity.this.squaredDistanceTo(livingEntity);
-            if (d < 400.0) {
-                if (this.counter <= 0) {
-                    this.counter = 20 + ShulkerEntity.this.random.nextInt(10) * 20 / 2;
-                    ShulkerBulletEntity shulkerBulletEntity = new ShulkerBulletEntity(
-                        ShulkerEntity.this.world, ShulkerEntity.this, livingEntity, ShulkerEntity.this.getAttachedFace().getAxis()
-                    );
-                    ShulkerEntity.this.world.addEntity(shulkerBulletEntity);
-                    ShulkerEntity.this.playSound(
-                        "mob.ghast.fireball", 2.0F, (ShulkerEntity.this.random.nextFloat() - ShulkerEntity.this.random.nextFloat()) * 0.2F + 1.0F
-                    );
+            if (ShulkerEntity.this.world.getDifficulty() != Difficulty.PEACEFUL) {
+                this.counter--;
+                LivingEntity livingEntity = ShulkerEntity.this.getAttackTarget();
+                ShulkerEntity.this.getLookControl().setLookatValues(livingEntity, 180.0F, 180.0F);
+                double d = ShulkerEntity.this.squaredDistanceTo(livingEntity);
+                if (d < 400.0) {
+                    if (this.counter <= 0) {
+                        this.counter = 20 + ShulkerEntity.this.random.nextInt(10) * 20 / 2;
+                        ShulkerBulletEntity shulkerBulletEntity = new ShulkerBulletEntity(
+                            ShulkerEntity.this.world, ShulkerEntity.this, livingEntity, ShulkerEntity.this.getAttachedFace().getAxis()
+                        );
+                        ShulkerEntity.this.world.addEntity(shulkerBulletEntity);
+                        ShulkerEntity.this.playSound(
+                            "mob.ghast.fireball", 2.0F, (ShulkerEntity.this.random.nextFloat() - ShulkerEntity.this.random.nextFloat()) * 0.2F + 1.0F
+                        );
+                    }
+                } else {
+                    ShulkerEntity.this.setAttackTarget(null);
                 }
-            } else {
-                ShulkerEntity.this.setAttackTarget(null);
-            }
 
-            super.tick();
+                super.tick();
+            }
         }
     }
 
@@ -523,9 +526,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         }
     }
 
-    static class TargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
+    class TargetPlayerGoal extends ActiveTargetGoal<PlayerEntity> {
         public TargetPlayerGoal(ShulkerEntity shulkerEntity) {
             super(shulkerEntity, PlayerEntity.class, true);
+        }
+
+        @Override
+        public boolean canStart() {
+            return ShulkerEntity.this.world.getDifficulty() == Difficulty.PEACEFUL ? false : super.canStart();
         }
 
         @Override

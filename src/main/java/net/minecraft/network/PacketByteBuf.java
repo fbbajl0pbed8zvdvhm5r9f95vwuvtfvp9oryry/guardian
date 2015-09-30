@@ -44,9 +44,10 @@ public class PacketByteBuf extends ByteBuf {
         return 5;
     }
 
-    public void writeByteArray(byte[] bs) {
+    public PacketByteBuf writeByteArray(byte[] bs) {
         this.writeVarInt(bs.length);
         this.writeBytes(bs);
+        return this;
     }
 
     public byte[] readByteArray() {
@@ -55,12 +56,14 @@ public class PacketByteBuf extends ByteBuf {
         return bs;
     }
 
-    public void writeLongArray(long[] ls) {
+    public PacketByteBuf writeLongArray(long[] ls) {
         this.writeVarInt(ls.length);
 
         for (int i = 0; i < ls.length; i++) {
             this.writeLong(ls[i]);
         }
+
+        return this;
     }
 
     @Environment(EnvType.CLIENT)
@@ -81,24 +84,24 @@ public class PacketByteBuf extends ByteBuf {
         return BlockPos.fromLong(this.readLong());
     }
 
-    public void writeBlockPos(BlockPos blockPos) {
-        this.writeLong(blockPos.toLong());
+    public PacketByteBuf writeBlockPos(BlockPos blockPos) {
+        return (PacketByteBuf)this.writeLong(blockPos.toLong());
     }
 
     public Text readText() {
         return Text.Serializer.fromJson(this.readString(32767));
     }
 
-    public void writeText(Text text) {
-        this.writeString(Text.Serializer.toJson(text));
+    public PacketByteBuf writeText(Text text) {
+        return this.writeString(Text.Serializer.toJson(text));
     }
 
     public <T extends Enum<T>> T readEnum(Class<T> class_) {
         return class_.getEnumConstants()[this.readVarInt()];
     }
 
-    public void writeEnum(Enum<?> enum_) {
-        this.writeVarInt(enum_.ordinal());
+    public PacketByteBuf writeEnum(Enum<?> enum_) {
+        return this.writeVarInt(enum_.ordinal());
     }
 
     public int readVarInt() {
@@ -133,34 +136,37 @@ public class PacketByteBuf extends ByteBuf {
         return l;
     }
 
-    public void writeUuid(UUID uUID) {
+    public PacketByteBuf writeUuid(UUID uUID) {
         this.writeLong(uUID.getMostSignificantBits());
         this.writeLong(uUID.getLeastSignificantBits());
+        return this;
     }
 
     public UUID readUuid() {
         return new UUID(this.readLong(), this.readLong());
     }
 
-    public void writeVarInt(int i) {
+    public PacketByteBuf writeVarInt(int i) {
         while ((i & -128) != 0) {
             this.writeByte(i & 127 | 128);
             i >>>= 7;
         }
 
         this.writeByte(i);
+        return this;
     }
 
-    public void writeVarLong(long l) {
+    public PacketByteBuf writeVarLong(long l) {
         while ((l & -128L) != 0L) {
             this.writeByte((int)(l & 127L) | 128);
             l >>>= 7;
         }
 
         this.writeByte((int)l);
+        return this;
     }
 
-    public void writeNbtCompound(NbtCompound nbtCompound) {
+    public PacketByteBuf writeNbtCompound(NbtCompound nbtCompound) {
         if (nbtCompound == null) {
             this.writeByte(0);
         } else {
@@ -170,6 +176,8 @@ public class PacketByteBuf extends ByteBuf {
                 throw new EncoderException(iOException);
             }
         }
+
+        return this;
     }
 
     public NbtCompound readNbtCompound() {
@@ -188,7 +196,7 @@ public class PacketByteBuf extends ByteBuf {
         }
     }
 
-    public void writeItem(ItemStack itemStack) {
+    public PacketByteBuf writeItem(ItemStack itemStack) {
         if (itemStack == null) {
             this.writeShort(-1);
         } else {
@@ -202,6 +210,8 @@ public class PacketByteBuf extends ByteBuf {
 
             this.writeNbtCompound(nbtCompound);
         }
+
+        return this;
     }
 
     public ItemStack readItem() {

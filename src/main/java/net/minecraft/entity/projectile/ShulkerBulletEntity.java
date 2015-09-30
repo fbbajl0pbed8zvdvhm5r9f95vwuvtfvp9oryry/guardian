@@ -19,6 +19,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
@@ -200,72 +201,76 @@ public class ShulkerBulletEntity extends Entity {
 
     @Override
     public void tick() {
-        super.tick();
-        if (!this.world.isClient) {
-            if (this.target == null && this.targetUuid != null) {
-                for (LivingEntity livingEntity : this.world
-                    .getEntitiesOfType(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
-                    if (livingEntity.getUuid().equals(this.targetUuid)) {
-                        this.target = livingEntity;
-                        break;
+        if (!this.world.isClient && this.world.getDifficulty() == Difficulty.PEACEFUL) {
+            this.remove();
+        } else {
+            super.tick();
+            if (!this.world.isClient) {
+                if (this.target == null && this.targetUuid != null) {
+                    for (LivingEntity livingEntity : this.world
+                        .getEntitiesOfType(LivingEntity.class, new Box(this.targetPos.add(-2, -2, -2), this.targetPos.add(2, 2, 2)))) {
+                        if (livingEntity.getUuid().equals(this.targetUuid)) {
+                            this.target = livingEntity;
+                            break;
+                        }
                     }
+
+                    this.targetUuid = null;
                 }
 
-                this.targetUuid = null;
-            }
-
-            if (this.owner == null && this.ownerUuid != null) {
-                for (LivingEntity livingEntity2 : this.world
-                    .getEntitiesOfType(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
-                    if (livingEntity2.getUuid().equals(this.ownerUuid)) {
-                        this.owner = livingEntity2;
-                        break;
+                if (this.owner == null && this.ownerUuid != null) {
+                    for (LivingEntity livingEntity2 : this.world
+                        .getEntitiesOfType(LivingEntity.class, new Box(this.ownerPos.add(-2, -2, -2), this.ownerPos.add(2, 2, 2)))) {
+                        if (livingEntity2.getUuid().equals(this.ownerUuid)) {
+                            this.owner = livingEntity2;
+                            break;
+                        }
                     }
+
+                    this.ownerUuid = null;
                 }
 
-                this.ownerUuid = null;
-            }
-
-            if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && ((PlayerEntity)this.target).isSpectator()) {
-                this.velocityY -= 0.04;
-            } else {
-                this.targetXDelta = MathHelper.clamp(this.targetXDelta * 1.025, -1.0, 1.0);
-                this.targetYDelta = MathHelper.clamp(this.targetYDelta * 1.025, -1.0, 1.0);
-                this.targetZDelta = MathHelper.clamp(this.targetZDelta * 1.025, -1.0, 1.0);
-                this.velocityX = this.velocityX + (this.targetXDelta - this.velocityX) * 0.2;
-                this.velocityY = this.velocityY + (this.targetYDelta - this.velocityY) * 0.2;
-                this.velocityZ = this.velocityZ + (this.targetZDelta - this.velocityZ) * 0.2;
-            }
-
-            HitResult hitResult = ProjectileUtils.getHitResult(this, true, false, this.owner);
-            if (hitResult != null) {
-                this.hitTarget(hitResult);
-            }
-        }
-
-        this.setPosition(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
-        ProjectileUtils.rotateTowardsMovement(this, 0.5F);
-        if (this.world.isClient) {
-            this.world.addParticle(ParticleType.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
-        } else if (this.target != null && !this.target.removed) {
-            if (this.steps > 0) {
-                this.steps--;
-                if (this.steps == 0) {
-                    this.chooseDirectionAxis(this.direction == null ? null : this.direction.getAxis());
-                }
-            }
-
-            if (this.direction != null) {
-                BlockPos blockPos = new BlockPos(this);
-                Direction.Axis axis = this.direction.getAxis();
-                if (this.world.isSolidBlockingCube(blockPos.offset(this.direction), false)) {
-                    this.chooseDirectionAxis(axis);
+                if (this.target == null || !this.target.isAlive() || this.target instanceof PlayerEntity && ((PlayerEntity)this.target).isSpectator()) {
+                    this.velocityY -= 0.04;
                 } else {
-                    BlockPos blockPos2 = new BlockPos(this.target);
-                    if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
-                        || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
-                        || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
+                    this.targetXDelta = MathHelper.clamp(this.targetXDelta * 1.025, -1.0, 1.0);
+                    this.targetYDelta = MathHelper.clamp(this.targetYDelta * 1.025, -1.0, 1.0);
+                    this.targetZDelta = MathHelper.clamp(this.targetZDelta * 1.025, -1.0, 1.0);
+                    this.velocityX = this.velocityX + (this.targetXDelta - this.velocityX) * 0.2;
+                    this.velocityY = this.velocityY + (this.targetYDelta - this.velocityY) * 0.2;
+                    this.velocityZ = this.velocityZ + (this.targetZDelta - this.velocityZ) * 0.2;
+                }
+
+                HitResult hitResult = ProjectileUtils.getHitResult(this, true, false, this.owner);
+                if (hitResult != null) {
+                    this.hitTarget(hitResult);
+                }
+            }
+
+            this.setPosition(this.x + this.velocityX, this.y + this.velocityY, this.z + this.velocityZ);
+            ProjectileUtils.rotateTowardsMovement(this, 0.5F);
+            if (this.world.isClient) {
+                this.world.addParticle(ParticleType.END_ROD, this.x - this.velocityX, this.y - this.velocityY + 0.15, this.z - this.velocityZ, 0.0, 0.0, 0.0);
+            } else if (this.target != null && !this.target.removed) {
+                if (this.steps > 0) {
+                    this.steps--;
+                    if (this.steps == 0) {
+                        this.chooseDirectionAxis(this.direction == null ? null : this.direction.getAxis());
+                    }
+                }
+
+                if (this.direction != null) {
+                    BlockPos blockPos = new BlockPos(this);
+                    Direction.Axis axis = this.direction.getAxis();
+                    if (this.world.isSolidBlockingCube(blockPos.offset(this.direction), false)) {
                         this.chooseDirectionAxis(axis);
+                    } else {
+                        BlockPos blockPos2 = new BlockPos(this.target);
+                        if (axis == Direction.Axis.X && blockPos.getX() == blockPos2.getX()
+                            || axis == Direction.Axis.Z && blockPos.getZ() == blockPos2.getZ()
+                            || axis == Direction.Axis.Y && blockPos.getY() == blockPos2.getY()) {
+                            this.chooseDirectionAxis(axis);
+                        }
                     }
                 }
             }

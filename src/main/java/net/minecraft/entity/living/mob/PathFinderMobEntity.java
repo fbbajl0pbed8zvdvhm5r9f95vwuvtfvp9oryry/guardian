@@ -1,10 +1,13 @@
 package net.minecraft.entity.living.mob;
 
+import com.google.common.collect.Maps;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.BlockPos;
@@ -16,11 +19,22 @@ public abstract class PathFinderMobEntity extends MobEntity {
         .setSerialized(false);
     private BlockPos pos = BlockPos.ORIGIN;
     private float villageRadius = -1.0F;
-    private Goal goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
+    private Goal goToWalkTargetGoal;
     private boolean leechedNavigation;
+    private Map<PathBlockingType, Float> f_6225981 = Maps.newEnumMap(PathBlockingType.class);
+    private float waterPenalty = PathBlockingType.WATER.getPenalty();
 
     public PathFinderMobEntity(World world) {
         super(world);
+        this.goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
+    }
+
+    public Float m_0478514(PathBlockingType pathBlockingType) {
+        return this.f_6225981.get(pathBlockingType);
+    }
+
+    public void m_2012187(PathBlockingType pathBlockingType, float f) {
+        this.f_6225981.put(pathBlockingType, f);
     }
 
     public float getPathfindingFavor(BlockPos blockPos) {
@@ -83,7 +97,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
             if (!this.leechedNavigation) {
                 this.goalSelector.addGoal(2, this.goToWalkTargetGoal);
                 if (this.getNavigation() instanceof GroundPathNavigation) {
-                    ((GroundPathNavigation)this.getNavigation()).setCanSwim(false);
+                    this.waterPenalty = this.m_0478514(PathBlockingType.WATER);
+                    this.m_2012187(PathBlockingType.WATER, 1.0F);
                 }
 
                 this.leechedNavigation = true;
@@ -110,7 +125,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
             this.leechedNavigation = false;
             this.goalSelector.removeGoal(this.goToWalkTargetGoal);
             if (this.getNavigation() instanceof GroundPathNavigation) {
-                ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+                this.m_2012187(PathBlockingType.WATER, this.waterPenalty);
             }
 
             this.resetVillageRadius();

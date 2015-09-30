@@ -743,7 +743,7 @@ public abstract class World implements WorldView {
                 blockPos = new BlockPos(l, m, n);
                 BlockState blockState2 = this.getBlockState(blockPos);
                 Block block2 = blockState2.getBlock();
-                if (!bl2 || blockState2.getCollisionShape(this, blockPos) != Block.EMPTY_BLOCK_SHAPE || blockState2.getMaterial() == Material.PORTAL) {
+                if (!bl2 || blockState2.getMaterial() == Material.PORTAL || blockState2.getCollisionShape(this, blockPos) != Block.EMPTY_BLOCK_SHAPE) {
                     if (block2.canRayTrace(blockState2, bl)) {
                         HitResult hitResult3 = blockState2.rayTrace(this, blockPos, vec3d, vec3d2);
                         if (hitResult3 != null) {
@@ -816,7 +816,7 @@ public abstract class World implements WorldView {
             bl = true;
         }
 
-        if (!bl && !this.isChunkLoadedAt(i, j, true)) {
+        if (!bl && !this.isChunkLoadedAt(i, j, false)) {
             return false;
         }
 
@@ -862,6 +862,7 @@ public abstract class World implements WorldView {
     }
 
     public void removeEntityNow(Entity entity) {
+        entity.setDropContents(false);
         entity.remove();
         if (entity instanceof PlayerEntity) {
             this.players.remove(entity);
@@ -1758,9 +1759,8 @@ public abstract class World implements WorldView {
     }
 
     public boolean isFullCube(BlockPos blockPos) {
-        BlockState blockState = this.getBlockState(blockPos);
-        Box box = blockState.getCollisionShape(this, blockPos);
-        return box != null && box.getAverageSideLength() >= 1.0;
+        Box box = this.getBlockState(blockPos).getCollisionShape(this, blockPos);
+        return box != Block.EMPTY_BLOCK_SHAPE && box.getAverageSideLength() >= 1.0;
     }
 
     public static boolean hasSolidTop(WorldView worldView, BlockPos blockPos) {

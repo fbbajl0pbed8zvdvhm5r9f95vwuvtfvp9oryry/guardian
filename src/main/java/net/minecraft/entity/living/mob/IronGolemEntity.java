@@ -20,7 +20,6 @@ import net.minecraft.entity.ai.goal.TrackIronGolemTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageAtNightGoal;
 import net.minecraft.entity.ai.goal.WanderThroughVillageGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -49,7 +48,6 @@ public class IronGolemEntity extends GolemEntity {
     public IronGolemEntity(World world) {
         super(world);
         this.setSize(1.4F, 2.7F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 
     @Override

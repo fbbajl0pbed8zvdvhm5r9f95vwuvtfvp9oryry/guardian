@@ -13,7 +13,6 @@ import net.minecraft.entity.ai.goal.PlayerControlGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -39,7 +38,6 @@ public class PigEntity extends AnimalEntity {
     public PigEntity(World world) {
         super(world);
         this.setSize(0.9F, 0.9F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
     }
 
     @Override

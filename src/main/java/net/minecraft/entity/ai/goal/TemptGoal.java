@@ -21,7 +21,6 @@ public class TemptGoal extends Goal {
     private boolean active;
     private Set<Item> temptingItems;
     private boolean scaredByMovement;
-    private boolean inWater;
 
     public TemptGoal(PathFinderMobEntity pathFinderMobEntity, double d, Item item, boolean bl) {
         this(pathFinderMobEntity, d, bl, Sets.newHashSet(item));
@@ -83,8 +82,6 @@ public class TemptGoal extends Goal {
         this.targetY = this.player.y;
         this.targetZ = this.player.z;
         this.active = true;
-        this.inWater = ((GroundPathNavigation)this.mob.getNavigation()).canSwim();
-        ((GroundPathNavigation)this.mob.getNavigation()).setCanSwim(false);
     }
 
     @Override
@@ -93,7 +90,6 @@ public class TemptGoal extends Goal {
         this.mob.getNavigation().stop();
         this.delay = 100;
         this.active = false;
-        ((GroundPathNavigation)this.mob.getNavigation()).setCanSwim(this.inWater);
     }
 
     @Override
