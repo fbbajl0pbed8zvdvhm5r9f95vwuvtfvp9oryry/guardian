@@ -94,13 +94,13 @@ public class StairsBlock extends Block {
         switch ((Direction)blockState.get(FACING)) {
             case NORTH:
             default:
-                return bl ? TOP_SOUTH_SHAPE : BOTTOM_NORTH_SHAPE;
+                return bl ? TOP_NORTH_SHAPE : BOTTOM_NORTH_SHAPE;
             case SOUTH:
-                return bl ? TOP_NORTH_SHAPE : BOTTOM_SOUTH_SHAPE;
+                return bl ? TOP_SOUTH_SHAPE : BOTTOM_SOUTH_SHAPE;
             case WEST:
-                return bl ? TOP_EAST_SHAPE : BOTTOM_WEST_SHAPE;
+                return bl ? TOP_WEST_SHAPE : BOTTOM_WEST_SHAPE;
             case EAST:
-                return bl ? TOP_WEST_SHAPE : BOTTOM_EAST_SHAPE;
+                return bl ? TOP_EAST_SHAPE : BOTTOM_EAST_SHAPE;
         }
     }
 

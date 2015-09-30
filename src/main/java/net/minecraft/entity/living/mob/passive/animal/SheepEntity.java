@@ -19,7 +19,6 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -58,7 +57,6 @@ public class SheepEntity extends AnimalEntity {
     public SheepEntity(World world) {
         super(world);
         this.setSize(0.9F, 1.3F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.inventory.setItem(0, new ItemStack(Items.DYE));
         this.inventory.setItem(1, new ItemStack(Items.DYE));
     }

@@ -77,7 +77,7 @@ public class WrittenBookItem extends Item {
             this.resolvePages(itemStack, playerEntity);
         }
 
-        playerEntity.openEditBookScreen(itemStack);
+        playerEntity.openEditBookScreen(itemStack, interactionHand);
         playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }

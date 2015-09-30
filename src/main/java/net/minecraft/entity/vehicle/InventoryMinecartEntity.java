@@ -126,6 +126,11 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     }
 
     @Override
+    public void setDropContents(boolean bl) {
+        this.dropContents = bl;
+    }
+
+    @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         NbtList nbtList = new NbtList();

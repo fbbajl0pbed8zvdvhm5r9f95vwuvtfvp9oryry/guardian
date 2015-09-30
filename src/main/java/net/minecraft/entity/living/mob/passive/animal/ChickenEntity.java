@@ -11,6 +11,7 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
@@ -37,6 +38,7 @@ public class ChickenEntity extends AnimalEntity {
         super(world);
         this.setSize(0.4F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
+        this.m_76502419(PathBlockingType.WATER, 1.0F);
     }
 
     @Override

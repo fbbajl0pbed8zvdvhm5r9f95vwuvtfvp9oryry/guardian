@@ -633,10 +633,12 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void openEditBookScreen(ItemStack itemStack) {
+    public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
         Item item = itemStack.getItem();
         if (item == Items.WRITTEN_BOOK) {
-            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", new PacketByteBuf(Unpooled.buffer())));
+            PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.buffer());
+            packetByteBuf.writeEnum(interactionHand);
+            this.networkHandler.sendPacket(new CustomPayloadS2CPacket("MC|BOpen", packetByteBuf));
         }
     }
 

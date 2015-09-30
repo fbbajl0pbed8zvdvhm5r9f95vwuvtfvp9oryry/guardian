@@ -21,11 +21,12 @@ public abstract class PathNavigation {
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
-    private float offset = 1.0F;
+    private float offset = 0.75F;
     private Vec3d timeoutCacheNode = new Vec3d(0.0, 0.0, 0.0);
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
     private double timeoutLimit;
+    private int f_31118221 = 0;
     private final PathFinder pathFinder;
 
     public PathNavigation(MobEntity mobEntity, World world) {
@@ -54,6 +55,12 @@ public abstract class PathNavigation {
             return null;
         }
 
+        this.f_31118221--;
+        if (this.f_31118221 > 0 && this.path != null) {
+            return this.path;
+        }
+
+        this.f_31118221 = this.mob.getRandom().nextInt(5) + 5;
         float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob);
@@ -78,6 +85,12 @@ public abstract class PathNavigation {
             return null;
         }
 
+        this.f_31118221--;
+        if (this.f_31118221 > 0 && this.path != null) {
+            return this.path;
+        }
+
+        this.f_31118221 = this.mob.getRandom().nextInt(5) + 5;
         float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
         BlockPos blockPos = new BlockPos(this.mob).up();

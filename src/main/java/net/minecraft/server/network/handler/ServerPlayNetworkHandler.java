@@ -79,9 +79,11 @@ import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.InventoryMenuConfirmS2CPacket;
+import net.minecraft.network.packet.s2c.play.InventoryMenuSlotContentS2CPacket;
 import net.minecraft.network.packet.s2c.play.KeepAliveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerRespawnS2CPacket;
+import net.minecraft.network.packet.s2c.play.SelectSlotS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -999,7 +1001,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     @Override
     public void handleCustomPayload(CustomPayloadC2SPacket customPayloadC2SPacket) {
         PacketUtils.ensureOnSameThread(customPayloadC2SPacket, this, this.player.getServerWorld());
-        if ("MC|BEdit".equals(customPayloadC2SPacket.getChannel())) {
+        String string = customPayloadC2SPacket.getChannel();
+        if ("MC|BEdit".equals(string)) {
             PacketByteBuf packetByteBuf = new PacketByteBuf(Unpooled.wrappedBuffer(customPayloadC2SPacket.getData()));
 
             try {
@@ -1028,7 +1031,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
 
             return;
-        } else if ("MC|BSign".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|BSign".equals(string)) {
             PacketByteBuf packetByteBuf2 = new PacketByteBuf(Unpooled.wrappedBuffer(customPayloadC2SPacket.getData()));
 
             try {
@@ -1049,10 +1052,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         NbtList nbtList = itemStack3.getNbt().getList("pages", 8);
 
                         for (int i = 0; i < nbtList.size(); i++) {
-                            String string = nbtList.getString(i);
-                            Text text = new LiteralText(string);
-                            string = Text.Serializer.toJson(text);
-                            nbtList.setElement(i, new NbtString(string));
+                            String string2 = nbtList.getString(i);
+                            Text text = new LiteralText(string2);
+                            string2 = Text.Serializer.toJson(text);
+                            nbtList.setElement(i, new NbtString(string2));
                         }
 
                         itemStack4.addToNbt("pages", nbtList);
@@ -1069,7 +1072,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             }
 
             return;
-        } else if ("MC|TrSel".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|TrSel".equals(string)) {
             try {
                 int j = customPayloadC2SPacket.getData().readInt();
                 InventoryMenu inventoryMenu = this.player.menu;
@@ -1079,7 +1082,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             } catch (Exception exception3) {
                 LOGGER.error("Couldn't select trade", exception3);
             }
-        } else if ("MC|AdvCmd".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|AdvCmd".equals(string)) {
             if (!this.server.areCommandBlocksEnabled()) {
                 this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
                 return;
@@ -1109,24 +1112,24 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     }
                 }
 
-                String string2 = packetByteBuf3.readString(packetByteBuf3.readableBytes());
+                String string3 = packetByteBuf3.readString(packetByteBuf3.readableBytes());
                 boolean bl = packetByteBuf3.readBoolean();
                 if (commandExecutor != null) {
-                    commandExecutor.setCommand(string2);
+                    commandExecutor.setCommand(string3);
                     commandExecutor.setTrackOutput(bl);
                     if (!bl) {
                         commandExecutor.setLastOutput(null);
                     }
 
                     commandExecutor.markDirty();
-                    this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string2));
+                    this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string3));
                 }
             } catch (Exception exception4) {
                 LOGGER.error("Couldn't set command block", exception4);
             } finally {
                 packetByteBuf3.release();
             }
-        } else if ("MC|AutoCmd".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|AutoCmd".equals(string)) {
             if (!this.server.areCommandBlocksEnabled()) {
                 this.player.sendMessage(new TranslatableText("advMode.notEnabled"));
                 return;
@@ -1149,7 +1152,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     commandExecutor2 = commandBlockBlockEntity.getCommandExecutor();
                 }
 
-                String string3 = packetByteBuf4.readString(packetByteBuf4.readableBytes());
+                String string4 = packetByteBuf4.readString(packetByteBuf4.readableBytes());
                 boolean bl2 = packetByteBuf4.readBoolean();
                 CommandBlockBlockEntity.Mode mode = CommandBlockBlockEntity.Mode.valueOf(packetByteBuf4.readString(16));
                 boolean bl3 = packetByteBuf4.readBoolean();
@@ -1163,8 +1166,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             break;
                         }
                         case AUTO:
-                            BlockState var125 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, var125.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
+                            BlockState var155 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, var155.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
                         case REDSTONE: {
                             BlockState blockState = Blocks.COMMAND_BLOCK.defaultState();
@@ -1174,7 +1177,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     blockEntity2.cancelRemoval();
                     this.player.world.setBlockEntity(blockPos, blockEntity2);
-                    commandExecutor2.setCommand(string3);
+                    commandExecutor2.setCommand(string4);
                     commandExecutor2.setTrackOutput(bl2);
                     if (!bl2) {
                         commandExecutor2.setLastOutput(null);
@@ -1182,8 +1185,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                     commandBlockBlockEntity.setAuto(bl4);
                     commandExecutor2.markDirty();
-                    if (!net.minecraft.text.StringUtils.isStringEmpty(string3)) {
-                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string3));
+                    if (!net.minecraft.text.StringUtils.isStringEmpty(string4)) {
+                        this.player.sendMessage(new TranslatableText("advMode.setCommand.success", string4));
                     }
                 }
             } catch (Exception exception5) {
@@ -1191,7 +1194,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             } finally {
                 packetByteBuf4.release();
             }
-        } else if ("MC|Beacon".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|Beacon".equals(string)) {
             if (this.player.menu instanceof BeaconMenu) {
                 try {
                     PacketByteBuf packetByteBuf5 = customPayloadC2SPacket.getData();
@@ -1210,19 +1213,19 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     LOGGER.error("Couldn't set beacon", exception6);
                 }
             }
-        } else if ("MC|ItemName".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|ItemName".equals(string)) {
             if (this.player.menu instanceof AnvilMenu) {
                 AnvilMenu anvilMenu = (AnvilMenu)this.player.menu;
                 if (customPayloadC2SPacket.getData() != null && customPayloadC2SPacket.getData().readableBytes() >= 1) {
-                    String string4 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
-                    if (string4.length() <= 30) {
-                        anvilMenu.setItemName(string4);
+                    String string5 = SharedConstants.stripInvalidChars(customPayloadC2SPacket.getData().readString(32767));
+                    if (string5.length() <= 30) {
+                        anvilMenu.setItemName(string5);
                     }
                 } else {
                     anvilMenu.setItemName("");
                 }
             }
-        } else if ("MC|Struct".equals(customPayloadC2SPacket.getChannel())) {
+        } else if ("MC|Struct".equals(string)) {
             PacketByteBuf packetByteBuf6 = customPayloadC2SPacket.getData();
 
             try {
@@ -1233,15 +1236,15 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     if (blockEntity3 instanceof StructureBlockEntity) {
                         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity3;
                         int n = packetByteBuf6.readByte();
-                        String string5 = packetByteBuf6.readString(32);
-                        structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string5));
+                        String string6 = packetByteBuf6.readString(32);
+                        structureBlockEntity.setMode(StructureBlockEntity.Mode.valueOf(string6));
                         structureBlockEntity.setStructureName(packetByteBuf6.readString(64));
                         structureBlockEntity.setStructurePos(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
                         structureBlockEntity.setSize(new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt()));
-                        String string6 = packetByteBuf6.readString(32);
-                        structureBlockEntity.setMirror(BlockMirror.valueOf(string6));
                         String string7 = packetByteBuf6.readString(32);
-                        structureBlockEntity.setRotation(BlockRotation.valueOf(string7));
+                        structureBlockEntity.setMirror(BlockMirror.valueOf(string7));
+                        String string8 = packetByteBuf6.readString(32);
+                        structureBlockEntity.setRotation(BlockRotation.valueOf(string8));
                         structureBlockEntity.setStructureMetadata(packetByteBuf6.readString(128));
                         structureBlockEntity.setIgnoreEntities(packetByteBuf6.readBoolean());
                         if (n == 2) {
@@ -1268,6 +1271,26 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 LOGGER.error("Couldn't set structure block", exception7);
             } finally {
                 packetByteBuf6.release();
+            }
+        } else if ("MC|PickItem".equals(string)) {
+            PacketByteBuf packetByteBuf7 = customPayloadC2SPacket.getData();
+
+            try {
+                int o = packetByteBuf7.readVarInt();
+                this.player.inventory.swapSlotWithHotbar(o);
+                this.player
+                    .networkHandler
+                    .sendPacket(
+                        new InventoryMenuSlotContentS2CPacket(
+                            0, this.player.inventory.selectedSlot, this.player.inventory.getItem(this.player.inventory.selectedSlot)
+                        )
+                    );
+                this.player.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, o, this.player.inventory.getItem(o)));
+                this.player.networkHandler.sendPacket(new SelectSlotS2CPacket(this.player.inventory.selectedSlot));
+            } catch (Exception exception8) {
+                LOGGER.error("Couldn't pick item", exception8);
+            } finally {
+                packetByteBuf7.release();
             }
         }
     }

@@ -544,7 +544,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     @Override
     public void handleSelectSlot(SelectSlotS2CPacket selectSlotS2CPacket) {
         PacketUtils.ensureOnSameThread(selectSlotS2CPacket, this, this.minecraft);
-        if (selectSlotS2CPacket.getSlot() >= 0 && selectSlotS2CPacket.getSlot() < PlayerInventory.getHotbarSize()) {
+        if (PlayerInventory.isValidSlot(selectSlotS2CPacket.getSlot())) {
             this.minecraft.player.inventory.selectedSlot = selectSlotS2CPacket.getSlot();
         }
     }
@@ -1566,7 +1566,10 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if ("MC|Brand".equals(customPayloadS2CPacket.getChannel())) {
             this.minecraft.player.setServerBrand(customPayloadS2CPacket.getData().readString(32767));
         } else if ("MC|BOpen".equals(customPayloadS2CPacket.getChannel())) {
-            ItemStack itemStack = this.minecraft.player.getItemInMainHand();
+            InteractionHand interactionHand = customPayloadS2CPacket.getData().readEnum(InteractionHand.class);
+            ItemStack itemStack = interactionHand == InteractionHand.OFF_HAND
+                ? this.minecraft.player.getItemInOffHand()
+                : this.minecraft.player.getItemInMainHand();
             if (itemStack != null && itemStack.getItem() == Items.WRITTEN_BOOK) {
                 this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
             }

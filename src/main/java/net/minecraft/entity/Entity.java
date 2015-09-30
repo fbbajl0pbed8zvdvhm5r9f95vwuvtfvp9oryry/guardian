@@ -247,6 +247,9 @@ public abstract class Entity implements CommandSource {
         this.removed = true;
     }
 
+    public void setDropContents(boolean bl) {
+    }
+
     protected void setSize(float f, float g) {
         if (f != this.width || g != this.height) {
             float h = this.width;
@@ -274,6 +277,14 @@ public abstract class Entity implements CommandSource {
         this.setShape(new Box(d - g, e, f - g, d + g, e + h, f + g));
     }
 
+    public void tick() {
+        if (!this.world.isClient) {
+            this.setFlag(6, this.isGlowing());
+        }
+
+        this.baseTick();
+    }
+
     @Environment(EnvType.CLIENT)
     public void updateLocalPlayerCamera(float f, float g) {
         float h = this.pitch;
@@ -283,14 +294,6 @@ public abstract class Entity implements CommandSource {
         this.pitch = MathHelper.clamp(this.pitch, -90.0F, 90.0F);
         this.lastPitch = this.lastPitch + (this.pitch - h);
         this.lastYaw = this.lastYaw + (this.yaw - i);
-    }
-
-    public void tick() {
-        if (!this.world.isClient) {
-            this.setFlag(6, this.isGlowing());
-        }
-
-        this.baseTick();
     }
 
     public void baseTick() {
@@ -933,15 +936,15 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public float getBrightness(float f) {
-        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.isChunkLoaded(blockPos) ? this.world.getBrightness(blockPos) : 0.0F;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightLevel(float f) {
         BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
         return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
+    }
+
+    public float getBrightness(float f) {
+        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
+        return this.world.isChunkLoaded(blockPos) ? this.world.getBrightness(blockPos) : 0.0F;
     }
 
     public void setWorld(World world) {
@@ -1090,10 +1093,6 @@ public abstract class Entity implements CommandSource {
         return new Vec3d(i * j, k, h * j);
     }
 
-    public boolean hasCollision() {
-        return false;
-    }
-
     @Environment(EnvType.CLIENT)
     public Vec3d getEyePosition(float f) {
         if (f == 1.0F) {
@@ -1114,11 +1113,26 @@ public abstract class Entity implements CommandSource {
         return this.world.rayTrace(vec3d, vec3d3, false, false, true);
     }
 
+    public boolean hasCollision() {
+        return false;
+    }
+
     public boolean isPushable() {
         return false;
     }
 
     public void takeKillScore(Entity entity, int i) {
+    }
+
+    public boolean writeNbt(NbtCompound nbtCompound) {
+        String string = this.getTypeId();
+        if (!this.removed && string != null) {
+            nbtCompound.putString("id", string);
+            this.writeNbtWithoutId(nbtCompound);
+            return true;
+        } else {
+            return false;
+        }
     }
 
     @Environment(EnvType.CLIENT)
@@ -1139,17 +1153,6 @@ public abstract class Entity implements CommandSource {
 
         e *= 64.0 * viewDistanceScaling;
         return d < e * e;
-    }
-
-    public boolean writeNbt(NbtCompound nbtCompound) {
-        String string = this.getTypeId();
-        if (!this.removed && string != null) {
-            nbtCompound.putString("id", string);
-            this.writeNbtWithoutId(nbtCompound);
-            return true;
-        } else {
-            return false;
-        }
     }
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
@@ -1477,14 +1480,14 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public float getPickRadius() {
-        return 0.1F;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
+    }
+
+    public float getPickRadius() {
+        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1518,10 +1521,6 @@ public abstract class Entity implements CommandSource {
         return 300;
     }
 
-    public Iterable<ItemStack> getItemsInHands() {
-        return this.EMPTY_LIST;
-    }
-
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double d, double e, double f) {
         this.velocityX = d;
@@ -1535,6 +1534,10 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
+    }
+
+    public Iterable<ItemStack> getItemsInHands() {
+        return this.EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1581,10 +1584,6 @@ public abstract class Entity implements CommandSource {
         return this.getFlag(5);
     }
 
-    public AbstractTeam getTeam() {
-        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean isInvisibleTo(PlayerEntity playerEntity) {
         if (playerEntity.isSpectator()) {
@@ -1595,6 +1594,10 @@ public abstract class Entity implements CommandSource {
         return abstractTeam != null && playerEntity != null && playerEntity.getTeam() == abstractTeam && abstractTeam.showFriendlyInvisibles()
             ? false
             : this.isInvisible();
+    }
+
+    public AbstractTeam getTeam() {
+        return this.world.getScoreboard().getTeamOfMember(this.getUuid().toString());
     }
 
     public boolean isAlliedTo(Entity entity) {
@@ -1893,13 +1896,13 @@ public abstract class Entity implements CommandSource {
         });
     }
 
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
     }
 
     public UUID getUuid() {
@@ -1910,6 +1913,14 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuid().toString());
+        return literalText;
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -1918,14 +1929,6 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuid().toString());
-        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -1954,12 +1957,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {

@@ -18,7 +18,6 @@ import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.TemptGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -58,7 +57,6 @@ public class RabbitEntity extends AnimalEntity {
         this.setSize(0.6F, 0.7F);
         this.jumpControl = new RabbitEntity.JumpControl(this);
         this.movementControl = new RabbitEntity.MovementControl(this);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.entityNavigation.setOffset(2.5F);
         this.setSpeed(0.0);
     }

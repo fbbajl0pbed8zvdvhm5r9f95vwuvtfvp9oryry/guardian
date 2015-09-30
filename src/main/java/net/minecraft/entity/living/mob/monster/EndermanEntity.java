@@ -19,7 +19,7 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.ProjectileDamageSource;
 import net.minecraft.entity.data.DataAttribute;
@@ -57,7 +57,7 @@ public class EndermanEntity extends MonsterEntity {
         super(world);
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
+        this.m_76502419(PathBlockingType.WATER, -1.0F);
     }
 
     @Override

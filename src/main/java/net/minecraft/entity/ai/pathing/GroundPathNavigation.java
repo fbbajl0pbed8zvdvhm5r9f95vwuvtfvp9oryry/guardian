@@ -2,8 +2,6 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.material.Material;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -146,17 +144,30 @@ public class GroundPathNavigation extends PathNavigation {
                 double f = q + 0.5 - vec3d.x;
                 double g = r + 0.5 - vec3d.z;
                 if (!(f * d + g * e < 0.0)) {
-                    BlockState blockState = this.world.getBlockState(new BlockPos(q, j - 1, r));
-                    Material material = blockState.getMaterial();
-                    if (material == Material.AIR) {
+                    PathBlockingType pathBlockingType = WalkNodeEvaluator.getBlockingType(this.world, this.mob, q, j - 1, r, l, m, n, true, true);
+                    if (pathBlockingType == PathBlockingType.WATER) {
                         return false;
                     }
 
-                    if (material == Material.WATER && !this.mob.isInWater()) {
+                    if (pathBlockingType == PathBlockingType.LAVA) {
                         return false;
                     }
 
-                    if (material == Material.LAVA) {
+                    if (pathBlockingType == PathBlockingType.OPEN) {
+                        return false;
+                    }
+
+                    pathBlockingType = WalkNodeEvaluator.getBlockingType(this.world, this.mob, q, j, r, l, m, n, true, true);
+                    float h = pathBlockingType.m_39387981(this.mob);
+                    if (h < 0.0F || h >= 8.0F) {
+                        return false;
+                    }
+
+                    if (pathBlockingType == PathBlockingType.DAMAGE_FIRE || pathBlockingType == PathBlockingType.DANGER_FIRE) {
+                        return false;
+                    }
+
+                    if (pathBlockingType == PathBlockingType.DAMAGE_OTHER || pathBlockingType == PathBlockingType.DANGER_OTHER) {
                         return false;
                     }
                 }
@@ -179,14 +190,6 @@ public class GroundPathNavigation extends PathNavigation {
         }
 
         return true;
-    }
-
-    public void setCanSwim(boolean bl) {
-        this.nodeEvaluator.setCanSwim(bl);
-    }
-
-    public boolean canSwim() {
-        return this.nodeEvaluator.canSwim();
     }
 
     public void setCanOpenDoors(boolean bl) {

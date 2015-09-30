@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -57,7 +58,8 @@ public class SlabItem extends BlockItem {
                 if ((direction == Direction.UP && half == SlabBlock.Half.BOTTOM || direction == Direction.DOWN && half == SlabBlock.Half.TOP)
                     && comparable == object) {
                     BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
-                    if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos).move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
+                    Box box = blockState2.getCollisionShape(world, blockPos);
+                    if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
                         world.playSound(
                             blockPos.getX() + 0.5F,
                             blockPos.getY() + 0.5F,
@@ -108,7 +110,8 @@ public class SlabItem extends BlockItem {
             Comparable comparable = blockState.get((Property<Comparable>)this.singleSlab.getVariantProperty());
             if (comparable == object) {
                 BlockState blockState2 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), comparable);
-                if (world.isUnobstructed(blockState2.getCollisionShape(world, blockPos).move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
+                Box box = blockState2.getCollisionShape(world, blockPos);
+                if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
                     world.playSound(
                         blockPos.getX() + 0.5F,
                         blockPos.getY() + 0.5F,

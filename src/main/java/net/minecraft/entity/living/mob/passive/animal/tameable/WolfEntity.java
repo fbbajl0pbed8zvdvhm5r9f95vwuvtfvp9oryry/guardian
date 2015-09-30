@@ -21,7 +21,6 @@ import net.minecraft.entity.ai.goal.SwimGoal;
 import net.minecraft.entity.ai.goal.UntamedActiveTargetGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.ai.goal.WolfBegGoal;
-import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -64,7 +63,6 @@ public class WolfEntity extends TameableEntity {
     public WolfEntity(World world) {
         super(world);
         this.setSize(0.6F, 0.85F);
-        ((GroundPathNavigation)this.getNavigation()).setCanSwim(true);
         this.setTamed(false);
     }
 

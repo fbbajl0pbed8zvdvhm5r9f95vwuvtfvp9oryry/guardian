@@ -671,7 +671,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 132);
+        nbtCompound.putInt("DataVersion", 133);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -825,7 +825,7 @@ public abstract class PlayerEntity extends LivingEntity {
     public void openMenu(MenuProvider menuProvider) {
     }
 
-    public void openEditBookScreen(ItemStack itemStack) {
+    public void openEditBookScreen(ItemStack itemStack, InteractionHand interactionHand) {
     }
 
     public InteractionResult interact(Entity entity, ItemStack itemStack, InteractionHand interactionHand) {

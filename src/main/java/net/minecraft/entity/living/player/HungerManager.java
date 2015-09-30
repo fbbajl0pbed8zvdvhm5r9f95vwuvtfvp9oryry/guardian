@@ -40,11 +40,20 @@ public class HungerManager {
             }
         }
 
-        if (playerEntity.world.getGameRules().getBoolean("naturalRegeneration") && this.foodLevel >= 18 && playerEntity.needsHealing()) {
+        boolean bl = playerEntity.world.getGameRules().getBoolean("naturalRegeneration");
+        if (bl && this.saturationLevel > 0.0F && playerEntity.needsHealing()) {
+            this.starvationTimer++;
+            if (this.starvationTimer >= 10) {
+                float f = Math.min(this.saturationLevel, 4.0F);
+                playerEntity.heal(f / 4.0F);
+                this.addExhaustion(f);
+                this.starvationTimer = 0;
+            }
+        } else if (bl && this.foodLevel >= 18 && playerEntity.needsHealing()) {
             this.starvationTimer++;
             if (this.starvationTimer >= 80) {
                 playerEntity.heal(1.0F);
-                this.addExhaustion(3.0F);
+                this.addExhaustion(4.0F);
                 this.starvationTimer = 0;
             }
         } else if (this.foodLevel <= 0) {
