@@ -85,7 +85,8 @@ public class PacketByteBuf extends ByteBuf {
     }
 
     public PacketByteBuf writeBlockPos(BlockPos blockPos) {
-        return (PacketByteBuf)this.writeLong(blockPos.toLong());
+        this.writeLong(blockPos.toLong());
+        return this;
     }
 
     public Text readText() {

@@ -29,8 +29,9 @@ public abstract class PathFinderMobEntity extends MobEntity {
         this.goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
     }
 
-    public Float m_36678812(PathBlockingType pathBlockingType) {
-        return this.f_40267302.get(pathBlockingType);
+    public float m_36678812(PathBlockingType pathBlockingType) {
+        Float float_ = this.f_40267302.get(pathBlockingType);
+        return float_ == null ? pathBlockingType.getPenalty() : float_;
     }
 
     public void m_76502419(PathBlockingType pathBlockingType, float f) {
