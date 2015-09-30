@@ -314,7 +314,7 @@ public class StairsBlock extends Block {
     private static StairsBlock.Shape getStairShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         Direction direction = blockState.get(FACING);
         BlockState blockState2 = worldView.getBlockState(blockPos.offset(direction));
-        if (isStair(blockState2)) {
+        if (isStair(blockState2) && blockState.get(HALF) == blockState2.get(HALF)) {
             Direction direction2 = blockState2.get(FACING);
             if (direction2.getAxis() != blockState.get(FACING).getAxis()
                 && isStairSameHalfSameFacing(blockState, worldView, blockPos, direction2.getOpposite())) {
@@ -327,7 +327,7 @@ public class StairsBlock extends Block {
         }
 
         BlockState blockState3 = worldView.getBlockState(blockPos.offset(direction.getOpposite()));
-        if (isStair(blockState3)) {
+        if (isStair(blockState3) && blockState.get(HALF) == blockState3.get(HALF)) {
             Direction direction3 = blockState3.get(FACING);
             if (direction3.getAxis() != blockState.get(FACING).getAxis() && isStairSameHalfSameFacing(blockState, worldView, blockPos, direction3)) {
                 if (direction3 == direction.counterClockwiseY()) {

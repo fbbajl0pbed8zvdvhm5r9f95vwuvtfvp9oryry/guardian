@@ -26,7 +26,8 @@ public abstract class PathNavigation {
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
     private double timeoutLimit;
-    private int f_1891372 = 0;
+    private int f_4612436 = 0;
+    private BlockPos target;
     private final PathFinder pathFinder;
 
     public PathNavigation(MobEntity mobEntity, World world) {
@@ -34,6 +35,7 @@ public abstract class PathNavigation {
         this.world = world;
         this.followRange = mobEntity.getAttribute(EntityAttributes.FOLLOW_RANGE);
         this.pathFinder = this.createPathFinder();
+        this.world.m_9313779().m_2090822(this);
     }
 
     protected abstract PathFinder createPathFinder();
@@ -55,12 +57,11 @@ public abstract class PathNavigation {
             return null;
         }
 
-        this.f_1891372--;
-        if (this.f_1891372 > 0 && this.path != null) {
+        if (this.path != null && !this.path.isDone() && blockPos.equals(this.target)) {
             return this.path;
         }
 
-        this.f_1891372 = this.mob.getRandom().nextInt(5) + 5;
+        this.target = blockPos;
         float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
         BlockPos blockPos2 = new BlockPos(this.mob);
@@ -85,17 +86,17 @@ public abstract class PathNavigation {
             return null;
         }
 
-        this.f_1891372--;
-        if (this.f_1891372 > 0 && this.path != null) {
+        BlockPos blockPos = new BlockPos(entity);
+        if (this.path != null && !this.path.isDone() && blockPos.equals(this.target)) {
             return this.path;
         }
 
-        this.f_1891372 = this.mob.getRandom().nextInt(5) + 5;
+        this.target = blockPos;
         float f = this.getFollowRange();
         this.world.profiler.push("pathfind");
-        BlockPos blockPos = new BlockPos(this.mob).up();
+        BlockPos blockPos2 = new BlockPos(this.mob).up();
         int i = (int)(f + 16.0F);
-        WorldRegion worldRegion = new WorldRegion(this.world, blockPos.add(-i, -i, -i), blockPos.add(i, i, i), 0);
+        WorldRegion worldRegion = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
         Path path = this.pathFinder.findPath(worldRegion, this.mob, entity, f);
         this.world.profiler.pop();
         return path;

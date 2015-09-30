@@ -1,0 +1,81 @@
+package net.minecraft.world;
+
+import java.util.WeakHashMap;
+import net.minecraft.block.state.BlockState;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.ai.pathing.Path;
+import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.ai.pathing.PathNode;
+import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.util.math.BlockPos;
+
+public class PathNavigationListener implements WorldEventListener {
+    private static final Object f_8033439 = new Object();
+    private final WeakHashMap<PathNavigation, Object> f_4798101 = new WeakHashMap<>();
+
+    public void m_2090822(PathNavigation pathNavigation) {
+        this.f_4798101.put(pathNavigation, f_8033439);
+    }
+
+    @Override
+    public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
+        for (PathNavigation pathNavigation : this.f_4798101.keySet()) {
+            Path path = pathNavigation.getPath();
+            if (path != null && !path.isDone() && path.length() != 0) {
+                PathNode pathNode = pathNavigation.path.getTarget();
+                double d = blockPos.squaredDistanceTo(
+                    (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
+                );
+                int j = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
+                if (d < j) {
+                    pathNavigation.path = null;
+                }
+            }
+        }
+    }
+
+    @Override
+    public void notifyLightChanged(BlockPos blockPos) {
+    }
+
+    @Override
+    public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
+    }
+
+    @Override
+    public void playSound(String string, double d, double e, double f, float g, float h) {
+    }
+
+    @Override
+    public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
+    }
+
+    @Override
+    public void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
+    }
+
+    @Override
+    public void notifyEntityAdded(Entity entity) {
+    }
+
+    @Override
+    public void notifyEntityRemoved(Entity entity) {
+    }
+
+    @Override
+    public void playRecordMusic(String string, BlockPos blockPos) {
+    }
+
+    @Override
+    public void doGlobalEvent(int i, BlockPos blockPos, int j) {
+    }
+
+    @Override
+    public void doEvent(PlayerEntity playerEntity, int i, BlockPos blockPos, int j) {
+    }
+
+    @Override
+    public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
+    }
+}
+
