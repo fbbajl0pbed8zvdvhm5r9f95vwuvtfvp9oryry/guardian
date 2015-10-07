@@ -7,6 +7,7 @@ import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.entity.layer.ArmorLayer;
 import net.minecraft.client.render.entity.layer.CapeLayer;
 import net.minecraft.client.render.entity.layer.Deadmou5Layer;
+import net.minecraft.client.render.entity.layer.ElytraLayer;
 import net.minecraft.client.render.entity.layer.ItemInHandLayer;
 import net.minecraft.client.render.entity.layer.StuckArrowLayer;
 import net.minecraft.client.render.entity.layer.WornSkullLayer;
@@ -21,6 +22,8 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 @Environment(EnvType.CLIENT)
 public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
@@ -39,6 +42,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         this.addLayer(new Deadmou5Layer(this));
         this.addLayer(new CapeLayer(this));
         this.addLayer(new WornSkullLayer(this.getModel().head));
+        this.addLayer(new ElytraLayer(this));
     }
 
     public PlayerModel getModel() {
@@ -184,6 +188,19 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             GlStateManager.rotatef(clientPlayerEntity.getSleepingCameraAngle(), 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(this.getDeathYaw(clientPlayerEntity), 0.0F, 0.0F, 1.0F);
             GlStateManager.rotatef(270.0F, 0.0F, 1.0F, 0.0F);
+        } else if (clientPlayerEntity.isFallFlying()) {
+            super.applyRotation(clientPlayerEntity, f, g, h);
+            float i = clientPlayerEntity.getFlyingTicks() + h;
+            float j = MathHelper.clamp(i * i / 100.0F, 0.0F, 1.0F);
+            GlStateManager.rotatef(j * (-90.0F - clientPlayerEntity.pitch), 1.0F, 0.0F, 0.0F);
+            Vec3d vec3d = clientPlayerEntity.getRotationVec(h);
+            double d = clientPlayerEntity.velocityX * clientPlayerEntity.velocityX + clientPlayerEntity.velocityZ * clientPlayerEntity.velocityZ;
+            double e = vec3d.x * vec3d.x + vec3d.z * vec3d.z;
+            if (d > 0.0 && e > 0.0) {
+                double k = (clientPlayerEntity.velocityX * vec3d.x + clientPlayerEntity.velocityZ * vec3d.z) / (Math.sqrt(d) * Math.sqrt(e));
+                double l = clientPlayerEntity.velocityX * vec3d.z - clientPlayerEntity.velocityZ * vec3d.x;
+                GlStateManager.rotatef((float)(Math.signum(l) * Math.acos(k)) * 180.0F / (float) Math.PI, 0.0F, 1.0F, 0.0F);
+            }
         } else {
             super.applyRotation(clientPlayerEntity, f, g, h);
         }

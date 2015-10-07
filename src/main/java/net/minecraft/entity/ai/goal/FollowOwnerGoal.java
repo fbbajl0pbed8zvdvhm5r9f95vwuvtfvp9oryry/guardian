@@ -68,15 +68,15 @@ public class FollowOwnerGoal extends Goal {
     @Override
     public void start() {
         this.updateTimer = 0;
-        this.oldWaterWeight = PathBlockingType.WATER.m_39387981(this.pet);
-        PathBlockingType.WATER.m_24987633(this.pet, 1.0F);
+        this.oldWaterWeight = this.pet.getPathfindingPenalty(PathBlockingType.WATER);
+        this.pet.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
     }
 
     @Override
     public void stop() {
         this.owner = null;
         this.navigation.stop();
-        PathBlockingType.WATER.m_24987633(this.pet, this.oldWaterWeight);
+        this.pet.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
     }
 
     private boolean canTeleportTo(BlockPos blockPos) {

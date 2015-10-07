@@ -60,8 +60,12 @@ public abstract class TameableEntity extends AnimalEntity implements Tameable {
         }
 
         if (!string.isEmpty()) {
-            this.setOwnerUuid(UUID.fromString(string));
-            this.setTamed(true);
+            try {
+                this.setOwnerUuid(UUID.fromString(string));
+                this.setTamed(true);
+            } catch (Throwable throwable) {
+                this.setTamed(false);
+            }
         }
 
         if (this.sitGoal != null) {

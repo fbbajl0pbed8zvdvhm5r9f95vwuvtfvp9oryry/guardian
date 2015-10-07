@@ -204,7 +204,7 @@ public class HorseModel extends Model {
         boolean bl3 = bl && horseBaseEntity.hasChest();
         boolean bl4 = horseType.isVehicle();
         float m = horseBaseEntity.getSize();
-        boolean bl5 = horseBaseEntity.rider != null;
+        boolean bl5 = horseBaseEntity.hasPassengers();
         if (bl2) {
             this.halster.render(k);
             this.saddleSeat.render(k);
@@ -331,7 +331,7 @@ public class HorseModel extends Model {
         float q = horseBaseEntity.getEatingAnimationProgress(h);
         boolean bl = horseBaseEntity.type != 0;
         boolean bl2 = horseBaseEntity.isSaddled();
-        boolean bl3 = horseBaseEntity.rider != null;
+        boolean bl3 = horseBaseEntity.hasPassengers();
         float r = livingEntity.ticks + h;
         float s = MathHelper.cos(f * 0.6662F + (float) Math.PI);
         float t = s * 0.8F * g;

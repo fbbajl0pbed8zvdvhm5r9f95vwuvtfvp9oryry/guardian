@@ -1,7 +1,5 @@
 package net.minecraft.entity.living.mob;
 
-import com.google.common.collect.Maps;
-import java.util.Map;
 import java.util.UUID;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.Goal;
@@ -21,21 +19,11 @@ public abstract class PathFinderMobEntity extends MobEntity {
     private float villageRadius = -1.0F;
     private Goal goToWalkTargetGoal;
     private boolean leechedNavigation;
-    private Map<PathBlockingType, Float> f_40267302 = Maps.newEnumMap(PathBlockingType.class);
     private float waterPenalty = PathBlockingType.WATER.getPenalty();
 
     public PathFinderMobEntity(World world) {
         super(world);
         this.goToWalkTargetGoal = new WanderThroughVillageGoal(this, 1.0);
-    }
-
-    public float m_36678812(PathBlockingType pathBlockingType) {
-        Float float_ = this.f_40267302.get(pathBlockingType);
-        return float_ == null ? pathBlockingType.getPenalty() : float_;
-    }
-
-    public void m_76502419(PathBlockingType pathBlockingType, float f) {
-        this.f_40267302.put(pathBlockingType, f);
     }
 
     public float getPathfindingFavor(BlockPos blockPos) {
@@ -98,8 +86,8 @@ public abstract class PathFinderMobEntity extends MobEntity {
             if (!this.leechedNavigation) {
                 this.goalSelector.addGoal(2, this.goToWalkTargetGoal);
                 if (this.getNavigation() instanceof GroundPathNavigation) {
-                    this.waterPenalty = this.m_36678812(PathBlockingType.WATER);
-                    this.m_76502419(PathBlockingType.WATER, 1.0F);
+                    this.waterPenalty = this.getPathfindingPenalty(PathBlockingType.WATER);
+                    this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
                 }
 
                 this.leechedNavigation = true;
@@ -126,7 +114,7 @@ public abstract class PathFinderMobEntity extends MobEntity {
             this.leechedNavigation = false;
             this.goalSelector.removeGoal(this.goToWalkTargetGoal);
             if (this.getNavigation() instanceof GroundPathNavigation) {
-                this.m_76502419(PathBlockingType.WATER, this.waterPenalty);
+                this.setPathfindingPenalty(PathBlockingType.WATER, this.waterPenalty);
             }
 
             this.resetVillageRadius();

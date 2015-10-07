@@ -1,8 +1,5 @@
 package net.minecraft.util.math;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-
 public class Vec3d {
     public final double x;
     public final double y;
@@ -43,7 +40,6 @@ public class Vec3d {
         return this.x * vec3d.x + this.y * vec3d.y + this.z * vec3d.z;
     }
 
-    @Environment(EnvType.CLIENT)
     public Vec3d cross(Vec3d vec3d) {
         return new Vec3d(this.y * vec3d.z - this.z * vec3d.y, this.z * vec3d.x - this.x * vec3d.z, this.x * vec3d.y - this.y * vec3d.x);
     }
@@ -91,6 +87,10 @@ public class Vec3d {
 
     public double length() {
         return MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
+    }
+
+    public double m_65908990() {
+        return this.x * this.x + this.y * this.y + this.z * this.z;
     }
 
     public Vec3d intermediateWithX(Vec3d vec3d, double d) {

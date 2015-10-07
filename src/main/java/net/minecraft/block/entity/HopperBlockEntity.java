@@ -317,7 +317,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
                 }
             }
         } else {
-            for (ItemEntity itemEntity : getItem(hopper.getWorld(), hopper.getX(), hopper.getY() + 1.0, hopper.getZ())) {
+            for (ItemEntity itemEntity : getItem(hopper.getWorld(), hopper.getX(), hopper.getY(), hopper.getZ())) {
                 if (pickUpItem(hopper, itemEntity)) {
                     return true;
                 }
@@ -437,7 +437,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
     }
 
     public static List<ItemEntity> getItem(World world, double d, double e, double f) {
-        return world.getEntitiesOfType(ItemEntity.class, new Box(d - 0.5, e - 0.5, f - 0.5, d + 0.5, e + 0.5, f + 0.5), EntityFilter.ALIVE);
+        return world.getEntitiesOfType(ItemEntity.class, new Box(d - 0.5, e, f - 0.5, d + 0.5, e + 1.5, f + 0.5), EntityFilter.ALIVE);
     }
 
     public static Inventory getInventoryAt(World world, double d, double e, double f) {

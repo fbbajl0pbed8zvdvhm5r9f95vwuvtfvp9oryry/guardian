@@ -72,7 +72,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                         model.render(livingEntity, f, g, i, j, k, l);
                     default:
                         if (!this.hasColor && itemStack.hasEnchantments()) {
-                            this.renderEnchantmentGlint(livingEntity, model, f, g, h, i, j, k, l);
+                            renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
                         }
                 }
             }
@@ -91,9 +91,11 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
         return equipmentSlot == EquipmentSlot.LEGS;
     }
 
-    private void renderEnchantmentGlint(LivingEntity livingEntity, T model, float f, float g, float h, float i, float j, float k, float l) {
+    public static void renderEnchantmentGlint(
+        LivingEntityRenderer<?> livingEntityRenderer, LivingEntity livingEntity, Model model, float f, float g, float h, float i, float j, float k, float l
+    ) {
         float m = livingEntity.ticks + h;
-        this.parent.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
+        livingEntityRenderer.bindTexture(ENCHANTMENT_GLINT_TEXTURE);
         GlStateManager.enableBlend();
         GlStateManager.depthFunc(514);
         GlStateManager.depthMask(false);

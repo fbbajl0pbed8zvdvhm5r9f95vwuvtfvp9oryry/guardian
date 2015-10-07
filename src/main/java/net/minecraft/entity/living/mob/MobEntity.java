@@ -1,6 +1,8 @@
 package net.minecraft.entity.living.mob;
 
+import com.google.common.collect.Maps;
 import java.util.Arrays;
+import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -16,6 +18,7 @@ import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
+import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
@@ -69,6 +72,7 @@ public abstract class MobEntity extends LivingEntity {
     protected float[] armorDropChances = new float[4];
     private boolean canPickupLoot;
     private boolean persistent;
+    private Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);
     private boolean leashed;
     private Entity leashHolder;
     private NbtCompound leashNbt;
@@ -108,6 +112,14 @@ public abstract class MobEntity extends LivingEntity {
 
     protected PathNavigation createNavigation(World world) {
         return new GroundPathNavigation(this, world);
+    }
+
+    public float getPathfindingPenalty(PathBlockingType pathBlockingType) {
+        return this.pathfindingPenalties.containsKey(pathBlockingType) ? this.pathfindingPenalties.get(pathBlockingType) : pathBlockingType.getPenalty();
+    }
+
+    public void setPathfindingPenalty(PathBlockingType pathBlockingType, float f) {
+        this.pathfindingPenalties.put(pathBlockingType, f);
     }
 
     protected BodyControl createBodyControl() {
@@ -240,7 +252,7 @@ public abstract class MobEntity extends LivingEntity {
         if (!this.world.isClient) {
             this.updateLeashStatus();
             if (this.ticks % 5 == 0) {
-                this.goalSelector.setControlFlag(7, !(this.rider instanceof MobEntity));
+                this.goalSelector.setControlFlag(7, !(this.getControllingPassenger() instanceof MobEntity));
             }
         }
     }
@@ -545,8 +557,8 @@ public abstract class MobEntity extends LivingEntity {
         this.world.profiler.push("mob tick");
         this.mobAiTick();
         this.world.profiler.pop();
-        if (this.isRiding() && this.vehicle instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)this.vehicle;
+        if (this.isRiding() && this.getMount() instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)this.getMount();
             mobEntity.getNavigation().moveAlong(this.getNavigation().getPath(), 1.5);
             mobEntity.getMovementControl().set(this.getMovementControl());
         }
@@ -750,8 +762,10 @@ public abstract class MobEntity extends LivingEntity {
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
         if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN) || itemStack.getItem() == Items.SKULL) {
             return EquipmentSlot.HEAD;
+        } else if (itemStack.getItem() instanceof ArmorItem) {
+            return ((ArmorItem)itemStack.getItem()).slot;
         } else {
-            return itemStack.getItem() instanceof ArmorItem ? ((ArmorItem)itemStack.getItem()).slot : EquipmentSlot.MAIN_HAND;
+            return itemStack.getItem() == Items.ELYTRA ? EquipmentSlot.CHEST : EquipmentSlot.MAIN_HAND;
         }
     }
 
@@ -920,7 +934,7 @@ public abstract class MobEntity extends LivingEntity {
             }
 
             if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
-                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, null));
+                ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, null));
             }
         }
     }
@@ -941,7 +955,7 @@ public abstract class MobEntity extends LivingEntity {
         this.leashed = true;
         this.leashHolder = entity;
         if (!this.world.isClient && bl && this.world instanceof ServerWorld) {
-            ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(1, this, this.leashHolder));
+            ((ServerWorld)this.world).getEntityMap().sendPacket(this, new AttachEntityS2CPacket(this, this.leashHolder));
         }
     }
 

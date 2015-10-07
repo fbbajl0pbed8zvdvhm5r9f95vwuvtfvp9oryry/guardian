@@ -2,12 +2,9 @@ package net.minecraft.block.spawner;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
@@ -17,6 +14,7 @@ import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public abstract class MobSpawner {
     private int delay = 20;
@@ -73,30 +71,34 @@ public abstract class MobSpawner {
                 boolean bl = false;
 
                 for (int i = 0; i < this.spawnCount; i++) {
-                    Entity entity = Entities.createSilently(this.getType(), this.getWorld());
+                    double g = blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    double h = blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
+                    double j = blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
+                    Entity entity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), g, h, j, false);
+                    if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
+                        ((MobEntity)entity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(entity)), null);
+                    }
+
                     if (entity == null) {
                         return;
                     }
 
-                    int j = this.getWorld()
+                    int k = this.getWorld()
                         .getEntitiesOfType(
                             entity.getClass(),
                             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
                                 .grown(this.spawnRange, this.spawnRange, this.spawnRange)
                         )
                         .size();
-                    if (j >= this.maxNearbyEntities) {
+                    if (k >= this.maxNearbyEntities) {
                         this.delay();
                         return;
                     }
 
-                    double g = blockPos.getX() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
-                    double h = blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
-                    double k = blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
-                    entity.setPositionAndAngles(g, h, k, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
+                    entity.setPositionAndAngles(entity.x, entity.y, entity.z, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (mobEntity == null || mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
-                        this.prepareEntityForSpawning(entity, true);
+                        AnvilChunkStorage.addEntityWithPassengers(entity, this.getWorld());
                         this.getWorld().doEvent(2004, blockPos, 0);
                         if (mobEntity != null) {
                             mobEntity.animateSpawn();
@@ -111,57 +113,6 @@ public abstract class MobSpawner {
                 }
             }
         }
-    }
-
-    private Entity prepareEntityForSpawning(Entity entity, boolean bl) {
-        if (this.spawnEntry != null) {
-            NbtCompound nbtCompound = this.spawnEntry.getProperties();
-            if (entity instanceof MobEntity && nbtCompound.getSize() == 1 && nbtCompound.contains("id", 8)) {
-                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
-            }
-
-            NbtCompound nbtCompound2 = new NbtCompound();
-            entity.writeNbtIfNotMount(nbtCompound2);
-            UUID uUID = entity.getUuid();
-            nbtCompound2.merge(nbtCompound);
-            entity.setUuid(uUID);
-            entity.readNbt(nbtCompound2);
-            if (entity.world != null && bl) {
-                entity.world.addEntity(entity);
-            }
-
-            Entity entity2 = entity;
-
-            while (nbtCompound2.contains("Riding", 10)) {
-                NbtCompound nbtCompound3 = nbtCompound2.getCompound("Riding");
-                Entity entity3 = Entities.createSilently(nbtCompound3.getString("id"), entity.world);
-                if (entity3 != null) {
-                    NbtCompound nbtCompound4 = new NbtCompound();
-                    entity3.writeNbtIfNotMount(nbtCompound4);
-                    UUID uUID2 = entity.getUuid();
-                    nbtCompound4.merge(nbtCompound3);
-                    entity.setUuid(uUID2);
-                    entity3.readNbt(nbtCompound4);
-                    entity3.setPositionAndAngles(entity2.x, entity2.y, entity2.z, entity2.yaw, entity2.pitch);
-                    if (entity.world != null && bl) {
-                        entity.world.addEntity(entity3);
-                    }
-
-                    entity2.startRiding(entity3);
-                }
-
-                entity2 = entity3;
-                nbtCompound2 = nbtCompound3;
-            }
-        } else if (entity instanceof LivingEntity && entity.world != null && bl) {
-            if (entity instanceof MobEntity) {
-                ((MobEntity)entity).initialize(entity.world.getLocalDifficulty(new BlockPos(entity)), null);
-            }
-
-            entity.world.addEntity(entity);
-        }
-
-        return entity;
     }
 
     private void delay() {
@@ -225,32 +176,26 @@ public abstract class MobSpawner {
             nbtCompound.putShort("MaxNearbyEntities", (short)this.maxNearbyEntities);
             nbtCompound.putShort("RequiredPlayerRange", (short)this.requiredPlayerRange);
             nbtCompound.putShort("SpawnRange", (short)this.spawnRange);
-            if (this.spawnEntry != null) {
-                nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
-            }
-
-            if (this.spawnEntry != null || !this.spawnPotentials.isEmpty()) {
-                NbtList nbtList = new NbtList();
-                if (!this.spawnPotentials.isEmpty()) {
-                    for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
-                        nbtList.addElement(mobSpawnerEntry.toNbt());
-                    }
-                } else {
-                    nbtList.addElement(this.spawnEntry.toNbt());
+            nbtCompound.put("SpawnData", this.spawnEntry.getProperties().copy());
+            NbtList nbtList = new NbtList();
+            if (!this.spawnPotentials.isEmpty()) {
+                for (MobSpawnerEntry mobSpawnerEntry : this.spawnPotentials) {
+                    nbtList.addElement(mobSpawnerEntry.toNbt());
                 }
-
-                nbtCompound.put("SpawnPotentials", nbtList);
+            } else {
+                nbtList.addElement(this.spawnEntry.toNbt());
             }
+
+            nbtCompound.put("SpawnPotentials", nbtList);
         }
     }
 
     @Environment(EnvType.CLIENT)
-    public Entity getDisplayEntity(World world) {
+    public Entity getDisplayEntity() {
         if (this.displayEntity == null) {
-            Entity entity = Entities.createSilently(this.getType(), world);
-            if (entity != null) {
-                entity = this.prepareEntityForSpawning(entity, false);
-                this.displayEntity = entity;
+            this.displayEntity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), false);
+            if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && this.displayEntity instanceof MobEntity) {
+                ((MobEntity)this.displayEntity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(this.displayEntity)), null);
             }
         }
 

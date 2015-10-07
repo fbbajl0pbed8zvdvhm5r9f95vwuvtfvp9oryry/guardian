@@ -67,6 +67,7 @@ import net.minecraft.entity.FireworksEntity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.PrimedTntEntity;
+import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.decoration.LeadKnotEntity;
@@ -120,6 +121,7 @@ import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
+import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
@@ -148,6 +150,7 @@ import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityHeadAnglesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
@@ -188,6 +191,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -827,33 +831,37 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleEntityPassengers(EntityPassengersS2CPacket entityPassengersS2CPacket) {
+        PacketUtils.ensureOnSameThread(entityPassengersS2CPacket, this, this.minecraft);
+        Entity entity = this.world.getEntity(entityPassengersS2CPacket.getId());
+        if (entity == null) {
+            LOGGER.warn("Received passengers for unknown entity");
+        } else {
+            boolean bl = entity.isPassenger(this.minecraft.player);
+            entity.yeetPassengers();
+
+            for (int k : entityPassengersS2CPacket.getPassengerIds()) {
+                Entity entity2 = this.world.getEntity(k);
+                if (entity2 == null) {
+                    LOGGER.warn("Received unknown passenger for " + entity);
+                } else {
+                    entity2.startRiding(entity, true);
+                    if (entity2 == this.minecraft.player && !bl) {
+                        this.minecraft
+                            .gui
+                            .setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(this.minecraft.options.sneakKey.getKeyCode())), false);
+                    }
+                }
+            }
+        }
+    }
+
+    @Override
     public void handleAttachEntity(AttachEntityS2CPacket attachEntityS2CPacket) {
         PacketUtils.ensureOnSameThread(attachEntityS2CPacket, this, this.minecraft);
         Entity entity = this.world.getEntity(attachEntityS2CPacket.getId());
-        Entity entity2 = this.world.getEntity(attachEntityS2CPacket.getAttachedId());
-        if (attachEntityS2CPacket.getType() == 0) {
-            boolean bl = false;
-            if (attachEntityS2CPacket.getId() == this.minecraft.player.getNetworkId()) {
-                entity = this.minecraft.player;
-                if (entity2 instanceof BoatEntity) {
-                    ((BoatEntity)entity2).setEmpty(false);
-                }
-
-                bl = entity.vehicle == null && entity2 != null;
-            } else if (entity2 instanceof BoatEntity) {
-                ((BoatEntity)entity2).setEmpty(true);
-            }
-
-            if (entity == null) {
-                return;
-            }
-
-            entity.startRiding(entity2);
-            if (bl) {
-                GameOptions gameOptions = this.minecraft.options;
-                this.minecraft.gui.setOverlayMessage(I18n.translate("mount.onboard", GameOptions.getKeyName(gameOptions.sneakKey.getKeyCode())), false);
-            }
-        } else if (attachEntityS2CPacket.getType() == 1 && entity instanceof MobEntity) {
+        Entity entity2 = this.world.getEntity(attachEntityS2CPacket.getLeashHolderId());
+        if (entity instanceof MobEntity) {
             if (entity2 != null) {
                 ((MobEntity)entity).attachLeash(entity2, false);
             } else {
@@ -1545,6 +1553,22 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
     }
 
     @Override
+    public void handleVehicleMove(VehicleMoveS2CPacket vehicleMoveS2CPacket) {
+        PacketUtils.ensureOnSameThread(vehicleMoveS2CPacket, this, this.minecraft);
+        Entity entity = this.minecraft.player.getVehicle();
+        if (entity != this.minecraft.player && entity.isLogicalSideForUpdatingMovement()) {
+            entity.updatePositionAndAngles(
+                vehicleMoveS2CPacket.getX(),
+                vehicleMoveS2CPacket.getY(),
+                vehicleMoveS2CPacket.getZ(),
+                vehicleMoveS2CPacket.getYaw(),
+                vehicleMoveS2CPacket.getPitch()
+            );
+            this.connection.send(new VehicleMoveC2SPacket(entity));
+        }
+    }
+
+    @Override
     public void handleCustomPayload(CustomPayloadS2CPacket customPayloadS2CPacket) {
         PacketUtils.ensureOnSameThread(customPayloadS2CPacket, this, this.minecraft);
         if ("MC|TrList".equals(customPayloadS2CPacket.getChannel())) {
@@ -1573,6 +1597,11 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (itemStack != null && itemStack.getItem() == Items.WRITTEN_BOOK) {
                 this.minecraft.openScreen(new BookEditScreen(this.minecraft.player, itemStack, false));
             }
+        } else if ("MC|DebugPath".equals(customPayloadS2CPacket.getChannel())) {
+            PacketByteBuf packetByteBuf2 = customPayloadS2CPacket.getData();
+            int j = packetByteBuf2.readInt();
+            Path path = Path.fromPacket(packetByteBuf2);
+            this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path);
         }
     }
 

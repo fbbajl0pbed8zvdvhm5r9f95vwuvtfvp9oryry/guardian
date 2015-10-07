@@ -162,7 +162,7 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (entity.vehicle == null && entity.rider == null) {
+        if (!entity.isRiding() && !entity.hasPassengers()) {
             entity.onPortalCollision(blockPos);
         }
     }

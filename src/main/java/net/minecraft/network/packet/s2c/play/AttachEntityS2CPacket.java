@@ -9,40 +9,31 @@ import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 
 public class AttachEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
-    private int type;
     private int id;
-    private int attachedId;
+    private int leashHolderId;
 
     public AttachEntityS2CPacket() {
     }
 
-    public AttachEntityS2CPacket(int i, Entity entity, Entity entity2) {
-        this.type = i;
+    public AttachEntityS2CPacket(Entity entity, Entity entity2) {
         this.id = entity.getNetworkId();
-        this.attachedId = entity2 != null ? entity2.getNetworkId() : -1;
+        this.leashHolderId = entity2 != null ? entity2.getNetworkId() : -1;
     }
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
         this.id = packetByteBuf.readInt();
-        this.attachedId = packetByteBuf.readInt();
-        this.type = packetByteBuf.readUnsignedByte();
+        this.leashHolderId = packetByteBuf.readInt();
     }
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
         packetByteBuf.writeInt(this.id);
-        packetByteBuf.writeInt(this.attachedId);
-        packetByteBuf.writeByte(this.type);
+        packetByteBuf.writeInt(this.leashHolderId);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
         clientPlayPacketHandler.handleAttachEntity(this);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public int getType() {
-        return this.type;
     }
 
     @Environment(EnvType.CLIENT)
@@ -51,8 +42,8 @@ public class AttachEntityS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
-    public int getAttachedId() {
-        return this.attachedId;
+    public int getLeashHolderId() {
+        return this.leashHolderId;
     }
 }
 

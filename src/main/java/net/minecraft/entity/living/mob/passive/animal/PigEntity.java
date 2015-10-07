@@ -63,12 +63,17 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean canBeControlledByRider() {
-        ItemStack itemStack = ((PlayerEntity)this.rider).getItemInMainHand();
+        PlayerEntity playerEntity = (PlayerEntity)this.getControllingPassenger();
+        if (playerEntity == null) {
+            return false;
+        }
+
+        ItemStack itemStack = playerEntity.getItemInMainHand();
         if (itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK) {
             return true;
         }
 
-        itemStack = ((PlayerEntity)this.rider).getItemInOffHand();
+        itemStack = playerEntity.getItemInOffHand();
         return itemStack != null && itemStack.getItem() == Items.CARROT_ON_A_STICK;
     }
 
@@ -112,16 +117,16 @@ public class PigEntity extends AnimalEntity {
 
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
-        if (super.interactMob(playerEntity, interactionHand, itemStack)) {
+        if (!super.interactMob(playerEntity, interactionHand, itemStack)) {
+            if (this.isSaddled() && !this.world.isClient && !this.hasPassengers()) {
+                playerEntity.startRiding(this);
+                return true;
+            } else {
+                return false;
+            }
+        } else {
             return true;
         }
-
-        if (!this.isSaddled() || this.world.isClient || this.rider != null && this.rider != playerEntity) {
-            return false;
-        }
-
-        playerEntity.startRiding(this);
-        return true;
     }
 
     @Override
@@ -178,8 +183,10 @@ public class PigEntity extends AnimalEntity {
     @Override
     public void takeFallDamage(float f, float g) {
         super.takeFallDamage(f, g);
-        if (f > 5.0F && this.rider instanceof PlayerEntity) {
-            ((PlayerEntity)this.rider).incrementStat(Achievements.RIDE_PIG_OFF_CLIFF);
+        if (f > 5.0F) {
+            for (PlayerEntity playerEntity : this.getAllUniquePassengersOfType(PlayerEntity.class)) {
+                playerEntity.incrementStat(Achievements.RIDE_PIG_OFF_CLIFF);
+            }
         }
     }
 

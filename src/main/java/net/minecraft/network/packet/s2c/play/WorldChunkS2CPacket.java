@@ -52,6 +52,12 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeVarInt(this.sections);
         packetByteBuf.writeVarInt(this.data.readableBytes());
         packetByteBuf.writeBytes(this.data);
+        this.data.resetReaderIndex();
+    }
+
+    @Override
+    protected void finalize() throws Throwable {
+        super.finalize();
         this.data.release();
     }
 

@@ -2,6 +2,7 @@ package net.minecraft.server;
 
 import com.google.common.collect.Sets;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.block.Block;
@@ -59,6 +60,7 @@ import net.minecraft.network.packet.s2c.play.EntityDataS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityHeadAnglesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
@@ -93,7 +95,7 @@ public class TrackedEntity {
     private boolean initialized;
     private boolean syncVelocity;
     private int ticksWithoutVehicle;
-    private Entity vehicle;
+    private List<Entity> passengers = Collections.emptyList();
     private boolean riding;
     private boolean onGround;
     public boolean moved;
@@ -135,9 +137,10 @@ public class TrackedEntity {
             this.updatePlayers(list);
         }
 
-        if (this.vehicle != this.entity.vehicle || this.entity.vehicle != null && this.ticks % 60 == 0) {
-            this.vehicle = this.entity.vehicle;
-            this.sendPacket(new AttachEntityS2CPacket(0, this.entity, this.entity.vehicle));
+        List<Entity> list2 = this.entity.getPassengers();
+        if (!list2.equals(this.passengers) || this.entity.hasPassengers() && this.ticks % 100 == 0) {
+            this.passengers = list2;
+            this.sendPacket(new EntityPassengersS2CPacket(this.entity));
         }
 
         if (this.entity instanceof ItemFrameEntity && this.ticks % 10 == 0) {
@@ -160,7 +163,7 @@ public class TrackedEntity {
         }
 
         if (this.ticks % this.updateInterval == 0 || this.entity.velocityDirty || this.entity.getSyncedData().isDirty()) {
-            if (this.entity.vehicle == null) {
+            if (!this.entity.isRiding()) {
                 this.ticksWithoutVehicle++;
                 int i = MathHelper.floor(this.entity.x * 32.0);
                 int j = MathHelper.floor(this.entity.y * 32.0);
@@ -202,7 +205,12 @@ public class TrackedEntity {
                     }
                 }
 
-                if (this.syncVelocity) {
+                boolean bl3 = this.syncVelocity;
+                if (this.entity instanceof LivingEntity && ((LivingEntity)this.entity).isFallFlying()) {
+                    bl3 = true;
+                }
+
+                if (bl3) {
                     double d = this.entity.velocityX - this.velocityX;
                     double e = this.entity.velocityY - this.velocityY;
                     double f = this.entity.velocityZ - this.velocityZ;
@@ -236,8 +244,8 @@ public class TrackedEntity {
             } else {
                 int q = MathHelper.floor(this.entity.yaw * 256.0F / 360.0F);
                 int r = MathHelper.floor(this.entity.pitch * 256.0F / 360.0F);
-                boolean bl3 = Math.abs(q - this.lastYaw) >= 4 || Math.abs(r - this.lastPitch) >= 4;
-                if (bl3) {
+                boolean bl4 = Math.abs(q - this.lastYaw) >= 4 || Math.abs(r - this.lastPitch) >= 4;
+                if (bl4) {
                     this.sendPacket(new EntityMoveS2CPacket.Angles(this.entity.getNetworkId(), (byte)q, (byte)r, this.entity.onGround));
                     this.lastYaw = q;
                     this.lastPitch = r;
@@ -322,30 +330,31 @@ public class TrackedEntity {
                         serverPlayerEntity.networkHandler.sendPacket(new EntityDataS2CPacket(this.entity.getNetworkId(), this.entity.getSyncedData(), true));
                     }
 
+                    boolean bl = this.syncVelocity;
                     if (this.entity instanceof LivingEntity) {
                         EntityAttributeContainer entityAttributeContainer = (EntityAttributeContainer)((LivingEntity)this.entity).getAttributes();
                         Collection<EntityAttributeInstance> collection = entityAttributeContainer.getTrackable();
                         if (!collection.isEmpty()) {
                             serverPlayerEntity.networkHandler.sendPacket(new EntityAttributesS2CPacket(this.entity.getNetworkId(), collection));
                         }
+
+                        if (((LivingEntity)this.entity).isFallFlying()) {
+                            bl = true;
+                        }
                     }
 
                     this.velocityX = this.entity.velocityX;
                     this.velocityY = this.entity.velocityY;
                     this.velocityZ = this.entity.velocityZ;
-                    if (this.syncVelocity && !(packet instanceof AddMobS2CPacket)) {
+                    if (bl && !(packet instanceof AddMobS2CPacket)) {
                         serverPlayerEntity.networkHandler
                             .sendPacket(
                                 new EntityVelocityS2CPacket(this.entity.getNetworkId(), this.entity.velocityX, this.entity.velocityY, this.entity.velocityZ)
                             );
                     }
 
-                    if (this.entity.vehicle != null) {
-                        serverPlayerEntity.networkHandler.sendPacket(new AttachEntityS2CPacket(0, this.entity, this.entity.vehicle));
-                    }
-
                     if (this.entity instanceof MobEntity && ((MobEntity)this.entity).getLeashHolder() != null) {
-                        serverPlayerEntity.networkHandler.sendPacket(new AttachEntityS2CPacket(1, this.entity, ((MobEntity)this.entity).getLeashHolder()));
+                        serverPlayerEntity.networkHandler.sendPacket(new AttachEntityS2CPacket(this.entity, ((MobEntity)this.entity).getLeashHolder()));
                     }
 
                     if (this.entity instanceof LivingEntity) {

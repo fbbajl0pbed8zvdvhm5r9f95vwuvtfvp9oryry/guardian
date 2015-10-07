@@ -16,6 +16,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 
 public class SummonCommand extends AbstractCommand {
     @Override
@@ -75,14 +76,7 @@ public class SummonCommand extends AbstractCommand {
             }
 
             nbtCompound.putString("id", string);
-
-            Entity entity;
-            try {
-                entity = Entities.create(nbtCompound, world);
-            } catch (RuntimeException runtimeException) {
-                throw new CommandException("commands.summon.failed");
-            }
-
+            Entity entity = AnvilChunkStorage.loadEntity(nbtCompound, world, d, e, f, true);
             if (entity == null) {
                 throw new CommandException("commands.summon.failed");
             }
@@ -90,26 +84,6 @@ public class SummonCommand extends AbstractCommand {
             entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
             if (!bl && entity instanceof MobEntity) {
                 ((MobEntity)entity).initialize(world.getLocalDifficulty(new BlockPos(entity)), null);
-            }
-
-            if (!world.addEntity(entity)) {
-                throw new CommandException("commands.summon.failed");
-            }
-
-            Entity entity2 = entity;
-
-            for (NbtCompound nbtCompound2 = nbtCompound;
-                entity2 != null && nbtCompound2.contains("Riding", 10);
-                nbtCompound2 = nbtCompound2.getCompound("Riding")
-            ) {
-                Entity entity3 = Entities.create(nbtCompound2.getCompound("Riding"), world);
-                if (entity3 != null) {
-                    entity3.setPositionAndAngles(d, e, f, entity3.yaw, entity3.pitch);
-                    world.addEntity(entity3);
-                    entity2.startRiding(entity3);
-                }
-
-                entity2 = entity3;
             }
 
             sendSuccess(commandSource, this, "commands.summon.success");

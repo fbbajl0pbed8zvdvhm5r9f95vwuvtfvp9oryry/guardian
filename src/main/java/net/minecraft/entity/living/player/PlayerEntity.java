@@ -205,7 +205,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.updateCapeAngles();
-        if (this.vehicle == null) {
+        if (!this.isRiding()) {
             this.minecartTravelStartPos = null;
         }
 
@@ -329,7 +329,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void rideTick() {
         if (!this.world.isClient && this.isSneaking()) {
-            this.startRiding(null);
+            this.stopRiding();
             this.setSneaking(false);
         } else {
             double d = this.x;
@@ -341,10 +341,10 @@ public abstract class PlayerEntity extends LivingEntity {
             this.lastBob = this.bob;
             this.bob = 0.0F;
             this.tickRidingRelatedStats(this.x - d, this.y - e, this.z - f);
-            if (this.vehicle instanceof PigEntity) {
+            if (this.getMount() instanceof PigEntity) {
                 this.pitch = h;
                 this.yaw = g;
-                this.bodyYaw = ((PigEntity)this.vehicle).bodyYaw;
+                this.bodyYaw = ((PigEntity)this.getMount()).bodyYaw;
             }
         }
     }
@@ -413,8 +413,8 @@ public abstract class PlayerEntity extends LivingEntity {
         this.tilt = this.tilt + (g - this.tilt) * 0.8F;
         if (this.getHealth() > 0.0F && !this.isSpectator()) {
             Box box = null;
-            if (this.vehicle != null && !this.vehicle.removed) {
-                box = this.getShape().union(this.vehicle.getShape()).grown(1.0, 0.0, 1.0);
+            if (this.isRiding() && !this.getMount().removed) {
+                box = this.getShape().union(this.getMount().getShape()).grown(1.0, 0.0, 1.0);
             } else {
                 box = this.getShape().grown(1.0, 0.5, 1.0);
             }
@@ -671,7 +671,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 134);
+        nbtCompound.putInt("DataVersion", 136);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -905,7 +905,7 @@ public abstract class PlayerEntity extends LivingEntity {
                         && !this.isClimbing()
                         && !this.isInWater()
                         && !this.hasStatusEffect(StatusEffects.BLINDNESS)
-                        && this.vehicle == null
+                        && !this.isRiding()
                         && entity instanceof LivingEntity;
                     bl3 = bl3 && !this.isSprinting();
                     if (bl3) {
@@ -1127,7 +1127,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         if (this.isRiding()) {
-            this.startRiding(null);
+            this.stopRiding();
         }
 
         this.setSize(0.2F, 0.2F);
@@ -1307,7 +1307,7 @@ public abstract class PlayerEntity extends LivingEntity {
         double d = this.x;
         double e = this.y;
         double h = this.z;
-        if (this.abilities.flying && this.vehicle == null) {
+        if (this.abilities.flying && !this.isRiding()) {
             double i = this.velocityY;
             float j = this.flyingSpeed;
             this.flyingSpeed = this.abilities.getFlySpeed() * (this.isSprinting() ? 2 : 1);
@@ -1315,6 +1315,7 @@ public abstract class PlayerEntity extends LivingEntity {
             this.velocityY = i * 0.6;
             this.flyingSpeed = j;
             this.fallDistance = 0.0F;
+            this.setFlag(7, false);
         } else {
             super.moveRelative(f, g);
         }
@@ -1328,7 +1329,7 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     public void tickNonRidingMovementRelatedStats(double d, double e, double f) {
-        if (this.vehicle == null) {
+        if (!this.isRiding()) {
             if (this.isSubmergedIn(Material.WATER)) {
                 int i = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
                 if (i > 0) {
@@ -1370,10 +1371,10 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     private void tickRidingRelatedStats(double d, double e, double f) {
-        if (this.vehicle != null) {
+        if (this.isRiding()) {
             int i = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
             if (i > 0) {
-                if (this.vehicle instanceof MinecartEntity) {
+                if (this.getMount() instanceof MinecartEntity) {
                     this.incrementStat(Stats.CM_MINECART, i);
                     if (this.minecartTravelStartPos == null) {
                         this.minecartTravelStartPos = new BlockPos(this);
@@ -1381,11 +1382,11 @@ public abstract class PlayerEntity extends LivingEntity {
                         >= 1000000.0) {
                         this.incrementStat(Achievements.TRAVEL_KILOMETER_BY_MINECART);
                     }
-                } else if (this.vehicle instanceof BoatEntity) {
+                } else if (this.getMount() instanceof BoatEntity) {
                     this.incrementStat(Stats.CM_SAILED, i);
-                } else if (this.vehicle instanceof PigEntity) {
+                } else if (this.getMount() instanceof PigEntity) {
                     this.incrementStat(Stats.CM_PIG, i);
-                } else if (this.vehicle instanceof HorseBaseEntity) {
+                } else if (this.getMount() instanceof HorseBaseEntity) {
                     this.incrementStat(Stats.CM_HORSE, i);
                 }
             }

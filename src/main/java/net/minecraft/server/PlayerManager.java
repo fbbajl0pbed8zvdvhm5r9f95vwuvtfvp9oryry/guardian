@@ -14,7 +14,6 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -58,6 +57,7 @@ import net.minecraft.world.WorldData;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.border.WorldBorderListener;
+import net.minecraft.world.chunk.storage.AnvilChunkStorage;
 import net.minecraft.world.storage.PlayerDataStorage;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -169,16 +169,39 @@ public abstract class PlayerManager {
             serverPlayNetworkHandler.sendPacket(new EntityStatusEffectS2CPacket(serverPlayerEntity.getNetworkId(), statusEffectInstance));
         }
 
-        serverPlayerEntity.initMenu();
-        if (nbtCompound != null && nbtCompound.contains("Riding", 10)) {
-            Entity entity = Entities.create(nbtCompound.getCompound("Riding"), serverWorld);
+        if (nbtCompound.contains("RootVehicle", 10)) {
+            NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
+            Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2.getCompound("Entity"), serverWorld, true);
             if (entity != null) {
-                entity.teleporting = true;
-                serverWorld.addEntity(entity);
-                serverPlayerEntity.startRiding(entity);
-                entity.teleporting = false;
+                UUID uUID = nbtCompound2.getUuid("Attach");
+                if (entity.getUuid().equals(uUID)) {
+                    serverPlayerEntity.startRiding(entity, true);
+                } else {
+                    for (Entity entity2 : entity.getAllUniquePassengers()) {
+                        if (entity2.getUuid().equals(uUID)) {
+                            serverPlayerEntity.startRiding(entity2, true);
+                            break;
+                        }
+                    }
+                }
+
+                if (!serverPlayerEntity.isRiding()) {
+                    LOGGER.warn("Couldn't reattach entity to player");
+                    serverWorld.removeEntityNow(entity);
+
+                    for (Entity entity3 : entity.getAllUniquePassengers()) {
+                        serverWorld.removeEntityNow(entity3);
+                    }
+                }
+            }
+        } else if (nbtCompound.contains("Riding", 10)) {
+            Entity entity4 = AnvilChunkStorage.loadEntity(nbtCompound.getCompound("Riding"), serverWorld, true);
+            if (entity4 != null) {
+                serverPlayerEntity.startRiding(entity4, true);
             }
         }
+
+        serverPlayerEntity.initMenu();
     }
 
     protected void updateScoreboard(ServerScoreboard serverScoreboard, ServerPlayerEntity serverPlayerEntity) {
@@ -294,12 +317,22 @@ public abstract class PlayerManager {
     }
 
     public void remove(ServerPlayerEntity serverPlayerEntity) {
+        ServerWorld serverWorld = serverPlayerEntity.getServerWorld();
         serverPlayerEntity.incrementStat(Stats.GAMES_LEFT);
         this.save(serverPlayerEntity);
-        ServerWorld serverWorld = serverPlayerEntity.getServerWorld();
-        if (serverPlayerEntity.vehicle != null) {
-            serverWorld.removeEntityNow(serverPlayerEntity.vehicle);
-            LOGGER.debug("removing player mount");
+        if (serverPlayerEntity.isRiding()) {
+            Entity entity = serverPlayerEntity.getVehicle();
+            if (entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+                LOGGER.debug("Removing player mount");
+                serverPlayerEntity.stopRiding();
+                serverWorld.removeEntityNow(entity);
+
+                for (Entity entity2 : entity.getAllUniquePassengers()) {
+                    serverWorld.removeEntityNow(entity2);
+                }
+
+                serverWorld.getChunkAt(serverPlayerEntity.chunkX, serverPlayerEntity.chunkZ).markDirty();
+            }
         }
 
         serverWorld.removeEntity(serverPlayerEntity);

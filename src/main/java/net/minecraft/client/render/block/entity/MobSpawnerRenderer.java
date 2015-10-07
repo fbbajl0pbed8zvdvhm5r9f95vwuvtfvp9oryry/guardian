@@ -18,7 +18,7 @@ public class MobSpawnerRenderer extends BlockEntityRenderer<MobSpawnerBlockEntit
     }
 
     public static void renderDisplayEntity(MobSpawner mobSpawner, double d, double e, double f, float g) {
-        Entity entity = mobSpawner.getDisplayEntity(mobSpawner.getWorld());
+        Entity entity = mobSpawner.getDisplayEntity();
         if (entity != null) {
             float h = 0.4375F;
             GlStateManager.translatef(0.0F, 0.4F, 0.0F);

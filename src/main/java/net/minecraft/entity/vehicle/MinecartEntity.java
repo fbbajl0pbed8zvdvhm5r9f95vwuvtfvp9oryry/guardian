@@ -155,10 +155,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setDamage(this.getDamage() + f * 10.0F);
         boolean bl = damageSource.getAttacker() instanceof PlayerEntity && ((PlayerEntity)damageSource.getAttacker()).abilities.creativeMode;
         if (bl || this.getDamage() > 40.0F) {
-            if (this.rider != null) {
-                this.rider.startRiding(null);
-            }
-
+            this.yeetPassengers();
             if (bl && !this.hasCustomName()) {
                 this.remove();
             } else {
@@ -224,7 +221,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             int i = this.getMaxNetherPortalTime();
             if (this.inPortal) {
                 if (minecraftServer.isNetherAllowed()) {
-                    if (this.vehicle == null && this.portalTime++ >= i) {
+                    if (!this.isRiding() && this.portalTime++ >= i) {
                         this.portalTime = i;
                         this.portalCooldown = this.getPortalCooldown();
                         int j;
@@ -314,17 +311,9 @@ public abstract class MinecartEntity extends Entity implements Nameable {
             this.setRotation(this.yaw, this.pitch);
 
             for (Entity entity : this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F))) {
-                if (entity != this.rider && entity.isPushable() && entity instanceof MinecartEntity) {
+                if (!this.hasPassenger(entity) && entity.isPushable() && entity instanceof MinecartEntity) {
                     entity.push(this);
                 }
-            }
-
-            if (this.rider != null && this.rider.removed) {
-                if (this.rider.vehicle == this) {
-                    this.rider.vehicle = null;
-                }
-
-                this.rider = null;
             }
 
             this.checkWaterCollisions();
@@ -405,11 +394,11 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         this.velocityX = i * e / g;
         this.velocityZ = i * f / g;
-        if (this.rider instanceof LivingEntity) {
-            double j = ((LivingEntity)this.rider).forwardSpeed;
+        if (this.getControllingPassenger() instanceof LivingEntity) {
+            double j = ((LivingEntity)this.getControllingPassenger()).forwardSpeed;
             if (j > 0.0) {
-                double k = -Math.sin(this.rider.yaw * (float) Math.PI / 180.0F);
-                double l = Math.cos(this.rider.yaw * (float) Math.PI / 180.0F);
+                double k = -Math.sin(this.getControllingPassenger().yaw * (float) Math.PI / 180.0F);
+                double l = Math.cos(this.getControllingPassenger().yaw * (float) Math.PI / 180.0F);
                 double m = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
                 if (m < 0.01) {
                     this.velocityX += k * 0.1;
@@ -456,7 +445,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
         this.setPosition(this.x, this.y, this.z);
         double v = this.velocityX;
         double w = this.velocityZ;
-        if (this.rider != null) {
+        if (this.hasPassengers()) {
             v *= 0.75;
             w *= 0.75;
         }
@@ -515,7 +504,7 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     }
 
     protected void applySlowdown() {
-        if (this.rider != null) {
+        if (this.hasPassengers()) {
             this.velocityX *= 0.997F;
             this.velocityY *= 0.0;
             this.velocityZ *= 0.997F;
@@ -664,14 +653,14 @@ public abstract class MinecartEntity extends Entity implements Nameable {
     public void push(Entity entity) {
         if (!this.world.isClient) {
             if (!entity.noClip && !this.noClip) {
-                if (entity != this.rider) {
+                if (!this.hasPassenger(entity)) {
                     if (entity instanceof LivingEntity
                         && this.getMinecartType() == MinecartEntity.Type.RIDEABLE
                         && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.01
                         && !(entity instanceof PlayerEntity)
                         && !(entity instanceof IronGolemEntity)
-                        && this.rider == null
-                        && entity.vehicle == null) {
+                        && !this.hasPassengers()
+                        && !entity.isRiding()) {
                         entity.startRiding(this);
                     }
 

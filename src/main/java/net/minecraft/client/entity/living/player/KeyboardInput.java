@@ -18,18 +18,30 @@ public class KeyboardInput extends Input {
         this.movementForward = 0.0F;
         if (this.options.forwardKey.isPressed()) {
             this.movementForward++;
+            this.forward = true;
+        } else {
+            this.forward = false;
         }
 
         if (this.options.backKey.isPressed()) {
             this.movementForward--;
+            this.backward = true;
+        } else {
+            this.backward = false;
         }
 
         if (this.options.leftKey.isPressed()) {
             this.movementSideways++;
+            this.left = true;
+        } else {
+            this.left = false;
         }
 
         if (this.options.rightKey.isPressed()) {
             this.movementSideways--;
+            this.right = true;
+        } else {
+            this.right = false;
         }
 
         this.jumping = this.options.jumpKey.isPressed();

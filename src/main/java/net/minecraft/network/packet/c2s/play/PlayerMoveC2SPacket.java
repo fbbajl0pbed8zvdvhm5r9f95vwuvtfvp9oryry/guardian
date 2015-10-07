@@ -39,24 +39,24 @@ public class PlayerMoveC2SPacket implements Packet<ServerPlayPacketHandler> {
         packetByteBuf.writeByte(this.onGround ? 1 : 0);
     }
 
-    public double getX() {
-        return this.x;
+    public double getX(double d) {
+        return this.hasPos ? this.x : d;
     }
 
-    public double getMinY() {
-        return this.minY;
+    public double getMinY(double d) {
+        return this.hasPos ? this.minY : d;
     }
 
-    public double getZ() {
-        return this.z;
+    public double getZ(double d) {
+        return this.hasPos ? this.z : d;
     }
 
-    public float getYaw() {
-        return this.yaw;
+    public float getYaw(float f) {
+        return this.hasAngles ? this.yaw : f;
     }
 
-    public float getPitch() {
-        return this.pitch;
+    public float getPitch(float f) {
+        return this.hasAngles ? this.pitch : f;
     }
 
     public boolean getOnGround() {
@@ -65,14 +65,6 @@ public class PlayerMoveC2SPacket implements Packet<ServerPlayPacketHandler> {
 
     public boolean hasPos() {
         return this.hasPos;
-    }
-
-    public boolean hasAngles() {
-        return this.hasAngles;
-    }
-
-    public void setHasPos(boolean bl) {
-        this.hasPos = bl;
     }
 
     public static class Angles extends PlayerMoveC2SPacket {

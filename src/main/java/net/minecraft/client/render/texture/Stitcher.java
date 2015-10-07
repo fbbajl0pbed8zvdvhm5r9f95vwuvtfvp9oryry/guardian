@@ -18,14 +18,12 @@ public class Stitcher {
     private int height;
     private final int maxWidth;
     private final int maxHeight;
-    private final boolean updateSize;
     private final int holderSize;
 
-    public Stitcher(int i, int j, boolean bl, int k, int l) {
+    public Stitcher(int i, int j, int k, int l) {
         this.mipLevel = l;
         this.maxWidth = i;
         this.maxHeight = j;
-        this.updateSize = bl;
         this.holderSize = k;
     }
 
@@ -62,10 +60,8 @@ public class Stitcher {
             }
         }
 
-        if (this.updateSize) {
-            this.width = MathHelper.smallestEncompassingPowerOfTwo(this.width);
-            this.height = MathHelper.smallestEncompassingPowerOfTwo(this.height);
-        }
+        this.width = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+        this.height = MathHelper.smallestEncompassingPowerOfTwo(this.height);
     }
 
     public List<TextureAtlasSprite> collectSprites() {
@@ -92,17 +88,22 @@ public class Stitcher {
     }
 
     private boolean addSprite(Stitcher.Holder holder) {
+        TextureAtlasSprite textureAtlasSprite = holder.getSprite();
+        boolean bl = textureAtlasSprite.getWidth() != textureAtlasSprite.getHeight();
+
         for (int i = 0; i < this.regions.size(); i++) {
             if (this.regions.get(i).add(holder)) {
                 return true;
             }
 
-            holder.toggleRotated();
-            if (this.regions.get(i).add(holder)) {
-                return true;
-            }
+            if (bl) {
+                holder.toggleRotated();
+                if (this.regions.get(i).add(holder)) {
+                    return true;
+                }
 
-            holder.toggleRotated();
+                holder.toggleRotated();
+            }
         }
 
         return this.expand(holder);
@@ -110,43 +111,28 @@ public class Stitcher {
 
     private boolean expand(Stitcher.Holder holder) {
         int i = Math.min(holder.getWidth(), holder.getHeight());
-        boolean bl = this.width == 0 && this.height == 0;
-        boolean bl6;
-        if (this.updateSize) {
-            int j = MathHelper.smallestEncompassingPowerOfTwo(this.width);
-            int k = MathHelper.smallestEncompassingPowerOfTwo(this.height);
-            int l = MathHelper.smallestEncompassingPowerOfTwo(this.width + i);
-            int m = MathHelper.smallestEncompassingPowerOfTwo(this.height + i);
-            boolean bl2 = l <= this.maxWidth;
-            boolean bl3 = m <= this.maxHeight;
-            if (!bl2 && !bl3) {
-                return false;
-            }
-
-            boolean bl4 = j != l;
-            boolean bl5 = k != m;
-            if (bl4 ^ bl5) {
-                bl6 = !bl4;
-            } else {
-                bl6 = bl2 && j <= k;
-            }
-        } else {
-            boolean bl8 = this.width + i <= this.maxWidth;
-            boolean bl9 = this.height + i <= this.maxHeight;
-            if (!bl8 && !bl9) {
-                return false;
-            }
-
-            bl6 = bl8 && (bl || this.width <= this.height);
-        }
-
-        int n = Math.max(holder.getWidth(), holder.getHeight());
-        if (MathHelper.smallestEncompassingPowerOfTwo((bl6 ? this.height : this.width) + n) > (bl6 ? this.maxHeight : this.maxWidth)) {
+        int j = Math.max(holder.getWidth(), holder.getHeight());
+        int k = MathHelper.smallestEncompassingPowerOfTwo(this.width);
+        int l = MathHelper.smallestEncompassingPowerOfTwo(this.height);
+        int m = MathHelper.smallestEncompassingPowerOfTwo(this.width + i);
+        int n = MathHelper.smallestEncompassingPowerOfTwo(this.height + i);
+        boolean bl = m <= this.maxWidth;
+        boolean bl2 = n <= this.maxHeight;
+        if (!bl && !bl2) {
             return false;
         }
 
+        boolean bl3 = bl && k != m;
+        boolean bl4 = bl2 && l != n;
+        boolean bl5;
+        if (bl3 ^ bl4) {
+            bl5 = bl3;
+        } else {
+            bl5 = bl && k <= l;
+        }
+
         Stitcher.Region region;
-        if (bl6) {
+        if (bl5) {
             if (holder.getWidth() > holder.getHeight()) {
                 holder.toggleRotated();
             }

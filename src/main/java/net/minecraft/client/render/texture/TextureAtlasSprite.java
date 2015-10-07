@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.render.platform.PngInfo;
+import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.metadata.AnimationFrame;
 import net.minecraft.client.resource.metadata.AnimationMetadata;
 import net.minecraft.resource.Identifier;
@@ -147,9 +149,9 @@ public class TextureAtlasSprite {
                     for (int m = 0; m < is[l].length; m++) {
                         int n = is[l][m];
                         int o = js[l][m];
-                        int p = (int)(((n & 0xFF0000) >> 16) * d + ((o & 0xFF0000) >> 16) * (1.0 - d));
-                        int q = (int)(((n & 0xFF00) >> 8) * d + ((o & 0xFF00) >> 8) * (1.0 - d));
-                        int r = (int)((n & 0xFF) * d + (o & 0xFF) * (1.0 - d));
+                        int p = this.m_66042313(d, n >> 16 & 0xFF, o >> 16 & 0xFF);
+                        int q = this.m_66042313(d, n >> 8 & 0xFF, o >> 8 & 0xFF);
+                        int r = this.m_66042313(d, n & 0xFF, o & 0xFF);
                         this.textureImage[l][m] = n & 0xFF000000 | p << 16 | q << 8 | r;
                     }
                 }
@@ -157,6 +159,10 @@ public class TextureAtlasSprite {
 
             TextureUtil.upload(this.textureImage, this.width, this.height, this.x, this.y, false, false);
         }
+    }
+
+    private int m_66042313(double d, int i, int j) {
+        return (int)(d * i + (1.0 - d) * j);
     }
 
     public int[][] getFrame(int i) {
@@ -175,63 +181,44 @@ public class TextureAtlasSprite {
         this.height = i;
     }
 
-    public void load(BufferedImage[] bufferedImages, AnimationMetadata animationMetadata) throws IOException {
+    public void setSize(PngInfo pngInfo, boolean bl) throws IOException {
         this.clear();
-        int i = bufferedImages[0].getWidth();
-        int j = bufferedImages[0].getHeight();
-        this.width = i;
-        this.height = j;
-        int[][] is = new int[bufferedImages.length][];
-
-        for (int k = 0; k < bufferedImages.length; k++) {
-            BufferedImage bufferedImage = bufferedImages[k];
-            if (bufferedImage != null) {
-                if (k > 0 && (bufferedImage.getWidth() != i >> k || bufferedImage.getHeight() != j >> k)) {
-                    throw new RuntimeException(
-                        String.format(
-                            "Unable to load miplevel: %d, image is size: %dx%d, expected %dx%d",
-                            k,
-                            bufferedImage.getWidth(),
-                            bufferedImage.getHeight(),
-                            i >> k,
-                            j >> k
-                        )
-                    );
-                }
-
-                is[k] = new int[bufferedImage.getWidth() * bufferedImage.getHeight()];
-                bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), is[k], 0, bufferedImage.getWidth());
-            }
+        this.width = pngInfo.width;
+        this.height = pngInfo.height;
+        if (bl) {
+            this.height = this.width;
+        } else if (pngInfo.height != pngInfo.width) {
+            throw new RuntimeException("broken aspect ratio and not an animation");
         }
+    }
 
+    public void load(Resource resource, int i) throws IOException {
+        BufferedImage bufferedImage = TextureUtil.readImage(resource.asStream());
+        AnimationMetadata animationMetadata = resource.getMetadata("animation");
+        int[][] is = new int[i][];
+        is[0] = new int[bufferedImage.getWidth() * bufferedImage.getHeight()];
+        bufferedImage.getRGB(0, 0, bufferedImage.getWidth(), bufferedImage.getHeight(), is[0], 0, bufferedImage.getWidth());
         if (animationMetadata == null) {
-            if (j != i) {
-                throw new RuntimeException("broken aspect ratio and not an animation");
-            }
-
             this.frames.add(is);
         } else {
-            int l = j / i;
-            int m = i;
-            int n = i;
-            this.height = this.width;
+            int j = bufferedImage.getHeight() / this.width;
             if (animationMetadata.getFrameCount() > 0) {
-                for (int o : animationMetadata.getUniqueFrameIndices()) {
-                    if (o >= l) {
-                        throw new RuntimeException("invalid frameindex " + o);
+                for (int k : animationMetadata.getUniqueFrameIndices()) {
+                    if (k >= j) {
+                        throw new RuntimeException("invalid frameindex " + k);
                     }
 
-                    this.expandFrames(o);
-                    this.frames.set(o, resize(is, m, n, o));
+                    this.expandFrames(k);
+                    this.frames.set(k, resize(is, this.width, this.width, k));
                 }
 
                 this.animation = animationMetadata;
             } else {
                 List<AnimationFrame> list = Lists.newArrayList();
 
-                for (int p = 0; p < l; p++) {
-                    this.frames.add(resize(is, m, n, p));
-                    list.add(new AnimationFrame(p, -1));
+                for (int l = 0; l < j; l++) {
+                    this.frames.add(resize(is, this.width, this.width, l));
+                    list.add(new AnimationFrame(l, -1));
                 }
 
                 this.animation = new AnimationMetadata(

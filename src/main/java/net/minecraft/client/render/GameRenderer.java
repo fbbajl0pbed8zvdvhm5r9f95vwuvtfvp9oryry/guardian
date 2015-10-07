@@ -362,7 +362,7 @@ public class GameRenderer implements ResourceReloadListener {
                     } else if (hitResult != null) {
                         double l = vec3d.distanceTo(hitResult.facePos);
                         if (l < h || h == 0.0) {
-                            if (entity2 == entity.vehicle) {
+                            if (entity2.getVehicle() == entity.getVehicle()) {
                                 if (h == 0.0) {
                                     this.targetEntity = entity2;
                                     vec3d4 = hitResult.facePos;

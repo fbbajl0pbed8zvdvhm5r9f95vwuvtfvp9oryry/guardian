@@ -6,6 +6,9 @@ import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.entity.PlayerRenderer;
 import net.minecraft.client.render.model.PlayerModelPart;
 import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -21,44 +24,47 @@ public class CapeLayer implements EntityRenderLayer<ClientPlayerEntity> {
             && !clientPlayerEntity.isInvisible()
             && clientPlayerEntity.isModelPartVisible(PlayerModelPart.CAPE)
             && clientPlayerEntity.getCapeTextureLocation() != null) {
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
-            GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, 0.0F, 0.125F);
-            double d = clientPlayerEntity.lastCapeX
-                + (clientPlayerEntity.capeX - clientPlayerEntity.lastCapeX) * h
-                - (clientPlayerEntity.lastX + (clientPlayerEntity.x - clientPlayerEntity.lastX) * h);
-            double e = clientPlayerEntity.lastCapeY
-                + (clientPlayerEntity.capeY - clientPlayerEntity.lastCapeY) * h
-                - (clientPlayerEntity.lastY + (clientPlayerEntity.y - clientPlayerEntity.lastY) * h);
-            double m = clientPlayerEntity.lastCapeZ
-                + (clientPlayerEntity.capeZ - clientPlayerEntity.lastCapeZ) * h
-                - (clientPlayerEntity.lastZ + (clientPlayerEntity.z - clientPlayerEntity.lastZ) * h);
-            float n = clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h;
-            double o = MathHelper.sin(n * (float) Math.PI / 180.0F);
-            double p = -MathHelper.cos(n * (float) Math.PI / 180.0F);
-            float q = (float)e * 10.0F;
-            q = MathHelper.clamp(q, -6.0F, 32.0F);
-            float r = (float)(d * o + m * p) * 100.0F;
-            float s = (float)(d * p - m * o) * 100.0F;
-            if (r < 0.0F) {
-                r = 0.0F;
-            }
+            ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
+            if (itemStack == null || itemStack.getItem() != Items.ELYTRA) {
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+                this.parent.bindTexture(clientPlayerEntity.getCapeTextureLocation());
+                GlStateManager.pushMatrix();
+                GlStateManager.translatef(0.0F, 0.0F, 0.125F);
+                double d = clientPlayerEntity.lastCapeX
+                    + (clientPlayerEntity.capeX - clientPlayerEntity.lastCapeX) * h
+                    - (clientPlayerEntity.lastX + (clientPlayerEntity.x - clientPlayerEntity.lastX) * h);
+                double e = clientPlayerEntity.lastCapeY
+                    + (clientPlayerEntity.capeY - clientPlayerEntity.lastCapeY) * h
+                    - (clientPlayerEntity.lastY + (clientPlayerEntity.y - clientPlayerEntity.lastY) * h);
+                double m = clientPlayerEntity.lastCapeZ
+                    + (clientPlayerEntity.capeZ - clientPlayerEntity.lastCapeZ) * h
+                    - (clientPlayerEntity.lastZ + (clientPlayerEntity.z - clientPlayerEntity.lastZ) * h);
+                float n = clientPlayerEntity.lastBodyYaw + (clientPlayerEntity.bodyYaw - clientPlayerEntity.lastBodyYaw) * h;
+                double o = MathHelper.sin(n * (float) Math.PI / 180.0F);
+                double p = -MathHelper.cos(n * (float) Math.PI / 180.0F);
+                float q = (float)e * 10.0F;
+                q = MathHelper.clamp(q, -6.0F, 32.0F);
+                float r = (float)(d * o + m * p) * 100.0F;
+                float s = (float)(d * p - m * o) * 100.0F;
+                if (r < 0.0F) {
+                    r = 0.0F;
+                }
 
-            float t = clientPlayerEntity.lastBob + (clientPlayerEntity.bob - clientPlayerEntity.lastBob) * h;
-            q += MathHelper.sin((clientPlayerEntity.lastWalkDistance + (clientPlayerEntity.walkDistance - clientPlayerEntity.lastWalkDistance) * h) * 6.0F)
-                * 32.0F
-                * t;
-            if (clientPlayerEntity.isSneaking()) {
-                q += 25.0F;
-            }
+                float t = clientPlayerEntity.lastBob + (clientPlayerEntity.bob - clientPlayerEntity.lastBob) * h;
+                q += MathHelper.sin((clientPlayerEntity.lastWalkDistance + (clientPlayerEntity.walkDistance - clientPlayerEntity.lastWalkDistance) * h) * 6.0F)
+                    * 32.0F
+                    * t;
+                if (clientPlayerEntity.isSneaking()) {
+                    q += 25.0F;
+                }
 
-            GlStateManager.rotatef(6.0F + r / 2.0F + q, 1.0F, 0.0F, 0.0F);
-            GlStateManager.rotatef(s / 2.0F, 0.0F, 0.0F, 1.0F);
-            GlStateManager.rotatef(-s / 2.0F, 0.0F, 1.0F, 0.0F);
-            GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
-            this.parent.getModel().renderCape(0.0625F);
-            GlStateManager.popMatrix();
+                GlStateManager.rotatef(6.0F + r / 2.0F + q, 1.0F, 0.0F, 0.0F);
+                GlStateManager.rotatef(s / 2.0F, 0.0F, 0.0F, 1.0F);
+                GlStateManager.rotatef(-s / 2.0F, 0.0F, 1.0F, 0.0F);
+                GlStateManager.rotatef(180.0F, 0.0F, 1.0F, 0.0F);
+                this.parent.getModel().renderCape(0.0625F);
+                GlStateManager.popMatrix();
+            }
         }
     }
 

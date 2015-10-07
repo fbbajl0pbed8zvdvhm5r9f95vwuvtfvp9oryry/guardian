@@ -53,14 +53,7 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
-        if (this.isInvulnerable(damageSource)) {
-            return false;
-        } else if (super.takeDamage(damageSource, f)) {
-            Entity entity = damageSource.getAttacker();
-            return this.rider != entity && this.vehicle != entity ? true : true;
-        } else {
-            return false;
-        }
+        return this.isInvulnerable(damageSource) ? false : super.takeDamage(damageSource, f);
     }
 
     @Override

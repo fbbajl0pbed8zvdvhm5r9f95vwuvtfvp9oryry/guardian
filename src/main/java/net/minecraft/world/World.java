@@ -30,6 +30,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -846,12 +847,12 @@ public abstract class World implements WorldView {
     }
 
     public void removeEntity(Entity entity) {
-        if (entity.rider != null) {
-            entity.rider.startRiding(null);
+        if (entity.hasPassengers()) {
+            entity.yeetPassengers();
         }
 
-        if (entity.vehicle != null) {
-            entity.startRiding(null);
+        if (entity.isRiding()) {
+            entity.stopRiding();
         }
 
         entity.remove();
@@ -936,7 +937,7 @@ public abstract class World implements WorldView {
 
             for (int s = 0; s < list2.size(); s++) {
                 Entity entity2 = list2.get(s);
-                if (entity.rider != entity2 && entity.vehicle != entity2) {
+                if (!entity.hasSameVehicle(entity2)) {
                     Box box2 = entity2.getCollisionShape();
                     if (box2 != null && box2.intersects(box)) {
                         list.add(box2);
@@ -1234,13 +1235,13 @@ public abstract class World implements WorldView {
         for (int n = 0; n < this.entities.size(); n++) {
             Entity entity3 = this.entities.get(n);
             if (!(entity3 instanceof ServerPlayerEntity)) {
-                if (entity3.vehicle != null) {
-                    if (!entity3.vehicle.removed && entity3.vehicle.rider == entity3) {
+                Entity entity4 = entity3.getMount();
+                if (entity4 != null) {
+                    if (!entity4.removed && entity4.hasPassenger(entity3)) {
                         continue;
                     }
 
-                    entity3.vehicle.rider = null;
-                    entity3.vehicle = null;
+                    entity3.stopRiding();
                 }
 
                 this.profiler.push("tick");
@@ -1373,7 +1374,7 @@ public abstract class World implements WorldView {
             entity.lastPitch = entity.pitch;
             if (bl && entity.inChunk) {
                 entity.ticks++;
-                if (entity.vehicle != null) {
+                if (entity.isRiding()) {
                     entity.rideTick();
                 } else {
                     entity.tick();
@@ -1417,12 +1418,13 @@ public abstract class World implements WorldView {
             }
 
             this.profiler.pop();
-            if (bl && entity.inChunk && entity.rider != null) {
-                if (!entity.rider.removed && entity.rider.vehicle == entity) {
-                    this.tickEntity(entity.rider);
-                } else {
-                    entity.rider.vehicle = null;
-                    entity.rider = null;
+            if (bl && entity.inChunk) {
+                for (Entity entity2 : entity.getPassengers()) {
+                    if (!entity2.removed && entity2.getMount() == entity) {
+                        this.tickEntity(entity2);
+                    } else {
+                        entity2.stopRiding();
+                    }
                 }
             }
         }
@@ -1437,7 +1439,7 @@ public abstract class World implements WorldView {
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity2 = list.get(i);
-            if (!entity2.removed && entity2.blocksBuilding && entity2 != entity && (entity == null || entity.vehicle != entity2 && entity.rider != entity2)) {
+            if (!entity2.removed && entity2.blocksBuilding && entity2 != entity && (entity == null || entity2.hasSameVehicle(entity))) {
                 return false;
             }
         }
@@ -2778,6 +2780,10 @@ public abstract class World implements WorldView {
         int l = j * 16 + 8 - blockPos.getZ();
         int m = 128;
         return k >= -m && k <= m && l >= -m && l <= m;
+    }
+
+    public void sendPacketToServer(Packet<?> packet) {
+        throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
     }
 }
 

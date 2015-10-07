@@ -302,12 +302,12 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         Entity entity = damageSource.getAttacker();
-        return this.rider != null && this.rider.equals(entity) ? false : super.takeDamage(damageSource, f);
+        return this.hasPassengers() && entity != null && this.isPassenger(entity) ? false : super.takeDamage(damageSource, f);
     }
 
     @Override
     public boolean isPushable() {
-        return this.rider == null;
+        return !this.hasPassengers();
     }
 
     public boolean getSpawnBiome() {
@@ -340,8 +340,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         int i = MathHelper.ceil((f * 0.5F - 3.0F) * g);
         if (i > 0) {
             this.takeDamage(DamageSource.FALL, i);
-            if (this.rider != null) {
-                this.rider.takeDamage(DamageSource.FALL, i);
+            if (this.hasPassengers()) {
+                for (Entity entity : this.getAllUniquePassengers()) {
+                    entity.takeDamage(DamageSource.FALL, i);
+                }
             }
 
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
@@ -492,7 +494,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
         if (!block.defaultState().getMaterial().isLiquid()) {
             HorseType horseType = this.getType();
-            if (this.rider != null && !horseType.isVehicle()) {
+            if (this.hasPassengers() && !horseType.isVehicle()) {
                 this.soundTicks++;
                 if (this.soundTicks > 5 && this.soundTicks % 3 == 0) {
                     this.playSound("mob.horse.gallop", sounds.getVolume() * 0.15F, sounds.getPitch());
@@ -547,7 +549,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     public void openInventory(PlayerEntity playerEntity) {
-        if (!this.world.isClient && (this.rider == null || this.rider == playerEntity) && this.isTame()) {
+        if (!this.world.isClient && (!this.hasPassengers() || this.hasPassenger(playerEntity)) && this.isTame()) {
             this.inventory.setCustomName(this.getName());
             playerEntity.openHorseMenu(this, this.inventory);
         }
@@ -627,7 +629,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             return true;
         }
 
-        if (this.acceptsFoodFromPassenger() && this.rider != null) {
+        if (this.acceptsFoodFromPassenger() && this.hasPassengers()) {
             return super.interactMob(playerEntity, interactionHand, itemStack);
         }
 
@@ -733,7 +735,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
         }
 
-        if (!this.acceptsFoodFromPassenger() || this.rider != null) {
+        if (!this.acceptsFoodFromPassenger() || this.hasPassengers()) {
             return super.interactMob(playerEntity, interactionHand, itemStack);
         }
 
@@ -757,7 +759,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     protected boolean isDead() {
-        return this.rider != null && this.isSaddled() ? true : this.isEatingHay() || this.isAngry();
+        return this.hasPassengers() && this.isSaddled() ? true : this.isEatingHay() || this.isAngry();
     }
 
     @Override
@@ -790,7 +792,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             }
 
             if (!this.isEatingHay()
-                && this.rider == null
+                && !this.hasPassengers()
                 && this.random.nextInt(300) == 0
                 && this.world.getBlockState(new BlockPos(MathHelper.floor(this.x), MathHelper.floor(this.y) - 1, MathHelper.floor(this.z))).getBlock()
                     == Blocks.GRASS) {
@@ -898,8 +900,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     private boolean canBreed() {
-        return this.rider == null
-            && this.vehicle == null
+        return !this.hasPassengers()
+            && !this.isRiding()
             && this.isTame()
             && this.isOldEnoughForBreeding()
             && this.getType().canBreed()
@@ -958,13 +960,15 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     public void moveRelative(float f, float g) {
-        if (this.rider != null && this.rider instanceof LivingEntity && this.isSaddled()) {
-            this.lastYaw = this.yaw = this.rider.yaw;
-            this.pitch = this.rider.pitch * 0.5F;
+        Entity entity = this.getControllingPassenger();
+        if (this.hasPassengers() && entity instanceof LivingEntity && this.isSaddled()) {
+            LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
+            this.lastYaw = this.yaw = livingEntity.yaw;
+            this.pitch = livingEntity.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
             this.headYaw = this.bodyYaw = this.yaw;
-            f = ((LivingEntity)this.rider).sidewaysSpeed * 0.5F;
-            g = ((LivingEntity)this.rider).forwardSpeed;
+            f = livingEntity.sidewaysSpeed * 0.5F;
+            g = livingEntity.forwardSpeed;
             if (g <= 0.0F) {
                 g *= 0.25F;
                 this.soundTicks = 0;
@@ -1312,10 +1316,10 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
-        if (this.rider instanceof MobEntity) {
-            MobEntity mobEntity = (MobEntity)this.rider;
+    public void updateRiderPositon(Entity entity) {
+        super.updateRiderPositon(entity);
+        if (entity instanceof MobEntity) {
+            MobEntity mobEntity = (MobEntity)entity;
             this.bodyYaw = mobEntity.bodyYaw;
         }
 
@@ -1324,9 +1328,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
             float h = 0.7F * this.lastAngryAnimationProgress;
             float i = 0.15F * this.lastAngryAnimationProgress;
-            this.rider.setPosition(this.x + h * f, this.y + this.getMountHeight() + this.rider.getRideHeight() + i, this.z - h * g);
-            if (this.rider instanceof LivingEntity) {
-                ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+            entity.setPosition(this.x + h * f, this.y + this.getMountHeight() + entity.getRideHeight() + i, this.z - h * g);
+            if (entity instanceof LivingEntity) {
+                ((LivingEntity)entity).bodyYaw = this.bodyYaw;
             }
         }
     }

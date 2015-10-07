@@ -1,10 +1,17 @@
 package net.minecraft.entity.ai.pathing;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.Vec3d;
 
 public class Path {
     private final PathNode[] nodes;
+    private PathNode[] open = new PathNode[0];
+    private PathNode[] closed = new PathNode[0];
+    @Environment(EnvType.CLIENT)
+    private PathNode debugTarget;
     private int currentIndex;
     private int length;
 
@@ -82,6 +89,34 @@ public class Path {
     public boolean isOnTarget(Vec3d vec3d) {
         PathNode pathNode = this.getTarget();
         return pathNode == null ? false : pathNode.x == (int)vec3d.x && pathNode.z == (int)vec3d.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static Path fromPacket(PacketByteBuf packetByteBuf) {
+        PathNode pathNode = PathNode.fromPacket(packetByteBuf);
+        PathNode[] pathNodes = new PathNode[packetByteBuf.readInt()];
+
+        for (int i = 0; i < pathNodes.length; i++) {
+            pathNodes[i] = PathNode.fromPacket(packetByteBuf);
+        }
+
+        PathNode[] pathNodes2 = new PathNode[packetByteBuf.readInt()];
+
+        for (int j = 0; j < pathNodes2.length; j++) {
+            pathNodes2[j] = PathNode.fromPacket(packetByteBuf);
+        }
+
+        PathNode[] pathNodes3 = new PathNode[packetByteBuf.readInt()];
+
+        for (int k = 0; k < pathNodes3.length; k++) {
+            pathNodes3[k] = PathNode.fromPacket(packetByteBuf);
+        }
+
+        Path path = new Path(pathNodes);
+        path.open = pathNodes2;
+        path.closed = pathNodes3;
+        path.debugTarget = pathNode;
+        return path;
     }
 }
 

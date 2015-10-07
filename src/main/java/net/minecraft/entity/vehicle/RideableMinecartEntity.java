@@ -16,12 +16,8 @@ public class RideableMinecartEntity extends MinecartEntity {
 
     @Override
     public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
-        if (this.rider != null && this.rider instanceof PlayerEntity && this.rider != playerEntity) {
+        if (this.hasPassengers()) {
             return true;
-        }
-
-        if (this.rider != null && this.rider != playerEntity) {
-            return false;
         }
 
         if (!this.world.isClient) {
@@ -34,8 +30,8 @@ public class RideableMinecartEntity extends MinecartEntity {
     @Override
     public void onActivatorRail(int i, int j, int k, boolean bl) {
         if (bl) {
-            if (this.rider != null) {
-                this.rider.startRiding(null);
+            if (this.hasPassengers()) {
+                this.yeetPassengers();
             }
 
             if (this.getDamagedTimer() == 0) {

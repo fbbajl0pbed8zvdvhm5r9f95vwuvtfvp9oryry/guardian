@@ -2,6 +2,8 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.material.Material;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -31,6 +33,45 @@ public class GroundPathNavigation extends PathNavigation {
     @Override
     protected Vec3d getTempPos() {
         return new Vec3d(this.mob.x, this.getSurfaceY(), this.mob.z);
+    }
+
+    @Override
+    public Path findPath(BlockPos blockPos) {
+        if (this.world.getBlockState(blockPos).getMaterial() == Material.AIR) {
+            BlockPos blockPos2 = blockPos.down();
+
+            while (blockPos2.getY() > 0 && this.world.getBlockState(blockPos2).getMaterial() == Material.AIR) {
+                blockPos2 = blockPos2.down();
+            }
+
+            if (blockPos2.getY() > 0) {
+                return super.findPath(blockPos2.up());
+            }
+
+            while (blockPos2.getY() < this.world.getHeight() && this.world.getBlockState(blockPos2).getMaterial() == Material.AIR) {
+                blockPos2 = blockPos2.up();
+            }
+
+            blockPos = blockPos2;
+        }
+
+        if (!this.world.getBlockState(blockPos).getMaterial().isSolid()) {
+            return super.findPath(blockPos);
+        }
+
+        BlockPos blockPos3 = blockPos.up();
+
+        while (blockPos3.getY() < this.world.getHeight() && this.world.getBlockState(blockPos3).getMaterial().isSolid()) {
+            blockPos3 = blockPos3.up();
+        }
+
+        return super.findPath(blockPos3);
+    }
+
+    @Override
+    public Path findPath(Entity entity) {
+        BlockPos blockPos = new BlockPos(entity);
+        return this.findPath(blockPos);
     }
 
     private int getSurfaceY() {
@@ -158,7 +199,7 @@ public class GroundPathNavigation extends PathNavigation {
                     }
 
                     pathBlockingType = WalkNodeEvaluator.getBlockingType(this.world, this.mob, q, j, r, l, m, n, true, true);
-                    float h = pathBlockingType.m_39387981(this.mob);
+                    float h = this.mob.getPathfindingPenalty(pathBlockingType);
                     if (h < 0.0F || h >= 8.0F) {
                         return false;
                     }

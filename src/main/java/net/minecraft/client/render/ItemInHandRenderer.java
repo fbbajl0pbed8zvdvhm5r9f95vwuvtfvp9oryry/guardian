@@ -497,13 +497,19 @@ public class ItemInHandRenderer {
     public void tick() {
         this.lastMainHandHeight = this.mainHandHeight;
         this.lastOffHandHeight = this.offHandHeight;
-        PlayerEntity playerEntity = this.minecraft.player;
-        ItemStack itemStack = playerEntity.getItemInMainHand();
-        ItemStack itemStack2 = playerEntity.getItemInOffHand();
-        float f = playerEntity.setAttackSpeed(1.0F);
-        this.mainHandHeight = this.mainHandHeight
-            + MathHelper.clamp((Objects.equal(this.itemInMainHand, itemStack) ? f * f * f : 0.0F) - this.mainHandHeight, -0.4F, 0.4F);
-        this.offHandHeight = this.offHandHeight + MathHelper.clamp((Objects.equal(this.itemInOffHand, itemStack2) ? 1 : 0) - this.offHandHeight, -0.4F, 0.4F);
+        LocalClientPlayerEntity localClientPlayerEntity = this.minecraft.player;
+        ItemStack itemStack = localClientPlayerEntity.getItemInMainHand();
+        ItemStack itemStack2 = localClientPlayerEntity.getItemInOffHand();
+        if (localClientPlayerEntity.isRowing()) {
+            this.mainHandHeight = MathHelper.clamp(this.mainHandHeight - 0.4F, 0.0F, 1.0F);
+        } else {
+            float f = localClientPlayerEntity.setAttackSpeed(1.0F);
+            this.mainHandHeight = this.mainHandHeight
+                + MathHelper.clamp((Objects.equal(this.itemInMainHand, itemStack) ? f * f * f : 0.0F) - this.mainHandHeight, -0.4F, 0.4F);
+            this.offHandHeight = this.offHandHeight
+                + MathHelper.clamp((Objects.equal(this.itemInOffHand, itemStack2) ? 1 : 0) - this.offHandHeight, -0.4F, 0.4F);
+        }
+
         if (this.mainHandHeight < 0.1F) {
             this.itemInMainHand = itemStack;
         }

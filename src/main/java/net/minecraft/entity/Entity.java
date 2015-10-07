@@ -3,6 +3,8 @@ package net.minecraft.entity;
 import com.google.common.collect.Iterables;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Sets;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -64,15 +66,18 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 import net.minecraft.world.explosion.Explosion;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public abstract class Entity implements CommandSource {
+    private static final Logger LOGGER = LogManager.getLogger();
     private static final Box INITIAL_SHAPE = new Box(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
     private static double viewDistanceScaling = 1.0;
     private static int nextNetworkId;
     private int networkId;
     public boolean blocksBuilding;
-    public Entity rider;
-    public Entity vehicle;
+    private final List<Entity> passengers;
+    private Entity mount;
     public boolean teleporting;
     public World world;
     public double lastX;
@@ -155,6 +160,7 @@ public abstract class Entity implements CommandSource {
 
     public Entity(World world) {
         this.networkId = nextNetworkId++;
+        this.passengers = Lists.newArrayList();
         this.shape = INITIAL_SHAPE;
         this.width = 0.6F;
         this.height = 1.8F;
@@ -294,12 +300,15 @@ public abstract class Entity implements CommandSource {
         this.pitch = MathHelper.clamp(this.pitch, -90.0F, 90.0F);
         this.lastPitch = this.lastPitch + (this.pitch - h);
         this.lastYaw = this.lastYaw + (this.yaw - i);
+        if (this.mount != null) {
+            this.mount.onPassengerLookAround(this);
+        }
     }
 
     public void baseTick() {
         this.world.profiler.push("entityBaseTick");
-        if (this.vehicle != null && this.vehicle.removed) {
-            this.vehicle = null;
+        if (this.isRiding() && this.getMount().removed) {
+            this.stopRiding();
         }
 
         this.lastWalkDistance = this.walkDistance;
@@ -314,7 +323,7 @@ public abstract class Entity implements CommandSource {
             int i = this.getMaxNetherPortalTime();
             if (this.inPortal) {
                 if (minecraftServer.isNetherAllowed()) {
-                    if (this.vehicle == null && this.portalTime++ >= i) {
+                    if (!this.isRiding() && this.portalTime++ >= i) {
                         this.portalTime = i;
                         this.portalCooldown = this.getPortalCooldown();
                         int j;
@@ -639,7 +648,7 @@ public abstract class Entity implements CommandSource {
                 block2.beforeCollision(this.world, this);
             }
 
-            if (this.makesSteps() && !bl && this.vehicle == null) {
+            if (this.makesSteps() && !bl && !this.isRiding()) {
                 double vb = this.x - g;
                 double wb = this.y - h;
                 double xb = this.z - i;
@@ -798,8 +807,10 @@ public abstract class Entity implements CommandSource {
     }
 
     public void takeFallDamage(float f, float g) {
-        if (this.rider != null) {
-            this.rider.takeFallDamage(f, g);
+        if (this.hasPassengers()) {
+            for (Entity entity : this.getPassengers()) {
+                entity.takeFallDamage(f, g);
+            }
         }
     }
 
@@ -1023,7 +1034,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public void push(Entity entity) {
-        if (entity.rider != this && entity.vehicle != this) {
+        if (!this.hasSameVehicle(entity)) {
             if (!entity.noClip && !this.noClip) {
                 double d = entity.x - this.x;
                 double e = entity.z - this.z;
@@ -1043,11 +1054,11 @@ public abstract class Entity implements CommandSource {
                     e *= 0.05F;
                     d *= 1.0F - this.pushSpeedReduction;
                     e *= 1.0F - this.pushSpeedReduction;
-                    if (this.rider == null) {
+                    if (!this.hasPassengers()) {
                         this.addVelocity(-d, 0.0, -e);
                     }
 
-                    if (entity.rider == null) {
+                    if (!entity.hasPassengers()) {
                         entity.addVelocity(d, 0.0, e);
                     }
                 }
@@ -1157,7 +1168,7 @@ public abstract class Entity implements CommandSource {
 
     public boolean writeNbtIfNotMount(NbtCompound nbtCompound) {
         String string = this.getTypeId();
-        if (!this.removed && string != null && this.rider == null) {
+        if (!this.removed && string != null && !this.isRiding()) {
             nbtCompound.putString("id", string);
             this.writeNbtWithoutId(nbtCompound);
             return true;
@@ -1207,10 +1218,18 @@ public abstract class Entity implements CommandSource {
             }
 
             this.writeCustomNbt(nbtCompound);
-            if (this.vehicle != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                if (this.vehicle.writeNbt(nbtCompound2)) {
-                    nbtCompound.put("Riding", nbtCompound2);
+            if (this.hasPassengers()) {
+                NbtList nbtList2 = new NbtList();
+
+                for (Entity entity : this.getPassengers()) {
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    if (entity.writeNbt(nbtCompound2)) {
+                        nbtList2.addElement(nbtCompound2);
+                    }
+                }
+
+                if (!nbtList2.isEmpty()) {
+                    nbtCompound.put("Passengers", nbtList2);
                 }
             }
         } catch (Throwable throwable) {
@@ -1385,17 +1404,17 @@ public abstract class Entity implements CommandSource {
     }
 
     public void rideTick() {
-        if (this.vehicle.removed) {
-            this.vehicle = null;
+        if (this.isRiding() && this.getMount().removed) {
+            this.stopRiding();
         } else {
             this.velocityX = 0.0;
             this.velocityY = 0.0;
             this.velocityZ = 0.0;
             this.tick();
-            if (this.vehicle != null) {
-                this.vehicle.updateRiderPositon();
-                this.ridingEntityYawDelta = this.ridingEntityYawDelta + (this.vehicle.yaw - this.vehicle.lastYaw);
-                this.ridingEntityPitchDelta = this.ridingEntityPitchDelta + (this.vehicle.pitch - this.vehicle.lastPitch);
+            if (this.isRiding()) {
+                this.getMount().updateRiderPositon(this);
+                this.ridingEntityYawDelta = this.ridingEntityYawDelta + (this.getMount().yaw - this.getMount().lastYaw);
+                this.ridingEntityPitchDelta = this.ridingEntityPitchDelta + (this.getMount().pitch - this.getMount().lastPitch);
 
                 while (this.ridingEntityYawDelta >= 180.0) {
                     this.ridingEntityYawDelta -= 360.0;
@@ -1438,9 +1457,9 @@ public abstract class Entity implements CommandSource {
         }
     }
 
-    public void updateRiderPositon() {
-        if (this.rider != null) {
-            this.rider.setPosition(this.x, this.y + this.getMountHeight() + this.rider.getRideHeight(), this.z);
+    public void updateRiderPositon(Entity entity) {
+        if (this.hasPassenger(entity)) {
+            entity.setPosition(this.x, this.y + this.getMountHeight() + entity.getRideHeight(), this.z);
         }
     }
 
@@ -1448,46 +1467,86 @@ public abstract class Entity implements CommandSource {
         return 0.0;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void onPassengerLookAround(Entity entity) {
+    }
+
     public double getMountHeight() {
         return this.height * 0.75;
     }
 
-    public void startRiding(Entity entity) {
-        this.ridingEntityPitchDelta = 0.0;
-        this.ridingEntityYawDelta = 0.0;
-        if (entity == null) {
-            if (this.vehicle != null) {
-                this.setPositionAndAngles(this.vehicle.x, this.vehicle.getShape().minY + this.vehicle.height, this.vehicle.z, this.yaw, this.pitch);
-                this.vehicle.rider = null;
+    public boolean startRiding(Entity entity) {
+        return this.startRiding(entity, false);
+    }
+
+    public boolean startRiding(Entity entity, boolean bl) {
+        if (bl || this.canRide(entity) && entity.canAddPassenger(this)) {
+            if (this.isRiding()) {
+                this.stopRiding();
             }
 
-            this.vehicle = null;
+            this.mount = entity;
+            this.mount.addPassenger(this);
+            this.ridingEntityPitchDelta = 0.0;
+            this.ridingEntityYawDelta = 0.0;
+            return true;
         } else {
-            if (this.vehicle != null) {
-                this.vehicle.rider = null;
-            }
-
-            if (entity != null) {
-                for (Entity entity2 = entity.vehicle; entity2 != null; entity2 = entity2.vehicle) {
-                    if (entity2 == this) {
-                        return;
-                    }
-                }
-            }
-
-            this.vehicle = entity;
-            entity.rider = this;
+            return false;
         }
+    }
+
+    protected boolean canRide(Entity entity) {
+        return true;
+    }
+
+    public void yeetPassengers() {
+        for (int i = this.passengers.size() - 1; i >= 0; i--) {
+            this.passengers.get(i).stopRiding();
+        }
+    }
+
+    public void stopRiding() {
+        if (this.mount != null) {
+            Entity entity = this.mount;
+            this.mount = null;
+            entity.removePassenger(this);
+        }
+    }
+
+    protected void addPassenger(Entity entity) {
+        if (entity.getMount() != this) {
+            throw new IllegalStateException("Use x.startRiding(y), not y.addPassenger(x)");
+        }
+
+        LOGGER.debug("Mounted " + entity + " to " + this);
+        if (!this.world.isClient && entity instanceof PlayerEntity && !(this.getControllingPassenger() instanceof PlayerEntity)) {
+            this.passengers.add(0, entity);
+        } else {
+            this.passengers.add(entity);
+        }
+    }
+
+    protected void removePassenger(Entity entity) {
+        if (entity.getMount() == this) {
+            throw new IllegalStateException("Use x.stopRiding(y), not y.removePassenger(x)");
+        }
+
+        LOGGER.debug("Removed " + entity + " from " + this);
+        this.passengers.remove(entity);
+    }
+
+    protected boolean canAddPassenger(Entity entity) {
+        return this.getPassengers().size() < 1;
+    }
+
+    public float getPickRadius() {
+        return 0.1F;
     }
 
     @Environment(EnvType.CLIENT)
     public void lerpPositionAndAngles(double d, double e, double f, float g, float h, int i, boolean bl) {
         this.setPosition(d, e, f);
         this.setRotation(g, h);
-    }
-
-    public float getPickRadius() {
-        return 0.1F;
     }
 
     public Vec3d getLookVector() {
@@ -1521,6 +1580,10 @@ public abstract class Entity implements CommandSource {
         return 300;
     }
 
+    public Iterable<ItemStack> getItemsInHands() {
+        return this.EMPTY_LIST;
+    }
+
     @Environment(EnvType.CLIENT)
     public void lerpVelocity(double d, double e, double f) {
         this.velocityX = d;
@@ -1534,10 +1597,6 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public void animateDamage() {
-    }
-
-    public Iterable<ItemStack> getItemsInHands() {
-        return this.EMPTY_LIST;
     }
 
     public Iterable<ItemStack> getArmor() {
@@ -1557,7 +1616,11 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean isRiding() {
-        return this.vehicle != null;
+        return this.getMount() != null;
+    }
+
+    public boolean hasPassengers() {
+        return !this.getPassengers().isEmpty();
     }
 
     public boolean isSneaking() {
@@ -1884,14 +1947,14 @@ public abstract class Entity implements CommandSource {
             "Entity's Block location", CrashReportCategory.formatPosition(MathHelper.floor(this.x), MathHelper.floor(this.y), MathHelper.floor(this.z))
         );
         crashReportCategory.add("Entity's Momentum", String.format("%.2f, %.2f, %.2f", this.velocityX, this.velocityY, this.velocityZ));
-        crashReportCategory.add("Entity's Rider", new Callable<String>() {
+        crashReportCategory.add("Entity's Passengers", new Callable<String>() {
             public String call() throws Exception {
-                return Entity.this.rider.toString();
+                return Entity.this.getPassengers().toString();
             }
         });
         crashReportCategory.add("Entity's Vehicle", new Callable<String>() {
             public String call() throws Exception {
-                return Entity.this.vehicle.toString();
+                return Entity.this.getMount().toString();
             }
         });
     }
@@ -2123,6 +2186,81 @@ public abstract class Entity implements CommandSource {
         boolean bl = this.teleported;
         this.teleported = false;
         return bl;
+    }
+
+    public Entity getControllingPassenger() {
+        return null;
+    }
+
+    public List<Entity> getPassengers() {
+        return this.passengers.isEmpty() ? Collections.emptyList() : Lists.newArrayList(this.passengers);
+    }
+
+    public boolean hasPassenger(Entity entity) {
+        for (Entity entity2 : this.getPassengers()) {
+            if (entity2.equals(entity)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public Collection<Entity> getAllUniquePassengers() {
+        Set<Entity> set = Sets.newHashSet();
+        this.getAllUniquePassengersOfType(Entity.class, set);
+        return set;
+    }
+
+    public <T extends Entity> Collection<T> getAllUniquePassengersOfType(Class<T> class_) {
+        Set<T> set = Sets.newHashSet();
+        this.getAllUniquePassengersOfType(class_, set);
+        return set;
+    }
+
+    private <T extends Entity> void getAllUniquePassengersOfType(Class<T> class_, Set<T> set) {
+        for (Entity entity : this.getPassengers()) {
+            if (class_.isAssignableFrom(entity.getClass()) && set.add((T)entity)) {
+                entity.getAllUniquePassengersOfType(class_, set);
+            }
+        }
+    }
+
+    public Entity getVehicle() {
+        Entity entity = this;
+
+        while (entity.isRiding()) {
+            entity = entity.getMount();
+        }
+
+        return entity;
+    }
+
+    public boolean hasSameVehicle(Entity entity) {
+        return this.getVehicle() == entity.getVehicle();
+    }
+
+    public boolean isPassenger(Entity entity) {
+        for (Entity entity2 : this.getPassengers()) {
+            if (entity2.equals(entity)) {
+                return true;
+            }
+
+            if (entity2.isPassenger(entity)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public boolean isLogicalSideForUpdatingMovement() {
+        Entity entity = this.getControllingPassenger();
+        return entity instanceof PlayerEntity ? ((PlayerEntity)entity).isLocal() : !this.world.isClient;
+    }
+
+    public Entity getMount() {
+        return this.mount;
     }
 }
 

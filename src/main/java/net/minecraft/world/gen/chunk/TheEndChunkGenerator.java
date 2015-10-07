@@ -178,10 +178,10 @@ public class TheEndChunkGenerator implements ChunkGenerator {
 
         for (int m = -12; m <= 12; m++) {
             for (int n = -12; n <= 12; n++) {
-                int o = i + m;
-                int p = j + n;
-                if (o * o + p * p > 4096 && this.islandNoise.getValue(o, p) < -0.9F) {
-                    float q = (MathHelper.abs(o) * 3439 + MathHelper.abs(p) * 147) % 13 + 9;
+                long o = i + m;
+                long p = j + n;
+                if (o * o + p * p > 4096L && this.islandNoise.getValue(o, p) < -0.9F) {
+                    float q = (MathHelper.abs((float)o) * 3439.0F + MathHelper.abs((float)p) * 147.0F) % 13.0F + 9.0F;
                     f = k - m * 2;
                     g = l - n * 2;
                     float r = 100.0F - MathHelper.sqrt(f * f + g * g) * q;
@@ -204,7 +204,7 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     }
 
     public boolean isIsland(int i, int j) {
-        return i * i + j * j > 4096 && this.getIslandNoise(i, j, 1, 1) >= 0.0F;
+        return (long)i * i + (long)j * j > 4096L && this.getIslandNoise(i, j, 1, 1) >= 0.0F;
     }
 
     private double[] generateHeightMap(double[] ds, int i, int j, int k, int l, int m, int n) {
@@ -269,7 +269,8 @@ public class TheEndChunkGenerator implements ChunkGenerator {
         BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
         this.endCity.place(this.world, this.random, new ChunkPos(i, j));
         this.world.getBiome(blockPos.add(16, 0, 16)).decorate(this.world, this.world.random, blockPos);
-        if (i * i + j * j > 4096) {
+        long l = (long)i * i + (long)j * j;
+        if (l > 4096L) {
             float f = this.getIslandNoise(i, j, 1, 1);
             if (f < -20.0F && this.random.nextInt(14) == 0) {
                 this.endIsland
@@ -283,14 +284,14 @@ public class TheEndChunkGenerator implements ChunkGenerator {
             if (this.getIslandNoise(i, j, 1, 1) > 40.0F) {
                 int k = this.random.nextInt(5);
 
-                for (int l = 0; l < k; l++) {
-                    int m = this.random.nextInt(16) + 8;
+                for (int m = 0; m < k; m++) {
                     int n = this.random.nextInt(16) + 8;
-                    int o = this.world.getHeight(blockPos.add(m, 0, n)).getY();
-                    if (o > 0) {
-                        int p = o - 1;
-                        if (this.world.isAir(blockPos.add(m, p + 1, n)) && this.world.getBlockState(blockPos.add(m, p, n)).getBlock() == Blocks.END_STONE) {
-                            ChorusFlowerBlock.generate(this.world, blockPos.add(m, p + 1, n), this.random, 8);
+                    int o = this.random.nextInt(16) + 8;
+                    int p = this.world.getHeight(blockPos.add(n, 0, o)).getY();
+                    if (p > 0) {
+                        int q = p - 1;
+                        if (this.world.isAir(blockPos.add(n, q + 1, o)) && this.world.getBlockState(blockPos.add(n, q, o)).getBlock() == Blocks.END_STONE) {
+                            ChorusFlowerBlock.generate(this.world, blockPos.add(n, q + 1, o), this.random, 8);
                         }
                     }
                 }
