@@ -28,9 +28,11 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.MenuProvider;
@@ -46,6 +48,7 @@ import net.minecraft.network.packet.c2s.play.PlayerHandActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
+import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.stat.PlayerStats;
@@ -69,6 +72,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private double sentZ;
     private float sentYaw;
     private float sentPitch;
+    private boolean sentOnGround;
     private boolean sentSneaking;
     private boolean sentSprinting;
     private int ticksSinceSentPosition;
@@ -88,6 +92,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public float lastPortalTime;
     private boolean usingItem;
     private InteractionHand activeHand;
+    private boolean rowing;
+    private final boolean[] f_2308218 = new boolean[2];
 
     public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
         super(world, clientPlayNetworkHandler.getProfile());
@@ -107,11 +113,22 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void startRiding(Entity entity) {
-        super.startRiding(entity);
+    public boolean startRiding(Entity entity, boolean bl) {
+        if (!super.startRiding(entity, bl)) {
+            return false;
+        }
+
         if (entity instanceof MinecartEntity) {
             this.minecraft.getSoundManager().play(new MinecartWithPlayerSoundInstance(this, (MinecartEntity)entity));
         }
+
+        return true;
+    }
+
+    @Override
+    public void stopRiding() {
+        super.stopRiding();
+        this.rowing = false;
     }
 
     @Override
@@ -121,6 +138,10 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             if (this.isRiding()) {
                 this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
                 this.networkHandler.sendPacket(new PlayerInputC2SPacket(this.sidewaysSpeed, this.forwardSpeed, this.input.jumping, this.input.sneaking));
+                Entity entity = this.getVehicle();
+                if (entity != this && entity.isLogicalSideForUpdatingMovement()) {
+                    this.networkHandler.sendPacket(new VehicleMoveC2SPacket(entity));
+                }
             } else {
                 this.sendMovementToServer();
             }
@@ -159,14 +180,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             double h = this.pitch - this.sentPitch;
             boolean bl3 = d * d + e * e + f * f > 9.0E-4 || this.ticksSinceSentPosition >= 20;
             boolean bl4 = g != 0.0 || h != 0.0;
-            if (this.vehicle == null) {
+            if (!this.isRiding()) {
                 if (bl3 && bl4) {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, box.minY, this.z, this.yaw, this.pitch, this.onGround));
                 } else if (bl3) {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, box.minY, this.z, this.onGround));
                 } else if (bl4) {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
-                } else {
+                } else if (this.sentOnGround != this.onGround) {
                     this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
                 }
             } else {
@@ -187,6 +208,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
                 this.sentYaw = this.yaw;
                 this.sentPitch = this.pitch;
             }
+
+            this.sentOnGround = this.onGround;
         }
     }
 
@@ -453,7 +476,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     public boolean isRidingRideableMob() {
-        return this.vehicle != null && this.vehicle instanceof HorseBaseEntity && ((HorseBaseEntity)this.vehicle).isSaddled();
+        return this.isRiding() && this.getMount() instanceof HorseBaseEntity && ((HorseBaseEntity)this.getMount()).isSaddled();
     }
 
     public float getRidingJumpProgress() {
@@ -719,6 +742,22 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     public boolean m_8761230() {
         PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
         return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.CREATIVE;
+    }
+
+    @Override
+    public void rideTick() {
+        super.rideTick();
+        if (this.getMount() instanceof BoatEntity) {
+            BoatEntity boatEntity = (BoatEntity)this.getMount();
+            this.rowing = this.rowing | boatEntity.m_0881437(Arm.LEFT, this.input.left, this.f_2308218[Arm.LEFT.ordinal()]);
+            this.rowing = this.rowing | boatEntity.m_0881437(Arm.RIGHT, this.input.right, this.f_2308218[Arm.RIGHT.ordinal()]);
+            this.f_2308218[Arm.LEFT.ordinal()] = this.input.left;
+            this.f_2308218[Arm.RIGHT.ordinal()] = this.input.right;
+        }
+    }
+
+    public boolean isRowing() {
+        return this.rowing;
     }
 }
 

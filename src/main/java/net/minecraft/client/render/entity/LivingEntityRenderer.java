@@ -81,8 +81,8 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             float i = this.getRotatedAngle(livingEntity.lastBodyYaw, livingEntity.bodyYaw, h);
             float j = this.getRotatedAngle(livingEntity.lastHeadYaw, livingEntity.headYaw, h);
             float k = j - i;
-            if (livingEntity.isRiding() && livingEntity.vehicle instanceof LivingEntity) {
-                LivingEntity livingEntity2 = (LivingEntity)livingEntity.vehicle;
+            if (livingEntity.isRiding() && livingEntity.getMount() instanceof LivingEntity) {
+                LivingEntity livingEntity2 = (LivingEntity)livingEntity.getMount();
                 i = this.getRotatedAngle(livingEntity2.lastBodyYaw, livingEntity2.bodyYaw, h);
                 k = j - i;
                 float l = MathHelper.wrapDegrees(k);
@@ -424,7 +424,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
         }
 
-        return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && livingEntity.rider == null;
+        return Minecraft.isDisplayGui() && livingEntity != this.dispatcher.camera && bl && !livingEntity.hasPassengers();
     }
 
     public void setSolidRender(boolean bl) {

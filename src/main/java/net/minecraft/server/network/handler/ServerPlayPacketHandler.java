@@ -2,6 +2,7 @@ package net.minecraft.server.network.handler;
 
 import net.minecraft.network.handler.PacketHandler;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
+import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -25,6 +26,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
+import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 
 public interface ServerPlayPacketHandler extends PacketHandler {
     void handleArmSwing(ArmSwingC2SPacket armSwingC2SPacket);
@@ -74,5 +76,9 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handlePlayerSpectate(PlayerSpectateC2SPacket playerSpectateC2SPacket);
 
     void handleResourcePackResponse(ResourcePackC2SPacket resourcePackC2SPacket);
+
+    void handleBoatPaddle(BoatPaddleC2SPacket boatPaddleC2SPacket);
+
+    void handleVehicleMove(VehicleMoveC2SPacket vehicleMoveC2SPacket);
 }
 

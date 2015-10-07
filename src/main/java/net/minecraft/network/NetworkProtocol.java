@@ -9,6 +9,7 @@ import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
+import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
@@ -32,6 +33,7 @@ import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.ResourcePackC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
 import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
+import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.c2s.query.PingC2SPacket;
 import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
@@ -65,6 +67,7 @@ import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityHeadAnglesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
@@ -105,6 +108,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -179,6 +183,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, SelectSlotS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, ScoreboardDisplayS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityDataS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, EntityPassengersS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, AttachEntityS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityVelocityS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityEquipmentS2CPacket.class);
@@ -196,6 +201,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityTeleportS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityAttributesS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, EntityStatusEffectS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, VehicleMoveS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, CommandSuggestionsC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ChatMessageC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, ClientStatusC2SPacket.class);
@@ -207,6 +213,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, CustomPayloadC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerInteractEntityC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, KeepAliveC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, VehicleMoveC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Position.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.PositionAndAngles.class);
             this.register(PacketFlow.SERVERBOUND, PlayerMoveC2SPacket.Angles.class);
@@ -223,6 +230,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerSpectateC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseBlockC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseItemC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, BoatPaddleC2SPacket.class);
         }
     },
     STATUS(1) {

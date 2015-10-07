@@ -527,13 +527,13 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
         for (int i = 0; i < this.players.size(); i++) {
             Entity entity = this.players.get(i);
-            if (entity.vehicle != null) {
-                if (!entity.vehicle.removed && entity.vehicle.rider == entity) {
+            Entity entity2 = entity.getMount();
+            if (entity2 != null) {
+                if (!entity2.removed && entity2.hasPassenger(entity)) {
                     continue;
                 }
 
-                entity.vehicle.rider = null;
-                entity.vehicle = null;
+                entity.stopRiding();
             }
 
             this.profiler.push("tick");

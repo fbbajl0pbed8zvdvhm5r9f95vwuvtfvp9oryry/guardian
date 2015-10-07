@@ -22,6 +22,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.text.LiteralText;
@@ -317,13 +318,13 @@ public class ClientWorld extends World {
 
         for (int m = 0; m < this.entities.size(); m++) {
             Entity entity2 = this.entities.get(m);
-            if (entity2.vehicle != null) {
-                if (!entity2.vehicle.removed && entity2.vehicle.rider == entity2) {
+            Entity entity3 = entity2.getMount();
+            if (entity3 != null) {
+                if (!entity3.removed && entity3.hasPassenger(entity2)) {
                     continue;
                 }
 
-                entity2.vehicle.rider = null;
-                entity2.vehicle = null;
+                entity2.stopRiding();
             }
 
             if (entity2.removed) {
@@ -384,6 +385,11 @@ public class ClientWorld extends World {
     @Override
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
         this.minecraft.particleManager.add(new FireworksParticles.Starter(this, d, e, f, g, h, i, this.minecraft.particleManager, nbtCompound));
+    }
+
+    @Override
+    public void sendPacketToServer(Packet<?> packet) {
+        this.networkHandler.sendPacket(packet);
     }
 
     public void setScoreboard(Scoreboard scoreboard) {

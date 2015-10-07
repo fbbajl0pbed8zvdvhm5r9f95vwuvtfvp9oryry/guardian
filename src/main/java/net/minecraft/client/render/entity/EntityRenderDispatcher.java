@@ -307,21 +307,6 @@ public class EntityRenderDispatcher {
         return this.render(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ, h, f, bl);
     }
 
-    public void renderNameTag(Entity entity, float f) {
-        double d = entity.prevX + (entity.x - entity.prevX) * f;
-        double e = entity.prevY + (entity.y - entity.prevY) * f;
-        double g = entity.prevZ + (entity.z - entity.prevZ) * f;
-        EntityRenderer<Entity> entityRenderer = this.getRenderer(entity);
-        if (entityRenderer != null && this.textureManager != null) {
-            int i = entity.getLightLevel(f);
-            int j = i % 65536;
-            int k = i / 65536;
-            GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j / 1.0F, k / 1.0F);
-            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            entityRenderer.renderNameTag(entity, d - this.offsetX, e - this.offsetY, g - this.offsetZ);
-        }
-    }
-
     public boolean render(Entity entity, double d, double e, double f, float g, float h) {
         return this.render(entity, d, e, f, g, h, false);
     }

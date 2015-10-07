@@ -7,6 +7,10 @@ import net.fabricmc.api.Environment;
 public class Input {
     public float movementSideways;
     public float movementForward;
+    public boolean forward;
+    public boolean backward;
+    public boolean left;
+    public boolean right;
     public boolean jumping;
     public boolean sneaking;
 

@@ -67,18 +67,9 @@ public abstract class PathNavigation {
         BlockPos blockPos2 = new BlockPos(this.mob);
         int i = (int)(f + 8.0F);
         WorldRegion worldRegion = new WorldRegion(this.world, blockPos2.add(-i, -i, -i), blockPos2.add(i, i, i), 0);
-        Path path = this.pathFinder.findPath(worldRegion, this.mob, blockPos, f);
+        Path path = this.pathFinder.findPath(worldRegion, this.mob, this.target, f);
         this.world.profiler.pop();
         return path;
-    }
-
-    public boolean moveTo(double d, double e, double f, double g) {
-        Path path = this.findPath(MathHelper.floor(d), (int)e, MathHelper.floor(f));
-        return this.moveAlong(path, g);
-    }
-
-    public void setOffset(float f) {
-        this.offset = f;
     }
 
     public Path findPath(Entity entity) {
@@ -100,6 +91,15 @@ public abstract class PathNavigation {
         Path path = this.pathFinder.findPath(worldRegion, this.mob, entity, f);
         this.world.profiler.pop();
         return path;
+    }
+
+    public void setOffset(float f) {
+        this.offset = f;
+    }
+
+    public boolean moveTo(double d, double e, double f, double g) {
+        Path path = this.findPath(MathHelper.floor(d), (int)e, MathHelper.floor(f));
+        return this.moveAlong(path, g);
     }
 
     public boolean moveTo(Entity entity, double d) {

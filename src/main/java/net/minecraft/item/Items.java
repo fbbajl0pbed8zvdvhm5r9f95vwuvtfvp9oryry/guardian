@@ -89,6 +89,11 @@ public class Items {
     public static final Item REDSTONE;
     public static final Item SNOWBALL;
     public static final Item BOAT;
+    public static final Item SPRUCE_BOAT;
+    public static final Item BIRCH_BOAT;
+    public static final Item JUNGLE_BOAT;
+    public static final Item ACACIA_BOAT;
+    public static final Item DARK_OAK_BOAT;
     public static final Item LEATHER;
     public static final Item MILK_BUCKET;
     public static final Item BRICK;
@@ -197,6 +202,7 @@ public class Items {
     public static final Item PRISMARINE_CRYSTALS;
     public static final Item BANNER;
     public static final Item SHIELD;
+    public static final Item ELYTRA;
     public static final Item CHORUS_FRUIT;
     public static final Item CHORUS_FRUIT_POPPED;
     public static final Item BEETROOT_SEEDS;
@@ -302,6 +308,11 @@ public class Items {
         REDSTONE = getOrThrow("redstone");
         SNOWBALL = getOrThrow("snowball");
         BOAT = getOrThrow("boat");
+        SPRUCE_BOAT = getOrThrow("spruce_boat");
+        BIRCH_BOAT = getOrThrow("birch_boat");
+        JUNGLE_BOAT = getOrThrow("jungle_boat");
+        ACACIA_BOAT = getOrThrow("acacia_boat");
+        DARK_OAK_BOAT = getOrThrow("dark_oak_boat");
         LEATHER = getOrThrow("leather");
         MILK_BUCKET = getOrThrow("milk_bucket");
         BRICK = getOrThrow("brick");
@@ -410,6 +421,7 @@ public class Items {
         PRISMARINE_CRYSTALS = getOrThrow("prismarine_crystals");
         BANNER = getOrThrow("banner");
         SHIELD = getOrThrow("shield");
+        ELYTRA = getOrThrow("elytra");
         CHORUS_FRUIT = getOrThrow("chorus_fruit");
         CHORUS_FRUIT_POPPED = getOrThrow("chorus_fruit_popped");
         BEETROOT_SEEDS = getOrThrow("beetroot_seeds");

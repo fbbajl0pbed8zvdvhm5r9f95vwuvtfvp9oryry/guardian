@@ -1,25 +1,25 @@
 package net.minecraft.entity.ai.pathing;
 
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
 
 public abstract class NodeEvaluator {
     protected WorldView world;
-    protected Entity mob;
+    protected MobEntity mob;
     protected final Int2ObjectHashMap<PathNode> nodes = new Int2ObjectHashMap<>();
     protected int entityWidth;
     protected int entityHeight;
     protected int entityDepth;
 
-    public void prepare(WorldView worldView, Entity entity) {
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
         this.world = worldView;
-        this.mob = entity;
+        this.mob = mobEntity;
         this.nodes.clear();
-        this.entityWidth = MathHelper.floor(entity.width + 1.0F);
-        this.entityHeight = MathHelper.floor(entity.height + 1.0F);
-        this.entityDepth = MathHelper.floor(entity.width + 1.0F);
+        this.entityWidth = MathHelper.floor(mobEntity.width + 1.0F);
+        this.entityHeight = MathHelper.floor(mobEntity.height + 1.0F);
+        this.entityDepth = MathHelper.floor(mobEntity.width + 1.0F);
     }
 
     public void done() {

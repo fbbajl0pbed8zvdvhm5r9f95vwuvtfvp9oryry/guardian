@@ -10,6 +10,7 @@ import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.WorldView;
@@ -21,15 +22,15 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     private float oldWaterWeight;
 
     @Override
-    public void prepare(WorldView worldView, Entity entity) {
-        super.prepare(worldView, entity);
-        this.oldWaterWeight = PathBlockingType.WATER.m_1536542(entity);
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        super.prepare(worldView, mobEntity);
+        this.oldWaterWeight = mobEntity.getPathfindingPenalty(PathBlockingType.WATER);
     }
 
     @Override
     public void done() {
         super.done();
-        PathBlockingType.WATER.m_5180250(this.mob, this.oldWaterWeight);
+        this.mob.setPathfindingPenalty(PathBlockingType.WATER, this.oldWaterWeight);
     }
 
     @Override
@@ -62,7 +63,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         int i = 0;
         int j = 0;
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, pathNode.x, pathNode.y + 1, pathNode.z);
-        if (pathBlockingType.m_1536542(this.mob) > 0.0F) {
+        if (this.mob.getPathfindingPenalty(pathBlockingType) >= 0.0F) {
             j = 1;
         }
 
@@ -92,11 +93,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
     private PathNode getValidNode(int i, int j, int k, int l) {
         PathNode pathNode = null;
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, i, j, k);
-        float f = pathBlockingType.m_1536542(this.mob);
-        if (f > 0.0F) {
+        float f = this.mob.getPathfindingPenalty(pathBlockingType);
+        if (f >= 0.0F) {
             pathNode = this.getNode(i, j, k);
             pathNode.type = pathBlockingType;
-            pathNode.f_7376914 = Math.max(pathNode.f_7376914, pathBlockingType.m_1536542(this.mob));
+            pathNode.f_7376914 = Math.max(pathNode.f_7376914, f);
         }
 
         if (pathBlockingType == PathBlockingType.WALKABLE) {
@@ -116,11 +117,11 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             }
 
             pathBlockingType = this.getBlockingType(this.mob, i, j, k);
-            f = pathBlockingType.m_1536542(this.mob);
-            if (pathBlockingType != PathBlockingType.OPEN && f > 0.0F) {
+            f = this.mob.getPathfindingPenalty(pathBlockingType);
+            if (pathBlockingType != PathBlockingType.OPEN && f >= 0.0F) {
                 pathNode = this.getNode(i, j, k);
                 pathNode.type = pathBlockingType;
-                pathNode.f_7376914 = Math.max(pathNode.f_7376914, pathBlockingType.m_1536542(this.mob));
+                pathNode.f_7376914 = Math.max(pathNode.f_7376914, f);
                 break;
             }
 

@@ -486,6 +486,21 @@ public class VillagePieces {
             this.crop2 = Block.byId(nbtCompound.getInt("CB"));
             this.crop3 = Block.byId(nbtCompound.getInt("CC"));
             this.crop4 = Block.byId(nbtCompound.getInt("CD"));
+            if (!(this.crop1 instanceof WheatBlock)) {
+                this.crop1 = Blocks.WHEAT;
+            }
+
+            if (!(this.crop2 instanceof WheatBlock)) {
+                this.crop2 = Blocks.CARROTS;
+            }
+
+            if (!(this.crop3 instanceof WheatBlock)) {
+                this.crop3 = Blocks.POTATOES;
+            }
+
+            if (!(this.crop4 instanceof WheatBlock)) {
+                this.crop4 = Blocks.BEETROOTS;
+            }
         }
 
         private Block pickCrop(Random random) {

@@ -57,7 +57,7 @@ public class EndermanEntity extends MonsterEntity {
         super(world);
         this.setSize(0.6F, 2.9F);
         this.stepHeight = 1.0F;
-        this.m_2012187(PathBlockingType.WATER, -1.0F);
+        this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
     }
 
     @Override

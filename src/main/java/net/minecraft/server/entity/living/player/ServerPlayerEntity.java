@@ -44,7 +44,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.play.ClientSettingsC2SPacket;
-import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
@@ -174,6 +173,15 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
         nbtCompound.putInt("playerGameType", this.interactionManager.getGameMode().getId());
+        Entity entity = this.getVehicle();
+        if (this.getMount() != null && entity != this & entity.getAllUniquePassengersOfType(ServerPlayerEntity.class).size() == 1) {
+            NbtCompound nbtCompound2 = new NbtCompound();
+            NbtCompound nbtCompound3 = new NbtCompound();
+            entity.writeNbtIfNotMount(nbtCompound3);
+            nbtCompound2.putUuid("Attach", this.getMount().getUuid());
+            nbtCompound2.put("Entity", nbtCompound3);
+            nbtCompound.put("RootVehicle", nbtCompound2);
+        }
     }
 
     @Override
@@ -516,11 +524,26 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
-    public void startRiding(Entity entity) {
-        Entity entity2 = this.vehicle;
-        super.startRiding(entity);
-        if (entity != entity2) {
-            this.networkHandler.sendPacket(new AttachEntityS2CPacket(0, this, this.vehicle));
+    public boolean startRiding(Entity entity, boolean bl) {
+        Entity entity2 = this.getMount();
+        if (!super.startRiding(entity, bl)) {
+            return false;
+        }
+
+        Entity entity3 = this.getMount();
+        if (entity3 != entity2 && this.networkHandler != null) {
+            this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
+        }
+
+        return true;
+    }
+
+    @Override
+    public void stopRiding() {
+        Entity entity = this.getMount();
+        super.stopRiding();
+        Entity entity2 = this.getMount();
+        if (entity2 != entity && this.networkHandler != null) {
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
         }
     }
@@ -699,7 +722,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void setPlayerInput(float f, float g, boolean bl, boolean bl2) {
-        if (this.vehicle != null) {
+        if (this.isRiding()) {
             if (f >= -1.0F && f <= 1.0F) {
                 this.sidewaysSpeed = f;
             }
@@ -744,10 +767,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     public void onDisconnect() {
-        if (this.rider != null) {
-            this.rider.startRiding(this);
-        }
-
+        this.yeetPassengers();
         if (this.sleeping) {
             this.wakeUp(true, false, false);
         }
@@ -829,7 +849,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager.setGameMode(gameMode);
         this.networkHandler.sendPacket(new GameEventS2CPacket(3, gameMode.getId()));
         if (gameMode == WorldSettings.GameMode.SPECTATOR) {
-            this.startRiding(null);
+            this.stopRiding();
         } else {
             this.setCamera(this);
         }

@@ -97,19 +97,36 @@ public class HumanoidModel extends Model {
 
     @Override
     public void setupAnimation(float f, float g, float h, float i, float j, float k, Entity entity) {
+        boolean bl = entity instanceof LivingEntity && ((LivingEntity)entity).getFlyingTicks() > 4;
         this.head.rotationY = i / (180.0F / (float)Math.PI);
-        this.head.rotationX = j / (180.0F / (float)Math.PI);
+        if (bl) {
+            this.head.rotationX = (-45.0F + j) / (180.0F / (float)Math.PI);
+        } else {
+            this.head.rotationX = j / (180.0F / (float)Math.PI);
+        }
+
         this.body.rotationY = 0.0F;
         this.rightArm.z = 0.0F;
         this.rightArm.x = -5.0F;
         this.leftArm.z = 0.0F;
         this.leftArm.x = 5.0F;
-        this.rightArm.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F;
-        this.leftArm.rotationX = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F;
+        float l = 1.0F;
+        if (bl) {
+            l = (float)(entity.velocityX * entity.velocityX + entity.velocityY * entity.velocityY + entity.velocityZ * entity.velocityZ);
+            l /= 0.2F;
+            l *= l * l;
+        }
+
+        if (l < 1.0F) {
+            l = 1.0F;
+        }
+
+        this.rightArm.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 2.0F * g * 0.5F / l;
+        this.leftArm.rotationX = MathHelper.cos(f * 0.6662F) * 2.0F * g * 0.5F / l;
         this.rightArm.rotationZ = 0.0F;
         this.leftArm.rotationZ = 0.0F;
-        this.rightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g;
-        this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g;
+        this.rightLeg.rotationX = MathHelper.cos(f * 0.6662F) * 1.4F * g / l;
+        this.leftLeg.rotationX = MathHelper.cos(f * 0.6662F + (float) Math.PI) * 1.4F * g / l;
         this.rightLeg.rotationY = 0.0F;
         this.leftLeg.rotationY = 0.0F;
         if (this.riding) {
@@ -153,8 +170,8 @@ public class HumanoidModel extends Model {
             Arm arm = this.getMainArm(entity);
             ModelPart modelPart = this.getArmModel(arm);
             ModelPart modelPart2 = this.getArmModel(arm.opposite());
-            float l = this.attackAnimationProgress;
-            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(l) * (float) Math.PI * 2.0F) * 0.2F;
+            float m = this.attackAnimationProgress;
+            this.body.rotationY = MathHelper.sin(MathHelper.sqrt(m) * (float) Math.PI * 2.0F) * 0.2F;
             if (arm == Arm.LEFT) {
                 this.body.rotationY *= -1.0F;
             }
@@ -166,13 +183,13 @@ public class HumanoidModel extends Model {
             this.rightArm.rotationY = this.rightArm.rotationY + this.body.rotationY;
             this.leftArm.rotationY = this.leftArm.rotationY + this.body.rotationY;
             this.leftArm.rotationX = this.leftArm.rotationX + this.body.rotationY;
-            l = 1.0F - this.attackAnimationProgress;
-            l *= l;
-            l *= l;
-            l = 1.0F - l;
-            float m = MathHelper.sin(l * (float) Math.PI);
-            float n = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
-            modelPart.rotationX = (float)(modelPart.rotationX - (m * 1.2 + n));
+            m = 1.0F - this.attackAnimationProgress;
+            m *= m;
+            m *= m;
+            m = 1.0F - m;
+            float n = MathHelper.sin(m * (float) Math.PI);
+            float o = MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -(this.head.rotationX - 0.7F) * 0.75F;
+            modelPart.rotationX = (float)(modelPart.rotationX - (n * 1.2 + o));
             modelPart.rotationY = modelPart.rotationY + this.body.rotationY * 2.0F;
             modelPart.rotationZ = modelPart.rotationZ + MathHelper.sin(this.attackAnimationProgress * (float) Math.PI) * -0.4F;
         }

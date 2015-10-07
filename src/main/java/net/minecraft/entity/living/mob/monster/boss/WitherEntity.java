@@ -556,8 +556,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    public void startRiding(Entity entity) {
-        this.vehicle = null;
+    protected boolean canRide(Entity entity) {
+        return false;
     }
 }
 

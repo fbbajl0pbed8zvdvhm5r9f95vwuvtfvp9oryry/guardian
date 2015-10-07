@@ -8,6 +8,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,6 +17,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
@@ -356,6 +358,10 @@ public class EndCityPieces {
                 shulkerEntity.setPosition(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
                 shulkerEntity.setShulkerPos(blockPos);
                 world.addEntity(shulkerEntity);
+            } else if (string.startsWith("Elytra")) {
+                ItemFrameEntity itemFrameEntity = new ItemFrameEntity(world, blockPos, this.rotation.apply(Direction.SOUTH));
+                itemFrameEntity.setDisplayItem(new ItemStack(Items.ELYTRA));
+                world.addEntity(itemFrameEntity);
             }
         }
     }

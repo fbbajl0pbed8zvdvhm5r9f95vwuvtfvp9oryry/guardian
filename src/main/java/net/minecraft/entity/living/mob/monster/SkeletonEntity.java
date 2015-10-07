@@ -170,8 +170,8 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     public void rideTick() {
         super.rideTick();
-        if (this.vehicle instanceof PathFinderMobEntity) {
-            PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)this.vehicle;
+        if (this.getMount() instanceof PathFinderMobEntity) {
+            PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)this.getMount();
             this.bodyYaw = pathFinderMobEntity.bodyYaw;
         }
     }

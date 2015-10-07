@@ -32,10 +32,10 @@ public class BlazeEntity extends MonsterEntity {
 
     public BlazeEntity(World world) {
         super(world);
-        this.m_2012187(PathBlockingType.WATER, -1.0F);
-        this.m_2012187(PathBlockingType.LAVA, 8.0F);
-        this.m_2012187(PathBlockingType.DANGER_FIRE, 1.0F);
-        this.m_2012187(PathBlockingType.DAMAGE_FIRE, 1.0F);
+        this.setPathfindingPenalty(PathBlockingType.WATER, -1.0F);
+        this.setPathfindingPenalty(PathBlockingType.LAVA, 8.0F);
+        this.setPathfindingPenalty(PathBlockingType.DANGER_FIRE, 0.0F);
+        this.setPathfindingPenalty(PathBlockingType.DAMAGE_FIRE, 0.0F);
         this.immuneToFire = true;
         this.xpDrop = 10;
     }

@@ -106,7 +106,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 134);
+            nbtCompound.putInt("DataVersion", 136);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -298,30 +298,16 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
         if (nbtList2 != null) {
             for (int n = 0; n < nbtList2.size(); n++) {
                 NbtCompound nbtCompound3 = nbtList2.getCompound(n);
-                Entity entity = Entities.create(nbtCompound3, world);
+                loadEntity(nbtCompound3, world, worldChunk);
                 worldChunk.setHasEntities(true);
-                if (entity != null) {
-                    worldChunk.addEntity(entity);
-                    Entity entity2 = entity;
-
-                    for (NbtCompound nbtCompound4 = nbtCompound3; nbtCompound4.contains("Riding", 10); nbtCompound4 = nbtCompound4.getCompound("Riding")) {
-                        Entity entity3 = Entities.create(nbtCompound4.getCompound("Riding"), world);
-                        if (entity3 != null) {
-                            worldChunk.addEntity(entity3);
-                            entity2.startRiding(entity3);
-                        }
-
-                        entity2 = entity3;
-                    }
-                }
             }
         }
 
         NbtList nbtList3 = nbtCompound.getList("TileEntities", 10);
         if (nbtList3 != null) {
             for (int o = 0; o < nbtList3.size(); o++) {
-                NbtCompound nbtCompound5 = nbtList3.getCompound(o);
-                BlockEntity blockEntity = BlockEntity.fromNbt(world.getServer(), nbtCompound5);
+                NbtCompound nbtCompound4 = nbtList3.getCompound(o);
+                BlockEntity blockEntity = BlockEntity.fromNbt(world.getServer(), nbtCompound4);
                 if (blockEntity != null) {
                     worldChunk.addBlockEntity(blockEntity);
                 }
@@ -332,25 +318,121 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtList nbtList4 = nbtCompound.getList("TileTicks", 10);
             if (nbtList4 != null) {
                 for (int p = 0; p < nbtList4.size(); p++) {
-                    NbtCompound nbtCompound6 = nbtList4.getCompound(p);
+                    NbtCompound nbtCompound5 = nbtList4.getCompound(p);
                     Block block;
-                    if (nbtCompound6.contains("i", 8)) {
-                        block = Block.byKey(nbtCompound6.getString("i"));
+                    if (nbtCompound5.contains("i", 8)) {
+                        block = Block.byKey(nbtCompound5.getString("i"));
                     } else {
-                        block = Block.byId(nbtCompound6.getInt("i"));
+                        block = Block.byId(nbtCompound5.getInt("i"));
                     }
 
                     world.loadScheduledTick(
-                        new BlockPos(nbtCompound6.getInt("x"), nbtCompound6.getInt("y"), nbtCompound6.getInt("z")),
+                        new BlockPos(nbtCompound5.getInt("x"), nbtCompound5.getInt("y"), nbtCompound5.getInt("z")),
                         block,
-                        nbtCompound6.getInt("t"),
-                        nbtCompound6.getInt("p")
+                        nbtCompound5.getInt("t"),
+                        nbtCompound5.getInt("p")
                     );
                 }
             }
         }
 
         return worldChunk;
+    }
+
+    public static Entity loadEntity(NbtCompound nbtCompound, World world, WorldChunk worldChunk) {
+        Entity entity;
+        try {
+            entity = Entities.create(nbtCompound, world);
+        } catch (RuntimeException runtimeException) {
+            return null;
+        }
+
+        if (entity == null) {
+            return null;
+        }
+
+        worldChunk.addEntity(entity);
+        if (nbtCompound.contains("Passengers", 9)) {
+            NbtList nbtList = nbtCompound.getList("Passengers", 10);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                Entity entity2 = loadEntity(nbtList.getCompound(i), world, worldChunk);
+                if (entity2 != null) {
+                    entity2.startRiding(entity, true);
+                }
+            }
+        }
+
+        return entity;
+    }
+
+    public static Entity loadEntity(NbtCompound nbtCompound, World world, double d, double e, double f, boolean bl) {
+        Entity entity;
+        try {
+            entity = Entities.create(nbtCompound, world);
+        } catch (RuntimeException runtimeException) {
+            return null;
+        }
+
+        if (entity == null) {
+            return null;
+        }
+
+        entity.setPositionAndAngles(d, e, f, entity.yaw, entity.pitch);
+        if (bl && !world.addEntity(entity)) {
+            return null;
+        }
+
+        if (nbtCompound.contains("Passengers", 9)) {
+            NbtList nbtList = nbtCompound.getList("Passengers", 10);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                Entity entity2 = loadEntity(nbtList.getCompound(i), world, d, e, f, bl);
+                if (entity2 != null) {
+                    entity2.startRiding(entity, true);
+                }
+            }
+        }
+
+        return entity;
+    }
+
+    public static void addEntityWithPassengers(Entity entity, World world) {
+        if (world.addEntity(entity) && entity.hasPassengers()) {
+            for (Entity entity2 : entity.getPassengers()) {
+                addEntityWithPassengers(entity2, world);
+            }
+        }
+    }
+
+    public static Entity loadEntity(NbtCompound nbtCompound, World world, boolean bl) {
+        Entity entity;
+        try {
+            entity = Entities.create(nbtCompound, world);
+        } catch (RuntimeException runtimeException) {
+            return null;
+        }
+
+        if (entity == null) {
+            return null;
+        }
+
+        if (bl && !world.addEntity(entity)) {
+            return null;
+        }
+
+        if (nbtCompound.contains("Passengers", 9)) {
+            NbtList nbtList = nbtCompound.getList("Passengers", 10);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                Entity entity2 = loadEntity(nbtList.getCompound(i), world, bl);
+                if (entity2 != null) {
+                    entity2.startRiding(entity, true);
+                }
+            }
+        }
+
+        return entity;
     }
 }
 

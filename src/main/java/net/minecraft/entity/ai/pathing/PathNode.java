@@ -1,5 +1,8 @@
 package net.minecraft.entity.ai.pathing;
 
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
+import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.math.MathHelper;
 
 public class PathNode {
@@ -13,8 +16,8 @@ public class PathNode {
     public float weight;
     public PathNode prev;
     public boolean visited;
-    public static float f_9380046 = 1.0F;
-    public float f_7376914 = f_9380046;
+    public float f_4756572 = 0.0F;
+    public float f_7376914 = 0.0F;
     public PathBlockingType type = PathBlockingType.BLOCKED;
 
     public PathNode(int i, int j, int k) {
@@ -71,6 +74,17 @@ public class PathNode {
     @Override
     public String toString() {
         return this.x + ", " + this.y + ", " + this.z;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public static PathNode fromPacket(PacketByteBuf packetByteBuf) {
+        PathNode pathNode = new PathNode(packetByteBuf.readInt(), packetByteBuf.readInt(), packetByteBuf.readInt());
+        pathNode.f_4756572 = packetByteBuf.readFloat();
+        pathNode.f_7376914 = packetByteBuf.readFloat();
+        pathNode.visited = packetByteBuf.readBoolean();
+        pathNode.type = PathBlockingType.values()[packetByteBuf.readInt()];
+        pathNode.weight = packetByteBuf.readFloat();
+        return pathNode;
     }
 }
 

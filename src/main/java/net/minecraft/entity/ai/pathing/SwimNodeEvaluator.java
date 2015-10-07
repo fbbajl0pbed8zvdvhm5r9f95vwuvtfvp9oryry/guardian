@@ -2,7 +2,7 @@ package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -10,8 +10,8 @@ import net.minecraft.world.WorldView;
 
 public class SwimNodeEvaluator extends NodeEvaluator {
     @Override
-    public void prepare(WorldView worldView, Entity entity) {
-        super.prepare(worldView, entity);
+    public void prepare(WorldView worldView, MobEntity mobEntity) {
+        super.prepare(worldView, mobEntity);
     }
 
     @Override

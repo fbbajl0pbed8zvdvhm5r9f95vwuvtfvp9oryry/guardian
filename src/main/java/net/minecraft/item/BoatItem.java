@@ -17,9 +17,13 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.World;
 
 public class BoatItem extends Item {
-    public BoatItem() {
+    private final BoatEntity.Type type;
+
+    public BoatItem(BoatEntity.Type type) {
+        this.type = type;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.TRANSPORTATION);
+        this.setKey("boat." + type.getKey());
     }
 
     @Override
@@ -72,6 +76,7 @@ public class BoatItem extends Item {
             }
 
             BoatEntity boatEntity = new BoatEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 1.0F, blockPos.getZ() + 0.5F);
+            boatEntity.setType(this.type);
             boatEntity.yaw = ((MathHelper.floor(playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
             if (!world.getCollisions(boatEntity, boatEntity.getShape().grown(-0.1, -0.1, -0.1)).isEmpty()) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);

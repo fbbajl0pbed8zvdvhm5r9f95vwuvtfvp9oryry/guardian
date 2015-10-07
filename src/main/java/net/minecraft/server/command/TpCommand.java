@@ -50,7 +50,7 @@ public class TpCommand extends AbstractCommand {
                 throw new CommandException("commands.tp.notSameDimension");
             }
 
-            entity2.startRiding(null);
+            entity2.stopRiding();
             if (entity2 instanceof ServerPlayerEntity) {
                 ((ServerPlayerEntity)entity2).networkHandler.teleport(entity3.x, entity3.y, entity3.z, entity3.yaw, entity3.pitch);
             } else {
@@ -107,7 +107,7 @@ public class TpCommand extends AbstractCommand {
                         f = MathHelper.wrapDegrees(f + 180.0F);
                     }
 
-                    entity2.startRiding(null);
+                    entity2.stopRiding();
                     ((ServerPlayerEntity)entity2).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), f, g, set);
                     entity2.setHeadYaw(f);
                 } else {

@@ -29,6 +29,7 @@ import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityHeadAnglesS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityMoveS2CPacket;
+import net.minecraft.network.packet.s2c.play.EntityPassengersS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityRemoveStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
@@ -69,6 +70,7 @@ import net.minecraft.network.packet.s2c.play.StatsS2CPacket;
 import net.minecraft.network.packet.s2c.play.TabListS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
+import net.minecraft.network.packet.s2c.play.VehicleMoveS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
@@ -132,6 +134,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleEntityEvent(EntityEventS2CPacket entityEventS2CPacket);
 
     void handleAttachEntity(AttachEntityS2CPacket attachEntityS2CPacket);
+
+    void handleEntityPassengers(EntityPassengersS2CPacket entityPassengersS2CPacket);
 
     void handleExplosion(ExplosionS2CPacket explosionS2CPacket);
 
@@ -218,5 +222,7 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleBossEvent(BossEventS2CPacket bossEventS2CPacket);
 
     void handleItemCooldown(ItemCooldownS2CPacket itemCooldownS2CPacket);
+
+    void handleVehicleMove(VehicleMoveS2CPacket vehicleMoveS2CPacket);
 }
 

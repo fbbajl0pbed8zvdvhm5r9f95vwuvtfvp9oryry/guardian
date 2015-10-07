@@ -2,9 +2,9 @@ package net.minecraft.inventory.menu;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.crafting.CraftingManager;
 import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.CraftingInventory;
@@ -13,9 +13,7 @@ import net.minecraft.inventory.ResultInventory;
 import net.minecraft.inventory.slot.CraftingResultSlot;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.ArmorItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 
 public class PlayerMenu extends InventoryMenu {
     private static final EquipmentSlot[] EQUIPMENT_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -37,33 +35,28 @@ public class PlayerMenu extends InventoryMenu {
 
         for (int k = 0; k < 4; k++) {
             final EquipmentSlot equipmentSlot = EQUIPMENT_SLOTS[k];
-            this.addSlot(
-                new InventorySlot(playerInventory, 36 + (3 - k), 8, 8 + k * 18) {
-                    @Override
-                    public int getMaxStackSize() {
-                        return 1;
-                    }
-
-                    @Override
-                    public boolean isItemAllowed(ItemStack itemStack) {
-                        if (itemStack == null) {
-                            return false;
-                        } else if (itemStack.getItem() instanceof ArmorItem) {
-                            return ((ArmorItem)itemStack.getItem()).slot == equipmentSlot;
-                        } else {
-                            return itemStack.getItem() != Item.byBlock(Blocks.PUMPKIN) && itemStack.getItem() != Items.SKULL
-                                ? false
-                                : equipmentSlot == EquipmentSlot.HEAD;
-                        }
-                    }
-
-                    @Environment(EnvType.CLIENT)
-                    @Override
-                    public String getTexture() {
-                        return ArmorItem.EMPTY_SLOTS[equipmentSlot.getId()];
-                    }
+            this.addSlot(new InventorySlot(playerInventory, 36 + (3 - k), 8, 8 + k * 18) {
+                @Override
+                public int getMaxStackSize() {
+                    return 1;
                 }
-            );
+
+                @Override
+                public boolean isItemAllowed(ItemStack itemStack) {
+                    if (itemStack == null) {
+                        return false;
+                    }
+
+                    EquipmentSlot equipmentSlotx = MobEntity.getEquipmentSlot(itemStack);
+                    return equipmentSlotx == equipmentSlot;
+                }
+
+                @Environment(EnvType.CLIENT)
+                @Override
+                public String getTexture() {
+                    return ArmorItem.EMPTY_SLOTS[equipmentSlot.getId()];
+                }
+            });
         }
 
         for (int l = 0; l < 3; l++) {
@@ -122,6 +115,7 @@ public class PlayerMenu extends InventoryMenu {
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
+            EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
             if (i == 0) {
                 if (!this.moveItem(itemStack2, 9, 45, true)) {
                     return null;
@@ -136,8 +130,8 @@ public class PlayerMenu extends InventoryMenu {
                 if (!this.moveItem(itemStack2, 9, 45, false)) {
                     return null;
                 }
-            } else if (itemStack.getItem() instanceof ArmorItem && !this.slots.get(8 - ((ArmorItem)itemStack.getItem()).slot.getId()).hasItem()) {
-                int j = 8 - ((ArmorItem)itemStack.getItem()).slot.getId();
+            } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR && !this.slots.get(8 - equipmentSlot.getId()).hasItem()) {
+                int j = 8 - equipmentSlot.getId();
                 if (!this.moveItem(itemStack2, j, j + 1, false)) {
                     return null;
                 }

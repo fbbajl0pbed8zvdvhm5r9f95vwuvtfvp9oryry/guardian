@@ -451,7 +451,7 @@ public class ClientPlayerInteractionManager {
     }
 
     public boolean hasRidingInventory() {
-        return this.minecraft.player.isRiding() && this.minecraft.player.vehicle instanceof HorseBaseEntity;
+        return this.minecraft.player.isRiding() && this.minecraft.player.getMount() instanceof HorseBaseEntity;
     }
 
     public boolean isSpectator() {

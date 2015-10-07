@@ -63,7 +63,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.DragonFireballEntity;
-import net.minecraft.entity.projectile.WitherSkullEntity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -515,23 +514,17 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 TypeInstanceMultiMap<Entity> typeInstanceMultiMap = worldChunk.getEntities()[renderChunkInfo.chunk.getOrigin().getY() / 16];
                 if (!typeInstanceMultiMap.isEmpty()) {
                     for (Entity entity4 : typeInstanceMultiMap) {
-                        boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.rider == this.minecraft.player;
+                        boolean bl = this.entityRenderDispatcher.shouldRender(entity4, culler, d, e, g) || entity4.isPassenger(this.minecraft.player);
                         if (bl) {
                             boolean bl2 = this.minecraft.getCamera() instanceof LivingEntity ? ((LivingEntity)this.minecraft.getCamera()).isSleeping() : false;
-                            if (entity4 == this.minecraft.getCamera() && this.minecraft.options.perspective == 0 && !bl2
-                                || entity4.y >= 0.0 && entity4.y < 256.0 && !this.world.isChunkLoaded(new BlockPos(entity4))) {
-                                continue;
+                            if ((entity4 != this.minecraft.getCamera() || this.minecraft.options.perspective != 0 || bl2)
+                                && (!(entity4.y >= 0.0) || !(entity4.y < 256.0) || this.world.isChunkLoaded(new BlockPos(entity4)))) {
+                                this.renderedEntityCount++;
+                                this.entityRenderDispatcher.render(entity4, f);
+                                if (this.shouldRenderEntity(entity4, entity2, culler)) {
+                                    list2.add(entity4);
+                                }
                             }
-
-                            this.renderedEntityCount++;
-                            this.entityRenderDispatcher.render(entity4, f);
-                            if (this.shouldRenderEntity(entity4, entity2, culler)) {
-                                list2.add(entity4);
-                            }
-                        }
-
-                        if (!bl && entity4 instanceof WitherSkullEntity) {
-                            this.minecraft.getEntityRenderDispatcher().renderNameTag(entity4, f);
                         }
                     }
                 }
@@ -623,7 +616,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             return true;
         } else {
             return this.minecraft.player.isSpectator() && this.minecraft.options.spectatorOutlinesKey.isPressed() && entity instanceof PlayerEntity
-                ? entity.ignoreCameraFrustum || culler.isVisible(entity.getShape()) || entity.rider == this.minecraft.player
+                ? entity.ignoreCameraFrustum || culler.isVisible(entity.getShape()) || entity.isPassenger(this.minecraft.player)
                 : false;
         }
     }

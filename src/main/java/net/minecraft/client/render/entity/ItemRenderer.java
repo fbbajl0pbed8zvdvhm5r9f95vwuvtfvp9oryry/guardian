@@ -790,7 +790,12 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.IRON_DOOR, "iron_door");
         this.registerModel(Items.REDSTONE, "redstone");
         this.registerModel(Items.SNOWBALL, "snowball");
-        this.registerModel(Items.BOAT, "boat");
+        this.registerModel(Items.BOAT, "oak_boat");
+        this.registerModel(Items.SPRUCE_BOAT, "spruce_boat");
+        this.registerModel(Items.BIRCH_BOAT, "birch_boat");
+        this.registerModel(Items.JUNGLE_BOAT, "jungle_boat");
+        this.registerModel(Items.ACACIA_BOAT, "acacia_boat");
+        this.registerModel(Items.DARK_OAK_BOAT, "dark_oak_boat");
         this.registerModel(Items.LEATHER, "leather");
         this.registerModel(Items.MILK_BUCKET, "milk_bucket");
         this.registerModel(Items.BRICK, "brick");
@@ -922,6 +927,7 @@ public class ItemRenderer implements ResourceReloadListener {
                 return new ModelIdentifier("shield", "inventory");
             }
         });
+        this.registerModel(Items.ELYTRA, "elytra");
         this.registerModel(Items.CHORUS_FRUIT, "chorus_fruit");
         this.registerModel(Items.CHORUS_FRUIT_POPPED, "chorus_fruit_popped");
         this.registerModel(Items.RECORD_13, "record_13");

@@ -71,6 +71,7 @@ import net.minecraft.client.render.TextRenderer;
 import net.minecraft.client.render.Window;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
+import net.minecraft.client.render.debug.DebugRenderer;
 import net.minecraft.client.render.entity.EntityRenderDispatcher;
 import net.minecraft.client.render.entity.ItemRenderer;
 import net.minecraft.client.render.pipeline.RenderTarget;
@@ -221,6 +222,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public Screen screen;
     public ProgressRenderer progressRenderer;
     public GameRenderer gameRenderer;
+    public DebugRenderer debugRenderer;
     private int attackCooldown;
     private int initWidth;
     private int initHeight;
@@ -460,6 +462,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.textureManager.close(this.logoLocation);
         this.logoLocation = null;
         this.progressRenderer = new ProgressRenderer(this);
+        this.debugRenderer = new DebugRenderer(this);
         if (this.options.fullscreen && !this.fullscreen) {
             this.toggleFullscreen();
         }
@@ -484,7 +487,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w40b");
+        Display.setTitle("Minecraft 15w41a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1157,7 +1160,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                 if (this.interactionManager.hasAttackCooldown()) {
                     this.attackCooldown = 10;
                 }
-            } else {
+            } else if (!this.player.isRowing()) {
                 switch (this.crosshairTarget.type) {
                     case ENTITY:
                         this.interactionManager.attackEntity(this.player, this.crosshairTarget.entity);
@@ -1185,60 +1188,68 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     private void doUse() {
         if (!this.interactionManager.isMiningBlock()) {
             this.useKeyCooldown = 4;
-
-            for (InteractionHand interactionHand : InteractionHand.values()) {
-                ItemStack itemStack = this.player.getItemInHand(interactionHand);
-                if (this.crosshairTarget == null) {
-                    LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
-                } else {
-                    switch (this.crosshairTarget.type) {
-                        case ENTITY:
-                            if (this.interactionManager
-                                    .interactEntityAt(
-                                        this.player,
-                                        this.crosshairTarget.entity,
-                                        this.crosshairTarget,
-                                        this.player.getItemInHand(interactionHand),
-                                        interactionHand
-                                    )
-                                == InteractionResult.SUCCESS) {
-                                return;
-                            }
-
-                            if (this.interactionManager
-                                    .interactEntity(this.player, this.crosshairTarget.entity, this.player.getItemInHand(interactionHand), interactionHand)
-                                == InteractionResult.SUCCESS) {
-                                return;
-                            }
-                            break;
-                        case BLOCK:
-                            BlockPos blockPos = this.crosshairTarget.getPos();
-                            if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
-                                int k = itemStack != null ? itemStack.size : 0;
-                                InteractionResult interactionResult = this.interactionManager
-                                    .useBlock(
-                                        this.player, this.world, itemStack, blockPos, this.crosshairTarget.face, this.crosshairTarget.facePos, interactionHand
-                                    );
-                                if (interactionResult == InteractionResult.SUCCESS) {
-                                    this.player.swingArm(interactionHand);
-                                    if (itemStack != null) {
-                                        if (itemStack.size == 0) {
-                                            this.player.setItemInHand(interactionHand, null);
-                                        } else if (itemStack.size != k || this.interactionManager.hasCreativeInventory()) {
-                                            this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
-                                        }
-                                    }
-
+            if (!this.player.isRowing()) {
+                for (InteractionHand interactionHand : InteractionHand.values()) {
+                    ItemStack itemStack = this.player.getItemInHand(interactionHand);
+                    if (this.crosshairTarget == null) {
+                        LOGGER.warn("Null returned as 'hitResult', this shouldn't happen!");
+                    } else {
+                        switch (this.crosshairTarget.type) {
+                            case ENTITY:
+                                if (this.interactionManager
+                                        .interactEntityAt(
+                                            this.player,
+                                            this.crosshairTarget.entity,
+                                            this.crosshairTarget,
+                                            this.player.getItemInHand(interactionHand),
+                                            interactionHand
+                                        )
+                                    == InteractionResult.SUCCESS) {
                                     return;
                                 }
-                            }
-                    }
-                }
 
-                ItemStack itemStack2 = this.player.getItemInHand(interactionHand);
-                if (itemStack2 != null && this.interactionManager.useItem(this.player, this.world, itemStack2, interactionHand) == InteractionResult.SUCCESS) {
-                    this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
-                    return;
+                                if (this.interactionManager
+                                        .interactEntity(this.player, this.crosshairTarget.entity, this.player.getItemInHand(interactionHand), interactionHand)
+                                    == InteractionResult.SUCCESS) {
+                                    return;
+                                }
+                                break;
+                            case BLOCK:
+                                BlockPos blockPos = this.crosshairTarget.getPos();
+                                if (this.world.getBlockState(blockPos).getMaterial() != Material.AIR) {
+                                    int k = itemStack != null ? itemStack.size : 0;
+                                    InteractionResult interactionResult = this.interactionManager
+                                        .useBlock(
+                                            this.player,
+                                            this.world,
+                                            itemStack,
+                                            blockPos,
+                                            this.crosshairTarget.face,
+                                            this.crosshairTarget.facePos,
+                                            interactionHand
+                                        );
+                                    if (interactionResult == InteractionResult.SUCCESS) {
+                                        this.player.swingArm(interactionHand);
+                                        if (itemStack != null) {
+                                            if (itemStack.size == 0) {
+                                                this.player.setItemInHand(interactionHand, null);
+                                            } else if (itemStack.size != k || this.interactionManager.hasCreativeInventory()) {
+                                                this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
+                                            }
+                                        }
+
+                                        return;
+                                    }
+                                }
+                        }
+                    }
+
+                    ItemStack itemStack2 = this.player.getItemInHand(interactionHand);
+                    if (itemStack2 != null
+                        && this.interactionManager.useItem(this.player, this.world, itemStack2, interactionHand) == InteractionResult.SUCCESS) {
+                        this.gameRenderer.itemInHandRenderer.onItemUsed(interactionHand);
+                        return;
+                    }
                 }
             }
         }
@@ -1759,7 +1770,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(76, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(77, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2473,7 +2484,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w40b");
+        map.put("X-Minecraft-Version", "15w41a");
         return map;
     }
 

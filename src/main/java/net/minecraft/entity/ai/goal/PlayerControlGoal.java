@@ -43,12 +43,15 @@ public class PlayerControlGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.mob.isAlive() && this.mob.rider != null && this.mob.rider instanceof PlayerEntity && (this.moving || this.mob.canBeControlledByRider());
+        return this.mob.isAlive()
+            && this.mob.hasPassengers()
+            && this.mob.getControllingPassenger() instanceof PlayerEntity
+            && (this.moving || this.mob.canBeControlledByRider());
     }
 
     @Override
     public void tick() {
-        PlayerEntity playerEntity = (PlayerEntity)this.mob.rider;
+        PlayerEntity playerEntity = (PlayerEntity)this.mob.getControllingPassenger();
         PathFinderMobEntity pathFinderMobEntity = (PathFinderMobEntity)this.mob;
         float f = MathHelper.wrapDegrees(playerEntity.yaw - this.mob.yaw) * 0.5F;
         if (f > 5.0F) {

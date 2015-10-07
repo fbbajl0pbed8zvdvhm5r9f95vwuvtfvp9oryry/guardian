@@ -706,7 +706,7 @@ public class GameGui extends GuiElement {
                 }
             }
 
-            Entity entity = playerEntity.vehicle;
+            Entity entity = playerEntity.getMount();
             if (entity == null) {
                 this.minecraft.profiler.swap("food");
 

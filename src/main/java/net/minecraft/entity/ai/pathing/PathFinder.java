@@ -1,11 +1,15 @@
 package net.minecraft.entity.ai.pathing;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
 
 public class PathFinder {
     private final BinaryHeap heap = new BinaryHeap();
+    private final Set<PathNode> nodes = new HashSet<>();
     private final PathNode[] neighbors = new PathNode[32];
     private final NodeEvaluator nodeEvaluator;
 
@@ -13,17 +17,17 @@ public class PathFinder {
         this.nodeEvaluator = nodeEvaluator;
     }
 
-    public Path findPath(WorldView worldView, Entity entity, Entity entity2, float f) {
-        return this.findPath(worldView, entity, entity2.x, entity2.getShape().minY, entity2.z, f);
+    public Path findPath(WorldView worldView, MobEntity mobEntity, Entity entity, float f) {
+        return this.findPath(worldView, mobEntity, entity.x, entity.getShape().minY, entity.z, f);
     }
 
-    public Path findPath(WorldView worldView, Entity entity, BlockPos blockPos, float f) {
-        return this.findPath(worldView, entity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
+    public Path findPath(WorldView worldView, MobEntity mobEntity, BlockPos blockPos, float f) {
+        return this.findPath(worldView, mobEntity, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F, f);
     }
 
-    private Path findPath(WorldView worldView, Entity entity, double d, double e, double f, float g) {
+    private Path findPath(WorldView worldView, MobEntity mobEntity, double d, double e, double f, float g) {
         this.heap.clear();
-        this.nodeEvaluator.prepare(worldView, entity);
+        this.nodeEvaluator.prepare(worldView, mobEntity);
         PathNode pathNode = this.nodeEvaluator.getStart();
         PathNode pathNode2 = this.nodeEvaluator.getTarget(d, e, f);
         Path path = this.buildPath(pathNode, pathNode2, g);
@@ -36,6 +40,7 @@ public class PathFinder {
         pathNode.distanceToTarget = pathNode.manhattanDistanceTo(pathNode2);
         pathNode.weight = pathNode.distanceToTarget;
         this.heap.clear();
+        this.nodes.clear();
         this.heap.insert(pathNode);
         PathNode pathNode3 = pathNode;
         int i = 0;
@@ -43,7 +48,7 @@ public class PathFinder {
         while (!this.heap.isEmpty() && ++i < 200) {
             PathNode pathNode4 = this.heap.pop();
             if (pathNode4.equals(pathNode2)) {
-                return this.buildPath(pathNode, pathNode2);
+                return this.buildPath(pathNode, pathNode3);
             }
 
             if (pathNode4.manhattanDistanceTo(pathNode2) < pathNode3.manhattanDistanceTo(pathNode2)) {
@@ -55,11 +60,12 @@ public class PathFinder {
 
             for (int k = 0; k < j; k++) {
                 PathNode pathNode5 = this.neighbors[k];
-                float g = pathNode4.distanceFromStart + pathNode4.manhattanDistanceTo(pathNode5) + (pathNode5.f_7376914 - PathNode.f_9380046);
+                pathNode5.f_4756572 = pathNode4.manhattanDistanceTo(pathNode5) + pathNode5.f_7376914;
+                float g = pathNode4.distanceFromStart + pathNode5.f_4756572;
                 if (g < f * 2.0F && (!pathNode5.isInHeap() || g < pathNode5.distanceFromStart)) {
                     pathNode5.prev = pathNode4;
                     pathNode5.distanceFromStart = g;
-                    pathNode5.distanceToTarget = pathNode5.manhattanDistanceTo(pathNode2) + (pathNode5.f_7376914 - PathNode.f_9380046);
+                    pathNode5.distanceToTarget = pathNode5.manhattanDistanceTo(pathNode2) + pathNode5.f_7376914;
                     if (pathNode5.isInHeap()) {
                         this.heap.setWeight(pathNode5, pathNode5.distanceFromStart + pathNode5.distanceToTarget);
                     } else {

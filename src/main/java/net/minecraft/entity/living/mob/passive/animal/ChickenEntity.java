@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob.passive.animal;
 import com.google.common.collect.Sets;
 import java.util.Set;
 import net.minecraft.block.Block;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.goal.AnimalBreedGoal;
 import net.minecraft.entity.ai.goal.EscapeDangerGoal;
 import net.minecraft.entity.ai.goal.FollowParentGoal;
@@ -38,7 +39,7 @@ public class ChickenEntity extends AnimalEntity {
         super(world);
         this.setSize(0.4F, 0.7F);
         this.layEggCooldown = this.random.nextInt(6000) + 6000;
-        this.m_2012187(PathBlockingType.WATER, 1.0F);
+        this.setPathfindingPenalty(PathBlockingType.WATER, 0.0F);
     }
 
     @Override
@@ -165,19 +166,19 @@ public class ChickenEntity extends AnimalEntity {
 
     @Override
     protected boolean canDespawn() {
-        return this.hasJockey() && this.rider == null;
+        return this.hasJockey() && !this.hasPassengers();
     }
 
     @Override
-    public void updateRiderPositon() {
-        super.updateRiderPositon();
+    public void updateRiderPositon(Entity entity) {
+        super.updateRiderPositon(entity);
         float f = MathHelper.sin(this.bodyYaw * (float) Math.PI / 180.0F);
         float g = MathHelper.cos(this.bodyYaw * (float) Math.PI / 180.0F);
         float h = 0.1F;
         float i = 0.0F;
-        this.rider.setPosition(this.x + h * f, this.y + this.height * 0.5F + this.rider.getRideHeight() + i, this.z - h * g);
-        if (this.rider instanceof LivingEntity) {
-            ((LivingEntity)this.rider).bodyYaw = this.bodyYaw;
+        entity.setPosition(this.x + h * f, this.y + this.height * 0.5F + entity.getRideHeight() + i, this.z - h * g);
+        if (entity instanceof LivingEntity) {
+            ((LivingEntity)entity).bodyYaw = this.bodyYaw;
         }
     }
 
