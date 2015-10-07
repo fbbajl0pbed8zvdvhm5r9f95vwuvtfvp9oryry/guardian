@@ -169,35 +169,37 @@ public abstract class PlayerManager {
             serverPlayNetworkHandler.sendPacket(new EntityStatusEffectS2CPacket(serverPlayerEntity.getNetworkId(), statusEffectInstance));
         }
 
-        if (nbtCompound.contains("RootVehicle", 10)) {
-            NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
-            Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2.getCompound("Entity"), serverWorld, true);
-            if (entity != null) {
-                UUID uUID = nbtCompound2.getUuid("Attach");
-                if (entity.getUuid().equals(uUID)) {
-                    serverPlayerEntity.startRiding(entity, true);
-                } else {
-                    for (Entity entity2 : entity.getAllUniquePassengers()) {
-                        if (entity2.getUuid().equals(uUID)) {
-                            serverPlayerEntity.startRiding(entity2, true);
-                            break;
+        if (nbtCompound != null) {
+            if (nbtCompound.contains("RootVehicle", 10)) {
+                NbtCompound nbtCompound2 = nbtCompound.getCompound("RootVehicle");
+                Entity entity = AnvilChunkStorage.loadEntity(nbtCompound2.getCompound("Entity"), serverWorld, true);
+                if (entity != null) {
+                    UUID uUID = nbtCompound2.getUuid("Attach");
+                    if (entity.getUuid().equals(uUID)) {
+                        serverPlayerEntity.startRiding(entity, true);
+                    } else {
+                        for (Entity entity2 : entity.getAllUniquePassengers()) {
+                            if (entity2.getUuid().equals(uUID)) {
+                                serverPlayerEntity.startRiding(entity2, true);
+                                break;
+                            }
+                        }
+                    }
+
+                    if (!serverPlayerEntity.isRiding()) {
+                        LOGGER.warn("Couldn't reattach entity to player");
+                        serverWorld.removeEntityNow(entity);
+
+                        for (Entity entity3 : entity.getAllUniquePassengers()) {
+                            serverWorld.removeEntityNow(entity3);
                         }
                     }
                 }
-
-                if (!serverPlayerEntity.isRiding()) {
-                    LOGGER.warn("Couldn't reattach entity to player");
-                    serverWorld.removeEntityNow(entity);
-
-                    for (Entity entity3 : entity.getAllUniquePassengers()) {
-                        serverWorld.removeEntityNow(entity3);
-                    }
+            } else if (nbtCompound.contains("Riding", 10)) {
+                Entity entity4 = AnvilChunkStorage.loadEntity(nbtCompound.getCompound("Riding"), serverWorld, true);
+                if (entity4 != null) {
+                    serverPlayerEntity.startRiding(entity4, true);
                 }
-            }
-        } else if (nbtCompound.contains("Riding", 10)) {
-            Entity entity4 = AnvilChunkStorage.loadEntity(nbtCompound.getCompound("Riding"), serverWorld, true);
-            if (entity4 != null) {
-                serverPlayerEntity.startRiding(entity4, true);
             }
         }
 
