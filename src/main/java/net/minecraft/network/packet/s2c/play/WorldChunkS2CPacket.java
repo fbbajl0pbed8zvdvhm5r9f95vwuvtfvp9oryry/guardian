@@ -1,10 +1,10 @@
 package net.minecraft.network.packet.s2c.play;
 
-import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
+import net.minecraft.network.ChunkByteBuf;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.chunk.WorldChunk;
@@ -14,7 +14,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
     private int chunkX;
     private int chunkZ;
     private int sections;
-    private PacketByteBuf data;
+    private byte[] data;
     private boolean full;
 
     public WorldChunkS2CPacket() {
@@ -24,13 +24,9 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkX = worldChunk.chunkX;
         this.chunkZ = worldChunk.chunkZ;
         this.full = bl;
-        this.data = m_0387511(1, i);
-        this.sections = writeChunkData(this.data, worldChunk, bl, !worldChunk.getWorld().dimension.hasNoSky(), i);
-    }
-
-    public static PacketByteBuf m_0387511(int i, int j) {
-        int k = findBufferSize(Integer.bitCount(j), true, true);
-        return new PacketByteBuf(Unpooled.buffer(i * k, i * k));
+        boolean bl2 = !worldChunk.getWorld().dimension.hasNoSky();
+        this.data = new byte[findBufferSize(worldChunk, bl, bl2, i)];
+        this.sections = writeChunkData(new PacketByteBuf(new ChunkByteBuf(this.data)), worldChunk, bl, bl2, i);
     }
 
     @Override
@@ -39,9 +35,13 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.chunkZ = packetByteBuf.readInt();
         this.full = packetByteBuf.readBoolean();
         this.sections = packetByteBuf.readVarInt();
-        this.data = m_0387511(1, this.sections);
         int i = packetByteBuf.readVarInt();
-        packetByteBuf.readBytes(this.data, i);
+        if (i > 2097152) {
+            throw new RuntimeException("Chunk Packet trying to allocate too much memory on read.");
+        }
+
+        this.data = new byte[i];
+        packetByteBuf.readBytes(this.data);
     }
 
     @Override
@@ -50,15 +50,8 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeInt(this.chunkZ);
         packetByteBuf.writeBoolean(this.full);
         packetByteBuf.writeVarInt(this.sections);
-        packetByteBuf.writeVarInt(this.data.readableBytes());
+        packetByteBuf.writeVarInt(this.data.length);
         packetByteBuf.writeBytes(this.data);
-        this.data.resetReaderIndex();
-    }
-
-    @Override
-    protected void finalize() throws Throwable {
-        super.finalize();
-        this.data.release();
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -67,18 +60,10 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public PacketByteBuf getReadBuffer() {
-        return this.data;
-    }
-
-    protected static int findBufferSize(int i, boolean bl, boolean bl2) {
-        int j = 256;
-        int k = 4096;
-        int l = i * 3 * 4096 / 2;
-        int m = i * 2 * 3 * 4096;
-        int n = i * 4096 / 2;
-        int o = bl ? i * 4096 / 2 : 0;
-        int p = bl2 ? 256 : 0;
-        return m + l + n + o + p;
+        PacketByteBuf packetByteBuf = new PacketByteBuf(new ChunkByteBuf(this.data));
+        packetByteBuf.readerIndex(0);
+        packetByteBuf.writerIndex(this.data.length);
+        return packetByteBuf;
     }
 
     public static int writeChunkData(PacketByteBuf packetByteBuf, WorldChunk worldChunk, boolean bl, boolean bl2, int i) {
@@ -100,6 +85,29 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
 
         if (bl) {
             packetByteBuf.writeBytes(worldChunk.getBiomes());
+        }
+
+        return j;
+    }
+
+    protected static int findBufferSize(WorldChunk worldChunk, boolean bl, boolean bl2, int i) {
+        int j = 0;
+        WorldChunkSection[] worldChunkSections = worldChunk.getSections();
+        int k = 0;
+
+        for (int l = worldChunkSections.length; k < l; k++) {
+            WorldChunkSection worldChunkSection = worldChunkSections[k];
+            if (worldChunkSection != WorldChunk.EMPTY && (!bl || !worldChunkSection.isEmpty()) && (i & 1 << k) != 0) {
+                j += worldChunkSection.getBlockStateStorage().getSerializedSize();
+                j += worldChunkSection.getBlockLightStorage().getData().length;
+                if (bl2) {
+                    j += worldChunkSection.getSkyLightStorage().getData().length;
+                }
+            }
+        }
+
+        if (bl) {
+            j += worldChunk.getBiomes().length;
         }
 
         return j;

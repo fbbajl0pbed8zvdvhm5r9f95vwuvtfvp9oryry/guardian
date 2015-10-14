@@ -219,6 +219,7 @@ public class Blocks {
     public static final Block END_GATEWAY;
     public static final Block REPEATING_COMMAND_BLOCK;
     public static final Block CHAIN_COMMAND_BLOCK;
+    public static final Block FROSTED_ICE;
     public static final Block STRUCTURE_BLOCK;
 
     private static Block getOrThrow(String string) {
@@ -448,6 +449,7 @@ public class Blocks {
         END_GATEWAY = getOrThrow("end_gateway");
         REPEATING_COMMAND_BLOCK = getOrThrow("repeating_command_block");
         CHAIN_COMMAND_BLOCK = getOrThrow("chain_command_block");
+        FROSTED_ICE = getOrThrow("frosted_ice");
         STRUCTURE_BLOCK = getOrThrow("structure_block");
         ALL.clear();
     }

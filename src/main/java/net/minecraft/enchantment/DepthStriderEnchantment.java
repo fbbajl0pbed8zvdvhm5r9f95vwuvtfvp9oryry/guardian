@@ -22,5 +22,10 @@ public class DepthStriderEnchantment extends Enchantment {
     public int getMaxLevel() {
         return 3;
     }
+
+    @Override
+    public boolean isCompatible(Enchantment enchantment) {
+        return super.isCompatible(enchantment) && enchantment != Enchantments.FROST_WALKER;
+    }
 }
 

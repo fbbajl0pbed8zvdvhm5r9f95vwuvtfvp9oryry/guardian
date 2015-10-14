@@ -1007,7 +1007,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
 
             ItemStack itemStack = new ItemStack(Items.EMERALD, i, 0);
             ItemStack itemStack2 = new ItemStack(this.item.getItem(), 1, this.item.getMetadata());
-            itemStack2 = EnchantmentHelper.addRandomEnchantment(random, itemStack2, 5 + random.nextInt(15));
+            itemStack2 = EnchantmentHelper.addRandomEnchantment(random, itemStack2, 5 + random.nextInt(15), false);
             tradeOffers.add(new TradeOffer(itemStack, itemStack2));
         }
     }

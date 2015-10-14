@@ -347,7 +347,7 @@ public class EndCityPieces {
                         List<LootEntry> list = Lists.newArrayList(EndCityPieces.f_7861295);
 
                         for (Item item : EndCityPieces.f_6923535) {
-                            list.add(new LootEntry(EnchantmentHelper.addRandomEnchantment(random, new ItemStack(item), 20 + random.nextInt(20)), 1, 1, 3));
+                            list.add(new LootEntry(EnchantmentHelper.addRandomEnchantment(random, new ItemStack(item), 20 + random.nextInt(20), true), 1, 1, 3));
                         }
 
                         LootEntry.addLoot(random, list, (ChestBlockEntity)blockEntity, 2 + random.nextInt(5));

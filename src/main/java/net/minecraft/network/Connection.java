@@ -117,6 +117,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
             translatableText = new TranslatableText("disconnect.genericReason", "Internal Exception: " + throwable);
         }
 
+        LOGGER.debug(throwable);
         this.disconnect(translatableText);
     }
 

@@ -32,7 +32,7 @@ public class FishingLootEntry extends WeightedPicker.Entry {
         }
 
         if (this.enchantable) {
-            EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
+            EnchantmentHelper.addRandomEnchantment(random, itemStack, 30, true);
         }
 
         return itemStack;

@@ -2,6 +2,7 @@ package net.minecraft.client.render.model.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
 import net.minecraft.entity.Entity;
@@ -31,25 +32,44 @@ public class ElytraModel extends Model {
         super.setupAnimation(f, g, h, i, j, k, entity);
         float l = (float) (Math.PI / 12);
         float m = (float) (-Math.PI / 12);
+        float n = 0.0F;
+        float o = 0.0F;
         if (entity instanceof LivingEntity && ((LivingEntity)entity).isFallFlying()) {
-            float n = 1.0F;
+            float p = 1.0F;
             if (entity.velocityY < 0.0) {
                 Vec3d vec3d = new Vec3d(entity.velocityX, entity.velocityY, entity.velocityZ).normalize();
-                n = 1.0F - (float)Math.pow(-vec3d.y, 1.5);
+                p = 1.0F - (float)Math.pow(-vec3d.y, 1.5);
             }
 
-            l = n * 0.34906587F + (1.0F - n) * l;
-            m = n * (float) (-Math.PI / 2) + (1.0F - n) * m;
+            l = p * 0.34906587F + (1.0F - p) * l;
+            m = p * (float) (-Math.PI / 2) + (1.0F - p) * m;
+        } else if (entity.isSneaking()) {
+            l = (float) Math.PI * 2.0F / 9.0F;
+            m = (float) (-Math.PI / 4);
+            n = 3.0F;
+            o = 0.08726647F;
         }
 
         this.rightWing.x = 5.0F;
-        this.rightWing.rotationY = 0.0F;
-        this.rightWing.rotationX = (float)(this.rightWing.rotationX + (l - this.rightWing.rotationX) * 0.1);
-        this.rightWing.rotationZ = (float)(this.rightWing.rotationZ + (m - this.rightWing.rotationZ) * 0.1);
+        this.rightWing.y = n;
+        if (entity instanceof ClientPlayerEntity) {
+            ClientPlayerEntity clientPlayerEntity = (ClientPlayerEntity)entity;
+            clientPlayerEntity.elytraPitch = (float)(clientPlayerEntity.elytraPitch + (l - clientPlayerEntity.elytraPitch) * 0.1);
+            clientPlayerEntity.elytraYaw = (float)(clientPlayerEntity.elytraYaw + (o - clientPlayerEntity.elytraYaw) * 0.1);
+            clientPlayerEntity.elytraRoll = (float)(clientPlayerEntity.elytraRoll + (m - clientPlayerEntity.elytraRoll) * 0.1);
+            this.rightWing.rotationX = clientPlayerEntity.elytraPitch;
+            this.rightWing.rotationY = clientPlayerEntity.elytraYaw;
+            this.rightWing.rotationZ = clientPlayerEntity.elytraRoll;
+        } else {
+            this.rightWing.rotationX = l;
+            this.rightWing.rotationZ = m;
+            this.rightWing.rotationY = o;
+        }
+
         this.leftWing.x = -this.rightWing.x;
-        this.leftWing.z = 0.0F;
+        this.leftWing.rotationY = -this.rightWing.rotationY;
+        this.leftWing.y = this.rightWing.y;
         this.leftWing.rotationX = this.rightWing.rotationX;
-        this.leftWing.rotationY = 0.0F;
         this.leftWing.rotationZ = -this.rightWing.rotationZ;
     }
 

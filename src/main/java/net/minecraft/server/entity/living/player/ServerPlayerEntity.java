@@ -552,6 +552,13 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     protected void checkFallDamage(double d, boolean bl, BlockState blockState, BlockPos blockPos) {
     }
 
+    @Override
+    protected void applyMovementEffects(BlockPos blockPos) {
+        if (!this.isSpectator()) {
+            super.applyMovementEffects(blockPos);
+        }
+    }
+
     public void handleFall(double d, boolean bl) {
         int i = MathHelper.floor(this.x);
         int j = MathHelper.floor(this.y - 0.2F);

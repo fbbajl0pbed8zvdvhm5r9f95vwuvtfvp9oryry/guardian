@@ -249,19 +249,37 @@ public class CraftingManager {
         this.registerShaped(new ItemStack(Items.TNT_MINECART, 1), "A", "B", 'A', Blocks.TNT, 'B', Items.MINECART);
         this.registerShaped(new ItemStack(Items.HOPPER_MINECART, 1), "A", "B", 'A', Blocks.HOPPER, 'B', Items.MINECART);
         this.registerShaped(
-            new ItemStack(Items.BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, PlanksBlock.Variant.OAK.getId()), '/', Items.WOODEN_SHOVEL
+            new ItemStack(Items.BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.OAK.getId()), '/', Items.WOODEN_SHOVEL
         );
         this.registerShaped(
-            new ItemStack(Items.SPRUCE_BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, PlanksBlock.Variant.SPRUCE.getId()), '/', Items.WOODEN_SHOVEL
+            new ItemStack(Items.SPRUCE_BOAT, 1),
+            "#/#",
+            "###",
+            '#',
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.SPRUCE.getId()),
+            '/',
+            Items.WOODEN_SHOVEL
         );
         this.registerShaped(
-            new ItemStack(Items.BIRCH_BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, PlanksBlock.Variant.BIRCH.getId()), '/', Items.WOODEN_SHOVEL
+            new ItemStack(Items.BIRCH_BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.BIRCH.getId()), '/', Items.WOODEN_SHOVEL
         );
         this.registerShaped(
-            new ItemStack(Items.JUNGLE_BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, PlanksBlock.Variant.JUNGLE.getId()), '/', Items.WOODEN_SHOVEL
+            new ItemStack(Items.JUNGLE_BOAT, 1),
+            "#/#",
+            "###",
+            '#',
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.JUNGLE.getId()),
+            '/',
+            Items.WOODEN_SHOVEL
         );
         this.registerShaped(
-            new ItemStack(Items.ACACIA_BOAT, 1), "#/#", "###", '#', new ItemStack(Blocks.PLANKS, PlanksBlock.Variant.ACACIA.getId()), '/', Items.WOODEN_SHOVEL
+            new ItemStack(Items.ACACIA_BOAT, 1),
+            "#/#",
+            "###",
+            '#',
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.ACACIA.getId()),
+            '/',
+            Items.WOODEN_SHOVEL
         );
         this.registerShaped(new ItemStack(Items.BUCKET, 1), "# #", " # ", '#', Items.IRON_INGOT);
         this.registerShaped(new ItemStack(Items.FLOWER_POT, 1), "# #", " # ", '#', Items.BRICK);

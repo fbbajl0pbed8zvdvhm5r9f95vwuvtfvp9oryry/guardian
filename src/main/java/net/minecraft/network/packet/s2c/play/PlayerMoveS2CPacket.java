@@ -16,17 +16,19 @@ public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     private float yaw;
     private float pitch;
     private Set<PlayerMoveS2CPacket.Argument> relativeArgs;
+    private int teleportId;
 
     public PlayerMoveS2CPacket() {
     }
 
-    public PlayerMoveS2CPacket(double d, double e, double f, float g, float h, Set<PlayerMoveS2CPacket.Argument> set) {
+    public PlayerMoveS2CPacket(double d, double e, double f, float g, float h, Set<PlayerMoveS2CPacket.Argument> set, int i) {
         this.x = d;
         this.y = e;
         this.z = f;
         this.yaw = g;
         this.pitch = h;
         this.relativeArgs = set;
+        this.teleportId = i;
     }
 
     @Override
@@ -37,6 +39,7 @@ public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.yaw = packetByteBuf.readFloat();
         this.pitch = packetByteBuf.readFloat();
         this.relativeArgs = PlayerMoveS2CPacket.Argument.byFlags(packetByteBuf.readUnsignedByte());
+        this.teleportId = packetByteBuf.readVarInt();
     }
 
     @Override
@@ -47,6 +50,7 @@ public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         packetByteBuf.writeFloat(this.yaw);
         packetByteBuf.writeFloat(this.pitch);
         packetByteBuf.writeByte(PlayerMoveS2CPacket.Argument.getFlags(this.relativeArgs));
+        packetByteBuf.writeVarInt(this.teleportId);
     }
 
     public void handle(ClientPlayPacketHandler clientPlayPacketHandler) {
@@ -79,6 +83,11 @@ public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
     }
 
     @Environment(EnvType.CLIENT)
+    public int getTeleportId() {
+        return this.teleportId;
+    }
+
+    @Environment(EnvType.CLIENT)
     public Set<PlayerMoveS2CPacket.Argument> getRelativeArgs() {
         return this.relativeArgs;
     }
@@ -90,7 +99,7 @@ public class PlayerMoveS2CPacket implements Packet<ClientPlayPacketHandler> {
         YAW(3),
         PITCH(4);
 
-        private int index;
+        private final int index;
 
         Argument(int i) {
             this.index = i;

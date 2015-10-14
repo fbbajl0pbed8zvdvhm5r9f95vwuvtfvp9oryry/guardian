@@ -1,25 +1,28 @@
 package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
+import com.google.common.primitives.Doubles;
 import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 
 @Environment(EnvType.CLIENT)
-public class ChunkCompileTask {
+public class ChunkCompileTask implements Comparable<ChunkCompileTask> {
     private final RenderChunk chunk;
     private final ReentrantLock lock = new ReentrantLock();
     private final List<Runnable> cancelListeners = Lists.newArrayList();
     private final ChunkCompileTask.Type type;
+    private final double distanceAtCreation;
     private ChunkBufferBuilders buffers;
     private CompiledChunk compiled;
     private ChunkCompileTask.Status status = ChunkCompileTask.Status.PENDING;
     private boolean cancelled;
 
-    public ChunkCompileTask(RenderChunk renderChunk, ChunkCompileTask.Type type) {
+    public ChunkCompileTask(RenderChunk renderChunk, ChunkCompileTask.Type type, double d) {
         this.chunk = renderChunk;
         this.type = type;
+        this.distanceAtCreation = d;
     }
 
     public ChunkCompileTask.Status getStatus() {
@@ -98,6 +101,14 @@ public class ChunkCompileTask {
 
     public boolean isCancelled() {
         return this.cancelled;
+    }
+
+    public int compareTo(ChunkCompileTask chunkCompileTask) {
+        return Doubles.compare(this.distanceAtCreation, chunkCompileTask.distanceAtCreation);
+    }
+
+    public double getDistanceAtCreation() {
+        return this.distanceAtCreation;
     }
 
     @Environment(EnvType.CLIENT)

@@ -262,7 +262,10 @@ public class AnvilMenu extends InventoryMenu {
                     w = itemStack3.getRepairCost();
                 }
 
-                w = w * 2 + 1;
+                if (k != i || k == 0) {
+                    w = w * 2 + 1;
+                }
+
                 itemStack2.setRepairCost(w);
                 EnchantmentHelper.setEnchantments(map, itemStack2);
             }

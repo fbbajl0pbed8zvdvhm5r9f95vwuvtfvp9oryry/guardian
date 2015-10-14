@@ -1,5 +1,6 @@
 package net.minecraft.entity.living;
 
+import com.google.common.base.Objects;
 import com.google.common.collect.Maps;
 import java.util.Collection;
 import java.util.Iterator;
@@ -16,6 +17,8 @@ import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.enchantment.FrostWalkerEnchantment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.EquipmentSlot;
@@ -133,6 +136,7 @@ public abstract class LivingEntity extends Entity {
     protected ItemStack itemInUse;
     protected int itemInUseDuration;
     protected int flyingTicks;
+    private BlockPos pos;
 
     @Override
     public void discard() {
@@ -213,7 +217,9 @@ public abstract class LivingEntity extends Entity {
 
         boolean bl2 = bl && ((PlayerEntity)this).abilities.invulnerable;
         if (this.isAlive()) {
-            if (this.isSubmergedIn(Material.WATER)) {
+            if (!this.isSubmergedIn(Material.WATER)) {
+                this.setBreath(300);
+            } else {
                 if (!this.canBreatheUnderwater() && !this.hasStatusEffect(StatusEffects.WATER_BREATHING) && !bl2) {
                     this.setBreath(this.updateBreathUnderwater(this.getBreath()));
                     if (this.getBreath() == -20) {
@@ -234,8 +240,14 @@ public abstract class LivingEntity extends Entity {
                 if (!this.world.isClient && this.isRiding() && this.getMount() instanceof LivingEntity) {
                     this.stopRiding();
                 }
-            } else {
-                this.setBreath(300);
+            }
+
+            if (!this.world.isClient) {
+                BlockPos blockPos = new BlockPos(this);
+                if (!Objects.equal(this.pos, blockPos)) {
+                    this.pos = blockPos;
+                    this.applyMovementEffects(blockPos);
+                }
             }
         }
 
@@ -281,6 +293,13 @@ public abstract class LivingEntity extends Entity {
         this.lastYaw = this.yaw;
         this.lastPitch = this.pitch;
         this.world.profiler.pop();
+    }
+
+    protected void applyMovementEffects(BlockPos blockPos) {
+        int i = EnchantmentHelper.getLevel(Enchantments.FROST_WALKER, this);
+        if (i > 0) {
+            FrostWalkerEnchantment.apply(this, this.world, blockPos, i);
+        }
     }
 
     public boolean isBaby() {
@@ -1221,7 +1240,7 @@ public abstract class LivingEntity extends Entity {
         if (this.isLocallyControlled()) {
             if (!this.isInWater() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
                 if (!this.isInLava() || this instanceof PlayerEntity && ((PlayerEntity)this).abilities.flying) {
-                    if (!this.onGround && this.isFallFlying()) {
+                    if (this.isFallFlying()) {
                         if (this.velocityY > -0.5) {
                             this.fallDistance = 1.0F;
                         }
@@ -1243,7 +1262,7 @@ public abstract class LivingEntity extends Entity {
 
                         if (k < 0.0F) {
                             double q = m * -MathHelper.sin(k) * 0.04;
-                            this.velocityY += q * 3.5;
+                            this.velocityY += q * 3.2;
                             this.velocityX = this.velocityX - vec3d.x * q / l;
                             this.velocityZ = this.velocityZ - vec3d.z * q / l;
                         }
@@ -1257,34 +1276,44 @@ public abstract class LivingEntity extends Entity {
                         this.velocityY *= 0.98F;
                         this.velocityZ *= 0.99F;
                         this.move(this.velocityX, this.velocityY, this.velocityZ);
+                        if (this.collidingHorizontally && !this.world.isClient) {
+                            double r = Math.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                            double s = m - r;
+                            float t = (float)(s * 6.0 - 3.0);
+                            if (t > 0.0F) {
+                                this.playSound(this.getFallSound((int)t), 1.0F, 1.0F);
+                                this.takeDamage(DamageSource.FLY_INTO_WALL, t);
+                            }
+                        }
+
                         if (this.onGround && !this.world.isClient) {
                             this.setFlag(7, false);
                         }
                     } else {
-                        float r = 0.91F;
+                        float u = 0.91F;
                         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.of(this.x, this.getShape().minY - 1.0, this.z);
                         if (this.onGround) {
-                            r = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
+                            u = this.world.getBlockState(pooledMutable).getBlock().slipperiness * 0.91F;
                         }
 
-                        float s = 0.16277136F / (r * r * r);
-                        float t;
+                        float v = 0.16277136F / (u * u * u);
+                        float w;
                         if (this.onGround) {
-                            t = this.getSpeed() * s;
+                            w = this.getSpeed() * v;
                         } else {
-                            t = this.flyingSpeed;
+                            w = this.flyingSpeed;
                         }
 
-                        this.updateVelocity(f, g, t);
-                        r = 0.91F;
+                        this.updateVelocity(f, g, w);
+                        u = 0.91F;
                         if (this.onGround) {
-                            r = this.world.getBlockState(pooledMutable.m_4932858(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
+                            u = this.world.getBlockState(pooledMutable.m_4932858(this.x, this.getShape().minY - 1.0, this.z)).getBlock().slipperiness * 0.91F;
                         }
 
                         if (this.isClimbing()) {
-                            float v = 0.15F;
-                            this.velocityX = MathHelper.clamp(this.velocityX, -v, v);
-                            this.velocityZ = MathHelper.clamp(this.velocityZ, -v, v);
+                            float y = 0.15F;
+                            this.velocityX = MathHelper.clamp(this.velocityX, -y, y);
+                            this.velocityZ = MathHelper.clamp(this.velocityZ, -y, y);
                             this.fallDistance = 0.0F;
                             if (this.velocityY < -0.15) {
                                 this.velocityY = -0.15;
@@ -1318,8 +1347,8 @@ public abstract class LivingEntity extends Entity {
                         }
 
                         this.velocityY *= 0.98F;
-                        this.velocityX *= r;
-                        this.velocityZ *= r;
+                        this.velocityX *= u;
+                        this.velocityZ *= u;
                         pooledMutable.release();
                     }
                 } else {
@@ -1365,14 +1394,14 @@ public abstract class LivingEntity extends Entity {
         }
 
         this.lastWalkAnimationSpeed = this.walkAnimationSpeed;
-        double w = this.x - this.lastX;
-        double x = this.z - this.lastZ;
-        float y = MathHelper.sqrt(w * w + x * x) * 4.0F;
-        if (y > 1.0F) {
-            y = 1.0F;
+        double z = this.x - this.lastX;
+        double ab = this.z - this.lastZ;
+        float bb = MathHelper.sqrt(z * z + ab * ab) * 4.0F;
+        if (bb > 1.0F) {
+            bb = 1.0F;
         }
 
-        this.walkAnimationSpeed = this.walkAnimationSpeed + (y - this.walkAnimationSpeed) * 0.4F;
+        this.walkAnimationSpeed = this.walkAnimationSpeed + (bb - this.walkAnimationSpeed) * 0.4F;
         this.walkAnimationProgress = this.walkAnimationProgress + this.walkAnimationSpeed;
     }
 
@@ -1625,7 +1654,7 @@ public abstract class LivingEntity extends Entity {
 
     private void flyingTick() {
         boolean bl = this.getFlag(7);
-        if (!this.onGround && this.fallDistance >= 1.0F) {
+        if ((!this.onGround || bl && this.velocityX * this.velocityX + this.velocityZ * this.velocityZ > 0.25) && this.fallDistance >= 1.0F) {
             ItemStack itemStack = this.getEquipment(EquipmentSlot.CHEST);
             if (itemStack != null && itemStack.getItem() == Items.ELYTRA && ElytraItem.canFly(itemStack)) {
                 bl = true;

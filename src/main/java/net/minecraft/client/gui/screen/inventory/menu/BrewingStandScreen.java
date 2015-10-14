@@ -34,39 +34,45 @@ public class BrewingStandScreen extends InventoryMenuScreen {
         int k = (this.width - this.backgroundWidth) / 2;
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
-        int m = this.inventory.getData(0);
-        if (m > 0) {
-            int n = (int)(28.0F * (1.0F - m / 400.0F));
-            if (n > 0) {
-                this.drawTexture(k + 97, l + 16, 176, 0, 9, n);
+        int m = this.inventory.getData(1);
+        int n = (18 * m + 30 - 1) / 30;
+        if (n > 0) {
+            this.drawTexture(k + 60, l + 44, 176, 29, n, 4);
+        }
+
+        int o = this.inventory.getData(0);
+        if (o > 0) {
+            int p = (int)(28.0F * (1.0F - o / 400.0F));
+            if (p > 0) {
+                this.drawTexture(k + 97, l + 16, 176, 0, 9, p);
             }
 
-            int o = m / 2 % 7;
-            switch (o) {
+            int q = o / 2 % 7;
+            switch (q) {
                 case 0:
-                    n = 29;
+                    p = 29;
                     break;
                 case 1:
-                    n = 24;
+                    p = 24;
                     break;
                 case 2:
-                    n = 20;
+                    p = 20;
                     break;
                 case 3:
-                    n = 16;
+                    p = 16;
                     break;
                 case 4:
-                    n = 11;
+                    p = 11;
                     break;
                 case 5:
-                    n = 6;
+                    p = 6;
                     break;
                 case 6:
-                    n = 0;
+                    p = 0;
             }
 
-            if (n > 0) {
-                this.drawTexture(k + 65, l + 14 + 29 - n, 185, 29 - n, 12, n);
+            if (p > 0) {
+                this.drawTexture(k + 63, l + 14 + 29 - p, 185, 29 - p, 12, p);
             }
         }
     }

@@ -116,6 +116,7 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
 import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.network.packet.c2s.play.InventoryMenuConfirmC2SPacket;
 import net.minecraft.network.packet.c2s.play.KeepAliveC2SPacket;
@@ -626,6 +627,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         playerEntity.updatePositionAndAngles(d, e, f, g, h);
+        this.connection.send(new AcceptTeleportC2SPacket(playerMoveS2CPacket.getTeleportId()));
         this.connection
             .send(
                 new PlayerMoveC2SPacket.PositionAndAngles(
@@ -667,9 +669,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 (worldChunkS2CPacket.getChunkZ() << 4) + 15
             );
         WorldChunk worldChunk = this.world.getChunkAt(worldChunkS2CPacket.getChunkX(), worldChunkS2CPacket.getChunkZ());
-        PacketByteBuf packetByteBuf = worldChunkS2CPacket.getReadBuffer();
-        worldChunk.update(packetByteBuf, worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
-        packetByteBuf.release();
+        worldChunk.update(worldChunkS2CPacket.getReadBuffer(), worldChunkS2CPacket.getSections(), worldChunkS2CPacket.isFull());
         this.world
             .notifyRegionChanged(
                 worldChunkS2CPacket.getChunkX() << 4,

@@ -120,13 +120,28 @@ public class ChunkRenderWorker implements Runnable {
             if (type == ChunkCompileTask.Type.REBUILD_CHUNK) {
                 for (BlockLayer blockLayer : BlockLayer.values()) {
                     if (compiledChunk.hasLayer(blockLayer)) {
-                        list.add(this.dispatcher.upload(blockLayer, chunkCompileTask.getBuffers().get(blockLayer), chunkCompileTask.getChunk(), compiledChunk));
+                        list.add(
+                            this.dispatcher
+                                .upload(
+                                    blockLayer,
+                                    chunkCompileTask.getBuffers().get(blockLayer),
+                                    chunkCompileTask.getChunk(),
+                                    compiledChunk,
+                                    chunkCompileTask.getDistanceAtCreation()
+                                )
+                        );
                     }
                 }
             } else if (type == ChunkCompileTask.Type.RESORT_TRANSPARENCY) {
                 list.add(
                     this.dispatcher
-                        .upload(BlockLayer.TRANSLUCENT, chunkCompileTask.getBuffers().get(BlockLayer.TRANSLUCENT), chunkCompileTask.getChunk(), compiledChunk)
+                        .upload(
+                            BlockLayer.TRANSLUCENT,
+                            chunkCompileTask.getBuffers().get(BlockLayer.TRANSLUCENT),
+                            chunkCompileTask.getChunk(),
+                            compiledChunk,
+                            chunkCompileTask.getDistanceAtCreation()
+                        )
                 );
             }
 

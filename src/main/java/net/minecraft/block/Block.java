@@ -1262,6 +1262,7 @@ public class Block {
             210, "repeating_command_block", new CommandBlock(MapColor.PURPLE).setUnbreakable().setBlastResistance(6000000.0F).setKey("repeatingCommandBlock")
         );
         register(211, "chain_command_block", new CommandBlock(MapColor.GREEN).setUnbreakable().setBlastResistance(6000000.0F).setKey("chainCommandBlock"));
+        register(212, "frosted_ice", new FrostedIceBlock().setStrength(0.5F).setOpacity(3).setSounds(GLASS_SOUNDS).setKey("frostedIce"));
         register(255, "structure_block", new StructureBlock().setUnbreakable().setBlastResistance(6000000.0F).setKey("structureBlock").setLight(1.0F));
         REGISTRY.validate();
 

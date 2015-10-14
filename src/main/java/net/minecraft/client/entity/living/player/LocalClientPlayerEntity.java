@@ -93,7 +93,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     private boolean usingItem;
     private InteractionHand activeHand;
     private boolean rowing;
-    private final boolean[] f_2308218 = new boolean[2];
 
     public LocalClientPlayerEntity(Minecraft minecraft, World world, ClientPlayNetworkHandler clientPlayNetworkHandler, PlayerStats playerStats) {
         super(world, clientPlayNetworkHandler.getProfile());
@@ -747,12 +746,11 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void rideTick() {
         super.rideTick();
+        this.rowing = false;
         if (this.getMount() instanceof BoatEntity) {
             BoatEntity boatEntity = (BoatEntity)this.getMount();
-            this.rowing = this.rowing | boatEntity.m_0881437(Arm.LEFT, this.input.left, this.f_2308218[Arm.LEFT.ordinal()]);
-            this.rowing = this.rowing | boatEntity.m_0881437(Arm.RIGHT, this.input.right, this.f_2308218[Arm.RIGHT.ordinal()]);
-            this.f_2308218[Arm.LEFT.ordinal()] = this.input.left;
-            this.f_2308218[Arm.RIGHT.ordinal()] = this.input.right;
+            this.rowing = this.rowing | boatEntity.m_0881437(Arm.LEFT, this.input.left);
+            this.rowing = this.rowing | boatEntity.m_0881437(Arm.RIGHT, this.input.right);
         }
     }
 

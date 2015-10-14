@@ -21,6 +21,7 @@ public class DamageSource {
     public static DamageSource STARVE = new DamageSource("starve").setBypassesArmor().setUnblockable();
     public static DamageSource CACTUS = new DamageSource("cactus");
     public static DamageSource FALL = new DamageSource("fall").setBypassesArmor();
+    public static DamageSource FLY_INTO_WALL = new DamageSource("flyIntoWall").setBypassesArmor();
     public static DamageSource OUT_OF_WORLD = new DamageSource("outOfWorld").setBypassesArmor().setOutOfWorld();
     public static DamageSource GENERIC = new DamageSource("generic").setBypassesArmor();
     public static DamageSource MAGIC = new DamageSource("magic").setBypassesArmor().isMagic();

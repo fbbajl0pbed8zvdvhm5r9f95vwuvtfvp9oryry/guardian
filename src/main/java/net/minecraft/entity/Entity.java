@@ -2220,9 +2220,11 @@ public abstract class Entity implements CommandSource {
 
     private <T extends Entity> void getAllUniquePassengersOfType(Class<T> class_, Set<T> set) {
         for (Entity entity : this.getPassengers()) {
-            if (class_.isAssignableFrom(entity.getClass()) && set.add((T)entity)) {
-                entity.getAllUniquePassengersOfType(class_, set);
+            if (class_.isAssignableFrom(entity.getClass())) {
+                set.add((T)entity);
             }
+
+            entity.getAllUniquePassengersOfType(class_, set);
         }
     }
 

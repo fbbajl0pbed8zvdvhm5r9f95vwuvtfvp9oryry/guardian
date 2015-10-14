@@ -56,5 +56,16 @@ public class HashMapPalette implements Palette {
             packetByteBuf.writeVarInt(Block.STATE_REGISTRY.getId(this.values.get(j)));
         }
     }
+
+    @Override
+    public int getSerializedSize() {
+        int i = PacketByteBuf.getVarIntSizeBytes(this.values.size());
+
+        for (int j = 0; j < this.values.size(); j++) {
+            i += PacketByteBuf.getVarIntSizeBytes(Block.STATE_REGISTRY.getId(this.values.get(j)));
+        }
+
+        return i;
+    }
 }
 

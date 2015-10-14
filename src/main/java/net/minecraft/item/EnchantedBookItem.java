@@ -99,7 +99,7 @@ public class EnchantedBookItem extends Item {
 
     public LootEntry createLoot(Random random, int i, int j, int k) {
         ItemStack itemStack = new ItemStack(Items.BOOK);
-        EnchantmentHelper.addRandomEnchantment(random, itemStack, 30);
+        EnchantmentHelper.addRandomEnchantment(random, itemStack, 30, true);
         return new LootEntry(itemStack, i, j, k);
     }
 }

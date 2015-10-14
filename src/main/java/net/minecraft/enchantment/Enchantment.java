@@ -93,7 +93,7 @@ public abstract class Enchantment {
 
     public String getName(int i) {
         String string = I18n.translate(this.getTranslationKey());
-        return string + " " + I18n.translate("enchantment.level." + i);
+        return i == 1 && this.getMaxLevel() == 1 ? string : string + " " + I18n.translate("enchantment.level." + i);
     }
 
     public boolean canEnchant(ItemStack itemStack) {
@@ -104,6 +104,10 @@ public abstract class Enchantment {
     }
 
     public void applyProtectionWildcard(LivingEntity livingEntity, Entity entity, int i) {
+    }
+
+    public boolean isTreasure() {
+        return false;
     }
 
     public static void init() {
@@ -127,6 +131,7 @@ public abstract class Enchantment {
         REGISTRY.register(6, new Identifier("aqua_affinity"), new AquaAffinityEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
         REGISTRY.register(7, new Identifier("thorns"), new ThornsEnchantment(Enchantment.Rarity.VERY_RARE, equipmentSlots));
         REGISTRY.register(8, new Identifier("depth_strider"), new DepthStriderEnchantment(Enchantment.Rarity.RARE, equipmentSlots));
+        REGISTRY.register(9, new Identifier("frost_walker"), new FrostWalkerEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.FEET));
         REGISTRY.register(16, new Identifier("sharpness"), new DamageEnchantment(Enchantment.Rarity.COMMON, 0, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(17, new Identifier("smite"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 1, EquipmentSlot.MAIN_HAND));
         REGISTRY.register(18, new Identifier("bane_of_arthropods"), new DamageEnchantment(Enchantment.Rarity.UNCOMMON, 2, EquipmentSlot.MAIN_HAND));
@@ -149,6 +154,7 @@ public abstract class Enchantment {
             61, new Identifier("luck_of_the_sea"), new BetterLootEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND)
         );
         REGISTRY.register(62, new Identifier("lure"), new LureEnchantment(Enchantment.Rarity.RARE, EnchantmentCategory.FISHING_ROD, EquipmentSlot.MAIN_HAND));
+        REGISTRY.register(70, new Identifier("mending"), new MendingEnchantment(Enchantment.Rarity.RARE, EquipmentSlot.values()));
     }
 
     public enum Rarity {

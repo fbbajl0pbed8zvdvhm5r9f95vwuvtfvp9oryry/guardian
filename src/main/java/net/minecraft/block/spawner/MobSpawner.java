@@ -75,10 +75,6 @@ public abstract class MobSpawner {
                     double h = blockPos.getY() + this.getWorld().random.nextInt(3) - 1;
                     double j = blockPos.getZ() + (this.getWorld().random.nextDouble() - this.getWorld().random.nextDouble()) * this.spawnRange + 0.5;
                     Entity entity = AnvilChunkStorage.loadEntity(this.spawnEntry.getProperties(), this.getWorld(), g, h, j, false);
-                    if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
-                        ((MobEntity)entity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(entity)), null);
-                    }
-
                     if (entity == null) {
                         return;
                     }
@@ -98,6 +94,10 @@ public abstract class MobSpawner {
                     MobEntity mobEntity = entity instanceof MobEntity ? (MobEntity)entity : null;
                     entity.setPositionAndAngles(entity.x, entity.y, entity.z, this.getWorld().random.nextFloat() * 360.0F, 0.0F);
                     if (mobEntity == null || mobEntity.canSpawn() && mobEntity.isUnobstructed()) {
+                        if (this.spawnEntry.getProperties().getSize() == 1 && this.spawnEntry.getProperties().contains("id", 8) && entity instanceof MobEntity) {
+                            ((MobEntity)entity).initialize(this.getWorld().getLocalDifficulty(new BlockPos(entity)), null);
+                        }
+
                         AnvilChunkStorage.addEntityWithPassengers(entity, this.getWorld());
                         this.getWorld().doEvent(2004, blockPos, 0);
                         if (mobEntity != null) {
