@@ -1,6 +1,7 @@
 package net.minecraft.server.network.handler;
 
 import net.minecraft.network.handler.PacketHandler;
+import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
@@ -80,5 +81,7 @@ public interface ServerPlayPacketHandler extends PacketHandler {
     void handleBoatPaddle(BoatPaddleC2SPacket boatPaddleC2SPacket);
 
     void handleVehicleMove(VehicleMoveC2SPacket vehicleMoveC2SPacket);
+
+    void handleAcceptTeleport(AcceptTeleportC2SPacket acceptTeleportC2SPacket);
 }
 

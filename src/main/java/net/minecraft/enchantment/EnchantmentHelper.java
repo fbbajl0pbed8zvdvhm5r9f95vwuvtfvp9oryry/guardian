@@ -208,13 +208,15 @@ public class EnchantmentHelper {
             return null;
         }
 
+        List<ItemStack> list = Lists.newArrayList();
+
         for (ItemStack itemStack : iterable) {
             if (itemStack != null && getLevel(enchantment, itemStack) > 0) {
-                return itemStack;
+                list.add(itemStack);
             }
         }
 
-        return null;
+        return list.isEmpty() ? null : list.get(livingEntity.getRandom().nextInt(list.size()));
     }
 
     public static int getRequiredXpLevel(Random random, int i, int j, ItemStack itemStack) {
@@ -236,14 +238,15 @@ public class EnchantmentHelper {
         }
     }
 
-    public static ItemStack addRandomEnchantment(Random random, ItemStack itemStack, int i) {
-        boolean bl = itemStack.getItem() == Items.BOOK;
-        if (bl) {
+    public static ItemStack addRandomEnchantment(Random random, ItemStack itemStack, int i, boolean bl) {
+        boolean bl2 = itemStack.getItem() == Items.BOOK;
+        List<EnchantmentEntry> list = getEnchantmentEntries(random, itemStack, i, bl);
+        if (bl2) {
             itemStack.setItem(Items.ENCHANTED_BOOK);
         }
 
-        for (EnchantmentEntry enchantmentEntry : getEnchantmentEntries(random, itemStack, i)) {
-            if (bl) {
+        for (EnchantmentEntry enchantmentEntry : list) {
+            if (bl2) {
                 Items.ENCHANTED_BOOK.addEnchantment(itemStack, enchantmentEntry);
             } else {
                 itemStack.addEnchantment(enchantmentEntry.enchantment, enchantmentEntry.level);
@@ -253,7 +256,7 @@ public class EnchantmentHelper {
         return itemStack;
     }
 
-    public static List<EnchantmentEntry> getEnchantmentEntries(Random random, ItemStack itemStack, int i) {
+    public static List<EnchantmentEntry> getEnchantmentEntries(Random random, ItemStack itemStack, int i, boolean bl) {
         List<EnchantmentEntry> list = Lists.newArrayList();
         Item item = itemStack.getItem();
         int j = item.getEnchantability();
@@ -264,7 +267,7 @@ public class EnchantmentHelper {
         i += 1 + random.nextInt(j / 4 + 1) + random.nextInt(j / 4 + 1);
         float f = (random.nextFloat() + random.nextFloat() - 1.0F) * 0.15F;
         i = MathHelper.clamp(Math.round(i + i * f), 1, Integer.MAX_VALUE);
-        List<EnchantmentEntry> list2 = getAvailableEnchantmentEntries(i, itemStack);
+        List<EnchantmentEntry> list2 = getAvailableEnchantmentEntries(i, itemStack, bl);
         if (!list2.isEmpty()) {
             list.add(WeightedPicker.pick(random, list2));
 
@@ -292,13 +295,13 @@ public class EnchantmentHelper {
         }
     }
 
-    public static List<EnchantmentEntry> getAvailableEnchantmentEntries(int i, ItemStack itemStack) {
+    public static List<EnchantmentEntry> getAvailableEnchantmentEntries(int i, ItemStack itemStack, boolean bl) {
         List<EnchantmentEntry> list = Lists.newArrayList();
         Item item = itemStack.getItem();
-        boolean bl = itemStack.getItem() == Items.BOOK;
+        boolean bl2 = itemStack.getItem() == Items.BOOK;
 
         for (Enchantment enchantment : Enchantment.REGISTRY) {
-            if (enchantment.category.canEnchant(item) || bl) {
+            if ((!enchantment.isTreasure() || bl) && (enchantment.category.canEnchant(item) || bl2)) {
                 for (int j = enchantment.getMaxLevel(); j > enchantment.getMinLevel() - 1; j--) {
                     if (i >= enchantment.getMinXpRequirement(j) && i <= enchantment.getMaxXpRequirement(j)) {
                         list.add(new EnchantmentEntry(enchantment, j));

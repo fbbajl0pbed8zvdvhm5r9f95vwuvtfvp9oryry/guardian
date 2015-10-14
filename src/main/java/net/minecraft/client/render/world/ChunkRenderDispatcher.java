@@ -2,6 +2,7 @@ package net.minecraft.client.render.world;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Queues;
+import com.google.common.primitives.Doubles;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
 import com.google.common.util.concurrent.ListenableFutureTask;
@@ -9,6 +10,7 @@ import com.google.common.util.concurrent.ThreadFactoryBuilder;
 import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.PriorityBlockingQueue;
 import java.util.concurrent.ThreadFactory;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -32,11 +34,11 @@ public class ChunkRenderDispatcher {
     private final int bufferCount;
     private final List<Thread> threads = Lists.newArrayList();
     private final List<ChunkRenderWorker> workers = Lists.newArrayList();
-    private final BlockingQueue<ChunkCompileTask> pendingTasks = Queues.newArrayBlockingQueue(100);
+    private final PriorityBlockingQueue<ChunkCompileTask> pendingTasks = Queues.newPriorityBlockingQueue();
     private final BlockingQueue<ChunkBufferBuilders> availableBuffers;
     private final BufferUploader bufferUploader = new BufferUploader();
     private final VertexBufferUploader vertexBufferUploader = new VertexBufferUploader();
-    private final Queue<ListenableFutureTask<?>> pendingUploads = Queues.newArrayDeque();
+    private final Queue<ChunkRenderDispatcher.PendingUpload> pendingUploads = Queues.newPriorityQueue();
     private final ChunkRenderWorker localWorker;
 
     public ChunkRenderDispatcher() {
@@ -88,7 +90,7 @@ public class ChunkRenderDispatcher {
 
             synchronized (this.pendingUploads) {
                 if (!this.pendingUploads.isEmpty()) {
-                    this.pendingUploads.poll().run();
+                    this.pendingUploads.poll().future.run();
                     bl2 = true;
                     bl = true;
                 }
@@ -187,7 +189,7 @@ public class ChunkRenderDispatcher {
     }
 
     public ListenableFuture<Object> upload(
-        final BlockLayer blockLayer, final BufferBuilder bufferBuilder, final RenderChunk renderChunk, final CompiledChunk compiledChunk
+        final BlockLayer blockLayer, final BufferBuilder bufferBuilder, final RenderChunk renderChunk, final CompiledChunk compiledChunk, final double d
     ) {
         if (Minecraft.getInstance().isOnSameThread()) {
             if (GLX.useVbo()) {
@@ -202,11 +204,11 @@ public class ChunkRenderDispatcher {
             ListenableFutureTask<Object> listenableFutureTask = ListenableFutureTask.create(new Runnable() {
                 @Override
                 public void run() {
-                    ChunkRenderDispatcher.this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk);
+                    ChunkRenderDispatcher.this.upload(blockLayer, bufferBuilder, renderChunk, compiledChunk, d);
                 }
             }, null);
             synchronized (this.pendingUploads) {
-                this.pendingUploads.add(listenableFutureTask);
+                this.pendingUploads.add(new ChunkRenderDispatcher.PendingUpload(listenableFutureTask, d));
                 return listenableFutureTask;
             }
         }
@@ -260,6 +262,21 @@ public class ChunkRenderDispatcher {
 
     public boolean areThereNoAvailableBuffers() {
         return this.availableBuffers.size() == 0;
+    }
+
+    @Environment(EnvType.CLIENT)
+    class PendingUpload implements Comparable<ChunkRenderDispatcher.PendingUpload> {
+        private final ListenableFutureTask<Object> future;
+        private final double distance;
+
+        public PendingUpload(ListenableFutureTask<Object> listenableFutureTask, double d) {
+            this.future = listenableFutureTask;
+            this.distance = d;
+        }
+
+        public int compareTo(ChunkRenderDispatcher.PendingUpload pendingUpload) {
+            return Doubles.compare(this.distance, pendingUpload.distance);
+        }
     }
 }
 

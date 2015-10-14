@@ -67,12 +67,14 @@ public class SkeletonTrapGoal extends Goal {
         EnchantmentHelper.addRandomEnchantment(
             skeletonEntity.getRandom(),
             skeletonEntity.getItemInMainHand(),
-            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18))
+            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
+            false
         );
         EnchantmentHelper.addRandomEnchantment(
             skeletonEntity.getRandom(),
             skeletonEntity.getEquipment(EquipmentSlot.HEAD),
-            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18))
+            (int)(5.0F + localDifficulty.getMultiplier() * skeletonEntity.getRandom().nextInt(18)),
+            false
         );
         skeletonEntity.world.addEntity(skeletonEntity);
         return skeletonEntity;

@@ -14,5 +14,7 @@ public interface Palette {
     void read(PacketByteBuf packetByteBuf);
 
     void write(PacketByteBuf packetByteBuf);
+
+    int getSerializedSize();
 }
 

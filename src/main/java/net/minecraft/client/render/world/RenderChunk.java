@@ -12,6 +12,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
 import net.minecraft.client.render.block.RenderType;
@@ -204,7 +205,7 @@ public class RenderChunk {
 
         try {
             this.cancelCompile();
-            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK);
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.REBUILD_CHUNK, this.squaredDistanceToPlayer());
             return this.pendingTask;
         } finally {
             this.taskLock.unlock();
@@ -224,12 +225,20 @@ public class RenderChunk {
                 this.pendingTask = null;
             }
 
-            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY);
+            this.pendingTask = new ChunkCompileTask(this, ChunkCompileTask.Type.RESORT_TRANSPARENCY, this.squaredDistanceToPlayer());
             this.pendingTask.setCompiledChunk(this.compiled);
             return this.pendingTask;
         } finally {
             this.taskLock.unlock();
         }
+    }
+
+    protected double squaredDistanceToPlayer() {
+        LocalClientPlayerEntity localClientPlayerEntity = Minecraft.getInstance().player;
+        double d = this.bounds.minX + 8.0 - localClientPlayerEntity.x;
+        double e = this.bounds.minY + 8.0 - localClientPlayerEntity.y;
+        double f = this.bounds.minZ + 8.0 - localClientPlayerEntity.z;
+        return d * d + e * e + f * f;
     }
 
     private void beginLayer(BufferBuilder bufferBuilder, BlockPos blockPos) {

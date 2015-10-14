@@ -63,10 +63,6 @@ public class PlayerMoveC2SPacket implements Packet<ServerPlayPacketHandler> {
         return this.onGround;
     }
 
-    public boolean hasPos() {
-        return this.hasPos;
-    }
-
     public static class Angles extends PlayerMoveC2SPacket {
         public Angles() {
             this.hasAngles = true;

@@ -22,11 +22,13 @@ import net.minecraft.util.math.Direction;
 public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
     private static final int[] POTION_SLOTS = new int[]{0, 1, 2};
-    private ItemStack[] inventory = new ItemStack[4];
+    private static final int[] SIDE_SLOTS = new int[]{0, 1, 2, 4};
+    private ItemStack[] inventory = new ItemStack[5];
     private int timer;
     private boolean[] hasPotion;
     private Item ingredient;
     private String customName;
+    private int fuel;
 
     @Override
     public String getName() {
@@ -49,6 +51,16 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public void tick() {
+        if (this.fuel <= 0 && this.inventory[4] != null && this.inventory[4].getItem() == Items.BLAZE_POWDER) {
+            this.fuel = 30;
+            this.inventory[4].size--;
+            if (this.inventory[4].size <= 0) {
+                this.inventory[4] = null;
+            }
+
+            this.markDirty();
+        }
+
         boolean bl = this.canBrew();
         boolean bl2 = this.timer > 0;
         if (bl2) {
@@ -64,9 +76,11 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
                 this.timer = 0;
                 this.markDirty();
             }
-        } else if (bl) {
+        } else if (bl && this.fuel > 0) {
+            this.fuel--;
             this.timer = 400;
             this.ingredient = this.inventory[3].getItem();
+            this.markDirty();
         }
 
         if (!this.world.isClient) {
@@ -161,6 +175,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
+
+        this.fuel = nbtCompound.getByte("Fuel");
     }
 
     @Override
@@ -182,6 +198,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
         }
+
+        nbtCompound.putByte("Fuel", (byte)this.fuel);
     }
 
     @Override
@@ -245,12 +263,16 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
 
         Item item = itemStack.getItem();
-        return item == Items.POTION || item == Items.GLASS_BOTTLE;
+        return i == 4 ? item == Items.BLAZE_POWDER : item == Items.POTION || item == Items.GLASS_BOTTLE;
     }
 
     @Override
     public int[] getSlots(Direction direction) {
-        return direction == Direction.UP ? INGREDIENT_SLOTS : POTION_SLOTS;
+        if (direction == Direction.UP) {
+            return INGREDIENT_SLOTS;
+        } else {
+            return direction == Direction.DOWN ? POTION_SLOTS : SIDE_SLOTS;
+        }
     }
 
     @Override
@@ -278,6 +300,8 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         switch (i) {
             case 0:
                 return this.timer;
+            case 1:
+                return this.fuel;
             default:
                 return 0;
         }
@@ -288,12 +312,15 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         switch (i) {
             case 0:
                 this.timer = j;
+                break;
+            case 1:
+                this.fuel = j;
         }
     }
 
     @Override
     public int getDataSize() {
-        return 1;
+        return 2;
     }
 
     @Override

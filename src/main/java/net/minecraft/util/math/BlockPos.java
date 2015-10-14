@@ -184,7 +184,6 @@ public class BlockPos extends Vec3i {
         };
     }
 
-    @Environment(EnvType.CLIENT)
     public BlockPos immutable() {
         return this;
     }
@@ -284,7 +283,6 @@ public class BlockPos extends Vec3i {
             this.posZ = this.posZ + direction.getOffsetZ();
         }
 
-        @Environment(EnvType.CLIENT)
         @Override
         public BlockPos immutable() {
             return new BlockPos(this);

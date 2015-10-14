@@ -30,5 +30,10 @@ public class GlobalPalette implements Palette {
     public void write(PacketByteBuf packetByteBuf) {
         packetByteBuf.writeVarInt(0);
     }
+
+    @Override
+    public int getSerializedSize() {
+        return PacketByteBuf.getVarIntSizeBytes(0);
+    }
 }
 

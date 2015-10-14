@@ -239,6 +239,7 @@ public abstract class PlayerEntity extends LivingEntity {
         }
 
         this.itemCooldownManager.update();
+        this.updatePlayerPose();
     }
 
     private void updateCapeAngles() {
@@ -276,6 +277,18 @@ public abstract class PlayerEntity extends LivingEntity {
         this.capeX += d * 0.25;
         this.capeZ += f * 0.25;
         this.capeY += e * 0.25;
+    }
+
+    protected void updatePlayerPose() {
+        if (this.isFallFlying()) {
+            this.setSize(0.6F, 0.6F);
+        } else if (this.isSleeping()) {
+            this.setSize(0.2F, 0.2F);
+        } else if (this.isSneaking()) {
+            this.setSize(0.6F, 1.65F);
+        } else {
+            this.setSize(0.6F, 1.8F);
+        }
     }
 
     @Override
@@ -671,7 +684,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 137);
+        nbtCompound.putInt("DataVersion", 138);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1669,10 +1682,10 @@ public abstract class PlayerEntity extends LivingEntity {
         float f = 1.62F;
         if (this.isSleeping()) {
             f = 0.2F;
-        }
-
-        if (this.isSneaking()) {
+        } else if (this.isSneaking()) {
             f -= 0.08F;
+        } else if (this.isFallFlying()) {
+            f = 0.4F;
         }
 
         return f;

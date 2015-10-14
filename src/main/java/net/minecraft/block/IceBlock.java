@@ -66,12 +66,16 @@ public class IceBlock extends TransparentBlock {
     @Override
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (world.getLight(LightType.BLOCK, blockPos) > 11 - this.defaultState().getOpacity()) {
-            if (world.dimension.yeetsWater()) {
-                world.removeBlock(blockPos);
-            } else {
-                this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
-                world.setBlockState(blockPos, Blocks.WATER.defaultState());
-            }
+            this.melt(world, blockPos);
+        }
+    }
+
+    protected void melt(World world, BlockPos blockPos) {
+        if (world.dimension.yeetsWater()) {
+            world.removeBlock(blockPos);
+        } else {
+            this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
+            world.setBlockState(blockPos, Blocks.WATER.defaultState());
         }
     }
 

@@ -8,6 +8,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.c2s.handshake.HandshakeC2SPacket;
 import net.minecraft.network.packet.c2s.login.HelloC2SPacket;
 import net.minecraft.network.packet.c2s.login.KeyC2SPacket;
+import net.minecraft.network.packet.c2s.play.AcceptTeleportC2SPacket;
 import net.minecraft.network.packet.c2s.play.ArmSwingC2SPacket;
 import net.minecraft.network.packet.c2s.play.BoatPaddleC2SPacket;
 import net.minecraft.network.packet.c2s.play.ChatMessageC2SPacket;
@@ -231,6 +232,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.SERVERBOUND, PlayerUseBlockC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, PlayerUseItemC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, BoatPaddleC2SPacket.class);
+            this.register(PacketFlow.SERVERBOUND, AcceptTeleportC2SPacket.class);
         }
     },
     STATUS(1) {

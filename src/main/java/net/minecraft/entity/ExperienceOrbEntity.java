@@ -3,8 +3,11 @@ package net.minecraft.entity;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -176,10 +179,28 @@ public class ExperienceOrbEntity extends Entity {
                 playerEntity.xpCooldown = 2;
                 this.world.playSound((Entity)playerEntity, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
                 playerEntity.sendPickup(this, 1);
-                playerEntity.increaseXp(this.xp);
+                ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
+                if (itemStack != null && itemStack.isDamaged()) {
+                    int i = Math.min(this.xpToDamage(this.xp), itemStack.getDamage());
+                    this.xp = this.xp - this.damageToXp(i);
+                    itemStack.setDamage(itemStack.getDamage() - i);
+                }
+
+                if (this.xp > 0) {
+                    playerEntity.increaseXp(this.xp);
+                }
+
                 this.remove();
             }
         }
+    }
+
+    private int damageToXp(int i) {
+        return i / 2;
+    }
+
+    private int xpToDamage(int i) {
+        return i * 2;
     }
 
     public int getXp() {

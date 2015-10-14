@@ -18,13 +18,15 @@ public class BrewingStandMenu extends InventoryMenu {
     private Inventory inventory;
     private final InventorySlot ingredientSlot;
     private int timer;
+    private int fuel;
 
     public BrewingStandMenu(PlayerInventory playerInventory, Inventory inventory) {
         this.inventory = inventory;
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 0, 56, 46));
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 1, 79, 53));
-        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 2, 102, 46));
+        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 0, 56, 51));
+        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 1, 79, 58));
+        this.addSlot(new BrewingStandMenu.PotionSlot(playerInventory.player, inventory, 2, 102, 51));
         this.ingredientSlot = this.addSlot(new BrewingStandMenu.IngredientSlot(inventory, 3, 79, 17));
+        this.addSlot(new BrewingStandMenu.FuelSlot(inventory, 4, 17, 17));
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 9; j++) {
@@ -52,9 +54,14 @@ public class BrewingStandMenu extends InventoryMenu {
             if (this.timer != this.inventory.getData(0)) {
                 inventoryMenuListener.onDataChanged(this, 0, this.inventory.getData(0));
             }
+
+            if (this.fuel != this.inventory.getData(1)) {
+                inventoryMenuListener.onDataChanged(this, 1, this.inventory.getData(1));
+            }
         }
 
         this.timer = this.inventory.getData(0);
+        this.fuel = this.inventory.getData(1);
     }
 
     @Environment(EnvType.CLIENT)
@@ -117,6 +124,22 @@ public class BrewingStandMenu extends InventoryMenu {
         }
 
         return itemStack;
+    }
+
+    static class FuelSlot extends InventorySlot {
+        public FuelSlot(Inventory inventory, int i, int j, int k) {
+            super(inventory, i, j, k);
+        }
+
+        @Override
+        public boolean isItemAllowed(ItemStack itemStack) {
+            return itemStack != null && itemStack.getItem() == Items.BLAZE_POWDER;
+        }
+
+        @Override
+        public int getMaxStackSize() {
+            return 64;
+        }
     }
 
     static class IngredientSlot extends InventorySlot {

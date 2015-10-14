@@ -22,6 +22,9 @@ import net.minecraft.world.WorldSettings;
 @Environment(EnvType.CLIENT)
 public abstract class ClientPlayerEntity extends PlayerEntity {
     private PlayerInfo player;
+    public float elytraPitch;
+    public float elytraYaw;
+    public float elytraRoll;
 
     public ClientPlayerEntity(World world, GameProfile gameProfile) {
         super(world, gameProfile);

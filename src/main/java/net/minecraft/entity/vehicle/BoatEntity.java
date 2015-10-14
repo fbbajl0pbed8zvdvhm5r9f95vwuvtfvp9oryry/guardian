@@ -37,9 +37,7 @@ public class BoatEntity extends Entity {
     private static final DataAttribute<Float>[] LEFT_PADDLE_MOVING = new DataAttribute[]{
         SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT), SyncedData.registerSerializer(BoatEntity.class, DataSerializers.FLOAT)
     };
-    private final float[] f_55005691 = new float[2];
-    private final int[] f_49385733 = new int[2];
-    private final float[] f_30538101 = new float[2];
+    private final BoatEntity.C_67966905[] f_83852625 = new BoatEntity.C_67966905[]{new BoatEntity.C_67966905(), new BoatEntity.C_67966905()};
     private float f_58323565;
     private float f_32524362;
     private float f_43151486;
@@ -200,8 +198,8 @@ public class BoatEntity extends Entity {
         this.lastX = this.x;
         this.lastY = this.y;
         this.lastZ = this.z;
-        this.f_30538101[Arm.LEFT.ordinal()] = this.m_60775344(Arm.LEFT);
-        this.f_30538101[Arm.RIGHT.ordinal()] = this.m_60775344(Arm.RIGHT);
+        this.m_68253188(Arm.LEFT).f_04816949 = this.m_60775344(Arm.LEFT);
+        this.m_68253188(Arm.RIGHT).f_04816949 = this.m_60775344(Arm.RIGHT);
         super.tick();
         if (!this.isLogicalSideForUpdatingMovement()) {
             this.updatePositionAndRotation();
@@ -346,7 +344,7 @@ public class BoatEntity extends Entity {
     }
 
     public float m_56594162(Arm arm) {
-        return 0.01375F * this.f_55005691[arm.ordinal()];
+        return 0.01375F * this.m_68253188(arm).f_13786645;
     }
 
     public void m_48057385(Arm arm, float f) {
@@ -448,7 +446,7 @@ public class BoatEntity extends Entity {
 
     @Environment(EnvType.CLIENT)
     public float interpolatePaddlePhase(Arm arm, float f) {
-        float g = this.f_30538101[arm.ordinal()];
+        float g = this.m_68253188(arm).f_04816949;
         float h = this.m_60775344(arm);
         return (float)MathHelper.clampedLerp(g, h, f);
     }
@@ -496,35 +494,69 @@ public class BoatEntity extends Entity {
     }
 
     @Environment(EnvType.CLIENT)
-    public boolean m_40618970(Arm arm, boolean bl, boolean bl2) {
-        float f = this.f_55005691[arm.ordinal()];
-        int i = this.f_49385733[arm.ordinal()];
-        i++;
-        boolean bl4;
-        if (!bl && i >= 10) {
-            f = Math.max(f - 0.1F, 0.0F);
-            bl4 = f > 0.0F;
-        } else {
-            if (!bl2 && bl && i >= 10) {
-                f = 1.0F;
-                i = 0;
+    public boolean m_40618970(Arm arm, boolean bl) {
+        BoatEntity.C_67966905 c_67966905 = this.m_68253188(arm);
+        boolean bl2 = c_67966905.f_58050122 >= 0;
+        boolean bl3;
+        if (bl) {
+            if (!bl2) {
+                int i = this.ticks - c_67966905.f_13674652;
+                if (i >= 10) {
+                    c_67966905.f_13786645 = 1.5F;
+                } else {
+                    c_67966905.f_13786645 = Math.max(c_67966905.f_13786645 - 0.05F, 1.0F);
+                }
+
                 this.syncedData.set(LEFT_PADDLE_MOVING[arm.ordinal()], 0.0F);
+                c_67966905.f_58050122 = this.ticks;
             } else {
-                f = Math.max(f - 0.05F, 0.55F);
+                int j = this.ticks - c_67966905.f_58050122;
+                if (j < 10) {
+                    c_67966905.f_13786645 = 1.5F;
+                } else {
+                    c_67966905.f_13786645 = Math.max(c_67966905.f_13786645 - 0.05F, 1.0F);
+                }
             }
 
-            bl4 = true;
+            bl3 = true;
+        } else {
+            if (bl2) {
+                c_67966905.f_13674652 = c_67966905.f_58050122;
+                c_67966905.f_58050122 = -1;
+            }
+
+            if (c_67966905.f_13786645 > 0.01F) {
+                c_67966905.f_13786645 /= 2.0F;
+            } else {
+                c_67966905.f_13786645 = 0.0F;
+            }
+
+            bl3 = c_67966905.f_13674652 > this.ticks - 10;
         }
 
-        this.f_49385733[arm.ordinal()] = i;
-        this.f_55005691[arm.ordinal()] = f;
-        return bl4;
+        return bl3;
     }
 
     @Override
     public Entity getControllingPassenger() {
         List<Entity> list = this.getPassengers();
         return list.isEmpty() ? null : list.get(0);
+    }
+
+    protected BoatEntity.C_67966905 m_68253188(Arm arm) {
+        return this.f_83852625[arm.ordinal()];
+    }
+
+    public static class C_67966905 {
+        @Environment(EnvType.CLIENT)
+        private int f_13674652;
+        @Environment(EnvType.CLIENT)
+        private int f_58050122;
+        private float f_04816949;
+        private float f_13786645;
+
+        protected C_67966905() {
+        }
     }
 
     public enum Type {
