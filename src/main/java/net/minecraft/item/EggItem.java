@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.EggEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -21,7 +22,7 @@ public class EggItem extends Item {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_EGG_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
             EggEntity eggEntity = new EggEntity(world, playerEntity);
             eggEntity.thrown(playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);

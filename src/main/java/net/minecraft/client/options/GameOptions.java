@@ -277,6 +277,10 @@ public class GameOptions {
     }
 
     public void set(GameOptions.Option option, int i) {
+        if (option == GameOptions.Option.RENDER_DISTANCE) {
+            this.set(option, MathHelper.clamp(this.viewDistance + i, option.getMin(), option.getMax()));
+        }
+
         if (option == GameOptions.Option.MAIN_HAND) {
             this.mainArm = this.mainArm.opposite();
         }
@@ -1033,6 +1037,10 @@ public class GameOptions {
 
         public String getName() {
             return this.name;
+        }
+
+        public float getMin() {
+            return this.min;
         }
 
         public float getMax() {

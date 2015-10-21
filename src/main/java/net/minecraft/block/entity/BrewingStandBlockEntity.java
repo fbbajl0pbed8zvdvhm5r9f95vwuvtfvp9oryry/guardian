@@ -52,7 +52,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
     @Override
     public void tick() {
         if (this.fuel <= 0 && this.inventory[4] != null && this.inventory[4].getItem() == Items.BLAZE_POWDER) {
-            this.fuel = 30;
+            this.fuel = 20;
             this.inventory[4].size--;
             if (this.inventory[4].size <= 0) {
                 this.inventory[4] = null;

@@ -21,7 +21,7 @@ import net.minecraft.entity.Entities;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.ClientStatusC2SPacket;
-import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.ItemStat;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
@@ -288,7 +288,7 @@ public class StatsScreen extends Screen implements StatsListener {
 
             if (this.clickedIconId >= 0) {
                 this.click(this.clickedIconId);
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
         }
 

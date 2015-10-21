@@ -1,7 +1,9 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.BlockPos;
@@ -40,11 +42,14 @@ public class FrostWalkerEnchantment extends Enchantment {
             float f = 2 + i;
 
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
-                if (mutable.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f
-                    && world.getBlockState(mutable).getMaterial() == Material.WATER
-                    && world.canPlace(Blocks.FROSTED_ICE, mutable, false, Direction.DOWN, null, null)) {
-                    world.setBlockState(mutable, Blocks.FROSTED_ICE.defaultState());
-                    world.scheduleTick(mutable.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                if (mutable.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
+                    BlockState blockState = world.getBlockState(mutable);
+                    if (blockState.getMaterial() == Material.WATER
+                        && blockState.get(LiquidBlock.LEVEL) == 0
+                        && world.canPlace(Blocks.FROSTED_ICE, mutable, false, Direction.DOWN, null, null)) {
+                        world.setBlockState(mutable, Blocks.FROSTED_ICE.defaultState());
+                        world.scheduleTick(mutable.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                    }
                 }
             }
         }

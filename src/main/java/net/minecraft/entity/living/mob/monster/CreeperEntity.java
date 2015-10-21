@@ -24,8 +24,12 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CreeperEntity extends MonsterEntity {
     private static final DataAttribute<Integer> FUSE_SPEED = SyncedData.registerSerializer(CreeperEntity.class, DataSerializers.INTEGER);
@@ -122,7 +126,7 @@ public class CreeperEntity extends MonsterEntity {
 
             int i = this.getFuseDirection();
             if (i > 0 && this.fuse == 0) {
-                this.playSound("creeper.primed", 1.0F, 0.5F);
+                this.playSound(SoundEvents.ENTITY_CREEPER_PRIMED, 1.0F, 0.5F);
             }
 
             this.fuse += i;
@@ -140,13 +144,13 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.creeper.say";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_CREEPER_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.creeper.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_CREEPER_DEATH;
     }
 
     @Override
@@ -185,6 +189,11 @@ public class CreeperEntity extends MonsterEntity {
         return Items.GUNPOWDER;
     }
 
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.CREEPER;
+    }
+
     public int getFuseDirection() {
         return this.syncedData.get(FUSE_SPEED);
     }
@@ -202,7 +211,7 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
-            this.world.playSound(this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.ignite", 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+            this.world.playSound(this.x, this.y, this.z, SoundEvents.ITEM_FLINTANDSTEEL_USE, 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             playerEntity.swingArm(interactionHand);
             if (!this.world.isClient) {
                 this.setIgnited();

@@ -7,11 +7,11 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Map;
 import java.util.Set;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.texture.TextureUtil;
+import net.minecraft.client.resource.AssetIndex;
 import net.minecraft.client.resource.metadata.ResourceMetadataSection;
 import net.minecraft.client.resource.metadata.ResourceMetadataSerializerRegistry;
 import net.minecraft.resource.Identifier;
@@ -19,10 +19,10 @@ import net.minecraft.resource.Identifier;
 @Environment(EnvType.CLIENT)
 public class BuiltInResourcePack implements ResourcePack {
     public static final Set<String> NAMESPACES = ImmutableSet.of("minecraft", "realms");
-    private final Map<String, File> assets;
+    private final AssetIndex assets;
 
-    public BuiltInResourcePack(Map<String, File> map) {
-        this.assets = map;
+    public BuiltInResourcePack(AssetIndex assetIndex) {
+        this.assets = assetIndex;
     }
 
     @Override
@@ -41,7 +41,7 @@ public class BuiltInResourcePack implements ResourcePack {
     }
 
     public InputStream getAsset(Identifier identifier) throws FileNotFoundException {
-        File file = this.assets.get(identifier.toString());
+        File file = this.assets.getFile(identifier);
         return file != null && file.isFile() ? new FileInputStream(file) : null;
     }
 
@@ -51,7 +51,7 @@ public class BuiltInResourcePack implements ResourcePack {
 
     @Override
     public boolean hasResource(Identifier identifier) {
-        return this.openResource(identifier) != null || this.assets.containsKey(identifier.toString());
+        return this.openResource(identifier) != null || this.assets.hasFile(identifier);
     }
 
     @Override
@@ -62,7 +62,7 @@ public class BuiltInResourcePack implements ResourcePack {
     @Override
     public <T extends ResourceMetadataSection> T getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string) throws IOException {
         try {
-            InputStream inputStream = new FileInputStream(this.assets.get("pack.mcmeta"));
+            InputStream inputStream = new FileInputStream(this.assets.getFile(f_2792840));
             return CustomResourcePack.getMetadataSection(resourceMetadataSerializerRegistry, inputStream, string);
         } catch (RuntimeException runtimeException) {
             return null;

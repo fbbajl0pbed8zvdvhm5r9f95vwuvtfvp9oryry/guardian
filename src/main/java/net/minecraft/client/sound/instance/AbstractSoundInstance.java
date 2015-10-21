@@ -3,18 +3,23 @@ package net.minecraft.client.sound.instance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractSoundInstance implements SoundInstance {
-    protected final Identifier location;
+    protected Identifier location;
     protected float volume = 1.0F;
     protected float pitch = 1.0F;
     protected float x;
     protected float y;
     protected float z;
-    protected boolean looping = false;
-    protected int period = 0;
+    protected boolean looping;
+    protected int period;
     protected SoundInstance.Attenuation attenuation = SoundInstance.Attenuation.LINEAR;
+
+    protected AbstractSoundInstance(SoundEvent soundEvent) {
+        this(soundEvent.getLocation());
+    }
 
     protected AbstractSoundInstance(Identifier identifier) {
         this.location = identifier;

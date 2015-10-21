@@ -15,6 +15,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.LadderBlock;
 import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
@@ -58,6 +59,8 @@ import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -751,16 +754,16 @@ public abstract class LivingEntity extends Entity {
         }
 
         if (this.getHealth() <= 0.0F) {
-            String string = this.getDeathSound();
-            if (bl2 && string != null) {
-                this.playSound(string, this.getSoundVolume(), this.getSoundPitch());
+            SoundEvent soundEvent = this.getDeathSound();
+            if (bl2 && soundEvent != null) {
+                this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
             }
 
             this.die(damageSource);
         } else {
-            String string2 = this.getHurtSound();
-            if (bl2 && string2 != null) {
-                this.playSound(string2, this.getSoundVolume(), this.getSoundPitch());
+            SoundEvent soundEvent2 = this.getHurtSound();
+            if (bl2 && soundEvent2 != null) {
+                this.playSound(soundEvent2, this.getSoundVolume(), this.getSoundPitch());
             }
         }
 
@@ -784,7 +787,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     public void onBrokenItem(ItemStack itemStack) {
-        this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+        this.playSound(SoundEvents.ENTITY_ITEM_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
 
         for (int i = 0; i < 5; i++) {
             Vec3d vec3d = new Vec3d((this.random.nextFloat() - 0.5) * 0.1, Math.random() * 0.1 + 0.1, 0.0);
@@ -819,15 +822,20 @@ public abstract class LivingEntity extends Entity {
             }
 
             if (this.isGrownUp() && this.world.getGameRules().getBoolean("doMobLoot")) {
-                this.dropItems(this.playerHitTimer > 0, i);
-                this.dropEquipment(this.playerHitTimer > 0, i);
-                if (this.playerHitTimer > 0 && this.random.nextFloat() < 0.025F + i * 0.01F) {
-                    this.dropRareItem();
-                }
+                boolean bl = this.playerHitTimer > 0;
+                this.dropItemsFromLootTable(bl, i, damageSource);
             }
         }
 
         this.world.doEntityEvent(this, (byte)3);
+    }
+
+    protected void dropItemsFromLootTable(boolean bl, int i, DamageSource damageSource) {
+        this.dropItems(bl, i);
+        this.dropEquipment(bl, i);
+        if (bl && this.random.nextFloat() < 0.025F + i * 0.01F) {
+            this.dropRareItem();
+        }
     }
 
     protected void dropEquipment(boolean bl, int i) {
@@ -849,12 +857,16 @@ public abstract class LivingEntity extends Entity {
         }
     }
 
-    protected String getHurtSound() {
-        return "game.neutral.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_GENERIC_HURT;
     }
 
-    protected String getDeathSound() {
-        return "game.neutral.die";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_GENERIC_DEATH;
+    }
+
+    protected SoundEvent getFallSound(int i) {
+        return i > 4 ? SoundEvents.ENTITY_GENERIC_BIG_FALL : SoundEvents.ENTITY_GENERIC_SMALL_FALL;
     }
 
     protected void dropRareItem() {
@@ -907,14 +919,10 @@ public abstract class LivingEntity extends Entity {
             int l = MathHelper.floor(this.z);
             BlockState blockState = this.world.getBlockState(new BlockPos(j, k, l));
             if (blockState.getMaterial() != Material.AIR) {
-                Block.Sounds sounds = blockState.getBlock().sounds;
-                this.playSound(sounds.getStepping(), sounds.getVolume() * 0.5F, sounds.getPitch() * 0.75F);
+                BlockSounds blockSounds = blockState.getBlock().getSounds();
+                this.playSound(blockSounds.getFalling(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
             }
         }
-    }
-
-    protected String getFallSound(int i) {
-        return i > 4 ? "game.neutral.hurt.fall.big" : "game.neutral.hurt.fall.small";
     }
 
     @Environment(EnvType.CLIENT)
@@ -1044,22 +1052,22 @@ public abstract class LivingEntity extends Entity {
             this.invulnerableTimer = this.invulnerableTicks;
             this.damagedTimer = this.damagedTime = 10;
             this.damagedSwingDir = 0.0F;
-            String string = this.getHurtSound();
-            if (string != null) {
-                this.playSound(this.getHurtSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            SoundEvent soundEvent = this.getHurtSound();
+            if (soundEvent != null) {
+                this.playSound(soundEvent, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
             this.takeDamage(DamageSource.GENERIC, 0.0F);
         } else if (b == 3) {
-            String string2 = this.getDeathSound();
-            if (string2 != null) {
-                this.playSound(this.getDeathSound(), this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            SoundEvent soundEvent2 = this.getDeathSound();
+            if (soundEvent2 != null) {
+                this.playSound(soundEvent2, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
             this.setHealth(0.0F);
             this.die(DamageSource.GENERIC);
         } else if (b == 30) {
-            this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
         } else if (b != 29) {
             super.doEvent(b);
         }
@@ -1889,7 +1897,7 @@ public abstract class LivingEntity extends Entity {
     protected void addItemUseParticles(ItemStack itemStack, int i) {
         if (itemStack != null && this.isUsingItem()) {
             if (itemStack.getUseAction() == UseAction.DRINK) {
-                this.playSound("random.drink", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.playSound(SoundEvents.ENTITY_GENERIC_DRINK, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (itemStack.getUseAction() == UseAction.EAT) {
@@ -1923,7 +1931,9 @@ public abstract class LivingEntity extends Entity {
                     }
                 }
 
-                this.playSound("random.eat", 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound(
+                    SoundEvents.ENTITY_GENERIC_EAT, 0.5F + 0.5F * this.random.nextInt(2), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F
+                );
             }
         }
     }

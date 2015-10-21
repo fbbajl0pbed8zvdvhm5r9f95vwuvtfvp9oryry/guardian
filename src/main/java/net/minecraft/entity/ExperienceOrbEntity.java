@@ -9,6 +9,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -78,7 +79,7 @@ public class ExperienceOrbEntity extends Entity {
             this.velocityY = 0.2F;
             this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
             this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-            this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
+            this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
         }
 
         this.pushAwayFrom(this.x, (this.getShape().minY + this.getShape().maxY) / 2.0, this.z);
@@ -177,7 +178,8 @@ public class ExperienceOrbEntity extends Entity {
         if (!this.world.isClient) {
             if (this.pickupDelay == 0 && playerEntity.xpCooldown == 0) {
                 playerEntity.xpCooldown = 2;
-                this.world.playSound((Entity)playerEntity, "random.orb", 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                this.world
+                    .playSound((Entity)playerEntity, SoundEvents.f_8169994, 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
                 playerEntity.sendPickup(this, 1);
                 ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
                 if (itemStack != null && itemStack.isDamaged()) {

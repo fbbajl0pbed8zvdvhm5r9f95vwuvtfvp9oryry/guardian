@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob.monster.boss.dragon;
 
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
+import net.minecraft.sound.SoundEvents;
 
 public class SittingAttackingPhase extends SittingPhase {
     private int sittingTime;
@@ -13,7 +14,15 @@ public class SittingAttackingPhase extends SittingPhase {
     public void clientTick() {
         this.dragon
             .world
-            .playSound(this.dragon.x, this.dragon.y, this.dragon.z, "mob.enderdragon.growl", 2.5F, 0.8F + this.dragon.getRandom().nextFloat() * 0.3F, false);
+            .playSound(
+                this.dragon.x,
+                this.dragon.y,
+                this.dragon.z,
+                SoundEvents.ENTITY_ENDERDRAGON_GROWL,
+                2.5F,
+                0.8F + this.dragon.getRandom().nextFloat() * 0.3F,
+                false
+            );
     }
 
     @Override

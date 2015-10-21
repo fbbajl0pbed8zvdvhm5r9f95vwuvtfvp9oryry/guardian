@@ -12,8 +12,6 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class DragonFireballEntity extends ProjectileEntity {
-    public static float f_4299128 = 4.0F;
-
     public DragonFireballEntity(World world) {
         super(world);
         this.setSize(0.3125F, 0.3125F);
@@ -32,7 +30,7 @@ public class DragonFireballEntity extends ProjectileEntity {
     @Override
     protected void onHit(HitResult hitResult) {
         if (!this.world.isClient) {
-            List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(f_4299128, f_4299128 / 2.0F, f_4299128));
+            List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
             AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
             areaEffectCloudEntity.setOwner(this.shooter);
             areaEffectCloudEntity.setParticleType(ParticleType.DRAGON_BREATH);
@@ -43,7 +41,7 @@ public class DragonFireballEntity extends ProjectileEntity {
             if (!list.isEmpty()) {
                 for (LivingEntity livingEntity : list) {
                     double d = this.squaredDistanceTo(livingEntity);
-                    if (d < f_4299128 * f_4299128) {
+                    if (d < 16.0) {
                         areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
                         break;
                     }

@@ -101,7 +101,7 @@ public class AnvilBlock extends FallingBlock {
 
     @Override
     public void onTickFallingBlockEntity(World world, BlockPos blockPos) {
-        world.doEvent(1022, blockPos, 0);
+        world.doEvent(1031, blockPos, 0);
     }
 
     @Environment(EnvType.CLIENT)

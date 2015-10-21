@@ -54,6 +54,8 @@ import net.minecraft.client.options.ServerList;
 import net.minecraft.client.options.ServerListEntry;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.instance.GuardianAttackSoundInstance;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
+import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.villager.trade.ClientTrader;
 import net.minecraft.entity.AreaEffectCloudEntity;
@@ -142,6 +144,7 @@ import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
@@ -200,12 +203,14 @@ import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.potion.Potion;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
+import net.minecraft.resource.Identifier;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
@@ -716,7 +721,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
     }
 
-    public void sendPacket(Packet packet) {
+    public void sendPacket(Packet<?> packet) {
         this.connection.send(packet);
     }
 
@@ -731,9 +736,16 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
         if (entity != null) {
             if (entity instanceof ExperienceOrbEntity) {
-                this.world.playSound((Entity)entity, "random.orb", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world
+                    .playSound(
+                        (Entity)entity,
+                        SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
+                        0.2F,
+                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F
+                    );
             } else {
-                this.world.playSound((Entity)entity, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.world
+                    .playSound((Entity)entity, SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
             }
 
             this.minecraft.particleManager.add(new EntityPickupParticle(this.world, entity, livingEntity, 0.5F));
@@ -1186,14 +1198,17 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     .addMessage(new TranslatableText("demo.help.inventory", GameOptions.getKeyName(gameOptions.inventoryKey.getKeyCode())));
             }
         } else if (i == 6) {
-            this.world.playSound(playerEntity.x, playerEntity.y + playerEntity.getEyeHeight(), playerEntity.z, "random.successful_hit", 0.18F, 0.45F, false);
+            this.world
+                .playSound(
+                    playerEntity.x, playerEntity.y + playerEntity.getEyeHeight(), playerEntity.z, SoundEvents.ENTITY_ARROW_HIT_PLAYER, 0.18F, 0.45F, false
+                );
         } else if (i == 7) {
             this.world.setRain(f);
         } else if (i == 8) {
             this.world.setThunder(f);
         } else if (i == 10) {
             this.world.addParticle(ParticleType.MOB_APPEARANCE, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
-            this.world.playSound(playerEntity.x, playerEntity.y, playerEntity.z, "mob.guardian.curse", 1.0F, 1.0F, false);
+            this.world.playSound(playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 1.0F, 1.0F, false);
         }
     }
 
@@ -1420,6 +1435,26 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                 soundEventS2CPacket.getVolume(),
                 soundEventS2CPacket.getPitch(),
                 false
+            );
+    }
+
+    @Override
+    public void handleCustomSoundEvent(CustomSoundEventS2CPacket customSoundEventS2CPacket) {
+        PacketUtils.ensureOnSameThread(customSoundEventS2CPacket, this, this.minecraft);
+        this.minecraft
+            .getSoundManager()
+            .play(
+                new SimpleSoundInstance(
+                    new Identifier(customSoundEventS2CPacket.getSound()),
+                    customSoundEventS2CPacket.getVolume(),
+                    customSoundEventS2CPacket.getPitch(),
+                    false,
+                    0,
+                    SoundInstance.Attenuation.LINEAR,
+                    (float)customSoundEventS2CPacket.getX(),
+                    (float)customSoundEventS2CPacket.getY(),
+                    (float)customSoundEventS2CPacket.getZ()
+                )
             );
     }
 

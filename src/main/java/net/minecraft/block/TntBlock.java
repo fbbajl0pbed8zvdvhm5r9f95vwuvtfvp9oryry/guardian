@@ -12,6 +12,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -63,7 +64,7 @@ public class TntBlock extends Block {
             if (blockState.get(EXPLODE)) {
                 PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, livingEntity);
                 world.addEntity(primedTntEntity);
-                world.playSound(primedTntEntity, "game.tnt.primed", 1.0F, 1.0F);
+                world.playSound(primedTntEntity, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
             }
         }
     }

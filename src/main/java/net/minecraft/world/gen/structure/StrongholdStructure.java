@@ -14,7 +14,7 @@ import net.minecraft.world.biome.Biome;
 public class StrongholdStructure extends StructureFeature {
     private List<Biome> validBiomes;
     private boolean positionsFound;
-    private ChunkPos[] positions = new ChunkPos[3];
+    private ChunkPos[] positions = new ChunkPos[128];
     private double distance = 32.0;
     private int spread = 3;
 
@@ -54,22 +54,24 @@ public class StrongholdStructure extends StructureFeature {
             random.setSeed(this.world.getSeed());
             double d = random.nextDouble() * Math.PI * 2.0;
             int k = 1;
+            int l = 0;
 
-            for (int l = 0; l < this.positions.length; l++) {
+            for (int m = 0; m < this.positions.length; m++) {
                 double e = (1.25 * k + random.nextDouble()) * (this.distance * k);
-                int m = (int)Math.round(Math.cos(d) * e);
-                int n = (int)Math.round(Math.sin(d) * e);
-                BlockPos blockPos = this.world.getBiomeSource().findBiome((m << 4) + 8, (n << 4) + 8, 112, this.validBiomes, random);
+                int n = (int)Math.round(Math.cos(d) * e);
+                int o = (int)Math.round(Math.sin(d) * e);
+                BlockPos blockPos = this.world.getBiomeSource().findBiome((n << 4) + 8, (o << 4) + 8, 112, this.validBiomes, random);
                 if (blockPos != null) {
-                    m = blockPos.getX() >> 4;
-                    n = blockPos.getZ() >> 4;
+                    n = blockPos.getX() >> 4;
+                    o = blockPos.getZ() >> 4;
                 }
 
-                this.positions[l] = new ChunkPos(m, n);
+                this.positions[m] = new ChunkPos(n, o);
                 d += (Math.PI * 2) * k / this.spread;
-                if (l == this.spread) {
-                    k += 2 + random.nextInt(5);
-                    this.spread = this.spread + 1 + random.nextInt(2);
+                if (++l == this.spread) {
+                    k++;
+                    l = 0;
+                    this.spread = this.spread + this.spread + random.nextInt(this.spread);
                 }
             }
 

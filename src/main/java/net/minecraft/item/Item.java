@@ -40,6 +40,7 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -818,18 +819,18 @@ public class Item {
         register(446, "jungle_boat", new BoatItem(BoatEntity.Type.JUNGLE));
         register(447, "acacia_boat", new BoatItem(BoatEntity.Type.ACACIA));
         register(448, "dark_oak_boat", new BoatItem(BoatEntity.Type.DARK_OAK));
-        register(2256, "record_13", new MusicDiscItem("13").setKey("record"));
-        register(2257, "record_cat", new MusicDiscItem("cat").setKey("record"));
-        register(2258, "record_blocks", new MusicDiscItem("blocks").setKey("record"));
-        register(2259, "record_chirp", new MusicDiscItem("chirp").setKey("record"));
-        register(2260, "record_far", new MusicDiscItem("far").setKey("record"));
-        register(2261, "record_mall", new MusicDiscItem("mall").setKey("record"));
-        register(2262, "record_mellohi", new MusicDiscItem("mellohi").setKey("record"));
-        register(2263, "record_stal", new MusicDiscItem("stal").setKey("record"));
-        register(2264, "record_strad", new MusicDiscItem("strad").setKey("record"));
-        register(2265, "record_ward", new MusicDiscItem("ward").setKey("record"));
-        register(2266, "record_11", new MusicDiscItem("11").setKey("record"));
-        register(2267, "record_wait", new MusicDiscItem("wait").setKey("record"));
+        register(2256, "record_13", new MusicDiscItem("13", SoundEvents.RECORD_13).setKey("record"));
+        register(2257, "record_cat", new MusicDiscItem("cat", SoundEvents.RECORD_CAT).setKey("record"));
+        register(2258, "record_blocks", new MusicDiscItem("blocks", SoundEvents.RECORD_BLOCKS).setKey("record"));
+        register(2259, "record_chirp", new MusicDiscItem("chirp", SoundEvents.RECORD_CHIRP).setKey("record"));
+        register(2260, "record_far", new MusicDiscItem("far", SoundEvents.RECORD_FAR).setKey("record"));
+        register(2261, "record_mall", new MusicDiscItem("mall", SoundEvents.RECORD_MALL).setKey("record"));
+        register(2262, "record_mellohi", new MusicDiscItem("mellohi", SoundEvents.RECORD_MELLOHI).setKey("record"));
+        register(2263, "record_stal", new MusicDiscItem("stal", SoundEvents.RECORD_STAL).setKey("record"));
+        register(2264, "record_strad", new MusicDiscItem("strad", SoundEvents.RECORD_STRAD).setKey("record"));
+        register(2265, "record_ward", new MusicDiscItem("ward", SoundEvents.RECORD_WARD).setKey("record"));
+        register(2266, "record_11", new MusicDiscItem("11", SoundEvents.RECORD_11).setKey("record"));
+        register(2267, "record_wait", new MusicDiscItem("wait", SoundEvents.RECORD_WAIT).setKey("record"));
     }
 
     private static void register(Block block) {

@@ -16,9 +16,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     public SnowGolemEntity(World world) {
@@ -86,6 +89,11 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     }
 
     @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.SNOWMAN;
+    }
+
+    @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
         SnowballEntity snowballEntity = new SnowballEntity(this.world, this);
         double d = livingEntity.y + livingEntity.getEyeHeight() - 1.1F;
@@ -94,7 +102,7 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         double h = livingEntity.z - this.z;
         float i = MathHelper.sqrt(e * e + h * h) * 0.2F;
         snowballEntity.dispense(e, g + i, h, 1.6F, 12.0F);
-        this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.playSound(SoundEvents.ENTITY_SNOWMAN_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.world.addEntity(snowballEntity);
     }
 

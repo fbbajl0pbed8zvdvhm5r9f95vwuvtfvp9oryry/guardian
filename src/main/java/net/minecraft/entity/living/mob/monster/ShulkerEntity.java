@@ -29,12 +29,15 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ShulkerEntity extends GolemEntity implements Monster {
     private static final UUID ARMOR_BONUS_UUID = UUID.fromString("7E0292F2-9434-48D5-A29F-9583AF7DF27F");
@@ -265,7 +268,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                 }
 
                 if (bl) {
-                    this.playSound("mob.endermen.portal", 1.0F, 1.0F);
+                    this.playSound(SoundEvents.ENTITY_SHULKER_TELEPORT, 1.0F, 1.0F);
                     this.syncedData.set(POSITION, Optional.of(blockPos2));
                     this.syncedData.set(PEEK_DELAY, (byte)0);
                     this.setAttackTarget(null);
@@ -400,6 +403,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     public void push(Entity entity) {
     }
 
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.SHULKER;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean isAttachedToBlock() {
         return this.prevAttachedBlock != null && this.getShulkerPos() != null;
@@ -479,7 +487,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
                         );
                         ShulkerEntity.this.world.addEntity(shulkerBulletEntity);
                         ShulkerEntity.this.playSound(
-                            "mob.ghast.fireball", 2.0F, (ShulkerEntity.this.random.nextFloat() - ShulkerEntity.this.random.nextFloat()) * 0.2F + 1.0F
+                            SoundEvents.ENTITY_SHULKER_SHOOT,
+                            2.0F,
+                            (ShulkerEntity.this.random.nextFloat() - ShulkerEntity.this.random.nextFloat()) * 0.2F + 1.0F
                         );
                     }
                 } else {

@@ -1,10 +1,11 @@
 package net.minecraft.network.packet.s2c.play;
 
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.network.handler.ClientPlayPacketHandler;
-import net.minecraft.network.ChunkByteBuf;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.world.chunk.WorldChunk;
@@ -26,7 +27,7 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
         this.full = bl;
         boolean bl2 = !worldChunk.getWorld().dimension.hasNoSky();
         this.data = new byte[findBufferSize(worldChunk, bl, bl2, i)];
-        this.sections = writeChunkData(new PacketByteBuf(new ChunkByteBuf(this.data)), worldChunk, bl, bl2, i);
+        this.sections = writeChunkData(new PacketByteBuf(this.getWriteBuffer()), worldChunk, bl, bl2, i);
     }
 
     @Override
@@ -60,10 +61,13 @@ public class WorldChunkS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Environment(EnvType.CLIENT)
     public PacketByteBuf getReadBuffer() {
-        PacketByteBuf packetByteBuf = new PacketByteBuf(new ChunkByteBuf(this.data));
-        packetByteBuf.readerIndex(0);
-        packetByteBuf.writerIndex(this.data.length);
-        return packetByteBuf;
+        return new PacketByteBuf(Unpooled.wrappedBuffer(this.data));
+    }
+
+    private ByteBuf getWriteBuffer() {
+        ByteBuf byteBuf = Unpooled.wrappedBuffer(this.data);
+        byteBuf.writerIndex(0);
+        return byteBuf;
     }
 
     public static int writeChunkData(PacketByteBuf packetByteBuf, WorldChunk worldChunk, boolean bl, boolean bl2, int i) {

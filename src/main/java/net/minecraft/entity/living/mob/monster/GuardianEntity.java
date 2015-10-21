@@ -34,13 +34,17 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GuardianEntity extends MonsterEntity {
     private static final DataAttribute<Byte> SPIKES_RETRACTED = SyncedData.registerSerializer(GuardianEntity.class, DataSerializers.BYTE);
@@ -208,29 +212,29 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        if (!this.isInWater()) {
-            return "mob.guardian.land.idle";
+    protected SoundEvent getAmbientSound() {
+        if (this.isElder()) {
+            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT : SoundEvents.ENTITY_ELDER_GUARDIAN_AMBIENT_LAND;
         } else {
-            return this.isElder() ? "mob.guardian.elder.idle" : "mob.guardian.idle";
+            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_GUARDIAN_AMBIENT_LAND;
         }
     }
 
     @Override
-    protected String getHurtSound() {
-        if (!this.isInWater()) {
-            return "mob.guardian.land.hit";
+    protected SoundEvent getHurtSound() {
+        if (this.isElder()) {
+            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_HURT : SoundEvents.ENTITY_ELDER_GUARDIAN_HURT_LAND;
         } else {
-            return this.isElder() ? "mob.guardian.elder.hit" : "mob.guardian.hit";
+            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_HURT : SoundEvents.ENTITY_GUARDIAN_HURT_LAND;
         }
     }
 
     @Override
-    protected String getDeathSound() {
-        if (!this.isInWater()) {
-            return "mob.guardian.land.death";
+    protected SoundEvent getDeathSound() {
+        if (this.isElder()) {
+            return this.isInWater() ? SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH : SoundEvents.ENTITY_ELDER_GUARDIAN_DEATH_LAND;
         } else {
-            return this.isElder() ? "mob.guardian.elder.death" : "mob.guardian.death";
+            return this.isInWater() ? SoundEvents.ENTITY_GUARDIAN_DEATH : SoundEvents.ENTITY_GUARDIAN_DEATH_LAND;
         }
     }
 
@@ -258,7 +262,7 @@ public class GuardianEntity extends MonsterEntity {
             if (!this.isInWater()) {
                 this.spikesExtensionRate = 2.0F;
                 if (this.velocityY > 0.0 && this.flopping && !this.isSilent()) {
-                    this.world.playSound(this.x, this.y, this.z, "mob.guardian.flop", 1.0F, 1.0F, false);
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_GUARDIAN_FLOP, 1.0F, 1.0F, false);
                 }
 
                 this.flopping = this.velocityY < 0.0 && this.world.isSolidBlockingCube(new BlockPos(this).down(), false);
@@ -408,6 +412,11 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
+    protected Identifier getDefaultLootTable() {
+        return this.isElder() ? BuiltInLootTables.ELDER_GUARDIAN : BuiltInLootTables.GUARDIAN;
+    }
+
+    @Override
     protected void dropRareItem() {
         ItemStack itemStack = WeightedPicker.pick(this.random, FishingBobberEntity.getFishLoot()).getItem(this.random);
         this.dropItem(itemStack, 1.0F);
@@ -434,7 +443,7 @@ public class GuardianEntity extends MonsterEntity {
             LivingEntity livingEntity = (LivingEntity)damageSource.getSource();
             if (!damageSource.isExplosive()) {
                 livingEntity.takeDamage(DamageSource.thorns(this), 2.0F);
-                livingEntity.playSound("damage.thorns", 0.5F, 1.0F);
+                livingEntity.playSound(SoundEvents.ENTITY_GUARDIAN_THORNS, 0.5F, 1.0F);
             }
         }
 

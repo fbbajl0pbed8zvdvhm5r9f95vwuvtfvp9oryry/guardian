@@ -17,6 +17,9 @@ import net.minecraft.entity.projectile.FireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -24,6 +27,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class GhastEntity extends FlyingMobEntity implements Monster {
     private static final DataAttribute<Boolean> CHARGING = SyncedData.registerSerializer(GhastEntity.class, DataSerializers.BOOLEAN);
@@ -93,23 +97,28 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.ghast.moan";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_GHAST_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.ghast.scream";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_GHAST_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.ghast.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_GHAST_DEATH;
     }
 
     @Override
     protected Item getDropItem() {
         return Items.GUNPOWDER;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.GHAST;
     }
 
     @Override
@@ -305,7 +314,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                 World world = this.ghast.world;
                 this.chargeTicks++;
                 if (this.chargeTicks == 10) {
-                    world.doEvent(null, 1007, new BlockPos(this.ghast), 0);
+                    world.doEvent(null, 1015, new BlockPos(this.ghast), 0);
                 }
 
                 if (this.chargeTicks == 20) {
@@ -314,7 +323,7 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
                     double f = livingEntity.x - (this.ghast.x + vec3d.x * e);
                     double g = livingEntity.getShape().minY + livingEntity.height / 2.0F - (0.5 + this.ghast.y + this.ghast.height / 2.0F);
                     double h = livingEntity.z - (this.ghast.z + vec3d.z * e);
-                    world.doEvent(null, 1008, new BlockPos(this.ghast), 0);
+                    world.doEvent(null, 1016, new BlockPos(this.ghast), 0);
                     FireballEntity fireballEntity = new FireballEntity(world, this.ghast, f, g, h);
                     fireballEntity.explosionPower = this.ghast.getFireballStrength();
                     fireballEntity.x = this.ghast.x + vec3d.x * e;

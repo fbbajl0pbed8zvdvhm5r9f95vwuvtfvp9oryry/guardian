@@ -33,8 +33,11 @@ public class DeadBushBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.SAND || block == Blocks.HARDENED_CLAY || block == Blocks.STAINED_HARDENED_CLAY || block == Blocks.DIRT;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.SAND
+            || blockState.getBlock() == Blocks.HARDENED_CLAY
+            || blockState.getBlock() == Blocks.STAINED_HARDENED_CLAY
+            || blockState.getBlock() == Blocks.DIRT;
     }
 
     @Override

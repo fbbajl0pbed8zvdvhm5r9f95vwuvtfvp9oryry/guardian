@@ -10,7 +10,7 @@ import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
-import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -134,13 +134,7 @@ public class SoundsScreen extends Screen {
         @Override
         public void mouseReleased(int i, int j) {
             if (this.dragging) {
-                if (this.soundCatergory == SoundCategory.MASTER) {
-                    float f = 1.0F;
-                } else {
-                    SoundsScreen.this.options.getSoundCategoryVolume(this.soundCatergory);
-                }
-
-                SoundsScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
+                SoundsScreen.this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
             }
 
             this.dragging = false;

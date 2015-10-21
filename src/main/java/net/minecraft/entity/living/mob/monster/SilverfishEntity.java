@@ -17,9 +17,13 @@ import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SilverfishEntity extends MonsterEntity {
     private SilverfishEntity.WakeUpFriendsGoal wakeUpFriendsGoal;
@@ -63,18 +67,23 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.silverfish.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_SILVERFISH_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.silverfish.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_SILVERFISH_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.silverfish.kill";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_SILVERFISH_DEATH;
+    }
+
+    @Override
+    protected void playStepSound(BlockPos blockPos, Block block) {
+        this.playSound(SoundEvents.ENTITY_SILVERFISH_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -91,13 +100,13 @@ public class SilverfishEntity extends MonsterEntity {
     }
 
     @Override
-    protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.silverfish.step", 0.15F, 1.0F);
+    protected Item getDropItem() {
+        return null;
     }
 
     @Override
-    protected Item getDropItem() {
-        return null;
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.SILVERFISH;
     }
 
     @Override

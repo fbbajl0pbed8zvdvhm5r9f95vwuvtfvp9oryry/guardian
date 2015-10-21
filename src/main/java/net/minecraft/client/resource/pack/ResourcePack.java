@@ -12,6 +12,8 @@ import net.minecraft.resource.Identifier;
 
 @Environment(EnvType.CLIENT)
 public interface ResourcePack {
+    Identifier f_2792840 = new Identifier("pack.mcmeta");
+
     InputStream getResource(Identifier identifier) throws IOException;
 
     boolean hasResource(Identifier identifier);

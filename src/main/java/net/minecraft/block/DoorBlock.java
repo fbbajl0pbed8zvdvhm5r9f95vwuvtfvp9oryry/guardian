@@ -87,6 +87,14 @@ public class DoorBlock extends Block {
         return false;
     }
 
+    private int getClosingSound() {
+        return this.material == Material.IRON ? 1011 : 1012;
+    }
+
+    private int getOpeningSound() {
+        return this.material == Material.IRON ? 1005 : 1006;
+    }
+
     @Override
     public boolean use(
         World world,
@@ -113,7 +121,7 @@ public class DoorBlock extends Block {
         blockState = blockState2.next(OPEN);
         world.setBlockState(blockPos2, blockState, 10);
         world.notifyRegionChanged(blockPos2, blockPos);
-        world.doEvent(playerEntity, blockState.get(OPEN) ? 1003 : 1006, blockPos, 0);
+        world.doEvent(playerEntity, blockState.get(OPEN) ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
         return true;
     }
 
@@ -125,7 +133,7 @@ public class DoorBlock extends Block {
             if (blockState2.getBlock() == this && blockState2.get(OPEN) != bl) {
                 world.setBlockState(blockPos2, blockState2.set(OPEN, bl), 10);
                 world.notifyRegionChanged(blockPos2, blockPos);
-                world.doEvent(null, bl ? 1003 : 1006, blockPos, 0);
+                world.doEvent(null, bl ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
             }
         }
     }
@@ -168,7 +176,7 @@ public class DoorBlock extends Block {
                     if (bl2 != blockState.get(OPEN)) {
                         world.setBlockState(blockPos, blockState.set(OPEN, bl2), 2);
                         world.notifyRegionChanged(blockPos, blockPos);
-                        world.doEvent(null, bl2 ? 1003 : 1006, blockPos, 0);
+                        world.doEvent(null, bl2 ? this.getOpeningSound() : this.getClosingSound(), blockPos, 0);
                     }
                 }
             }

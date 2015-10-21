@@ -10,6 +10,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -42,13 +44,13 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    protected String getSwimSound() {
-        return "game.hostile.swim";
+    protected SoundEvent getSwimSound() {
+        return SoundEvents.ENTITY_HOSTILE_SWIM;
     }
 
     @Override
-    protected String getSplashSound() {
-        return "game.hostile.swim.splash";
+    protected SoundEvent getSplashSound() {
+        return SoundEvents.ENTITY_HOSTILE_SPLASH;
     }
 
     @Override
@@ -57,18 +59,18 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
     }
 
     @Override
-    protected String getHurtSound() {
-        return "game.hostile.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_HOSTILE_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "game.hostile.die";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_HOSTILE_DEATH;
     }
 
     @Override
-    protected String getFallSound(int i) {
-        return i > 4 ? "game.hostile.hurt.fall.big" : "game.hostile.hurt.fall.small";
+    protected SoundEvent getFallSound(int i) {
+        return i > 4 ? SoundEvents.ENTITY_HOSTILE_BIG_FALL : SoundEvents.ENTITY_HOSTILE_SMALL_FALL;
     }
 
     @Override

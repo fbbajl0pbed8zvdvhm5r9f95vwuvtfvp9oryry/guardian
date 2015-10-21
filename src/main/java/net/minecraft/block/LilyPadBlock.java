@@ -51,8 +51,8 @@ public class LilyPadBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.WATER;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.WATER || blockState.getMaterial() == Material.ICE;
     }
 
     @Override

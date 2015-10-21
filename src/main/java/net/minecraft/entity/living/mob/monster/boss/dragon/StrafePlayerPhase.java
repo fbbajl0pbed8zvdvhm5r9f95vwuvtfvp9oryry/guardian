@@ -65,7 +65,7 @@ public class StrafePlayerPhase extends AbstractEnderDragonPhaseInstance {
                         double r = this.attackTarget.x - o;
                         double s = this.attackTarget.y + this.attackTarget.height / 2.0F - (p + this.dragon.head.height / 2.0F);
                         double t = this.attackTarget.z - q;
-                        this.dragon.world.doEvent(null, 1008, new BlockPos(this.dragon), 0);
+                        this.dragon.world.doEvent(null, 1017, new BlockPos(this.dragon), 0);
                         DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.dragon.world, this.dragon, r, s, t);
                         dragonFireballEntity.x = o;
                         dragonFireballEntity.y = p;

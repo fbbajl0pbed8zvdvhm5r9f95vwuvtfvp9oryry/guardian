@@ -9,6 +9,7 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -85,7 +86,7 @@ public class FireworksEntity extends Entity {
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
         if (this.age == 0 && !this.isSilent()) {
-            this.world.playSound(this, "fireworks.launch", 3.0F, 1.0F);
+            this.world.playSound(this, SoundEvents.ENTITY_FIREWORK_LAUNCH, 3.0F, 1.0F);
         }
 
         this.age++;

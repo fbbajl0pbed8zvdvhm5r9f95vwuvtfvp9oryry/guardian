@@ -15,6 +15,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
@@ -86,7 +87,7 @@ public class ItemEntity extends Entity {
                     this.velocityY = 0.2F;
                     this.velocityX = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
                     this.velocityZ = (this.random.nextFloat() - this.random.nextFloat()) * 0.2F;
-                    this.playSound("random.fizz", 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
+                    this.playSound(SoundEvents.ENTITY_GENERIC_BURN, 0.4F, 2.0F + this.random.nextFloat() * 0.4F);
                 }
 
                 if (!this.world.isClient) {
@@ -302,7 +303,13 @@ public class ItemEntity extends Entity {
                 }
 
                 if (!this.isSilent()) {
-                    this.world.playSound((Entity)playerEntity, "random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                    this.world
+                        .playSound(
+                            (Entity)playerEntity,
+                            SoundEvents.ENTITY_ITEM_PICKUP,
+                            0.2F,
+                            ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F
+                        );
                 }
 
                 playerEntity.sendPickup(this, i);

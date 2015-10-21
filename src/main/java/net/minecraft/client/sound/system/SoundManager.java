@@ -16,7 +16,6 @@ import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.resource.Resource;
 import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
-import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.SoundContainer;
 import net.minecraft.client.sound.SoundList;
@@ -25,6 +24,7 @@ import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -50,7 +50,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             return null;
         }
     };
-    public static final Sound MISSING_SOUND = new Sound(new Identifier("meta:missing_sound"), 0.0, 0.0, false);
+    public static final SoundEvent MISSING_SOUND = new SoundEvent(new Identifier("meta:missing_sound"), false);
     private final SoundRegistry registry = new SoundRegistry();
     private final SoundEngine engine;
     private final ResourceManager resourceManager;
@@ -62,7 +62,6 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
     @Override
     public void reload(ResourceManager resourceManager) {
-        this.engine.reload();
         this.registry.clear();
 
         for (String string : resourceManager.getNamespaces()) {
@@ -81,6 +80,8 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             } catch (IOException var11) {
             }
         }
+
+        this.engine.reload();
     }
 
     protected Map<String, SoundList> loadContainers(InputStream inputStream) {
@@ -109,29 +110,18 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             String string = sound.getName();
             Identifier identifier2 = new Identifier(string);
             final String string2 = string.contains(":") ? identifier2.getNamespace() : identifier.getNamespace();
-            SoundContainer<Sound> soundContainer;
+            SoundContainer<SoundEvent> soundContainer;
             switch (sound.getType()) {
                 case FILE:
                     Identifier identifier3 = new Identifier(string2, "sounds/" + identifier2.getPath() + ".ogg");
-                    Resource resource = null;
-
-                    try {
-                        resource = this.resourceManager.getResource(identifier3);
-                        resource.asStream();
-                    } catch (FileNotFoundException fileNotFoundException) {
-                        LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier3, identifier);
+                    if (!this.load(identifier, identifier3)) {
                         continue;
-                    } catch (IOException iOException) {
-                        LOGGER.warn("Could not load sound file " + identifier3 + ", cannot add it to event " + identifier, iOException);
-                        continue;
-                    } finally {
-                        IOUtils.closeQuietly(resource);
                     }
 
-                    soundContainer = new FileSoundContainer(new Sound(identifier3, sound.getPitch(), sound.getVolume(), sound.isStream()), sound.getWeight());
+                    soundContainer = new FileSoundContainer(new SoundEvent(identifier3, sound.isStream()), sound.getWeight());
                     break;
                 case EVENT:
-                    soundContainer = new SoundContainer<Sound>() {
+                    soundContainer = new SoundContainer<SoundEvent>() {
                         final Identifier id = new Identifier(string2, sound.getName());
 
                         @Override
@@ -140,18 +130,37 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                             return soundPool == null ? 0 : soundPool.getWeight();
                         }
 
-                        public Sound get() {
+                        public SoundEvent get() {
                             SoundPool soundPool = SoundManager.this.registry.get(this.id);
                             return soundPool == null ? SoundManager.MISSING_SOUND : soundPool.get();
                         }
                     };
                     break;
                 default:
-                    throw new IllegalStateException("IN YOU FACE");
+                    throw new IllegalStateException("Unknown SoundEventRegistration type: " + sound.getType());
             }
 
             soundPool2.add(soundContainer);
         }
+    }
+
+    private boolean load(Identifier identifier, Identifier identifier2) {
+        Resource resource = null;
+
+        try {
+            resource = this.resourceManager.getResource(identifier2);
+            resource.asStream();
+        } catch (FileNotFoundException fileNotFoundException) {
+            LOGGER.warn("File {} does not exist, cannot add it to event {}", identifier2, identifier);
+            return false;
+        } catch (IOException iOException) {
+            LOGGER.warn("Could not load sound file " + identifier2 + ", cannot add it to event " + identifier, iOException);
+            return false;
+        } finally {
+            IOUtils.closeQuietly(resource);
+        }
+
+        return true;
     }
 
     public SoundPool get(Identifier identifier) {

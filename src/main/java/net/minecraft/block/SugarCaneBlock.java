@@ -66,8 +66,11 @@ public class SugarCaneBlock extends Block {
             return false;
         }
 
+        BlockPos blockPos2 = blockPos.down();
+
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (world.getBlockState(blockPos.offset(direction).down()).getMaterial() == Material.WATER) {
+            BlockState blockState = world.getBlockState(blockPos2.offset(direction));
+            if (blockState.getMaterial() == Material.WATER || blockState.getBlock() == Blocks.FROSTED_ICE) {
                 return true;
             }
         }

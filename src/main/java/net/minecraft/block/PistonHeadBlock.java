@@ -5,6 +5,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -38,7 +39,7 @@ public class PistonHeadBlock extends FacingBlock {
     public PistonHeadBlock() {
         super(Material.PISTON);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(TYPE, PistonHeadBlock.Type.DEFAULT).set(SHORT, false));
-        this.setSounds(STONE_SOUNDS);
+        this.setSounds(BlockSounds.STONE);
         this.setStrength(0.5F);
     }
 

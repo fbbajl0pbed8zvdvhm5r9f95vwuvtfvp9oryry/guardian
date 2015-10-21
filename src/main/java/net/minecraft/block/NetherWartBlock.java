@@ -31,13 +31,13 @@ public class NetherWartBlock extends PlantBlock {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.SOUL_SAND;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.SOUL_SAND;
     }
 
     @Override
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
-        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()));
     }
 
     @Override

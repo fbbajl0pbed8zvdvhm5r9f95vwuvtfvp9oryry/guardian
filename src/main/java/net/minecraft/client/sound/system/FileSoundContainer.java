@@ -2,16 +2,16 @@ package net.minecraft.client.sound.system;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.client.sound.Sound;
 import net.minecraft.client.sound.SoundContainer;
+import net.minecraft.sound.SoundEvent;
 
 @Environment(EnvType.CLIENT)
-public class FileSoundContainer implements SoundContainer<Sound> {
-    private final Sound sound;
+public class FileSoundContainer implements SoundContainer<SoundEvent> {
+    private final SoundEvent sound;
     private final int weight;
 
-    FileSoundContainer(Sound sound, int i) {
-        this.sound = sound;
+    FileSoundContainer(SoundEvent soundEvent, int i) {
+        this.sound = soundEvent;
         this.weight = i;
     }
 
@@ -20,8 +20,8 @@ public class FileSoundContainer implements SoundContainer<Sound> {
         return this.weight;
     }
 
-    public Sound get() {
-        return new Sound(this.sound);
+    public SoundEvent get() {
+        return new SoundEvent(this.sound);
     }
 }
 

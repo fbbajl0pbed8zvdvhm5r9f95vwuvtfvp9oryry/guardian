@@ -11,6 +11,8 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -18,7 +20,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
 public class NoteBlock extends BlockWithBlockEntity {
-    private static final List<String> INSTRUMENTS = Lists.newArrayList("harp", "bd", "snare", "hat", "bassattack");
+    private static final List<SoundEvent> INSTRUMENTS = Lists.newArrayList(
+        SoundEvents.BLOCK_NOTE_HARP, SoundEvents.BLOCK_NOTE_BASEDRUM, SoundEvents.BLOCK_NOTE_SNARE, SoundEvents.BLOCK_NOTE_HAT, SoundEvents.BLOCK_NOTE_BASS
+    );
 
     public NoteBlock() {
         super(Material.WOOD);
@@ -85,7 +89,7 @@ public class NoteBlock extends BlockWithBlockEntity {
         return new NoteBlockBlockEntity();
     }
 
-    private String getInstrument(int i) {
+    private SoundEvent getInstrument(int i) {
         if (i < 0 || i >= INSTRUMENTS.size()) {
             i = 0;
         }
@@ -96,7 +100,7 @@ public class NoteBlock extends BlockWithBlockEntity {
     @Override
     public boolean doEvent(World world, BlockPos blockPos, BlockState blockState, int i, int j) {
         float f = (float)Math.pow(2.0, (j - 12) / 12.0);
-        world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "note." + this.getInstrument(i), 3.0F, f);
+        world.playSound(blockPos, this.getInstrument(i), 3.0F, f);
         world.addParticle(ParticleType.NOTE, blockPos.getX() + 0.5, blockPos.getY() + 1.2, blockPos.getZ() + 0.5, j / 24.0, 0.0, 0.0);
         return true;
     }

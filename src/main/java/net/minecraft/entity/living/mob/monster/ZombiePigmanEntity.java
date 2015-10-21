@@ -15,10 +15,14 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombiePigmanEntity extends ZombieEntity {
     private static final UUID ATTACKING_SPEED_BOOST_ID = UUID.fromString("49455A49-7EC5-45BA-B886-3B90B23A1718");
@@ -74,7 +78,9 @@ public class ZombiePigmanEntity extends ZombieEntity {
         }
 
         if (this.angerSoundDelay > 0 && --this.angerSoundDelay == 0) {
-            this.playSound("mob.zombiepig.zpigangry", this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F);
+            this.playSound(
+                SoundEvents.ENTITY_ZOMBIE_PIG_ANGRY, this.getSoundVolume() * 2.0F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F) * 1.8F
+            );
         }
 
         if (this.angerValue > 0 && this.attackerUuid != null && this.getAttacker() == null) {
@@ -153,18 +159,23 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.zombiepig.zpig";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_ZOMBIE_PIG_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.zombiepig.zpighurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ZOMBIE_PIG_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.zombiepig.zpigdeath";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_ZOMBIE_PIG_DEATH;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.ZOMBIE_PIGMAN;
     }
 
     @Override

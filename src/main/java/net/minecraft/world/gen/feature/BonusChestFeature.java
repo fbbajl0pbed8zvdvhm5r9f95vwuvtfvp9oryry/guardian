@@ -1,6 +1,5 @@
 package net.minecraft.world.gen.feature;
 
-import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
@@ -9,17 +8,9 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.LootEntry;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class BonusChestFeature extends Feature {
-    private final List<LootEntry> lootEntries;
-    private final int amountOfLoot;
-
-    public BonusChestFeature(List<LootEntry> list, int i) {
-        this.lootEntries = list;
-        this.amountOfLoot = i;
-    }
-
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
         BlockState blockState;
@@ -43,7 +34,7 @@ public class BonusChestFeature extends Feature {
                 world.setBlockState(blockPos2, Blocks.CHEST.defaultState(), 2);
                 BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                 if (blockEntity instanceof ChestBlockEntity) {
-                    LootEntry.addLoot(random, this.lootEntries, (ChestBlockEntity)blockEntity, this.amountOfLoot);
+                    ((ChestBlockEntity)blockEntity).m_5484236(BuiltInLootTables.SPAWN_BONUS_CHEST, random.nextLong());
                 }
 
                 BlockPos blockPos3 = blockPos2.east();

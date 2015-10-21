@@ -9,8 +9,11 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SquidEntity extends WaterMobEntity {
     public float bodyPitch;
@@ -52,17 +55,17 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         return null;
     }
 
     @Override
-    protected String getHurtSound() {
+    protected SoundEvent getHurtSound() {
         return null;
     }
 
     @Override
-    protected String getDeathSound() {
+    protected SoundEvent getDeathSound() {
         return null;
     }
 
@@ -79,6 +82,11 @@ public class SquidEntity extends WaterMobEntity {
     @Override
     protected boolean makesSteps() {
         return false;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.SQUID;
     }
 
     @Override

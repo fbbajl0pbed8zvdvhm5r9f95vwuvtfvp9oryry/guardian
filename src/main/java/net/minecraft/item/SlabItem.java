@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.SlabBlock;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.Property;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -60,14 +61,8 @@ public class SlabItem extends BlockItem {
                     BlockState blockState2 = this.doubleSlab.defaultState().set(property, comparable);
                     Box box = blockState2.getCollisionShape(world, blockPos);
                     if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
-                        world.playSound(
-                            blockPos.getX() + 0.5F,
-                            blockPos.getY() + 0.5F,
-                            blockPos.getZ() + 0.5F,
-                            this.doubleSlab.sounds.getPlacing(),
-                            (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                            this.doubleSlab.sounds.getPitch() * 0.8F
-                        );
+                        BlockSounds blockSounds = this.doubleSlab.getSounds();
+                        world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                         itemStack.size--;
                     }
 
@@ -112,14 +107,8 @@ public class SlabItem extends BlockItem {
                 BlockState blockState2 = this.doubleSlab.defaultState().set(this.singleSlab.getVariantProperty(), comparable);
                 Box box = blockState2.getCollisionShape(world, blockPos);
                 if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
-                    world.playSound(
-                        blockPos.getX() + 0.5F,
-                        blockPos.getY() + 0.5F,
-                        blockPos.getZ() + 0.5F,
-                        this.doubleSlab.sounds.getPlacing(),
-                        (this.doubleSlab.sounds.getVolume() + 1.0F) / 2.0F,
-                        this.doubleSlab.sounds.getPitch() * 0.8F
-                    );
+                    BlockSounds blockSounds = this.doubleSlab.getSounds();
+                    world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                     itemStack.size--;
                 }
 

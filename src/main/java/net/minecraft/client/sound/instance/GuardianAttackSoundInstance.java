@@ -3,14 +3,14 @@ package net.minecraft.client.sound.instance;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
-import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 
 @Environment(EnvType.CLIENT)
 public class GuardianAttackSoundInstance extends AbstractTickableSoundInstance {
     private final GuardianEntity guardian;
 
     public GuardianAttackSoundInstance(GuardianEntity guardianEntity) {
-        super(new Identifier("minecraft:mob.guardian.attack"));
+        super(SoundEvents.ENTITY_GUARDIAN_ATTACK);
         this.guardian = guardianEntity;
         this.attenuation = SoundInstance.Attenuation.NONE;
         this.looping = true;

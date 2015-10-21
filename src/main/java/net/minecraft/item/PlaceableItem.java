@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.SnowLayerBlock;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -52,14 +53,8 @@ public class PlaceableItem extends Item {
                 blockState2.getBlock().onPlaced(world, blockPos, blockState2, playerEntity, itemStack);
             }
 
-            world.playSound(
-                blockPos.getX() + 0.5F,
-                blockPos.getY() + 0.5F,
-                blockPos.getZ() + 0.5F,
-                this.block.sounds.getPlacing(),
-                (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                this.block.sounds.getPitch() * 0.8F
-            );
+            BlockSounds blockSounds = this.block.getSounds();
+            world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
             itemStack.size--;
             return InteractionResult.SUCCESS;
         } else {

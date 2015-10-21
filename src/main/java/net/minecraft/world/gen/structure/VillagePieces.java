@@ -15,8 +15,6 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -24,6 +22,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.biome.source.BiomeSource;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class VillagePieces {
     public static void register() {
@@ -212,25 +211,6 @@ public class VillagePieces {
     }
 
     public static class BlacksmithHouse extends VillagePieces.VillagePiece {
-        private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-            new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
-            new LootEntry(Items.BREAD, 0, 1, 3, 15),
-            new LootEntry(Items.APPLE, 0, 1, 3, 15),
-            new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_SWORD, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_CHESTPLATE, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_HELMET, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_LEGGINGS, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_BOOTS, 0, 1, 1, 5),
-            new LootEntry(Item.byBlock(Blocks.OBSIDIAN), 0, 3, 7, 5),
-            new LootEntry(Item.byBlock(Blocks.SAPLING), 0, 3, 7, 5),
-            new LootEntry(Items.SADDLE, 0, 1, 1, 3),
-            new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-        );
         private boolean hasChest;
 
         public BlacksmithHouse() {
@@ -311,7 +291,7 @@ public class VillagePieces {
             this.setBlockState(world, Blocks.OAK_STAIRS.defaultState().set(StairsBlock.FACING, Direction.WEST), 1, 1, 4, structureBox);
             if (!this.hasChest && structureBox.contains(new BlockPos(this.transformX(5, 5), this.transformY(1), this.transformZ(5, 5)))) {
                 this.hasChest = true;
-                this.placeChestWithLoot(world, structureBox, random, 5, 1, 5, LOOT_ENTRIES, 3 + random.nextInt(6));
+                this.placeChestWithLoot(world, structureBox, random, 5, 1, 5, BuiltInLootTables.VILLAGE_BLACKSMITH);
             }
 
             for (int i = 6; i <= 8; i++) {

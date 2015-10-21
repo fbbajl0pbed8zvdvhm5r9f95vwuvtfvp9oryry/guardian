@@ -101,7 +101,7 @@ public class TrapdoorBlock extends Block {
 
         blockState = blockState.next(OPEN);
         world.setBlockState(blockPos, blockState, 2);
-        world.doEvent(playerEntity, blockState.get(OPEN) ? 1003 : 1006, blockPos, 0);
+        world.doEvent(playerEntity, blockState.get(OPEN) ? 1007 : 1013, blockPos, 0);
         return true;
     }
 
@@ -113,7 +113,7 @@ public class TrapdoorBlock extends Block {
                 boolean bl2 = blockState.get(OPEN);
                 if (bl2 != bl) {
                     world.setBlockState(blockPos, blockState.set(OPEN, bl), 2);
-                    world.doEvent(null, bl ? 1003 : 1006, blockPos, 0);
+                    world.doEvent(null, bl ? 1007 : 1013, blockPos, 0);
                 }
             }
         }

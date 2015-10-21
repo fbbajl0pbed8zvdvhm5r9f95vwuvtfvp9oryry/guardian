@@ -12,32 +12,15 @@ import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.vehicle.ChestMinecartEntity;
-import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MineshaftPieces {
-    private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-        new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-        new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
-        new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
-        new LootEntry(Items.DYE, DyeColor.BLUE.getMetadata(), 4, 9, 5),
-        new LootEntry(Items.DIAMOND, 0, 1, 2, 3),
-        new LootEntry(Items.COAL, 0, 3, 8, 10),
-        new LootEntry(Items.BREAD, 0, 1, 3, 15),
-        new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 1),
-        new LootEntry(Item.byBlock(Blocks.RAIL), 0, 4, 8, 1),
-        new LootEntry(Items.MELON_SEEDS, 0, 2, 4, 10),
-        new LootEntry(Items.PUMPKIN_SEEDS, 0, 2, 4, 10),
-        new LootEntry(Items.SADDLE, 0, 1, 1, 3),
-        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1)
-    );
-
     public static void register() {
         StructureRegistry.registerPiece(MineshaftPieces.Corridor.class, "MSCorridor");
         StructureRegistry.registerPiece(MineshaftPieces.Crossing.class, "MSCrossing");
@@ -306,7 +289,7 @@ public class MineshaftPieces {
         }
 
         @Override
-        protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, List<LootEntry> list, int l) {
+        protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
             BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
             if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getMaterial() == Material.AIR) {
                 BlockState blockState = Blocks.RAIL
@@ -314,7 +297,7 @@ public class MineshaftPieces {
                     .set(RailBlock.SHAPE, random.nextBoolean() ? AbstractRailBlock.Shape.NORTH_SOUTH : AbstractRailBlock.Shape.EAST_WEST);
                 this.setBlockState(world, blockState, i, j, k, structureBox);
                 ChestMinecartEntity chestMinecartEntity = new ChestMinecartEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 0.5F, blockPos.getZ() + 0.5F);
-                LootEntry.addLoot(random, list, chestMinecartEntity, l);
+                chestMinecartEntity.setLoot(identifier, random.nextLong());
                 world.addEntity(chestMinecartEntity);
                 return true;
             } else {
@@ -365,29 +348,11 @@ public class MineshaftPieces {
                     world, structureBox, random, 0.05F, 1, 2, o + 1, Blocks.TORCH.defaultState().set(TorchBlock.FACING, Direction.NORTH)
                 );
                 if (random.nextInt(100) == 0) {
-                    this.placeChestWithLoot(
-                        world,
-                        structureBox,
-                        random,
-                        2,
-                        0,
-                        o - 1,
-                        LootEntry.addAll(MineshaftPieces.LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)),
-                        3 + random.nextInt(4)
-                    );
+                    this.placeChestWithLoot(world, structureBox, random, 2, 0, o - 1, BuiltInLootTables.ABANDONED_MINESHAFT);
                 }
 
                 if (random.nextInt(100) == 0) {
-                    this.placeChestWithLoot(
-                        world,
-                        structureBox,
-                        random,
-                        0,
-                        0,
-                        o + 1,
-                        LootEntry.addAll(MineshaftPieces.LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)),
-                        3 + random.nextInt(4)
-                    );
+                    this.placeChestWithLoot(world, structureBox, random, 0, 0, o + 1, BuiltInLootTables.ABANDONED_MINESHAFT);
                 }
 
                 if (this.hasCobwebs && !this.hasSpiderSpawner) {

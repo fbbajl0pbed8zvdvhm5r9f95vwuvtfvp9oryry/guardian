@@ -9,6 +9,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 
 @Environment(EnvType.CLIENT)
 public class ButtonWidget extends GuiElement {
@@ -89,7 +90,7 @@ public class ButtonWidget extends GuiElement {
     }
 
     public void playClickSound(SoundManager soundManager) {
-        soundManager.play(SimpleSoundInstance.of(new Identifier("gui.button.press"), 1.0F));
+        soundManager.play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }
 
     public int getWidth() {

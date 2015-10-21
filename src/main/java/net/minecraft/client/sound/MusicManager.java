@@ -6,7 +6,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.sound.instance.SoundInstance;
-import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.MathHelper;
 
@@ -25,7 +26,7 @@ public class MusicManager implements Tickable {
     public void tick() {
         MusicManager.Music music = this.minecraft.getMusicEnvironment();
         if (this.currentMusic != null) {
-            if (!music.getLocation().equals(this.currentMusic.getLocation())) {
+            if (!music.getEvent().getLocation().equals(this.currentMusic.getLocation())) {
                 this.minecraft.getSoundManager().stop(this.currentMusic);
                 this.timeUntilNextSong = MathHelper.nextInt(this.random, 0, music.getMinWaitTime() / 2);
             }
@@ -42,7 +43,7 @@ public class MusicManager implements Tickable {
     }
 
     public void startPlaying(MusicManager.Music music) {
-        this.currentMusic = SimpleSoundInstance.of(music.getLocation());
+        this.currentMusic = SimpleSoundInstance.of(music.getEvent());
         this.minecraft.getSoundManager().play(this.currentMusic);
         this.timeUntilNextSong = Integer.MAX_VALUE;
     }
@@ -57,26 +58,26 @@ public class MusicManager implements Tickable {
 
     @Environment(EnvType.CLIENT)
     public enum Music {
-        MENU(new Identifier("minecraft:music.menu"), 20, 600),
-        GAME(new Identifier("minecraft:music.game"), 12000, 24000),
-        CREATIVE(new Identifier("minecraft:music.game.creative"), 1200, 3600),
-        CREDITS(new Identifier("minecraft:music.game.end.credits"), Integer.MAX_VALUE, Integer.MAX_VALUE),
-        NETHER(new Identifier("minecraft:music.game.nether"), 1200, 3600),
-        END_BOSS(new Identifier("minecraft:music.game.end.dragon"), 0, 0),
-        END(new Identifier("minecraft:music.game.end"), 6000, 24000);
+        MENU(SoundEvents.MUSIC_MENU, 20, 600),
+        GAME(SoundEvents.MUSIC_GAME, 12000, 24000),
+        CREATIVE(SoundEvents.MUSIC_CREATIVE, 1200, 3600),
+        CREDITS(SoundEvents.MUSIC_CREDITS, Integer.MAX_VALUE, Integer.MAX_VALUE),
+        NETHER(SoundEvents.MUSIC_NETHER, 1200, 3600),
+        END_BOSS(SoundEvents.MUSIC_DRAGON, 0, 0),
+        END(SoundEvents.MUSIC_END, 6000, 24000);
 
-        private final Identifier location;
+        private final SoundEvent event;
         private final int minWaitTime;
         private final int maxWaitTime;
 
-        Music(Identifier identifier, int i, int j) {
-            this.location = identifier;
+        Music(SoundEvent soundEvent, int i, int j) {
+            this.event = soundEvent;
             this.minWaitTime = i;
             this.maxWaitTime = j;
         }
 
-        public Identifier getLocation() {
-            return this.location;
+        public SoundEvent getEvent() {
+            return this.event;
         }
 
         public int getMinWaitTime() {

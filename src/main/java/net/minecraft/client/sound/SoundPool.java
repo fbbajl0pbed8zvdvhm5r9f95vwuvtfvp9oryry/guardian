@@ -7,10 +7,11 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 
 @Environment(EnvType.CLIENT)
-public class SoundPool implements SoundContainer<Sound> {
-    private final List<SoundContainer<Sound>> containers = Lists.newArrayList();
+public class SoundPool implements SoundContainer<SoundEvent> {
+    private final List<SoundContainer<SoundEvent>> containers = Lists.newArrayList();
     private final Random random = new Random();
     private final Identifier location;
     private final SoundCategory category;
@@ -28,25 +29,22 @@ public class SoundPool implements SoundContainer<Sound> {
     public int getWeight() {
         int i = 0;
 
-        for (SoundContainer<Sound> soundContainer : this.containers) {
+        for (SoundContainer<SoundEvent> soundContainer : this.containers) {
             i += soundContainer.getWeight();
         }
 
         return i;
     }
 
-    public Sound get() {
+    public SoundEvent get() {
         int i = this.getWeight();
         if (!this.containers.isEmpty() && i != 0) {
             int j = this.random.nextInt(i);
 
-            for (SoundContainer<Sound> soundContainer : this.containers) {
+            for (SoundContainer<SoundEvent> soundContainer : this.containers) {
                 j -= soundContainer.getWeight();
                 if (j < 0) {
-                    Sound sound = soundContainer.get();
-                    sound.setVolume(sound.getVolume() * this.volumeMultiplier);
-                    sound.setPitch(sound.getPitch() * this.pitchMultiplier);
-                    return sound;
+                    return soundContainer.get();
                 }
             }
 
@@ -56,7 +54,7 @@ public class SoundPool implements SoundContainer<Sound> {
         }
     }
 
-    public void add(SoundContainer<Sound> soundContainer) {
+    public void add(SoundContainer<SoundEvent> soundContainer) {
         this.containers.add(soundContainer);
     }
 

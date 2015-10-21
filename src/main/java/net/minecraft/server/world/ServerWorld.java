@@ -5,6 +5,7 @@ import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
 import com.google.common.util.concurrent.ListenableFuture;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -33,8 +34,6 @@ import net.minecraft.entity.living.mob.passive.animal.HorseType;
 import net.minecraft.entity.living.mob.water.WaterMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddGlobalEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.BlockEventS2CPacket;
@@ -76,9 +75,10 @@ import net.minecraft.world.dimension.DimensionType;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
 import net.minecraft.world.gen.feature.BonusChestFeature;
-import net.minecraft.world.gen.structure.LootEntry;
+import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.gen.structure.template.StructureManager;
+import net.minecraft.world.saveddata.SavedDataDirtyMarker;
 import net.minecraft.world.storage.SavedDataStorage;
 import net.minecraft.world.storage.WorldStorage;
 import net.minecraft.world.storage.exception.SessionLockException;
@@ -103,18 +103,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
     protected final VillageSiege villageSiege = new VillageSiege(this);
     private ServerWorld.BlockEventQueue[] blockEvents = new ServerWorld.BlockEventQueue[]{new ServerWorld.BlockEventQueue(), new ServerWorld.BlockEventQueue()};
     private int nextBlockEventQueueIndex;
-    private static final List<LootEntry> BONUS_CHEST_LOOT_ENTRIES = Lists.newArrayList(
-        new LootEntry(Items.STICK, 0, 1, 3, 10),
-        new LootEntry(Item.byBlock(Blocks.PLANKS), 0, 1, 3, 10),
-        new LootEntry(Item.byBlock(Blocks.LOG), 0, 1, 3, 10),
-        new LootEntry(Items.STONE_AXE, 0, 1, 1, 3),
-        new LootEntry(Items.WOODEN_AXE, 0, 1, 1, 5),
-        new LootEntry(Items.STONE_PICKAXE, 0, 1, 1, 3),
-        new LootEntry(Items.WOODEN_PICKAXE, 0, 1, 1, 5),
-        new LootEntry(Items.APPLE, 0, 2, 3, 5),
-        new LootEntry(Items.BREAD, 0, 2, 3, 3),
-        new LootEntry(Item.byBlock(Blocks.LOG2), 0, 1, 3, 10)
-    );
     private List<ScheduledTick> scheduledTicksThisTick = Lists.newArrayList();
 
     public ServerWorld(MinecraftServer minecraftServer, WorldStorage worldStorage, WorldData worldData, int i, Profiler profiler) {
@@ -151,7 +139,8 @@ public class ServerWorld extends World implements BlockableEventLoop {
         }
 
         savedScoreboardData.setScoreboard(this.scoreboard);
-        ((ServerScoreboard)this.scoreboard).setSavedData(savedScoreboardData);
+        ((ServerScoreboard)this.scoreboard).addDirtyListener(new SavedDataDirtyMarker(savedScoreboardData));
+        this.lootTables = new LootTables(new File(new File(this.storage.getDirectory(), "data"), "loot_tables"));
         this.getWorldBorder().setCenter(this.data.getBorderCenterX(), this.data.getBorderCenterZ());
         this.getWorldBorder().setDamagePerBlock(this.data.getBorderDamagePerBlock());
         this.getWorldBorder().setSafeZone(this.data.getBorderSafeZone());
@@ -801,7 +790,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     protected void placeBonusChest() {
-        BonusChestFeature bonusChestFeature = new BonusChestFeature(BONUS_CHEST_LOOT_ENTRIES, 10);
+        BonusChestFeature bonusChestFeature = new BonusChestFeature();
 
         for (int i = 0; i < 10; i++) {
             int j = this.data.getSpawnX() + this.random.nextInt(6) - this.random.nextInt(6);
@@ -1075,11 +1064,13 @@ public class ServerWorld extends World implements BlockableEventLoop {
     }
 
     public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, int i, double g, double h, double j, double k, int... is) {
-        Packet packet = new ParticleS2CPacket(particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is);
+        ParticleS2CPacket particleS2CPacket = new ParticleS2CPacket(
+            particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is
+        );
 
         for (int l = 0; l < this.players.size(); l++) {
             ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)this.players.get(l);
-            this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
+            this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, particleS2CPacket);
         }
     }
 

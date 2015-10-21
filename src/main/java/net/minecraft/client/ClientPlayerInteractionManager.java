@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.CommandBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
@@ -28,7 +29,6 @@ import net.minecraft.network.packet.c2s.play.PlayerInteractEntityC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseBlockC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerUseItemC2SPacket;
 import net.minecraft.network.packet.c2s.play.SelectSlotC2SPacket;
-import net.minecraft.resource.Identifier;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -230,18 +230,10 @@ public class ClientPlayerInteractionManager {
 
             this.miningProgress = this.miningProgress + blockState.getMiningSpeed(this.minecraft.player, this.minecraft.player.world, blockPos);
             if (this.miningSoundTimer % 4.0F == 0.0F) {
+                BlockSounds blockSounds = block.getSounds();
                 this.minecraft
                     .getSoundManager()
-                    .play(
-                        new SimpleSoundInstance(
-                            new Identifier(block.sounds.getStepping()),
-                            (block.sounds.getVolume() + 1.0F) / 8.0F,
-                            block.sounds.getPitch() * 0.5F,
-                            blockPos.getX() + 0.5F,
-                            blockPos.getY() + 0.5F,
-                            blockPos.getZ() + 0.5F
-                        )
-                    );
+                    .play(new SimpleSoundInstance(blockSounds.getHitting(), (blockSounds.getVolume() + 1.0F) / 8.0F, blockSounds.getPitch() * 0.5F, blockPos));
             }
 
             this.miningSoundTimer++;

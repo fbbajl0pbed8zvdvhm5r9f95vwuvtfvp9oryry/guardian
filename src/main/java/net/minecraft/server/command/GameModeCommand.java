@@ -37,11 +37,11 @@ public class GameModeCommand extends AbstractCommand {
         WorldSettings.GameMode gameMode = this.parseGameMode(commandSource, strings[0]);
         PlayerEntity playerEntity = strings.length >= 2 ? parsePlayer(minecraftServer, commandSource, strings[1]) : asPlayer(commandSource);
         playerEntity.setGameMode(gameMode);
+        Text text = new TranslatableText("gameMode." + gameMode.getKey());
         if (commandSource.getCommandSourceWorld().getGameRules().getBoolean("sendCommandFeedback")) {
-            playerEntity.sendMessage(new TranslatableText("gameMode.changed"));
+            playerEntity.sendMessage(new TranslatableText("gameMode.changed", text));
         }
 
-        Text text = new TranslatableText("gameMode." + gameMode.getKey());
         if (playerEntity != commandSource) {
             sendSuccess(commandSource, this, 1, "commands.gamemode.success.other", playerEntity.getName(), text);
         } else {

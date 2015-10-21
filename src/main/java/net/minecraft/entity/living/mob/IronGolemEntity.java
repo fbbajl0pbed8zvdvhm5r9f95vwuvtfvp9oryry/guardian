@@ -33,9 +33,13 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.village.Village;
 
 public class IronGolemEntity extends GolemEntity {
@@ -175,7 +179,7 @@ public class IronGolemEntity extends GolemEntity {
             this.damageEntity(this, entity);
         }
 
-        this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_IRONGOLEM_ATTACK, 1.0F, 1.0F);
         return bl;
     }
 
@@ -184,7 +188,7 @@ public class IronGolemEntity extends GolemEntity {
     public void doEvent(byte b) {
         if (b == 4) {
             this.attackTicksLeft = 10;
-            this.playSound("mob.irongolem.throw", 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_IRONGOLEM_ATTACK, 1.0F, 1.0F);
         } else if (b == 11) {
             this.lookingAtVillagerTicksLeft = 400;
         } else {
@@ -207,18 +211,18 @@ public class IronGolemEntity extends GolemEntity {
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.irongolem.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_IRONGOLEM_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.irongolem.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_IRONGOLEM_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.irongolem.walk", 1.0F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
     }
 
     @Override
@@ -234,6 +238,11 @@ public class IronGolemEntity extends GolemEntity {
         for (int m = 0; m < l; m++) {
             this.dropItem(Items.IRON_INGOT, 1);
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.IRON_GOLEM;
     }
 
     public int getLookingAtVillagerTicks() {

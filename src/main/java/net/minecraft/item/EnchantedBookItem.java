@@ -1,16 +1,13 @@
 package net.minecraft.item;
 
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentEntry;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.world.gen.structure.LootEntry;
 
 public class EnchantedBookItem extends Item {
     @Environment(EnvType.CLIENT)
@@ -86,21 +83,11 @@ public class EnchantedBookItem extends Item {
         return itemStack;
     }
 
-    public LootEntry createLoot(Random random) {
-        return this.createLoot(random, 1, 1, 1);
-    }
-
     @Environment(EnvType.CLIENT)
     public void addToCreativeMenu(Enchantment enchantment, List<ItemStack> list) {
         for (int i = enchantment.getMinLevel(); i <= enchantment.getMaxLevel(); i++) {
             list.add(this.withEnchantment(new EnchantmentEntry(enchantment, i)));
         }
-    }
-
-    public LootEntry createLoot(Random random, int i, int j, int k) {
-        ItemStack itemStack = new ItemStack(Items.BOOK);
-        EnchantmentHelper.addRandomEnchantment(random, itemStack, 30, true);
-        return new LootEntry(itemStack, i, j, k);
     }
 }
 

@@ -22,6 +22,7 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -50,6 +51,8 @@ import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.PortalForcer;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.HoverEvent;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -703,7 +706,7 @@ public abstract class Entity implements CommandSource {
             }
 
             if (bl3 && this.onFireTimer > 0) {
-                this.playSound("random.fizz", 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                this.playSound(SoundEvents.ENTITY_GENERIC_EXTINGUISH_FIRE, 0.7F, 1.6F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                 this.onFireTimer = -this.safeOnFireTime;
             }
 
@@ -718,8 +721,12 @@ public abstract class Entity implements CommandSource {
         this.z = (box.minZ + box.maxZ) / 2.0;
     }
 
-    protected String getSwimSound() {
-        return "game.neutral.swim";
+    protected SoundEvent getSwimSound() {
+        return SoundEvents.ENTITY_GENERIC_SWIM;
+    }
+
+    protected SoundEvent getSplashSound() {
+        return SoundEvents.ENTITY_GENERIC_SPLASH;
     }
 
     protected void checkBlockCollisions() {
@@ -753,18 +760,18 @@ public abstract class Entity implements CommandSource {
     }
 
     protected void playStepSound(BlockPos blockPos, Block block) {
-        Block.Sounds sounds = block.sounds;
+        BlockSounds blockSounds = block.getSounds();
         if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
-            sounds = Blocks.SNOW_LAYER.sounds;
-            this.playSound(sounds.getStepping(), sounds.getVolume() * 0.15F, sounds.getPitch());
+            blockSounds = Blocks.SNOW_LAYER.getSounds();
+            this.playSound(blockSounds.getStepping(), blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
         } else if (!block.defaultState().getMaterial().isLiquid()) {
-            this.playSound(sounds.getStepping(), sounds.getVolume() * 0.15F, sounds.getPitch());
+            this.playSound(blockSounds.getStepping(), blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
         }
     }
 
-    public void playSound(String string, float f, float g) {
+    public void playSound(SoundEvent soundEvent, float f, float g) {
         if (!this.isSilent()) {
-            this.world.playSound(this, string, f, g);
+            this.world.playSound(this, soundEvent, f, g);
         }
     }
 
@@ -905,10 +912,6 @@ public abstract class Entity implements CommandSource {
                     Block.serialize(blockState)
                 );
         }
-    }
-
-    protected String getSplashSound() {
-        return "game.neutral.swim.splash";
     }
 
     public boolean isSubmergedIn(Material material) {

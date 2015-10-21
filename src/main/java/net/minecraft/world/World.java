@@ -35,6 +35,7 @@ import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ScheduledTick;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.Int2ObjectHashMap;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.crash.CrashException;
@@ -54,6 +55,7 @@ import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.dimension.Dimension;
 import net.minecraft.world.explosion.Explosion;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.loot.LootTables;
 import net.minecraft.world.gen.structure.StructureBox;
 import net.minecraft.world.saveddata.SavedData;
 import net.minecraft.world.storage.SavedDataStorage;
@@ -92,6 +94,7 @@ public abstract class World implements WorldView {
     protected boolean searchingSpawnPoint;
     protected SavedDataStorage savedDataStorage;
     protected SavedVillageData villages;
+    protected LootTables lootTables;
     public final Profiler profiler;
     private final Calendar calendar = Calendar.getInstance();
     protected Scoreboard scoreboard = new Scoreboard();
@@ -763,30 +766,34 @@ public abstract class World implements WorldView {
         }
     }
 
-    public void playSound(Entity entity, String string, float f, float g) {
+    public void playSound(Entity entity, SoundEvent soundEvent, float f, float g) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
-            this.eventListeners.get(i).playSound(string, entity.x, entity.y, entity.z, f, g);
+            this.eventListeners.get(i).playSound(soundEvent, entity.x, entity.y, entity.z, f, g);
         }
     }
 
-    public void playSound(PlayerEntity playerEntity, String string, float f, float g) {
+    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, float f, float g) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
-            this.eventListeners.get(i).playSound(playerEntity, string, playerEntity.x, playerEntity.y, playerEntity.z, f, g);
+            this.eventListeners.get(i).playSound(playerEntity, soundEvent, playerEntity.x, playerEntity.y, playerEntity.z, f, g);
         }
     }
 
-    public void playSound(double d, double e, double f, String string, float g, float h) {
+    public void playSound(BlockPos blockPos, SoundEvent soundEvent, float f, float g) {
+        this.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, soundEvent, f, g);
+    }
+
+    public void playSound(double d, double e, double f, SoundEvent soundEvent, float g, float h) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
-            this.eventListeners.get(i).playSound(string, d, e, f, g, h);
+            this.eventListeners.get(i).playSound(soundEvent, d, e, f, g, h);
         }
     }
 
-    public void playSound(double d, double e, double f, String string, float g, float h, boolean bl) {
+    public void playSound(double d, double e, double f, SoundEvent soundEvent, float g, float h, boolean bl) {
     }
 
-    public void playRecordMusic(BlockPos blockPos, String string) {
+    public void playGlobalSound(BlockPos blockPos, SoundEvent soundEvent) {
         for (int i = 0; i < this.eventListeners.size(); i++) {
-            this.eventListeners.get(i).playRecordMusic(string, blockPos);
+            this.eventListeners.get(i).playGlobalSound(soundEvent, blockPos);
         }
     }
 
@@ -794,15 +801,15 @@ public abstract class World implements WorldView {
         this.addParticle(particleType.getId(), particleType.ignoreDistance(), d, e, f, g, h, i, is);
     }
 
-    @Environment(EnvType.CLIENT)
-    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, double g, double h, double i, int... is) {
-        this.addParticle(particleType.getId(), particleType.ignoreDistance() | bl, d, e, f, g, h, i, is);
-    }
-
     private void addParticle(int i, boolean bl, double d, double e, double f, double g, double h, double j, int... is) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             this.eventListeners.get(k).addParticle(i, bl, d, e, f, g, h, j, is);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void addParticle(ParticleType particleType, boolean bl, double d, double e, double f, double g, double h, double i, int... is) {
+        this.addParticle(particleType.getId(), particleType.ignoreDistance() | bl, d, e, f, g, h, i, is);
     }
 
     public boolean addGlobalEntity(Entity entity) {
@@ -889,6 +896,11 @@ public abstract class World implements WorldView {
         this.eventListeners.add(worldEventListener);
     }
 
+    @Environment(EnvType.CLIENT)
+    public void removeEventListener(WorldEventListener worldEventListener) {
+        this.eventListeners.remove(worldEventListener);
+    }
+
     public List<Box> getCollisions(Entity entity, Box box) {
         List<Box> list = Lists.newArrayList();
         int i = MathHelper.floor(box.minX) - 1;
@@ -952,11 +964,6 @@ public abstract class World implements WorldView {
         }
 
         return list;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public void removeEventListener(WorldEventListener worldEventListener) {
-        this.eventListeners.remove(worldEventListener);
     }
 
     public boolean isWithinBorder(WorldBorder worldBorder, Entity entity) {
@@ -1025,10 +1032,6 @@ public abstract class World implements WorldView {
         return (int)(h * 11.0F);
     }
 
-    public float getTimeOfDay(float f) {
-        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), f);
-    }
-
     @Environment(EnvType.CLIENT)
     public float calculateAmbientLight(float f) {
         float g = this.getTimeOfDay(f);
@@ -1091,18 +1094,26 @@ public abstract class World implements WorldView {
         return new Vec3d(n, o, p);
     }
 
-    @Environment(EnvType.CLIENT)
-    public int getMoonPhase() {
-        return this.dimension.getMoonPhase(this.data.getTimeOfDay());
+    public float getTimeOfDay(float f) {
+        return this.dimension.getTimeOfDay(this.data.getTimeOfDay(), f);
     }
 
     public float getMoonSize() {
         return Dimension.MOON_PHASE_TO_SIZE[this.dimension.getMoonPhase(this.data.getTimeOfDay())];
     }
 
+    @Environment(EnvType.CLIENT)
+    public int getMoonPhase() {
+        return this.dimension.getMoonPhase(this.data.getTimeOfDay());
+    }
+
     public float getSunAngle(float f) {
         float g = this.getTimeOfDay(f);
         return g * (float) Math.PI * 2.0F;
+    }
+
+    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
+        return this.getChunk(blockPos).getPrecipitationHeight(blockPos);
     }
 
     @Environment(EnvType.CLIENT)
@@ -1143,10 +1154,6 @@ public abstract class World implements WorldView {
         return this.dimension.getFogColor(g, f);
     }
 
-    public BlockPos getPrecipitationHeight(BlockPos blockPos) {
-        return this.getChunk(blockPos).getPrecipitationHeight(blockPos);
-    }
-
     public BlockPos getSurfaceHeight(BlockPos blockPos) {
         WorldChunk worldChunk = this.getChunk(blockPos);
         BlockPos blockPos2 = new BlockPos(blockPos.getX(), worldChunk.getHighestSectionOffset() + 16, blockPos.getZ());
@@ -1164,16 +1171,16 @@ public abstract class World implements WorldView {
         return blockPos2;
     }
 
+    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public float getStarBrightness(float f) {
         float g = this.getTimeOfDay(f);
         float h = 1.0F - (MathHelper.cos(g * (float) Math.PI * 2.0F) * 2.0F + 0.25F);
         h = MathHelper.clamp(h, 0.0F, 1.0F);
         return h * h * 0.5F;
-    }
-
-    public boolean hasScheduledTick(BlockPos blockPos, Block block) {
-        return true;
     }
 
     public void scheduleTick(BlockPos blockPos, Block block, int i) {
@@ -1671,22 +1678,12 @@ public abstract class World implements WorldView {
     public boolean extinguishFire(PlayerEntity playerEntity, BlockPos blockPos, Direction direction) {
         blockPos = blockPos.offset(direction);
         if (this.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
-            this.doEvent(playerEntity, 1004, blockPos, 0);
+            this.doEvent(playerEntity, 1009, blockPos, 0);
             this.removeBlock(blockPos);
             return true;
         } else {
             return false;
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getDebugInfo() {
-        return "All: " + this.entities.size();
-    }
-
-    @Environment(EnvType.CLIENT)
-    public String getChunkSourceDebugInfo() {
-        return this.chunkSource.getDebugInfo();
     }
 
     @Override
@@ -1721,6 +1718,16 @@ public abstract class World implements WorldView {
         }
 
         return blockEntity;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getDebugInfo() {
+        return "All: " + this.entities.size();
+    }
+
+    @Environment(EnvType.CLIENT)
+    public String getChunkSourceDebugInfo() {
+        return this.chunkSource.getDebugInfo();
     }
 
     public void setBlockEntity(BlockPos blockPos, BlockEntity blockEntity) {
@@ -1885,12 +1892,12 @@ public abstract class World implements WorldView {
         }
     }
 
+    protected void tickChunks() {
+    }
+
     @Environment(EnvType.CLIENT)
     protected void tickAmbienceAndLight(int i, int j, WorldChunk worldChunk) {
         worldChunk.checkBorderLight();
-    }
-
-    protected void tickChunks() {
     }
 
     public void tickBlockNow(Block block, BlockPos blockPos, Random random) {
@@ -2221,15 +2228,15 @@ public abstract class World implements WorldView {
         return this.entitiesById.get(i);
     }
 
+    @Environment(EnvType.CLIENT)
+    public List<Entity> getEntities() {
+        return this.entities;
+    }
+
     public void notifyBlockEntityChanged(BlockPos blockPos, BlockEntity blockEntity) {
         if (this.isChunkLoaded(blockPos)) {
             this.getChunk(blockPos).markDirty();
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public List<Entity> getEntities() {
-        return this.entities;
     }
 
     public int getEntityCount(Class<?> class_) {
@@ -2464,21 +2471,21 @@ public abstract class World implements WorldView {
         return null;
     }
 
+    @Environment(EnvType.CLIENT)
+    public void disconnect() {
+    }
+
     public void checkSessionLock() throws SessionLockException {
         this.storage.checkSessionLock();
     }
 
-    @Environment(EnvType.CLIENT)
-    public void disconnect() {
+    public long getSeed() {
+        return this.data.getSeed();
     }
 
     @Environment(EnvType.CLIENT)
     public void setTime(long l) {
         this.data.setTime(l);
-    }
-
-    public long getSeed() {
-        return this.data.getSeed();
     }
 
     public long getTime() {
@@ -2506,6 +2513,10 @@ public abstract class World implements WorldView {
         this.data.setSpawnPoint(blockPos);
     }
 
+    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
+        return true;
+    }
+
     @Environment(EnvType.CLIENT)
     public void addEntityAlways(Entity entity) {
         int i = MathHelper.floor(entity.x / 16.0);
@@ -2521,10 +2532,6 @@ public abstract class World implements WorldView {
         if (!this.entities.contains(entity)) {
             this.entities.add(entity);
         }
-    }
-
-    public boolean canModify(PlayerEntity playerEntity, BlockPos blockPos) {
-        return true;
     }
 
     public void doEntityEvent(Entity entity, byte b) {
@@ -2557,24 +2564,24 @@ public abstract class World implements WorldView {
         return (this.prevThunder + (this.thunder - this.prevThunder) * f) * this.getRain(f);
     }
 
-    public float getRain(float f) {
-        return this.prevRain + (this.rain - this.prevRain) * f;
-    }
-
     @Environment(EnvType.CLIENT)
     public void setThunder(float f) {
         this.prevThunder = f;
         this.thunder = f;
     }
 
-    @Environment(EnvType.CLIENT)
-    public void setRain(float f) {
-        this.prevRain = f;
-        this.rain = f;
+    public float getRain(float f) {
+        return this.prevRain + (this.rain - this.prevRain) * f;
     }
 
     public boolean isThundering() {
         return this.getThunder(1.0F) > 0.9;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public void setRain(float f) {
+        this.prevRain = f;
+        this.rain = f;
     }
 
     public boolean isRaining() {
@@ -2659,17 +2666,6 @@ public abstract class World implements WorldView {
         return this.random;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean isEmpty() {
-        return false;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public double getHorizonHeight() {
-        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
-    }
-
     public CrashReportCategory populateCrashReport(CrashReport crashReport) {
         CrashReportCategory crashReportCategory = crashReport.addCategory("Affected level", 1);
         crashReportCategory.add("Level name", this.data == null ? "????" : this.data.getName());
@@ -2693,6 +2689,17 @@ public abstract class World implements WorldView {
         return crashReportCategory;
     }
 
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean isEmpty() {
+        return false;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public double getHorizonHeight() {
+        return this.data.getGeneratorType() == WorldGeneratorType.FLAT ? 0.0 : 63.0;
+    }
+
     public void updateBlockMiningProgress(int i, BlockPos blockPos, int j) {
         for (int k = 0; k < this.eventListeners.size(); k++) {
             WorldEventListener worldEventListener = this.eventListeners.get(k);
@@ -2708,12 +2715,12 @@ public abstract class World implements WorldView {
         return this.calendar;
     }
 
-    public Scoreboard getScoreboard() {
-        return this.scoreboard;
-    }
-
     @Environment(EnvType.CLIENT)
     public void addFireworksParticle(double d, double e, double f, double g, double h, double i, NbtCompound nbtCompound) {
+    }
+
+    public Scoreboard getScoreboard() {
+        return this.scoreboard;
     }
 
     public void updateNeighborComparators(BlockPos blockPos, Block block) {
@@ -2757,13 +2764,13 @@ public abstract class World implements WorldView {
         this.ambientDarkness = i;
     }
 
-    public void setLightningCooldown(int i) {
-        this.lightningCooldown = i;
-    }
-
     @Environment(EnvType.CLIENT)
     public int getLightningCooldown() {
         return this.lightningCooldown;
+    }
+
+    public void setLightningCooldown(int i) {
+        this.lightningCooldown = i;
     }
 
     public SavedVillageData getVillages() {
@@ -2784,6 +2791,10 @@ public abstract class World implements WorldView {
 
     public void sendPacketToServer(Packet<?> packet) {
         throw new UnsupportedOperationException("Can't send packets to server unless you're on the client.");
+    }
+
+    public LootTables getLootTables() {
+        return this.lootTables;
     }
 }
 

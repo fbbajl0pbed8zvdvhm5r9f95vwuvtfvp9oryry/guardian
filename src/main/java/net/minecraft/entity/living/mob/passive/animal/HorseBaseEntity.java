@@ -8,6 +8,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
@@ -43,12 +44,16 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.UserConverter;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
@@ -327,14 +332,14 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private void playEatingAnimation() {
         this.setEating();
         if (!this.isSilent()) {
-            this.world.playSound(this, "eating", 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            this.world.playSound(this, SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
         }
     }
 
     @Override
     public void takeFallDamage(float f, float g) {
         if (f > 1.0F) {
-            this.playSound("mob.horse.land", 0.4F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_HORSE_LAND, 0.4F, 1.0F);
         }
 
         int i = MathHelper.ceil((f * 0.5F - 3.0F) * g);
@@ -349,8 +354,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             BlockState blockState = this.world.getBlockState(new BlockPos(this.x, this.y - 0.2 - this.lastYaw, this.z));
             Block block = blockState.getBlock();
             if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
-                Block.Sounds sounds = block.sounds;
-                this.world.playSound(this, sounds.getStepping(), sounds.getVolume() * 0.5F, sounds.getPitch() * 0.75F);
+                BlockSounds blockSounds = block.getSounds();
+                this.world.playSound(this, blockSounds.getStepping(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
             }
         }
     }
@@ -396,13 +401,13 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         this.updateSaddle();
         if (this.ticks > 20) {
             if (horseArmorTier == HorseArmorTier.NONE && horseArmorTier != this.getArmorTier()) {
-                this.playSound("mob.horse.armor", 0.5F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_HORSE_ARMOR, 0.5F, 1.0F);
             } else if (horseArmorTier != this.getArmorTier()) {
-                this.playSound("mob.horse.armor", 0.5F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_HORSE_ARMOR, 0.5F, 1.0F);
             }
 
             if (!bl && this.isSaddled()) {
-                this.playSound("mob.horse.leather", 0.5F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_HORSE_SADDLE, 0.5F, 1.0F);
             }
         }
     }
@@ -433,7 +438,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    protected String getDeathSound() {
+    protected SoundEvent getDeathSound() {
         this.setEating();
         return this.getType().getDeathSound();
     }
@@ -451,7 +456,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    protected String getHurtSound() {
+    protected SoundEvent getHurtSound() {
         this.setEating();
         if (this.random.nextInt(3) == 0) {
             this.updateAnger();
@@ -465,7 +470,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     }
 
     @Override
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         this.setEating();
         if (this.random.nextInt(10) == 0 && !this.isDead()) {
             this.updateAnger();
@@ -474,22 +479,22 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         return this.getType().getAmbientSound();
     }
 
-    protected String getAngreType() {
+    protected SoundEvent getAngreType() {
         this.setEating();
         this.updateAnger();
         HorseType horseType = this.getType();
         if (horseType.isUndead()) {
             return null;
         } else {
-            return horseType.isVehicle() ? "mob.horse.donkey.angry" : "mob.horse.angry";
+            return horseType.isVehicle() ? SoundEvents.ENTITY_DONKEY_ANGRY : SoundEvents.ENTITY_HORSE_ANGRY;
         }
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        Block.Sounds sounds = block.sounds;
+        BlockSounds blockSounds = block.getSounds();
         if (this.world.getBlockState(blockPos.up()).getBlock() == Blocks.SNOW_LAYER) {
-            sounds = Blocks.SNOW_LAYER.sounds;
+            blockSounds = Blocks.SNOW_LAYER.getSounds();
         }
 
         if (!block.defaultState().getMaterial().isLiquid()) {
@@ -497,17 +502,17 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             if (this.hasPassengers() && !horseType.isVehicle()) {
                 this.soundTicks++;
                 if (this.soundTicks > 5 && this.soundTicks % 3 == 0) {
-                    this.playSound("mob.horse.gallop", sounds.getVolume() * 0.15F, sounds.getPitch());
+                    this.playSound(SoundEvents.ENTITY_HORSE_GALLOP, blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
                     if (horseType == HorseType.HORSE && this.random.nextInt(10) == 0) {
-                        this.playSound("mob.horse.breathe", sounds.getVolume() * 0.6F, sounds.getPitch());
+                        this.playSound(SoundEvents.ENTITY_HORSE_BREATHE, blockSounds.getVolume() * 0.6F, blockSounds.getPitch());
                     }
                 } else if (this.soundTicks <= 5) {
-                    this.playSound("mob.horse.wood", sounds.getVolume() * 0.15F, sounds.getPitch());
+                    this.playSound(SoundEvents.ENTITY_HORSE_STEP_WOOD, blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
                 }
-            } else if (sounds == Block.WOOD_SOUNDS) {
-                this.playSound("mob.horse.wood", sounds.getVolume() * 0.15F, sounds.getPitch());
+            } else if (blockSounds == BlockSounds.WOOD) {
+                this.playSound(SoundEvents.ENTITY_HORSE_STEP_WOOD, blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
             } else {
-                this.playSound("mob.horse.soft", sounds.getVolume() * 0.15F, sounds.getPitch());
+                this.playSound(SoundEvents.ENTITY_HORSE_STEP, blockSounds.getVolume() * 0.15F, blockSounds.getPitch());
             }
         }
     }
@@ -716,7 +721,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
             if (!bl && this.getType().hasChest() && !this.hasChest() && itemStack.getItem() == Item.byBlock(Blocks.CHEST)) {
                 this.setHasChest(true);
-                this.playSound("mob.chickenplop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
                 bl = true;
                 this.updateInventory();
             }
@@ -930,9 +935,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     public void playAngrySound() {
         this.updateAnger();
-        String string = this.getAngreType();
-        if (string != null) {
-            this.playSound(string, this.getSoundVolume(), this.getSoundPitch());
+        SoundEvent soundEvent = this.getAngreType();
+        if (soundEvent != null) {
+            this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
         }
     }
 
@@ -992,7 +997,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     float i = MathHelper.cos(this.yaw * (float) Math.PI / 180.0F);
                     this.velocityX = this.velocityX + -0.4F * h * this.jumpStrength;
                     this.velocityZ = this.velocityZ + 0.4F * i * this.jumpStrength;
-                    this.playSound("mob.horse.jump", 0.4F, 1.0F);
+                    this.playSound(SoundEvents.ENTITY_HORSE_JUMP, 0.4F, 1.0F);
                 }
 
                 this.jumpStrength = 0.0F;
@@ -1423,6 +1428,11 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     @Override
     public MobType getMobType() {
         return this.getType().isUndead() ? MobType.UNDEAD : MobType.UNDEFINED;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.HORSE;
     }
 
     public static class Data implements EntityData {

@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import java.util.Random;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -22,7 +23,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
         this.setTicksRandomly(true);
         this.setCreativeModeTab(null);
         this.setStrength(0.0F);
-        this.setSounds(GRASS_SOUNDS);
+        this.setSounds(BlockSounds.GRASS);
         this.disableStats();
     }
 
@@ -32,8 +33,8 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.FARMLAND;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.FARMLAND;
     }
 
     protected IntegerProperty getAgeProperty() {
@@ -130,7 +131,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
-        return (world.getActualLight(blockPos) >= 8 || world.hasSkyAccess(blockPos)) && this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
+        return (world.getActualLight(blockPos) >= 8 || world.hasSkyAccess(blockPos)) && this.canBePlacedOn(world.getBlockState(blockPos.down()));
     }
 
     protected Item getSeedItem() {

@@ -15,6 +15,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -296,7 +297,7 @@ public class ShulkerBulletEntity extends Entity {
     protected void hitTarget(HitResult hitResult) {
         if (hitResult.entity == null) {
             ((ServerWorld)this.world).addParticle(ParticleType.EXPLOSION_LARGE, this.x, this.y, this.z, 2, 0.2, 0.2, 0.2, 0.0);
-            this.playSound("mob.irongolem.hit", 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HIT, 1.0F, 1.0F);
         } else {
             boolean bl = hitResult.entity.takeDamage(DamageSource.projectile(this, this.owner).setProjectile(), 4.0F);
             if (bl) {
@@ -324,7 +325,7 @@ public class ShulkerBulletEntity extends Entity {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (!this.world.isClient) {
-            this.playSound("mob.irongolem.hit", 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_SHULKER_HURT, 1.0F, 1.0F);
             ((ServerWorld)this.world).addParticle(ParticleType.CRIT, this.x, this.y, this.z, 15, 0.2, 0.2, 0.2, 0.0);
             this.remove();
         }

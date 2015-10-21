@@ -51,7 +51,7 @@ public class DefaultResourcePackEntry extends ResourcePackEntry {
             LOGGER.error("Couldn't load metadata info", iOException);
         }
 
-        return Formatting.RED + "Missing " + "pack.mcmeta" + " :(";
+        return Formatting.RED + "Missing " + ResourcePack.f_2792840 + " :(";
     }
 
     @Override

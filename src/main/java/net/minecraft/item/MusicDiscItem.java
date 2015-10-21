@@ -10,6 +10,7 @@ import net.minecraft.block.JukeboxBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -18,14 +19,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.World;
 
 public class MusicDiscItem extends Item {
-    private static final Map<String, MusicDiscItem> RECORD_TYPES = Maps.newHashMap();
-    public final String record;
+    private static final Map<SoundEvent, MusicDiscItem> RECORD_TYPES = Maps.newHashMap();
+    private final SoundEvent sound;
+    private final String record;
 
-    protected MusicDiscItem(String string) {
-        this.record = string;
+    protected MusicDiscItem(String string, SoundEvent soundEvent) {
+        this.record = "item.record." + string + "desc";
+        this.sound = soundEvent;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);
-        RECORD_TYPES.put("records." + string, this);
+        RECORD_TYPES.put(this.sound, this);
     }
 
     @Override
@@ -44,7 +47,7 @@ public class MusicDiscItem extends Item {
         if (blockState.getBlock() == Blocks.JUKEBOX && !blockState.get(JukeboxBlock.HAS_RECORD)) {
             if (!world.isClient) {
                 ((JukeboxBlock)Blocks.JUKEBOX).setRecord(world, blockPos, blockState, itemStack);
-                world.doEvent(null, 1005, blockPos, Item.getId(this));
+                world.doEvent(null, 1010, blockPos, Item.getId(this));
                 itemStack.size--;
                 playerEntity.incrementStat(Stats.RECORDS_PLAYED);
             }
@@ -63,7 +66,7 @@ public class MusicDiscItem extends Item {
 
     @Environment(EnvType.CLIENT)
     public String getDescription() {
-        return I18n.translate("item.record." + this.record + ".desc");
+        return I18n.translate(this.record);
     }
 
     @Override
@@ -72,8 +75,13 @@ public class MusicDiscItem extends Item {
     }
 
     @Environment(EnvType.CLIENT)
-    public static MusicDiscItem getByName(String string) {
-        return RECORD_TYPES.get(string);
+    public static MusicDiscItem getByName(SoundEvent soundEvent) {
+        return RECORD_TYPES.get(soundEvent);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public SoundEvent getSound() {
+        return this.sound;
     }
 }
 

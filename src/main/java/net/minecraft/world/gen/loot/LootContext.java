@@ -1,0 +1,105 @@
+package net.minecraft.world.gen.loot;
+
+import com.google.gson.TypeAdapter;
+import com.google.gson.stream.JsonReader;
+import com.google.gson.stream.JsonWriter;
+import java.io.IOException;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.living.player.PlayerEntity;
+
+public class LootContext {
+    public static final LootContext f_3324400 = new LootContext(null, null, null);
+    private final Entity thisEntity;
+    private final PlayerEntity killerPlayer;
+    private final DamageSource damageSource;
+
+    public LootContext(Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
+        this.thisEntity = entity;
+        this.killerPlayer = playerEntity;
+        this.damageSource = damageSource;
+    }
+
+    public Entity getThis() {
+        return this.thisEntity;
+    }
+
+    public Entity getKillerPlayer() {
+        return this.killerPlayer;
+    }
+
+    public Entity getKiller() {
+        return this.damageSource == null ? null : this.damageSource.getAttacker();
+    }
+
+    public Entity getTarget(LootContext.EntityTarget entityTarget) {
+        switch (entityTarget) {
+            case THIS:
+                return this.getThis();
+            case KILLER:
+                return this.getKiller();
+            case KILLER_PLAYER:
+                return this.getKillerPlayer();
+            default:
+                return null;
+        }
+    }
+
+    public static class Builder {
+        private Entity thisEntity;
+        private PlayerEntity killerPlayer;
+        private DamageSource damageSource;
+
+        public LootContext.Builder setThisEntity(Entity entity) {
+            this.thisEntity = entity;
+            return this;
+        }
+
+        public LootContext.Builder setKillerPlayer(PlayerEntity playerEntity) {
+            this.killerPlayer = playerEntity;
+            return this;
+        }
+
+        public LootContext.Builder setDamageSource(DamageSource damageSource) {
+            this.damageSource = damageSource;
+            return this;
+        }
+
+        public LootContext build() {
+            return new LootContext(this.thisEntity, this.killerPlayer, this.damageSource);
+        }
+    }
+
+    public enum EntityTarget {
+        THIS("this"),
+        KILLER("killer"),
+        KILLER_PLAYER("killer_player");
+
+        private final String id;
+
+        EntityTarget(String string) {
+            this.id = string;
+        }
+
+        public static LootContext.EntityTarget byId(String string) {
+            for (LootContext.EntityTarget entityTarget : values()) {
+                if (entityTarget.id.equals(string)) {
+                    return entityTarget;
+                }
+            }
+
+            throw new IllegalArgumentException("Invalid entity target " + string);
+        }
+
+        public static class Serializer extends TypeAdapter<LootContext.EntityTarget> {
+            public void write(JsonWriter jsonWriter, LootContext.EntityTarget entityTarget) throws IOException {
+                jsonWriter.value(entityTarget.id);
+            }
+
+            public LootContext.EntityTarget read(JsonReader jsonReader) throws IOException {
+                return LootContext.EntityTarget.byId(jsonReader.nextString());
+            }
+        }
+    }
+}
+

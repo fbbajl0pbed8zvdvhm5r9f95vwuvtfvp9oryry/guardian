@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -28,7 +29,7 @@ public class ExperienceBottleItem extends Item {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_EXPERIENCE_BOTTLE_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
             ExperienceBottleEntity experienceBottleEntity = new ExperienceBottleEntity(world, playerEntity);
             experienceBottleEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.7F, 1.0F);

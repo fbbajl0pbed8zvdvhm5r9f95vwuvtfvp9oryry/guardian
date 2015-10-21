@@ -1,0 +1,62 @@
+package net.minecraft.world.gen.loot;
+
+import com.google.gson.JsonDeserializationContext;
+import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializationContext;
+import com.google.gson.JsonSerializer;
+import java.lang.reflect.Type;
+import java.util.Random;
+import net.minecraft.util.JsonUtils;
+import net.minecraft.util.math.MathHelper;
+
+public class RandomNumberBounds {
+    private final int min;
+    private final int max;
+
+    public RandomNumberBounds(int i, int j) {
+        this.min = i;
+        this.max = j;
+    }
+
+    public RandomNumberBounds(int i) {
+        this.min = i;
+        this.max = i;
+    }
+
+    public int getInt(Random random) {
+        return MathHelper.nextInt(random, this.min, this.max);
+    }
+
+    public float getFloat(Random random) {
+        return MathHelper.nextFloat(random, this.min, this.max);
+    }
+
+    public static class Serializer implements JsonDeserializer<RandomNumberBounds>, JsonSerializer<RandomNumberBounds> {
+        public RandomNumberBounds deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
+            if (JsonUtils.isNumber(jsonElement)) {
+                return new RandomNumberBounds(JsonUtils.asInteger(jsonElement, "value"));
+            }
+
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "value");
+            int i = JsonUtils.getInteger(jsonObject, "min");
+            int j = JsonUtils.getInteger(jsonObject, "max");
+            return new RandomNumberBounds(i, j);
+        }
+
+        public JsonElement serialize(RandomNumberBounds randomNumberBounds, Type type, JsonSerializationContext jsonSerializationContext) {
+            if (randomNumberBounds.min == randomNumberBounds.max) {
+                return new JsonPrimitive(randomNumberBounds.min);
+            }
+
+            JsonObject jsonObject = new JsonObject();
+            jsonObject.addProperty("min", randomNumberBounds.min);
+            jsonObject.addProperty("max", randomNumberBounds.max);
+            return jsonObject;
+        }
+    }
+}
+

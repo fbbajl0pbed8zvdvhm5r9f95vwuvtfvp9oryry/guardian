@@ -3,6 +3,7 @@ package net.minecraft.entity.living.mob;
 import com.google.common.collect.Maps;
 import java.util.Arrays;
 import java.util.Map;
+import java.util.Random;
 import java.util.UUID;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -20,6 +21,7 @@ import net.minecraft.entity.ai.goal.GoalSelector;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.ai.pathing.PathBlockingType;
 import net.minecraft.entity.ai.pathing.PathNavigation;
+import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -44,7 +46,9 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtFloat;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.AttachEntityS2CPacket;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -52,6 +56,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class MobEntity extends LivingEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(MobEntity.class, DataSerializers.BYTE);
@@ -73,6 +79,8 @@ public abstract class MobEntity extends LivingEntity {
     private boolean canPickupLoot;
     private boolean persistent;
     private Map<PathBlockingType, Float> pathfindingPenalties = Maps.newEnumMap(PathBlockingType.class);
+    private Identifier lootTable;
+    private long lootTableSeed;
     private boolean leashed;
     private Entity leashHolder;
     private NbtCompound leashNbt;
@@ -172,9 +180,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     public void playAmbientSound() {
-        String string = this.getAmbientSound();
-        if (string != null) {
-            this.playSound(string, this.getSoundVolume(), this.getSoundPitch());
+        SoundEvent soundEvent = this.getAmbientSound();
+        if (soundEvent != null) {
+            this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
         }
     }
 
@@ -263,7 +271,7 @@ public abstract class MobEntity extends LivingEntity {
         return g;
     }
 
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         return null;
     }
 
@@ -346,6 +354,13 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         nbtCompound.putBoolean("LeftHanded", this.isLeftHanded());
+        if (this.lootTable != null) {
+            nbtCompound.putString("DeathLootTable", this.lootTable.toString());
+            if (this.lootTableSeed != 0L) {
+                nbtCompound.putLong("DeathLootTableSeed", this.lootTableSeed);
+            }
+        }
+
         if (this.isNoAi()) {
             nbtCompound.putBoolean("NoAI", this.isNoAi());
         }
@@ -397,7 +412,41 @@ public abstract class MobEntity extends LivingEntity {
         }
 
         this.setLeftHanded(nbtCompound.getBoolean("LeftHanded"));
+        if (nbtCompound.contains("DeathLootTable", 8)) {
+            this.lootTable = new Identifier(nbtCompound.getString("DeathLootTable"));
+            this.lootTableSeed = nbtCompound.getLong("DeathLootTableSeed");
+        }
+
         this.setNoAi(nbtCompound.getBoolean("NoAI"));
+    }
+
+    protected Identifier getDefaultLootTable() {
+        return null;
+    }
+
+    @Override
+    protected void dropItemsFromLootTable(boolean bl, int i, DamageSource damageSource) {
+        Identifier identifier = this.lootTable;
+        if (identifier == null) {
+            identifier = this.getDefaultLootTable();
+        }
+
+        if (identifier != null) {
+            LootTable lootTable = this.world.getLootTables().get(identifier);
+            this.lootTable = null;
+            LootContext.Builder builder = new LootContext.Builder().setThisEntity(this).setDamageSource(damageSource);
+            if (bl) {
+                builder = builder.setKillerPlayer(this.attackingPlayer);
+            }
+
+            LootContext lootContext = builder.build();
+
+            for (ItemStack itemStack : lootTable.getRandomItems(this.lootTableSeed == 0L ? this.random : new Random(this.lootTableSeed), 0.0F, lootContext)) {
+                this.dropItem(itemStack, 0.0F);
+            }
+        } else {
+            super.dropItemsFromLootTable(bl, i, damageSource);
+        }
     }
 
     public void setForwardsSpeed(float f) {

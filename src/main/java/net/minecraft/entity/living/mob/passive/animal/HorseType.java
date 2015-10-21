@@ -3,38 +3,46 @@ package net.minecraft.entity.living.mob.passive.animal;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.TranslatableText;
 
 public enum HorseType {
-    HORSE("horse", "horse_white", "mob.horse.idle", "mob.horse.hit", "mob.horse.death"),
-    DONKEY("donkey", "mule", "mob.horse.donkey.idle", "mob.horse.donkey.hit", "mob.horse.donkey.death"),
-    MULE("mule", "donkey", "mob.horse.donkey.idle", "mob.horse.donkey.hit", "mob.horse.donkey.death"),
-    ZOMBIE("zombiehorse", "horse_zombie", "mob.horse.zombie.idle", "mob.horse.zombie.hit", "mob.horse.zombie.death"),
-    SKELETON("skeletonhorse", "horse_skeleton", "mob.horse.skeleton.idle", "mob.horse.skeleton.hit", "mob.horse.skeleton.death");
+    HORSE("horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH),
+    DONKEY("donkey", "mule", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH),
+    MULE("mule", "donkey", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH),
+    ZOMBIE("zombiehorse", "horse_zombie", SoundEvents.ENTITY_ZOMBIE_HORSE_AMBIENT, SoundEvents.ENTITY_ZOMBIE_HORSE_HURT, SoundEvents.ENTITY_ZOMBIE_HORSE_DEATH),
+    SKELETON(
+        "skeletonhorse",
+        "horse_skeleton",
+        SoundEvents.ENTITY_SKELETON_HORSE_AMBIENT,
+        SoundEvents.ENTITY_SKELETON_HORSE_HURT,
+        SoundEvents.ENTITY_SKELETON_HORSE_DEATH
+    );
 
     private final TranslatableText name;
     private final Identifier texture;
-    private final String hurt;
-    private final String ambient;
-    private final String death;
+    private final SoundEvent hurt;
+    private final SoundEvent ambient;
+    private final SoundEvent death;
 
-    HorseType(String string, String string2, String string3, String string4, String string5) {
+    HorseType(String string, String string2, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3) {
         this.name = new TranslatableText("entity." + string + ".name");
         this.texture = new Identifier("textures/entity/horse/" + string2 + ".png");
-        this.hurt = string4;
-        this.ambient = string3;
-        this.death = string5;
+        this.hurt = soundEvent2;
+        this.ambient = soundEvent;
+        this.death = soundEvent3;
     }
 
-    public String getAmbientSound() {
+    public SoundEvent getAmbientSound() {
         return this.ambient;
     }
 
-    public String getHurtSound() {
+    public SoundEvent getHurtSound() {
         return this.hurt;
     }
 
-    public String getDeathSound() {
+    public SoundEvent getDeathSound() {
         return this.death;
     }
 

@@ -8,12 +8,11 @@ import net.minecraft.block.StairsBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class FortressPieces {
     private static final FortressPieces.FortressPieceWeight[] BRIDGE_PIECE_WEIGHTS = new FortressPieces.FortressPieceWeight[]{
@@ -557,21 +556,6 @@ public class FortressPieces {
     }
 
     abstract static class FortressPiece extends StructurePiece {
-        protected static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.DIAMOND, 0, 1, 3, 5),
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 5),
-            new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 15),
-            new LootEntry(Items.GOLDEN_SWORD, 0, 1, 1, 5),
-            new LootEntry(Items.GOLDEN_CHESTPLATE, 0, 1, 1, 5),
-            new LootEntry(Items.FLINT_AND_STEEL, 0, 1, 1, 5),
-            new LootEntry(Items.NETHER_WART, 0, 3, 7, 5),
-            new LootEntry(Items.SADDLE, 0, 1, 1, 10),
-            new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 8),
-            new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
-            new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 3),
-            new LootEntry(Item.byBlock(Blocks.OBSIDIAN), 0, 2, 4, 2)
-        );
-
         public FortressPiece() {
         }
 
@@ -1207,7 +1191,7 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             if (this.hasChest && structureBox.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {
                 this.hasChest = false;
-                this.placeChestWithLoot(world, structureBox, random, 3, 2, 3, LOOT_ENTRIES, 2 + random.nextInt(4));
+                this.placeChestWithLoot(world, structureBox, random, 3, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
 
             this.fillWithOutline(world, structureBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
@@ -1276,7 +1260,7 @@ public class FortressPieces {
             this.fillWithOutline(world, structureBox, 3, 3, 4, 3, 4, 4, Blocks.NETHER_BRICK_FENCE.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);
             if (this.hasLootChest && structureBox.contains(new BlockPos(this.transformX(1, 3), this.transformY(2), this.transformZ(1, 3)))) {
                 this.hasLootChest = false;
-                this.placeChestWithLoot(world, structureBox, random, 1, 2, 3, LOOT_ENTRIES, 2 + random.nextInt(4));
+                this.placeChestWithLoot(world, structureBox, random, 1, 2, 3, BuiltInLootTables.NETHER_BRIDGE);
             }
 
             this.fillWithOutline(world, structureBox, 0, 6, 0, 4, 6, 4, Blocks.NETHER_BRICKS.defaultState(), Blocks.NETHER_BRICKS.defaultState(), false);

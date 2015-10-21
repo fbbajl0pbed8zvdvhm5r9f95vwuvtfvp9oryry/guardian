@@ -13,7 +13,9 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 
 public class TempleStructure extends StructureFeature {
-    private static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND);
+    private static final List<Biome> VALID_BIOMES = Arrays.asList(
+        Biome.DESERT, Biome.DESERT_HILLS, Biome.JUNGLE, Biome.JUNGLE_HILLS, Biome.SWAMPLAND, Biome.ICE_PLAINS, Biome.COLD_TAIGA
+    );
     private List<Biome.SpawnEntry> spawnEntries = Lists.newArrayList();
     private int distance = 32;
     private int minDistance = 8;
@@ -112,6 +114,9 @@ public class TempleStructure extends StructureFeature {
             } else if (biome == Biome.DESERT || biome == Biome.DESERT_HILLS) {
                 TemplePieces.DesertPyramid desertPyramid = new TemplePieces.DesertPyramid(random, i * 16, j * 16);
                 this.pieces.add(desertPyramid);
+            } else if (biome == Biome.ICE_PLAINS || biome == Biome.COLD_TAIGA) {
+                TemplePieces.Igloo igloo = new TemplePieces.Igloo(random, i * 16, j * 16);
+                this.pieces.add(igloo);
             }
 
             this.findBounds();

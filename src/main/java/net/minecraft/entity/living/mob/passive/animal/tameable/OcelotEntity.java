@@ -32,10 +32,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class OcelotEntity extends TameableEntity {
     private static final DataAttribute<Integer> COLLAR_COLOR = SyncedData.registerSerializer(OcelotEntity.class, DataSerializers.INTEGER);
@@ -117,26 +121,26 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         if (this.isTamed()) {
             if (this.isInLove()) {
-                return "mob.cat.purr";
+                return SoundEvents.ENTITY_CAT_PURR;
             } else {
-                return this.random.nextInt(4) == 0 ? "mob.cat.purreow" : "mob.cat.meow";
+                return this.random.nextInt(4) == 0 ? SoundEvents.ENTITY_CAT_PURREOW : SoundEvents.ENTITY_CAT_AMBIENT;
             }
         } else {
-            return "";
+            return null;
         }
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.cat.hitt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_CAT_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.cat.hitt";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_CAT_DEATH;
     }
 
     @Override
@@ -169,6 +173,11 @@ public class OcelotEntity extends TameableEntity {
 
     @Override
     protected void dropItems(boolean bl, int i) {
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.OCELOT;
     }
 
     @Override

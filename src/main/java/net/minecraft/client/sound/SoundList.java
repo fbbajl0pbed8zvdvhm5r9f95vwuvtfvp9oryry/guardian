@@ -48,16 +48,8 @@ public class SoundList {
             this.name = string;
         }
 
-        public float getVolume() {
-            return this.volume;
-        }
-
         public void setVolume(float f) {
             this.volume = f;
-        }
-
-        public float getPitch() {
-            return this.pitch;
         }
 
         public void setPitch(float f) {

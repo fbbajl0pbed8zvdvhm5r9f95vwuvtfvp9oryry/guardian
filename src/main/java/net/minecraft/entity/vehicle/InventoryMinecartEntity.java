@@ -1,5 +1,6 @@
 package net.minecraft.entity.vehicle;
 
+import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -10,13 +11,18 @@ import net.minecraft.inventory.menu.LockableMenuProvider;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootTable;
 
 public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider {
     private ItemStack[] items = new ItemStack[36];
     private boolean dropContents = true;
+    private Identifier lootTableId;
+    private long lootSeed;
 
     public InventoryMinecartEntity(World world) {
         super(world);
@@ -36,11 +42,13 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public ItemStack getItem(int i) {
+        this.generateInventoryLoot();
         return this.items[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
+        this.generateInventoryLoot();
         if (this.items[i] != null) {
             if (this.items[i].size <= j) {
                 ItemStack itemStack = this.items[i];
@@ -61,6 +69,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public ItemStack removeItemQuietly(int i) {
+        this.generateInventoryLoot();
         if (this.items[i] != null) {
             ItemStack itemStack = this.items[i];
             this.items[i] = null;
@@ -72,6 +81,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
+        this.generateInventoryLoot();
         this.items[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -133,31 +143,43 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     protected void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < this.items.length; i++) {
-            if (this.items[i] != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                this.items[i].writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+        if (this.lootTableId != null) {
+            nbtCompound.putString("LootTable", this.lootTableId.toString());
+            if (this.lootSeed != 0L) {
+                nbtCompound.putLong("LootTableSeed", this.lootSeed);
             }
-        }
+        } else {
+            NbtList nbtList = new NbtList();
 
-        nbtCompound.put("Items", nbtList);
+            for (int i = 0; i < this.items.length; i++) {
+                if (this.items[i] != null) {
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    nbtCompound2.putByte("Slot", (byte)i);
+                    this.items[i].writeNbt(nbtCompound2);
+                    nbtList.addElement(nbtCompound2);
+                }
+            }
+
+            nbtCompound.put("Items", nbtList);
+        }
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.items = new ItemStack[this.getSize()];
+        if (nbtCompound.contains("LootTable", 8)) {
+            this.lootTableId = new Identifier(nbtCompound.getString("LootTable"));
+            this.lootSeed = nbtCompound.getLong("LootTableSeed");
+        } else {
+            NbtList nbtList = nbtCompound.getList("Items", 10);
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot") & 255;
-            if (j >= 0 && j < this.items.length) {
-                this.items[j] = ItemStack.fromNbt(nbtCompound2);
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                int j = nbtCompound2.getByte("Slot") & 255;
+                if (j >= 0 && j < this.items.length) {
+                    this.items[j] = ItemStack.fromNbt(nbtCompound2);
+                }
             }
         }
     }
@@ -208,11 +230,33 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         return InventoryLock.NONE;
     }
 
+    public void generateInventoryLoot() {
+        if (this.lootTableId != null) {
+            LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
+            this.lootTableId = null;
+            Random random;
+            if (this.lootSeed == 0L) {
+                random = new Random();
+            } else {
+                random = new Random(this.lootSeed);
+            }
+
+            lootTable.fill(this, random, 0.0F, LootContext.f_3324400);
+        }
+    }
+
     @Override
     public void clear() {
+        this.generateInventoryLoot();
+
         for (int i = 0; i < this.items.length; i++) {
             this.items[i] = null;
         }
+    }
+
+    public void setLoot(Identifier identifier, long l) {
+        this.lootTableId = identifier;
+        this.lootSeed = l;
     }
 }
 

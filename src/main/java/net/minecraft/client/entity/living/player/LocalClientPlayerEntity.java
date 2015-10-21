@@ -49,8 +49,9 @@ import net.minecraft.network.packet.c2s.play.PlayerInputC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
 import net.minecraft.network.packet.c2s.play.PlayerMovementActionC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
-import net.minecraft.resource.Identifier;
 import net.minecraft.server.command.source.CommandExecutor;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.Stat;
 import net.minecraft.text.Text;
@@ -425,8 +426,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    public void playSound(String string, float f, float g) {
-        this.world.playSound(this.x, this.y, this.z, string, f, g, false);
+    public void playSound(SoundEvent soundEvent, float f, float g) {
+        this.world.playSound(this.x, this.y, this.z, soundEvent, f, g, false);
     }
 
     @Override
@@ -605,7 +606,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             }
 
             if (this.portalTime == 0.0F) {
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(new Identifier("portal.trigger"), this.random.nextFloat() * 0.4F + 0.8F));
+                this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.BLOCK_PORTAL_TRIGGER, this.random.nextFloat() * 0.4F + 0.8F));
             }
 
             this.portalTime += 0.0125F;

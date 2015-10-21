@@ -7,6 +7,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvents;
 
 public class ThornsEnchantment extends Enchantment {
     public ThornsEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
@@ -41,7 +42,7 @@ public class ThornsEnchantment extends Enchantment {
         if (shouldDamageAttacker(i, random)) {
             if (entity != null) {
                 entity.takeDamage(DamageSource.thorns(livingEntity), getDamageAmount(i, random));
-                entity.playSound("damage.thorns", 0.5F, 1.0F);
+                entity.playSound(SoundEvents.ENCHANT_THORNS_HIT, 0.5F, 1.0F);
             }
 
             if (itemStack != null) {

@@ -5,6 +5,7 @@ import java.util.Set;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -58,14 +59,8 @@ public class ShovelItem extends ToolItem {
         if (direction != Direction.DOWN && world.getBlockState(blockPos.up()).getMaterial() == Material.AIR && block == Blocks.GRASS) {
             BlockState blockState2 = Blocks.GRASS_PATH.defaultState();
             Block block2 = blockState2.getBlock();
-            world.playSound(
-                blockPos.getX() + 0.5F,
-                blockPos.getY() + 0.5F,
-                blockPos.getZ() + 0.5F,
-                block2.sounds.getStepping(),
-                (block2.sounds.getVolume() + 1.0F) / 2.0F,
-                block2.sounds.getPitch() * 0.8F
-            );
+            BlockSounds blockSounds = block2.getSounds();
+            world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
             if (!world.isClient) {
                 world.setBlockState(blockPos, blockState2, 11);
                 itemStack.takeDamageAndBreak(1, playerEntity);

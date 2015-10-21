@@ -32,11 +32,15 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SheepEntity extends AnimalEntity {
     private static final DataAttribute<Byte> COLOR = SyncedData.registerSerializer(SheepEntity.class, DataSerializers.BYTE);
@@ -124,6 +128,45 @@ public class SheepEntity extends AnimalEntity {
         return Item.byBlock(Blocks.WOOL);
     }
 
+    @Override
+    protected Identifier getDefaultLootTable() {
+        switch (this.getColor()) {
+            case WHITE:
+            default:
+                return BuiltInLootTables.WHITE_SHEEP;
+            case ORANGE:
+                return BuiltInLootTables.ORANGE_SHEEP;
+            case MAGENTA:
+                return BuiltInLootTables.MAGENTA_SHEEP;
+            case LIGHT_BLUE:
+                return BuiltInLootTables.LIGHT_BLUE_SHEEP;
+            case YELLOW:
+                return BuiltInLootTables.YELLOW_SHEEP;
+            case LIME:
+                return BuiltInLootTables.LIME_SHEEP;
+            case PINK:
+                return BuiltInLootTables.PINK_SHEEP;
+            case GRAY:
+                return BuiltInLootTables.GRAY_SHEEP;
+            case SILVER:
+                return BuiltInLootTables.LIGHT_GRAY_SHEEP;
+            case CYAN:
+                return BuiltInLootTables.CYAN_SHEEP;
+            case PURPLE:
+                return BuiltInLootTables.PURPLE_SHEEP;
+            case BLUE:
+                return BuiltInLootTables.BLUE_SHEEP;
+            case BROWN:
+                return BuiltInLootTables.BROWN_SHEEP;
+            case GREEN:
+                return BuiltInLootTables.GREEN_SHEEP;
+            case RED:
+                return BuiltInLootTables.RED_SHEEP;
+            case BLACK:
+                return BuiltInLootTables.BLACK_SHEEP;
+        }
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -171,7 +214,7 @@ public class SheepEntity extends AnimalEntity {
             }
 
             itemStack.takeDamageAndBreak(1, playerEntity);
-            this.playSound("mob.sheep.shear", 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1.0F, 1.0F);
         }
 
         return super.interactMob(playerEntity, interactionHand, itemStack);
@@ -192,23 +235,23 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.sheep.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_SHEEP_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.sheep.say";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_SHEEP_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.sheep.say";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_SHEEP_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.sheep.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_SHEEP_STEP, 0.15F, 1.0F);
     }
 
     public DyeColor getColor() {

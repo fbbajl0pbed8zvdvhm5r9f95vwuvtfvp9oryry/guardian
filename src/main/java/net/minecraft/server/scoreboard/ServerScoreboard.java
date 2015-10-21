@@ -10,7 +10,6 @@ import net.minecraft.network.packet.s2c.play.ScoreboardDisplayS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardObjectiveS2CPacket;
 import net.minecraft.network.packet.s2c.play.ScoreboardScoreS2CPacket;
 import net.minecraft.network.packet.s2c.play.TeamS2CPacket;
-import net.minecraft.scoreboard.SavedScoreboardData;
 import net.minecraft.scoreboard.Scoreboard;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
@@ -21,7 +20,7 @@ import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 public class ServerScoreboard extends Scoreboard {
     private final MinecraftServer server;
     private final Set<ScoreboardObjective> displayedObjectives = Sets.newHashSet();
-    private SavedScoreboardData savedData;
+    private Runnable[] dirtyListeners = new Runnable[0];
 
     public ServerScoreboard(MinecraftServer minecraftServer) {
         this.server = minecraftServer;
@@ -140,13 +139,14 @@ public class ServerScoreboard extends Scoreboard {
         this.markDirty();
     }
 
-    public void setSavedData(SavedScoreboardData savedScoreboardData) {
-        this.savedData = savedScoreboardData;
+    public void addDirtyListener(Runnable runnable) {
+        this.dirtyListeners = Arrays.copyOf(this.dirtyListeners, this.dirtyListeners.length + 1);
+        this.dirtyListeners[this.dirtyListeners.length - 1] = runnable;
     }
 
     protected void markDirty() {
-        if (this.savedData != null) {
-            this.savedData.markDirty();
+        for (int i = 0; i < this.dirtyListeners.length; i++) {
+            this.dirtyListeners[i].run();
         }
     }
 

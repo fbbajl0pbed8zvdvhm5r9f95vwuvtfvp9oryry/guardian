@@ -53,6 +53,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -1255,9 +1256,9 @@ public class GameRenderer implements ResourceReloadListener {
             if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
-                    this.minecraft.world.playSound(d, e, g, "ambient.weather.rain", 0.1F, 0.5F, false);
+                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, 0.1F, 0.5F, false);
                 } else {
-                    this.minecraft.world.playSound(d, e, g, "ambient.weather.rain", 0.2F, 1.0F, false);
+                    this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN, 0.2F, 1.0F, false);
                 }
             }
         }
