@@ -22,6 +22,7 @@ import java.nio.Buffer;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.text.DecimalFormat;
+import java.text.MessageFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -46,6 +47,7 @@ import net.minecraft.client.entity.living.player.KeyboardInput;
 import net.minecraft.client.entity.living.player.LocalClientPlayerEntity;
 import net.minecraft.client.gui.GameGui;
 import net.minecraft.client.gui.ToastGui;
+import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.screen.ChatScreen;
 import net.minecraft.client.gui.screen.ConnectScreen;
 import net.minecraft.client.gui.screen.DeathScreen;
@@ -85,7 +87,6 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.client.render.world.RenderChunk;
 import net.minecraft.client.render.world.WorldRenderer;
-import net.minecraft.client.resource.AssetIndex;
 import net.minecraft.client.resource.language.I18n;
 import net.minecraft.client.resource.language.LanguageManager;
 import net.minecraft.client.resource.manager.ReloadableResourceManager;
@@ -144,6 +145,9 @@ import net.minecraft.snooper.SnooperPopulator;
 import net.minecraft.stat.PlayerStats;
 import net.minecraft.stat.achievement.AchievementStatFormatter;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.LiteralText;
+import net.minecraft.text.Style;
 import net.minecraft.util.BlockableEventLoop;
 import net.minecraft.util.Utils;
 import net.minecraft.util.crash.CrashException;
@@ -279,6 +283,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
     public boolean smartCull = true;
     long timeAtLastSecond = getTime();
     int fpsCounter;
+    private boolean pendingDebugCrash;
     long timeAfterLastTick = -1L;
     private String openProfilerSection = "root";
 
@@ -290,7 +295,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.gameVersion = runArgs.game.version;
         this.userProperties = runArgs.user.userProperties;
         this.profileProperties = runArgs.user.profileProperties;
-        this.defaultResourcePack = new BuiltInResourcePack(new AssetIndex(runArgs.location.assetsDir, runArgs.location.assetIndex).getIndex());
+        this.defaultResourcePack = new BuiltInResourcePack(runArgs.location.getAssetIndex());
         this.proxy = runArgs.user.proxy == null ? Proxy.NO_PROXY : runArgs.user.proxy;
         this.sessionService = new YggdrasilAuthenticationService(runArgs.user.proxy, UUID.randomUUID().toString()).createMinecraftSessionService();
         this.session = runArgs.user.session;
@@ -487,7 +492,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w42a");
+        Display.setTitle("Minecraft 15w43a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -603,6 +608,9 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     public void reloadResources() {
         List<ResourcePack> list = Lists.newArrayList(this.defaultResourcePacks);
+        if (this.server != null) {
+            this.server.reloadResources();
+        }
 
         for (ResourcePacks.Entry entry : this.resourcePacks.getApplied()) {
             list.add(entry.get());
@@ -1388,258 +1396,13 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
         if (this.screen == null || this.screen.passEvents) {
             this.profiler.swap("mouse");
-
-            while (org.lwjgl.input.Mouse.next()) {
-                int i = org.lwjgl.input.Mouse.getEventButton();
-                KeyBinding.set(i - 100, org.lwjgl.input.Mouse.getEventButtonState());
-                if (org.lwjgl.input.Mouse.getEventButtonState()) {
-                    if (this.player.isSpectator() && i == 2) {
-                        this.gui.getSpectatorGui().mouseMiddleClicked();
-                    } else {
-                        KeyBinding.click(i - 100);
-                    }
-                }
-
-                long l = getTime() - this.lastTickTime;
-                if (l <= 200L) {
-                    int j = org.lwjgl.input.Mouse.getEventDWheel();
-                    if (j != 0) {
-                        if (this.player.isSpectator()) {
-                            j = j < 0 ? -1 : 1;
-                            if (this.gui.getSpectatorGui().isMenuActive()) {
-                                this.gui.getSpectatorGui().mouseScrolled(-j);
-                            } else {
-                                float f = MathHelper.clamp(this.player.abilities.getFlySpeed() + j * 0.005F, 0.0F, 0.2F);
-                                this.player.abilities.setFlySpeed(f);
-                            }
-                        } else {
-                            this.player.inventory.scrollInHotbar(j);
-                        }
-                    }
-
-                    if (this.screen == null) {
-                        if (!this.focused && org.lwjgl.input.Mouse.getEventButtonState()) {
-                            this.lockMouse();
-                        }
-                    } else if (this.screen != null) {
-                        this.screen.handleMouse();
-                    }
-                }
-            }
-
+            this.handleMouseEvents();
             if (this.attackCooldown > 0) {
                 this.attackCooldown--;
             }
 
             this.profiler.swap("keyboard");
-
-            while (Keyboard.next()) {
-                int k = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
-                KeyBinding.set(k, Keyboard.getEventKeyState());
-                if (Keyboard.getEventKeyState()) {
-                    KeyBinding.click(k);
-                }
-
-                if (this.f3CTime > 0L) {
-                    if (getTime() - this.f3CTime >= 6000L) {
-                        throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
-                    }
-
-                    if (!Keyboard.isKeyDown(46) || !Keyboard.isKeyDown(61)) {
-                        this.f3CTime = -1L;
-                    }
-                } else if (Keyboard.isKeyDown(46) && Keyboard.isKeyDown(61)) {
-                    this.f3CTime = getTime();
-                }
-
-                this.handleGuiKeyBindings();
-                if (Keyboard.getEventKeyState()) {
-                    if (k == 62 && this.gameRenderer != null) {
-                        this.gameRenderer.disableShader();
-                    }
-
-                    if (this.screen != null) {
-                        this.screen.handleKeyboard();
-                    } else {
-                        if (k == 1) {
-                            this.pauseGame();
-                        }
-
-                        if (k == 32 && Keyboard.isKeyDown(61) && this.gui != null) {
-                            this.gui.getChat().clear();
-                        }
-
-                        if (k == 31 && Keyboard.isKeyDown(61)) {
-                            this.reloadResources();
-                        }
-
-                        if (k == 17 && Keyboard.isKeyDown(61)) {
-                        }
-
-                        if (k == 18 && Keyboard.isKeyDown(61)) {
-                        }
-
-                        if (k == 47 && Keyboard.isKeyDown(61)) {
-                        }
-
-                        if (k == 38 && Keyboard.isKeyDown(61)) {
-                        }
-
-                        if (k == 22 && Keyboard.isKeyDown(61)) {
-                        }
-
-                        if (k == 20 && Keyboard.isKeyDown(61)) {
-                            this.reloadResources();
-                        }
-
-                        if (k == 33 && Keyboard.isKeyDown(61)) {
-                            this.options.set(GameOptions.Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
-                        }
-
-                        if (k == 30 && Keyboard.isKeyDown(61)) {
-                            this.worldRenderer.reload();
-                        }
-
-                        if (k == 35 && Keyboard.isKeyDown(61)) {
-                            this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
-                            this.options.save();
-                        }
-
-                        if (k == 48 && Keyboard.isKeyDown(61)) {
-                            this.entityRenderDispatcher.setRenderHitboxes(!this.entityRenderDispatcher.shouldRenderHitboxes());
-                        }
-
-                        if (k == 25 && Keyboard.isKeyDown(61)) {
-                            this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
-                            this.options.save();
-                        }
-
-                        if (k == 49 && Keyboard.isKeyDown(61)) {
-                            if (this.player.m_48408566()) {
-                                this.player.sendChat("/gamemode spectator");
-                            } else if (this.player.isSpectator()) {
-                                this.player.sendChat("/gamemode creative");
-                            }
-                        }
-
-                        if (k == 59) {
-                            this.options.hideGui = !this.options.hideGui;
-                        }
-
-                        if (k == 61) {
-                            this.options.debugEnabled = !this.options.debugEnabled;
-                            this.options.debugProfilerEnabled = Screen.isShiftDown();
-                            this.options.debugTpsEnabled = Screen.isAltDown();
-                        }
-
-                        if (this.options.togglePerspectiveKey.consumeClick()) {
-                            this.options.perspective++;
-                            if (this.options.perspective > 2) {
-                                this.options.perspective = 0;
-                            }
-
-                            if (this.options.perspective == 0) {
-                                this.gameRenderer.updateShader(this.getCamera());
-                            } else if (this.options.perspective == 1) {
-                                this.gameRenderer.updateShader(null);
-                            }
-
-                            this.worldRenderer.onViewChanged();
-                        }
-
-                        if (this.options.smoothCameraKey.consumeClick()) {
-                            this.options.smoothCamera = !this.options.smoothCamera;
-                        }
-                    }
-
-                    if (this.options.debugEnabled && this.options.debugProfilerEnabled) {
-                        if (k == 11) {
-                            this.selectProfilerChartSection(0);
-                        }
-
-                        for (int m = 0; m < 9; m++) {
-                            if (k == 2 + m) {
-                                this.selectProfilerChartSection(m + 1);
-                            }
-                        }
-                    }
-                }
-            }
-
-            for (int n = 0; n < 9; n++) {
-                if (this.options.hotbarKeyBindings[n].consumeClick()) {
-                    if (this.player.isSpectator()) {
-                        this.gui.getSpectatorGui().selectSlot(n);
-                    } else {
-                        this.player.inventory.selectedSlot = n;
-                    }
-                }
-            }
-
-            boolean bl = this.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN;
-
-            while (this.options.inventoryKey.consumeClick()) {
-                if (this.interactionManager.hasRidingInventory()) {
-                    this.player.openRidingInventory();
-                } else {
-                    this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.OPEN_INVENTORY_ACHIEVEMENT));
-                    this.openScreen(new SurvivalInventoryScreen(this.player));
-                }
-            }
-
-            while (this.options.swapHandsKey.consumeClick()) {
-                if (!this.player.isSpectator()) {
-                    this.getNetworkHandler()
-                        .sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.SWAP_HELD_ITEMS, BlockPos.ORIGIN, Direction.DOWN));
-                }
-            }
-
-            while (this.options.dropKey.consumeClick()) {
-                if (!this.player.isSpectator()) {
-                    this.player.dropItem(Screen.isControlDown());
-                }
-            }
-
-            while (this.options.chatKey.consumeClick() && bl) {
-                this.openScreen(new ChatScreen());
-            }
-
-            if (this.screen == null && this.options.commandKey.consumeClick() && bl) {
-                this.openScreen(new ChatScreen("/"));
-            }
-
-            if (this.player.isUsingItem()) {
-                if (!this.options.useKey.isPressed()) {
-                    this.interactionManager.stopUsingHand(this.player);
-                }
-
-                while (this.options.attackKey.consumeClick()) {
-                }
-
-                while (this.options.useKey.consumeClick()) {
-                }
-
-                while (this.options.pickItemKey.consumeClick()) {
-                }
-            } else {
-                while (this.options.attackKey.consumeClick()) {
-                    this.doAttack();
-                }
-
-                while (this.options.useKey.consumeClick()) {
-                    this.doUse();
-                }
-
-                while (this.options.pickItemKey.consumeClick()) {
-                    this.doPick();
-                }
-            }
-
-            if (this.options.useKey.isPressed() && this.useKeyCooldown == 0 && !this.player.isUsingItem()) {
-                this.doUse();
-            }
-
-            this.handleMouseDown(this.screen == null && this.options.attackKey.isPressed() && this.focused);
+            this.handleKeyboardEvents();
         }
 
         if (this.world != null) {
@@ -1715,6 +1478,300 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         this.lastTickTime = getTime();
     }
 
+    private void handleKeyboardEvents() {
+        while (Keyboard.next()) {
+            int i = Keyboard.getEventKey() == 0 ? Keyboard.getEventCharacter() + 256 : Keyboard.getEventKey();
+            if (this.f3CTime > 0L) {
+                if (getTime() - this.f3CTime >= 6000L) {
+                    throw new CrashException(new CrashReport("Manually triggered debug crash", new Throwable()));
+                }
+
+                if (!Keyboard.isKeyDown(46) || !Keyboard.isKeyDown(61)) {
+                    this.f3CTime = -1L;
+                }
+            } else if (Keyboard.isKeyDown(46) && Keyboard.isKeyDown(61)) {
+                this.pendingDebugCrash = true;
+                this.f3CTime = getTime();
+            }
+
+            this.handleGuiKeyBindings();
+            if (this.screen != null) {
+                this.screen.handleKeyboard();
+            }
+
+            boolean bl = Keyboard.getEventKeyState();
+            if (bl) {
+                if (i == 62 && this.gameRenderer != null) {
+                    this.gameRenderer.disableShader();
+                }
+
+                boolean bl2 = false;
+                if (this.screen == null) {
+                    if (i == 1) {
+                        this.pauseGame();
+                    }
+
+                    bl2 = Keyboard.isKeyDown(61) && this.handleDebugKey(i);
+                    this.pendingDebugCrash |= bl2;
+                    if (i == 59) {
+                        this.options.hideGui = !this.options.hideGui;
+                    }
+                }
+
+                if (bl2) {
+                    KeyBinding.set(i, false);
+                } else {
+                    KeyBinding.set(i, true);
+                    KeyBinding.click(i);
+                }
+
+                if (this.options.debugProfilerEnabled) {
+                    if (i == 11) {
+                        this.selectProfilerChartSection(0);
+                    }
+
+                    for (int j = 0; j < 9; j++) {
+                        if (i == 2 + j) {
+                            this.selectProfilerChartSection(j + 1);
+                        }
+                    }
+                }
+            } else {
+                KeyBinding.set(i, false);
+                if (i == 61) {
+                    if (this.pendingDebugCrash) {
+                        this.pendingDebugCrash = false;
+                    } else {
+                        this.options.debugEnabled = !this.options.debugEnabled;
+                        this.options.debugProfilerEnabled = this.options.debugEnabled && Screen.isShiftDown();
+                        this.options.debugTpsEnabled = this.options.debugEnabled && Screen.isAltDown();
+                    }
+                }
+            }
+        }
+
+        this.handleKeyBindings();
+    }
+
+    private boolean handleDebugKey(int i) {
+        if (i == 30) {
+            this.worldRenderer.reload();
+            this.addDebugChatMessage("Reloading all chunks");
+            return true;
+        }
+
+        if (i == 48) {
+            boolean bl = !this.entityRenderDispatcher.shouldRenderHitboxes();
+            this.entityRenderDispatcher.setRenderHitboxes(bl);
+            this.addDebugChatMessage("Hitboxes: {0}", bl ? "shown" : "hidden");
+            return true;
+        }
+
+        if (i == 32) {
+            if (this.gui != null) {
+                this.gui.getChat().clear();
+            }
+
+            return true;
+        } else {
+            if (i == 33) {
+                this.options.set(GameOptions.Option.RENDER_DISTANCE, Screen.isShiftDown() ? -1 : 1);
+                this.addDebugChatMessage("RenderDistance: {0}", this.options.viewDistance);
+                return true;
+            }
+
+            if (i == 35) {
+                this.options.advancedItemTooltips = !this.options.advancedItemTooltips;
+                this.addDebugChatMessage("Advanced tooltips: {0}", this.options.advancedItemTooltips ? "shown" : "hidden");
+                this.options.save();
+                return true;
+            }
+
+            if (i == 49) {
+                if (!this.player.canUseCommand(2, "")) {
+                    this.addDebugChatMessage("Unable to switch gamemode, no permission");
+                } else if (this.player.m_48408566()) {
+                    this.player.sendChat("/gamemode spectator");
+                } else if (this.player.isSpectator()) {
+                    this.player.sendChat("/gamemode creative");
+                }
+
+                return true;
+            } else if (i == 25) {
+                this.options.pauseOnUnfocus = !this.options.pauseOnUnfocus;
+                this.options.save();
+                this.addDebugChatMessage("PauseOnLostFocus: {0}", this.options.pauseOnUnfocus ? "enabled" : "disabled");
+                return true;
+            } else if (i == 16) {
+                this.addDebugChatMessage("Keybindings:");
+                ChatGui chatGui = this.gui.getChat();
+                chatGui.addMessage(new LiteralText("F3 + A = Reload chunks"));
+                chatGui.addMessage(new LiteralText("F3 + B = Show hitboxes"));
+                chatGui.addMessage(new LiteralText("F3 + D = Clear chat"));
+                chatGui.addMessage(new LiteralText("F3 + F = Cycle renderdistance (Shift to inverse)"));
+                chatGui.addMessage(new LiteralText("F3 + H = Advanced tooltips"));
+                chatGui.addMessage(new LiteralText("F3 + N = Cycle creative <-> spectator"));
+                chatGui.addMessage(new LiteralText("F3 + P = Pause on lost focus"));
+                chatGui.addMessage(new LiteralText("F3 + Q = Show this list"));
+                chatGui.addMessage(new LiteralText("F3 + T = Reload resourcepacks"));
+                return true;
+            } else if (i == 20) {
+                this.reloadResources();
+                this.addDebugChatMessage("Reloaded resourcepacks");
+                return true;
+            } else {
+                return false;
+            }
+        }
+    }
+
+    private void handleKeyBindings() {
+        while (this.options.togglePerspectiveKey.consumeClick()) {
+            this.options.perspective++;
+            if (this.options.perspective > 2) {
+                this.options.perspective = 0;
+            }
+
+            if (this.options.perspective == 0) {
+                this.gameRenderer.updateShader(this.getCamera());
+            } else if (this.options.perspective == 1) {
+                this.gameRenderer.updateShader(null);
+            }
+
+            this.worldRenderer.onViewChanged();
+        }
+
+        while (this.options.smoothCameraKey.consumeClick()) {
+            this.options.smoothCamera = !this.options.smoothCamera;
+        }
+
+        for (int i = 0; i < 9; i++) {
+            if (this.options.hotbarKeyBindings[i].consumeClick()) {
+                if (this.player.isSpectator()) {
+                    this.gui.getSpectatorGui().selectSlot(i);
+                } else {
+                    this.player.inventory.selectedSlot = i;
+                }
+            }
+        }
+
+        while (this.options.inventoryKey.consumeClick()) {
+            if (this.interactionManager.hasRidingInventory()) {
+                this.player.openRidingInventory();
+            } else {
+                this.getNetworkHandler().sendPacket(new ClientStatusC2SPacket(ClientStatusC2SPacket.Status.OPEN_INVENTORY_ACHIEVEMENT));
+                this.openScreen(new SurvivalInventoryScreen(this.player));
+            }
+        }
+
+        while (this.options.swapHandsKey.consumeClick()) {
+            if (!this.player.isSpectator()) {
+                this.getNetworkHandler()
+                    .sendPacket(new PlayerHandActionC2SPacket(PlayerHandActionC2SPacket.Action.SWAP_HELD_ITEMS, BlockPos.ORIGIN, Direction.DOWN));
+            }
+        }
+
+        while (this.options.dropKey.consumeClick()) {
+            if (!this.player.isSpectator()) {
+                this.player.dropItem(Screen.isControlDown());
+            }
+        }
+
+        boolean bl = this.options.chatVisibility != PlayerEntity.ChatVisibility.HIDDEN;
+        if (bl) {
+            while (this.options.chatKey.consumeClick()) {
+                this.openScreen(new ChatScreen());
+            }
+
+            if (this.screen == null && this.options.commandKey.consumeClick()) {
+                this.openScreen(new ChatScreen("/"));
+            }
+        }
+
+        if (this.player.isUsingItem()) {
+            if (!this.options.useKey.isPressed()) {
+                this.interactionManager.stopUsingHand(this.player);
+            }
+
+            while (this.options.attackKey.consumeClick()) {
+            }
+
+            while (this.options.useKey.consumeClick()) {
+            }
+
+            while (this.options.pickItemKey.consumeClick()) {
+            }
+        } else {
+            while (this.options.attackKey.consumeClick()) {
+                this.doAttack();
+            }
+
+            while (this.options.useKey.consumeClick()) {
+                this.doUse();
+            }
+
+            while (this.options.pickItemKey.consumeClick()) {
+                this.doPick();
+            }
+        }
+
+        if (this.options.useKey.isPressed() && this.useKeyCooldown == 0 && !this.player.isUsingItem()) {
+            this.doUse();
+        }
+
+        this.handleMouseDown(this.screen == null && this.options.attackKey.isPressed() && this.focused);
+    }
+
+    private void handleMouseEvents() {
+        while (org.lwjgl.input.Mouse.next()) {
+            int i = org.lwjgl.input.Mouse.getEventButton();
+            KeyBinding.set(i - 100, org.lwjgl.input.Mouse.getEventButtonState());
+            if (org.lwjgl.input.Mouse.getEventButtonState()) {
+                if (this.player.isSpectator() && i == 2) {
+                    this.gui.getSpectatorGui().mouseMiddleClicked();
+                } else {
+                    KeyBinding.click(i - 100);
+                }
+            }
+
+            long l = getTime() - this.lastTickTime;
+            if (l <= 200L) {
+                int j = org.lwjgl.input.Mouse.getEventDWheel();
+                if (j != 0) {
+                    if (this.player.isSpectator()) {
+                        j = j < 0 ? -1 : 1;
+                        if (this.gui.getSpectatorGui().isMenuActive()) {
+                            this.gui.getSpectatorGui().mouseScrolled(-j);
+                        } else {
+                            float f = MathHelper.clamp(this.player.abilities.getFlySpeed() + j * 0.005F, 0.0F, 0.2F);
+                            this.player.abilities.setFlySpeed(f);
+                        }
+                    } else {
+                        this.player.inventory.scrollInHotbar(j);
+                    }
+                }
+
+                if (this.screen == null) {
+                    if (!this.focused && org.lwjgl.input.Mouse.getEventButtonState()) {
+                        this.lockMouse();
+                    }
+                } else if (this.screen != null) {
+                    this.screen.handleMouse();
+                }
+            }
+        }
+    }
+
+    private void addDebugChatMessage(String string, Object... objects) {
+        this.gui
+            .getChat()
+            .addMessage(
+                new LiteralText("")
+                    .append(new LiteralText("[Debug]: ").setStyle(new Style().setColor(Formatting.YELLOW).setBold(true)))
+                    .append(MessageFormat.format(string, objects))
+            );
+    }
+
     public void startGame(String string, String string2, WorldSettings worldSettings) {
         this.setWorld(null);
         System.gc();
@@ -1770,7 +1827,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(79, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(80, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2484,7 +2541,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w42a");
+        map.put("X-Minecraft-Version", "15w43a");
         return map;
     }
 

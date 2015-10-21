@@ -8,6 +8,7 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -32,7 +33,7 @@ public class LingeringPotionItem extends PotionItem {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_LINGERINGPOTION_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
             PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack, true);
             potionEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);

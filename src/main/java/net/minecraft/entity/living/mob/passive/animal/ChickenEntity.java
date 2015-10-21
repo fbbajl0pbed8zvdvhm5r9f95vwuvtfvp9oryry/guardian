@@ -21,9 +21,13 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ChickenEntity extends AnimalEntity {
     private static final Set<Item> BREEDING_INGREDIENT = Sets.newHashSet(Items.WHEAT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS, Items.BEETROOT_SEEDS);
@@ -84,7 +88,7 @@ public class ChickenEntity extends AnimalEntity {
 
         this.flapProgress = this.flapProgress + this.flapping * 2.0F;
         if (!this.world.isClient && !this.isBaby() && !this.hasJockey() && --this.layEggCooldown <= 0) {
-            this.playSound("mob.chicken.plop", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.playSound(SoundEvents.ENTITY_CHICKEN_EGG, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(Items.EGG, 1);
             this.layEggCooldown = this.random.nextInt(6000) + 6000;
         }
@@ -95,23 +99,23 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.chicken.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_CHICKEN_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.chicken.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_CHICKEN_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.chicken.hurt";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_CHICKEN_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.chicken.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_CHICKEN_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -132,6 +136,11 @@ public class ChickenEntity extends AnimalEntity {
         } else {
             this.dropItem(Items.CHICKEN, 1);
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.CHICKEN;
     }
 
     public ChickenEntity makeChild(PassiveEntity passiveEntity) {

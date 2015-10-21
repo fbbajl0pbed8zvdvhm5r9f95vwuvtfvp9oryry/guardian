@@ -6,8 +6,12 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MagmaCubeEntity extends SlimeEntity {
     public MagmaCubeEntity(World world) {
@@ -81,6 +85,11 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
+    protected Identifier getDefaultLootTable() {
+        return this.getSize() > 1 ? BuiltInLootTables.MAGMA_CUBE : BuiltInLootTables.EMPTY;
+    }
+
+    @Override
     public boolean isOnFire() {
         return false;
     }
@@ -122,8 +131,23 @@ public class MagmaCubeEntity extends SlimeEntity {
     }
 
     @Override
-    protected String getSoundName() {
-        return this.getSize() > 1 ? "mob.magmacube.big" : "mob.magmacube.small";
+    protected SoundEvent getHurtSound() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_HURT : SoundEvents.ENTITY_SMALL_MAGMACUBE_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_DEATH : SoundEvents.ENTITY_SMALL_MAGMACUBE_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getSoundName() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_MAGMACUBE_SQUISH : SoundEvents.ENTITY_SMALL_MAGMACUBE_SQUISH;
+    }
+
+    @Override
+    protected SoundEvent getJumpSound() {
+        return SoundEvents.ENTITY_MAGMACUBE_JUMP;
     }
 
     @Override

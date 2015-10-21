@@ -8,6 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -136,8 +137,8 @@ public class EnderEyeItem extends Item {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
-                world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
-                world.doEvent(null, 1002, new BlockPos(playerEntity), 0);
+                world.playSound((Entity)playerEntity, SoundEvents.ENTITY_ENDEREYE_LAUNCH, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+                world.doEvent(null, 1003, new BlockPos(playerEntity), 0);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.size--;
                 }

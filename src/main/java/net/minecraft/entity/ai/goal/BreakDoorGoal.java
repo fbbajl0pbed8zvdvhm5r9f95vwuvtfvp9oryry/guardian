@@ -44,7 +44,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
     public void tick() {
         super.tick();
         if (this.mob.getRandom().nextInt(20) == 0) {
-            this.mob.world.doEvent(1010, this.doorPos, 0);
+            this.mob.world.doEvent(1019, this.doorPos, 0);
         }
 
         this.breakProgress++;
@@ -56,7 +56,7 @@ public class BreakDoorGoal extends AbstractDoorInteractGoal {
 
         if (this.breakProgress == 240 && this.mob.world.getDifficulty() == Difficulty.HARD) {
             this.mob.world.removeBlock(this.doorPos);
-            this.mob.world.doEvent(1012, this.doorPos, 0);
+            this.mob.world.doEvent(1021, this.doorPos, 0);
             this.mob.world.doEvent(2001, this.doorPos, Block.getId(this.doorBlock));
         }
     }

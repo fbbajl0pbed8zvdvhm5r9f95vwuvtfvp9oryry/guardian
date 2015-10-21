@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.SnowLayerBlock;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -46,14 +47,8 @@ public class SnowLayerItem extends BlockItem {
                     BlockState blockState2 = blockState.set(SnowLayerBlock.LAYERS, i + 1);
                     Box box = blockState2.getCollisionShape(world, blockPos2);
                     if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos2)) && world.setBlockState(blockPos2, blockState2, 10)) {
-                        world.playSound(
-                            blockPos2.getX() + 0.5F,
-                            blockPos2.getY() + 0.5F,
-                            blockPos2.getZ() + 0.5F,
-                            this.block.sounds.getPlacing(),
-                            (this.block.sounds.getVolume() + 1.0F) / 2.0F,
-                            this.block.sounds.getPitch() * 0.8F
-                        );
+                        BlockSounds blockSounds = this.block.getSounds();
+                        world.playSound(blockPos2, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                         itemStack.size--;
                         return InteractionResult.SUCCESS;
                     }

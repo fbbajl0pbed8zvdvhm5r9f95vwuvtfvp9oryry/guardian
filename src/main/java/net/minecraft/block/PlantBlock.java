@@ -32,11 +32,11 @@ public class PlantBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return super.canBePlaced(world, blockPos) && this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
+        return super.canBePlaced(world, blockPos) && this.canBePlacedOn(world.getBlockState(blockPos.down()));
     }
 
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.GRASS || block == Blocks.DIRT || block == Blocks.FARMLAND;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.GRASS || blockState.getBlock() == Blocks.DIRT || blockState.getBlock() == Blocks.FARMLAND;
     }
 
     @Override
@@ -58,7 +58,7 @@ public class PlantBlock extends Block {
     }
 
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
-        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()));
     }
 
     @Override

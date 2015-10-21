@@ -13,6 +13,7 @@ import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -308,7 +309,7 @@ public class FireBlock extends Block {
                 blockPos.getX() + 0.5F,
                 blockPos.getY() + 0.5F,
                 blockPos.getZ() + 0.5F,
-                "fire.fire",
+                SoundEvents.BLOCK_FIRE_AMBIENT,
                 1.0F + random.nextFloat(),
                 random.nextFloat() * 0.7F + 0.3F,
                 false

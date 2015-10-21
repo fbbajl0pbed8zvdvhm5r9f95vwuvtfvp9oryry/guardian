@@ -39,6 +39,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerBossEvent;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -111,18 +113,18 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.wither.idle";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_WITHER_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.wither.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_WITHER_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.wither.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_WITHER_DEATH;
     }
 
     @Override
@@ -237,7 +239,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
             int i = this.getInvulnerabilityTimer() - 1;
             if (i <= 0) {
                 this.world.explode(this, this.x, this.y + this.getEyeHeight(), this.z, 7.0F, false, this.world.getGameRules().getBoolean("mobGriefing"));
-                this.world.doGlobalEvent(1013, new BlockPos(this), 0);
+                this.world.doGlobalEvent(1023, new BlockPos(this), 0);
             }
 
             this.setInvulnerabilityTimer(i);
@@ -329,7 +331,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
                     }
 
                     if (bl) {
-                        this.world.doEvent(null, 1012, new BlockPos(this), 0);
+                        this.world.doEvent(null, 1022, new BlockPos(this), 0);
                     }
                 }
             }
@@ -415,7 +417,7 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     private void shootSkullAt(int i, double d, double e, double f, boolean bl) {
-        this.world.doEvent(null, 1014, new BlockPos(this), 0);
+        this.world.doEvent(null, 1024, new BlockPos(this), 0);
         double g = this.getHeadX(i);
         double h = this.getHeadY(i);
         double j = this.getHeadZ(i);

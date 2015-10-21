@@ -1,6 +1,7 @@
 package net.minecraft.entity.living.mob;
 
 import net.minecraft.entity.SpawnableEntity;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.World;
 
 public abstract class GolemEntity extends PathFinderMobEntity implements SpawnableEntity {
@@ -13,17 +14,17 @@ public abstract class GolemEntity extends PathFinderMobEntity implements Spawnab
     }
 
     @Override
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         return null;
     }
 
     @Override
-    protected String getHurtSound() {
+    protected SoundEvent getHurtSound() {
         return null;
     }
 
     @Override
-    protected String getDeathSound() {
+    protected SoundEvent getDeathSound() {
         return null;
     }
 

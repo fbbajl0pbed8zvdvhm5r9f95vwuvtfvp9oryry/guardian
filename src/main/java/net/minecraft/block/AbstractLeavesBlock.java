@@ -4,6 +4,7 @@ import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.BooleanProperty;
 import net.minecraft.client.render.block.BlockLayer;
@@ -30,7 +31,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
         this.setStrength(0.2F);
         this.setOpacity(1);
-        this.setSounds(GRASS_SOUNDS);
+        this.setSounds(BlockSounds.GRASS);
     }
 
     @Environment(EnvType.CLIENT)

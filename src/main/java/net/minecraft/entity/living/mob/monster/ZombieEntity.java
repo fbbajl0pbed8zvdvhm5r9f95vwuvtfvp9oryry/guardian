@@ -43,12 +43,16 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class ZombieEntity extends MonsterEntity {
     protected static final EntityAttribute REINFORCEMENTS_ATTRIBUTE = new RangedEntityAttribute(null, "zombie.spawnReinforcements", 0.0, 0.0, 1.0)
@@ -287,23 +291,23 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.zombie.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_ZOMBIE_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.zombie.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ZOMBIE_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.zombie.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_ZOMBIE_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.zombie.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_ZOMBIE_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -314,6 +318,11 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     public MobType getMobType() {
         return MobType.UNDEAD;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.ZOMBIE;
     }
 
     @Override
@@ -406,7 +415,7 @@ public class ZombieEntity extends MonsterEntity {
             }
 
             this.world.addEntity(zombieEntity);
-            this.world.doEvent(null, 1016, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+            this.world.doEvent(null, 1026, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
         }
     }
 
@@ -515,6 +524,11 @@ public class ZombieEntity extends MonsterEntity {
         this.world.doEntityEvent(this, (byte)16);
     }
 
+    @Override
+    protected boolean canDespawn() {
+        return !this.isConverting();
+    }
+
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
@@ -525,7 +539,7 @@ public class ZombieEntity extends MonsterEntity {
                         this.x + 0.5,
                         this.y + 0.5,
                         this.z + 0.5,
-                        "mob.zombie.remedy",
+                        SoundEvents.ENTITY_ZOMBIE_VILLAGER_CURE,
                         1.0F + this.random.nextFloat(),
                         this.random.nextFloat() * 0.7F + 0.3F,
                         false
@@ -534,11 +548,6 @@ public class ZombieEntity extends MonsterEntity {
         } else {
             super.doEvent(b);
         }
-    }
-
-    @Override
-    protected boolean canDespawn() {
-        return !this.isConverting();
     }
 
     public boolean isConverting() {
@@ -564,7 +573,7 @@ public class ZombieEntity extends MonsterEntity {
 
         this.world.addEntity(villagerEntity);
         villagerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 200, 0));
-        this.world.doEvent(null, 1017, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
+        this.world.doEvent(null, 1027, new BlockPos((int)this.x, (int)this.y, (int)this.z), 0);
     }
 
     protected int getTicksUntilConversionDecrement() {

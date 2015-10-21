@@ -25,10 +25,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class PigEntity extends AnimalEntity {
     private static final DataAttribute<Boolean> SADDLED = SyncedData.registerSerializer(PigEntity.class, DataSerializers.BOOLEAN);
@@ -96,23 +100,23 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.pig.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_PIG_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.pig.say";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_PIG_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.pig.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_PIG_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.pig.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_PIG_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -149,6 +153,11 @@ public class PigEntity extends AnimalEntity {
         if (this.isSaddled()) {
             this.dropItem(Items.SADDLE, 1);
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.PIG;
     }
 
     public boolean isSaddled() {

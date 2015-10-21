@@ -60,8 +60,8 @@ public class StemBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block == Blocks.FARMLAND;
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.getBlock() == Blocks.FARMLAND;
     }
 
     @Override

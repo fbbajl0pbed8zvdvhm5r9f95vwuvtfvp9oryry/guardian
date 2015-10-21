@@ -1,7 +1,7 @@
 package net.minecraft.server.command;
 
 import java.util.List;
-import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
@@ -86,7 +86,7 @@ public class PlaySoundCommand extends AbstractCommand {
             g = j;
         }
 
-        serverPlayerEntity.networkHandler.sendPacket(new SoundEventS2CPacket(string, d, e, f, (float)g, (float)h));
+        serverPlayerEntity.networkHandler.sendPacket(new CustomSoundEventS2CPacket(string, d, e, f, (float)g, (float)h));
         sendSuccess(commandSource, this, "commands.playsound.success", string, serverPlayerEntity.getName());
     }
 

@@ -1,7 +1,5 @@
 package net.minecraft.resource;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.Validate;
 
@@ -19,7 +17,6 @@ public class Identifier {
         this(0, splitIdentifier(string));
     }
 
-    @Environment(EnvType.CLIENT)
     public Identifier(String string, String string2) {
         this(0, string, string2);
     }

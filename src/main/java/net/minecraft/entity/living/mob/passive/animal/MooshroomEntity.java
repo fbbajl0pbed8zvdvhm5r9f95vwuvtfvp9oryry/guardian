@@ -7,8 +7,11 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class MooshroomEntity extends CowEntity {
     public MooshroomEntity(World world) {
@@ -46,7 +49,7 @@ public class MooshroomEntity extends CowEntity {
                 }
 
                 itemStack.takeDamageAndBreak(1, playerEntity);
-                this.playSound("mob.sheep.shear", 1.0F, 1.0F);
+                this.playSound(SoundEvents.ENTITY_MOOSHROOM_SHEAR, 1.0F, 1.0F);
             }
 
             return true;
@@ -57,6 +60,11 @@ public class MooshroomEntity extends CowEntity {
 
     public MooshroomEntity makeChild(PassiveEntity passiveEntity) {
         return new MooshroomEntity(this.world);
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.MUSHROOM_COW;
     }
 }
 

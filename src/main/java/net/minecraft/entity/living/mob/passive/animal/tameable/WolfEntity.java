@@ -44,10 +44,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class WolfEntity extends TameableEntity {
     private static final DataAttribute<Float> HEALTH = SyncedData.registerSerializer(WolfEntity.class, DataSerializers.FLOAT);
@@ -127,7 +131,7 @@ public class WolfEntity extends TameableEntity {
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.wolf.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_WOLF_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -147,24 +151,24 @@ public class WolfEntity extends TameableEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
+    protected SoundEvent getAmbientSound() {
         if (this.isAngry()) {
-            return "mob.wolf.growl";
+            return SoundEvents.ENTITY_WOLF_GROWL;
         } else if (this.random.nextInt(3) == 0) {
-            return this.isTamed() && this.syncedData.get(HEALTH) < 10.0F ? "mob.wolf.whine" : "mob.wolf.panting";
+            return this.isTamed() && this.syncedData.get(HEALTH) < 10.0F ? SoundEvents.ENTITY_WOLF_WHINE : SoundEvents.ENTITY_WOLF_PANT;
         } else {
-            return "mob.wolf.bark";
+            return SoundEvents.ENTITY_WOLF_AMBIENT;
         }
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.wolf.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_WOLF_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.wolf.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_WOLF_DEATH;
     }
 
     @Override
@@ -175,6 +179,11 @@ public class WolfEntity extends TameableEntity {
     @Override
     protected Item getDropItem() {
         return Item.byId(-1);
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.WOLF;
     }
 
     @Override
@@ -209,7 +218,7 @@ public class WolfEntity extends TameableEntity {
             this.lastShakeProgress = 0.0F;
         } else if ((this.wet || this.shaking) && this.shaking) {
             if (this.shakeProgress == 0.0F) {
-                this.playSound("mob.wolf.shake", this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+                this.playSound(SoundEvents.ENTITY_WOLF_SHAKE, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             }
 
             this.lastShakeProgress = this.shakeProgress;

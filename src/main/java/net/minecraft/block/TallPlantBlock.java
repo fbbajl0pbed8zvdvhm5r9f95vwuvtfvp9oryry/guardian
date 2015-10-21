@@ -44,7 +44,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
-        return this.canBePlacedOn(world.getBlockState(blockPos.down()).getBlock());
+        return this.canBePlacedOn(world.getBlockState(blockPos.down()));
     }
 
     @Override

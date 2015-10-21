@@ -1,6 +1,7 @@
 package net.minecraft.block;
 
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.property.EnumProperty;
 import net.minecraft.entity.living.LivingEntity;
@@ -17,7 +18,7 @@ public abstract class AbstractLogBlock extends AxisBlock {
         super(Material.WOOD);
         this.setCreativeModeTab(CreativeModeTab.BUILDING_BLOCKS);
         this.setStrength(2.0F);
-        this.setSounds(WOOD_SOUNDS);
+        this.setSounds(BlockSounds.WOOD);
     }
 
     @Override

@@ -13,6 +13,7 @@ import net.minecraft.client.world.color.BiomeColors;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -226,7 +227,9 @@ public abstract class LiquidBlock extends Block {
             int i = blockState.get(LEVEL);
             if (i > 0 && i < 8) {
                 if (random.nextInt(64) == 0) {
-                    world.playSound(d + 0.5, e + 0.5, f + 0.5, "liquid.water", random.nextFloat() * 0.25F + 0.75F, random.nextFloat() * 1.0F + 0.5F, false);
+                    world.playSound(
+                        d + 0.5, e + 0.5, f + 0.5, SoundEvents.BLOCK_WATER_AMBIENT, random.nextFloat() * 0.25F + 0.75F, random.nextFloat() * 1.0F + 0.5F, false
+                    );
                 }
             } else if (random.nextInt(10) == 0) {
                 world.addParticle(ParticleType.SUSPENDED, d + random.nextFloat(), e + random.nextFloat(), f + random.nextFloat(), 0.0, 0.0, 0.0);
@@ -241,11 +244,11 @@ public abstract class LiquidBlock extends Block {
                 double h = e + blockState.getShape(world, blockPos).maxY;
                 double j = f + random.nextFloat();
                 world.addParticle(ParticleType.LAVA, g, h, j, 0.0, 0.0, 0.0);
-                world.playSound(g, h, j, "liquid.lavapop", 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+                world.playSound(g, h, j, SoundEvents.BLOCK_LAVA_POP, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
             }
 
             if (random.nextInt(200) == 0) {
-                world.playSound(d, e, f, "liquid.lava", 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
+                world.playSound(d, e, f, SoundEvents.BLOCK_LAVA_AMBIENT, 0.2F + random.nextFloat() * 0.2F, 0.9F + random.nextFloat() * 0.15F, false);
             }
         }
 
@@ -309,7 +312,7 @@ public abstract class LiquidBlock extends Block {
         double d = blockPos.getX();
         double e = blockPos.getY();
         double f = blockPos.getZ();
-        world.playSound(d + 0.5, e + 0.5, f + 0.5, "random.fizz", 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+        world.playSound(blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
 
         for (int i = 0; i < 8; i++) {
             world.addParticle(ParticleType.SMOKE_LARGE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);

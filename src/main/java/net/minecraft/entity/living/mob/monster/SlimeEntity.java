@@ -19,6 +19,9 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
@@ -27,6 +30,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SlimeEntity extends MobEntity implements Monster {
     private static final DataAttribute<Integer> SIZE = SyncedData.registerSerializer(SlimeEntity.class, DataSerializers.INTEGER);
@@ -91,10 +95,6 @@ public class SlimeEntity extends MobEntity implements Monster {
 
     protected ParticleType getParticleType() {
         return ParticleType.SLIME;
-    }
-
-    protected String getSoundName() {
-        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
     }
 
     @Override
@@ -208,7 +208,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         if (this.canSee(livingEntity)
             && this.squaredDistanceTo(livingEntity) < 0.6 * i * (0.6 * i)
             && livingEntity.takeDamage(DamageSource.mob(this), this.getDamageAmount())) {
-            this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.playSound(SoundEvents.ENTITY_SLIME_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.damageEntity(this, livingEntity);
         }
     }
@@ -227,18 +227,27 @@ public class SlimeEntity extends MobEntity implements Monster {
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
+    protected SoundEvent getHurtSound() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_HURT : SoundEvents.ENTITY_SMALL_SLIME_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.slime." + (this.getSize() > 1 ? "big" : "small");
+    protected SoundEvent getDeathSound() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_DEATH : SoundEvents.ENTITY_SMALL_SLIME_DEATH;
+    }
+
+    protected SoundEvent getSoundName() {
+        return this.getSize() > 1 ? SoundEvents.ENTITY_SLIME_SQUISH : SoundEvents.ENTITY_SMALL_SLIME_SQUISH;
     }
 
     @Override
     protected Item getDropItem() {
         return this.getSize() == 1 ? Items.SLIME_BALL : null;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return this.getSize() == 1 ? BuiltInLootTables.SLIME : BuiltInLootTables.EMPTY;
     }
 
     @Override
@@ -302,6 +311,10 @@ public class SlimeEntity extends MobEntity implements Monster {
         int j = 1 << i;
         this.setSize(j);
         return super.initialize(localDifficulty, entityData);
+    }
+
+    protected SoundEvent getJumpSound() {
+        return SoundEvents.ENTITY_SLIME_JUMP;
     }
 
     static class AttackGoal extends Goal {
@@ -409,7 +422,7 @@ public class SlimeEntity extends MobEntity implements Monster {
                         if (this.entity.makesJumpSound()) {
                             this.entity
                                 .playSound(
-                                    this.entity.getSoundName(),
+                                    this.entity.getJumpSound(),
                                     this.entity.getSoundVolume(),
                                     ((this.entity.getRandom().nextFloat() - this.entity.getRandom().nextFloat()) * 0.2F + 1.0F) * 0.8F
                                 );

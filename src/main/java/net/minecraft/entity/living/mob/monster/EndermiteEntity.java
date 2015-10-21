@@ -14,8 +14,12 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermiteEntity extends MonsterEntity {
     private int lifeTime = 0;
@@ -57,28 +61,33 @@ public class EndermiteEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.silverfish.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_ENDERMITE_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.silverfish.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ENDERMITE_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.silverfish.kill";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_ENDERMITE_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.silverfish.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_ENDERMITE_STEP, 0.15F, 1.0F);
     }
 
     @Override
     protected Item getDropItem() {
         return null;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.ENDERMITE;
     }
 
     @Override

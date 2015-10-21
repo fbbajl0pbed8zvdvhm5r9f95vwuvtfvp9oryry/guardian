@@ -26,6 +26,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -331,7 +332,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
                     }
                 }
 
-                this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+                this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
                 if (!(entity instanceof EndermanEntity)) {
                     this.remove();
                 }
@@ -358,7 +359,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
             this.x = this.x - this.velocityX / h * 0.05F;
             this.y = this.y - this.velocityY / h * 0.05F;
             this.z = this.z - this.velocityZ / h * 0.05F;
-            this.playSound("random.bowhit", 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
+            this.playSound(SoundEvents.ENTITY_ARROW_HIT, 1.0F, 1.2F / (this.random.nextFloat() * 0.2F + 0.9F));
             this.inGround = true;
             this.shake = 7;
             this.setCritical(false);
@@ -446,7 +447,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
             }
 
             if (bl) {
-                this.playSound("random.pop", 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                this.playSound(SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
                 playerEntity.sendPickup(this, 1);
                 this.remove();
             }

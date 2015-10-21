@@ -8,6 +8,7 @@ import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldEventListener;
 
@@ -42,18 +43,18 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(String string, double d, double e, double f, float g, float h) {
+    public void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
         this.server
             .getPlayerManager()
-            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(string, d, e, f, g, h));
+            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(soundEvent, d, e, f, g, h));
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
+    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h) {
         this.server
             .getPlayerManager()
             .sendPacket(
-                playerEntity, d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(string, d, e, f, g, h)
+                playerEntity, d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(soundEvent, d, e, f, g, h)
             );
     }
 
@@ -71,7 +72,7 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void playRecordMusic(String string, BlockPos blockPos) {
+    public void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos) {
     }
 
     @Override

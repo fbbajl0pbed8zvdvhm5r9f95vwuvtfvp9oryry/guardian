@@ -69,6 +69,8 @@ import net.minecraft.scoreboard.team.Team;
 import net.minecraft.server.command.source.CommandExecutor;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
@@ -297,13 +299,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected String getSwimSound() {
-        return "game.player.swim";
+    protected SoundEvent getSwimSound() {
+        return SoundEvents.ENTITY_PLAYER_SWIM;
     }
 
     @Override
-    protected String getSplashSound() {
-        return "game.player.swim.splash";
+    protected SoundEvent getSplashSound() {
+        return SoundEvents.ENTITY_PLAYER_SPLASH;
     }
 
     @Override
@@ -312,8 +314,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    public void playSound(String string, float f, float g) {
-        this.world.playSound(this, string, f, g);
+    public void playSound(SoundEvent soundEvent, float f, float g) {
+        this.world.playSound(this, soundEvent, f, g);
     }
 
     @Environment(EnvType.CLIENT)
@@ -486,13 +488,13 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected String getHurtSound() {
-        return "game.player.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_PLAYER_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "game.player.die";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_PLAYER_DEATH;
     }
 
     @Override
@@ -684,7 +686,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 138);
+        nbtCompound.putInt("DataVersion", 139);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -771,7 +773,7 @@ public abstract class PlayerEntity extends LivingEntity {
         if (f > 0.0F && this.itemInUse != null && this.itemInUse.getItem() == Items.SHIELD) {
             int i = 1 + MathHelper.floor(f);
             this.itemInUse.takeDamageAndBreak(i, this);
-            if (this.itemInUse.size == 0) {
+            if (this.itemInUse.size <= 0) {
                 InteractionHand interactionHand = this.getHandInUse();
                 if (interactionHand == InteractionHand.MAIN_HAND) {
                     this.setEquipment(EquipmentSlot.MAIN_HAND, null);
@@ -780,7 +782,7 @@ public abstract class PlayerEntity extends LivingEntity {
                 }
 
                 this.itemInUse = null;
-                this.playSound("random.break", 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
+                this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
             }
         }
     }
@@ -1425,8 +1427,8 @@ public abstract class PlayerEntity extends LivingEntity {
     }
 
     @Override
-    protected String getFallSound(int i) {
-        return i > 4 ? "game.player.hurt.fall.big" : "game.player.hurt.fall.small";
+    protected SoundEvent getFallSound(int i) {
+        return i > 4 ? SoundEvents.ENTITY_PLAYER_BIG_FALL : SoundEvents.ENTITY_PLAYER_SMALL_FALL;
     }
 
     @Override
@@ -1488,7 +1490,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         if (i > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
             float f = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
-            this.world.playSound((Entity)this, "random.levelup", f * 0.75F, 1.0F);
+            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_LEVELUP, f * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }

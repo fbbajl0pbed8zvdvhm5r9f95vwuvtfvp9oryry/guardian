@@ -7,10 +7,12 @@ import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.menu.BrewingStandMenu;
 import net.minecraft.resource.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BrewingStandScreen extends InventoryMenuScreen {
     private static final Identifier MENU_LOCATION = new Identifier("textures/gui/container/brewing_stand.png");
+    private static final int[] f_81943797 = new int[]{29, 24, 20, 16, 11, 6, 0};
     private final PlayerInventory playerInventory;
     private Inventory inventory;
 
@@ -35,7 +37,7 @@ public class BrewingStandScreen extends InventoryMenuScreen {
         int l = (this.height - this.backgroundHeight) / 2;
         this.drawTexture(k, l, 0, 0, this.backgroundWidth, this.backgroundHeight);
         int m = this.inventory.getData(1);
-        int n = (18 * m + 30 - 1) / 30;
+        int n = MathHelper.clamp((18 * m + 20 - 1) / 20, 0, 18);
         if (n > 0) {
             this.drawTexture(k + 60, l + 44, 176, 29, n, 4);
         }
@@ -47,30 +49,7 @@ public class BrewingStandScreen extends InventoryMenuScreen {
                 this.drawTexture(k + 97, l + 16, 176, 0, 9, p);
             }
 
-            int q = o / 2 % 7;
-            switch (q) {
-                case 0:
-                    p = 29;
-                    break;
-                case 1:
-                    p = 24;
-                    break;
-                case 2:
-                    p = 20;
-                    break;
-                case 3:
-                    p = 16;
-                    break;
-                case 4:
-                    p = 11;
-                    break;
-                case 5:
-                    p = 6;
-                    break;
-                case 6:
-                    p = 0;
-            }
-
+            p = f_81943797[o / 2 % 7];
             if (p > 0) {
                 this.drawTexture(k + 63, l + 14 + 29 - p, 185, 29 - p, 12, p);
             }

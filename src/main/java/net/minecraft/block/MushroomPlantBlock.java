@@ -55,8 +55,8 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    protected boolean canBePlacedOn(Block block) {
-        return block.defaultState().isOpaque();
+    protected boolean canBePlacedOn(BlockState blockState) {
+        return blockState.isOpaque();
     }
 
     @Override
@@ -68,7 +68,7 @@ public class MushroomPlantBlock extends PlantBlock implements Fertilizable {
             } else {
                 return blockState2.getBlock() == Blocks.DIRT && blockState2.get(DirtBlock.VARIANT) == DirtBlock.Variant.PODZOL
                     ? true
-                    : world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2.getBlock());
+                    : world.getActualLight(blockPos) < 13 && this.canBePlacedOn(blockState2);
             }
         } else {
             return false;

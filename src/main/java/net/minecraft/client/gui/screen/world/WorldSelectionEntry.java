@@ -17,7 +17,9 @@ import net.minecraft.client.gui.widget.EntryListWidget;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
 import net.minecraft.client.resource.language.I18n;
+import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Formatting;
 import net.minecraft.world.WorldData;
 import net.minecraft.world.storage.WorldSaveInfo;
@@ -221,6 +223,7 @@ public class WorldSelectionEntry implements EntryListWidget.Entry {
     }
 
     private void join() {
+        this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.UI_BUTTON_CLICK, 1.0F));
         if (this.minecraft.getWorldStorageSource().exists(this.info.getSaveName())) {
             this.minecraft.startGame(this.info.getSaveName(), this.info.getName(), null);
         }

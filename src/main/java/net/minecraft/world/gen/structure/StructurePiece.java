@@ -13,6 +13,7 @@ import net.minecraft.block.entity.DispenserBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -324,14 +325,14 @@ public abstract class StructurePiece {
         }
     }
 
-    protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, List<LootEntry> list, int l) {
+    protected boolean placeChestWithLoot(World world, StructureBox structureBox, Random random, int i, int j, int k, Identifier identifier) {
         BlockPos blockPos = new BlockPos(this.transformX(i, k), this.transformY(j), this.transformZ(i, k));
         if (structureBox.contains(blockPos) && world.getBlockState(blockPos).getBlock() != Blocks.CHEST) {
             BlockState blockState = Blocks.CHEST.defaultState();
             world.setBlockState(blockPos, Blocks.CHEST.updateFacing(world, blockPos, blockState), 2);
             BlockEntity blockEntity = world.getBlockEntity(blockPos);
             if (blockEntity instanceof ChestBlockEntity) {
-                LootEntry.addLoot(random, list, (ChestBlockEntity)blockEntity, l);
+                ((ChestBlockEntity)blockEntity).m_55752100(identifier, random.nextLong());
             }
 
             return true;

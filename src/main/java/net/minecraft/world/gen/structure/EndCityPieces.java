@@ -7,10 +7,8 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.decoration.ItemFrameEntity;
 import net.minecraft.entity.living.mob.monster.ShulkerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -19,6 +17,7 @@ import net.minecraft.util.Pair;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import net.minecraft.world.gen.structure.template.StructureManager;
 import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
 import net.minecraft.world.gen.structure.template.StructureTemplate;
@@ -28,33 +27,6 @@ public class EndCityPieces {
     public static final StructureManager STRUCTURE_MANAGER = new StructureManager();
     private static final StructurePlaceSettings OVERWRITE = new StructurePlaceSettings().setIgnoreEntities(true);
     private static final StructurePlaceSettings INSERT = new StructurePlaceSettings().setIgnoreEntities(true).setIgnoredBlock(Blocks.AIR);
-    private static final List<LootEntry> f_45123961 = Lists.newArrayList(
-        new LootEntry(Items.DIAMOND, 0, 2, 7, 5),
-        new LootEntry(Items.IRON_INGOT, 0, 4, 8, 10),
-        new LootEntry(Items.GOLD_INGOT, 0, 2, 7, 15),
-        new LootEntry(Items.EMERALD, 0, 2, 6, 2),
-        new LootEntry(Items.BEETROOT_SEEDS, 0, 1, 10, 5),
-        new LootEntry(Items.SADDLE, 0, 1, 1, 3),
-        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
-        new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
-        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-    );
-    private static final List<Item> f_24747491 = Lists.newArrayList(
-        Items.DIAMOND_SWORD,
-        Items.DIAMOND_BOOTS,
-        Items.DIAMOND_CHESTPLATE,
-        Items.DIAMOND_LEGGINGS,
-        Items.DIAMOND_HELMET,
-        Items.DIAMOND_PICKAXE,
-        Items.DIAMOND_SHOVEL,
-        Items.IRON_SWORD,
-        Items.IRON_BOOTS,
-        Items.IRON_CHESTPLATE,
-        Items.IRON_LEGGINGS,
-        Items.IRON_HELMET,
-        Items.IRON_PICKAXE,
-        Items.IRON_SHOVEL
-    );
     private static final EndCityPieces.SectionGenerator HOUSE_TOWER_GENERATOR = new EndCityPieces.SectionGenerator() {
         @Override
         public void init() {
@@ -344,13 +316,7 @@ public class EndCityPieces {
                 if (structureBox.contains(blockPos2)) {
                     BlockEntity blockEntity = world.getBlockEntity(blockPos2);
                     if (blockEntity instanceof ChestBlockEntity) {
-                        List<LootEntry> list = Lists.newArrayList(EndCityPieces.f_45123961);
-
-                        for (Item item : EndCityPieces.f_24747491) {
-                            list.add(new LootEntry(EnchantmentHelper.addRandomEnchantment(random, new ItemStack(item), 20 + random.nextInt(20), true), 1, 1, 3));
-                        }
-
-                        LootEntry.addLoot(random, list, (ChestBlockEntity)blockEntity, 2 + random.nextInt(5));
+                        ((ChestBlockEntity)blockEntity).m_55752100(BuiltInLootTables.END_CITY_TREASURE, random.nextLong());
                     }
                 }
             } else if (string.startsWith("Sentry")) {

@@ -212,14 +212,14 @@ public class EntityMap {
         }
     }
 
-    public void sendPacket(Entity entity, Packet packet) {
+    public void sendPacket(Entity entity, Packet<?> packet) {
         TrackedEntity trackedEntity = this.entitiesById.get(entity.getNetworkId());
         if (trackedEntity != null) {
             trackedEntity.sendPacket(packet);
         }
     }
 
-    public void sendPacketToAll(Entity entity, Packet packet) {
+    public void sendPacketToAll(Entity entity, Packet<?> packet) {
         TrackedEntity trackedEntity = this.entitiesById.get(entity.getNetworkId());
         if (trackedEntity != null) {
             trackedEntity.sendPacketToAll(packet);

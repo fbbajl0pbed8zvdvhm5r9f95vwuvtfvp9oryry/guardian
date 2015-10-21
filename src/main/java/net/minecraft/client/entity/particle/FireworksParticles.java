@@ -9,6 +9,8 @@ import net.minecraft.entity.Entity;
 import net.minecraft.item.DyeItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
@@ -183,8 +185,14 @@ public class FireworksParticles {
                     }
                 }
 
-                String string = "fireworks." + (bl2 ? "largeBlast" : "blast") + (bl ? "_far" : "");
-                this.world.playSound(this.x, this.y, this.z, string, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
+                SoundEvent soundEvent;
+                if (bl2) {
+                    soundEvent = bl ? SoundEvents.ENTITY_FIREWORK_LARGE_BLAST_FAR : SoundEvents.ENTITY_FIREWORK_LARGE_BLAST;
+                } else {
+                    soundEvent = bl ? SoundEvents.ENTITY_FIREWORK_BLAST_FAR : SoundEvents.ENTITY_FIREWORK_BLAST;
+                }
+
+                this.world.playSound(this.x, this.y, this.z, soundEvent, 20.0F, 0.95F + this.random.nextFloat() * 0.1F, true);
             }
 
             if (this.life % 2 == 0 && this.explosions != null && this.life / 2 < this.explosions.size()) {
@@ -260,8 +268,8 @@ public class FireworksParticles {
             if (this.life > this.lifetime) {
                 if (this.twinkleDelay) {
                     boolean bl5 = this.isFarAway();
-                    String string2 = "fireworks." + (bl5 ? "twinkle_far" : "twinkle");
-                    this.world.playSound(this.x, this.y, this.z, string2, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
+                    SoundEvent soundEvent3 = bl5 ? SoundEvents.ENTITY_FIREWORK_TWINKLE_FAR : SoundEvents.ENTITY_FIREWORK_TWINKLE;
+                    this.world.playSound(this.x, this.y, this.z, soundEvent3, 20.0F, 0.9F + this.random.nextFloat() * 0.15F, true);
                 }
 
                 this.remove();

@@ -9,9 +9,13 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class BatEntity extends AmbientMobEntity {
     private static final DataAttribute<Byte> SHARED_FLAGS = SyncedData.registerSerializer(BatEntity.class, DataSerializers.BYTE);
@@ -40,18 +44,18 @@ public class BatEntity extends AmbientMobEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return this.isRoosting() && this.random.nextInt(4) != 0 ? null : "mob.bat.idle";
+    protected SoundEvent getAmbientSound() {
+        return this.isRoosting() && this.random.nextInt(4) != 0 ? null : SoundEvents.ENTITY_BAT_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.bat.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_BAT_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.bat.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_BAT_DEATH;
     }
 
     @Override
@@ -105,7 +109,7 @@ public class BatEntity extends AmbientMobEntity {
         if (this.isRoosting()) {
             if (!this.world.getBlockState(blockPos2).isSolid()) {
                 this.setRoosting(false);
-                this.world.doEvent(null, 1015, blockPos, 0);
+                this.world.doEvent(null, 1025, blockPos, 0);
             } else {
                 if (this.random.nextInt(200) == 0) {
                     this.headYaw = this.random.nextInt(360);
@@ -113,7 +117,7 @@ public class BatEntity extends AmbientMobEntity {
 
                 if (this.world.getNearestPlayer(this, 4.0) != null) {
                     this.setRoosting(false);
-                    this.world.doEvent(null, 1015, blockPos, 0);
+                    this.world.doEvent(null, 1025, blockPos, 0);
                 }
             }
         } else {
@@ -213,6 +217,11 @@ public class BatEntity extends AmbientMobEntity {
     @Override
     public float getEyeHeight() {
         return this.height / 2.0F;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.BAT;
     }
 }
 

@@ -7,6 +7,7 @@ import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.ai.pathing.PathNode;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 
 public class PathNavigationListener implements WorldEventListener {
@@ -43,11 +44,11 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(String string, double d, double e, double f, float g, float h) {
+    public void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
     }
 
     @Override
-    public void playSound(PlayerEntity playerEntity, String string, double d, double e, double f, float g, float h) {
+    public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h) {
     }
 
     @Override
@@ -63,7 +64,7 @@ public class PathNavigationListener implements WorldEventListener {
     }
 
     @Override
-    public void playRecordMusic(String string, BlockPos blockPos) {
+    public void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos) {
     }
 
     @Override

@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.DaylightDetectorBlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
@@ -35,7 +36,7 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
         this.setDefaultState(this.stateDefinition.any().set(POWER, 0));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setStrength(0.2F);
-        this.setSounds(WOOD_SOUNDS);
+        this.setSounds(BlockSounds.WOOD);
         this.setKey("daylightDetector");
     }
 

@@ -20,6 +20,7 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
@@ -365,7 +366,7 @@ public class FishingBobberEntity extends Entity {
                         this.fishTravelTimer -= u;
                         if (this.fishTravelTimer <= 0) {
                             this.velocityY -= 0.2F;
-                            this.playSound("random.splash", 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
+                            this.playSound(SoundEvents.ENTITY_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
                             float v = MathHelper.floor(this.getShape().minY);
                             serverWorld.addParticle(
                                 ParticleType.WATER_BUBBLE, this.x, v + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F

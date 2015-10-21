@@ -36,10 +36,14 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class EndermanEntity extends MonsterEntity {
     private static final UUID ATTACK_SPEED_BOOST_UUID = UUID.fromString("020E0DFB-87AE-4653-9556-831010E291A0");
@@ -115,7 +119,7 @@ public class EndermanEntity extends MonsterEntity {
         if (this.ticks >= this.creepySoundTime + 400) {
             this.creepySoundTime = this.ticks;
             if (!this.isSilent()) {
-                this.world.playSound(this.x, this.y + this.getEyeHeight(), this.z, "mob.endermen.stare", 2.5F, 1.0F, false);
+                this.world.playSound(this.x, this.y + this.getEyeHeight(), this.z, SoundEvents.ENTITY_ENDERMEN_STARE, 2.5F, 1.0F, false);
             }
         }
     }
@@ -283,8 +287,8 @@ public class EndermanEntity extends MonsterEntity {
             world.addParticle(ParticleType.PORTAL, p, q, r, m, n, o);
         }
 
-        world.playSound(g, h, i, "mob.endermen.portal", 1.0F, 1.0F);
-        livingEntity.playSound("mob.endermen.portal", 1.0F, 1.0F);
+        world.playSound(g, h, i, SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
+        livingEntity.playSound(SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
         if (livingEntity instanceof PathFinderMobEntity) {
             ((PathFinderMobEntity)livingEntity).getNavigation().stop();
         }
@@ -293,18 +297,18 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return this.isAngry() ? "mob.endermen.scream" : "mob.endermen.idle";
+    protected SoundEvent getAmbientSound() {
+        return this.isAngry() ? SoundEvents.ENTITY_ENDERMEN_SCREAM : SoundEvents.ENTITY_ENDERMEN_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.endermen.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ENDERMEN_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.endermen.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_ENDERMEN_DEATH;
     }
 
     @Override
@@ -327,6 +331,11 @@ public class EndermanEntity extends MonsterEntity {
         if (blockState != null) {
             this.dropItem(new ItemStack(blockState.getBlock(), 1, blockState.getBlock().getMetadataFromState(blockState)), 0.0F);
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.ENDERMAN;
     }
 
     public void setCarriedBlock(BlockState blockState) {

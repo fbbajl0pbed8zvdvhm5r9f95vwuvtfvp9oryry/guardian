@@ -6,6 +6,8 @@ import java.net.Proxy;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Session;
+import net.minecraft.client.resource.AssetIndex;
+import net.minecraft.client.resource.DirectAssetIndex;
 
 @Environment(EnvType.CLIENT)
 public class RunArgs {
@@ -35,6 +37,10 @@ public class RunArgs {
             this.resourcePacksDir = file2;
             this.assetsDir = file3;
             this.assetIndex = string;
+        }
+
+        public AssetIndex getAssetIndex() {
+            return this.assetIndex == null ? new DirectAssetIndex(this.assetsDir) : new AssetIndex(this.assetsDir, this.assetIndex);
         }
     }
 

@@ -6,6 +6,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.EnumProperty;
@@ -35,7 +36,7 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
             this.stateDefinition.any().set(VARIANT, DoublePlantBlock.Variant.SUNFLOWER).set(HALF, DoublePlantBlock.Half.LOWER).set(FACING, Direction.NORTH)
         );
         this.setStrength(0.0F);
-        this.setSounds(GRASS_SOUNDS);
+        this.setSounds(BlockSounds.GRASS);
         this.setKey("doublePlant");
     }
 

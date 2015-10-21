@@ -7,6 +7,7 @@ import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -55,7 +56,7 @@ public class FishingRodItem extends Item {
             itemStack.takeDamageAndBreak(i, playerEntity);
             playerEntity.swingArm(interactionHand);
         } else {
-            world.playSound((Entity)playerEntity, "random.bow", 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+            world.playSound((Entity)playerEntity, SoundEvents.ENTITY_BOBBER_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
             if (!world.isClient) {
                 world.addEntity(new FishingBobberEntity(world, playerEntity));
             }

@@ -49,6 +49,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.potion.Potion;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.StringUtils;
 import net.minecraft.util.PrintStreamLogger;
@@ -196,7 +198,7 @@ public class Bootstrap {
 
             @Override
             protected void playSound(IBlockSource iBlockSource) {
-                iBlockSource.getWorld().doEvent(1002, iBlockSource.getPos(), 0);
+                iBlockSource.getWorld().doEvent(1004, iBlockSource.getPos(), 0);
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.FIRE_CHARGE, new DispenseItemBehavior() {
@@ -219,7 +221,7 @@ public class Bootstrap {
 
             @Override
             protected void playSound(IBlockSource iBlockSource) {
-                iBlockSource.getWorld().doEvent(1009, iBlockSource.getPos(), 0);
+                iBlockSource.getWorld().doEvent(1018, iBlockSource.getPos(), 0);
             }
         });
         DispenserBlock.BEHAVIORS.put(Items.BOAT, new DispenseItemBehavior() {
@@ -375,7 +377,7 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
                 PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.addEntity(primedTntEntity);
-                world.playSound(primedTntEntity, "game.tnt.primed", 1.0F, 1.0F);
+                world.playSound(primedTntEntity, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
                 itemStack.size--;
                 return itemStack;
             }
@@ -478,6 +480,7 @@ public class Bootstrap {
                 wrapPrintStreams();
             }
 
+            SoundEvent.init();
             Block.init();
             FireBlock.init();
             StatusEffect.init();

@@ -117,15 +117,19 @@ public abstract class AbstractPressurePlateBlock extends Block {
         }
 
         if (!bl2 && bl) {
-            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+            this.playUnpressSound(world, blockPos);
         } else if (bl2 && !bl) {
-            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.1, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+            this.playPressSound(world, blockPos);
         }
 
         if (bl2) {
             world.scheduleTick(new BlockPos(blockPos), this, this.getTickRate(world));
         }
     }
+
+    protected abstract void playPressSound(World world, BlockPos blockPos);
+
+    protected abstract void playUnpressSound(World world, BlockPos blockPos);
 
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {

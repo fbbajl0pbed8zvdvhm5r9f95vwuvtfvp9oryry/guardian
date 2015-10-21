@@ -1,41 +1,21 @@
 package net.minecraft.world.gen.feature;
 
-import com.google.common.collect.Lists;
-import java.util.List;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.material.Material;
-import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.structure.LootEntry;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 public class DungeonFeature extends Feature {
     private static final Logger LOGGER = LogManager.getLogger();
     private static final String[] TYPES = new String[]{"Skeleton", "Zombie", "Zombie", "Spider"};
-    private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-        new LootEntry(Items.SADDLE, 0, 1, 1, 10),
-        new LootEntry(Items.IRON_INGOT, 0, 1, 4, 10),
-        new LootEntry(Items.BREAD, 0, 1, 1, 10),
-        new LootEntry(Items.WHEAT, 0, 1, 4, 10),
-        new LootEntry(Items.GUNPOWDER, 0, 1, 4, 10),
-        new LootEntry(Items.STRING, 0, 1, 4, 10),
-        new LootEntry(Items.BUCKET, 0, 1, 1, 10),
-        new LootEntry(Items.GOLDEN_APPLE, 0, 1, 1, 1),
-        new LootEntry(Items.REDSTONE, 0, 1, 4, 10),
-        new LootEntry(Items.RECORD_13, 0, 1, 1, 4),
-        new LootEntry(Items.RECORD_CAT, 0, 1, 1, 4),
-        new LootEntry(Items.NAME_TAG, 0, 1, 1, 10),
-        new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 2),
-        new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 5),
-        new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-    );
 
     @Override
     public boolean place(World world, Random random, BlockPos blockPos) {
@@ -110,10 +90,9 @@ public class DungeonFeature extends Feature {
 
                         if (db == 1) {
                             world.setBlockState(blockPos4, Blocks.CHEST.updateFacing(world, blockPos4, Blocks.CHEST.defaultState()), 2);
-                            List<LootEntry> list = LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random));
                             BlockEntity blockEntity = world.getBlockEntity(blockPos4);
                             if (blockEntity instanceof ChestBlockEntity) {
-                                LootEntry.addLoot(random, list, (ChestBlockEntity)blockEntity, 8);
+                                ((ChestBlockEntity)blockEntity).m_55752100(BuiltInLootTables.SIMPLE_DUNGEON_CHEST, random.nextLong());
                             }
                             break;
                         }

@@ -66,6 +66,7 @@ import net.minecraft.network.packet.s2c.play.PlayerXpS2CPacket;
 import net.minecraft.network.packet.s2c.play.RemoveEntitiesS2CPacket;
 import net.minecraft.network.packet.s2c.play.ResourcePackS2CPacket;
 import net.minecraft.network.packet.s2c.play.SoundEventS2CPacket;
+import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.scoreboard.ScoreboardObjective;
 import net.minecraft.scoreboard.ScoreboardScore;
 import net.minecraft.scoreboard.criterion.ScoreboardCriterion;
@@ -77,6 +78,7 @@ import net.minecraft.server.network.ServerItemCooldownManager;
 import net.minecraft.server.network.handler.ServerPlayNetworkHandler;
 import net.minecraft.server.stat.ServerPlayerStats;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
@@ -467,6 +469,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         }
 
         this.server.getPlayerManager().changeDimension(this, i, blockPos);
+        this.networkHandler.sendPacket(new WorldEventS2CPacket(1032, BlockPos.ORIGIN, 0, false));
         this.lastSentXp = -1;
         this.lastHealth = -1.0F;
         this.lastHungerLevel = -1;
@@ -607,7 +610,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
             if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
                 this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
-                this.networkHandler.sendPacket(new SoundEventS2CPacket("random.door_close", this.x, this.y, this.z, 1.0F, 1.0F));
+                this.networkHandler.sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, this.x, this.y, this.z, 1.0F, 1.0F));
                 return;
             }
         }

@@ -39,12 +39,16 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.dimension.NetherDimension;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.INTEGER);
@@ -97,23 +101,23 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.skeleton.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_SKELETON_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.skeleton.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_SKELETON_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.skeleton.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_SKELETON_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.skeleton.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_SKELETON_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -223,6 +227,11 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
+    protected Identifier getDefaultLootTable() {
+        return this.getType() == 1 ? BuiltInLootTables.WITHER_SKELETON : BuiltInLootTables.SKELETON;
+    }
+
+    @Override
     protected void dropRareItem() {
         if (this.getType() == 1) {
             this.dropItem(new ItemStack(Items.SKULL, 1, 1), 0.0F);
@@ -297,7 +306,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
             abstractArrowEntity.setOnFireFor(100);
         }
 
-        this.playSound("random.bow", 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
+        this.playSound(SoundEvents.ENTITY_SKELETON_SHOOT, 1.0F, 1.0F / (this.getRandom().nextFloat() * 0.4F + 0.8F));
         this.world.addEntity(abstractArrowEntity);
     }
 

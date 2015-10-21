@@ -92,13 +92,13 @@ public class AnvilMenu extends InventoryMenu {
                         int i = blockState.get(AnvilBlock.DAMAGE);
                         if (++i > 2) {
                             world.removeBlock(blockPos);
-                            world.doEvent(1020, blockPos, 0);
+                            world.doEvent(1029, blockPos, 0);
                         } else {
                             world.setBlockState(blockPos, blockState.set(AnvilBlock.DAMAGE, i), 2);
-                            world.doEvent(1021, blockPos, 0);
+                            world.doEvent(1030, blockPos, 0);
                         }
                     } else if (!world.isClient) {
-                        world.doEvent(1021, blockPos, 0);
+                        world.doEvent(1030, blockPos, 0);
                     }
                 }
             }

@@ -16,11 +16,11 @@ import net.minecraft.block.TorchBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MobSpawnerBlockEntity;
 import net.minecraft.block.state.BlockState;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class StrongholdPieces {
     private static final StrongholdPieces.StrongholdPieceWeight[] PIECE_WEIGHTS = new StrongholdPieces.StrongholdPieceWeight[]{
@@ -191,26 +191,6 @@ public class StrongholdPieces {
     }
 
     public static class ChestCorridor extends StrongholdPieces.StrongholdPiece {
-        private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.ENDER_PEARL, 0, 1, 1, 10),
-            new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-            new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
-            new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
-            new LootEntry(Items.BREAD, 0, 1, 3, 15),
-            new LootEntry(Items.APPLE, 0, 1, 3, 15),
-            new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_SWORD, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_CHESTPLATE, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_HELMET, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_LEGGINGS, 0, 1, 1, 5),
-            new LootEntry(Items.IRON_BOOTS, 0, 1, 1, 5),
-            new LootEntry(Items.GOLDEN_APPLE, 0, 1, 1, 1),
-            new LootEntry(Items.SADDLE, 0, 1, 1, 1),
-            new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-        );
         private boolean hasChest;
 
         public ChestCorridor() {
@@ -268,9 +248,7 @@ public class StrongholdPieces {
 
             if (!this.hasChest && structureBox.contains(new BlockPos(this.transformX(3, 3), this.transformY(2), this.transformZ(3, 3)))) {
                 this.hasChest = true;
-                this.placeChestWithLoot(
-                    world, structureBox, random, 3, 2, 3, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)), 2 + random.nextInt(2)
-                );
+                this.placeChestWithLoot(world, structureBox, random, 3, 2, 3, BuiltInLootTables.STRONGHOLD_CORRIDOR);
             }
 
             return true;
@@ -548,12 +526,6 @@ public class StrongholdPieces {
     }
 
     public static class Library extends StrongholdPieces.StrongholdPiece {
-        private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.BOOK, 0, 1, 3, 20),
-            new LootEntry(Items.PAPER, 0, 2, 7, 20),
-            new LootEntry(Items.EMPTY_MAP, 0, 1, 1, 1),
-            new LootEntry(Items.COMPASS, 0, 1, 1, 1)
-        );
         private boolean tall;
 
         public Library() {
@@ -680,21 +652,10 @@ public class StrongholdPieces {
                 this.setBlockState(world, blockState2, n, 8, o + 1, structureBox);
             }
 
-            this.placeChestWithLoot(
-                world, structureBox, random, 3, 3, 5, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random, 1, 5, 2)), 1 + random.nextInt(4)
-            );
+            this.placeChestWithLoot(world, structureBox, random, 3, 3, 5, BuiltInLootTables.STRONGHOLD_LIBRARY);
             if (this.tall) {
                 this.setBlockState(world, Blocks.AIR.defaultState(), 12, 9, 1, structureBox);
-                this.placeChestWithLoot(
-                    world,
-                    structureBox,
-                    random,
-                    12,
-                    8,
-                    1,
-                    LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random, 1, 5, 2)),
-                    1 + random.nextInt(4)
-                );
+                this.placeChestWithLoot(world, structureBox, random, 12, 8, 1, BuiltInLootTables.STRONGHOLD_LIBRARY);
             }
 
             return true;
@@ -859,15 +820,6 @@ public class StrongholdPieces {
     }
 
     public static class RoomCrossing extends StrongholdPieces.StrongholdPiece {
-        private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-            new LootEntry(Items.GOLD_INGOT, 0, 1, 3, 5),
-            new LootEntry(Items.REDSTONE, 0, 4, 9, 5),
-            new LootEntry(Items.COAL, 0, 3, 8, 10),
-            new LootEntry(Items.BREAD, 0, 1, 3, 15),
-            new LootEntry(Items.APPLE, 0, 1, 3, 15),
-            new LootEntry(Items.IRON_PICKAXE, 0, 1, 1, 1)
-        );
         protected int type;
 
         public RoomCrossing() {
@@ -995,9 +947,7 @@ public class StrongholdPieces {
                     this.setBlockState(world, blockState, 9, 1, 3, structureBox);
                     this.setBlockState(world, blockState, 9, 2, 3, structureBox);
                     this.setBlockState(world, blockState, 9, 3, 3, structureBox);
-                    this.placeChestWithLoot(
-                        world, structureBox, random, 3, 4, 8, LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)), 1 + random.nextInt(4)
-                    );
+                    this.placeChestWithLoot(world, structureBox, random, 3, 4, 8, BuiltInLootTables.STRONGHOLD_CROSSING);
             }
 
             return true;

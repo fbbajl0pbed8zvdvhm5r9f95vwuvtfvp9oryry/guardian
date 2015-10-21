@@ -52,6 +52,8 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.scoreboard.team.AbstractTeam;
 import net.minecraft.scoreboard.team.Team;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -476,18 +478,18 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return this.hasCustomer() ? "mob.villager.haggle" : "mob.villager.idle";
+    protected SoundEvent getAmbientSound() {
+        return this.hasCustomer() ? SoundEvents.ENTITY_VILLAGER_TRADING : SoundEvents.ENTITY_VILLAGER_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.villager.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_VILLAGER_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.villager.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_VILLAGER_DEATH;
     }
 
     public void setProfession(int i) {
@@ -603,7 +605,7 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
     public void trade(TradeOffer tradeOffer) {
         tradeOffer.use();
         this.ambientSoundDelay = -this.getAmbientSoundInterval();
-        this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
+        this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
         int i = 3 + this.random.nextInt(4);
         if (tradeOffer.getUses() == 1 || this.random.nextInt(5) == 0) {
             this.levelUpCountdown = 40;
@@ -632,9 +634,9 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
         if (!this.world.isClient && this.ambientSoundDelay > -this.getAmbientSoundInterval() + 20) {
             this.ambientSoundDelay = -this.getAmbientSoundInterval();
             if (itemStack != null) {
-                this.playSound("mob.villager.yes", this.getSoundVolume(), this.getSoundPitch());
+                this.playSound(SoundEvents.ENTITY_VILLAGER_YES, this.getSoundVolume(), this.getSoundPitch());
             } else {
-                this.playSound("mob.villager.no", this.getSoundVolume(), this.getSoundPitch());
+                this.playSound(SoundEvents.ENTITY_VILLAGER_NO, this.getSoundVolume(), this.getSoundPitch());
             }
         }
     }
@@ -981,6 +983,10 @@ public class VillagerEntity extends PassiveEntity implements Trader, Npc {
             int i = MathHelper.nextInt(random, enchantment.getMinLevel(), enchantment.getMaxLevel());
             ItemStack itemStack = Items.ENCHANTED_BOOK.withEnchantment(new EnchantmentEntry(enchantment, i));
             int j = 2 + random.nextInt(5 + i * 10) + 3 * i;
+            if (enchantment.isTreasure()) {
+                j *= 2;
+            }
+
             if (j > 64) {
                 j = 64;
             }

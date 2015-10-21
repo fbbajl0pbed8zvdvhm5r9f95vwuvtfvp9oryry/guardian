@@ -34,11 +34,15 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class RabbitEntity extends AnimalEntity {
     private static final DataAttribute<Integer> RABBIT_TYPE = SyncedData.registerSerializer(RabbitEntity.class, DataSerializers.INTEGER);
@@ -241,29 +245,29 @@ public class RabbitEntity extends AnimalEntity {
         this.ticksBeforeHungry = nbtCompound.getInt("MoreCarrotTicks");
     }
 
-    protected String getJumpSound() {
-        return "mob.rabbit.hop";
+    protected SoundEvent getJumpSound() {
+        return SoundEvents.ENTITY_RABBIT_JUMP;
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.rabbit.idle";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_RABBIT_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.rabbit.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_RABBIT_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.rabbit.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_RABBIT_DEATH;
     }
 
     @Override
     public boolean tryDamage(Entity entity) {
         if (this.getSkin() == 99) {
-            this.playSound("mob.attack", 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            this.playSound(SoundEvents.ENTITY_RABBIT_ATTACK, 1.0F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             return entity.takeDamage(DamageSource.mob(this), 8.0F);
         } else {
             return entity.takeDamage(DamageSource.mob(this), 3.0F);
@@ -297,6 +301,11 @@ public class RabbitEntity extends AnimalEntity {
                 this.dropItem(Items.RABBIT, 1);
             }
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.RABBIT;
     }
 
     private boolean isTempting(Item item) {

@@ -149,11 +149,15 @@ public abstract class ButtonBlock extends FacingBlock {
 
         world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
         world.notifyRegionChanged(blockPos, blockPos);
-        world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+        this.playPressSound(world, blockPos);
         this.updateNeighbors(world, blockPos, blockState.get(FACING));
         world.scheduleTick(blockPos, this, this.getTickRate(world));
         return true;
     }
+
+    protected abstract void playPressSound(World world, BlockPos blockPos);
+
+    protected abstract void playUnpressSound(World world, BlockPos blockPos);
 
     @Override
     public void onRemoved(World world, BlockPos blockPos, BlockState blockState) {
@@ -196,7 +200,7 @@ public abstract class ButtonBlock extends FacingBlock {
                 } else {
                     world.setBlockState(blockPos, blockState.set(POWERED, false));
                     this.updateNeighbors(world, blockPos, blockState.get(FACING));
-                    world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+                    this.playUnpressSound(world, blockPos);
                     world.notifyRegionChanged(blockPos, blockPos);
                 }
             }
@@ -222,14 +226,14 @@ public abstract class ButtonBlock extends FacingBlock {
             world.setBlockState(blockPos, blockState.set(POWERED, true));
             this.updateNeighbors(world, blockPos, blockState.get(FACING));
             world.notifyRegionChanged(blockPos, blockPos);
-            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.6F);
+            this.playPressSound(world, blockPos);
         }
 
         if (!bl && bl2) {
             world.setBlockState(blockPos, blockState.set(POWERED, false));
             this.updateNeighbors(world, blockPos, blockState.get(FACING));
             world.notifyRegionChanged(blockPos, blockPos);
-            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "random.click", 0.3F, 0.5F);
+            this.playUnpressSound(world, blockPos);
         }
 
         if (bl) {

@@ -2,7 +2,11 @@ package net.minecraft.world.gen.structure;
 
 import com.google.common.collect.Lists;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.Map.Entry;
+import net.minecraft.block.BlockMirror;
+import net.minecraft.block.BlockRotation;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FlowerPotBlock;
 import net.minecraft.block.LeverBlock;
@@ -16,36 +20,33 @@ import net.minecraft.block.StonebrickBlock;
 import net.minecraft.block.TripwireBlock;
 import net.minecraft.block.TripwireHookBlock;
 import net.minecraft.block.VineBlock;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.mob.monster.WitchEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.resource.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.structure.template.StructureManager;
+import net.minecraft.world.gen.structure.template.StructurePlaceSettings;
+import net.minecraft.world.gen.structure.template.StructureTemplate;
 
 public class TemplePieces {
     public static void register() {
         StructureRegistry.registerPiece(TemplePieces.DesertPyramid.class, "TeDP");
         StructureRegistry.registerPiece(TemplePieces.JungleTemple.class, "TeJP");
         StructureRegistry.registerPiece(TemplePieces.WitchHut.class, "TeSH");
+        StructureRegistry.registerPiece(TemplePieces.Igloo.class, "Iglu");
     }
 
     public static class DesertPyramid extends TemplePieces.ScatteredStructurePiece {
         private boolean[] hasChest = new boolean[4];
-        private static final List<LootEntry> LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-            new LootEntry(Items.GOLD_INGOT, 0, 2, 7, 15),
-            new LootEntry(Items.EMERALD, 0, 1, 3, 2),
-            new LootEntry(Items.BONE, 0, 4, 6, 20),
-            new LootEntry(Items.ROTTEN_FLESH, 0, 3, 7, 16),
-            new LootEntry(Items.SADDLE, 0, 1, 1, 3),
-            new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-        );
 
         public DesertPyramid() {
         }
@@ -420,16 +421,74 @@ public class TemplePieces {
                     int r = direction.getOffsetX() * 2;
                     int s = direction.getOffsetZ() * 2;
                     this.hasChest[direction.getIdHorizontal()] = this.placeChestWithLoot(
-                        world,
-                        structureBox,
-                        random,
-                        10 + r,
-                        -11,
-                        10 + s,
-                        LootEntry.addAll(LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)),
-                        2 + random.nextInt(5)
+                        world, structureBox, random, 10 + r, -11, 10 + s, BuiltInLootTables.DESERT_PYRAMID
                     );
                 }
+            }
+
+            return true;
+        }
+    }
+
+    public static class Igloo extends TemplePieces.ScatteredStructurePiece {
+        private static final Identifier TOP_LOCATION = new Identifier("igloo/igloo_top");
+        private static final Identifier MIDDLE_LOCATION = new Identifier("igloo/igloo_middle");
+        private static final Identifier BOTTOM_LOCATION = new Identifier("igloo/igloo_bottom");
+
+        public Igloo() {
+        }
+
+        public Igloo(Random random, int i, int j) {
+            super(random, i, 64, j, 7, 5, 8);
+        }
+
+        @Override
+        public boolean postProcess(World world, Random random, StructureBox structureBox) {
+            if (!this.updateHPos(world, structureBox, -1)) {
+                return false;
+            }
+
+            StructureBox structureBox2 = this.getBounds();
+            BlockPos blockPos = new BlockPos(structureBox2.minX, structureBox2.minY, structureBox2.minZ);
+            BlockRotation[] blockRotations = BlockRotation.values();
+            MinecraftServer minecraftServer = world.getServer();
+            StructureManager structureManager = world.getStorage().getStructureManager();
+            StructurePlaceSettings structurePlaceSettings = new StructurePlaceSettings(
+                BlockMirror.NONE, blockRotations[random.nextInt(blockRotations.length)], false, Blocks.BARRIER, structureBox2
+            );
+            StructureTemplate structureTemplate = structureManager.getStructure(minecraftServer, TOP_LOCATION);
+            structureTemplate.placeInChunk(world, blockPos, structurePlaceSettings);
+            if (random.nextDouble() < 0.5) {
+                StructureTemplate structureTemplate2 = structureManager.getStructure(minecraftServer, MIDDLE_LOCATION);
+                StructureTemplate structureTemplate3 = structureManager.getStructure(minecraftServer, BOTTOM_LOCATION);
+                int i = random.nextInt(8) + 4;
+
+                for (int j = 0; j < i; j++) {
+                    BlockPos blockPos2 = structureTemplate.findConnectionPos(
+                        structurePlaceSettings, new BlockPos(3, -1 - j * 3, 5), structurePlaceSettings, new BlockPos(1, 2, 1)
+                    );
+                    structureTemplate2.placeInChunk(world, blockPos.add(blockPos2), structurePlaceSettings);
+                }
+
+                BlockPos blockPos3 = blockPos.add(
+                    structureTemplate.findConnectionPos(structurePlaceSettings, new BlockPos(3, -1 - i * 3, 5), structurePlaceSettings, new BlockPos(3, 5, 7))
+                );
+                structureTemplate3.placeInChunk(world, blockPos3, structurePlaceSettings);
+                Map<BlockPos, String> map = structureTemplate3.filterBlocks(blockPos3, structurePlaceSettings);
+
+                for (Entry<BlockPos, String> entry : map.entrySet()) {
+                    if ("chest".equals(entry.getValue())) {
+                        BlockPos blockPos4 = entry.getKey();
+                        world.setBlockState(blockPos4, Blocks.AIR.defaultState(), 3);
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos4.down());
+                        if (blockEntity instanceof ChestBlockEntity) {
+                            ((ChestBlockEntity)blockEntity).m_55752100(BuiltInLootTables.IGLOO, random.nextLong());
+                        }
+                    }
+                }
+            } else {
+                BlockPos blockPos5 = StructureTemplate.calculateRelativePos(structurePlaceSettings, new BlockPos(3, 0, 5));
+                world.setBlockState(blockPos.add(blockPos5), Blocks.SNOW.defaultState(), 3);
             }
 
             return true;
@@ -441,19 +500,7 @@ public class TemplePieces {
         private boolean hasHiddenChest;
         private boolean hasPrimaryTrap;
         private boolean hasSecondaryTrap;
-        private static final List<LootEntry> TREASURE_LOOT_ENTRIES = Lists.newArrayList(
-            new LootEntry(Items.DIAMOND, 0, 1, 3, 3),
-            new LootEntry(Items.IRON_INGOT, 0, 1, 5, 10),
-            new LootEntry(Items.GOLD_INGOT, 0, 2, 7, 15),
-            new LootEntry(Items.EMERALD, 0, 1, 3, 2),
-            new LootEntry(Items.BONE, 0, 4, 6, 20),
-            new LootEntry(Items.ROTTEN_FLESH, 0, 3, 7, 16),
-            new LootEntry(Items.SADDLE, 0, 1, 1, 3),
-            new LootEntry(Items.IRON_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.GOLDEN_HORSE_ARMOR, 0, 1, 1, 1),
-            new LootEntry(Items.DIAMOND_HORSE_ARMOR, 0, 1, 1, 1)
-        );
-        private static final List<LootEntry> TRAP_LOOT_ENTRIES = Lists.newArrayList(new LootEntry(Items.ARROW, 0, 2, 7, 30));
+        private static final List<LootEntry> TREASURE_LOOT_ENTRIES = Lists.newArrayList(new LootEntry(Items.ARROW, 0, 2, 7, 30));
         private static TemplePieces.JungleTemple.CobblestonePicker COBBLESTONE_PICKER = new TemplePieces.JungleTemple.CobblestonePicker();
 
         public JungleTemple() {
@@ -616,7 +663,7 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.REDSTONE_WIRE.defaultState(), 4, -3, 1, structureBox);
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 3, -3, 1, structureBox);
             if (!this.hasPrimaryTrap) {
-                this.hasPrimaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 3, -2, 1, Direction.NORTH, TRAP_LOOT_ENTRIES, 2);
+                this.hasPrimaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 3, -2, 1, Direction.NORTH, TREASURE_LOOT_ENTRIES, 2);
             }
 
             this.setBlockState(world, Blocks.VINE.defaultState().set(VineBlock.SOUTH, true), 3, -2, 2, structureBox);
@@ -645,22 +692,13 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 4, structureBox);
             this.setBlockState(world, Blocks.REDSTONE_WIRE.defaultState(), 9, -2, 4, structureBox);
             if (!this.hasSecondaryTrap) {
-                this.hasSecondaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 9, -2, 3, Direction.WEST, TRAP_LOOT_ENTRIES, 2);
+                this.hasSecondaryTrap = this.placeDispenserWithLoot(world, structureBox, random, 9, -2, 3, Direction.WEST, TREASURE_LOOT_ENTRIES, 2);
             }
 
             this.setBlockState(world, Blocks.VINE.defaultState().set(VineBlock.EAST, true), 8, -1, 3, structureBox);
             this.setBlockState(world, Blocks.VINE.defaultState().set(VineBlock.EAST, true), 8, -2, 3, structureBox);
             if (!this.hasMainChest) {
-                this.hasMainChest = this.placeChestWithLoot(
-                    world,
-                    structureBox,
-                    random,
-                    8,
-                    -3,
-                    3,
-                    LootEntry.addAll(TREASURE_LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)),
-                    2 + random.nextInt(5)
-                );
+                this.hasMainChest = this.placeChestWithLoot(world, structureBox, random, 8, -3, 3, BuiltInLootTables.JUNGLE_TEMPLE);
             }
 
             this.setBlockState(world, Blocks.MOSSY_COBBLESTONE.defaultState(), 9, -3, 2, structureBox);
@@ -692,16 +730,7 @@ public class TemplePieces {
             this.setBlockState(world, Blocks.STICKY_PISTON.defaultState().set(PistonBaseBlock.FACING, Direction.WEST), 10, -1, 8, structureBox);
             this.setBlockState(world, Blocks.REPEATER.defaultState().set(RepeaterBlock.FACING, Direction.NORTH), 10, -2, 10, structureBox);
             if (!this.hasHiddenChest) {
-                this.hasHiddenChest = this.placeChestWithLoot(
-                    world,
-                    structureBox,
-                    random,
-                    9,
-                    -3,
-                    10,
-                    LootEntry.addAll(TREASURE_LOOT_ENTRIES, Items.ENCHANTED_BOOK.createLoot(random)),
-                    2 + random.nextInt(5)
-                );
+                this.hasHiddenChest = this.placeChestWithLoot(world, structureBox, random, 9, -3, 10, BuiltInLootTables.JUNGLE_TEMPLE);
             }
 
             return true;

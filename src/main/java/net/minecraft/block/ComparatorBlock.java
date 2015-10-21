@@ -19,6 +19,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.StringSerializable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -161,14 +162,7 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         }
 
         blockState = blockState.next(MODE);
-        world.playSound(
-            blockPos.getX() + 0.5,
-            blockPos.getY() + 0.5,
-            blockPos.getZ() + 0.5,
-            "random.click",
-            0.3F,
-            blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT ? 0.55F : 0.5F
-        );
+        world.playSound(blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, 0.3F, blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT ? 0.55F : 0.5F);
         world.setBlockState(blockPos, blockState, 2);
         this.updateOutputState(world, blockPos, blockState);
         return true;

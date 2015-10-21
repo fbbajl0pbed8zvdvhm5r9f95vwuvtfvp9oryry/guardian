@@ -401,8 +401,9 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
     }
 
     public void handleKeyboard() {
-        if (Keyboard.getEventKeyState()) {
-            this.keyPressed(Keyboard.getEventCharacter(), Keyboard.getEventKey());
+        char c = Keyboard.getEventCharacter();
+        if (Keyboard.getEventKey() == 0 && c >= ' ' || Keyboard.getEventKeyState()) {
+            this.keyPressed(c, Keyboard.getEventKey());
         }
 
         this.minecraft.handleGuiKeyBindings();

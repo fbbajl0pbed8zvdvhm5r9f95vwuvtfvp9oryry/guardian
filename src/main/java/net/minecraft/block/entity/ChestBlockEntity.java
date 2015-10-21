@@ -1,5 +1,6 @@
 package net.minecraft.block.entity;
 
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
@@ -13,11 +14,15 @@ import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.world.gen.loot.LootContext;
+import net.minecraft.world.gen.loot.LootTable;
 
 public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
     private ItemStack[] inventory = new ItemStack[27];
@@ -32,6 +37,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     private int ticks;
     private int chestType;
     private String customName;
+    private Identifier f_43164212;
+    private long f_33765439;
 
     public ChestBlockEntity() {
         this.chestType = -1;
@@ -49,11 +56,13 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack getItem(int i) {
+        this.m_27148622();
         return this.inventory[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
+        this.m_27148622();
         if (this.inventory[i] != null) {
             if (this.inventory[i].size <= j) {
                 ItemStack itemStack = this.inventory[i];
@@ -76,6 +85,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack removeItemQuietly(int i) {
+        this.m_27148622();
         if (this.inventory[i] != null) {
             ItemStack itemStack = this.inventory[i];
             this.inventory[i] = null;
@@ -87,6 +97,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
+        this.m_27148622();
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -112,17 +123,23 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     @Override
     public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
         super.readNbt(minecraftServer, nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot") & 255;
-            if (j >= 0 && j < this.inventory.length) {
-                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+        if (nbtCompound.contains("LootTable", 8)) {
+            this.f_43164212 = new Identifier(nbtCompound.getString("LootTable"));
+            this.f_33765439 = nbtCompound.getLong("LootTableSeed");
+        } else {
+            NbtList nbtList = nbtCompound.getList("Items", 10);
+
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                int j = nbtCompound2.getByte("Slot") & 255;
+                if (j >= 0 && j < this.inventory.length) {
+                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                }
             }
         }
     }
@@ -130,20 +147,43 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        NbtList nbtList = new NbtList();
-
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                this.inventory[i].writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+        if (this.f_43164212 != null) {
+            nbtCompound.putString("LootTable", this.f_43164212.toString());
+            if (this.f_33765439 != 0L) {
+                nbtCompound.putLong("LootTableSeed", this.f_33765439);
             }
+        } else {
+            NbtList nbtList = new NbtList();
+
+            for (int i = 0; i < this.inventory.length; i++) {
+                if (this.inventory[i] != null) {
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    nbtCompound2.putByte("Slot", (byte)i);
+                    this.inventory[i].writeNbt(nbtCompound2);
+                    nbtList.addElement(nbtCompound2);
+                }
+            }
+
+            nbtCompound.put("Items", nbtList);
         }
 
-        nbtCompound.put("Items", nbtList);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
+        }
+    }
+
+    public void m_27148622() {
+        if (this.f_43164212 != null) {
+            LootTable lootTable = this.world.getLootTables().get(this.f_43164212);
+            this.f_43164212 = null;
+            Random random;
+            if (this.f_33765439 == 0L) {
+                random = new Random();
+            } else {
+                random = new Random(this.f_33765439);
+            }
+
+            lootTable.fill(this, random, 0.0F, LootContext.f_20489269);
         }
     }
 
@@ -260,7 +300,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                 d += 0.5;
             }
 
-            this.world.playSound(d, j + 0.5, e, "random.chestopen", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -287,7 +327,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                     m += 0.5;
                 }
 
-                this.world.playSound(m, j + 0.5, n, "random.chestclosed", 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -380,9 +420,16 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public void clear() {
+        this.m_27148622();
+
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;
         }
+    }
+
+    public void m_55752100(Identifier identifier, long l) {
+        this.f_43164212 = identifier;
+        this.f_33765439 = l;
     }
 }
 

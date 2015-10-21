@@ -28,6 +28,8 @@ import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhaseManag
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -132,11 +134,11 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 float f = MathHelper.cos(this.wingPosition * (float) Math.PI * 2.0F);
                 float g = MathHelper.cos(this.lastWingPosition * (float) Math.PI * 2.0F);
                 if (g <= -0.3F && f >= -0.3F) {
-                    this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.wings", 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ENDERDRAGON_FLAP, 5.0F, 0.8F + this.random.nextFloat() * 0.3F, false);
                 }
 
                 if (!this.phaseManager.getCurrentPhase().isSitting() && --this.ticksUntilNextGrowl < 0) {
-                    this.world.playSound(this.x, this.y, this.z, "mob.enderdragon.growl", 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false);
+                    this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ENDERDRAGON_GROWL, 2.5F, 0.8F + this.random.nextFloat() * 0.3F, false);
                     this.ticksUntilNextGrowl = 200 + this.random.nextInt(200);
                 }
             }
@@ -518,7 +520,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
             }
 
             if (this.ticksSinceDeath == 1) {
-                this.world.doGlobalEvent(1018, new BlockPos(this), 0);
+                this.world.doGlobalEvent(1028, new BlockPos(this), 0);
             }
         }
 
@@ -756,13 +758,13 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.enderdragon.growl";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_ENDERDRAGON_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.enderdragon.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ENDERDRAGON_HURT;
     }
 
     @Override

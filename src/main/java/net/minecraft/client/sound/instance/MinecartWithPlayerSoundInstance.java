@@ -4,7 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.vehicle.MinecartEntity;
-import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -13,7 +13,7 @@ public class MinecartWithPlayerSoundInstance extends AbstractTickableSoundInstan
     private final MinecartEntity minecart;
 
     public MinecartWithPlayerSoundInstance(PlayerEntity playerEntity, MinecartEntity minecartEntity) {
-        super(new Identifier("minecraft:minecart.inside"));
+        super(SoundEvents.ENTITY_MINECART_INSIDE);
         this.player = playerEntity;
         this.minecart = minecartEntity;
         this.attenuation = SoundInstance.Attenuation.NONE;

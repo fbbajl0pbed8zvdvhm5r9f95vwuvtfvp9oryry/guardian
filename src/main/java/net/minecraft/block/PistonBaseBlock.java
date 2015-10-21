@@ -9,6 +9,7 @@ import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.piston.PistonMoveStructureResolver;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.BooleanProperty;
@@ -16,6 +17,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -37,7 +39,7 @@ public class PistonBaseBlock extends FacingBlock {
         super(Material.PISTON);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(EXTENDED, false));
         this.sticky = bl;
-        this.setSounds(STONE_SOUNDS);
+        this.setSounds(BlockSounds.STONE);
         this.setStrength(0.5F);
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
     }
@@ -157,9 +159,7 @@ public class PistonBaseBlock extends FacingBlock {
             }
 
             world.setBlockState(blockPos, blockState.set(EXTENDED, true), 2);
-            world.playSound(
-                blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "tile.piston.out", 0.5F, world.random.nextFloat() * 0.25F + 0.6F
-            );
+            world.playSound(blockPos, SoundEvents.BLOCK_PISTON_EXTEND, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
         } else if (i == 1) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction));
             if (blockEntity instanceof MovingBlockEntity) {
@@ -201,9 +201,7 @@ public class PistonBaseBlock extends FacingBlock {
                 world.removeBlock(blockPos.offset(direction));
             }
 
-            world.playSound(
-                blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "tile.piston.in", 0.5F, world.random.nextFloat() * 0.15F + 0.6F
-            );
+            world.playSound(blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
         }
 
         return true;

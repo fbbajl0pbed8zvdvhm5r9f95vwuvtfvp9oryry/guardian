@@ -20,6 +20,7 @@ import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
+import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
 import net.minecraft.network.packet.s2c.play.DisconnectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
@@ -194,6 +195,8 @@ public interface ClientPlayPacketHandler extends PacketHandler {
     void handleSignBlockEntityUpdate(SignUpdateS2CPacket signUpdateS2CPacket);
 
     void handleSoundEvent(SoundEventS2CPacket soundEventS2CPacket);
+
+    void handleCustomSoundEvent(CustomSoundEventS2CPacket customSoundEventS2CPacket);
 
     void handleEntityPickup(EntityPickupS2CPacket entityPickupS2CPacket);
 

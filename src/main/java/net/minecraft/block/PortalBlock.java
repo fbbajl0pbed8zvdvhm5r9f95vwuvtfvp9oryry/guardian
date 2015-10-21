@@ -17,6 +17,7 @@ import net.minecraft.entity.living.mob.monster.ZombiePigmanEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SpawnEggItem;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -177,7 +178,15 @@ public class PortalBlock extends TransparentBlock {
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (random.nextInt(100) == 0) {
-            world.playSound(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5, "portal.portal", 0.5F, random.nextFloat() * 0.4F + 0.8F, false);
+            world.playSound(
+                blockPos.getX() + 0.5,
+                blockPos.getY() + 0.5,
+                blockPos.getZ() + 0.5,
+                SoundEvents.BLOCK_PORTAL_AMBIENT,
+                0.5F,
+                random.nextFloat() * 0.4F + 0.8F,
+                false
+            );
         }
 
         for (int i = 0; i < 4; i++) {

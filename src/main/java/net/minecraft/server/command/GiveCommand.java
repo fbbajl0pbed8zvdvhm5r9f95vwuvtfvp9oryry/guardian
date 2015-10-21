@@ -13,6 +13,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandResults;
 import net.minecraft.server.command.source.CommandSource;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 
 public class GiveCommand extends AbstractCommand {
@@ -57,7 +58,7 @@ public class GiveCommand extends AbstractCommand {
             playerEntity.world
                 .playSound(
                     (Entity)playerEntity,
-                    "random.pop",
+                    SoundEvents.ENTITY_ITEM_PICKUP,
                     0.2F,
                     ((playerEntity.getRandom().nextFloat() - playerEntity.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F
                 );

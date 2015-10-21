@@ -15,9 +15,13 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class CowEntity extends AnimalEntity {
     public CowEntity(World world) {
@@ -45,23 +49,23 @@ public class CowEntity extends AnimalEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.cow.say";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_COW_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.cow.hurt";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_COW_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.cow.hurt";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_COW_DEATH;
     }
 
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
-        this.playSound("mob.cow.step", 0.15F, 1.0F);
+        this.playSound(SoundEvents.ENTITY_COW_STEP, 0.15F, 1.0F);
     }
 
     @Override
@@ -91,6 +95,11 @@ public class CowEntity extends AnimalEntity {
                 this.dropItem(Items.BEEF, 1);
             }
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.COW;
     }
 
     @Override

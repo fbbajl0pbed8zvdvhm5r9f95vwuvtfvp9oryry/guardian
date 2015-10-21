@@ -75,7 +75,7 @@ public class SyncedData {
     }
 
     private <T> void addEntry(DataAttribute<T> dataAttribute, T object) {
-        SyncedData.Entry entry = new SyncedData.Entry<>(dataAttribute, object);
+        SyncedData.Entry<T> entry = new SyncedData.Entry<>(dataAttribute, object);
         this.lock.writeLock().lock();
         this.entries.put(dataAttribute.getId(), entry);
         this.empty = false;

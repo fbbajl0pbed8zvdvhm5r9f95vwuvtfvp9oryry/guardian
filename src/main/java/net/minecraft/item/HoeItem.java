@@ -7,6 +7,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.material.Material;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
@@ -77,14 +78,8 @@ public class HoeItem extends Item {
     }
 
     protected void tillBlock(ItemStack itemStack, PlayerEntity playerEntity, World world, BlockPos blockPos, BlockState blockState) {
-        world.playSound(
-            blockPos.getX() + 0.5F,
-            blockPos.getY() + 0.5F,
-            blockPos.getZ() + 0.5F,
-            blockState.getBlock().sounds.getStepping(),
-            (blockState.getBlock().sounds.getVolume() + 1.0F) / 2.0F,
-            blockState.getBlock().sounds.getPitch() * 0.8F
-        );
+        BlockSounds blockSounds = blockState.getBlock().getSounds();
+        world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
         if (!world.isClient) {
             world.setBlockState(blockPos, blockState, 11);
             itemStack.takeDamageAndBreak(1, playerEntity);

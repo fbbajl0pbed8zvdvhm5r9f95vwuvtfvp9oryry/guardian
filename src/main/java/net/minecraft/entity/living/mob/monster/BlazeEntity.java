@@ -21,9 +21,13 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.SmallFireballEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class BlazeEntity extends MonsterEntity {
     private float eyeOffset = 0.5F;
@@ -66,18 +70,18 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     @Override
-    protected String getAmbientSound() {
-        return "mob.blaze.breathe";
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_BLAZE_AMBIENT;
     }
 
     @Override
-    protected String getHurtSound() {
-        return "mob.blaze.hit";
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_BLAZE_HURT;
     }
 
     @Override
-    protected String getDeathSound() {
-        return "mob.blaze.death";
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_BLAZE_DEATH;
     }
 
     @Environment(EnvType.CLIENT)
@@ -101,7 +105,13 @@ public class BlazeEntity extends MonsterEntity {
             if (this.random.nextInt(24) == 0 && !this.isSilent()) {
                 this.world
                     .playSound(
-                        this.x + 0.5, this.y + 0.5, this.z + 0.5, "fire.fire", 1.0F + this.random.nextFloat(), this.random.nextFloat() * 0.7F + 0.3F, false
+                        this.x + 0.5,
+                        this.y + 0.5,
+                        this.z + 0.5,
+                        SoundEvents.ENTITY_BLAZE_BURN,
+                        1.0F + this.random.nextFloat(),
+                        this.random.nextFloat() * 0.7F + 0.3F,
+                        false
                     );
             }
 
@@ -166,6 +176,11 @@ public class BlazeEntity extends MonsterEntity {
                 this.dropItem(Items.BLAZE_ROD, 1);
             }
         }
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.BLAZE;
     }
 
     public boolean isFireActive() {
@@ -245,7 +260,7 @@ public class BlazeEntity extends MonsterEntity {
 
                     if (this.step > 1) {
                         float h = MathHelper.sqrt(MathHelper.sqrt(d)) * 0.5F;
-                        this.blaze.world.doEvent(null, 1009, new BlockPos((int)this.blaze.x, (int)this.blaze.y, (int)this.blaze.z), 0);
+                        this.blaze.world.doEvent(null, 1018, new BlockPos((int)this.blaze.x, (int)this.blaze.y, (int)this.blaze.z), 0);
 
                         for (int i = 0; i < 1; i++) {
                             SmallFireballEntity smallFireballEntity = new SmallFireballEntity(
