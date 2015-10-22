@@ -76,7 +76,7 @@ public class LootTables {
         }
 
         private LootTable loadFromDir(Identifier identifier) {
-            File file = new File(new File(LootTables.this.dir, identifier.getNamespace()), identifier.getPath());
+            File file = new File(new File(LootTables.this.dir, identifier.getNamespace()), identifier.getPath() + ".json");
             if (file.exists()) {
                 if (file.isFile()) {
                     String string;

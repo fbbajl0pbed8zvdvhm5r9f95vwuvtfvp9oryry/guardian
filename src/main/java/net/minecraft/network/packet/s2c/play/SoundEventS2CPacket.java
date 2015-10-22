@@ -34,6 +34,12 @@ public class SoundEventS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void read(PacketByteBuf packetByteBuf) throws IOException {
+        this.sound = SoundEvent.REGISTRY.get(packetByteBuf.readVarInt());
+        this.x = packetByteBuf.readInt();
+        this.y = packetByteBuf.readInt();
+        this.z = packetByteBuf.readInt();
+        this.volume = packetByteBuf.readFloat();
+        this.pitch = packetByteBuf.readUnsignedByte();
     }
 
     @Override

@@ -15,9 +15,11 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class BufferBuilder {
+    private static final Logger LOGGER = LogManager.getLogger();
     private ByteBuffer byteBuffer;
     private IntBuffer intBuffer;
     private ShortBuffer shortBuffer;
@@ -46,7 +48,7 @@ public class BufferBuilder {
             int k = this.byteBuffer.capacity();
             int l = k % 2097152;
             int m = l + (((this.intBuffer.position() + i) * 4 - l) / 2097152 + 1) * 2097152;
-            LogManager.getLogger().warn("Needed to grow BufferBuilder buffer: Old size " + k + " bytes, new size " + m + " bytes.");
+            LOGGER.debug("Needed to grow BufferBuilder buffer: Old size " + k + " bytes, new size " + m + " bytes.");
             int n = this.intBuffer.position();
             ByteBuffer byteBuffer = MemoryTracker.createByteBuffer(m);
             ((Buffer)this.byteBuffer).position(0);

@@ -24,6 +24,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.sound.SoundCategory;
+import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundPool;
 import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.client.sound.instance.TickableSoundInstance;
@@ -55,11 +56,12 @@ public class SoundEngine {
     private int ticks = 0;
     private final Map<String, SoundInstance> eventsByChannel = HashBiMap.create();
     private final Map<SoundInstance, String> channelsByEvent = ((BiMap)this.eventsByChannel).inverse();
-    private Map<SoundInstance, SoundEvent> sources = Maps.newHashMap();
+    private final Map<SoundInstance, SoundEvent> sources = Maps.newHashMap();
     private final Multimap<SoundCategory, String> channelsByCategory = HashMultimap.create();
     private final List<TickableSoundInstance> tickableEvents = Lists.newArrayList();
     private final Map<SoundInstance, Integer> delayedEvents = Maps.newHashMap();
     private final Map<String, Integer> soundBuffer = Maps.newHashMap();
+    private final List<SoundEventListener> listeners = Lists.newArrayList();
 
     public SoundEngine(SoundManager soundManager, GameOptions gameOptions) {
         this.manager = soundManager;
@@ -174,6 +176,14 @@ public class SoundEngine {
             this.sources.clear();
             this.soundBuffer.clear();
         }
+    }
+
+    public void addListener(SoundEventListener soundEventListener) {
+        this.listeners.add(soundEventListener);
+    }
+
+    public void removeListener(SoundEventListener soundEventListener) {
+        this.listeners.remove(soundEventListener);
     }
 
     public void tick() {
@@ -340,6 +350,12 @@ public class SoundEngine {
 
                             if (soundInstance instanceof TickableSoundInstance) {
                                 this.tickableEvents.add((TickableSoundInstance)soundInstance);
+                            }
+
+                            if (!this.listeners.isEmpty()) {
+                                for (SoundEventListener soundEventListener : this.listeners) {
+                                    soundEventListener.onPlaySound(soundInstance, soundPool);
+                                }
                             }
                         }
                     }

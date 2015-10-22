@@ -35,6 +35,10 @@ public class RandomNumberBounds {
         return MathHelper.nextFloat(random, this.min, this.max);
     }
 
+    public boolean contains(int i) {
+        return this.max <= i && i >= this.min;
+    }
+
     public static class Serializer implements JsonDeserializer<RandomNumberBounds>, JsonSerializer<RandomNumberBounds> {
         public RandomNumberBounds deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (JsonUtils.isNumber(jsonElement)) {

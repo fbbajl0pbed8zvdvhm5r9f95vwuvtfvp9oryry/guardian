@@ -18,6 +18,7 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.client.sound.SoundCategory;
 import net.minecraft.client.sound.SoundContainer;
+import net.minecraft.client.sound.SoundEventListener;
 import net.minecraft.client.sound.SoundList;
 import net.minecraft.client.sound.SoundListDeserializer;
 import net.minecraft.client.sound.SoundPool;
@@ -25,6 +26,7 @@ import net.minecraft.client.sound.instance.SoundInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.text.Text;
 import net.minecraft.util.Tickable;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
@@ -32,8 +34,12 @@ import org.apache.logging.log4j.Logger;
 
 @Environment(EnvType.CLIENT)
 public class SoundManager implements ResourceReloadListener, Tickable {
+    public static final SoundEvent MISSING_SOUND = new SoundEvent(new Identifier("meta:missing_sound"), false);
     private static final Logger LOGGER = LogManager.getLogger();
-    private static final Gson GSON = new GsonBuilder().registerTypeAdapter(SoundList.class, new SoundListDeserializer()).create();
+    private static final Gson GSON = new GsonBuilder()
+        .registerTypeHierarchyAdapter(Text.class, new Text.Serializer())
+        .registerTypeAdapter(SoundList.class, new SoundListDeserializer())
+        .create();
     private static final ParameterizedType TYPE = new ParameterizedType() {
         @Override
         public Type[] getActualTypeArguments() {
@@ -50,7 +56,6 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             return null;
         }
     };
-    public static final SoundEvent MISSING_SOUND = new SoundEvent(new Identifier("meta:missing_sound"), false);
     private final SoundRegistry registry = new SoundRegistry();
     private final SoundEngine engine;
     private final ResourceManager resourceManager;
@@ -102,7 +107,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                 LOGGER.debug("Replaced sound event location {}", new Object[]{identifier});
             }
 
-            soundPool2 = new SoundPool(identifier, 1.0, 1.0, soundList.getCategory());
+            soundPool2 = new SoundPool(identifier, 1.0, 1.0, soundList.getCategory(), soundList.m_57088141());
             this.registry.add(soundPool2);
         }
 
@@ -214,6 +219,14 @@ public class SoundManager implements ResourceReloadListener, Tickable {
 
     public boolean isPlaying(SoundInstance soundInstance) {
         return this.engine.isPlaying(soundInstance);
+    }
+
+    public void addListener(SoundEventListener soundEventListener) {
+        this.engine.addListener(soundEventListener);
+    }
+
+    public void removeListener(SoundEventListener soundEventListener) {
+        this.engine.removeListener(soundEventListener);
     }
 }
 

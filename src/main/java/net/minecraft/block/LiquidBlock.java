@@ -268,9 +268,9 @@ public abstract class LiquidBlock extends Block {
     }
 
     @Environment(EnvType.CLIENT)
-    public static double getFlowAngle(WorldView worldView, BlockPos blockPos, Material material) {
+    public static float getFlowAngle(WorldView worldView, BlockPos blockPos, Material material) {
         Vec3d vec3d = getFlowing(material).getFlow(worldView, blockPos);
-        return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0 : MathHelper.fastAtan2(vec3d.z, vec3d.x) - (Math.PI / 2);
+        return vec3d.x == 0.0 && vec3d.z == 0.0 ? -1000.0F : (float)MathHelper.fastAtan2(vec3d.z, vec3d.x) - (float) (Math.PI / 2);
     }
 
     @Override

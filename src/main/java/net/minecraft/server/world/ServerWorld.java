@@ -761,9 +761,9 @@ public class ServerWorld extends World implements BlockableEventLoop {
             List<Biome> list = biomeSource.getBiomesForSpawnPoint();
             Random random = new Random(this.getSeed());
             BlockPos blockPos = biomeSource.findBiome(0, 0, 256, list, random);
-            int i = 0;
+            int i = 8;
             int j = this.dimension.getMinSpawnY();
-            int k = 0;
+            int k = 8;
             if (blockPos != null) {
                 i = blockPos.getX();
                 k = blockPos.getZ();

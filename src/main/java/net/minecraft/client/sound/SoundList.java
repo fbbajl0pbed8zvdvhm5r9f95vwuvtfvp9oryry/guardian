@@ -10,6 +10,7 @@ public class SoundList {
     private final List<SoundList.Sound> sounds = Lists.newArrayList();
     private boolean replacable;
     private SoundCategory category;
+    private String f_60125145;
 
     public List<SoundList.Sound> getSounds() {
         return this.sounds;
@@ -29,6 +30,14 @@ public class SoundList {
 
     public void setCategory(SoundCategory soundCategory) {
         this.category = soundCategory;
+    }
+
+    public String m_57088141() {
+        return this.f_60125145;
+    }
+
+    public void m_46355096(String string) {
+        this.f_60125145 = string;
     }
 
     @Environment(EnvType.CLIENT)

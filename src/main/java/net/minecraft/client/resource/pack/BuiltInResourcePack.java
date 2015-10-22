@@ -62,7 +62,7 @@ public class BuiltInResourcePack implements ResourcePack {
     @Override
     public <T extends ResourceMetadataSection> T getMetadataSection(ResourceMetadataSerializerRegistry resourceMetadataSerializerRegistry, String string) throws IOException {
         try {
-            InputStream inputStream = new FileInputStream(this.assets.getFile(f_89375607));
+            InputStream inputStream = new FileInputStream(this.assets.getMetaFile());
             return CustomResourcePack.getMetadataSection(resourceMetadataSerializerRegistry, inputStream, string);
         } catch (RuntimeException runtimeException) {
             return null;

@@ -8,6 +8,8 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.text.Text;
+import net.minecraft.text.TranslatableText;
 
 @Environment(EnvType.CLIENT)
 public class SoundPool implements SoundContainer<SoundEvent> {
@@ -15,14 +17,16 @@ public class SoundPool implements SoundContainer<SoundEvent> {
     private final Random random = new Random();
     private final Identifier location;
     private final SoundCategory category;
-    private double volumeMultiplier;
-    private double pitchMultiplier;
+    private final Text subtitle;
+    private final double volumeMultiplier;
+    private final double pitchMultiplier;
 
-    public SoundPool(Identifier identifier, double d, double e, SoundCategory soundCategory) {
+    public SoundPool(Identifier identifier, double d, double e, SoundCategory soundCategory, String string) {
         this.location = identifier;
         this.pitchMultiplier = e;
         this.volumeMultiplier = d;
         this.category = soundCategory;
+        this.subtitle = string == null ? null : new TranslatableText(string);
     }
 
     @Override
@@ -64,6 +68,10 @@ public class SoundPool implements SoundContainer<SoundEvent> {
 
     public SoundCategory getCategory() {
         return this.category;
+    }
+
+    public Text getSubtitle() {
+        return this.subtitle;
     }
 }
 

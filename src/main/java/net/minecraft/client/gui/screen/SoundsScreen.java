@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.resource.language.I18n;
@@ -50,6 +51,16 @@ public class SoundsScreen extends Screen {
             }
         }
 
+        this.buttons
+            .add(
+                new OptionButtonWidget(
+                    201,
+                    this.width / 2 - 75,
+                    this.height / 6 + 120,
+                    GameOptions.Option.SHOW_SUBTITLES,
+                    this.options.getAsString(GameOptions.Option.SHOW_SUBTITLES)
+                )
+            );
         this.buttons.add(new ButtonWidget(200, this.width / 2 - 100, this.height / 6 + 168, I18n.translate("gui.done")));
     }
 
@@ -59,6 +70,10 @@ public class SoundsScreen extends Screen {
             if (buttonWidget.id == 200) {
                 this.minecraft.options.save();
                 this.minecraft.openScreen(this.parent);
+            } else if (buttonWidget.id == 201) {
+                this.minecraft.options.set(GameOptions.Option.SHOW_SUBTITLES, 1);
+                buttonWidget.message = this.minecraft.options.getAsString(GameOptions.Option.SHOW_SUBTITLES);
+                this.minecraft.options.save();
             }
         }
     }
