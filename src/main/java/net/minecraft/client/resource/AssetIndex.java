@@ -58,12 +58,17 @@ public class AssetIndex {
     }
 
     public File getFile(Identifier identifier) {
-        return this.index.get(identifier.toString());
+        String string = identifier.toString();
+        return this.index.get(string);
     }
 
     public boolean hasFile(Identifier identifier) {
         File file = this.getFile(identifier);
         return file != null && file.isFile();
+    }
+
+    public File getMetaFile() {
+        return this.index.get("pack.mcmeta");
     }
 }
 

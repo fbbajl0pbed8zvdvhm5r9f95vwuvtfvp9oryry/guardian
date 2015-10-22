@@ -562,6 +562,10 @@ public abstract class Biome {
         }
     }
 
+    public boolean isValidSpawnBiome() {
+        return false;
+    }
+
     static {
         PLAINS.mutate();
         DESERT.mutate();

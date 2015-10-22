@@ -21,6 +21,10 @@ public class SoundListDeserializer implements JsonDeserializer<SoundList> {
         SoundCategory soundCategory = SoundCategory.byName(JsonUtils.getStringOrDefault(jsonObject, "category", SoundCategory.MASTER.getName()));
         soundList.setCategory(soundCategory);
         Validate.notNull(soundCategory, "Invalid category");
+        if (jsonObject.has("subtitle")) {
+            soundList.m_2319304(JsonUtils.getString(jsonObject, "subtitle"));
+        }
+
         if (jsonObject.has("sounds")) {
             JsonArray jsonArray = JsonUtils.getJsonArray(jsonObject, "sounds");
 

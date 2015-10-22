@@ -16,6 +16,7 @@ import net.minecraft.client.gui.chat.ChatGui;
 import net.minecraft.client.gui.overlay.BossEventOverlay;
 import net.minecraft.client.gui.overlay.DebugOverlay;
 import net.minecraft.client.gui.overlay.PlayerTabOverlay;
+import net.minecraft.client.gui.overlay.SubtitleOverlay;
 import net.minecraft.client.gui.screen.inventory.menu.InventoryMenuScreen;
 import net.minecraft.client.gui.spectator.SpectatorGui;
 import net.minecraft.client.options.GameOptions;
@@ -74,6 +75,7 @@ public class GameGui extends GuiElement {
     private int mainHandMessageTimer;
     private ItemStack itemInMainHand;
     private final DebugOverlay debugOverlay;
+    private final SubtitleOverlay subtitleOverlay;
     private final SpectatorGui spectatorGui;
     private final PlayerTabOverlay playerTabOverlay;
     private final BossEventOverlay bossEventOverlay;
@@ -96,6 +98,7 @@ public class GameGui extends GuiElement {
         this.chat = new ChatGui(minecraft);
         this.playerTabOverlay = new PlayerTabOverlay(minecraft, this);
         this.bossEventOverlay = new BossEventOverlay(minecraft);
+        this.subtitleOverlay = new SubtitleOverlay(minecraft);
         this.resetTitleTimes();
     }
 
@@ -217,6 +220,7 @@ public class GameGui extends GuiElement {
             this.minecraft.profiler.pop();
         }
 
+        this.subtitleOverlay.render(window);
         if (this.titleTime > 0) {
             this.minecraft.profiler.push("titleAndSubtitle");
             float q = this.titleTime - f;

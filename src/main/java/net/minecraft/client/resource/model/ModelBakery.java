@@ -61,6 +61,7 @@ public class ModelBakery {
         new Identifier("blocks/water_still"),
         new Identifier("blocks/lava_flow"),
         new Identifier("blocks/lava_still"),
+        new Identifier("blocks/water_overlay"),
         new Identifier("blocks/destroy_stage_0"),
         new Identifier("blocks/destroy_stage_1"),
         new Identifier("blocks/destroy_stage_2"),

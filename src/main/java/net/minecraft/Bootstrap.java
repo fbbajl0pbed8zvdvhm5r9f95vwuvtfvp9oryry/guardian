@@ -224,40 +224,12 @@ public class Bootstrap {
                 iBlockSource.getWorld().doEvent(1018, iBlockSource.getPos(), 0);
             }
         });
-        DispenserBlock.BEHAVIORS.put(Items.BOAT, new DispenseItemBehavior() {
-            private final DispenseItemBehavior fallback = new DispenseItemBehavior();
-
-            @Override
-            public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
-                Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
-                World world = iBlockSource.getWorld();
-                double d = iBlockSource.getX() + direction.getOffsetX() * 1.125F;
-                double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
-                double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
-                BlockPos blockPos = iBlockSource.getPos().offset(direction);
-                Material material = world.getBlockState(blockPos).getMaterial();
-                double g;
-                if (Material.WATER.equals(material)) {
-                    g = 1.0;
-                } else {
-                    if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getMaterial())) {
-                        return this.fallback.dispense(iBlockSource, itemStack);
-                    }
-
-                    g = 0.0;
-                }
-
-                BoatEntity boatEntity = new BoatEntity(world, d, e + g, f);
-                world.addEntity(boatEntity);
-                itemStack.split(1);
-                return itemStack;
-            }
-
-            @Override
-            protected void playSound(IBlockSource iBlockSource) {
-                iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
-            }
-        });
+        DispenserBlock.BEHAVIORS.put(Items.BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.OAK));
+        DispenserBlock.BEHAVIORS.put(Items.SPRUCE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.SPRUCE));
+        DispenserBlock.BEHAVIORS.put(Items.BIRCH_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.BIRCH));
+        DispenserBlock.BEHAVIORS.put(Items.JUNGLE_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.JUNGLE));
+        DispenserBlock.BEHAVIORS.put(Items.DARK_OAK_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.DARK_OAK));
+        DispenserBlock.BEHAVIORS.put(Items.ACACIA_BOAT, new Bootstrap.DispenseBoatBehavior(BoatEntity.Type.ACACIA));
         DispenseBehavior dispenseBehavior = new DispenseItemBehavior() {
             private final DispenseItemBehavior fallback = new DispenseItemBehavior();
 
@@ -501,6 +473,47 @@ public class Bootstrap {
     @Environment(EnvType.CLIENT)
     public static void sysout(String string) {
         SYSOUT.println(string);
+    }
+
+    public static class DispenseBoatBehavior extends DispenseItemBehavior {
+        private final DispenseItemBehavior fallback = new DispenseItemBehavior();
+        private final BoatEntity.Type type;
+
+        public DispenseBoatBehavior(BoatEntity.Type type) {
+            this.type = type;
+        }
+
+        @Override
+        public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
+            Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
+            World world = iBlockSource.getWorld();
+            double d = iBlockSource.getX() + direction.getOffsetX() * 1.125F;
+            double e = iBlockSource.getY() + direction.getOffsetY() * 1.125F;
+            double f = iBlockSource.getZ() + direction.getOffsetZ() * 1.125F;
+            BlockPos blockPos = iBlockSource.getPos().offset(direction);
+            Material material = world.getBlockState(blockPos).getMaterial();
+            double g;
+            if (Material.WATER.equals(material)) {
+                g = 1.0;
+            } else {
+                if (!Material.AIR.equals(material) || !Material.WATER.equals(world.getBlockState(blockPos.down()).getMaterial())) {
+                    return this.fallback.dispense(iBlockSource, itemStack);
+                }
+
+                g = 0.0;
+            }
+
+            BoatEntity boatEntity = new BoatEntity(world, d, e + g, f);
+            boatEntity.setType(this.type);
+            world.addEntity(boatEntity);
+            itemStack.split(1);
+            return itemStack;
+        }
+
+        @Override
+        protected void playSound(IBlockSource iBlockSource) {
+            iBlockSource.getWorld().doEvent(1000, iBlockSource.getPos(), 0);
+        }
     }
 }
 

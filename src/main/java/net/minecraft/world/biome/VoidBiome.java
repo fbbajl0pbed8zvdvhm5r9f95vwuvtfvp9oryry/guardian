@@ -11,5 +11,10 @@ public class VoidBiome extends Biome {
         this.ambientEntries.clear();
         this.decorator = new VoidPlatformDecorator();
     }
+
+    @Override
+    public boolean isValidSpawnBiome() {
+        return true;
+    }
 }
 

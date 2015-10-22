@@ -9,7 +9,7 @@ import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Lighting {
-    private static FloatBuffer BUFFER = MemoryTracker.createFloatBuffer(16);
+    private static final FloatBuffer BUFFER = MemoryTracker.createFloatBuffer(16);
     private static final Vec3d LIGHT_0 = new Vec3d(0.2F, 1.0, -0.7F).normalize();
     private static final Vec3d LIGHT_1 = new Vec3d(-0.2F, 1.0, 0.7F).normalize();
 

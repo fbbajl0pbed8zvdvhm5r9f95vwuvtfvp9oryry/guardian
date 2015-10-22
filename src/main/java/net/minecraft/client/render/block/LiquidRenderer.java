@@ -2,6 +2,8 @@ package net.minecraft.client.render.block;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
+import net.minecraft.block.Blocks;
 import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
@@ -18,6 +20,7 @@ import net.minecraft.world.WorldView;
 public class LiquidRenderer {
     private TextureAtlasSprite[] lavaSprites = new TextureAtlasSprite[2];
     private TextureAtlasSprite[] waterSprites = new TextureAtlasSprite[2];
+    private TextureAtlasSprite waterOverlay;
 
     public LiquidRenderer() {
         this.reload();
@@ -29,28 +32,30 @@ public class LiquidRenderer {
         this.lavaSprites[1] = textureAtlas.getSprite("minecraft:blocks/lava_flow");
         this.waterSprites[0] = textureAtlas.getSprite("minecraft:blocks/water_still");
         this.waterSprites[1] = textureAtlas.getSprite("minecraft:blocks/water_flow");
+        this.waterOverlay = textureAtlas.getSprite("minecraft:blocks/water_overlay");
     }
 
     public boolean render(WorldView worldView, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder) {
         LiquidBlock liquidBlock = (LiquidBlock)blockState.getBlock();
-        TextureAtlasSprite[] textureAtlasSprites = blockState.getMaterial() == Material.LAVA ? this.lavaSprites : this.waterSprites;
+        boolean bl = blockState.getMaterial() == Material.LAVA;
+        TextureAtlasSprite[] textureAtlasSprites = bl ? this.lavaSprites : this.waterSprites;
         int i = liquidBlock.getColor(worldView, blockPos);
         float f = (i >> 16 & 0xFF) / 255.0F;
         float g = (i >> 8 & 0xFF) / 255.0F;
         float h = (i & 0xFF) / 255.0F;
-        boolean bl = blockState.shouldRenderFace(worldView, blockPos, Direction.UP);
-        boolean bl2 = blockState.shouldRenderFace(worldView, blockPos, Direction.DOWN);
+        boolean bl2 = blockState.shouldRenderFace(worldView, blockPos, Direction.UP);
+        boolean bl3 = blockState.shouldRenderFace(worldView, blockPos, Direction.DOWN);
         boolean[] bls = new boolean[]{
             blockState.shouldRenderFace(worldView, blockPos, Direction.NORTH),
             blockState.shouldRenderFace(worldView, blockPos, Direction.SOUTH),
             blockState.shouldRenderFace(worldView, blockPos, Direction.WEST),
             blockState.shouldRenderFace(worldView, blockPos, Direction.EAST)
         };
-        if (!bl && !bl2 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
+        if (!bl2 && !bl3 && !bls[0] && !bls[1] && !bls[2] && !bls[3]) {
             return false;
         }
 
-        boolean bl3 = false;
+        boolean bl4 = false;
         float j = 0.5F;
         float k = 1.0F;
         float l = 0.8F;
@@ -64,14 +69,10 @@ public class LiquidRenderer {
         double e = blockPos.getY();
         double r = blockPos.getZ();
         float s = 0.001F;
-        if (bl) {
-            bl3 = true;
-            TextureAtlasSprite textureAtlasSprite = textureAtlasSprites[0];
-            float t = (float)LiquidBlock.getFlowAngle(worldView, blockPos, material);
-            if (t > -999.0F) {
-                textureAtlasSprite = textureAtlasSprites[1];
-            }
-
+        if (bl2) {
+            bl4 = true;
+            float t = LiquidBlock.getFlowAngle(worldView, blockPos, material);
+            TextureAtlasSprite textureAtlasSprite = t > -999.0F ? textureAtlasSprites[1] : textureAtlasSprites[0];
             n -= s;
             o -= s;
             p -= s;
@@ -125,7 +126,7 @@ public class LiquidRenderer {
             }
         }
 
-        if (bl2) {
+        if (bl3) {
             float tb = textureAtlasSprites[0].getUMin();
             float ub = textureAtlasSprites[0].getUMax();
             float vb = textureAtlasSprites[0].getVMin();
@@ -137,7 +138,7 @@ public class LiquidRenderer {
             bufferBuilder.vertex(d, e, r).color(j, j, j, 1.0F).texture(tb, vb).texture(yb, zb).nextVertex();
             bufferBuilder.vertex(d + 1.0, e, r).color(j, j, j, 1.0F).texture(ub, vb).texture(yb, zb).nextVertex();
             bufferBuilder.vertex(d + 1.0, e, r + 1.0).color(j, j, j, 1.0F).texture(ub, wb).texture(yb, zb).nextVertex();
-            bl3 = true;
+            bl4 = true;
         }
 
         for (int ac = 0; ac < 4; ac++) {
@@ -161,6 +162,13 @@ public class LiquidRenderer {
 
             BlockPos blockPos2 = blockPos.add(bc, 0, cc);
             TextureAtlasSprite textureAtlasSprite2 = textureAtlasSprites[1];
+            if (!bl) {
+                Block block = worldView.getBlockState(blockPos2).getBlock();
+                if (block == Blocks.GLASS || block == Blocks.STAINED_GLASS) {
+                    textureAtlasSprite2 = this.waterOverlay;
+                }
+            }
+
             if (bls[ac]) {
                 float dc;
                 float ec;
@@ -198,7 +206,7 @@ public class LiquidRenderer {
                     ic = r + 1.0;
                 }
 
-                bl3 = true;
+                bl4 = true;
                 float bd = textureAtlasSprite2.getU(0.0);
                 float cd = textureAtlasSprite2.getU(8.0);
                 float dd = textureAtlasSprite2.getV((1.0F - dc) * 16.0F * 0.5F);
@@ -215,14 +223,16 @@ public class LiquidRenderer {
                 bufferBuilder.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture(hd, id).nextVertex();
                 bufferBuilder.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture(hd, id).nextVertex();
                 bufferBuilder.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture(hd, id).nextVertex();
-                bufferBuilder.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture(hd, id).nextVertex();
-                bufferBuilder.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture(hd, id).nextVertex();
-                bufferBuilder.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture(hd, id).nextVertex();
-                bufferBuilder.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture(hd, id).nextVertex();
+                if (textureAtlasSprite2 != this.waterOverlay) {
+                    bufferBuilder.vertex(fc, e + 0.0, hc).color(kd, ld, md, 1.0F).texture(bd, fd).texture(hd, id).nextVertex();
+                    bufferBuilder.vertex(gc, e + 0.0, ic).color(kd, ld, md, 1.0F).texture(cd, fd).texture(hd, id).nextVertex();
+                    bufferBuilder.vertex(gc, e + ec, ic).color(kd, ld, md, 1.0F).texture(cd, ed).texture(hd, id).nextVertex();
+                    bufferBuilder.vertex(fc, e + dc, hc).color(kd, ld, md, 1.0F).texture(bd, dd).texture(hd, id).nextVertex();
+                }
             }
         }
 
-        return bl3;
+        return bl4;
     }
 
     private float getLiquidHeight(WorldView worldView, BlockPos blockPos, Material material) {

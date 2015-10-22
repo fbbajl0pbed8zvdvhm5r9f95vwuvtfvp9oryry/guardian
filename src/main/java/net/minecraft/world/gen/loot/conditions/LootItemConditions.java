@@ -75,6 +75,7 @@ public class LootItemConditions {
         registerSerializer(new RandomChanceWithLootingCondition.Serializer());
         registerSerializer(new EntityPropertiesCondition.Serializer());
         registerSerializer(new KilledByPlayerCondition.Serializer());
+        registerSerializer(new EntityScoresCondition.Serializer());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemCondition>, JsonSerializer<LootItemCondition> {
