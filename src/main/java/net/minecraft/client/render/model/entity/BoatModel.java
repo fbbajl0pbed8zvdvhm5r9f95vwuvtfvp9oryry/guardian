@@ -15,11 +15,11 @@ public class BoatModel extends Model {
     public ModelPart[] paddles = new ModelPart[2];
 
     public BoatModel() {
-        this.parts[0] = new ModelPart(this, 0, 8).setTextureSize(128, 32);
-        this.parts[1] = new ModelPart(this, 0, 0).setTextureSize(128, 32);
-        this.parts[2] = new ModelPart(this, 0, 0).setTextureSize(128, 32);
-        this.parts[3] = new ModelPart(this, 0, 0).setTextureSize(128, 32);
-        this.parts[4] = new ModelPart(this, 0, 0).setTextureSize(128, 32);
+        this.parts[0] = new ModelPart(this, 0, 0).setTextureSize(128, 64);
+        this.parts[1] = new ModelPart(this, 0, 19).setTextureSize(128, 64);
+        this.parts[2] = new ModelPart(this, 0, 27).setTextureSize(128, 64);
+        this.parts[3] = new ModelPart(this, 0, 35).setTextureSize(128, 64);
+        this.parts[4] = new ModelPart(this, 0, 43).setTextureSize(128, 64);
         int i = 32;
         int j = 6;
         int k = 20;
@@ -65,7 +65,7 @@ public class BoatModel extends Model {
     }
 
     ModelPart makePaddle(boolean bl) {
-        ModelPart modelPart = new ModelPart(this, 67, 0).setTextureSize(128, 32);
+        ModelPart modelPart = new ModelPart(this, 62, bl ? 0 : 20).setTextureSize(128, 64);
         int i = 20;
         int j = 7;
         int k = 6;

@@ -25,8 +25,6 @@ import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -107,19 +105,6 @@ public class SpiderEntity extends MonsterEntity {
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound(SoundEvents.ENTITY_SPIDER_STEP, 0.15F, 1.0F);
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Items.STRING;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        super.dropItems(bl, i);
-        if (bl && (this.random.nextInt(3) == 0 || this.random.nextInt(1 + i) > 0)) {
-            this.dropItem(Items.SPIDER_EYE, 1);
-        }
     }
 
     @Override

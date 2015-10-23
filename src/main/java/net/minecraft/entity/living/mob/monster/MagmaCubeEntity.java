@@ -4,8 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -62,26 +60,6 @@ public class MagmaCubeEntity extends SlimeEntity {
     @Override
     protected SlimeEntity getInstance() {
         return new MagmaCubeEntity(this.world);
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Items.MAGMA_CREAM;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        Item item = this.getDropItem();
-        if (item != null && this.getSize() > 1) {
-            int j = this.random.nextInt(4) - 2;
-            if (i > 0) {
-                j += this.random.nextInt(i + 1);
-            }
-
-            for (int k = 0; k < j; k++) {
-                this.dropItem(item, 1);
-            }
-        }
     }
 
     @Override

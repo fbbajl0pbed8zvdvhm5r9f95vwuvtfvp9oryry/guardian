@@ -1,20 +1,26 @@
 package net.minecraft.world.gen.loot;
 
+import com.google.common.collect.Sets;
 import com.google.gson.TypeAdapter;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonWriter;
 import java.io.IOException;
+import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
 
 public class LootContext {
-    public static final LootContext f_3324400 = new LootContext(null, null, null);
+    private final float luck;
+    private final LootTables lootTables;
     private final Entity thisEntity;
     private final PlayerEntity killerPlayer;
     private final DamageSource damageSource;
+    private final Set<LootTable> visitedLootTables = Sets.newLinkedHashSet();
 
-    public LootContext(Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
+    public LootContext(float f, LootTables lootTables, Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
+        this.luck = f;
+        this.lootTables = lootTables;
         this.thisEntity = entity;
         this.killerPlayer = playerEntity;
         this.damageSource = damageSource;
@@ -32,6 +38,18 @@ public class LootContext {
         return this.damageSource == null ? null : this.damageSource.getAttacker();
     }
 
+    public boolean addVisitedLootTable(LootTable lootTable) {
+        return this.visitedLootTables.add(lootTable);
+    }
+
+    public void removeVisitedLootTable(LootTable lootTable) {
+        this.visitedLootTables.remove(lootTable);
+    }
+
+    public LootTables getLootTables() {
+        return this.lootTables;
+    }
+
     public Entity getTarget(LootContext.EntityTarget entityTarget) {
         switch (entityTarget) {
             case THIS:
@@ -46,9 +64,15 @@ public class LootContext {
     }
 
     public static class Builder {
+        private final LootTables world;
+        private float luck;
         private Entity thisEntity;
         private PlayerEntity killerPlayer;
         private DamageSource damageSource;
+
+        public Builder(LootTables lootTables) {
+            this.world = lootTables;
+        }
 
         public LootContext.Builder setThisEntity(Entity entity) {
             this.thisEntity = entity;
@@ -66,7 +90,7 @@ public class LootContext {
         }
 
         public LootContext build() {
-            return new LootContext(this.thisEntity, this.killerPlayer, this.damageSource);
+            return new LootContext(this.luck, this.world, this.thisEntity, this.killerPlayer, this.damageSource);
         }
     }
 

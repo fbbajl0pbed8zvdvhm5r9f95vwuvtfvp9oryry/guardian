@@ -134,22 +134,8 @@ public class PigEntity extends AnimalEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return this.isOnFire() ? Items.COOKED_PORKCHOP : Items.PORKCHOP;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3) + 1 + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            if (this.isOnFire()) {
-                this.dropItem(Items.COOKED_PORKCHOP, 1);
-            } else {
-                this.dropItem(Items.PORKCHOP, 1);
-            }
-        }
-
+    protected void dropEquipment(boolean bl, int i) {
+        super.dropEquipment(bl, i);
         if (this.isSaddled()) {
             this.dropItem(Items.SADDLE, 1);
         }

@@ -107,29 +107,11 @@ public class SheepEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropItems(boolean bl, int i) {
-        if (!this.isSheared()) {
-            this.dropItem(new ItemStack(Item.byBlock(Blocks.WOOL), 1, this.getColor().getId()), 0.0F);
-        }
-
-        int j = this.random.nextInt(2) + 1 + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            if (this.isOnFire()) {
-                this.dropItem(Items.COOKED_MUTTON, 1);
-            } else {
-                this.dropItem(Items.MUTTON, 1);
-            }
-        }
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Item.byBlock(Blocks.WOOL);
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
+        if (this.isSheared()) {
+            return BuiltInLootTables.SHEEP;
+        }
+
         switch (this.getColor()) {
             case WHITE:
             default:

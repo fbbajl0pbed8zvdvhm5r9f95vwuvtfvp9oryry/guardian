@@ -100,7 +100,7 @@ public class HumanoidModel extends Model {
         boolean bl = entity instanceof LivingEntity && ((LivingEntity)entity).getFlyingTicks() > 4;
         this.head.rotationY = i / (180.0F / (float)Math.PI);
         if (bl) {
-            this.head.rotationX = (-45.0F + j) / (180.0F / (float)Math.PI);
+            this.head.rotationX = (float) (-Math.PI / 4);
         } else {
             this.head.rotationX = j / (180.0F / (float)Math.PI);
         }

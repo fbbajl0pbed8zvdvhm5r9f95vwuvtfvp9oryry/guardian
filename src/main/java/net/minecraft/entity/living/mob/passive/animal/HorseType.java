@@ -6,18 +6,27 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.TranslatableText;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public enum HorseType {
-    HORSE("horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH),
-    DONKEY("donkey", "mule", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH),
-    MULE("mule", "donkey", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH),
-    ZOMBIE("zombiehorse", "horse_zombie", SoundEvents.ENTITY_ZOMBIE_HORSE_AMBIENT, SoundEvents.ENTITY_ZOMBIE_HORSE_HURT, SoundEvents.ENTITY_ZOMBIE_HORSE_DEATH),
+    HORSE("horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE),
+    DONKEY("donkey", "mule", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
+    MULE("mule", "donkey", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
+    ZOMBIE(
+        "zombiehorse",
+        "horse_zombie",
+        SoundEvents.ENTITY_ZOMBIE_HORSE_AMBIENT,
+        SoundEvents.ENTITY_ZOMBIE_HORSE_HURT,
+        SoundEvents.ENTITY_ZOMBIE_HORSE_DEATH,
+        BuiltInLootTables.ZOMBIE_HORSE
+    ),
     SKELETON(
         "skeletonhorse",
         "horse_skeleton",
         SoundEvents.ENTITY_SKELETON_HORSE_AMBIENT,
         SoundEvents.ENTITY_SKELETON_HORSE_HURT,
-        SoundEvents.ENTITY_SKELETON_HORSE_DEATH
+        SoundEvents.ENTITY_SKELETON_HORSE_DEATH,
+        BuiltInLootTables.SKELETON_HORSE
     );
 
     private final TranslatableText name;
@@ -25,8 +34,10 @@ public enum HorseType {
     private final SoundEvent hurt;
     private final SoundEvent ambient;
     private final SoundEvent death;
+    private Identifier loot;
 
-    HorseType(String string, String string2, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3) {
+    HorseType(String string, String string2, SoundEvent soundEvent, SoundEvent soundEvent2, SoundEvent soundEvent3, Identifier identifier) {
+        this.loot = identifier;
         this.name = new TranslatableText("entity." + string + ".name");
         this.texture = new Identifier("textures/entity/horse/" + string2 + ".png");
         this.hurt = soundEvent2;
@@ -81,6 +92,10 @@ public enum HorseType {
 
     public static HorseType byId(int i) {
         return values()[i];
+    }
+
+    public Identifier getLootTable() {
+        return this.loot;
     }
 }
 

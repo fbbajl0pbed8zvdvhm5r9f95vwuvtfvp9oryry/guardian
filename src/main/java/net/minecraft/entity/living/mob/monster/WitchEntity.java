@@ -26,7 +26,6 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.PotionEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.PotionItem;
@@ -43,9 +42,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
     private static final AttributeModifier DRINKING_SPEED_PENALTY = new AttributeModifier(DRINKING_SPEED_PENALTY_UUID, "Drinking speed penalty", -0.25, 0)
         .setSerialized(false);
     private static final DataAttribute<Boolean> DRINKING = SyncedData.registerSerializer(WitchEntity.class, DataSerializers.BOOLEAN);
-    private static final Item[] LOOT = new Item[]{
-        Items.GLOWSTONE_DUST, Items.SUGAR, Items.REDSTONE, Items.SPIDER_EYE, Items.GLASS_BOTTLE, Items.GUNPOWDER, Items.STICK, Items.STICK
-    };
     private int drinkTimeLeft;
 
     public WitchEntity(World world) {
@@ -185,23 +181,6 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
         }
 
         return f;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3) + 1;
-
-        for (int k = 0; k < j; k++) {
-            int l = this.random.nextInt(3);
-            Item item = LOOT[this.random.nextInt(LOOT.length)];
-            if (i > 0) {
-                l += this.random.nextInt(i + 1);
-            }
-
-            for (int m = 0; m < l; m++) {
-                this.dropItem(item, 1);
-            }
-        }
     }
 
     @Override

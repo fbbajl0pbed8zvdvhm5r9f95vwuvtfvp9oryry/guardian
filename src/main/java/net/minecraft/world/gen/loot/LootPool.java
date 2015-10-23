@@ -1,5 +1,6 @@
 package net.minecraft.world.gen.loot;
 
+import com.google.common.collect.Lists;
 import com.google.gson.JsonDeserializationContext;
 import com.google.gson.JsonDeserializer;
 import com.google.gson.JsonElement;
@@ -9,6 +10,7 @@ import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
 import java.util.Collection;
+import java.util.List;
 import java.util.Random;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;
@@ -28,27 +30,26 @@ public class LootPool {
         this.rools = randomNumberBounds;
     }
 
-    protected int m_7811585(float f) {
+    protected void addRandomItem(Collection<ItemStack> collection, Random random, float f, LootContext lootContext) {
+        List<LootPoolEntry> list = Lists.newArrayList();
         int i = 0;
 
         for (LootPoolEntry lootPoolEntry : this.entryContainers) {
-            i += lootPoolEntry.getWeight(f);
-        }
-
-        return i;
-    }
-
-    protected ItemStack addRandomItem(Random random, float f, LootContext lootContext) {
-        int i = random.nextInt(this.m_7811585(f));
-
-        for (LootPoolEntry lootPoolEntry : this.entryContainers) {
-            i -= lootPoolEntry.getWeight(f);
-            if (i < 0) {
-                return lootPoolEntry.addItems(random, lootContext);
+            if (LootItemConditions.test(lootPoolEntry.conditions, random, lootContext)) {
+                list.add(lootPoolEntry);
+                i += lootPoolEntry.getWeight(f);
             }
         }
 
-        return null;
+        int l = random.nextInt(i);
+
+        for (LootPoolEntry lootPoolEntry2 : list) {
+            l -= lootPoolEntry2.getWeight(f);
+            if (l < 0) {
+                lootPoolEntry2.addItems(collection, random, lootContext);
+                return;
+            }
+        }
     }
 
     public void addRandomItems(Collection<ItemStack> collection, Random random, float f, LootContext lootContext) {
@@ -56,18 +57,15 @@ public class LootPool {
             int i = this.rools.getInt(random);
 
             for (int j = 0; j < i; j++) {
-                ItemStack itemStack = this.addRandomItem(random, f, lootContext);
-                if (itemStack != null && itemStack.size >= 0) {
-                    collection.add(itemStack);
-                }
+                this.addRandomItem(collection, random, f, lootContext);
             }
         }
     }
 
     public static class Serializer implements JsonDeserializer<LootPool>, JsonSerializer<LootPool> {
         public LootPool deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
-            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "loot table");
-            LootPoolEntry[] lootPoolEntrys = JsonUtils.deserialize(jsonObject, "items", jsonDeserializationContext, LootPoolEntry[].class);
+            JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "loot pool");
+            LootPoolEntry[] lootPoolEntrys = JsonUtils.deserialize(jsonObject, "entries", jsonDeserializationContext, LootPoolEntry[].class);
             LootItemCondition[] lootItemConditions = JsonUtils.deserializeOrDefault(
                 jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
             );
@@ -77,7 +75,7 @@ public class LootPool {
 
         public JsonElement serialize(LootPool lootPool, Type type, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
-            jsonObject.add("items", jsonSerializationContext.serialize(lootPool.entryContainers));
+            jsonObject.add("entries", jsonSerializationContext.serialize(lootPool.entryContainers));
             jsonObject.add("rolls", jsonSerializationContext.serialize(lootPool.rools));
             if (!ArrayUtils.isEmpty(lootPool.conditions)) {
                 jsonObject.add("conditions", jsonSerializationContext.serialize(lootPool.conditions));

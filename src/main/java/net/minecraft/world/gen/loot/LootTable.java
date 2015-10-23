@@ -15,8 +15,11 @@ import java.util.Random;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class LootTable {
+    private static final Logger LOGGER = LogManager.getLogger();
     public static final LootTable EMPTY = new LootTable(new LootPool[0]);
     private final LootPool[] pools;
 
@@ -26,9 +29,14 @@ public class LootTable {
 
     public Collection<ItemStack> getRandomItems(Random random, float f, LootContext lootContext) {
         List<ItemStack> list = Lists.newArrayList();
+        if (lootContext.addVisitedLootTable(this)) {
+            for (LootPool lootPool : this.pools) {
+                lootPool.addRandomItems(list, random, f, lootContext);
+            }
 
-        for (LootPool lootPool : this.pools) {
-            lootPool.addRandomItems(list, random, f, lootContext);
+            lootContext.removeVisitedLootTable(this);
+        } else {
+            LOGGER.warn("Detected infinite loop in loot tables");
         }
 
         return list;

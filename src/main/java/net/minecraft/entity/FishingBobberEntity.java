@@ -1,6 +1,5 @@
 package net.minecraft.entity;
 
-import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -13,51 +12,22 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.DyeColor;
-import net.minecraft.item.FishItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import net.minecraft.world.gen.loot.BuiltInLootTables;
+import net.minecraft.world.gen.loot.LootContext;
 
 public class FishingBobberEntity extends Entity {
-    private static final List<FishingLootEntry> JUNK_LOOT = Arrays.asList(
-        new FishingLootEntry(new ItemStack(Items.LEATHER_BOOTS), 10).setDamage(0.9F),
-        new FishingLootEntry(new ItemStack(Items.LEATHER), 10),
-        new FishingLootEntry(new ItemStack(Items.BONE), 10),
-        new FishingLootEntry(new ItemStack(Items.POTION), 10),
-        new FishingLootEntry(new ItemStack(Items.STRING), 5),
-        new FishingLootEntry(new ItemStack(Items.FISHING_ROD), 2).setDamage(0.9F),
-        new FishingLootEntry(new ItemStack(Items.BOWL), 10),
-        new FishingLootEntry(new ItemStack(Items.STICK), 5),
-        new FishingLootEntry(new ItemStack(Items.DYE, 10, DyeColor.BLACK.getMetadata()), 1),
-        new FishingLootEntry(new ItemStack(Blocks.TRIPWIRE_HOOK), 10),
-        new FishingLootEntry(new ItemStack(Items.ROTTEN_FLESH), 10)
-    );
-    private static final List<FishingLootEntry> TREASURE_LOOT = Arrays.asList(
-        new FishingLootEntry(new ItemStack(Blocks.LILY_PAD), 1),
-        new FishingLootEntry(new ItemStack(Items.NAME_TAG), 1),
-        new FishingLootEntry(new ItemStack(Items.SADDLE), 1),
-        new FishingLootEntry(new ItemStack(Items.BOW), 1).setDamage(0.25F).setEnchantable(),
-        new FishingLootEntry(new ItemStack(Items.FISHING_ROD), 1).setDamage(0.25F).setEnchantable(),
-        new FishingLootEntry(new ItemStack(Items.BOOK), 1).setEnchantable()
-    );
-    private static final List<FishingLootEntry> FISH_LOOT = Arrays.asList(
-        new FishingLootEntry(new ItemStack(Items.FISH, 1, FishItem.Type.COD.getId()), 60),
-        new FishingLootEntry(new ItemStack(Items.FISH, 1, FishItem.Type.SALMON.getId()), 25),
-        new FishingLootEntry(new ItemStack(Items.FISH, 1, FishItem.Type.CLOWNFISH.getId()), 2),
-        new FishingLootEntry(new ItemStack(Items.FISH, 1, FishItem.Type.PUFFERFISH.getId()), 13)
-    );
     private static final DataAttribute<Integer> HOOKED_ENTITY = SyncedData.registerSerializer(FishingBobberEntity.class, DataSerializers.INTEGER);
     private int blockX = -1;
     private int blockY = -1;
@@ -84,10 +54,6 @@ public class FishingBobberEntity extends Entity {
     private double lerpVelocityY;
     @Environment(EnvType.CLIENT)
     private double lerpVelocityZ;
-
-    public static List<FishingLootEntry> getFishLoot() {
-        return FISH_LOOT;
-    }
 
     public FishingBobberEntity(World world) {
         super(world);
@@ -482,19 +448,29 @@ public class FishingBobberEntity extends Entity {
             this.world.doEntityEvent(this, (byte)31);
             i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
         } else if (this.selfHitTimer > 0) {
-            ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, this.getResult());
-            double d = this.thrower.x - this.x;
-            double e = this.thrower.y - this.y;
-            double f = this.thrower.z - this.z;
-            double g = MathHelper.sqrt(d * d + e * e + f * f);
-            double h = 0.1;
-            itemEntity.velocityX = d * h;
-            itemEntity.velocityY = e * h + MathHelper.sqrt(g) * 0.08;
-            itemEntity.velocityZ = f * h;
-            this.world.addEntity(itemEntity);
-            this.thrower
-                .world
-                .addEntity(new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1));
+            float f = EnchantmentHelper.hasSilkTouch(this.thrower);
+
+            for (ItemStack itemStack : this.world
+                .getLootTables()
+                .get(BuiltInLootTables.FISHING_GAMEPLAY)
+                .getRandomItems(this.random, f, new LootContext.Builder(this.world.getLootTables()).build())) {
+                ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
+                double d = this.thrower.x - this.x;
+                double e = this.thrower.y - this.y;
+                double g = this.thrower.z - this.z;
+                double h = MathHelper.sqrt(d * d + e * e + g * g);
+                double j = 0.1;
+                itemEntity.velocityX = d * j;
+                itemEntity.velocityY = e * j + MathHelper.sqrt(h) * 0.08;
+                itemEntity.velocityZ = g * j;
+                this.world.addEntity(itemEntity);
+                this.thrower
+                    .world
+                    .addEntity(
+                        new ExperienceOrbEntity(this.thrower.world, this.thrower.x, this.thrower.y + 0.5, this.thrower.z + 0.5, this.random.nextInt(6) + 1)
+                    );
+            }
+
             i = 1;
         }
 
@@ -526,30 +502,6 @@ public class FishingBobberEntity extends Entity {
         this.hookedEntity.velocityX += d * h;
         this.hookedEntity.velocityY = this.hookedEntity.velocityY + (e * h + MathHelper.sqrt(g) * 0.08);
         this.hookedEntity.velocityZ += f * h;
-    }
-
-    private ItemStack getResult() {
-        float f = this.world.random.nextFloat();
-        int i = EnchantmentHelper.hasSilkTouch(this.thrower);
-        int j = EnchantmentHelper.getLureLevel(this.thrower);
-        float g = 0.1F - i * 0.025F - j * 0.01F;
-        float h = 0.05F + i * 0.01F - j * 0.01F;
-        g = MathHelper.clamp(g, 0.0F, 1.0F);
-        h = MathHelper.clamp(h, 0.0F, 1.0F);
-        if (f < g) {
-            this.thrower.incrementStat(Stats.JUNK_FISHED);
-            return WeightedPicker.pick(this.random, JUNK_LOOT).getItem(this.random);
-        } else {
-            f -= g;
-            if (f < h) {
-                this.thrower.incrementStat(Stats.TREASURE_FISHED);
-                return WeightedPicker.pick(this.random, TREASURE_LOOT).getItem(this.random);
-            } else {
-                f -= h;
-                this.thrower.incrementStat(Stats.FISH_CAUGHT);
-                return WeightedPicker.pick(this.random, FISH_LOOT).getItem(this.random);
-            }
-        }
     }
 
     @Override

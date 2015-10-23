@@ -179,28 +179,8 @@ public class ZombiePigmanEntity extends ZombieEntity {
     }
 
     @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(2 + i);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.ROTTEN_FLESH, 1);
-        }
-
-        j = this.random.nextInt(2 + i);
-
-        for (int l = 0; l < j; l++) {
-            this.dropItem(Items.GOLD_NUGGET, 1);
-        }
-    }
-
-    @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         return false;
-    }
-
-    @Override
-    protected void dropRareItem() {
-        this.dropItem(Items.GOLD_INGOT, 1);
     }
 
     @Override

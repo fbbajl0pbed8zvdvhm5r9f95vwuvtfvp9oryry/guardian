@@ -53,7 +53,6 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
-import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private static final Predicate<Entity> BREED_FILTER = new Predicate<Entity>() {
@@ -441,18 +440,6 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     protected SoundEvent getDeathSound() {
         this.setEating();
         return this.getType().getDeathSound();
-    }
-
-    @Override
-    protected Item getDropItem() {
-        HorseType horseType = this.getType();
-        if (horseType == HorseType.SKELETON) {
-            return Items.BONE;
-        } else if (horseType == HorseType.ZOMBIE) {
-            return this.random.nextInt(4) == 0 ? null : Items.ROTTEN_FLESH;
-        } else {
-            return Items.LEATHER;
-        }
     }
 
     @Override
@@ -1432,7 +1419,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.HORSE;
+        return this.getType().getLootTable();
     }
 
     public static class Data implements EntityData {

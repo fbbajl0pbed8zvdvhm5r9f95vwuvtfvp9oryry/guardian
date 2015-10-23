@@ -4,8 +4,6 @@ import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.FlowerBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -30,8 +28,6 @@ import net.minecraft.entity.living.mob.monster.CreeperEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -223,21 +219,6 @@ public class IronGolemEntity extends GolemEntity {
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound(SoundEvents.ENTITY_IRONGOLEM_STEP, 1.0F, 1.0F);
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Item.byBlock(Blocks.RED_FLOWER), 1, FlowerBlock.Type.POPPY.getId());
-        }
-
-        int l = 3 + this.random.nextInt(3);
-
-        for (int m = 0; m < l; m++) {
-            this.dropItem(Items.IRON_INGOT, 1);
-        }
     }
 
     @Override

@@ -40,7 +40,6 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.item.DyeColor;
 import net.minecraft.item.FoodItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -174,11 +173,6 @@ public class WolfEntity extends TameableEntity {
     @Override
     protected float getSoundVolume() {
         return 0.4F;
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Item.byId(-1);
     }
 
     @Override
