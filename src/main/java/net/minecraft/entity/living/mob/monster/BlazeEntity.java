@@ -19,8 +19,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.SmallFireballEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -158,24 +156,8 @@ public class BlazeEntity extends MonsterEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.BLAZE_ROD;
-    }
-
-    @Override
     public boolean isOnFire() {
         return this.isFireActive();
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        if (bl) {
-            int j = this.random.nextInt(2 + i);
-
-            for (int k = 0; k < j; k++) {
-                this.dropItem(Items.BLAZE_ROD, 1);
-            }
-        }
     }
 
     @Override

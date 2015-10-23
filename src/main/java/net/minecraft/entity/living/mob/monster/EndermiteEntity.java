@@ -12,7 +12,6 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -78,11 +77,6 @@ public class EndermiteEntity extends MonsterEntity {
     @Override
     protected void playStepSound(BlockPos blockPos, Block block) {
         this.playSound(SoundEvents.ENTITY_ENDERMITE_STEP, 0.15F, 1.0F);
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return null;
     }
 
     @Override

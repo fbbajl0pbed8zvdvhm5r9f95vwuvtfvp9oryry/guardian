@@ -434,16 +434,16 @@ public abstract class MobEntity extends LivingEntity {
         if (identifier != null) {
             LootTable lootTable = this.world.getLootTables().get(identifier);
             this.lootTable = null;
-            LootContext.Builder builder = new LootContext.Builder().setThisEntity(this).setDamageSource(damageSource);
+            LootContext.Builder builder = new LootContext.Builder(this.world.getLootTables()).setThisEntity(this).setDamageSource(damageSource);
             if (bl) {
                 builder = builder.setKillerPlayer(this.attackingPlayer);
             }
 
-            LootContext lootContext = builder.build();
-
-            for (ItemStack itemStack : lootTable.getRandomItems(this.lootTableSeed == 0L ? this.random : new Random(this.lootTableSeed), 0.0F, lootContext)) {
+            for (ItemStack itemStack : lootTable.getRandomItems(this.lootTableSeed == 0L ? this.random : new Random(this.lootTableSeed), 0.0F, builder.build())) {
                 this.dropItem(itemStack, 0.0F);
             }
+
+            this.dropEquipment(bl, i);
         } else {
             super.dropItemsFromLootTable(bl, i, damageSource);
         }
@@ -811,6 +811,8 @@ public abstract class MobEntity extends LivingEntity {
     public static EquipmentSlot getEquipmentSlot(ItemStack itemStack) {
         if (itemStack.getItem() == Item.byBlock(Blocks.PUMPKIN) || itemStack.getItem() == Items.SKULL) {
             return EquipmentSlot.HEAD;
+        } else if (itemStack.getItem() == Items.ELYTRA) {
+            return EquipmentSlot.CHEST;
         } else if (itemStack.getItem() instanceof ArmorItem) {
             return ((ArmorItem)itemStack.getItem()).slot;
         } else {

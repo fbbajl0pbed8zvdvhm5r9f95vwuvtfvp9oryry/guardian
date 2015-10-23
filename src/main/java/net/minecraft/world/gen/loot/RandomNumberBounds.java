@@ -14,21 +14,21 @@ import net.minecraft.util.JsonUtils;
 import net.minecraft.util.math.MathHelper;
 
 public class RandomNumberBounds {
-    private final int min;
-    private final int max;
+    private final float min;
+    private final float max;
 
-    public RandomNumberBounds(int i, int j) {
-        this.min = i;
-        this.max = j;
+    public RandomNumberBounds(float f, float g) {
+        this.min = f;
+        this.max = g;
     }
 
-    public RandomNumberBounds(int i) {
-        this.min = i;
-        this.max = i;
+    public RandomNumberBounds(float f) {
+        this.min = f;
+        this.max = f;
     }
 
     public int getInt(Random random) {
-        return MathHelper.nextInt(random, this.min, this.max);
+        return MathHelper.nextInt(random, MathHelper.floor(this.min), MathHelper.floor(this.max));
     }
 
     public float getFloat(Random random) {
@@ -36,19 +36,19 @@ public class RandomNumberBounds {
     }
 
     public boolean contains(int i) {
-        return this.max <= i && i >= this.min;
+        return i <= this.max && i >= this.min;
     }
 
     public static class Serializer implements JsonDeserializer<RandomNumberBounds>, JsonSerializer<RandomNumberBounds> {
         public RandomNumberBounds deserialize(JsonElement jsonElement, Type type, JsonDeserializationContext jsonDeserializationContext) throws JsonParseException {
             if (JsonUtils.isNumber(jsonElement)) {
-                return new RandomNumberBounds(JsonUtils.asInteger(jsonElement, "value"));
+                return new RandomNumberBounds(JsonUtils.asFloat(jsonElement, "value"));
             }
 
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "value");
-            int i = JsonUtils.getInteger(jsonObject, "min");
-            int j = JsonUtils.getInteger(jsonObject, "max");
-            return new RandomNumberBounds(i, j);
+            float f = JsonUtils.getFloat(jsonObject, "min");
+            float g = JsonUtils.getFloat(jsonObject, "max");
+            return new RandomNumberBounds(f, g);
         }
 
         public JsonElement serialize(RandomNumberBounds randomNumberBounds, Type type, JsonSerializationContext jsonSerializationContext) {

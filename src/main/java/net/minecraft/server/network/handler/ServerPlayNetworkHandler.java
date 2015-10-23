@@ -154,12 +154,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
     @Override
     public void tick() {
-        this.firstGoodX = this.player.x;
-        this.firstGoodY = this.player.y;
-        this.firstGoodZ = this.player.z;
-        this.lastGoodX = this.player.x;
-        this.lastGoodY = this.player.y;
-        this.lastGoodZ = this.player.z;
+        this.resetPosition();
         this.player.tickPlayer();
         this.player.updatePositionAndAngles(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.yaw, this.player.pitch);
         this.ticks++;
@@ -220,6 +215,15 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             && MinecraftServer.getTimeMillis() - this.player.getLastActionTime() > this.server.getPlayerIdleTimeout() * 1000 * 60) {
             this.disconnect("You have been idle for too long!");
         }
+    }
+
+    private void resetPosition() {
+        this.firstGoodX = this.player.x;
+        this.firstGoodY = this.player.y;
+        this.firstGoodZ = this.player.z;
+        this.lastGoodX = this.player.x;
+        this.lastGoodY = this.player.y;
+        this.lastGoodZ = this.player.z;
     }
 
     public Connection getConnection() {
@@ -362,6 +366,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         } else {
             ServerWorld serverWorld = this.server.getWorld(this.player.dimension);
             if (!this.player.leavingTheEnd) {
+                if (this.ticks == 0) {
+                    this.resetPosition();
+                }
+
                 if (this.requestedTeleportPosition != null) {
                     if (this.ticks - this.requestedTeleportTime > 20) {
                         this.requestedTeleportTime = this.ticks;

@@ -119,26 +119,6 @@ public class ChickenEntity extends AnimalEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.FEATHER;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3) + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.FEATHER, 1);
-        }
-
-        if (this.isOnFire()) {
-            this.dropItem(Items.COOKED_CHICKEN, 1);
-        } else {
-            this.dropItem(Items.CHICKEN, 1);
-        }
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CHICKEN;
     }

@@ -5,10 +5,6 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.item.DyeColor;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.MathHelper;
@@ -75,11 +71,6 @@ public class SquidEntity extends WaterMobEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return null;
-    }
-
-    @Override
     protected boolean makesSteps() {
         return false;
     }
@@ -87,15 +78,6 @@ public class SquidEntity extends WaterMobEntity {
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SQUID;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3 + i) + 1;
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(new ItemStack(Items.DYE, 1, DyeColor.BLACK.getMetadata()), 0.0F);
-        }
     }
 
     @Override

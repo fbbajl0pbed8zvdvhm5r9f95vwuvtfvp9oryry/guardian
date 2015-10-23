@@ -39,7 +39,6 @@ import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.passive.VillagerEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -311,11 +310,6 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.ROTTEN_FLESH;
-    }
-
-    @Override
     public MobType getMobType() {
         return MobType.UNDEAD;
     }
@@ -323,20 +317,6 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.ZOMBIE;
-    }
-
-    @Override
-    protected void dropRareItem() {
-        switch (this.random.nextInt(3)) {
-            case 0:
-                this.dropItem(Items.IRON_INGOT, 1);
-                break;
-            case 1:
-                this.dropItem(Items.CARROT, 1);
-                break;
-            case 2:
-                this.dropItem(Items.POTATO, 1);
-        }
     }
 
     @Override

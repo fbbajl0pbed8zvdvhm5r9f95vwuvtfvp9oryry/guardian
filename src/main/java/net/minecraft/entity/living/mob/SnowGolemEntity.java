@@ -14,8 +14,6 @@ import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
@@ -71,20 +69,6 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                     this.world.setBlockState(blockPos, Blocks.SNOW_LAYER.defaultState());
                 }
             }
-        }
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Items.SNOWBALL;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(16);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.SNOWBALL, 1);
         }
     }
 

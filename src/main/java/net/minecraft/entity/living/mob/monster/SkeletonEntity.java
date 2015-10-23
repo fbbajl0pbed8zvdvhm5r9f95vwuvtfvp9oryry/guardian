@@ -35,7 +35,6 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -199,43 +198,8 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.ARROW;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        if (this.getType() == 1) {
-            int j = this.random.nextInt(3 + i) - 1;
-
-            for (int k = 0; k < j; k++) {
-                this.dropItem(Items.COAL, 1);
-            }
-        } else {
-            int l = this.random.nextInt(3 + i);
-
-            for (int m = 0; m < l; m++) {
-                this.dropItem(Items.ARROW, 1);
-            }
-        }
-
-        int n = this.random.nextInt(3 + i);
-
-        for (int o = 0; o < n; o++) {
-            this.dropItem(Items.BONE, 1);
-        }
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return this.getType() == 1 ? BuiltInLootTables.WITHER_SKELETON : BuiltInLootTables.SKELETON;
-    }
-
-    @Override
-    protected void dropRareItem() {
-        if (this.getType() == 1) {
-            this.dropItem(new ItemStack(Items.SKULL, 1, 1), 0.0F);
-        }
     }
 
     @Override

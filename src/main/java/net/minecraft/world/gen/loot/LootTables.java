@@ -26,7 +26,7 @@ public class LootTables {
         .registerTypeAdapter(RandomNumberBounds.class, new RandomNumberBounds.Serializer())
         .registerTypeAdapter(LootPool.class, new LootPool.Serializer())
         .registerTypeAdapter(LootTable.class, new LootTable.Serializer())
-        .registerTypeAdapter(LootPoolEntry.class, new LootPoolEntry.Serializer())
+        .registerTypeHierarchyAdapter(LootPoolEntry.class, new LootPoolEntry.Serializer())
         .registerTypeHierarchyAdapter(LootItemFunction.class, new LootItemFunctions.Serializer())
         .registerTypeHierarchyAdapter(LootItemCondition.class, new LootItemConditions.Serializer())
         .registerTypeHierarchyAdapter(LootContext.EntityTarget.class, new LootContext.EntityTarget.Serializer())
@@ -57,7 +57,7 @@ public class LootTables {
 
         public LootTable load(Identifier identifier) throws Exception {
             if (identifier.getPath().contains(".")) {
-                throw new IllegalArgumentException("Invalid loot table name '{}' (can't contain periods)" + identifier);
+                throw new IllegalArgumentException("Invalid loot table name '" + identifier + "' (can't contain periods)");
             }
 
             LootTable lootTable = this.loadFromDir(identifier);

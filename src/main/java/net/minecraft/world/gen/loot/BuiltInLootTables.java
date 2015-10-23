@@ -32,16 +32,19 @@ public class BuiltInLootTables {
     public static final Identifier GUARDIAN = register("entities/guardian");
     public static final Identifier ELDER_GUARDIAN = register("entities/elder_guardian");
     public static final Identifier SHULKER = register("entities/shulker");
-    public static final Identifier IRON_GOLEM = register("entities/villager_golem");
+    public static final Identifier IRON_GOLEM = register("entities/iron_golem");
     public static final Identifier SNOWMAN = register("entities/snowman");
     public static final Identifier RABBIT = register("entities/rabbit");
     public static final Identifier CHICKEN = register("entities/chicken");
     public static final Identifier PIG = register("entities/pig");
     public static final Identifier HORSE = register("entities/horse");
+    public static final Identifier ZOMBIE_HORSE = register("entities/zombie_horse");
+    public static final Identifier SKELETON_HORSE = register("entities/skeleton_horse");
     public static final Identifier COW = register("entities/cow");
     public static final Identifier MUSHROOM_COW = register("entities/mushroom_cow");
     public static final Identifier WOLF = register("entities/wolf");
     public static final Identifier OCELOT = register("entities/ocelot");
+    public static final Identifier SHEEP = register("entities/sheep");
     public static final Identifier WHITE_SHEEP = register("entities/sheep/white");
     public static final Identifier ORANGE_SHEEP = register("entities/sheep/orange");
     public static final Identifier MAGENTA_SHEEP = register("entities/sheep/magenta");
@@ -68,6 +71,10 @@ public class BuiltInLootTables {
     public static final Identifier ZOMBIE_PIGMAN = register("entities/zombie_pigman");
     public static final Identifier SKELETON = register("entities/skeleton");
     public static final Identifier WITHER_SKELETON = register("entities/wither_skeleton");
+    public static final Identifier FISHING_GAMEPLAY = register("gameplay/fishing");
+    public static final Identifier FISHING_JUNK_GAMEPLAY = register("gameplay/fishing/junk");
+    public static final Identifier FISHING_TREASURE_GAMEPLAY = register("gameplay/fishing/treasure");
+    public static final Identifier FISHING_FISH_GAMEPLAY = register("gameplay/fishing/fish");
 
     private static Identifier register(String string) {
         return register(new Identifier("minecraft", string));

@@ -185,11 +185,6 @@ public class CreeperEntity extends MonsterEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.GUNPOWDER;
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.CREEPER;
     }

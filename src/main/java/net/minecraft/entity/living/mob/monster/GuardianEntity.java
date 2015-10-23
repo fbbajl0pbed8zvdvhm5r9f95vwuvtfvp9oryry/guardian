@@ -3,10 +3,8 @@ package net.minecraft.entity.living.mob.monster;
 import com.google.common.base.Predicate;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.material.Material;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.ai.control.LookControl;
 import net.minecraft.entity.ai.control.MovementControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -29,16 +27,12 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.FishItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.WeightedPicker;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -394,32 +388,8 @@ public class GuardianEntity extends MonsterEntity {
     }
 
     @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3) + this.random.nextInt(i + 1);
-        if (j > 0) {
-            this.dropItem(new ItemStack(Items.PRISMARINE_SHARD, j, 0), 1.0F);
-        }
-
-        if (this.random.nextInt(3 + i) > 1) {
-            this.dropItem(new ItemStack(Items.FISH, 1, FishItem.Type.COD.getId()), 1.0F);
-        } else if (this.random.nextInt(3 + i) > 1) {
-            this.dropItem(new ItemStack(Items.PRISMARINE_CRYSTALS), 1.0F);
-        }
-
-        if (bl && this.isElder()) {
-            this.dropItem(new ItemStack(Blocks.SPONGE, 1, 1), 1.0F);
-        }
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return this.isElder() ? BuiltInLootTables.ELDER_GUARDIAN : BuiltInLootTables.GUARDIAN;
-    }
-
-    @Override
-    protected void dropRareItem() {
-        ItemStack itemStack = WeightedPicker.pick(this.random, FishingBobberEntity.getFishLoot()).getItem(this.random);
-        this.dropItem(itemStack, 1.0F);
     }
 
     @Override

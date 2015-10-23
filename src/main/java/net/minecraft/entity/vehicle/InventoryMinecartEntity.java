@@ -241,7 +241,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                 random = new Random(this.lootSeed);
             }
 
-            lootTable.fill(this, random, 0.0F, LootContext.f_20489269);
+            lootTable.fill(this, random, 0.0F, new LootContext.Builder(this.world.getLootTables()).build());
         }
     }
 

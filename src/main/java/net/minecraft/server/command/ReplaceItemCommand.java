@@ -73,6 +73,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             i = 2;
         }
 
+        String string = strings[i];
         int k = this.getSlot(strings[i++]);
 
         Item item;
@@ -90,10 +91,10 @@ public class ReplaceItemCommand extends AbstractCommand {
         int m = strings.length > i ? parseInt(strings[i++]) : 0;
         ItemStack itemStack = new ItemStack(item, l, m);
         if (strings.length > i) {
-            String string = parseText(commandSource, strings, i).getString();
+            String string2 = parseText(commandSource, strings, i).getString();
 
             try {
-                itemStack.setNbt(SnbtParser.parse(string));
+                itemStack.setNbt(SnbtParser.parse(string2));
             } catch (NbtException nbtException) {
                 throw new CommandException("commands.replaceitem.tagError", nbtException.getMessage());
             }
@@ -124,7 +125,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             }
 
             if (!entity.replaceItem(k, itemStack)) {
-                throw new CommandException("commands.replaceitem.failed", k, l, itemStack == null ? "Air" : itemStack.getDisplayName());
+                throw new CommandException("commands.replaceitem.failed", string, l, itemStack == null ? "Air" : itemStack.getDisplayName());
             }
 
             if (entity instanceof PlayerEntity) {
@@ -133,7 +134,7 @@ public class ReplaceItemCommand extends AbstractCommand {
         }
 
         commandSource.addResult(CommandResults.Type.AFFECTED_ITEMS, l);
-        sendSuccess(commandSource, this, "commands.replaceitem.success", k, l, itemStack == null ? "Air" : itemStack.getDisplayName());
+        sendSuccess(commandSource, this, "commands.replaceitem.success", string, l, itemStack == null ? "Air" : itemStack.getDisplayName());
     }
 
     private int getSlot(String string) throws CommandException {

@@ -183,7 +183,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                 random = new Random(this.f_33765439);
             }
 
-            lootTable.fill(this, random, 0.0F, LootContext.f_20489269);
+            lootTable.fill(this, random, 0.0F, new LootContext.Builder(this.world.getLootTables()).build());
         }
     }
 

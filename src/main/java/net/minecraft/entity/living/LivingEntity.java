@@ -833,9 +833,6 @@ public abstract class LivingEntity extends Entity {
     protected void dropItemsFromLootTable(boolean bl, int i, DamageSource damageSource) {
         this.dropItems(bl, i);
         this.dropEquipment(bl, i);
-        if (bl && this.random.nextFloat() < 0.025F + i * 0.01F) {
-            this.dropRareItem();
-        }
     }
 
     protected void dropEquipment(boolean bl, int i) {
@@ -867,9 +864,6 @@ public abstract class LivingEntity extends Entity {
 
     protected SoundEvent getFallSound(int i) {
         return i > 4 ? SoundEvents.ENTITY_GENERIC_BIG_FALL : SoundEvents.ENTITY_GENERIC_SMALL_FALL;
-    }
-
-    protected void dropRareItem() {
     }
 
     protected void dropItems(boolean bl, int i) {

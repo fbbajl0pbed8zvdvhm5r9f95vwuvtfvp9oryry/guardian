@@ -14,8 +14,6 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.FlyingMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.FireballEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -112,28 +110,8 @@ public class GhastEntity extends FlyingMobEntity implements Monster {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.GUNPOWDER;
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.GHAST;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(2) + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.GHAST_TEAR, 1);
-        }
-
-        j = this.random.nextInt(3) + this.random.nextInt(1 + i);
-
-        for (int l = 0; l < j; l++) {
-            this.dropItem(Items.GUNPOWDER, 1);
-        }
     }
 
     @Override

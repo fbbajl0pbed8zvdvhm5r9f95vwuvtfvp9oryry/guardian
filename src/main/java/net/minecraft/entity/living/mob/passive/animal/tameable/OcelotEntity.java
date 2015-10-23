@@ -27,7 +27,6 @@ import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.mob.passive.animal.AnimalEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.locale.I18n;
@@ -149,11 +148,6 @@ public class OcelotEntity extends TameableEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.LEATHER;
-    }
-
-    @Override
     public boolean tryDamage(Entity entity) {
         return entity.takeDamage(DamageSource.mob(this), 3.0F);
     }
@@ -169,10 +163,6 @@ public class OcelotEntity extends TameableEntity {
         }
 
         return super.takeDamage(damageSource, f);
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
     }
 
     @Override

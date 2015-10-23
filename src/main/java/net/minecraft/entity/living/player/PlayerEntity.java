@@ -53,6 +53,7 @@ import net.minecraft.inventory.menu.MenuProvider;
 import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
+import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -686,7 +687,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 140);
+        nbtCompound.putInt("DataVersion", 141);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1769,20 +1770,7 @@ public abstract class PlayerEntity extends LivingEntity {
             return true;
         }
 
-        if (equipmentSlot != null) {
-            if (itemStack != null && itemStack.getItem() != null) {
-                if (itemStack.getItem() instanceof ArmorItem) {
-                    if (MobEntity.getEquipmentSlot(itemStack) != equipmentSlot) {
-                        return false;
-                    }
-                } else if (equipmentSlot != EquipmentSlot.HEAD) {
-                    return false;
-                }
-            }
-
-            this.inventory.setItem(equipmentSlot.getId() + this.inventory.items.length, itemStack);
-            return true;
-        } else {
+        if (equipmentSlot == null) {
             int j = i - 200;
             if (j >= 0 && j < this.enderchest.getSize()) {
                 this.enderchest.setItem(j, itemStack);
@@ -1790,6 +1778,19 @@ public abstract class PlayerEntity extends LivingEntity {
             } else {
                 return false;
             }
+        } else {
+            if (itemStack != null && itemStack.getItem() != null) {
+                if (!(itemStack.getItem() instanceof ArmorItem) && !(itemStack.getItem() instanceof ElytraItem)) {
+                    if (equipmentSlot != EquipmentSlot.HEAD) {
+                        return false;
+                    }
+                } else if (MobEntity.getEquipmentSlot(itemStack) != equipmentSlot) {
+                    return false;
+                }
+            }
+
+            this.inventory.setItem(equipmentSlot.getId() + this.inventory.items.length, itemStack);
+            return true;
         }
     }
 

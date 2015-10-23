@@ -34,7 +34,6 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -312,21 +311,8 @@ public class EndermanEntity extends MonsterEntity {
     }
 
     @Override
-    protected Item getDropItem() {
-        return Items.ENDER_PEARL;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        Item item = this.getDropItem();
-        if (item != null) {
-            int j = this.random.nextInt(2 + i);
-
-            for (int k = 0; k < j; k++) {
-                this.dropItem(item, 1);
-            }
-        }
-
+    protected void dropEquipment(boolean bl, int i) {
+        super.dropEquipment(bl, i);
         BlockState blockState = this.getCarriedBlock();
         if (blockState != null) {
             this.dropItem(new ItemStack(blockState.getBlock(), 1, blockState.getBlock().getMetadataFromState(blockState)), 0.0F);

@@ -41,7 +41,7 @@ public class FaceBakery {
             this.calculateWinding(is, direction2);
         }
 
-        return new BakedQuad(is, blockElementFace.tintIndex, direction2);
+        return new BakedQuad(is, blockElementFace.tintIndex, direction2, textureAtlasSprite);
     }
 
     private int[] bakeVertices(

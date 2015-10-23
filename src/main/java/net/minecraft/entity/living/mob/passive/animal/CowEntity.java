@@ -12,7 +12,6 @@ import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.passive.PassiveEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
@@ -71,30 +70,6 @@ public class CowEntity extends AnimalEntity {
     @Override
     protected float getSoundVolume() {
         return 0.4F;
-    }
-
-    @Override
-    protected Item getDropItem() {
-        return Items.LEATHER;
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(3) + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.LEATHER, 1);
-        }
-
-        j = this.random.nextInt(3) + 1 + this.random.nextInt(1 + i);
-
-        for (int l = 0; l < j; l++) {
-            if (this.isOnFire()) {
-                this.dropItem(Items.COOKED_BEEF, 1);
-            } else {
-                this.dropItem(Items.BEEF, 1);
-            }
-        }
     }
 
     @Override

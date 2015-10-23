@@ -280,30 +280,6 @@ public class RabbitEntity extends AnimalEntity {
     }
 
     @Override
-    protected void dropRareItem() {
-        this.dropItem(new ItemStack(Items.RABBIT_FOOT, 1), 0.0F);
-    }
-
-    @Override
-    protected void dropItems(boolean bl, int i) {
-        int j = this.random.nextInt(2) + this.random.nextInt(1 + i);
-
-        for (int k = 0; k < j; k++) {
-            this.dropItem(Items.RABBIT_HIDE, 1);
-        }
-
-        j = this.random.nextInt(2);
-
-        for (int l = 0; l < j; l++) {
-            if (this.isOnFire()) {
-                this.dropItem(Items.COOKED_RABBIT, 1);
-            } else {
-                this.dropItem(Items.RABBIT, 1);
-            }
-        }
-    }
-
-    @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.RABBIT;
     }

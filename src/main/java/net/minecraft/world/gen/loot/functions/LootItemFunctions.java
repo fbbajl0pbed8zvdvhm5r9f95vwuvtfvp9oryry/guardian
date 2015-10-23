@@ -59,6 +59,7 @@ public class LootItemFunctions {
         registerSerializer(new SetNbtFunction.Serializer());
         registerSerializer(new FurnaceSmeltFunction.Serializer());
         registerSerializer(new LootingEnchantFunction.Serializer());
+        registerSerializer(new SetDamageFunction.Serializer());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemFunction>, JsonSerializer<LootItemFunction> {

@@ -95,6 +95,11 @@ public class TextureAtlasSprite {
         return this.uMin + f * (float)d / 16.0F;
     }
 
+    public float normalizeU(float f) {
+        float g = this.uMax - this.uMin;
+        return (f - this.uMin) / g * 16.0F;
+    }
+
     public float getVMin() {
         return this.vMin;
     }
@@ -105,7 +110,12 @@ public class TextureAtlasSprite {
 
     public float getV(double d) {
         float f = this.vMax - this.vMin;
-        return this.vMin + f * ((float)d / 16.0F);
+        return this.vMin + f * (float)d / 16.0F;
+    }
+
+    public float normalizeV(float f) {
+        float g = this.vMax - this.vMin;
+        return (f - this.vMin) / g * 16.0F;
     }
 
     public String getName() {
