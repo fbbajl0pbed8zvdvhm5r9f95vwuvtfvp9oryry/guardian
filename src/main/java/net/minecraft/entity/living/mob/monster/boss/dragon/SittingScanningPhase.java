@@ -31,7 +31,7 @@ public class SittingScanningPhase extends SittingPhase {
                     double d = livingEntity.x - this.dragon.head.x;
                     double e = livingEntity.z - this.dragon.head.z;
                     double h = MathHelper.clamp(
-                        MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(d, e) * 180.0 / (float) Math.PI - this.dragon.yaw), -50.0, 50.0
+                        MathHelper.wrapDegrees(180.0 - MathHelper.fastAtan2(d, e) * 180.0 / (float) Math.PI - this.dragon.yaw), -100.0, 100.0
                     );
                     this.dragon.rotationSpeed *= 0.8F;
                     float i = MathHelper.sqrt(d * d + e * e) * 1.0F + 1.0F;

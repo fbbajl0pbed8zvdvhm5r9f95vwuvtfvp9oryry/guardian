@@ -14,7 +14,8 @@ import net.minecraft.util.math.MathHelper;
 @Environment(EnvType.CLIENT)
 public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
     private static final Identifier ENDER_CRYSTAL_LOCATION = new Identifier("textures/entity/endercrystal/endercrystal.png");
-    private Model model = new EnderCrystalModel(0.0F, true);
+    private final Model model = new EnderCrystalModel(0.0F, true);
+    private final Model modelWithBase = new EnderCrystalModel(0.0F, false);
 
     public EnderCrystalRenderer(EntityRenderDispatcher entityRenderDispatcher) {
         super(entityRenderDispatcher);
@@ -28,7 +29,12 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
         this.bindTexture(ENDER_CRYSTAL_LOCATION);
         float j = MathHelper.sin(i * 0.2F) / 2.0F + 0.5F;
         j = j * j + j;
-        this.model.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
+        if (enderCrystalEntity.getShowBottom()) {
+            this.model.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
+        } else {
+            this.modelWithBase.render(enderCrystalEntity, 0.0F, i * 3.0F, j * 0.2F, 0.0F, 0.0F, 0.0625F);
+        }
+
         GlStateManager.popMatrix();
         BlockPos blockPos = enderCrystalEntity.getBeamTarget();
         if (blockPos != null) {

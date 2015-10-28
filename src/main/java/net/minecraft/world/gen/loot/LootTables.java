@@ -68,8 +68,6 @@ public class LootTables {
             if (lootTable == null) {
                 lootTable = LootTable.EMPTY;
                 LootTables.LOGGER.warn("Couldn't find resource table {}", new Object[]{identifier});
-            } else {
-                LootTables.LOGGER.debug("Loaded resource table {}", new Object[]{identifier});
             }
 
             return lootTable;

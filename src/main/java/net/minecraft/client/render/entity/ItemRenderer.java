@@ -902,6 +902,7 @@ public class ItemRenderer implements ResourceReloadListener {
         this.registerModel(Items.SKULL, 5, "skull_dragon");
         this.registerModel(Items.CARROT_ON_A_STICK, "carrot_on_a_stick");
         this.registerModel(Items.NETHER_STAR, "nether_star");
+        this.registerModel(Items.END_CRYSTAL, "end_crystal");
         this.registerModel(Items.PUMPKIN_PIE, "pumpkin_pie");
         this.registerModel(Items.FIREWORKS_CHARGE, "firework_charge");
         this.registerModel(Items.COMPARATOR, "comparator");

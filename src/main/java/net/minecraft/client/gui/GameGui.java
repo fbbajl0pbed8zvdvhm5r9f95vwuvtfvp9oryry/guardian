@@ -352,7 +352,7 @@ public class GameGui extends GuiElement {
 
             for (StatusEffectInstance statusEffectInstance : Ordering.natural().reverse().sortedCopy(collection)) {
                 StatusEffect statusEffect = statusEffectInstance.getEffect();
-                if (statusEffect.hasIcon() && !statusEffectInstance.isAmbient()) {
+                if (statusEffect.hasIcon() && statusEffectInstance.hasParticles()) {
                     int k = window.getWidth();
                     int l = 1;
                     int m = statusEffect.getIconIndex();
@@ -367,11 +367,16 @@ public class GameGui extends GuiElement {
                     }
 
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                    this.drawTexture(k, l, 141, 166, 24, 24);
-                    if (statusEffectInstance.getDuration() <= 200) {
-                        int n = 10 - statusEffectInstance.getDuration() / 20;
-                        f = MathHelper.clamp(statusEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
-                            + MathHelper.cos(statusEffectInstance.getDuration() * (float) Math.PI / 5.0F) * MathHelper.clamp(n / 10.0F * 0.25F, 0.0F, 0.25F);
+                    if (statusEffectInstance.isAmbient()) {
+                        this.drawTexture(k, l, 165, 166, 24, 24);
+                    } else {
+                        this.drawTexture(k, l, 141, 166, 24, 24);
+                        if (statusEffectInstance.getDuration() <= 200) {
+                            int n = 10 - statusEffectInstance.getDuration() / 20;
+                            f = MathHelper.clamp(statusEffectInstance.getDuration() / 10.0F / 5.0F * 0.5F, 0.0F, 0.5F)
+                                + MathHelper.cos(statusEffectInstance.getDuration() * (float) Math.PI / 5.0F)
+                                    * MathHelper.clamp(n / 10.0F * 0.25F, 0.0F, 0.25F);
+                        }
                     }
 
                     GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);

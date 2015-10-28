@@ -213,7 +213,7 @@ public class Item {
     }
 
     public boolean isDamageable() {
-        return this.maxDamage > 0 && !this.hasCustomData;
+        return this.maxDamage > 0 && (!this.hasCustomData || this.maxStackSize == 1);
     }
 
     public boolean attack(ItemStack itemStack, LivingEntity livingEntity, LivingEntity livingEntity2) {
@@ -797,6 +797,7 @@ public class Item {
         register(423, "mutton", new FoodItem(2, 0.3F, true).setKey("muttonRaw"));
         register(424, "cooked_mutton", new FoodItem(6, 0.8F, true).setKey("muttonCooked"));
         register(425, "banner", new BannerItem().setKey("banner"));
+        register(426, "end_crystal", new EndCrystalItem());
         register(427, "spruce_door", new DoorItem(Blocks.SPRUCE_DOOR).setKey("doorSpruce"));
         register(428, "birch_door", new DoorItem(Blocks.BIRCH_DOOR).setKey("doorBirch"));
         register(429, "jungle_door", new DoorItem(Blocks.JUNGLE_DOOR).setKey("doorJungle"));

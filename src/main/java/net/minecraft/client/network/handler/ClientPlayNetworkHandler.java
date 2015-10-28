@@ -988,6 +988,8 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         PlayerEntity playerEntity = this.minecraft.player;
         if (inventoryMenuSlotContentS2CPacket.getMenuId() == -1) {
             playerEntity.inventory.setCursorItem(inventoryMenuSlotContentS2CPacket.getItem());
+        } else if (inventoryMenuSlotContentS2CPacket.getMenuId() == -2) {
+            playerEntity.inventory.setItem(inventoryMenuSlotContentS2CPacket.getSlotId(), inventoryMenuSlotContentS2CPacket.getItem());
         } else {
             boolean bl = false;
             if (this.minecraft.screen instanceof CreativeInventoryScreen) {
@@ -1275,7 +1277,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
                     statusEffect,
                     entityStatusEffectS2CPacket.getDuration(),
                     entityStatusEffectS2CPacket.getAmplifier(),
-                    false,
+                    entityStatusEffectS2CPacket.getAmbient(),
                     entityStatusEffectS2CPacket.getParticles()
                 );
                 statusEffectInstance.setPermanent(entityStatusEffectS2CPacket.isPermanent());

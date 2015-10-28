@@ -1386,10 +1386,10 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     .networkHandler
                     .sendPacket(
                         new InventoryMenuSlotContentS2CPacket(
-                            0, this.player.inventory.selectedSlot, this.player.inventory.getItem(this.player.inventory.selectedSlot)
+                            -2, this.player.inventory.selectedSlot, this.player.inventory.getItem(this.player.inventory.selectedSlot)
                         )
                     );
-                this.player.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(0, o, this.player.inventory.getItem(o)));
+                this.player.networkHandler.sendPacket(new InventoryMenuSlotContentS2CPacket(-2, o, this.player.inventory.getItem(o)));
                 this.player.networkHandler.sendPacket(new SelectSlotS2CPacket(this.player.inventory.selectedSlot));
             } catch (Exception exception8) {
                 LOGGER.error("Couldn't pick item", exception8);

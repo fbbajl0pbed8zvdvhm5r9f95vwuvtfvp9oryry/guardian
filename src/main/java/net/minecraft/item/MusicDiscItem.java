@@ -24,7 +24,7 @@ public class MusicDiscItem extends Item {
     private final String record;
 
     protected MusicDiscItem(String string, SoundEvent soundEvent) {
-        this.record = "item.record." + string + "desc";
+        this.record = "item.record." + string + ".desc";
         this.sound = soundEvent;
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.MISC);

@@ -12,6 +12,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 
@@ -27,6 +28,11 @@ public class LeadKnotEntity extends DecorationEntity {
         float g = 0.1875F;
         float h = 0.25F;
         this.setShape(new Box(this.x - 0.1875, this.y - 0.25 + 0.125, this.z - 0.1875, this.x + 0.1875, this.y + 0.25 + 0.125, this.z + 0.1875));
+    }
+
+    @Override
+    public void setPosition(double d, double e, double f) {
+        super.setPosition(MathHelper.floor(d) + 0.5, MathHelper.floor(e) + 0.5, MathHelper.floor(f) + 0.5);
     }
 
     @Override

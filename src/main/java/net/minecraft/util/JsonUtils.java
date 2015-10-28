@@ -18,7 +18,6 @@ import net.minecraft.item.Item;
 import org.apache.commons.lang3.StringUtils;
 
 public class JsonUtils {
-    @Environment(EnvType.CLIENT)
     public static boolean hasString(JsonObject jsonObject, String string) {
         return !hasJsonPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isString();
     }
@@ -41,7 +40,6 @@ public class JsonUtils {
         return !hasJsonPrimitive(jsonObject, string) ? false : jsonObject.getAsJsonPrimitive(string).isBoolean();
     }
 
-    @Environment(EnvType.CLIENT)
     public static boolean hasJsonPrimitive(JsonObject jsonObject, String string) {
         return !hasElement(jsonObject, string) ? false : jsonObject.get(string).isJsonPrimitive();
     }
@@ -66,6 +64,11 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static String getStringOrDefault(JsonObject jsonObject, String string, String string2) {
+        return jsonObject.has(string) ? asString(jsonObject.get(string), string) : string2;
+    }
+
     public static Item asItem(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonPrimitive()) {
             String string2 = jsonElement.getAsString();
@@ -78,11 +81,6 @@ public class JsonUtils {
         } else {
             throw new JsonSyntaxException("Expected " + string + " to be an item, was " + getType(jsonElement));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static String getStringOrDefault(JsonObject jsonObject, String string, String string2) {
-        return jsonObject.has(string) ? asString(jsonObject.get(string), string) : string2;
     }
 
     public static Item getItem(JsonObject jsonObject, String string) {
@@ -101,6 +99,10 @@ public class JsonUtils {
         }
     }
 
+    public static boolean getBooleanOrDefault(JsonObject jsonObject, String string, boolean bl) {
+        return jsonObject.has(string) ? asBoolean(jsonObject.get(string), string) : bl;
+    }
+
     @Environment(EnvType.CLIENT)
     public static boolean getBoolean(JsonObject jsonObject, String string) {
         if (jsonObject.has(string)) {
@@ -108,10 +110,6 @@ public class JsonUtils {
         } else {
             throw new JsonSyntaxException("Missing " + string + ", expected to find a Boolean");
         }
-    }
-
-    public static boolean getBooleanOrDefault(JsonObject jsonObject, String string, boolean bl) {
-        return jsonObject.has(string) ? asBoolean(jsonObject.get(string), string) : bl;
     }
 
     public static float asFloat(JsonElement jsonElement, String string) {
@@ -170,17 +168,17 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static JsonObject getJsonObjectOrDefault(JsonObject jsonObject, String string, JsonObject jsonObject2) {
+        return jsonObject.has(string) ? asJsonObject(jsonObject.get(string), string) : jsonObject2;
+    }
+
     public static JsonArray asJsonArray(JsonElement jsonElement, String string) {
         if (jsonElement.isJsonArray()) {
             return jsonElement.getAsJsonArray();
         } else {
             throw new JsonSyntaxException("Expected " + string + " to be a JsonArray, was " + getType(jsonElement));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static JsonObject getJsonObjectOrDefault(JsonObject jsonObject, String string, JsonObject jsonObject2) {
-        return jsonObject.has(string) ? asJsonObject(jsonObject.get(string), string) : jsonObject2;
     }
 
     public static JsonArray getJsonArray(JsonObject jsonObject, String string) {
@@ -191,17 +189,17 @@ public class JsonUtils {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public static JsonArray getJsonArrayOrDefault(JsonObject jsonObject, String string, JsonArray jsonArray) {
+        return jsonObject.has(string) ? asJsonArray(jsonObject.get(string), string) : jsonArray;
+    }
+
     public static <T> T deserialize(JsonElement jsonElement, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_) {
         if (jsonElement != null) {
             return jsonDeserializationContext.deserialize(jsonElement, class_);
         } else {
             throw new JsonSyntaxException("Missing " + string);
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    public static JsonArray getJsonArrayOrDefault(JsonObject jsonObject, String string, JsonArray jsonArray) {
-        return jsonObject.has(string) ? asJsonArray(jsonObject.get(string), string) : jsonArray;
     }
 
     public static <T> T deserialize(JsonObject jsonObject, String string, JsonDeserializationContext jsonDeserializationContext, Class<? extends T> class_) {

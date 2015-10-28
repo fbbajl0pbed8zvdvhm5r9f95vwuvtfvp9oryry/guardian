@@ -20,6 +20,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.inventory.slot.InventorySlot;
 import net.minecraft.item.CreativeModeTab;
@@ -62,11 +63,11 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
     }
 
     @Override
-    protected void clickSlot(InventorySlot inventorySlot, int i, int j, int k) {
+    protected void clickSlot(InventorySlot inventorySlot, int i, int j, ActionType actionType) {
         this.scrolling = true;
-        boolean bl = k == 1;
-        k = i == -999 && k == 0 ? 4 : k;
-        if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && k != 5) {
+        boolean bl = actionType == ActionType.QUICK_MOVE;
+        actionType = i == -999 && actionType == ActionType.PICKUP ? ActionType.THROW : actionType;
+        if (inventorySlot == null && selectedTab != CreativeModeTab.INVENTORY.getId() && actionType != ActionType.QUICK_CRAFT) {
             PlayerInventory playerInventory2 = this.minecraft.player.inventory;
             if (playerInventory2.getCursorItem() != null) {
                 if (j == 0) {
@@ -85,17 +86,17 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 }
             }
         } else if (inventorySlot == this.slot && bl) {
-            for (int l = 0; l < this.minecraft.player.playerMenu.getItems().size(); l++) {
-                this.minecraft.interactionManager.addItemToCreativeMenu(null, l);
+            for (int k = 0; k < this.minecraft.player.playerMenu.getItems().size(); k++) {
+                this.minecraft.interactionManager.addItemToCreativeMenu(null, k);
             }
         } else if (selectedTab == CreativeModeTab.INVENTORY.getId()) {
             if (inventorySlot == this.slot) {
                 this.minecraft.player.inventory.setCursorItem(null);
-            } else if (k == 4 && inventorySlot != null && inventorySlot.hasItem()) {
+            } else if (actionType == ActionType.THROW && inventorySlot != null && inventorySlot.hasItem()) {
                 ItemStack itemStack = inventorySlot.removeItem(j == 0 ? 1 : inventorySlot.getItem().getMaxSize());
                 this.minecraft.player.dropItem(itemStack, true);
                 this.minecraft.interactionManager.dropItemFromCreativeMenu(itemStack);
-            } else if (k == 4 && this.minecraft.player.inventory.getCursorItem() != null) {
+            } else if (actionType == ActionType.THROW && this.minecraft.player.inventory.getCursorItem() != null) {
                 this.minecraft.player.dropItem(this.minecraft.player.inventory.getCursorItem(), true);
                 this.minecraft.interactionManager.dropItemFromCreativeMenu(this.minecraft.player.inventory.getCursorItem());
                 this.minecraft.player.inventory.setCursorItem(null);
@@ -104,15 +105,18 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                     .player
                     .playerMenu
                     .onClickSlot(
-                        inventorySlot == null ? i : ((CreativeInventoryScreen.CreativeInventorySlot)inventorySlot).slot.index, j, k, this.minecraft.player
+                        inventorySlot == null ? i : ((CreativeInventoryScreen.CreativeInventorySlot)inventorySlot).slot.index,
+                        j,
+                        actionType,
+                        this.minecraft.player
                     );
                 this.minecraft.player.playerMenu.updateListeners();
             }
-        } else if (k != 5 && inventorySlot.inventory == INVENTORY) {
+        } else if (actionType != ActionType.QUICK_CRAFT && inventorySlot.inventory == INVENTORY) {
             PlayerInventory playerInventory = this.minecraft.player.inventory;
             ItemStack itemStack2 = playerInventory.getCursorItem();
             ItemStack itemStack3 = inventorySlot.getItem();
-            if (k == 2) {
+            if (actionType == ActionType.SWAP) {
                 if (itemStack3 != null && j >= 0 && j < 9) {
                     ItemStack itemStack4 = itemStack3.copy();
                     itemStack4.size = itemStack4.getMaxSize();
@@ -123,7 +127,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 return;
             }
 
-            if (k == 3) {
+            if (actionType == ActionType.CLONE) {
                 if (playerInventory.getCursorItem() == null && inventorySlot.hasItem()) {
                     ItemStack itemStack5 = inventorySlot.getItem().copy();
                     itemStack5.size = itemStack5.getMaxSize();
@@ -133,7 +137,7 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 return;
             }
 
-            if (k == 4) {
+            if (actionType == ActionType.THROW) {
                 if (itemStack3 != null) {
                     ItemStack itemStack6 = itemStack3.copy();
                     itemStack6.size = j == 0 ? 1 : itemStack6.getMaxSize();
@@ -166,10 +170,10 @@ public class CreativeInventoryScreen extends PlayerInventoryScreen {
                 playerInventory.setCursorItem(null);
             }
         } else {
-            this.menu.onClickSlot(inventorySlot == null ? i : inventorySlot.index, j, k, this.minecraft.player);
+            this.menu.onClickSlot(inventorySlot == null ? i : inventorySlot.index, j, actionType, this.minecraft.player);
             if (InventoryMenu.unpackClickDragStage(j) == 2) {
-                for (int m = 0; m < 9; m++) {
-                    this.minecraft.interactionManager.addItemToCreativeMenu(this.menu.getSlot(45 + m).getItem(), 36 + m);
+                for (int l = 0; l < 9; l++) {
+                    this.minecraft.interactionManager.addItemToCreativeMenu(this.menu.getSlot(45 + l).getItem(), 36 + l);
                 }
             } else if (inventorySlot != null) {
                 ItemStack itemStack7 = this.menu.getSlot(inventorySlot.index).getItem();

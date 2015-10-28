@@ -283,6 +283,10 @@ public class BlockPos extends Vec3i {
             this.posZ = this.posZ + direction.getOffsetZ();
         }
 
+        public void setY(int i) {
+            this.posY = i;
+        }
+
         @Override
         public BlockPos immutable() {
             return new BlockPos(this);

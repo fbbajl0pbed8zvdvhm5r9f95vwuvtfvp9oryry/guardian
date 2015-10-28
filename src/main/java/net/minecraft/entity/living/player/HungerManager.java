@@ -41,7 +41,7 @@ public class HungerManager {
         }
 
         boolean bl = playerEntity.world.getGameRules().getBoolean("naturalRegeneration");
-        if (bl && this.saturationLevel > 0.0F && playerEntity.needsHealing()) {
+        if (bl && this.saturationLevel > 0.0F && playerEntity.needsHealing() && this.foodLevel >= 20) {
             this.starvationTimer++;
             if (this.starvationTimer >= 10) {
                 float f = Math.min(this.saturationLevel, 4.0F);

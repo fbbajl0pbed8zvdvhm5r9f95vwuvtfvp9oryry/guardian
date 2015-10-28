@@ -36,6 +36,16 @@ public enum EquipmentSlot {
         return this.key;
     }
 
+    public static EquipmentSlot byKey(String string) {
+        for (EquipmentSlot equipmentSlot : values()) {
+            if (equipmentSlot.getKey().equals(string)) {
+                return equipmentSlot;
+            }
+        }
+
+        throw new IllegalArgumentException("Invalid slot '" + string + "'");
+    }
+
     public enum Type {
         HAND,
         ARMOR;

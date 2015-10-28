@@ -92,6 +92,7 @@ public final class ItemStack {
     }
 
     public ItemStack split(int i) {
+        i = Math.min(i, this.size);
         ItemStack itemStack = new ItemStack(this.item, i, this.metadata);
         if (this.nbt != null) {
             itemStack.nbt = (NbtCompound)this.nbt.copy();
@@ -720,6 +721,25 @@ public final class ItemStack {
         }
 
         return multimap;
+    }
+
+    public void addAttributeModifier(String string, AttributeModifier attributeModifier, EquipmentSlot equipmentSlot) {
+        if (this.nbt == null) {
+            this.nbt = new NbtCompound();
+        }
+
+        if (!this.nbt.contains("AttributeModifiers", 9)) {
+            this.nbt.put("AttributeModifiers", new NbtList());
+        }
+
+        NbtList nbtList = this.nbt.getList("AttributeModifiers", 10);
+        NbtCompound nbtCompound = EntityAttributes.toNbt(attributeModifier);
+        nbtCompound.putString("AttributeName", string);
+        if (equipmentSlot != null) {
+            nbtCompound.putString("Slot", equipmentSlot.getKey());
+        }
+
+        nbtList.addElement(nbtCompound);
     }
 
     public void setItem(Item item) {

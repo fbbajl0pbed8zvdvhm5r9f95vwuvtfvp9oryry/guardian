@@ -67,8 +67,10 @@ public class ForestBiome extends Biome {
     public AbstractTreeFeature pickTree(Random random) {
         if (this.variant == 3 && random.nextInt(3) > 0) {
             return DARK_OAK_TREE;
+        } else if (this.variant == 2 || random.nextInt(5) == 0) {
+            return BIRCH_TREE;
         } else {
-            return this.variant != 2 && random.nextInt(5) != 0 ? this.tree : BIRCH_TREE;
+            return random.nextInt(10) == 0 ? this.largeTree : this.tree;
         }
     }
 

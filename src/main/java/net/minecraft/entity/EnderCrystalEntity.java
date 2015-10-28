@@ -20,6 +20,7 @@ public class EnderCrystalEntity extends Entity {
     private static final DataAttribute<Optional<BlockPos>> BEAM_TARGET = SyncedData.registerSerializer(
         EnderCrystalEntity.class, DataSerializers.OPTIONAL_BLOCK_POS
     );
+    private static final DataAttribute<Boolean> SHOW_BOTTOM = SyncedData.registerSerializer(EnderCrystalEntity.class, DataSerializers.BOOLEAN);
     public int renderTicks;
 
     public EnderCrystalEntity(World world) {
@@ -29,7 +30,6 @@ public class EnderCrystalEntity extends Entity {
         this.renderTicks = this.random.nextInt(100000);
     }
 
-    @Environment(EnvType.CLIENT)
     public EnderCrystalEntity(World world, double d, double e, double f) {
         this(world);
         this.setPosition(d, e, f);
@@ -43,6 +43,7 @@ public class EnderCrystalEntity extends Entity {
     @Override
     protected void registerSyncedData() {
         this.getSyncedData().register(BEAM_TARGET, Optional.absent());
+        this.getSyncedData().register(SHOW_BOTTOM, true);
     }
 
     @Override
@@ -64,12 +65,18 @@ public class EnderCrystalEntity extends Entity {
         if (this.getBeamTarget() != null) {
             nbtCompound.put("BeamTarget", NbtUtils.writeBlockPos(this.getBeamTarget()));
         }
+
+        nbtCompound.putBoolean("ShowBottom", this.getShowBottom());
     }
 
     @Override
     protected void readCustomNbt(NbtCompound nbtCompound) {
         if (nbtCompound.contains("BeamTarget", 10)) {
             this.setBeamTarget(NbtUtils.readBlockPos(nbtCompound.getCompound("BeamTarget")));
+        }
+
+        if (nbtCompound.contains("ShowBottom", 1)) {
+            this.setShowBottom(nbtCompound.getBoolean("ShowBottom"));
         }
     }
 
@@ -111,6 +118,14 @@ public class EnderCrystalEntity extends Entity {
 
     public BlockPos getBeamTarget() {
         return this.getSyncedData().get(BEAM_TARGET).orNull();
+    }
+
+    public void setShowBottom(boolean bl) {
+        this.getSyncedData().set(SHOW_BOTTOM, bl);
+    }
+
+    public boolean getShowBottom() {
+        return this.getSyncedData().get(SHOW_BOTTOM);
     }
 
     @Environment(EnvType.CLIENT)

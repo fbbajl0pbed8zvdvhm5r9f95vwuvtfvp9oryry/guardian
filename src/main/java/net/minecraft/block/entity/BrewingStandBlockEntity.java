@@ -5,6 +5,7 @@ import net.minecraft.block.BrewingStandBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.BrewingStandMenu;
@@ -21,7 +22,7 @@ import net.minecraft.util.math.Direction;
 
 public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
     private static final int[] INGREDIENT_SLOTS = new int[]{3};
-    private static final int[] POTION_SLOTS = new int[]{0, 1, 2};
+    private static final int[] POTION_SLOTS = new int[]{0, 1, 2, 3};
     private static final int[] SIDE_SLOTS = new int[]{0, 1, 2, 4};
     private ItemStack[] inventory = new ItemStack[5];
     private int timer;
@@ -209,24 +210,12 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (i >= 0 && i < this.inventory.length) {
-            ItemStack itemStack = this.inventory[i];
-            this.inventory[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.split(this.inventory, i, j);
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (i >= 0 && i < this.inventory.length) {
-            ItemStack itemStack = this.inventory[i];
-            this.inventory[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
@@ -282,7 +271,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
 
     @Override
     public boolean canPullItem(int i, ItemStack itemStack, Direction direction) {
-        return true;
+        return i == 3 ? itemStack.getItem() == Items.GLASS_BOTTLE : true;
     }
 
     @Override

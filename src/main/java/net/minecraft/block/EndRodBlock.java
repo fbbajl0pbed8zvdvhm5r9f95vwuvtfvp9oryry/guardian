@@ -63,16 +63,6 @@ public class EndRodBlock extends FacingBlock {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        for (Direction direction : FACING.values()) {
-            if (this.isSupported(world, blockPos, direction)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    private boolean isSupported(World world, BlockPos blockPos, Direction direction) {
         return true;
     }
 

@@ -82,7 +82,7 @@ public class BrewingStandMenu extends InventoryMenu {
         if (inventorySlot != null && inventorySlot.hasItem()) {
             ItemStack itemStack2 = inventorySlot.getItem();
             itemStack = itemStack2.copy();
-            if ((i < 0 || i > 2) && i != 3) {
+            if ((i < 0 || i > 2) && i != 3 && i != 4) {
                 if (!this.ingredientSlot.hasItem() && this.ingredientSlot.isItemAllowed(itemStack2)) {
                     if (!this.moveItem(itemStack2, 3, 4, false)) {
                         return null;
@@ -91,19 +91,23 @@ public class BrewingStandMenu extends InventoryMenu {
                     if (!this.moveItem(itemStack2, 0, 3, false)) {
                         return null;
                     }
-                } else if (i >= 4 && i < 31) {
-                    if (!this.moveItem(itemStack2, 31, 40, false)) {
+                } else if (BrewingStandMenu.FuelSlot.isFuel(itemStack)) {
+                    if (!this.moveItem(itemStack2, 4, 5, false)) {
                         return null;
                     }
-                } else if (i >= 31 && i < 40) {
-                    if (!this.moveItem(itemStack2, 4, 31, false)) {
+                } else if (i >= 5 && i < 32) {
+                    if (!this.moveItem(itemStack2, 32, 41, false)) {
                         return null;
                     }
-                } else if (!this.moveItem(itemStack2, 4, 40, false)) {
+                } else if (i >= 32 && i < 41) {
+                    if (!this.moveItem(itemStack2, 5, 32, false)) {
+                        return null;
+                    }
+                } else if (!this.moveItem(itemStack2, 5, 41, false)) {
                     return null;
                 }
             } else {
-                if (!this.moveItem(itemStack2, 4, 40, true)) {
+                if (!this.moveItem(itemStack2, 5, 41, true)) {
                     return null;
                 }
 
@@ -133,6 +137,10 @@ public class BrewingStandMenu extends InventoryMenu {
 
         @Override
         public boolean isItemAllowed(ItemStack itemStack) {
+            return isFuel(itemStack);
+        }
+
+        public static boolean isFuel(ItemStack itemStack) {
             return itemStack != null && itemStack.getItem() == Items.BLAZE_POWDER;
         }
 

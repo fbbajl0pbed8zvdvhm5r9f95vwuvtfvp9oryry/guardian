@@ -53,9 +53,9 @@ public class BlockElement {
             case SOUTH:
                 return new float[]{this.from.x, 16.0F - this.to.y, this.to.x, 16.0F - this.from.y};
             case WEST:
-                return new float[]{this.from.z, this.from.y, this.to.z, this.to.y};
+                return new float[]{this.from.z, 16.0F - this.to.y, this.to.z, 16.0F - this.from.y};
             case EAST:
-                return new float[]{16.0F - this.to.z, this.from.y, 16.0F - this.from.z, this.to.y};
+                return new float[]{16.0F - this.to.z, 16.0F - this.to.y, 16.0F - this.from.z, 16.0F - this.from.y};
         }
     }
 

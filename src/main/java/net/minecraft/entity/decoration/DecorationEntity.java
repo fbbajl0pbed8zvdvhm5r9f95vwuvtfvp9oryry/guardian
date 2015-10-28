@@ -6,8 +6,10 @@ import net.minecraft.block.BlockRotation;
 import net.minecraft.block.DiodeBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -191,21 +193,25 @@ public abstract class DecorationEntity extends Entity {
     public abstract void onAttack(Entity entity);
 
     @Override
+    public ItemEntity dropItem(ItemStack itemStack, float f) {
+        ItemEntity itemEntity = new ItemEntity(
+            this.world, this.x + this.dir.getOffsetX() * 0.15F, this.y + f, this.z + this.dir.getOffsetZ() * 0.15F, itemStack
+        );
+        itemEntity.setDefaultPickUpDelay();
+        this.world.addEntity(itemEntity);
+        return itemEntity;
+    }
+
+    @Override
     protected boolean shouldSetPositionOnLoad() {
         return false;
     }
 
     @Override
     public void setPosition(double d, double e, double f) {
-        this.x = d;
-        this.y = e;
-        this.z = f;
-        BlockPos blockPos = this.pos;
         this.pos = new BlockPos(d, e, f);
-        if (!this.pos.equals(blockPos)) {
-            this.updateShape();
-            this.velocityDirty = true;
-        }
+        this.updateShape();
+        this.velocityDirty = true;
     }
 
     public BlockPos getBlockPos() {
