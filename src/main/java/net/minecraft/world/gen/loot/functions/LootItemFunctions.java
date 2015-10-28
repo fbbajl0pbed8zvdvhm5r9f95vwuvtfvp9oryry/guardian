@@ -56,10 +56,12 @@ public class LootItemFunctions {
         registerSerializer(new SetCountFunction.Serializer());
         registerSerializer(new SetDataFunction.Serializer());
         registerSerializer(new EnchantWithLevelsFunction.Serializer());
+        registerSerializer(new EnchantRandomlyFunction.Serializer());
         registerSerializer(new SetNbtFunction.Serializer());
         registerSerializer(new FurnaceSmeltFunction.Serializer());
         registerSerializer(new LootingEnchantFunction.Serializer());
         registerSerializer(new SetDamageFunction.Serializer());
+        registerSerializer(new SetAttributesFunction.Serializer());
     }
 
     public static class Serializer implements JsonDeserializer<LootItemFunction>, JsonSerializer<LootItemFunction> {

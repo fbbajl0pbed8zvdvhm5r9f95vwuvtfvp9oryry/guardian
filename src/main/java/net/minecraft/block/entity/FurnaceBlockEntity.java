@@ -10,6 +10,7 @@ import net.minecraft.crafting.SmeltingManager;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.FurnaceMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -51,33 +52,12 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (this.inventory[i] != null) {
-            if (this.inventory[i].size <= j) {
-                ItemStack itemStack = this.inventory[i];
-                this.inventory[i] = null;
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = this.inventory[i].split(j);
-            if (this.inventory[i].size == 0) {
-                this.inventory[i] = null;
-            }
-
-            return itemStack2;
-        } else {
-            return null;
-        }
+        return InventoryHelper.split(this.inventory, i, j);
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (this.inventory[i] != null) {
-            ItemStack itemStack = this.inventory[i];
-            this.inventory[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override

@@ -265,7 +265,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (i == 0 && this.inventory != null) {
+        if (i == 0) {
             ItemStack itemStack = this.inventory;
             this.inventory = null;
             return itemStack;

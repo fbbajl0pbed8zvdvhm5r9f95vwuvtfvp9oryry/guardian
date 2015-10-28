@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.menu.DispenserMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.ItemStack;
@@ -28,35 +29,17 @@ public class DispenserBlockEntity extends InventoryBlockEntity implements Invent
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (this.inventory[i] != null) {
-            if (this.inventory[i].size <= j) {
-                ItemStack itemStack = this.inventory[i];
-                this.inventory[i] = null;
-                this.markDirty();
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = this.inventory[i].split(j);
-            if (this.inventory[i].size == 0) {
-                this.inventory[i] = null;
-            }
-
+        ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
+        if (itemStack != null) {
             this.markDirty();
-            return itemStack2;
-        } else {
-            return null;
         }
+
+        return itemStack;
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (this.inventory[i] != null) {
-            ItemStack itemStack = this.inventory[i];
-            this.inventory[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.remove(this.inventory, i);
     }
 
     public int pickNonEmptySlot() {

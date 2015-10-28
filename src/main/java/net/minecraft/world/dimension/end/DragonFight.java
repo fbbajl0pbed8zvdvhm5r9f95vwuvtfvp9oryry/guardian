@@ -33,6 +33,8 @@ import net.minecraft.server.world.ServerBossEvent;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.feature.EndExitPortalFeature;
@@ -64,6 +66,7 @@ public class DragonFight {
     private BlockPos exitPortalPos = null;
     private boolean f_58881343 = false;
     private int respawnTime = 0;
+    private List<EnderCrystalEntity> respawnCrystals;
 
     public DragonFight(ServerWorld serverWorld, NbtCompound nbtCompound) {
         this.world = serverWorld;
@@ -75,7 +78,6 @@ public class DragonFight {
             this.dragonKilled = nbtCompound.getBoolean("DragonKilled");
             this.dragonPreviouslyKilled = nbtCompound.getBoolean("PreviouslyKilled");
             this.f_58881343 = nbtCompound.getBoolean("IsRespawning");
-            this.respawnTime = nbtCompound.getInt("RespawnTime");
             if (nbtCompound.contains("ExitPortalLocation", 10)) {
                 this.exitPortalPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortalLocation"));
             }
@@ -84,7 +86,6 @@ public class DragonFight {
             this.dragonKilled = true;
             this.dragonPreviouslyKilled = true;
             this.f_58881343 = false;
-            this.respawnTime = 0;
         }
 
         if (nbtCompound.contains("Gateways", 9)) {
@@ -170,24 +171,13 @@ public class DragonFight {
             }
 
             if (this.f_58881343) {
-                this.respawnTime++;
-                if (this.respawnTime <= 400) {
-                    this.m_82142633();
-                } else {
-                    EndPillarFeature.Instance[] instances = EndIslandDecorator.getPillars(this.world);
-                    EndPillarFeature endPillarFeature = new EndPillarFeature();
-                    Random random = new Random();
-
-                    for (EndPillarFeature.Instance instance : instances) {
-                        endPillarFeature.prime(instance);
-                        endPillarFeature.place(this.world, random, new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
-                    }
-
+                if (this.respawnCrystals == null) {
                     this.f_58881343 = false;
-                    this.respawnTime = 0;
-                    this.dragonKilled = false;
-                    this.createDragon();
+                    this.respawnDragon();
                 }
+
+                this.m_82142633();
+                this.respawnTime++;
             }
 
             if (!this.dragonKilled) {
@@ -213,25 +203,60 @@ public class DragonFight {
     }
 
     private void m_82142633() {
-        if (this.respawnTime % 40 == 0) {
-            EndPillarFeature.Instance[] instances = EndIslandDecorator.getPillars(this.world);
-            int i = this.respawnTime / 40;
-            if (i >= 0 && i < instances.length) {
-                EndPillarFeature.Instance instance = instances[i];
-                int j = 10;
+        if (this.respawnTime == 0) {
+            for (int i = 0; i < this.respawnCrystals.size(); i++) {
+                EnderCrystalEntity enderCrystalEntity = this.respawnCrystals.get(i);
+                EnderCrystalEntity enderCrystalEntity2 = this.respawnCrystals.get((i + 1) % this.respawnCrystals.size());
+                enderCrystalEntity.setBeamTarget(new BlockPos(enderCrystalEntity2));
+            }
+        } else if (this.respawnTime != 40) {
+            int j = this.respawnTime - 40;
+            if (j <= 400) {
+                if (j % 40 == 0) {
+                    EndPillarFeature.Instance[] instances = EndIslandDecorator.getPillars(this.world);
+                    int k = j / 40;
+                    if (k >= 0 && k < instances.length) {
+                        EndPillarFeature.Instance instance = instances[k];
+                        int l = 10;
 
-                for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
-                    new BlockPos(instance.getCenterX() - j, instance.getHeight() - j, instance.getCenterZ() - j),
-                    new BlockPos(instance.getCenterX() + j, instance.getHeight() + j, instance.getCenterZ() + j)
-                )) {
-                    this.world.removeBlock(mutable);
+                        for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(
+                            new BlockPos(instance.getCenterX() - l, instance.getHeight() - l, instance.getCenterZ() - l),
+                            new BlockPos(instance.getCenterX() + l, instance.getHeight() + l, instance.getCenterZ() + l)
+                        )) {
+                            this.world.removeBlock(mutable);
+                        }
+
+                        this.world.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);
+                        EndPillarFeature endPillarFeature = new EndPillarFeature();
+                        endPillarFeature.prime(instance);
+                        endPillarFeature.setCrystalInvulnerable(false);
+                        endPillarFeature.place(this.world, new Random(), new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
+
+                        for (EnderCrystalEntity enderCrystalEntity3 : this.respawnCrystals) {
+                            enderCrystalEntity3.setBeamTarget(new BlockPos(instance.getCenterX(), instance.getHeight() + 1, instance.getCenterZ()));
+                        }
+                    }
+                }
+            } else {
+                EndPillarFeature.Instance[] instances2 = EndIslandDecorator.getPillars(this.world);
+                EndPillarFeature endPillarFeature2 = new EndPillarFeature();
+                Random random = new Random();
+                this.f_58881343 = false;
+                this.respawnTime = 0;
+                this.dragonKilled = false;
+
+                for (EndPillarFeature.Instance instance2 : instances2) {
+                    endPillarFeature2.prime(instance2);
+                    endPillarFeature2.place(this.world, random, new BlockPos(instance2.getCenterX(), 45, instance2.getCenterZ()));
                 }
 
-                this.world.explode(null, instance.getCenterX() + 0.5F, instance.getHeight(), instance.getCenterZ() + 0.5F, 5.0F, true);
-                EndPillarFeature endPillarFeature = new EndPillarFeature();
-                endPillarFeature.prime(instance);
-                endPillarFeature.setCrystalInvulnerable(false);
-                endPillarFeature.place(this.world, new Random(), new BlockPos(instance.getCenterX(), 45, instance.getCenterZ()));
+                for (EnderCrystalEntity enderCrystalEntity4 : this.respawnCrystals) {
+                    enderCrystalEntity4.setBeamTarget(null);
+                    this.world.explode(null, enderCrystalEntity4.x, enderCrystalEntity4.y, enderCrystalEntity4.z, 6.0F, true);
+                    enderCrystalEntity4.remove();
+                }
+
+                this.createDragon();
             }
         }
     }
@@ -387,10 +412,17 @@ public class DragonFight {
     }
 
     public void onCrystalDestroyed(EnderCrystalEntity enderCrystalEntity, DamageSource damageSource) {
-        this.updateAliveCrystalCount();
-        Entity entity = this.world.getEntity(this.dragonId);
-        if (entity instanceof EnderDragonEntity) {
-            ((EnderDragonEntity)entity).onCrystalDestroyed(enderCrystalEntity, new BlockPos(enderCrystalEntity), damageSource);
+        if (this.f_58881343 && this.respawnCrystals.contains(enderCrystalEntity)) {
+            LOGGER.debug("Aborting respawn sequence");
+            this.f_58881343 = false;
+            this.respawnTime = 0;
+            this.placeExitPortal(true);
+        } else {
+            this.updateAliveCrystalCount();
+            Entity entity = this.world.getEntity(this.dragonId);
+            if (entity instanceof EnderDragonEntity) {
+                ((EnderDragonEntity)entity).onCrystalDestroyed(enderCrystalEntity, new BlockPos(enderCrystalEntity), damageSource);
+            }
         }
     }
 
@@ -398,7 +430,34 @@ public class DragonFight {
         return this.dragonPreviouslyKilled;
     }
 
-    public void respawn() {
+    public void respawnDragon() {
+        if (this.dragonKilled && !this.f_58881343) {
+            if (this.exitPortalPos == null) {
+                LOGGER.debug("Tried to respawn, but need to find the portal first.");
+                if (this.findExitPortal() == null) {
+                    LOGGER.debug("Couldn't find a portal, so we made one.");
+                    this.placeExitPortal(true);
+                }
+            }
+
+            List<EnderCrystalEntity> list = Lists.newArrayList();
+            BlockPos blockPos = this.exitPortalPos.up(1);
+
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                List<EnderCrystalEntity> list2 = this.world.getEntitiesOfType(EnderCrystalEntity.class, new Box(blockPos.offset(direction, 2)));
+                if (list2.isEmpty()) {
+                    return;
+                }
+
+                list.addAll(list2);
+            }
+
+            LOGGER.debug("Found all crystals, respawning dragon.");
+            this.respawn(list);
+        }
+    }
+
+    private void respawn(List<EnderCrystalEntity> list) {
         if (this.dragonKilled && !this.f_58881343) {
             for (BlockPattern.Match match = this.findExitPortal(); match != null; match = this.findExitPortal()) {
                 for (int i = 0; i < this.exitPortalPattern.getHeight(); i++) {
@@ -416,6 +475,7 @@ public class DragonFight {
             this.f_58881343 = true;
             this.respawnTime = 0;
             this.placeExitPortal(false);
+            this.respawnCrystals = list;
         }
     }
 }

@@ -305,6 +305,10 @@ public class RenderChunk {
     }
 
     public void setDirty(boolean bl) {
+        if (this.dirty) {
+            bl |= this.playerChanged;
+        }
+
         this.dirty = true;
         this.playerChanged = bl;
     }

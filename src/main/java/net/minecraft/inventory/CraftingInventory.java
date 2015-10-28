@@ -52,35 +52,17 @@ public class CraftingInventory implements Inventory {
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (this.items[i] != null) {
-            ItemStack itemStack = this.items[i];
-            this.items[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.remove(this.items, i);
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (this.items[i] != null) {
-            if (this.items[i].size <= j) {
-                ItemStack itemStack = this.items[i];
-                this.items[i] = null;
-                this.menu.onContentsChanged(this);
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = this.items[i].split(j);
-            if (this.items[i].size == 0) {
-                this.items[i] = null;
-            }
-
+        ItemStack itemStack = InventoryHelper.split(this.items, i, j);
+        if (itemStack != null) {
             this.menu.onContentsChanged(this);
-            return itemStack2;
-        } else {
-            return null;
         }
+
+        return itemStack;
     }
 
     @Override

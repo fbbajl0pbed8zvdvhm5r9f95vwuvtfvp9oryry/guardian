@@ -952,13 +952,23 @@ public abstract class Entity implements CommandSource {
 
     @Environment(EnvType.CLIENT)
     public int getLightLevel(float f) {
-        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.isChunkLoaded(blockPos) ? this.world.getLightColor(blockPos, 0) : 0;
+        BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        if (this.world.isChunkLoaded(mutable)) {
+            mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));
+            return this.world.getLightColor(mutable, 0);
+        } else {
+            return 0;
+        }
     }
 
     public float getBrightness(float f) {
-        BlockPos blockPos = new BlockPos(this.x, this.y + this.getEyeHeight(), this.z);
-        return this.world.isChunkLoaded(blockPos) ? this.world.getBrightness(blockPos) : 0.0F;
+        BlockPos.Mutable mutable = new BlockPos.Mutable(MathHelper.floor(this.x), 0, MathHelper.floor(this.z));
+        if (this.world.isChunkLoaded(mutable)) {
+            mutable.setY(MathHelper.floor(this.y + this.getEyeHeight()));
+            return this.world.getBrightness(mutable);
+        } else {
+            return 0.0F;
+        }
     }
 
     public void setWorld(World world) {
@@ -966,9 +976,9 @@ public abstract class Entity implements CommandSource {
     }
 
     public void updatePositionAndAngles(double d, double e, double f, float g, float h) {
-        this.lastX = this.x = d;
+        this.lastX = this.x = MathHelper.clamp(d, -3.0E7, 3.0E7);
         this.lastY = this.y = e;
-        this.lastZ = this.z = f;
+        this.lastZ = this.z = MathHelper.clamp(f, -3.0E7, 3.0E7);
         this.lastYaw = this.yaw = g;
         this.lastPitch = this.pitch = h;
         double i = this.lastYaw - g;

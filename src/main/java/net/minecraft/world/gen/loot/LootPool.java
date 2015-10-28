@@ -41,13 +41,15 @@ public class LootPool {
             }
         }
 
-        int l = random.nextInt(i);
+        if (i != 0 && !list.isEmpty()) {
+            int l = random.nextInt(i);
 
-        for (LootPoolEntry lootPoolEntry2 : list) {
-            l -= lootPoolEntry2.getWeight(f);
-            if (l < 0) {
-                lootPoolEntry2.addItems(collection, random, lootContext);
-                return;
+            for (LootPoolEntry lootPoolEntry2 : list) {
+                l -= lootPoolEntry2.getWeight(f);
+                if (l < 0) {
+                    lootPoolEntry2.addItems(collection, random, lootContext);
+                    return;
+                }
             }
         }
     }

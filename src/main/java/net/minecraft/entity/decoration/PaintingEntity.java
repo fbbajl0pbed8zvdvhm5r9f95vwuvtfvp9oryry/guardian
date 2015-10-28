@@ -102,8 +102,7 @@ public class PaintingEntity extends DecorationEntity {
 
     @Override
     public void setPositionAndAngles(double d, double e, double f, float g, float h) {
-        BlockPos blockPos = this.pos.add(d - this.x, e - this.y, f - this.z);
-        this.setPosition(blockPos.getX(), blockPos.getY(), blockPos.getZ());
+        this.setPosition(d, e, f);
     }
 
     @Environment(EnvType.CLIENT)

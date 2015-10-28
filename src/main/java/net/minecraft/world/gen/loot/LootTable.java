@@ -9,12 +9,14 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonSerializationContext;
 import com.google.gson.JsonSerializer;
 import java.lang.reflect.Type;
-import java.util.Collection;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -27,7 +29,7 @@ public class LootTable {
         this.pools = lootPools;
     }
 
-    public Collection<ItemStack> getRandomItems(Random random, float f, LootContext lootContext) {
+    public List<ItemStack> getRandomItems(Random random, float f, LootContext lootContext) {
         List<ItemStack> list = Lists.newArrayList();
         if (lootContext.addVisitedLootTable(this)) {
             for (LootPool lootPool : this.pools) {
@@ -43,22 +45,74 @@ public class LootTable {
     }
 
     public void fill(Inventory inventory, Random random, float f, LootContext lootContext) {
-        for (ItemStack itemStack : this.getRandomItems(random, f, lootContext)) {
-            if (itemStack == null) {
-                inventory.setItem(random.nextInt(inventory.getSize()), null);
-            } else if (itemStack.getMaxSize() >= itemStack.size) {
-                inventory.setItem(random.nextInt(inventory.getSize()), itemStack);
-            } else {
-                int i = itemStack.size;
+        List<ItemStack> list = this.getRandomItems(random, f, lootContext);
+        List<Integer> list2 = this.getSlotCount(inventory, random);
+        this.shuffleItems(list, list2.size(), random);
 
-                while (i > 0) {
-                    ItemStack itemStack2 = itemStack.copy();
-                    itemStack2.size = Math.min(itemStack.getMaxSize(), i);
-                    i -= itemStack2.size;
-                    inventory.setItem(random.nextInt(inventory.getSize()), itemStack2);
-                }
+        for (ItemStack itemStack : list) {
+            if (list2.isEmpty()) {
+                LOGGER.warn("Tried to over-fill a container");
+                return;
+            }
+
+            if (itemStack == null) {
+                inventory.setItem(list2.remove(list2.size() - 1), null);
+            } else {
+                inventory.setItem(list2.remove(list2.size() - 1), itemStack);
             }
         }
+    }
+
+    private void shuffleItems(List<ItemStack> list, int i, Random random) {
+        List<ItemStack> list2 = Lists.newArrayList();
+        Iterator<ItemStack> iterator = list.iterator();
+
+        while (iterator.hasNext()) {
+            ItemStack itemStack = iterator.next();
+            if (itemStack.size <= 0) {
+                iterator.remove();
+            } else if (itemStack.size > 1) {
+                list2.add(itemStack);
+                iterator.remove();
+            }
+        }
+
+        i -= list.size();
+
+        while (i > 0 && list2.size() > 0) {
+            ItemStack itemStack2 = list2.remove(MathHelper.nextInt(random, 0, list2.size() - 1));
+            int j = MathHelper.nextInt(random, 1, itemStack2.size / 2);
+            itemStack2.size -= j;
+            ItemStack itemStack3 = itemStack2.copy();
+            itemStack3.size = j;
+            if (itemStack2.size > 1 && random.nextBoolean()) {
+                list2.add(itemStack2);
+            } else {
+                list.add(itemStack2);
+            }
+
+            if (itemStack3.size > 1 && random.nextBoolean()) {
+                list2.add(itemStack3);
+            } else {
+                list.add(itemStack3);
+            }
+        }
+
+        list.addAll(list2);
+        Collections.shuffle(list, random);
+    }
+
+    private List<Integer> getSlotCount(Inventory inventory, Random random) {
+        List<Integer> list = Lists.newArrayList();
+
+        for (int i = 0; i < inventory.getSize(); i++) {
+            if (inventory.getItem(i) == null) {
+                list.add(i);
+            }
+        }
+
+        Collections.shuffle(list, random);
+        return list;
     }
 
     public static class Serializer implements JsonDeserializer<LootTable>, JsonSerializer<LootTable> {

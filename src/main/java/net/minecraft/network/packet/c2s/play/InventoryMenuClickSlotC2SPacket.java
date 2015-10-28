@@ -3,6 +3,7 @@ package net.minecraft.network.packet.c2s.play;
 import java.io.IOException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.packet.Packet;
@@ -14,19 +15,19 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
     private int clickData;
     private short interactionId;
     private ItemStack item;
-    private int action;
+    private ActionType action;
 
     public InventoryMenuClickSlotC2SPacket() {
     }
 
     @Environment(EnvType.CLIENT)
-    public InventoryMenuClickSlotC2SPacket(int i, int j, int k, int l, ItemStack itemStack, short s) {
+    public InventoryMenuClickSlotC2SPacket(int i, int j, int k, ActionType actionType, ItemStack itemStack, short s) {
         this.menuId = i;
         this.slot = j;
         this.clickData = k;
         this.item = itemStack != null ? itemStack.copy() : null;
         this.interactionId = s;
-        this.action = l;
+        this.action = actionType;
     }
 
     public void handle(ServerPlayPacketHandler serverPlayPacketHandler) {
@@ -39,7 +40,7 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
         this.slot = packetByteBuf.readShort();
         this.clickData = packetByteBuf.readByte();
         this.interactionId = packetByteBuf.readShort();
-        this.action = packetByteBuf.readByte();
+        this.action = packetByteBuf.readEnum(ActionType.class);
         this.item = packetByteBuf.readItem();
     }
 
@@ -49,7 +50,7 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
         packetByteBuf.writeShort(this.slot);
         packetByteBuf.writeByte(this.clickData);
         packetByteBuf.writeShort(this.interactionId);
-        packetByteBuf.writeByte(this.action);
+        packetByteBuf.writeEnum(this.action);
         packetByteBuf.writeItem(this.item);
     }
 
@@ -73,7 +74,7 @@ public class InventoryMenuClickSlotC2SPacket implements Packet<ServerPlayPacketH
         return this.item;
     }
 
-    public int getAction() {
+    public ActionType getAction() {
         return this.action;
     }
 }

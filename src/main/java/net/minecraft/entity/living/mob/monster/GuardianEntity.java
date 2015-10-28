@@ -512,7 +512,6 @@ public class GuardianEntity extends MonsterEntity {
                         DamageSource.mob(this.guardianEntity), (float)this.guardianEntity.getAttribute(EntityAttributes.ATTACK_DAMAGE).get()
                     );
                     this.guardianEntity.setAttackTarget(null);
-                } else if (this.attackChargeTicks >= 60 && this.attackChargeTicks % 20 == 0) {
                 }
 
                 super.tick();

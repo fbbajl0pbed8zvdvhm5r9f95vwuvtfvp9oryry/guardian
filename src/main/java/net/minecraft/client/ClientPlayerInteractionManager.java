@@ -16,6 +16,7 @@ import net.minecraft.client.world.ClientWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.menu.ActionType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
@@ -397,10 +398,10 @@ public class ClientPlayerInteractionManager {
         return this.gameMode == WorldSettings.GameMode.SPECTATOR ? InteractionResult.PASS : entity.interactAt(playerEntity, vec3d, itemStack, interactionHand);
     }
 
-    public ItemStack clickSlot(int i, int j, int k, int l, PlayerEntity playerEntity) {
+    public ItemStack clickSlot(int i, int j, int k, ActionType actionType, PlayerEntity playerEntity) {
         short s = playerEntity.menu.nextInteractionId(playerEntity.inventory);
-        ItemStack itemStack = playerEntity.menu.onClickSlot(j, k, l, playerEntity);
-        this.networkHandler.sendPacket(new InventoryMenuClickSlotC2SPacket(i, j, k, l, itemStack, s));
+        ItemStack itemStack = playerEntity.menu.onClickSlot(j, k, actionType, playerEntity);
+        this.networkHandler.sendPacket(new InventoryMenuClickSlotC2SPacket(i, j, k, actionType, itemStack, s));
         return itemStack;
     }
 

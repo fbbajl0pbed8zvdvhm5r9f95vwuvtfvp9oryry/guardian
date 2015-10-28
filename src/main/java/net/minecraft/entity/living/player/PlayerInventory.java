@@ -7,6 +7,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -334,22 +335,7 @@ public class PlayerInventory implements Inventory {
             i -= itemStacks3.length;
         }
 
-        if (itemStacks == null || itemStacks[i] == null) {
-            return null;
-        }
-
-        if (itemStacks[i].size <= j) {
-            ItemStack itemStack = itemStacks[i];
-            itemStacks[i] = null;
-            return itemStack;
-        }
-
-        ItemStack itemStack2 = itemStacks[i].split(j);
-        if (itemStacks[i].size == 0) {
-            itemStacks[i] = null;
-        }
-
-        return itemStack2;
+        return itemStacks != null && itemStacks[i] != null ? InventoryHelper.split(itemStacks, i, j) : null;
     }
 
     public void removeItem(ItemStack itemStack) {

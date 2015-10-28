@@ -2,6 +2,7 @@ package net.minecraft.world.village.trade;
 
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.LiteralText;
 import net.minecraft.text.Text;
@@ -31,36 +32,16 @@ public class TraderInventory implements Inventory {
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (this.items[i] != null) {
-            if (i == 2) {
-                ItemStack itemStack = this.items[i];
-                this.items[i] = null;
-                return itemStack;
-            }
-
-            if (this.items[i].size <= j) {
-                ItemStack itemStack2 = this.items[i];
-                this.items[i] = null;
-                if (this.isInputSlot(i)) {
-                    this.updateOffer();
-                }
-
-                return itemStack2;
-            } else {
-                ItemStack itemStack3 = this.items[i].split(j);
-                if (this.items[i].size == 0) {
-                    this.items[i] = null;
-                }
-
-                if (this.isInputSlot(i)) {
-                    this.updateOffer();
-                }
-
-                return itemStack3;
-            }
-        } else {
-            return null;
+        if (i == 2 && this.items[i] != null) {
+            return InventoryHelper.split(this.items, i, this.items[i].size);
         }
+
+        ItemStack itemStack = InventoryHelper.split(this.items, i, j);
+        if (itemStack != null && this.isInputSlot(i)) {
+            this.updateOffer();
+        }
+
+        return itemStack;
     }
 
     private boolean isInputSlot(int i) {
@@ -69,13 +50,7 @@ public class TraderInventory implements Inventory {
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        if (this.items[i] != null) {
-            ItemStack itemStack = this.items[i];
-            this.items[i] = null;
-            return itemStack;
-        } else {
-            return null;
-        }
+        return InventoryHelper.remove(this.items, i);
     }
 
     @Override

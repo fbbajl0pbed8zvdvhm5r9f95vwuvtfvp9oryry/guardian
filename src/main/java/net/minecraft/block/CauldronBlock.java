@@ -87,10 +87,6 @@ public class CauldronBlock extends Block {
         float g,
         float h
     ) {
-        if (world.isClient) {
-            return true;
-        }
-
         if (itemStack == null) {
             return true;
         }
@@ -98,7 +94,7 @@ public class CauldronBlock extends Block {
         int i = blockState.get(LEVEL);
         Item item = itemStack.getItem();
         if (item == Items.WATER_BUCKET) {
-            if (i < 3) {
+            if (i < 3 && !world.isClient) {
                 if (!playerEntity.abilities.creativeMode) {
                     playerEntity.setItemInHand(interactionHand, new ItemStack(Items.BUCKET));
                 }
@@ -108,8 +104,24 @@ public class CauldronBlock extends Block {
             }
 
             return true;
+        } else if (item == Items.BUCKET) {
+            if (i == 3 && !world.isClient) {
+                if (!playerEntity.abilities.creativeMode) {
+                    itemStack.size--;
+                    if (itemStack.size == 0) {
+                        playerEntity.setItemInHand(interactionHand, new ItemStack(Items.WATER_BUCKET));
+                    } else if (!playerEntity.inventory.addItem(new ItemStack(Items.WATER_BUCKET))) {
+                        playerEntity.dropItem(new ItemStack(Items.WATER_BUCKET), false);
+                    }
+                }
+
+                playerEntity.incrementStat(Stats.CAULDRONS_USED);
+                this.setLevel(world, blockPos, blockState, 0);
+            }
+
+            return true;
         } else if (item == Items.GLASS_BOTTLE) {
-            if (i > 0) {
+            if (i > 0 && !world.isClient) {
                 if (!playerEntity.abilities.creativeMode) {
                     ItemStack itemStack2 = PotionItem.setPotion(new ItemStack(Items.POTION), Potions.WATER);
                     playerEntity.incrementStat(Stats.CAULDRONS_USED);
@@ -129,7 +141,7 @@ public class CauldronBlock extends Block {
         } else {
             if (i > 0 && item instanceof ArmorItem) {
                 ArmorItem armorItem = (ArmorItem)item;
-                if (armorItem.getTier() == ArmorItem.Tier.CLOTH && armorItem.hasColor(itemStack)) {
+                if (armorItem.getTier() == ArmorItem.Tier.CLOTH && armorItem.hasColor(itemStack) && !world.isClient) {
                     armorItem.removeColor(itemStack);
                     this.setLevel(world, blockPos, blockState, i - 1);
                     playerEntity.incrementStat(Stats.ARMOR_CLEANED);
@@ -137,25 +149,27 @@ public class CauldronBlock extends Block {
                 }
             }
 
-            if (i > 0 && item instanceof BannerItem && BannerBlockEntity.getPatternCount(itemStack) > 0) {
-                ItemStack itemStack3 = itemStack.copy();
-                itemStack3.size = 1;
-                BannerBlockEntity.removeLastPattern(itemStack3);
-                playerEntity.incrementStat(Stats.BANNER_CLEANED);
-                if (!playerEntity.abilities.creativeMode) {
-                    itemStack.size--;
-                }
+            if (i > 0 && item instanceof BannerItem) {
+                if (BannerBlockEntity.getPatternCount(itemStack) > 0 && !world.isClient) {
+                    ItemStack itemStack3 = itemStack.copy();
+                    itemStack3.size = 1;
+                    BannerBlockEntity.removeLastPattern(itemStack3);
+                    playerEntity.incrementStat(Stats.BANNER_CLEANED);
+                    if (!playerEntity.abilities.creativeMode) {
+                        itemStack.size--;
+                    }
 
-                if (itemStack.size == 0) {
-                    playerEntity.setItemInHand(interactionHand, itemStack3);
-                } else if (!playerEntity.inventory.addItem(itemStack3)) {
-                    playerEntity.dropItem(itemStack3, false);
-                } else if (playerEntity instanceof ServerPlayerEntity) {
-                    ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
-                }
+                    if (itemStack.size == 0) {
+                        playerEntity.setItemInHand(interactionHand, itemStack3);
+                    } else if (!playerEntity.inventory.addItem(itemStack3)) {
+                        playerEntity.dropItem(itemStack3, false);
+                    } else if (playerEntity instanceof ServerPlayerEntity) {
+                        ((ServerPlayerEntity)playerEntity).setMenu(playerEntity.playerMenu);
+                    }
 
-                if (!playerEntity.abilities.creativeMode) {
-                    this.setLevel(world, blockPos, blockState, i - 1);
+                    if (!playerEntity.abilities.creativeMode) {
+                        this.setLevel(world, blockPos, blockState, i - 1);
+                    }
                 }
 
                 return true;

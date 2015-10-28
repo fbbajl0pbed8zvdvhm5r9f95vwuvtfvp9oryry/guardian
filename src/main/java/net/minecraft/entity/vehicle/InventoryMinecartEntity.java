@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.inventory.InventoryHelper;
 import net.minecraft.inventory.InventoryLock;
 import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
@@ -49,22 +50,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     @Override
     public ItemStack removeItem(int i, int j) {
         this.generateInventoryLoot();
-        if (this.items[i] != null) {
-            if (this.items[i].size <= j) {
-                ItemStack itemStack = this.items[i];
-                this.items[i] = null;
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = this.items[i].split(j);
-            if (this.items[i].size == 0) {
-                this.items[i] = null;
-            }
-
-            return itemStack2;
-        } else {
-            return null;
-        }
+        return InventoryHelper.split(this.items, i, j);
     }
 
     @Override

@@ -10,7 +10,7 @@ public class MendingEnchantment extends Enchantment {
 
     @Override
     public int getMinXpRequirement(int i) {
-        return i * 40;
+        return i * 25;
     }
 
     @Override

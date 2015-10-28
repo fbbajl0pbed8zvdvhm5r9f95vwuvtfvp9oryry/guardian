@@ -34,7 +34,7 @@ public class GoldenAppleItem extends FoodItem {
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 6000, 0));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 3));
             } else {
-                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 0));
+                playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
                 playerEntity.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 2400, 0));
             }
         }

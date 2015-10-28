@@ -29,7 +29,14 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandl
             this.duration = statusEffectInstance.getDuration();
         }
 
-        this.flags = (byte)(statusEffectInstance.hasParticles() ? 1 : 0);
+        this.flags = 0;
+        if (statusEffectInstance.isAmbient()) {
+            this.flags = (byte)(this.flags | 1);
+        }
+
+        if (statusEffectInstance.hasParticles()) {
+            this.flags = (byte)(this.flags | 2);
+        }
     }
 
     @Override
@@ -81,7 +88,12 @@ public class EntityStatusEffectS2CPacket implements Packet<ClientPlayPacketHandl
 
     @Environment(EnvType.CLIENT)
     public boolean getParticles() {
-        return this.flags != 0;
+        return (this.flags & 2) == 2;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean getAmbient() {
+        return (this.flags & 1) == 1;
     }
 }
 

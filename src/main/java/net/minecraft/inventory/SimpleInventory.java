@@ -48,24 +48,12 @@ public class SimpleInventory implements Inventory {
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        if (this.items[i] != null) {
-            if (this.items[i].size <= j) {
-                ItemStack itemStack = this.items[i];
-                this.items[i] = null;
-                this.markDirty();
-                return itemStack;
-            }
-
-            ItemStack itemStack2 = this.items[i].split(j);
-            if (this.items[i].size == 0) {
-                this.items[i] = null;
-            }
-
+        ItemStack itemStack = InventoryHelper.split(this.items, i, j);
+        if (itemStack != null) {
             this.markDirty();
-            return itemStack2;
-        } else {
-            return null;
         }
+
+        return itemStack;
     }
 
     public ItemStack addItem(ItemStack itemStack) {

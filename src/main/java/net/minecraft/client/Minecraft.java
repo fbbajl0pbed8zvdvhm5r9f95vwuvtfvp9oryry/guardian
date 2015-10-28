@@ -113,6 +113,7 @@ import net.minecraft.client.sound.system.SoundManager;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.client.world.color.FoliageColorReloader;
 import net.minecraft.client.world.color.GrassColorReloader;
+import net.minecraft.entity.EnderCrystalEntity;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.ItemFrameEntity;
@@ -492,7 +493,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w43c");
+        Display.setTitle("Minecraft 15w44a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -1827,7 +1828,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(82, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(83, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2026,6 +2027,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
                     itemStack = new ItemStack(Items.BOAT);
                 } else if (this.crosshairTarget.entity instanceof ArmorStandEntity) {
                     itemStack = new ItemStack(Items.ARMOR_STAND);
+                } else if (this.crosshairTarget.entity instanceof EnderCrystalEntity) {
+                    itemStack = new ItemStack(Items.END_CRYSTAL);
                 } else {
                     String string = Entities.getKey(this.crosshairTarget.entity);
                     if (!Entities.SPAWN_EGG_DATA.containsKey(string)) {
@@ -2542,7 +2545,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w43c");
+        map.put("X-Minecraft-Version", "15w44a");
         return map;
     }
 

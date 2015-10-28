@@ -53,7 +53,7 @@ public class EntityAttributes {
         return nbtCompound;
     }
 
-    private static NbtCompound toNbt(AttributeModifier attributeModifier) {
+    public static NbtCompound toNbt(AttributeModifier attributeModifier) {
         NbtCompound nbtCompound = new NbtCompound();
         nbtCompound.putString("Name", attributeModifier.getName());
         nbtCompound.putDouble("Amount", attributeModifier.get());
