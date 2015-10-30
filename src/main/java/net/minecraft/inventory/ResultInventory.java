@@ -36,12 +36,12 @@ public class ResultInventory implements Inventory {
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        return InventoryHelper.remove(this.items, i);
+        return InventoryHelper.remove(this.items, 0);
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        return InventoryHelper.remove(this.items, i);
+        return InventoryHelper.remove(this.items, 0);
     }
 
     @Override

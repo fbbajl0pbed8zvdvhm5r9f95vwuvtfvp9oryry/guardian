@@ -21,8 +21,6 @@ public class PlayerInfo {
     private WorldSettings.GameMode gameMode;
     private int ping;
     private boolean waitingForTextures = false;
-    private Identifier skinTexture;
-    private Identifier capeTexture;
     private String modelType;
     private Text displayName;
     private int lastHealth = 0;
@@ -30,6 +28,7 @@ public class PlayerInfo {
     private long lastHealthUpdateTime = 0L;
     private long lastHealthAnimationTime = 0L;
     private long renderVisibility = 0L;
+    private Identifier[] f_9334565 = new Identifier[MinecraftProfileTexture.PROFILE_TEXTURE_COUNT];
 
     public PlayerInfo(GameProfile gameProfile) {
         this.profile = gameProfile;
@@ -63,7 +62,7 @@ public class PlayerInfo {
     }
 
     public boolean hasSkinTexture() {
-        return this.skinTexture != null;
+        return this.f_9334565[Type.SKIN.ordinal()] != null;
     }
 
     public String getModelType() {
@@ -71,19 +70,27 @@ public class PlayerInfo {
     }
 
     public Identifier getSkinTexture() {
-        if (this.skinTexture == null) {
+        if (this.f_9334565[Type.SKIN.ordinal()] == null) {
             this.registerTextures();
         }
 
-        return (Identifier)Objects.firstNonNull(this.skinTexture, DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
+        return (Identifier)Objects.firstNonNull(this.f_9334565[Type.SKIN.ordinal()], DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
     }
 
     public Identifier getCapeTexture() {
-        if (this.capeTexture == null) {
+        if (this.f_9334565[Type.CAPE.ordinal()] == null) {
             this.registerTextures();
         }
 
-        return this.capeTexture;
+        return this.f_9334565[Type.CAPE.ordinal()];
+    }
+
+    public Identifier getElytraTexture() {
+        if (this.f_9334565[Type.ELYTRA.ordinal()] == null) {
+            this.registerTextures();
+        }
+
+        return this.f_9334565[Type.ELYTRA.ordinal()];
     }
 
     public Team getTeam() {
@@ -99,14 +106,17 @@ public class PlayerInfo {
                     public void textureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture) {
                         switch (type) {
                             case SKIN:
-                                PlayerInfo.this.skinTexture = identifier;
+                                PlayerInfo.this.f_9334565[Type.SKIN.ordinal()] = identifier;
                                 PlayerInfo.this.modelType = minecraftProfileTexture.getMetadata("model");
                                 if (PlayerInfo.this.modelType == null) {
                                     PlayerInfo.this.modelType = "default";
                                 }
                                 break;
                             case CAPE:
-                                PlayerInfo.this.capeTexture = identifier;
+                                PlayerInfo.this.f_9334565[Type.CAPE.ordinal()] = identifier;
+                                break;
+                            case ELYTRA:
+                                PlayerInfo.this.f_9334565[Type.ELYTRA.ordinal()] = identifier;
                         }
                     }
                 }, true);

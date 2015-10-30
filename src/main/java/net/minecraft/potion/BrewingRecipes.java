@@ -72,7 +72,7 @@ public class BrewingRecipes {
     }
 
     protected static boolean hasPotionRecipe(ItemStack itemStack, ItemStack itemStack2) {
-        Potion potion = PotionItem.getPotion(itemStack);
+        Potion potion = PotionUtils.getPotion(itemStack);
         int i = 0;
 
         for (int j = POTION_RECIPES.size(); i < j; i++) {
@@ -87,14 +87,14 @@ public class BrewingRecipes {
 
     public static ItemStack applyIngredient(ItemStack itemStack, ItemStack itemStack2) {
         if (itemStack2 != null) {
-            Potion potion = PotionItem.getPotion(itemStack2);
+            Potion potion = PotionUtils.getPotion(itemStack2);
             Item item = itemStack2.getItem();
             int i = 0;
 
             for (int j = BOTTLE_RECIPES.size(); i < j; i++) {
                 BrewingRecipes.Recipe<Item> recipe = BOTTLE_RECIPES.get(i);
                 if (recipe.bottle == item && recipe.ingredient.apply(itemStack)) {
-                    return PotionItem.setPotion(new ItemStack(recipe.result), potion);
+                    return PotionUtils.setPotion(new ItemStack(recipe.result), potion);
                 }
             }
 
@@ -103,7 +103,7 @@ public class BrewingRecipes {
             for (int l = POTION_RECIPES.size(); i < l; i++) {
                 BrewingRecipes.Recipe<Potion> recipe2 = POTION_RECIPES.get(i);
                 if (recipe2.bottle == potion && recipe2.ingredient.apply(itemStack)) {
-                    return PotionItem.setPotion(new ItemStack(item), recipe2.result);
+                    return PotionUtils.setPotion(new ItemStack(item), recipe2.result);
                 }
             }
         }

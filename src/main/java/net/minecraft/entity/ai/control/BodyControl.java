@@ -22,7 +22,7 @@ public class BodyControl {
             this.lastHeadYaw = this.entity.headYaw;
             this.activeTicks = 0;
         } else {
-            if (!(this.entity.getControllingPassenger() instanceof MobEntity)) {
+            if (this.entity.getPassengers().isEmpty() || !(this.entity.getPassengers().get(0) instanceof MobEntity)) {
                 float f = 75.0F;
                 if (Math.abs(this.entity.headYaw - this.lastHeadYaw) > 15.0F) {
                     this.activeTicks = 0;

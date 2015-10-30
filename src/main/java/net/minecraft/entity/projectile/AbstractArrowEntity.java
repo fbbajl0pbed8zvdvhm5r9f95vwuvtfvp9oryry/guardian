@@ -21,7 +21,6 @@ import net.minecraft.entity.living.mob.monster.EndermanEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameEventS2CPacket;
 import net.minecraft.resource.Identifier;
@@ -34,7 +33,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
-public class AbstractArrowEntity extends Entity implements Dispensable {
+public abstract class AbstractArrowEntity extends Entity implements Dispensable {
     private static final Predicate<Entity> TARGETS = Predicates.and(EntityFilter.NOT_SPECTATOR, EntityFilter.ALIVE, new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return entity.hasCollision();
@@ -454,9 +453,7 @@ public class AbstractArrowEntity extends Entity implements Dispensable {
         }
     }
 
-    protected ItemStack asItemStack() {
-        return new ItemStack(Items.ARROW);
-    }
+    protected abstract ItemStack asItemStack();
 
     @Override
     protected boolean makesSteps() {

@@ -14,6 +14,7 @@ import java.util.List;
 import java.util.Random;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.JsonUtils;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 import net.minecraft.world.gen.loot.conditions.LootItemConditions;
 import net.minecraft.world.gen.loot.entries.LootPoolEntry;
@@ -23,30 +24,37 @@ public class LootPool {
     private final LootPoolEntry[] entryContainers;
     private final LootItemCondition[] conditions;
     private final RandomNumberBounds rools;
+    private final RandomNumberBounds bonusRolls;
 
-    public LootPool(LootPoolEntry[] lootPoolEntrys, LootItemCondition[] lootItemConditions, RandomNumberBounds randomNumberBounds) {
+    public LootPool(
+        LootPoolEntry[] lootPoolEntrys, LootItemCondition[] lootItemConditions, RandomNumberBounds randomNumberBounds, RandomNumberBounds randomNumberBounds2
+    ) {
         this.entryContainers = lootPoolEntrys;
         this.conditions = lootItemConditions;
         this.rools = randomNumberBounds;
+        this.bonusRolls = randomNumberBounds2;
     }
 
-    protected void addRandomItem(Collection<ItemStack> collection, Random random, float f, LootContext lootContext) {
+    protected void addRandomItem(Collection<ItemStack> collection, Random random, LootContext lootContext) {
         List<LootPoolEntry> list = Lists.newArrayList();
         int i = 0;
 
         for (LootPoolEntry lootPoolEntry : this.entryContainers) {
             if (LootItemConditions.test(lootPoolEntry.conditions, random, lootContext)) {
-                list.add(lootPoolEntry);
-                i += lootPoolEntry.getWeight(f);
+                int l = lootPoolEntry.getWeight(lootContext.getLuck());
+                if (l > 0) {
+                    list.add(lootPoolEntry);
+                    i += l;
+                }
             }
         }
 
         if (i != 0 && !list.isEmpty()) {
-            int l = random.nextInt(i);
+            int m = random.nextInt(i);
 
             for (LootPoolEntry lootPoolEntry2 : list) {
-                l -= lootPoolEntry2.getWeight(f);
-                if (l < 0) {
+                m -= lootPoolEntry2.getWeight(lootContext.getLuck());
+                if (m < 0) {
                     lootPoolEntry2.addItems(collection, random, lootContext);
                     return;
                 }
@@ -54,12 +62,12 @@ public class LootPool {
         }
     }
 
-    public void addRandomItems(Collection<ItemStack> collection, Random random, float f, LootContext lootContext) {
+    public void addRandomItems(Collection<ItemStack> collection, Random random, LootContext lootContext) {
         if (LootItemConditions.test(this.conditions, random, lootContext)) {
-            int i = this.rools.getInt(random);
+            int i = this.rools.getInt(random) + MathHelper.floor(this.bonusRolls.getFloat(random) * lootContext.getLuck());
 
             for (int j = 0; j < i; j++) {
-                this.addRandomItem(collection, random, f, lootContext);
+                this.addRandomItem(collection, random, lootContext);
             }
         }
     }
@@ -72,13 +80,20 @@ public class LootPool {
                 jsonObject, "conditions", new LootItemCondition[0], jsonDeserializationContext, LootItemCondition[].class
             );
             RandomNumberBounds randomNumberBounds = JsonUtils.deserialize(jsonObject, "rolls", jsonDeserializationContext, RandomNumberBounds.class);
-            return new LootPool(lootPoolEntrys, lootItemConditions, randomNumberBounds);
+            RandomNumberBounds randomNumberBounds2 = JsonUtils.deserializeOrDefault(
+                jsonObject, "bonus_rolls", new RandomNumberBounds(0.0F, 0.0F), jsonDeserializationContext, RandomNumberBounds.class
+            );
+            return new LootPool(lootPoolEntrys, lootItemConditions, randomNumberBounds, randomNumberBounds2);
         }
 
         public JsonElement serialize(LootPool lootPool, Type type, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.add("entries", jsonSerializationContext.serialize(lootPool.entryContainers));
             jsonObject.add("rolls", jsonSerializationContext.serialize(lootPool.rools));
+            if (lootPool.bonusRolls.getMin() != 0.0F && lootPool.bonusRolls.getMax() != 0.0F) {
+                jsonObject.add("bonus_rolls", jsonSerializationContext.serialize(lootPool.bonusRolls));
+            }
+
             if (!ArrayUtils.isEmpty(lootPool.conditions)) {
                 jsonObject.add("conditions", jsonSerializationContext.serialize(lootPool.conditions));
             }

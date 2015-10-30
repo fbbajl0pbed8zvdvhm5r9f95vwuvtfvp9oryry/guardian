@@ -18,8 +18,8 @@ public class ItemLootEntry extends LootPoolEntry {
     protected final Item item;
     protected final LootItemFunction[] functions;
 
-    public ItemLootEntry(Item item, int i, float f, LootItemFunction[] lootItemFunctions, LootItemCondition[] lootItemConditions) {
-        super(i, f, lootItemConditions);
+    public ItemLootEntry(Item item, int i, int j, LootItemFunction[] lootItemFunctions, LootItemCondition[] lootItemConditions) {
+        super(i, j, lootItemConditions);
         this.item = item;
         this.functions = lootItemFunctions;
     }
@@ -67,7 +67,7 @@ public class ItemLootEntry extends LootPoolEntry {
     }
 
     public static ItemLootEntry deserialize(
-        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, float f, LootItemCondition[] lootItemConditions
+        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, int j, LootItemCondition[] lootItemConditions
     ) {
         Item item = JsonUtils.getItem(jsonObject, "name");
         LootItemFunction[] lootItemFunctions;
@@ -77,7 +77,7 @@ public class ItemLootEntry extends LootPoolEntry {
             lootItemFunctions = new LootItemFunction[0];
         }
 
-        return new ItemLootEntry(item, i, f, lootItemFunctions, lootItemConditions);
+        return new ItemLootEntry(item, i, j, lootItemFunctions, lootItemConditions);
     }
 }
 

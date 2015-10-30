@@ -47,7 +47,6 @@ import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.AddEntityS2CPacket;
 import net.minecraft.network.packet.s2c.play.AddExperienceOrbS2CPacket;
@@ -66,6 +65,7 @@ import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -448,13 +448,8 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof ArrowEntity) {
-            Entity entity3 = ((ArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 92, entity3 != null ? entity3.getNetworkId() : this.entity.getNetworkId());
-        }
-
-        if (this.entity instanceof AbstractArrowEntity) {
-            Entity entity4 = ((AbstractArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 60, entity4 != null ? entity4.getNetworkId() : this.entity.getNetworkId());
+            Entity entity3 = ((AbstractArrowEntity)this.entity).shooter;
+            return new AddEntityS2CPacket(this.entity, 60, entity3 != null ? entity3.getNetworkId() : this.entity.getNetworkId());
         }
 
         if (this.entity instanceof SnowballEntity) {
@@ -462,7 +457,7 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof PotionEntity) {
-            return new AddEntityS2CPacket(this.entity, 73, Potion.getId(PotionItem.getPotion(((PotionEntity)this.entity).getStatusEffect())));
+            return new AddEntityS2CPacket(this.entity, 73, Potion.getId(PotionUtils.getPotion(((PotionEntity)this.entity).getStatusEffect())));
         }
 
         if (this.entity instanceof ExperienceBottleEntity) {

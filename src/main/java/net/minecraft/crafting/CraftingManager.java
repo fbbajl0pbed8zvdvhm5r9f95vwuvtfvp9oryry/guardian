@@ -362,6 +362,7 @@ public class CraftingManager {
         this.registerShapeless(new ItemStack(Items.FIRE_CHARGE, 3), Items.GUNPOWDER, Items.BLAZE_POWDER, Items.COAL);
         this.registerShapeless(new ItemStack(Items.FIRE_CHARGE, 3), Items.GUNPOWDER, Items.BLAZE_POWDER, new ItemStack(Items.COAL, 1, 1));
         this.registerShaped(new ItemStack(Blocks.DAYLIGHT_DETECTOR), "GGG", "QQQ", "WWW", 'G', Blocks.GLASS, 'Q', Items.QUARTZ, 'W', Blocks.WOODEN_SLAB);
+        this.registerShaped(new ItemStack(Items.END_CRYSTAL), "GGG", "GEG", "GTG", 'G', Blocks.GLASS, 'E', Items.ENDER_EYE, 'T', Items.GHAST_TEAR);
         this.registerShaped(new ItemStack(Blocks.HOPPER), "I I", "ICI", " I ", 'I', Items.IRON_INGOT, 'C', Blocks.CHEST);
         this.registerShaped(
             new ItemStack(Items.ARMOR_STAND, 1),
@@ -373,6 +374,7 @@ public class CraftingManager {
             '_',
             new ItemStack(Blocks.STONE_SLAB, 1, StoneSlabBlock.Variant.STONE.getId())
         );
+        this.registerShaped(new ItemStack(Blocks.END_ROD, 4), "/", "#", '/', Items.BLAZE_ROD, '#', Items.CHORUS_FRUIT_POPPED);
         Collections.sort(this.recipes, new Comparator<Recipe>() {
             public int compare(Recipe recipe, Recipe recipe2) {
                 if (recipe instanceof ShapelessRecipe && recipe2 instanceof ShapedRecipe) {

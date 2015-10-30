@@ -299,6 +299,23 @@ public class StatusEffect {
         REGISTRY.register(23, new Identifier("saturation"), new InstantStatusEffect(false, 16262179).setKey("effect.saturation").setUsable());
         REGISTRY.register(24, new Identifier("glowing"), new StatusEffect(false, 9740385).setKey("effect.glowing").setIcon(4, 2));
         REGISTRY.register(25, new Identifier("levitation"), new StatusEffect(true, 13565951).setKey("effect.levitation").setIcon(3, 2));
+        REGISTRY.register(
+            26,
+            new Identifier("luck"),
+            new StatusEffect(true, 3381504)
+                .setKey("effect.luck")
+                .setIcon(5, 2)
+                .setUsable()
+                .addModifier(EntityAttributes.LUCK, "03C3C89D-7037-4B42-869F-B146BCB64D2E", 1.0, 0)
+        );
+        REGISTRY.register(
+            27,
+            new Identifier("unluck"),
+            new StatusEffect(true, 12624973)
+                .setKey("effect.unluck")
+                .setIcon(6, 2)
+                .addModifier(EntityAttributes.LUCK, "CC5AF142-2BD2-4215-B636-2605AED11727", -1.0, 0)
+        );
     }
 }
 

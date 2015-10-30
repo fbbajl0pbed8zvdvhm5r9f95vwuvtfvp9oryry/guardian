@@ -56,6 +56,7 @@ public class ChestMinecartEntity extends InventoryMinecartEntity {
 
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        this.generateInventoryLoot(playerEntity);
         return new ChestMenu(playerInventory, this, playerEntity);
     }
 }

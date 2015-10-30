@@ -13,6 +13,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -43,19 +44,19 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public ItemStack getItem(int i) {
-        this.generateInventoryLoot();
+        this.generateInventoryLoot(null);
         return this.items[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        this.generateInventoryLoot();
+        this.generateInventoryLoot(null);
         return InventoryHelper.split(this.items, i, j);
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        this.generateInventoryLoot();
+        this.generateInventoryLoot(null);
         if (this.items[i] != null) {
             ItemStack itemStack = this.items[i];
             this.items[i] = null;
@@ -67,7 +68,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
-        this.generateInventoryLoot();
+        this.generateInventoryLoot(null);
         this.items[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -181,8 +182,12 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
 
     @Override
     protected void applySlowdown() {
-        int i = 15 - InventoryMenu.getAnalogSignal(this);
-        float f = 0.98F + i * 0.001F;
+        float f = 0.98F;
+        if (this.lootTableId == null) {
+            int i = 15 - InventoryMenu.getAnalogSignal(this);
+            f += i * 0.001F;
+        }
+
         this.velocityX *= f;
         this.velocityY *= 0.0;
         this.velocityZ *= f;
@@ -216,7 +221,7 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
         return InventoryLock.NONE;
     }
 
-    public void generateInventoryLoot() {
+    public void generateInventoryLoot(PlayerEntity playerEntity) {
         if (this.lootTableId != null) {
             LootTable lootTable = this.world.getLootTables().get(this.lootTableId);
             this.lootTableId = null;
@@ -227,13 +232,18 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
                 random = new Random(this.lootSeed);
             }
 
-            lootTable.fill(this, random, 0.0F, new LootContext.Builder(this.world.getLootTables()).build());
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+            if (playerEntity != null) {
+                builder.setLuck(playerEntity.getLuck());
+            }
+
+            lootTable.fill(this, random, builder.build());
         }
     }
 
     @Override
     public void clear() {
-        this.generateInventoryLoot();
+        this.generateInventoryLoot(null);
 
         for (int i = 0; i < this.items.length; i++) {
             this.items[i] = null;

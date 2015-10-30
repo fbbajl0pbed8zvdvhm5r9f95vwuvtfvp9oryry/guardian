@@ -10,7 +10,7 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.Lighting;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
@@ -25,7 +25,7 @@ public class StuckArrowLayer implements EntityRenderLayer<LivingEntity> {
     public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
         int m = livingEntity.getStuckArrows();
         if (m > 0) {
-            Entity entity = new AbstractArrowEntity(livingEntity.world, livingEntity.x, livingEntity.y, livingEntity.z);
+            Entity entity = new ArrowEntity(livingEntity.world, livingEntity.x, livingEntity.y, livingEntity.z);
             Random random = new Random(livingEntity.getNetworkId());
             Lighting.turnOff();
 

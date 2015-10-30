@@ -46,7 +46,6 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.OcelotEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
-import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.EggEntity;
@@ -234,7 +233,7 @@ public class Entities {
         register(EggEntity.class, "ThrownEgg", 7);
         register(LeadKnotEntity.class, "LeashKnot", 8);
         register(PaintingEntity.class, "Painting", 9);
-        register(AbstractArrowEntity.class, "Arrow", 10);
+        register(ArrowEntity.class, "Arrow", 10);
         register(SnowballEntity.class, "Snowball", 11);
         register(FireballEntity.class, "Fireball", 12);
         register(SmallFireballEntity.class, "SmallFireball", 13);
@@ -247,7 +246,6 @@ public class Entities {
         register(PrimedTntEntity.class, "PrimedTnt", 20);
         register(FallingBlockEntity.class, "FallingSand", 21);
         register(FireworksEntity.class, "FireworksRocketEntity", 22);
-        register(ArrowEntity.class, "TippedArrow", 23);
         register(SpectralArrowEntity.class, "SpectralArrow", 24);
         register(ShulkerBulletEntity.class, "ShulkerBullet", 25);
         register(DragonFireballEntity.class, "DragonFireball", 26);

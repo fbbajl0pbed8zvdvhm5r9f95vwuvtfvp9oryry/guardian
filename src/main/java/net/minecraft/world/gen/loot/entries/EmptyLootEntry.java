@@ -10,8 +10,8 @@ import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 
 public class EmptyLootEntry extends LootPoolEntry {
-    public EmptyLootEntry(int i, float f, LootItemCondition[] lootItemConditions) {
-        super(i, f, lootItemConditions);
+    public EmptyLootEntry(int i, int j, LootItemCondition[] lootItemConditions) {
+        super(i, j, lootItemConditions);
     }
 
     @Override
@@ -23,9 +23,9 @@ public class EmptyLootEntry extends LootPoolEntry {
     }
 
     public static EmptyLootEntry deserialize(
-        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, float f, LootItemCondition[] lootItemConditions
+        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, int j, LootItemCondition[] lootItemConditions
     ) {
-        return new EmptyLootEntry(i, f, lootItemConditions);
+        return new EmptyLootEntry(i, j, lootItemConditions);
     }
 }
 

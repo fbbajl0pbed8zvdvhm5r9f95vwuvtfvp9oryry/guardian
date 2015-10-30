@@ -29,14 +29,15 @@ public class FaceBakery {
         boolean bl,
         boolean bl2
     ) {
-        int[] is = this.bakeVertices(
-            blockElementFace, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelRotation, blockElementRotation, bl, bl2
-        );
-        Direction direction2 = getFacing(is);
+        BlockElementTexture blockElementTexture = blockElementFace.textureCoords;
         if (bl) {
-            this.calculateTextureCoords(is, direction2, blockElementFace.textureCoords, textureAtlasSprite);
+            blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelRotation, textureAtlasSprite);
         }
 
+        int[] is = this.bakeVertices(
+            blockElementTexture, textureAtlasSprite, direction, this.getShape(vector3f, vector3f2), modelRotation, blockElementRotation, bl2
+        );
+        Direction direction2 = getFacing(is);
         if (blockElementRotation == null) {
             this.calculateWinding(is, direction2);
         }
@@ -44,20 +45,85 @@ public class FaceBakery {
         return new BakedQuad(is, blockElementFace.tintIndex, direction2, textureAtlasSprite);
     }
 
+    private BlockElementTexture applyFixup(
+        BlockElementTexture blockElementTexture, Direction direction, ModelRotation modelRotation, TextureAtlasSprite textureAtlasSprite
+    ) {
+        float f = blockElementTexture.getU(blockElementTexture.reverseIndex(0));
+        float g = blockElementTexture.getV(blockElementTexture.reverseIndex(0));
+        float h = blockElementTexture.getU(blockElementTexture.reverseIndex(2));
+        float i = blockElementTexture.getV(blockElementTexture.reverseIndex(2));
+        int j = 0;
+        Direction direction2 = modelRotation.clockwise(direction);
+        switch (modelRotation) {
+            case X0_Y0:
+            case X90_Y0:
+            case X180_Y0:
+            case X270_Y0:
+            default:
+                break;
+            case X0_Y90:
+            case X90_Y90:
+            case X180_Y90:
+            case X270_Y90:
+                j = 270;
+                if (direction2 == Direction.UP) {
+                    f = 16.0F - i;
+                    g = f;
+                    h = 16.0F - g;
+                    i = h;
+                } else if (direction2 == Direction.DOWN) {
+                    f = i;
+                    g = 16.0F - f;
+                    h = g;
+                    i = 16.0F - h;
+                }
+                break;
+            case X0_Y180:
+            case X90_Y180:
+            case X180_Y180:
+            case X270_Y180:
+                j = 180;
+                if (direction2 == Direction.UP || direction2 == Direction.DOWN) {
+                    f = 16.0F - h;
+                    g = 16.0F - i;
+                    h = 16.0F - f;
+                    i = 16.0F - g;
+                }
+                break;
+            case X0_Y270:
+            case X90_Y270:
+            case X180_Y270:
+            case X270_Y270:
+                j = 90;
+                if (direction2 == Direction.UP) {
+                    f = g;
+                    g = 16.0F - h;
+                    h = i;
+                    i = 16.0F - f;
+                } else if (direction2 == Direction.DOWN) {
+                    f = 16.0F - g;
+                    g = h;
+                    h = 16.0F - i;
+                    i = f;
+                }
+        }
+
+        return new BlockElementTexture(new float[]{f, g, h, i}, j);
+    }
+
     private int[] bakeVertices(
-        BlockElementFace blockElementFace,
+        BlockElementTexture blockElementTexture,
         TextureAtlasSprite textureAtlasSprite,
         Direction direction,
         float[] fs,
         ModelRotation modelRotation,
         BlockElementRotation blockElementRotation,
-        boolean bl,
-        boolean bl2
+        boolean bl
     ) {
         int[] is = new int[28];
 
         for (int i = 0; i < 4; i++) {
-            this.bakeVertex(is, i, direction, blockElementFace, fs, textureAtlasSprite, modelRotation, blockElementRotation, bl, bl2);
+            this.bakeVertex(is, i, direction, blockElementTexture, fs, textureAtlasSprite, modelRotation, blockElementRotation, bl);
         }
 
         return is;
@@ -101,21 +167,20 @@ public class FaceBakery {
         int[] is,
         int i,
         Direction direction,
-        BlockElementFace blockElementFace,
+        BlockElementTexture blockElementTexture,
         float[] fs,
         TextureAtlasSprite textureAtlasSprite,
         ModelRotation modelRotation,
         BlockElementRotation blockElementRotation,
-        boolean bl,
-        boolean bl2
+        boolean bl
     ) {
         Direction direction2 = modelRotation.clockwise(direction);
-        int j = bl2 ? this.getShadeValue(direction2) : -1;
+        int j = bl ? this.getShadeValue(direction2) : -1;
         BlockFace.Vertex vertex = BlockFace.byDirection(direction).getVertex(i);
         Vector3f vector3f = new Vector3f(fs[vertex.x], fs[vertex.y], fs[vertex.z]);
         this.applyElementRotation(vector3f, blockElementRotation);
-        int k = this.applyModelRotation(vector3f, direction, i, modelRotation, bl);
-        this.fillVertex(is, k, i, vector3f, j, textureAtlasSprite, blockElementFace.textureCoords);
+        int k = this.applyModelRotation(vector3f, direction, i, modelRotation);
+        this.fillVertex(is, k, i, vector3f, j, textureAtlasSprite, blockElementTexture);
     }
 
     private void fillVertex(int[] is, int i, int j, Vector3f vector3f, int k, TextureAtlasSprite textureAtlasSprite, BlockElementTexture blockElementTexture) {
@@ -162,7 +227,7 @@ public class FaceBakery {
         }
     }
 
-    public int applyModelRotation(Vector3f vector3f, Direction direction, int i, ModelRotation modelRotation, boolean bl) {
+    public int applyModelRotation(Vector3f vector3f, Direction direction, int i, ModelRotation modelRotation) {
         if (modelRotation == ModelRotation.X0_Y0) {
             return i;
         }
@@ -214,12 +279,6 @@ public class FaceBakery {
         }
 
         return direction == null ? Direction.UP : direction;
-    }
-
-    public void calculateTextureCoords(int[] is, Direction direction, BlockElementTexture blockElementTexture, TextureAtlasSprite textureAtlasSprite) {
-        for (int i = 0; i < 4; i++) {
-            this.calculateTextureCoords(i, is, direction, blockElementTexture, textureAtlasSprite);
-        }
     }
 
     private void calculateWinding(int[] is, Direction direction) {
@@ -286,56 +345,6 @@ public class FaceBakery {
                 }
             }
         }
-    }
-
-    private void calculateTextureCoords(int i, int[] is, Direction direction, BlockElementTexture blockElementTexture, TextureAtlasSprite textureAtlasSprite) {
-        int j = 7 * i;
-        float f = Float.intBitsToFloat(is[j]);
-        float g = Float.intBitsToFloat(is[j + 1]);
-        float h = Float.intBitsToFloat(is[j + 2]);
-        if (f < -0.1F || f >= 1.1F) {
-            f -= MathHelper.floor(f);
-        }
-
-        if (g < -0.1F || g >= 1.1F) {
-            g -= MathHelper.floor(g);
-        }
-
-        if (h < -0.1F || h >= 1.1F) {
-            h -= MathHelper.floor(h);
-        }
-
-        float k = 0.0F;
-        float l = 0.0F;
-        switch (direction) {
-            case DOWN:
-                k = f * 16.0F;
-                l = (1.0F - h) * 16.0F;
-                break;
-            case UP:
-                k = f * 16.0F;
-                l = h * 16.0F;
-                break;
-            case NORTH:
-                k = (1.0F - f) * 16.0F;
-                l = (1.0F - g) * 16.0F;
-                break;
-            case SOUTH:
-                k = f * 16.0F;
-                l = (1.0F - g) * 16.0F;
-                break;
-            case WEST:
-                k = h * 16.0F;
-                l = (1.0F - g) * 16.0F;
-                break;
-            case EAST:
-                k = (1.0F - h) * 16.0F;
-                l = (1.0F - g) * 16.0F;
-        }
-
-        int m = blockElementTexture.reverseIndex(i) * 7;
-        is[m + 4] = Float.floatToRawIntBits(textureAtlasSprite.getU(k));
-        is[m + 4 + 1] = Float.floatToRawIntBits(textureAtlasSprite.getV(l));
     }
 }
 

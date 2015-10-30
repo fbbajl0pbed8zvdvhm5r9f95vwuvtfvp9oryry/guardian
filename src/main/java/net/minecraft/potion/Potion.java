@@ -34,12 +34,12 @@ public class Potion {
     }
 
     public Potion(String string, StatusEffectInstance... statusEffectInstances) {
-        this.name = string == null ? null : "potion.effect." + string;
+        this.name = string;
         this.effects = ImmutableList.copyOf(statusEffectInstances);
     }
 
-    public String getName() {
-        return this.name == null ? "potion.effect." + REGISTRY.getKey(this).getPath() : this.name;
+    public String getName(String string) {
+        return this.name == null ? string + REGISTRY.getKey(this).getPath() : string + this.name;
     }
 
     public List<StatusEffectInstance> getEffects() {
@@ -47,6 +47,7 @@ public class Potion {
     }
 
     public static void init() {
+        register("empty", new Potion());
         register("water", new Potion());
         register("mundane", new Potion());
         register("thick", new Potion());
@@ -82,6 +83,7 @@ public class Potion {
         register("strong_strength", new Potion("strength", new StatusEffectInstance(StatusEffects.STRENGTH, 1800, 1)));
         register("weakness", new Potion(new StatusEffectInstance(StatusEffects.WEAKNESS, 1800)));
         register("long_weakness", new Potion("weakness", new StatusEffectInstance(StatusEffects.WEAKNESS, 4800)));
+        register("luck", new Potion("luck", new StatusEffectInstance(StatusEffects.LUCK, 6000)));
         REGISTRY.validate();
     }
 

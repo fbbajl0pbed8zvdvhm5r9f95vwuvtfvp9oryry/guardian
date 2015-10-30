@@ -17,6 +17,7 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
@@ -57,13 +58,13 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack getItem(int i) {
-        this.m_6119340();
+        this.m_6119340(null);
         return this.inventory[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        this.m_6119340();
+        this.m_6119340(null);
         ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
         if (itemStack != null) {
             this.markDirty();
@@ -74,13 +75,13 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        this.m_6119340();
+        this.m_6119340(null);
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
-        this.m_6119340();
+        this.m_6119340(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -155,7 +156,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         }
     }
 
-    public void m_6119340() {
+    public void m_6119340(PlayerEntity playerEntity) {
         if (this.f_0136042 != null) {
             LootTable lootTable = this.world.getLootTables().get(this.f_0136042);
             this.f_0136042 = null;
@@ -166,7 +167,12 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                 random = new Random(this.f_2837474);
             }
 
-            lootTable.fill(this, random, 0.0F, new LootContext.Builder(this.world.getLootTables()).build());
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+            if (playerEntity != null) {
+                builder.setLuck(playerEntity.getLuck());
+            }
+
+            lootTable.fill(this, random, builder.build());
         }
     }
 
@@ -384,6 +390,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        this.m_6119340(playerEntity);
         return new ChestMenu(playerInventory, this, playerEntity);
     }
 
@@ -403,7 +410,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public void clear() {
-        this.m_6119340();
+        this.m_6119340(null);
 
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;

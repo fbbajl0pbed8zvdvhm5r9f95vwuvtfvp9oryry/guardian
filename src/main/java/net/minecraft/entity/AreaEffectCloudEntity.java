@@ -13,9 +13,11 @@ import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
+import net.minecraft.potion.Potions;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
@@ -25,13 +27,14 @@ public class AreaEffectCloudEntity extends Entity {
     private static final DataAttribute<Integer> POTION = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> WAITING = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.BOOLEAN);
     private static final DataAttribute<Integer> PARTICLE_TYPE = SyncedData.registerSerializer(AreaEffectCloudEntity.class, DataSerializers.INTEGER);
+    private Potion potion = Potions.EMPTY;
     private final List<StatusEffectInstance> effects = Lists.newArrayList();
     private final Map<Entity, Integer> affectedEntities = Maps.newHashMap();
     private int duration = 600;
     private int waitTime = 20;
     private int reapplicationDelay = 20;
     private boolean colored;
-    private float durationOnUse;
+    private int durationOnUse;
     private float radiusOnUse;
     private float radiusPerTick;
     private LivingEntity owner;
@@ -72,10 +75,21 @@ public class AreaEffectCloudEntity extends Entity {
         return this.getSyncedData().get(RADIUS);
     }
 
+    public void setPotion(Potion potion) {
+        this.potion = potion;
+        if (!this.colored) {
+            if (potion == Potions.EMPTY && this.effects.isEmpty()) {
+                this.getSyncedData().set(POTION, 0);
+            } else {
+                this.getSyncedData().set(POTION, PotionUtils.getColor(PotionUtils.getPotionEffects(potion, this.effects)));
+            }
+        }
+    }
+
     public void addEffect(StatusEffectInstance statusEffectInstance) {
         this.effects.add(statusEffectInstance);
         if (!this.colored) {
-            this.getSyncedData().set(POTION, PotionItem.getColor(this.effects));
+            this.getSyncedData().set(POTION, PotionUtils.getColor(PotionUtils.getPotionEffects(this.potion, this.effects)));
         }
     }
 
@@ -200,12 +214,27 @@ public class AreaEffectCloudEntity extends Entity {
                     }
                 }
 
-                if (this.effects.isEmpty()) {
+                List<StatusEffectInstance> list = Lists.newArrayList();
+
+                for (StatusEffectInstance statusEffectInstance : this.potion.getEffects()) {
+                    list.add(
+                        new StatusEffectInstance(
+                            statusEffectInstance.getEffect(),
+                            statusEffectInstance.getDuration() / 4,
+                            statusEffectInstance.getAmplifier(),
+                            statusEffectInstance.isAmbient(),
+                            statusEffectInstance.hasParticles()
+                        )
+                    );
+                }
+
+                list.addAll(this.effects);
+                if (list.isEmpty()) {
                     this.affectedEntities.clear();
                 } else {
-                    List<LivingEntity> list = this.world.getEntitiesOfType(LivingEntity.class, this.getShape());
-                    if (!list.isEmpty()) {
-                        for (LivingEntity livingEntity : list) {
+                    List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, this.getShape());
+                    if (!list2.isEmpty()) {
+                        for (LivingEntity livingEntity : list2) {
                             if (!this.affectedEntities.containsKey(livingEntity)) {
                                 double d = livingEntity.x - this.x;
                                 double e = livingEntity.z - this.z;
@@ -213,12 +242,12 @@ public class AreaEffectCloudEntity extends Entity {
                                 if (z <= f * f) {
                                     this.affectedEntities.put(livingEntity, this.ticks + this.reapplicationDelay);
 
-                                    for (StatusEffectInstance statusEffectInstance : this.effects) {
-                                        if (statusEffectInstance.getEffect().isInstant()) {
-                                            statusEffectInstance.getEffect()
-                                                .affectHealth(this, this.getOwner(), livingEntity, statusEffectInstance.getAmplifier(), 0.5);
+                                    for (StatusEffectInstance statusEffectInstance2 : list) {
+                                        if (statusEffectInstance2.getEffect().isInstant()) {
+                                            statusEffectInstance2.getEffect()
+                                                .affectHealth(this, this.getOwner(), livingEntity, statusEffectInstance2.getAmplifier(), 0.5);
                                         } else {
-                                            livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
+                                            livingEntity.addStatusEffect(new StatusEffectInstance(statusEffectInstance2));
                                         }
                                     }
 
@@ -231,6 +260,14 @@ public class AreaEffectCloudEntity extends Entity {
 
                                         this.setRadius(f);
                                     }
+
+                                    if (this.durationOnUse != 0) {
+                                        this.duration = this.duration + this.durationOnUse;
+                                        if (this.duration <= 0) {
+                                            this.remove();
+                                            return;
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -240,12 +277,20 @@ public class AreaEffectCloudEntity extends Entity {
         }
     }
 
+    public float m_8566785() {
+        return this.radiusOnUse;
+    }
+
     public void setRadiusOnUse(float f) {
         this.radiusOnUse = f;
     }
 
     public void setRadiusPerTick(float f) {
         this.radiusPerTick = f;
+    }
+
+    public int m_6370943() {
+        return this.durationOnUse;
     }
 
     public void setWaitTime(int i) {
@@ -274,7 +319,7 @@ public class AreaEffectCloudEntity extends Entity {
         this.duration = nbtCompound.getInt("Duration");
         this.waitTime = nbtCompound.getInt("WaitTime");
         this.reapplicationDelay = nbtCompound.getInt("ReapplicationDelay");
-        this.durationOnUse = nbtCompound.getFloat("DurationOnUse");
+        this.durationOnUse = nbtCompound.getInt("DurationOnUse");
         this.radiusOnUse = nbtCompound.getFloat("RadiusOnUse");
         this.radiusPerTick = nbtCompound.getFloat("RadiusPerTick");
         this.setRadius(nbtCompound.getFloat("Radius"));
@@ -292,6 +337,10 @@ public class AreaEffectCloudEntity extends Entity {
 
         if (nbtCompound.contains("Color", 99)) {
             this.setColor(nbtCompound.getInt("Color"));
+        }
+
+        if (nbtCompound.contains("Potion", 8)) {
+            this.potion = PotionUtils.getPotion(nbtCompound);
         }
 
         if (nbtCompound.contains("Effects", 9)) {
@@ -313,7 +362,7 @@ public class AreaEffectCloudEntity extends Entity {
         nbtCompound.putInt("Duration", this.duration);
         nbtCompound.putInt("WaitTime", this.waitTime);
         nbtCompound.putInt("ReapplicationDelay", this.reapplicationDelay);
-        nbtCompound.putFloat("DurationOnUse", this.durationOnUse);
+        nbtCompound.putInt("DurationOnUse", this.durationOnUse);
         nbtCompound.putFloat("RadiusOnUse", this.radiusOnUse);
         nbtCompound.putFloat("RadiusPerTick", this.radiusPerTick);
         nbtCompound.putFloat("Radius", this.getRadius());
@@ -324,6 +373,10 @@ public class AreaEffectCloudEntity extends Entity {
 
         if (this.colored) {
             nbtCompound.putInt("Color", this.getColor());
+        }
+
+        if (this.potion != Potions.EMPTY && this.potion != null) {
+            nbtCompound.putString("Potion", Potion.REGISTRY.getKey(this.potion).toString());
         }
 
         if (!this.effects.isEmpty()) {
@@ -344,6 +397,14 @@ public class AreaEffectCloudEntity extends Entity {
         }
 
         super.onDataValueChanged(dataAttribute);
+    }
+
+    public Potion m_0833097() {
+        return this.potion;
+    }
+
+    public List<StatusEffectInstance> m_2672801() {
+        return this.effects;
     }
 }
 
