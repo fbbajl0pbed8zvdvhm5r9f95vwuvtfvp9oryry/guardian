@@ -1,13 +1,13 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.living.effect.StatusEffect;
-import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
@@ -18,13 +18,13 @@ import net.minecraft.world.World;
 public class LingeringPotionItem extends PotionItem {
     @Override
     public String getName(ItemStack itemStack) {
-        return I18n.translate("lingering_" + getPotion(itemStack).getName());
+        return I18n.translate(PotionUtils.getPotion(itemStack).getName("lingering_potion.effect."));
     }
 
     @Environment(EnvType.CLIENT)
     @Override
-    protected String m_59939637(StatusEffectInstance statusEffectInstance) {
-        return StatusEffect.getDurationString(statusEffectInstance, 0.25F);
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        PotionUtils.buildTooltip(itemStack, list, 0.25F);
     }
 
     @Override

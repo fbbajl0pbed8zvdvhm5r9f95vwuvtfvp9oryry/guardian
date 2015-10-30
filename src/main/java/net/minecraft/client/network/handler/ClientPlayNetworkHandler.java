@@ -113,7 +113,6 @@ import net.minecraft.item.CreativeModeTab;
 import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.network.Connection;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.network.PacketUtils;
@@ -201,6 +200,7 @@ import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.resource.Identifier;
@@ -298,11 +298,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
 
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 60) {
-            entity = new AbstractArrowEntity(this.world, d, e, f);
+            entity = new ArrowEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 91) {
             entity = new SpectralArrowEntity(this.world, d, e, f);
-        } else if (addEntityS2CPacket.getType() == 92) {
-            entity = new ArrowEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 61) {
             entity = new SnowballEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 71) {
@@ -378,7 +376,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity = new EggEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 73) {
             entity = new PotionEntity(
-                this.world, d, e, f, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())), false
+                this.world, d, e, f, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())), false
             );
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
@@ -420,7 +418,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             entity.setUuid(addEntityS2CPacket.getUuid());
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
-                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91 || addEntityS2CPacket.getType() == 92) {
+                if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91) {
                     Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
                     if (entity3 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
                         ((AbstractArrowEntity)entity).shooter = entity3;

@@ -1833,6 +1833,10 @@ public abstract class Entity implements CommandSource {
         return this.invulnerable && damageSource != DamageSource.OUT_OF_WORLD && !damageSource.isCreativePlayer();
     }
 
+    public void setInvulnerable(boolean bl) {
+        this.invulnerable = bl;
+    }
+
     public void copyPositionAndRotationFrom(Entity entity) {
         this.setPositionAndAngles(entity.x, entity.y, entity.z, entity.yaw, entity.pitch);
     }
@@ -1972,13 +1976,13 @@ public abstract class Entity implements CommandSource {
         });
     }
 
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
-    }
-
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
     }
 
     public UUID getUuid() {
@@ -1989,14 +1993,6 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuid().toString());
-        return literalText;
-    }
-
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2005,6 +2001,14 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
+    }
+
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuid().toString());
+        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2033,12 +2037,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
-    }
-
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {

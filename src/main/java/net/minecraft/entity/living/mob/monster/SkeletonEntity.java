@@ -35,6 +35,7 @@ import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
+import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
@@ -249,7 +250,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     public void doRangedAttack(LivingEntity livingEntity, float f) {
-        AbstractArrowEntity abstractArrowEntity = new AbstractArrowEntity(this.world, this);
+        AbstractArrowEntity abstractArrowEntity = new ArrowEntity(this.world, this);
         double d = livingEntity.x - this.x;
         double e = livingEntity.getShape().minY + livingEntity.height / 3.0F - abstractArrowEntity.y;
         double g = livingEntity.z - this.z;

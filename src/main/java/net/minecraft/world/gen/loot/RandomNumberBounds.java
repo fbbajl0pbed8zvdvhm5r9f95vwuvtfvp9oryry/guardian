@@ -27,6 +27,14 @@ public class RandomNumberBounds {
         this.max = f;
     }
 
+    public float getMin() {
+        return this.min;
+    }
+
+    public float getMax() {
+        return this.max;
+    }
+
     public int getInt(Random random) {
         return MathHelper.nextInt(random, MathHelper.floor(this.min), MathHelper.floor(this.max));
     }

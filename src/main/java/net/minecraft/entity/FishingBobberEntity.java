@@ -448,21 +448,19 @@ public class FishingBobberEntity extends Entity {
             this.world.doEntityEvent(this, (byte)31);
             i = this.hookedEntity instanceof ItemEntity ? 3 : 5;
         } else if (this.selfHitTimer > 0) {
-            float f = EnchantmentHelper.hasSilkTouch(this.thrower);
+            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
+            builder.setLuck(EnchantmentHelper.hasSilkTouch(this.thrower) + this.thrower.getLuck());
 
-            for (ItemStack itemStack : this.world
-                .getLootTables()
-                .get(BuiltInLootTables.FISHING_GAMEPLAY)
-                .getRandomItems(this.random, f, new LootContext.Builder(this.world.getLootTables()).build())) {
+            for (ItemStack itemStack : this.world.getLootTables().get(BuiltInLootTables.FISHING_GAMEPLAY).getRandomItems(this.random, builder.build())) {
                 ItemEntity itemEntity = new ItemEntity(this.world, this.x, this.y, this.z, itemStack);
                 double d = this.thrower.x - this.x;
                 double e = this.thrower.y - this.y;
-                double g = this.thrower.z - this.z;
-                double h = MathHelper.sqrt(d * d + e * e + g * g);
-                double j = 0.1;
-                itemEntity.velocityX = d * j;
-                itemEntity.velocityY = e * j + MathHelper.sqrt(h) * 0.08;
-                itemEntity.velocityZ = g * j;
+                double f = this.thrower.z - this.z;
+                double g = MathHelper.sqrt(d * d + e * e + f * f);
+                double h = 0.1;
+                itemEntity.velocityX = d * h;
+                itemEntity.velocityY = e * h + MathHelper.sqrt(g) * 0.08;
+                itemEntity.velocityZ = f * h;
                 this.world.addEntity(itemEntity);
                 this.thrower
                     .world

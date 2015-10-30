@@ -4,6 +4,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.world.InteractionHand;
@@ -14,7 +15,7 @@ import net.minecraft.world.World;
 public class SplashPotionItem extends PotionItem {
     @Override
     public String getName(ItemStack itemStack) {
-        return I18n.translate("splash_" + getPotion(itemStack).getName());
+        return I18n.translate(PotionUtils.getPotion(itemStack).getName("splash_potion.effect."));
     }
 
     @Override

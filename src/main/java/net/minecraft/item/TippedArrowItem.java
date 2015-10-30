@@ -4,46 +4,45 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.living.LivingEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ArrowEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.potion.Potion;
-import net.minecraft.potion.Potions;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.world.World;
 
 public class TippedArrowItem extends ArrowItem {
     @Override
     public AbstractArrowEntity asEntity(World world, ItemStack itemStack, LivingEntity livingEntity) {
-        return new ArrowEntity(world, livingEntity, itemStack);
+        ArrowEntity arrowEntity = new ArrowEntity(world, livingEntity);
+        arrowEntity.setEffects(itemStack);
+        return arrowEntity;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public int getDisplayColor(ItemStack itemStack, int i) {
-        return i == 0 ? PotionItem.getColor(PotionItem.getPotionEffects(itemStack)) : 16777215;
+        return i == 0 ? PotionUtils.getColor(PotionUtils.getPotionEffects(itemStack)) : 16777215;
     }
 
     @Environment(EnvType.CLIENT)
     @Override
     public void addToCreativeMenu(Item item, CreativeModeTab creativeModeTab, List<ItemStack> list) {
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.NIGHT_VISION));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.INVISIBILITY));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.LEAPING));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.FIRE_RESISTANCE));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.SWIFTNESS));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.SLOWNESS));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.WATER_BREATHING));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.HEALING));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.HARMING));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.POISON));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.REGENERATION));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.STRENGTH));
-        list.add(PotionItem.setPotion(new ItemStack(item), Potions.WEAKNESS));
+        for (Potion potion : Potion.REGISTRY) {
+            list.add(PotionUtils.setPotion(new ItemStack(item), potion));
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void addHoverText(ItemStack itemStack, PlayerEntity playerEntity, List<String> list, boolean bl) {
+        PotionUtils.buildTooltip(itemStack, list, 0.125F);
     }
 
     @Override
     public String getName(ItemStack itemStack) {
-        return I18n.translate("tipped_arrow.effect." + Potion.REGISTRY.getKey(PotionItem.getPotion(itemStack)).getPath());
+        return I18n.translate(PotionUtils.getPotion(itemStack).getName("tipped_arrow.effect."));
     }
 }
 

@@ -9,17 +9,20 @@ import java.util.Set;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 
 public class LootContext {
     private final float luck;
+    private final ServerWorld world;
     private final LootTables lootTables;
     private final Entity thisEntity;
     private final PlayerEntity killerPlayer;
     private final DamageSource damageSource;
     private final Set<LootTable> visitedLootTables = Sets.newLinkedHashSet();
 
-    public LootContext(float f, LootTables lootTables, Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
+    public LootContext(float f, ServerWorld serverWorld, LootTables lootTables, Entity entity, PlayerEntity playerEntity, DamageSource damageSource) {
         this.luck = f;
+        this.world = serverWorld;
         this.lootTables = lootTables;
         this.thisEntity = entity;
         this.killerPlayer = playerEntity;
@@ -50,6 +53,10 @@ public class LootContext {
         return this.lootTables;
     }
 
+    public float getLuck() {
+        return this.luck;
+    }
+
     public Entity getTarget(LootContext.EntityTarget entityTarget) {
         switch (entityTarget) {
             case THIS:
@@ -64,14 +71,19 @@ public class LootContext {
     }
 
     public static class Builder {
-        private final LootTables world;
+        private final ServerWorld world;
         private float luck;
         private Entity thisEntity;
         private PlayerEntity killerPlayer;
         private DamageSource damageSource;
 
-        public Builder(LootTables lootTables) {
-            this.world = lootTables;
+        public Builder(ServerWorld serverWorld) {
+            this.world = serverWorld;
+        }
+
+        public LootContext.Builder setLuck(float f) {
+            this.luck = f;
+            return this;
         }
 
         public LootContext.Builder setThisEntity(Entity entity) {
@@ -90,7 +102,7 @@ public class LootContext {
         }
 
         public LootContext build() {
-            return new LootContext(this.luck, this.world, this.thisEntity, this.killerPlayer, this.damageSource);
+            return new LootContext(this.luck, this.world, this.world.getLootTables(), this.thisEntity, this.killerPlayer, this.damageSource);
         }
     }
 

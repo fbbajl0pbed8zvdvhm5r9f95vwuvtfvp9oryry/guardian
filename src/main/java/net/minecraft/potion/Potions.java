@@ -7,6 +7,7 @@ import net.minecraft.resource.Identifier;
 
 public class Potions {
     private static final Set<Potion> ALL;
+    public static final Potion EMPTY;
     public static final Potion WATER;
     public static final Potion MUNDANE;
     public static final Potion THICK;
@@ -58,6 +59,7 @@ public class Potions {
         }
 
         ALL = Sets.newHashSet();
+        EMPTY = getOrThrow("empty");
         WATER = getOrThrow("water");
         MUNDANE = getOrThrow("mundane");
         THICK = getOrThrow("thick");

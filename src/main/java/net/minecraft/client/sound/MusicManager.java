@@ -37,6 +37,7 @@ public class MusicManager implements Tickable {
             }
         }
 
+        this.timeUntilNextSong = MathHelper.clamp(this.timeUntilNextSong, music.getMinWaitTime(), music.getMaxWaitTime());
         if (this.currentMusic == null && this.timeUntilNextSong-- <= 0) {
             this.startPlaying(music);
         }

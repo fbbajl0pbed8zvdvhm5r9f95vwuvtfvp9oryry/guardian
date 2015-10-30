@@ -29,11 +29,11 @@ public class LootTable {
         this.pools = lootPools;
     }
 
-    public List<ItemStack> getRandomItems(Random random, float f, LootContext lootContext) {
+    public List<ItemStack> getRandomItems(Random random, LootContext lootContext) {
         List<ItemStack> list = Lists.newArrayList();
         if (lootContext.addVisitedLootTable(this)) {
             for (LootPool lootPool : this.pools) {
-                lootPool.addRandomItems(list, random, f, lootContext);
+                lootPool.addRandomItems(list, random, lootContext);
             }
 
             lootContext.removeVisitedLootTable(this);
@@ -44,8 +44,8 @@ public class LootTable {
         return list;
     }
 
-    public void fill(Inventory inventory, Random random, float f, LootContext lootContext) {
-        List<ItemStack> list = this.getRandomItems(random, f, lootContext);
+    public void fill(Inventory inventory, Random random, LootContext lootContext) {
+        List<ItemStack> list = this.getRandomItems(random, lootContext);
         List<Integer> list2 = this.getSlotCount(inventory, random);
         this.shuffleItems(list, list2.size(), random);
 

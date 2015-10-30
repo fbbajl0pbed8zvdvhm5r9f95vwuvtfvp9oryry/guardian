@@ -15,15 +15,15 @@ import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 public class LootTableLootEntry extends LootPoolEntry {
     protected final Identifier id;
 
-    public LootTableLootEntry(Identifier identifier, int i, float f, LootItemCondition[] lootItemConditions) {
-        super(i, f, lootItemConditions);
+    public LootTableLootEntry(Identifier identifier, int i, int j, LootItemCondition[] lootItemConditions) {
+        super(i, j, lootItemConditions);
         this.id = identifier;
     }
 
     @Override
     public void addItems(Collection<ItemStack> collection, Random random, LootContext lootContext) {
         LootTable lootTable = lootContext.getLootTables().get(this.id);
-        Collection<ItemStack> collection2 = lootTable.getRandomItems(random, 0.0F, lootContext);
+        Collection<ItemStack> collection2 = lootTable.getRandomItems(random, lootContext);
         collection.addAll(collection2);
     }
 
@@ -33,10 +33,10 @@ public class LootTableLootEntry extends LootPoolEntry {
     }
 
     public static LootTableLootEntry deserialize(
-        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, float f, LootItemCondition[] lootItemConditions
+        JsonObject jsonObject, JsonDeserializationContext jsonDeserializationContext, int i, int j, LootItemCondition[] lootItemConditions
     ) {
         Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "name"));
-        return new LootTableLootEntry(identifier, i, f, lootItemConditions);
+        return new LootTableLootEntry(identifier, i, j, lootItemConditions);
     }
 }
 

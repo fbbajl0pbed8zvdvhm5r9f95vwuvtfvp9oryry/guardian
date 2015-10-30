@@ -3,7 +3,6 @@ package net.minecraft.world.gen.feature;
 import java.util.Random;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.EnderCrystalEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
@@ -12,6 +11,7 @@ import net.minecraft.world.World;
 public class EndPillarFeature extends Feature {
     private boolean crystalInvulnerable = true;
     private EndPillarFeature.Instance instance = null;
+    private BlockPos crystalBeamTarget;
 
     public void prime(EndPillarFeature.Instance instance) {
         this.instance = instance;
@@ -61,14 +61,19 @@ public class EndPillarFeature extends Feature {
             }
         }
 
-        if (this.crystalInvulnerable) {
-            Entity entity = new EnderCrystalEntity(world);
-            entity.setPositionAndAngles(blockPos.getX() + 0.5F, this.instance.getHeight() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F);
-            world.addEntity(entity);
-        }
-
+        EnderCrystalEntity enderCrystalEntity = new EnderCrystalEntity(world);
+        enderCrystalEntity.setBeamTarget(this.crystalBeamTarget);
+        enderCrystalEntity.setInvulnerable(this.crystalInvulnerable);
+        enderCrystalEntity.setPositionAndAngles(
+            blockPos.getX() + 0.5F, this.instance.getHeight() + 1, blockPos.getZ() + 0.5F, random.nextFloat() * 360.0F, 0.0F
+        );
+        world.addEntity(enderCrystalEntity);
         this.setBlockState(world, new BlockPos(blockPos.getX(), this.instance.getHeight(), blockPos.getZ()), Blocks.BEDROCK.defaultState());
         return true;
+    }
+
+    public void setCrystalBeamTarget(BlockPos blockPos) {
+        this.crystalBeamTarget = blockPos;
     }
 
     public static class Instance {

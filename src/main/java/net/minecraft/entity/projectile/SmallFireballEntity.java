@@ -1,7 +1,5 @@
 package net.minecraft.entity.projectile;
 
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
@@ -21,7 +19,6 @@ public class SmallFireballEntity extends ProjectileEntity {
         this.setSize(0.3125F, 0.3125F);
     }
 
-    @Environment(EnvType.CLIENT)
     public SmallFireballEntity(World world, double d, double e, double f, double g, double h, double i) {
         super(world, d, e, f, g, h, i);
         this.setSize(0.3125F, 0.3125F);

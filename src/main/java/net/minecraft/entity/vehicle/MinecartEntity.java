@@ -394,11 +394,12 @@ public abstract class MinecartEntity extends Entity implements Nameable {
 
         this.velocityX = i * e / g;
         this.velocityZ = i * f / g;
-        if (this.getControllingPassenger() instanceof LivingEntity) {
-            double j = ((LivingEntity)this.getControllingPassenger()).forwardSpeed;
+        Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
+        if (entity instanceof LivingEntity) {
+            double j = ((LivingEntity)entity).forwardSpeed;
             if (j > 0.0) {
-                double k = -Math.sin(this.getControllingPassenger().yaw * (float) Math.PI / 180.0F);
-                double l = Math.cos(this.getControllingPassenger().yaw * (float) Math.PI / 180.0F);
+                double k = -Math.sin(entity.yaw * (float) Math.PI / 180.0F);
+                double l = Math.cos(entity.yaw * (float) Math.PI / 180.0F);
                 double m = this.velocityX * this.velocityX + this.velocityZ * this.velocityZ;
                 if (m < 0.01) {
                     this.velocityX += k * 0.1;

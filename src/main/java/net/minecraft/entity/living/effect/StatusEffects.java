@@ -29,6 +29,7 @@ public class StatusEffects {
     public static final StatusEffect SATURATION;
     public static final StatusEffect GLOWING;
     public static final StatusEffect LEVITATION;
+    public static final StatusEffect LUCK;
 
     private static StatusEffect getOrThrow(String string) {
         StatusEffect statusEffect = StatusEffect.REGISTRY.get(new Identifier(string));
@@ -69,6 +70,7 @@ public class StatusEffects {
         SATURATION = getOrThrow("saturation");
         GLOWING = getOrThrow("glowing");
         LEVITATION = getOrThrow("levitation");
+        LUCK = getOrThrow("luck");
     }
 }
 

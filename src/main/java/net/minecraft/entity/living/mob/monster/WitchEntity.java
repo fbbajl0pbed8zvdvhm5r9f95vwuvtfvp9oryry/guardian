@@ -28,8 +28,8 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
@@ -105,7 +105,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     ItemStack itemStack = this.getItemInMainHand();
                     this.setEquipment(EquipmentSlot.MAIN_HAND, null);
                     if (itemStack != null && itemStack.getItem() == Items.POTION) {
-                        List<StatusEffectInstance> list = PotionItem.getPotionEffects(itemStack);
+                        List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
                         if (list != null) {
                             for (StatusEffectInstance statusEffectInstance : list) {
                                 this.addStatusEffect(new StatusEffectInstance(statusEffectInstance));
@@ -131,7 +131,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 }
 
                 if (potion != null) {
-                    this.setEquipment(EquipmentSlot.MAIN_HAND, PotionItem.setPotion(new ItemStack(Items.POTION), potion));
+                    this.setEquipment(EquipmentSlot.MAIN_HAND, PotionUtils.setPotion(new ItemStack(Items.POTION), potion));
                     this.drinkTimeLeft = this.getItemInMainHand().getUseDuration();
                     this.setAgressive(true);
                     EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
@@ -205,7 +205,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 potion = Potions.WEAKNESS;
             }
 
-            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionItem.setPotion(new ItemStack(Items.SPLASH_POTION), potion), false);
+            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion), false);
             potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
             this.world.addEntity(potionEntity);

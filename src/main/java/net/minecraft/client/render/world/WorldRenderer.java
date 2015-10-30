@@ -67,8 +67,8 @@ import net.minecraft.item.DyeItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.item.MusicDiscItem;
-import net.minecraft.item.PotionItem;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -2102,7 +2102,7 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 }
 
                 Potion potion = Potion.get(j);
-                int bb = PotionItem.getColor(potion);
+                int bb = PotionUtils.getColor(potion);
                 float cb = (bb >> 16 & 0xFF) / 255.0F;
                 float db = (bb >> 8 & 0xFF) / 255.0F;
                 float eb = (bb >> 0 & 0xFF) / 255.0F;
@@ -2188,6 +2188,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                         (1.0F + (this.world.random.nextFloat() - this.world.random.nextFloat()) * 0.2F) * 0.7F,
                         false
                     );
+                break;
+            case 3001:
+                this.world.playSound(blockPos, SoundEvents.ENTITY_ENDERDRAGON_GROWL, 64.0F, 0.8F + this.world.random.nextFloat() * 0.3F, false);
         }
     }
 

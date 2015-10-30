@@ -8,9 +8,9 @@ import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.potion.Potion;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -19,7 +19,7 @@ import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 
 public class PotionEntity extends ThrownEntity {
-    private ItemStack statusEffect = PotionItem.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+    private ItemStack statusEffect = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
     private boolean f_27272281;
 
     public PotionEntity(World world) {
@@ -46,8 +46,8 @@ public class PotionEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
-            Potion potion = PotionItem.getPotion(this.statusEffect);
-            List<StatusEffectInstance> list = PotionItem.getPotionEffects(this.statusEffect);
+            Potion potion = PotionUtils.getPotion(this.statusEffect);
+            List<StatusEffectInstance> list = PotionUtils.getPotionEffects(this.statusEffect);
             if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER && list.isEmpty()) {
                 BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
                 this.extinguishFire(blockPos);
@@ -68,12 +68,14 @@ public class PotionEntity extends ThrownEntity {
                         areaEffectCloudEntity.setRadiusOnUse(-0.5F);
                         areaEffectCloudEntity.setWaitTime(10);
                         areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
+                        areaEffectCloudEntity.setPotion(potion);
 
-                        for (StatusEffectInstance statusEffectInstance : list) {
-                            StatusEffectInstance statusEffectInstance2 = new StatusEffectInstance(
-                                statusEffectInstance.getEffect(), statusEffectInstance.getDuration() / 4, statusEffectInstance.getAmplifier()
+                        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(this.statusEffect.getNbt())) {
+                            areaEffectCloudEntity.addEffect(
+                                new StatusEffectInstance(
+                                    statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier()
+                                )
                             );
-                            areaEffectCloudEntity.addEffect(statusEffectInstance2);
                         }
 
                         if (!list2.isEmpty()) {
@@ -99,14 +101,14 @@ public class PotionEntity extends ThrownEntity {
                                         f = 1.0;
                                     }
 
-                                    for (StatusEffectInstance statusEffectInstance3 : list) {
-                                        StatusEffect statusEffect = statusEffectInstance3.getEffect();
+                                    for (StatusEffectInstance statusEffectInstance2 : list) {
+                                        StatusEffect statusEffect = statusEffectInstance2.getEffect();
                                         if (statusEffect.isInstant()) {
-                                            statusEffect.affectHealth(this, this.getThrower(), livingEntity2, statusEffectInstance3.getAmplifier(), f);
+                                            statusEffect.affectHealth(this, this.getThrower(), livingEntity2, statusEffectInstance2.getAmplifier(), f);
                                         } else {
-                                            int i = (int)(f * statusEffectInstance3.getDuration() + 0.5);
+                                            int i = (int)(f * statusEffectInstance2.getDuration() + 0.5);
                                             if (i > 20) {
-                                                livingEntity2.addStatusEffect(new StatusEffectInstance(statusEffect, i, statusEffectInstance3.getAmplifier()));
+                                                livingEntity2.addStatusEffect(new StatusEffectInstance(statusEffect, i, statusEffectInstance2.getAmplifier()));
                                             }
                                         }
                                     }

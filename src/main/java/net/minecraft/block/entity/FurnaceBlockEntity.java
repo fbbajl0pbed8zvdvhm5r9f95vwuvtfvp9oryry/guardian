@@ -308,9 +308,14 @@ public class FurnaceBlockEntity extends InventoryBlockEntity implements Tickable
     public boolean isItemAllowed(int i, ItemStack itemStack) {
         if (i == 2) {
             return false;
-        } else {
-            return i != 1 ? true : isFuel(itemStack) || FurnaceFuelSlot.isBucket(itemStack);
         }
+
+        if (i != 1) {
+            return true;
+        }
+
+        ItemStack itemStack2 = this.inventory[1];
+        return isFuel(itemStack) || FurnaceFuelSlot.isBucket(itemStack) && (itemStack2 == null || itemStack2.getItem() != Items.BUCKET);
     }
 
     @Override

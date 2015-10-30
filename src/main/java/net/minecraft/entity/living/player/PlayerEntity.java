@@ -155,6 +155,7 @@ public abstract class PlayerEntity extends LivingEntity {
         this.getAttributes().register(EntityAttributes.ATTACK_DAMAGE).setBase(1.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.1F);
         this.getAttributes().register(EntityAttributes.ATTACK_SPEED);
+        this.getAttributes().register(EntityAttributes.LUCK);
     }
 
     @Override
@@ -687,7 +688,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 142);
+        nbtCompound.putInt("DataVersion", 143);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1834,6 +1835,10 @@ public abstract class PlayerEntity extends LivingEntity {
         if (!this.isSleeping()) {
             super.push(entity);
         }
+    }
+
+    public float getLuck() {
+        return (float)this.getAttribute(EntityAttributes.LUCK).get();
     }
 
     public enum ChatVisibility {

@@ -49,13 +49,13 @@ import net.minecraft.item.ElytraItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
 import net.minecraft.item.UseAction;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.packet.s2c.play.EntityAnimationS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityEquipmentS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityPickupS2CPacket;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.server.EntityMap;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -531,7 +531,7 @@ public abstract class LivingEntity extends Entity {
         } else {
             Collection<StatusEffectInstance> collection = this.statusEffects.values();
             this.syncedData.set(EFFECT_PARTICLES_AMBIENT, areAllEffectsAmbient(collection));
-            this.syncedData.set(EFFECT_PARTICLES_COLOR, PotionItem.getColor(collection));
+            this.syncedData.set(EFFECT_PARTICLES_COLOR, PotionUtils.getColor(collection));
             this.setInvisible(this.hasStatusEffect(StatusEffects.INVISIBILITY));
         }
     }

@@ -15,7 +15,7 @@ import net.minecraft.item.BannerItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.PotionItem;
+import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.stat.Stats;
@@ -123,7 +123,7 @@ public class CauldronBlock extends Block {
         } else if (item == Items.GLASS_BOTTLE) {
             if (i > 0 && !world.isClient) {
                 if (!playerEntity.abilities.creativeMode) {
-                    ItemStack itemStack2 = PotionItem.setPotion(new ItemStack(Items.POTION), Potions.WATER);
+                    ItemStack itemStack2 = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
                     playerEntity.incrementStat(Stats.CAULDRONS_USED);
                     if (--itemStack.size == 0) {
                         playerEntity.setItemInHand(interactionHand, itemStack2);

@@ -19,17 +19,17 @@ import net.minecraft.world.gen.loot.conditions.LootItemCondition;
 
 public abstract class LootPoolEntry {
     protected final int weight;
-    protected final float quality;
+    protected final int quality;
     protected final LootItemCondition[] conditions;
 
-    protected LootPoolEntry(int i, float f, LootItemCondition[] lootItemConditions) {
+    protected LootPoolEntry(int i, int j, LootItemCondition[] lootItemConditions) {
         this.weight = i;
-        this.quality = f;
+        this.quality = j;
         this.conditions = lootItemConditions;
     }
 
     public int getWeight(float f) {
-        return MathHelper.floor(this.weight + this.weight * this.quality * f);
+        return MathHelper.floor(this.weight + this.quality * f);
     }
 
     public abstract void addItems(Collection<ItemStack> collection, Random random, LootContext lootContext);
@@ -41,7 +41,7 @@ public abstract class LootPoolEntry {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "loot item");
             String string = JsonUtils.getString(jsonObject, "type");
             int i = JsonUtils.getIntegerOrDefault(jsonObject, "weight", 1);
-            float f = JsonUtils.getFloatOrDefault(jsonObject, "luck_multiplier", 0.0F);
+            int j = JsonUtils.getIntegerOrDefault(jsonObject, "quality", 0);
             LootItemCondition[] lootItemConditions;
             if (jsonObject.has("conditions")) {
                 lootItemConditions = JsonUtils.deserialize(jsonObject, "conditions", jsonDeserializationContext, LootItemCondition[].class);
@@ -50,11 +50,11 @@ public abstract class LootPoolEntry {
             }
 
             if (string.equals("item")) {
-                return ItemLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, f, lootItemConditions);
+                return ItemLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
             } else if (string.equals("loot_table")) {
-                return LootTableLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, f, lootItemConditions);
+                return LootTableLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
             } else if (string.equals("empty")) {
-                return EmptyLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, f, lootItemConditions);
+                return EmptyLootEntry.deserialize(jsonObject, jsonDeserializationContext, i, j, lootItemConditions);
             } else {
                 throw new JsonSyntaxException("Unknown loot entry type '" + string + "'");
             }
@@ -63,7 +63,7 @@ public abstract class LootPoolEntry {
         public JsonElement serialize(LootPoolEntry lootPoolEntry, Type type, JsonSerializationContext jsonSerializationContext) {
             JsonObject jsonObject = new JsonObject();
             jsonObject.addProperty("weight", lootPoolEntry.weight);
-            jsonObject.addProperty("luck_multiplier", lootPoolEntry.quality);
+            jsonObject.addProperty("quality", lootPoolEntry.quality);
             if (lootPoolEntry.conditions.length > 0) {
                 jsonObject.add("conditions", jsonSerializationContext.serialize(lootPoolEntry.conditions));
             }

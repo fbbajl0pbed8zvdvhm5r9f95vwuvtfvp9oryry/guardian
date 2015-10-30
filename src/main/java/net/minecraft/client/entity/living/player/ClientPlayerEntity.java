@@ -63,6 +63,15 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return playerInfo == null ? null : playerInfo.getCapeTexture();
     }
 
+    public boolean canRenderElytraTexture() {
+        return this.getInfo() != null;
+    }
+
+    public Identifier getElytraTexture() {
+        PlayerInfo playerInfo = this.getInfo();
+        return playerInfo == null ? null : playerInfo.getElytraTexture();
+    }
+
     public static HttpTexture loadSkinTexture(Identifier identifier, String string) {
         TextureManager textureManager = Minecraft.getInstance().getTextureManager();
         Texture texture = textureManager.get(identifier);

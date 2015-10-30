@@ -952,9 +952,9 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
 
     @Override
     public void moveRelative(float f, float g) {
-        Entity entity = this.getControllingPassenger();
+        Entity entity = this.getPassengers().isEmpty() ? null : this.getPassengers().get(0);
         if (this.hasPassengers() && entity instanceof LivingEntity && this.isSaddled()) {
-            LivingEntity livingEntity = (LivingEntity)this.getControllingPassenger();
+            LivingEntity livingEntity = (LivingEntity)entity;
             this.lastYaw = this.yaw = livingEntity.yaw;
             this.pitch = livingEntity.pitch * 0.5F;
             this.setRotation(this.yaw, this.pitch);
