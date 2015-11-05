@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.pathing;
 
-import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
@@ -20,9 +19,9 @@ public abstract class PathNavigation {
     private final EntityAttributeInstance followRange;
     private int ticks;
     private int lastStuckCheckTime;
-    private Vec3d lastStuckCheckPos = new Vec3d(0.0, 0.0, 0.0);
+    private Vec3d lastStuckCheckPos = Vec3d.ZERO;
     private float offset = 0.75F;
-    private Vec3d timeoutCacheNode = new Vec3d(0.0, 0.0, 0.0);
+    private Vec3d timeoutCacheNode = Vec3d.ZERO;
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
     private double timeoutLimit;
@@ -152,16 +151,10 @@ public abstract class PathNavigation {
             if (!this.isDone()) {
                 Vec3d vec3d3 = this.path.getCurrentPos(this.mob);
                 if (vec3d3 != null) {
-                    Box box = new Box(vec3d3.x, vec3d3.y, vec3d3.z, vec3d3.x, vec3d3.y, vec3d3.z).grown(0.5, 0.5, 0.5);
-                    List<Box> list = this.world.getCollisions(this.mob, box.expanded(0.0, -1.0, 0.0));
-                    double d = -1.0;
-                    box = box.moved(0.0, 1.0, 0.0);
-
-                    for (Box box2 : list) {
-                        d = box2.intersectY(box, d);
-                    }
-
-                    this.mob.getMovementControl().update(vec3d3.x, vec3d3.y + d, vec3d3.z, this.speed);
+                    BlockPos blockPos = new BlockPos(vec3d3).down();
+                    Box box = this.world.getBlockState(blockPos).getShape(this.world, blockPos);
+                    vec3d3 = vec3d3.subtract(0.0, 1.0 - box.maxY, 0.0);
+                    this.mob.getMovementControl().update(vec3d3.x, vec3d3.y, vec3d3.z, this.speed);
                 }
             }
         }
@@ -222,7 +215,7 @@ public abstract class PathNavigation {
             }
 
             if (this.timeoutLimit > 0.0 && this.timeoutTimer > this.timeoutLimit * 3.0) {
-                this.timeoutCacheNode = new Vec3d(0.0, 0.0, 0.0);
+                this.timeoutCacheNode = Vec3d.ZERO;
                 this.timeoutTimer = 0L;
                 this.timeoutLimit = 0.0;
                 this.stop();

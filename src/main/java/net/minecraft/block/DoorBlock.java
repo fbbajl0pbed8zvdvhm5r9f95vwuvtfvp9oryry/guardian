@@ -3,6 +3,7 @@ package net.minecraft.block;
 import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.material.MapColor;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
@@ -93,6 +94,25 @@ public class DoorBlock extends Block {
 
     private int getOpeningSound() {
         return this.material == Material.IRON ? 1005 : 1006;
+    }
+
+    @Override
+    public MapColor getMapColor(BlockState blockState) {
+        if (blockState.getBlock() == Blocks.IRON_DOOR) {
+            return MapColor.IRON;
+        } else if (blockState.getBlock() == Blocks.WOODEN_DOOR) {
+            return PlanksBlock.Variant.OAK.getColor();
+        } else if (blockState.getBlock() == Blocks.SPRUCE_DOOR) {
+            return PlanksBlock.Variant.SPRUCE.getColor();
+        } else if (blockState.getBlock() == Blocks.BIRCH_DOOR) {
+            return PlanksBlock.Variant.BIRCH.getColor();
+        } else if (blockState.getBlock() == Blocks.JUNGLE_DOOR) {
+            return PlanksBlock.Variant.JUNGLE.getColor();
+        } else if (blockState.getBlock() == Blocks.ACACIA_DOOR) {
+            return PlanksBlock.Variant.ACACIA.getColor();
+        } else {
+            return blockState.getBlock() == Blocks.DARK_OAK_DOOR ? PlanksBlock.Variant.DARK_OAK.getColor() : super.getMapColor(blockState);
+        }
     }
 
     @Override

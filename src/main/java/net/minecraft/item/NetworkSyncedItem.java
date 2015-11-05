@@ -13,7 +13,7 @@ public class NetworkSyncedItem extends Item {
         return true;
     }
 
-    public Packet getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public Packet<?> getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         return null;
     }
 }

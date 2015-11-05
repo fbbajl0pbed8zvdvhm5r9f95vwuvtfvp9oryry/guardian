@@ -1,9 +1,11 @@
 package net.minecraft.client.network;
 
 import com.google.common.base.Objects;
+import com.google.common.collect.Maps;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture;
 import com.mojang.authlib.minecraft.MinecraftProfileTexture.Type;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,17 +20,17 @@ import net.minecraft.world.WorldSettings;
 @Environment(EnvType.CLIENT)
 public class PlayerInfo {
     private final GameProfile profile;
+    Map<Type, Identifier> TEXTURE_TYPES = Maps.newEnumMap(Type.class);
     private WorldSettings.GameMode gameMode;
     private int ping;
-    private boolean waitingForTextures = false;
+    private boolean waitingForTextures;
     private String modelType;
     private Text displayName;
-    private int lastHealth = 0;
-    private int health = 0;
-    private long lastHealthUpdateTime = 0L;
-    private long lastHealthAnimationTime = 0L;
-    private long renderVisibility = 0L;
-    private Identifier[] f_93242245 = new Identifier[MinecraftProfileTexture.PROFILE_TEXTURE_COUNT];
+    private int lastHealth;
+    private int health;
+    private long lastHealthUpdateTime;
+    private long lastHealthAnimationTime;
+    private long renderVisibility;
 
     public PlayerInfo(GameProfile gameProfile) {
         this.profile = gameProfile;
@@ -49,12 +51,12 @@ public class PlayerInfo {
         return this.gameMode;
     }
 
-    public int getPing() {
-        return this.ping;
-    }
-
     protected void setGameMode(WorldSettings.GameMode gameMode) {
         this.gameMode = gameMode;
+    }
+
+    public int getPing() {
+        return this.ping;
     }
 
     protected void setPing(int i) {
@@ -62,7 +64,7 @@ public class PlayerInfo {
     }
 
     public boolean hasSkinTexture() {
-        return this.f_93242245[Type.SKIN.ordinal()] != null;
+        return this.getSkinTexture() != null;
     }
 
     public String getModelType() {
@@ -70,27 +72,18 @@ public class PlayerInfo {
     }
 
     public Identifier getSkinTexture() {
-        if (this.f_93242245[Type.SKIN.ordinal()] == null) {
-            this.registerTextures();
-        }
-
-        return (Identifier)Objects.firstNonNull(this.f_93242245[Type.SKIN.ordinal()], DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
+        this.registerTextures();
+        return (Identifier)Objects.firstNonNull(this.TEXTURE_TYPES.get(Type.SKIN), DefaultSkinUtils.getDefaultSkin(this.profile.getId()));
     }
 
     public Identifier getCapeTexture() {
-        if (this.f_93242245[Type.CAPE.ordinal()] == null) {
-            this.registerTextures();
-        }
-
-        return this.f_93242245[Type.CAPE.ordinal()];
+        this.registerTextures();
+        return this.TEXTURE_TYPES.get(Type.CAPE);
     }
 
     public Identifier getElytraTexture() {
-        if (this.f_93242245[Type.ELYTRA.ordinal()] == null) {
-            this.registerTextures();
-        }
-
-        return this.f_93242245[Type.ELYTRA.ordinal()];
+        this.registerTextures();
+        return this.TEXTURE_TYPES.get(Type.ELYTRA);
     }
 
     public Team getTeam() {
@@ -106,17 +99,17 @@ public class PlayerInfo {
                     public void textureAvailable(Type type, Identifier identifier, MinecraftProfileTexture minecraftProfileTexture) {
                         switch (type) {
                             case SKIN:
-                                PlayerInfo.this.f_93242245[Type.SKIN.ordinal()] = identifier;
+                                PlayerInfo.this.TEXTURE_TYPES.put(Type.SKIN, identifier);
                                 PlayerInfo.this.modelType = minecraftProfileTexture.getMetadata("model");
                                 if (PlayerInfo.this.modelType == null) {
                                     PlayerInfo.this.modelType = "default";
                                 }
                                 break;
                             case CAPE:
-                                PlayerInfo.this.f_93242245[Type.CAPE.ordinal()] = identifier;
+                                PlayerInfo.this.TEXTURE_TYPES.put(Type.CAPE, identifier);
                                 break;
                             case ELYTRA:
-                                PlayerInfo.this.f_93242245[Type.ELYTRA.ordinal()] = identifier;
+                                PlayerInfo.this.TEXTURE_TYPES.put(Type.ELYTRA, identifier);
                         }
                     }
                 }, true);

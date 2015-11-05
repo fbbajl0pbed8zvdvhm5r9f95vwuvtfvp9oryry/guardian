@@ -19,7 +19,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
         String string = "map_" + itemStack2.getMetadata();
         SavedMapData savedMapData = new SavedMapData(string);
         world.setSavedData(string, savedMapData);
-        savedMapData.scale = 2;
+        savedMapData.scale = 0;
         savedMapData.updateCenter(playerEntity.x, playerEntity.z, savedMapData.scale);
         savedMapData.dimension = (byte)world.dimension.getType().getId();
         savedMapData.trackingPosition = true;

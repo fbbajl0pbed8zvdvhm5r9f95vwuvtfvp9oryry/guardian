@@ -4,7 +4,7 @@ import com.google.common.base.Predicate;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 
-public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTargetGoal {
+public class UntamedActiveTargetGoal<T extends LivingEntity> extends ActiveTargetGoal<T> {
     private TameableEntity pet;
 
     public UntamedActiveTargetGoal(TameableEntity tameableEntity, Class<T> class_, boolean bl, Predicate<? super T> predicate) {

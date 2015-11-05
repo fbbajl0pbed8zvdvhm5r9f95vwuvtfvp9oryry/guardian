@@ -142,6 +142,16 @@ public class ItemFrameEntity extends DecorationEntity {
         }
     }
 
+    @Override
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
+        if (dataAttribute.equals(STACK)) {
+            ItemStack itemStack = this.getDisplayItem();
+            if (itemStack != null && itemStack.getItemFrame() != this) {
+                itemStack.setItemFrame(this);
+            }
+        }
+    }
+
     public int rotation() {
         return this.getSyncedData().get(ROTATION);
     }

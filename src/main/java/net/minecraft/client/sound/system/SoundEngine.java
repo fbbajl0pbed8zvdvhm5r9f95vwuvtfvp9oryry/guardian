@@ -275,15 +275,21 @@ public class SoundEngine {
 
     public void play(SoundInstance soundInstance) {
         if (this.started) {
-            if (this.system.getMasterVolume() <= 0.0F) {
-                LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", soundInstance.getLocation());
+            Identifier identifier = soundInstance.getLocation();
+            SoundPool soundPool = this.manager.get(identifier);
+            if (soundPool == null) {
+                if (UNKNOWN_EVENTS.add(identifier)) {
+                    LOGGER.warn(MARKER, "Unable to play unknown soundEvent: {}", identifier);
+                }
             } else {
-                Identifier identifier = soundInstance.getLocation();
-                SoundPool soundPool = this.manager.get(identifier);
-                if (soundPool == null) {
-                    if (UNKNOWN_EVENTS.add(identifier)) {
-                        LOGGER.warn(MARKER, "Unable to play unknown soundEvent: {}", identifier);
+                if (!this.listeners.isEmpty()) {
+                    for (SoundEventListener soundEventListener : this.listeners) {
+                        soundEventListener.onPlaySound(soundInstance, soundPool);
                     }
+                }
+
+                if (this.system.getMasterVolume() <= 0.0F) {
+                    LOGGER.debug(MARKER, "Skipped playing soundEvent: {}, master volume was zero", soundInstance.getLocation());
                 } else {
                     SoundEvent soundEvent = soundPool.get();
                     if (soundEvent == SoundManager.MISSING_SOUND) {
@@ -350,12 +356,6 @@ public class SoundEngine {
 
                             if (soundInstance instanceof TickableSoundInstance) {
                                 this.tickableEvents.add((TickableSoundInstance)soundInstance);
-                            }
-
-                            if (!this.listeners.isEmpty()) {
-                                for (SoundEventListener soundEventListener : this.listeners) {
-                                    soundEventListener.onPlaySound(soundInstance, soundPool);
-                                }
                             }
                         }
                     }

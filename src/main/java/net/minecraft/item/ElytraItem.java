@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.MobEntity;
@@ -24,6 +25,7 @@ public class ElytraItem extends Item {
                 return ElytraItem.canFly(itemStack) ? 0.0F : 1.0F;
             }
         });
+        DispenserBlock.BEHAVIORS.put(this, ArmorItem.DISPENSE_BEHAVIOR);
     }
 
     public static boolean canFly(ItemStack itemStack) {

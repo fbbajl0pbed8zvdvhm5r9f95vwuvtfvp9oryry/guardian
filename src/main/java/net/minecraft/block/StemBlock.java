@@ -47,10 +47,11 @@ public class StemBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        int i = blockState.get(AGE);
         blockState = blockState.set(FACING, Direction.UP);
 
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (worldView.getBlockState(blockPos.offset(direction)).getBlock() == this.plant) {
+            if (worldView.getBlockState(blockPos.offset(direction)).getBlock() == this.plant && i == 7) {
                 blockState = blockState.set(FACING, direction);
                 break;
             }

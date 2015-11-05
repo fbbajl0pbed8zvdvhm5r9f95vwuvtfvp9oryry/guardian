@@ -294,7 +294,7 @@ public class ItemRenderer implements ResourceReloadListener {
     }
 
     public void renderGuiItem(ItemStack itemStack, int i, int j) {
-        this.renderGuiItem(null, itemStack, i, j);
+        this.renderGuiItem(Minecraft.getInstance().player, itemStack, i, j);
     }
 
     public void renderGuiItem(LivingEntity livingEntity, final ItemStack itemStack, int i, int j) {

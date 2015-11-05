@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -137,7 +138,7 @@ public class TpCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length != 1 && strings.length != 2 ? null : suggestMatching(strings, minecraftServer.getPlayerNames());
+        return strings.length != 1 && strings.length != 2 ? Collections.emptyList() : suggestMatching(strings, minecraftServer.getPlayerNames());
     }
 
     @Override

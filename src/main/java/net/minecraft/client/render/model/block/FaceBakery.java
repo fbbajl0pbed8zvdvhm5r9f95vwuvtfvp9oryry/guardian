@@ -31,7 +31,7 @@ public class FaceBakery {
     ) {
         BlockElementTexture blockElementTexture = blockElementFace.textureCoords;
         if (bl) {
-            blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelRotation, textureAtlasSprite);
+            blockElementTexture = this.applyFixup(blockElementFace.textureCoords, direction, modelRotation);
         }
 
         int[] is = this.bakeVertices(
@@ -45,15 +45,11 @@ public class FaceBakery {
         return new BakedQuad(is, blockElementFace.tintIndex, direction2, textureAtlasSprite);
     }
 
-    private BlockElementTexture applyFixup(
-        BlockElementTexture blockElementTexture, Direction direction, ModelRotation modelRotation, TextureAtlasSprite textureAtlasSprite
-    ) {
+    private BlockElementTexture applyFixup(BlockElementTexture blockElementTexture, Direction direction, ModelRotation modelRotation) {
         float f = blockElementTexture.getU(blockElementTexture.reverseIndex(0));
         float g = blockElementTexture.getV(blockElementTexture.reverseIndex(0));
         float h = blockElementTexture.getU(blockElementTexture.reverseIndex(2));
         float i = blockElementTexture.getV(blockElementTexture.reverseIndex(2));
-        int j = 0;
-        Direction direction2 = modelRotation.clockwise(direction);
         switch (modelRotation) {
             case X0_Y0:
             case X90_Y0:
@@ -62,53 +58,115 @@ public class FaceBakery {
             default:
                 break;
             case X0_Y90:
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
+                }
+
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
+                }
+                break;
             case X90_Y90:
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
+                }
+
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
+                }
+                break;
             case X180_Y90:
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
+                }
+
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
+                }
+                break;
             case X270_Y90:
-                j = 270;
-                if (direction2 == Direction.UP) {
-                    f = 16.0F - i;
-                    g = f;
-                    h = 16.0F - g;
-                    i = h;
-                } else if (direction2 == Direction.DOWN) {
-                    f = i;
-                    g = 16.0F - f;
-                    h = g;
-                    i = 16.0F - h;
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
+                }
+
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
                 }
                 break;
             case X0_Y180:
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+                break;
             case X90_Y180:
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+                break;
             case X180_Y180:
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+                break;
             case X270_Y180:
-                j = 180;
-                if (direction2 == Direction.UP || direction2 == Direction.DOWN) {
-                    f = 16.0F - h;
-                    g = 16.0F - i;
-                    h = 16.0F - f;
-                    i = 16.0F - g;
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
+                }
+
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
                 }
                 break;
             case X0_Y270:
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
+                }
+
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
+                }
+                break;
             case X90_Y270:
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
+                }
+
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
+                }
+                break;
             case X180_Y270:
+                if (direction == Direction.DOWN) {
+                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
+                }
+
+                if (direction == Direction.UP) {
+                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
+                }
+                break;
             case X270_Y270:
-                j = 90;
-                if (direction2 == Direction.UP) {
-                    f = g;
-                    g = 16.0F - h;
-                    h = i;
-                    i = 16.0F - f;
-                } else if (direction2 == Direction.DOWN) {
-                    f = 16.0F - g;
-                    g = h;
-                    h = 16.0F - i;
-                    i = f;
+                if (direction == Direction.NORTH) {
+                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
+                }
+
+                if (direction == Direction.SOUTH) {
+                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
                 }
         }
 
-        return new BlockElementTexture(new float[]{f, g, h, i}, j);
+        return blockElementTexture;
     }
 
     private int[] bakeVertices(

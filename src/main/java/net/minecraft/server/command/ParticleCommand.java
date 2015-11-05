@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.MinecraftServer;
@@ -116,7 +117,7 @@ public class ParticleCommand extends AbstractCommand {
         } else if (strings.length == 10) {
             return suggestMatching(strings, "normal", "force");
         } else {
-            return strings.length == 11 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
+            return strings.length == 11 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
         }
     }
 

@@ -550,9 +550,13 @@ public class Block {
     }
 
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
-        int i = 0;
         Item item = Item.byBlock(this);
-        if (item != null && item.hasCustomData()) {
+        if (item == null) {
+            return null;
+        }
+
+        int i = 0;
+        if (item.hasCustomData()) {
             i = this.getMetadataFromState(blockState);
         }
 

@@ -25,7 +25,7 @@ public class PacketDecoder extends ByteToMessageDecoder {
         if (byteBuf.readableBytes() != 0) {
             PacketByteBuf packetByteBuf = new PacketByteBuf(byteBuf);
             int i = packetByteBuf.readVarInt();
-            Packet packet = channelHandlerContext.channel().attr(Connection.PROTOCOL).get().createPacket(this.flow, i);
+            Packet<?> packet = channelHandlerContext.channel().attr(Connection.PROTOCOL).get().createPacket(this.flow, i);
             if (packet == null) {
                 throw new IOException("Bad packet id " + i);
             }

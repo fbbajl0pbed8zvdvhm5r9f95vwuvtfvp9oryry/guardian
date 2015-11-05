@@ -2,6 +2,7 @@ package net.minecraft.server.dedicated.command;
 
 import com.google.common.collect.Lists;
 import com.mojang.authlib.GameProfile;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
@@ -55,7 +56,7 @@ public class OpCommand extends AbstractCommand {
 
             return list;
         } else {
-            return null;
+            return Collections.emptyList();
         }
     }
 }

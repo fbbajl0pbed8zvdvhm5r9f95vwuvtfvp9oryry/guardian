@@ -1,6 +1,7 @@
 package net.minecraft.util.math;
 
 public class Vec3d {
+    public static final Vec3d ZERO = new Vec3d(0.0, 0.0, 0.0);
     public final double x;
     public final double y;
     public final double z;
@@ -33,7 +34,7 @@ public class Vec3d {
 
     public Vec3d normalize() {
         double d = MathHelper.sqrt(this.x * this.x + this.y * this.y + this.z * this.z);
-        return d < 1.0E-4 ? new Vec3d(0.0, 0.0, 0.0) : new Vec3d(this.x / d, this.y / d, this.z / d);
+        return d < 1.0E-4 ? ZERO : new Vec3d(this.x / d, this.y / d, this.z / d);
     }
 
     public double dot(Vec3d vec3d) {

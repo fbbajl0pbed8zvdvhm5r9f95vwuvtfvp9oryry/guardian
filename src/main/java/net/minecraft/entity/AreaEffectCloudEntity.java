@@ -277,10 +277,6 @@ public class AreaEffectCloudEntity extends Entity {
         }
     }
 
-    public float m_66333875() {
-        return this.radiusOnUse;
-    }
-
     public void setRadiusOnUse(float f) {
         this.radiusOnUse = f;
     }
@@ -289,8 +285,13 @@ public class AreaEffectCloudEntity extends Entity {
         this.radiusPerTick = f;
     }
 
-    public int m_03155456() {
-        return this.durationOnUse;
+    public void m_81046160() {
+        this.duration = this.duration + this.durationOnUse;
+        this.setRadius(this.getRadius() + this.radiusOnUse);
+    }
+
+    public boolean m_16924556() {
+        return this.getRadius() > 0.0F && this.duration > 0 && !this.isWaiting();
     }
 
     public void setWaitTime(int i) {
@@ -340,7 +341,7 @@ public class AreaEffectCloudEntity extends Entity {
         }
 
         if (nbtCompound.contains("Potion", 8)) {
-            this.potion = PotionUtils.getPotion(nbtCompound);
+            this.setPotion(PotionUtils.getPotion(nbtCompound));
         }
 
         if (nbtCompound.contains("Effects", 9)) {

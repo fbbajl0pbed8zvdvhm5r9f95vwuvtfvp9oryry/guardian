@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.network.packet.s2c.play.SpawnPointS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -44,7 +45,7 @@ public class SetWorldSpawnCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : null;
+        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : Collections.emptyList();
     }
 }
 

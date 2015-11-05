@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -90,7 +91,7 @@ public class EnchantCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length == 2 ? suggestMatching(strings, Enchantment.REGISTRY.keySet()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Enchantment.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 

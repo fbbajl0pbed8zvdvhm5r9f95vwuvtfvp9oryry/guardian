@@ -50,7 +50,7 @@ public class EntityPropertiesCondition implements LootItemCondition {
             JsonObject jsonObject2 = new JsonObject();
 
             for (LootEntityProperty lootEntityProperty : entityPropertiesCondition.predicates) {
-                LootEntityProperty.Serializer serializer = LootEntityProperties.getSerializer(lootEntityProperty);
+                LootEntityProperty.Serializer<LootEntityProperty> serializer = LootEntityProperties.getSerializer(lootEntityProperty);
                 jsonObject2.add(serializer.getId().toString(), serializer.serialize(lootEntityProperty, jsonSerializationContext));
             }
 

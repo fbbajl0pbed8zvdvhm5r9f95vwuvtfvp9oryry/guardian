@@ -7,7 +7,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public class TargetFinder {
-    private static Vec3d startOffset = new Vec3d(0.0, 0.0, 0.0);
+    private static Vec3d startOffset = Vec3d.ZERO;
 
     public static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j) {
         return getTarget(pathFinderMobEntity, i, j, null);

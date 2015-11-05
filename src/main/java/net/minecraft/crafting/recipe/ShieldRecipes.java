@@ -98,13 +98,8 @@ public class ShieldRecipes {
 
             for (int i = 0; i < itemStacks.length; i++) {
                 ItemStack itemStack = craftingInventory.getItem(i);
-                if (itemStack != null) {
-                    if (itemStack.getItem().hasRecipeRemainder()) {
-                        itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
-                    } else if (itemStack.getItem() == Items.BANNER) {
-                        itemStacks[i] = itemStack.copy();
-                        itemStacks[i].size = 1;
-                    }
+                if (itemStack != null && itemStack.getItem().hasRecipeRemainder()) {
+                    itemStacks[i] = new ItemStack(itemStack.getItem().getRecipeRemainder());
                 }
             }
 

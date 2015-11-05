@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
@@ -108,7 +109,7 @@ public class EffectCommand extends AbstractCommand {
         } else if (strings.length == 2) {
             return suggestMatching(strings, StatusEffect.REGISTRY.keySet());
         } else {
-            return strings.length == 5 ? suggestMatching(strings, "true", "false") : null;
+            return strings.length == 5 ? suggestMatching(strings, "true", "false") : Collections.emptyList();
         }
     }
 

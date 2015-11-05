@@ -30,6 +30,7 @@ import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.entity.projectile.ShulkerBulletEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -68,6 +69,26 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
         this.targetSelector.addGoal(2, new ShulkerEntity.TargetPlayerGoal(this));
         this.targetSelector.addGoal(3, new ShulkerEntity.TargetOtherTeamGoal(this));
+    }
+
+    @Override
+    protected boolean makesSteps() {
+        return false;
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_SHULKER_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_SHULKER_DEATH;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_SHULKER_HURT;
     }
 
     @Override
@@ -126,46 +147,42 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.syncedData.set(POSITION, Optional.of(blockPos));
         }
 
-        if (!this.isRiding()) {
-            if (!this.world.isClient) {
-                BlockState blockState = this.world.getBlockState(blockPos);
-                if (blockState.getBlock() != Blocks.AIR) {
-                    if (blockState.getBlock() == Blocks.MOVING_BLOCK) {
-                        Direction direction = blockState.get(PistonBaseBlock.FACING);
-                        blockPos = blockPos.offset(direction);
-                        this.syncedData.set(POSITION, Optional.of(blockPos));
-                    } else if (blockState.getBlock() == Blocks.PISTON_HEAD) {
-                        Direction direction2 = blockState.get(PistonHeadBlock.FACING);
-                        blockPos = blockPos.offset(direction2);
-                        this.syncedData.set(POSITION, Optional.of(blockPos));
-                    } else {
-                        this.tryTeleport();
-                    }
-                }
-            }
-
-            if (!this.world.isClient) {
-                BlockPos blockPos2 = blockPos.offset(this.getAttachedFace());
-                if (!this.world.isSolidBlockingCube(blockPos2, false)) {
-                    boolean bl = false;
-
-                    for (Direction direction3 : Direction.values()) {
-                        blockPos2 = blockPos.offset(direction3);
-                        if (this.world.isSolidBlockingCube(blockPos2, false)) {
-                            this.syncedData.set(ATTACH_FACE, direction3);
-                            bl = true;
-                            break;
-                        }
-                    }
-
-                    if (!bl) {
-                        this.tryTeleport();
-                    }
-                }
-            }
-        } else {
+        if (this.isRiding()) {
             blockPos = null;
             this.teleportLerpTimer = 0;
+        } else if (!this.world.isClient) {
+            BlockState blockState = this.world.getBlockState(blockPos);
+            if (blockState.getBlock() != Blocks.AIR) {
+                if (blockState.getBlock() == Blocks.MOVING_BLOCK) {
+                    Direction direction = blockState.get(PistonBaseBlock.FACING);
+                    blockPos = blockPos.offset(direction);
+                    this.syncedData.set(POSITION, Optional.of(blockPos));
+                } else if (blockState.getBlock() == Blocks.PISTON_HEAD) {
+                    Direction direction2 = blockState.get(PistonHeadBlock.FACING);
+                    blockPos = blockPos.offset(direction2);
+                    this.syncedData.set(POSITION, Optional.of(blockPos));
+                } else {
+                    this.tryTeleport();
+                }
+            }
+
+            BlockPos blockPos2 = blockPos.offset(this.getAttachedFace());
+            if (!this.world.isSolidBlockingCube(blockPos2, false)) {
+                boolean bl = false;
+
+                for (Direction direction3 : Direction.values()) {
+                    blockPos2 = blockPos.offset(direction3);
+                    if (this.world.isSolidBlockingCube(blockPos2, false)) {
+                        this.syncedData.set(ATTACH_FACE, direction3);
+                        bl = true;
+                        break;
+                    }
+                }
+
+                if (!bl) {
+                    this.tryTeleport();
+                }
+            }
         }
 
         float f = this.getPeekAmount() * 0.01F;
@@ -363,6 +380,9 @@ public class ShulkerEntity extends GolemEntity implements Monster {
             this.getAttribute(EntityAttributes.ARMOR).removeModifier(ARMOR_BONUS);
             if (i == 0) {
                 this.getAttribute(EntityAttributes.ARMOR).addModifier(ARMOR_BONUS);
+                this.world.playSound(this, SoundEvents.ENTITY_SHULKER_CLOSE, 1.0F, 1.0F);
+            } else {
+                this.world.playSound(this, SoundEvents.ENTITY_SHULKER_OPEN, 1.0F, 1.0F);
             }
         }
 
@@ -404,13 +424,18 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
-    protected Identifier getDefaultLootTable() {
-        return BuiltInLootTables.SHULKER;
+    public float getPickRadius() {
+        return 0.0F;
     }
 
     @Environment(EnvType.CLIENT)
     public boolean isAttachedToBlock() {
         return this.prevAttachedBlock != null && this.getShulkerPos() != null;
+    }
+
+    @Override
+    protected Identifier getDefaultLootTable() {
+        return BuiltInLootTables.SHULKER;
     }
 
     class PeekGoal extends Goal {

@@ -72,6 +72,14 @@ public class Bootstrap {
     }
 
     static void registerDispenseBehaviors() {
+        DispenserBlock.BEHAVIORS.put(Items.ARROW, new DispenseProjectileBehavior() {
+            @Override
+            protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
+                ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
+                arrowEntity.pickup = 1;
+                return arrowEntity;
+            }
+        });
         DispenserBlock.BEHAVIORS.put(Items.TIPPED_ARROW, new DispenseProjectileBehavior() {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
@@ -123,7 +131,7 @@ public class Bootstrap {
                 return (new DispenseProjectileBehavior() {
                     @Override
                     protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
-                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy(), false);
+                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
                     }
 
                     @Override
@@ -144,7 +152,7 @@ public class Bootstrap {
                 return (new DispenseProjectileBehavior() {
                     @Override
                     protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStackx) {
-                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy(), true);
+                        return new PotionEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ(), itemStack.copy());
                     }
 
                     @Override

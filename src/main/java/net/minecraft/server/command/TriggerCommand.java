@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.scoreboard.Scoreboard;
@@ -94,7 +95,7 @@ public class TriggerCommand extends AbstractCommand {
 
             return suggestMatching(strings, list.toArray(new String[list.size()]));
         } else {
-            return strings.length == 2 ? suggestMatching(strings, "add", "set") : null;
+            return strings.length == 2 ? suggestMatching(strings, "add", "set") : Collections.emptyList();
         }
     }
 }

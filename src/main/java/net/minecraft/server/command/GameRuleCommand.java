@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.network.packet.s2c.play.EntityEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -79,7 +80,7 @@ public class GameRuleCommand extends AbstractCommand {
             }
         }
 
-        return null;
+        return Collections.emptyList();
     }
 
     private GameRules getGameRules(MinecraftServer minecraftServer) {

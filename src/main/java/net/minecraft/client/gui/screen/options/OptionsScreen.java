@@ -23,7 +23,7 @@ import net.minecraft.world.Difficulty;
 
 @Environment(EnvType.CLIENT)
 public class OptionsScreen extends Screen implements ConfirmationListener {
-    private static final GameOptions.Option[] RENDER_OPTIONS = new GameOptions.Option[]{GameOptions.Option.FOV};
+    private static final GameOptions.Option[] RENDER_OPTIONS = new GameOptions.Option[]{GameOptions.Option.FOV, GameOptions.Option.REALMS_NOTIFICATIONS};
     private final Screen parent;
     private final GameOptions options;
     private ButtonWidget difficultyButton;

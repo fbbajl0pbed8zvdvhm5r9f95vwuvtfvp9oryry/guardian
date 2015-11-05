@@ -218,7 +218,7 @@ public class SpiderEntity extends MonsterEntity {
         }
     }
 
-    static class TargetGoal<T extends LivingEntity> extends ActiveTargetGoal {
+    static class TargetGoal<T extends LivingEntity> extends ActiveTargetGoal<T> {
         public TargetGoal(SpiderEntity spiderEntity, Class<T> class_) {
             super(spiderEntity, class_, true);
         }

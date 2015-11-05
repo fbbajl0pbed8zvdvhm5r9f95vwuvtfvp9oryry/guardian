@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -181,7 +182,7 @@ public class WorldBorderCommand extends AbstractCommand {
         } else if (strings.length >= 2 && strings.length <= 3 && strings[0].equals("center")) {
             return suggestHorizontalCoordinate(strings, 1, blockPos);
         } else {
-            return strings.length == 2 && strings[0].equals("warning") ? suggestMatching(strings, "time", "distance") : null;
+            return strings.length == 2 && strings[0].equals("warning") ? suggestMatching(strings, "time", "distance") : Collections.emptyList();
         }
     }
 }

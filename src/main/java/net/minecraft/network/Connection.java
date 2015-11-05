@@ -50,7 +50,7 @@ import org.apache.logging.log4j.Logger;
 import org.apache.logging.log4j.Marker;
 import org.apache.logging.log4j.MarkerManager;
 
-public class Connection extends SimpleChannelInboundHandler<Packet> {
+public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
     private static final Logger LOGGER = LogManager.getLogger();
     public static final Marker MARKER_NETWORK = MarkerManager.getMarker("NETWORK");
     public static final Marker MARKER_NETWORK_PACKETS = MarkerManager.getMarker("NETWORK_PACKETS", MARKER_NETWORK);
@@ -121,10 +121,11 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
         this.disconnect(translatableText);
     }
 
-    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet packet) throws Exception {
+    protected void channelRead0(ChannelHandlerContext channelHandlerContext, Packet<?> packet) throws Exception {
         if (this.channel.isOpen()) {
             try {
-                packet.handle(this.listener);
+                Packet packet2 = packet;
+                packet2.handle(this.listener);
             } catch (DifferentThreadException var4) {
             }
         }
@@ -136,7 +137,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
         this.listener = packetHandler;
     }
 
-    public void send(Packet packet) {
+    public void send(Packet<?> packet) {
         if (this.isConnected()) {
             this.flushQueue();
             this.doSend(packet, null);
@@ -152,7 +153,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
     }
 
     public void send(
-        Packet packet,
+        Packet<?> packet,
         GenericFutureListener<? extends Future<? super Void>> genericFutureListener,
         GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners
     ) {
@@ -170,7 +171,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
         }
     }
 
-    private void doSend(final Packet packet, final GenericFutureListener<? extends Future<? super Void>>[] genericFutureListeners) {
+    private void doSend(final Packet<?> packet, final GenericFutureListener<? extends Future<? super Void>>[] genericFutureListeners) {
         final NetworkProtocol networkProtocol = NetworkProtocol.byPacket(packet);
         final NetworkProtocol networkProtocol2 = this.channel.attr(PROTOCOL).get();
         if (networkProtocol2 != networkProtocol) {
@@ -356,24 +357,24 @@ public class Connection extends SimpleChannelInboundHandler<Packet> {
 
     public void handleDisconnection() {
         if (this.channel != null && !this.channel.isOpen()) {
-            if (!this.disconnected) {
+            if (this.disconnected) {
+                LOGGER.warn("handleDisconnection() called twice");
+            } else {
                 this.disconnected = true;
                 if (this.getDisconnectReason() != null) {
                     this.getListener().onDisconnect(this.getDisconnectReason());
                 } else if (this.getListener() != null) {
                     this.getListener().onDisconnect(new LiteralText("Disconnected"));
                 }
-            } else {
-                LOGGER.warn("handleDisconnection() called twice");
             }
         }
     }
 
     static class QueuedPacket {
-        private final Packet packet;
+        private final Packet<?> packet;
         private final GenericFutureListener<? extends Future<? super Void>>[] listeners;
 
-        public QueuedPacket(Packet packet, GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners) {
+        public QueuedPacket(Packet<?> packet, GenericFutureListener<? extends Future<? super Void>>... genericFutureListeners) {
             this.packet = packet;
             this.listeners = genericFutureListeners;
         }

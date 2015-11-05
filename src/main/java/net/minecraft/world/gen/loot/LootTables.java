@@ -107,14 +107,14 @@ public class LootTables {
                 try {
                     string = Resources.toString(uRL, Charsets.UTF_8);
                 } catch (IOException iOException) {
-                    LootTables.LOGGER.warn("Couldn't load loot table " + identifier + " from " + uRL.toString(), iOException);
+                    LootTables.LOGGER.warn("Couldn't load loot table " + identifier + " from " + uRL, iOException);
                     return LootTable.EMPTY;
                 }
 
                 try {
                     return LootTables.GSON.fromJson(string, LootTable.class);
                 } catch (JsonParseException jsonParseException) {
-                    LootTables.LOGGER.error("Couldn't load loot table " + identifier + " from " + uRL.toString(), jsonParseException);
+                    LootTables.LOGGER.error("Couldn't load loot table " + identifier + " from " + uRL, jsonParseException);
                     return LootTable.EMPTY;
                 }
             } else {

@@ -188,7 +188,7 @@ public class FilledMapItem extends NetworkSyncedItem {
     }
 
     @Override
-    public Packet getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public Packet<?> getUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         return this.getSavedMapData(itemStack, world).createUpdatePacket(itemStack, world, playerEntity);
     }
 

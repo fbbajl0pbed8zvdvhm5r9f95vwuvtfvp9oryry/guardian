@@ -1544,7 +1544,7 @@ public abstract class World implements WorldView {
         }
 
         boolean bl = false;
-        Vec3d vec3d = new Vec3d(0.0, 0.0, 0.0);
+        Vec3d vec3d = Vec3d.ZERO;
         BlockPos.PooledMutable pooledMutable = BlockPos.PooledMutable.origin();
 
         for (int o = i; o < j; o++) {

@@ -137,7 +137,7 @@ public abstract class BlockEntity {
         return this.block;
     }
 
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         return null;
     }
 

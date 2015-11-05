@@ -178,25 +178,23 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
             double f = this.z - this.sentZ;
             double g = this.yaw - this.sentYaw;
             double h = this.pitch - this.sentPitch;
+            this.ticksSinceSentPosition++;
             boolean bl3 = d * d + e * e + f * f > 9.0E-4 || this.ticksSinceSentPosition >= 20;
             boolean bl4 = g != 0.0 || h != 0.0;
-            if (!this.isRiding()) {
-                if (bl3 && bl4) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, box.minY, this.z, this.yaw, this.pitch, this.onGround));
-                } else if (bl3) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, box.minY, this.z, this.onGround));
-                } else if (bl4) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
-                } else if (this.sentOnGround != this.onGround) {
-                    this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
-                }
-            } else {
+            if (this.isRiding()) {
                 this.networkHandler
                     .sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.velocityX, -999.0, this.velocityZ, this.yaw, this.pitch, this.onGround));
                 bl3 = false;
+            } else if (bl3 && bl4) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.PositionAndAngles(this.x, box.minY, this.z, this.yaw, this.pitch, this.onGround));
+            } else if (bl3) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Position(this.x, box.minY, this.z, this.onGround));
+            } else if (bl4) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket.Angles(this.yaw, this.pitch, this.onGround));
+            } else if (this.sentOnGround != this.onGround) {
+                this.networkHandler.sendPacket(new PlayerMoveC2SPacket(this.onGround));
             }
 
-            this.ticksSinceSentPosition++;
             if (bl3) {
                 this.sentX = this.x;
                 this.sentY = box.minY;

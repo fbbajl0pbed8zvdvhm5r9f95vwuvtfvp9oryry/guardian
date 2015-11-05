@@ -15,7 +15,7 @@ import net.minecraft.resource.Identifier;
 public class ElytraLayer implements EntityRenderLayer<ClientPlayerEntity> {
     private static final Identifier ELYTRA_LOCATION = new Identifier("textures/entity/elytra.png");
     private final PlayerRenderer renderer;
-    private ElytraModel model = new ElytraModel();
+    private final ElytraModel model = new ElytraModel();
 
     public ElytraLayer(PlayerRenderer playerRenderer) {
         this.renderer = playerRenderer;

@@ -106,7 +106,7 @@ public class ChunkHolder {
             serverPlayerEntity.networkHandler.sendPacket(worldChunkS2CPacket);
 
             for (BlockEntity blockEntity : list) {
-                Packet packet = blockEntity.createUpdatePacket();
+                Packet<?> packet = blockEntity.createUpdatePacket();
                 if (packet != null) {
                     serverPlayerEntity.networkHandler.sendPacket(packet);
                 }
@@ -125,7 +125,7 @@ public class ChunkHolder {
             for (BlockEntity blockEntity : this.chunkMap
                 .getWorld()
                 .getBlockEntities(this.pos.x * 16, 0, this.pos.z * 16, this.pos.x * 16 + 16, 256, this.pos.z * 16 + 16)) {
-                Packet packet = blockEntity.createUpdatePacket();
+                Packet<?> packet = blockEntity.createUpdatePacket();
                 if (packet != null) {
                     serverPlayerEntity.networkHandler.sendPacket(packet);
                 }
@@ -164,7 +164,7 @@ public class ChunkHolder {
         }
     }
 
-    public void sendPacket(Packet packet) {
+    public void sendPacket(Packet<?> packet) {
         if (this.populated) {
             for (int i = 0; i < this.players.size(); i++) {
                 this.players.get(i).networkHandler.sendPacket(packet);
@@ -221,7 +221,7 @@ public class ChunkHolder {
 
     private void sendBlockEntityUpdate(BlockEntity blockEntity) {
         if (blockEntity != null) {
-            Packet packet = blockEntity.createUpdatePacket();
+            Packet<?> packet = blockEntity.createUpdatePacket();
             if (packet != null) {
                 this.sendPacket(packet);
             }

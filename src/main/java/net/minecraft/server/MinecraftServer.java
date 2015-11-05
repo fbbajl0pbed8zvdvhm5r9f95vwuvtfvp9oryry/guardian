@@ -403,7 +403,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w44b", 84));
+                this.status.setVersion(new ServerStatus.Version("15w45a", 85));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -760,7 +760,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w44b";
+        return "15w45a";
     }
 
     public int getPlayerCount() {
@@ -846,7 +846,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
         } else {
             boolean bl3 = !string.contains(" ");
             List<String> list2 = this.commandHandler.getSuggestions(commandSource, string, blockPos);
-            if (list2 != null) {
+            if (!list2.isEmpty()) {
                 for (String string2 : list2) {
                     if (bl3) {
                         list.add("/" + string2);
@@ -1146,7 +1146,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
 
     @Override
     public Vec3d getCommandSourcePos() {
-        return new Vec3d(0.0, 0.0, 0.0);
+        return Vec3d.ZERO;
     }
 
     @Override

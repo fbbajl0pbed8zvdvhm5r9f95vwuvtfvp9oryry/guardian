@@ -259,16 +259,16 @@ public enum NetworkProtocol {
     private static int MIN_ID = -1;
     private static int MAX_ID = 2;
     private static final NetworkProtocol[] BY_ID = new NetworkProtocol[MAX_ID - MIN_ID + 1];
-    private static final Map<Class<? extends Packet>, NetworkProtocol> BY_PACKET = Maps.newHashMap();
+    private static final Map<Class<? extends Packet<?>>, NetworkProtocol> BY_PACKET = Maps.newHashMap();
     private final int id;
-    private final Map<PacketFlow, BiMap<Integer, Class<? extends Packet>>> packets = Maps.newEnumMap(PacketFlow.class);
+    private final Map<PacketFlow, BiMap<Integer, Class<? extends Packet<?>>>> packets = Maps.newEnumMap(PacketFlow.class);
 
     NetworkProtocol(int i) {
         this.id = i;
     }
 
-    protected NetworkProtocol register(PacketFlow packetFlow, Class<? extends Packet> class_) {
-        BiMap<Integer, Class<? extends Packet>> biMap = this.packets.get(packetFlow);
+    protected NetworkProtocol register(PacketFlow packetFlow, Class<? extends Packet<?>> class_) {
+        BiMap<Integer, Class<? extends Packet<?>>> biMap = this.packets.get(packetFlow);
         if (biMap == null) {
             biMap = HashBiMap.create();
             this.packets.put(packetFlow, biMap);
@@ -284,13 +284,13 @@ public enum NetworkProtocol {
         }
     }
 
-    public Integer getPacketId(PacketFlow packetFlow, Packet packet) {
+    public Integer getPacketId(PacketFlow packetFlow, Packet<?> packet) {
         return this.packets.get(packetFlow).inverse().get(packet.getClass());
     }
 
-    public Packet createPacket(PacketFlow packetFlow, int i) throws IllegalAccessException, InstantiationException {
-        Class<? extends Packet> class_ = this.packets.get(packetFlow).get(i);
-        return class_ == null ? null : class_.newInstance();
+    public Packet<?> createPacket(PacketFlow packetFlow, int i) throws IllegalAccessException, InstantiationException {
+        Class<? extends Packet<?>> class_ = this.packets.get(packetFlow).get(i);
+        return (Packet<?>)(class_ == null ? null : class_.newInstance());
     }
 
     public int getId() {
@@ -301,7 +301,7 @@ public enum NetworkProtocol {
         return i >= MIN_ID && i <= MAX_ID ? BY_ID[i - MIN_ID] : null;
     }
 
-    public static NetworkProtocol byPacket(Packet packet) {
+    public static NetworkProtocol byPacket(Packet<?> packet) {
         return BY_PACKET.get(packet.getClass());
     }
 
@@ -315,7 +315,7 @@ public enum NetworkProtocol {
             BY_ID[k - MIN_ID] = networkProtocol;
 
             for (PacketFlow packetFlow : networkProtocol.packets.keySet()) {
-                for (Class<? extends Packet> class_ : networkProtocol.packets.get(packetFlow).values()) {
+                for (Class<? extends Packet<?>> class_ : networkProtocol.packets.get(packetFlow).values()) {
                     if (BY_PACKET.containsKey(class_) && BY_PACKET.get(class_) != networkProtocol) {
                         throw new Error(
                             "Packet " + class_ + " is already assigned to protocol " + BY_PACKET.get(class_) + " - can't reassign to " + networkProtocol

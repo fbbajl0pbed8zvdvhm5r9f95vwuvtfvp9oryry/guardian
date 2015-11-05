@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Maps;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.block.Block;
@@ -155,7 +156,7 @@ public class ReplaceItemCommand extends AbstractCommand {
             return suggestCoordinate(strings, 1, blockPos);
         } else if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
             return (strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))
-                ? null
+                ? Collections.emptyList()
                 : suggestMatching(strings, Item.REGISTRY.keySet());
         } else {
             return suggestMatching(strings, SLOTS_BY_ID.keySet());

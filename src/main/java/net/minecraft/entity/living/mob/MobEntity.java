@@ -191,11 +191,21 @@ public abstract class MobEntity extends LivingEntity {
         super.baseTick();
         this.world.profiler.push("mobBaseTick");
         if (this.isAlive() && this.random.nextInt(1000) < this.ambientSoundDelay++) {
-            this.ambientSoundDelay = -this.getAmbientSoundInterval();
+            this.resetAmbientSoundDelay();
             this.playAmbientSound();
         }
 
         this.world.profiler.pop();
+    }
+
+    @Override
+    protected void playHurtSound(boolean bl) {
+        this.resetAmbientSoundDelay();
+        super.playHurtSound(bl);
+    }
+
+    private void resetAmbientSoundDelay() {
+        this.ambientSoundDelay = -this.getAmbientSoundInterval();
     }
 
     @Override
@@ -435,7 +445,7 @@ public abstract class MobEntity extends LivingEntity {
             LootTable lootTable = this.world.getLootTables().get(identifier);
             this.lootTable = null;
             LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world).setThisEntity(this).setDamageSource(damageSource);
-            if (bl) {
+            if (bl && this.attackingPlayer != null) {
                 builder = builder.setKillerPlayer(this.attackingPlayer).setLuck(this.attackingPlayer.getLuck());
             }
 

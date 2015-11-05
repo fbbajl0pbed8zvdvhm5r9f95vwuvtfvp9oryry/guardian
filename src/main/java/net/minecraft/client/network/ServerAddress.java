@@ -19,7 +19,11 @@ public class ServerAddress {
     }
 
     public String getAddress() {
-        return IDN.toASCII(this.address);
+        try {
+            return IDN.toASCII(this.address);
+        } catch (IllegalArgumentException illegalArgumentException) {
+            return "";
+        }
     }
 
     public int getPort() {

@@ -29,7 +29,6 @@ import net.minecraft.item.DyeColor;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.unmapped.C_28428731;
 import net.minecraft.world.World;
 
 public class CraftingManager {
@@ -52,7 +51,6 @@ public class CraftingManager {
         this.recipes.add(new CloneBookRecipe());
         this.recipes.add(new CloneMapRecipe());
         this.recipes.add(new UpscaleMapRecipe());
-        this.recipes.add(new C_28428731());
         this.recipes.add(new FireworksRecipe());
         this.recipes.add(new RepairRecipe());
         new BannerRecipes().register(this);
@@ -278,6 +276,15 @@ public class CraftingManager {
             "###",
             '#',
             new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.ACACIA.getId()),
+            '/',
+            Items.WOODEN_SHOVEL
+        );
+        this.registerShaped(
+            new ItemStack(Items.DARK_OAK_BOAT, 1),
+            "#/#",
+            "###",
+            '#',
+            new ItemStack(Blocks.PLANKS, 1, PlanksBlock.Variant.DARK_OAK.getId()),
             '/',
             Items.WOODEN_SHOVEL
         );

@@ -302,7 +302,7 @@ public class StatusEffect {
         REGISTRY.register(
             26,
             new Identifier("luck"),
-            new StatusEffect(true, 3381504)
+            new StatusEffect(false, 3381504)
                 .setKey("effect.luck")
                 .setIcon(5, 2)
                 .setUsable()

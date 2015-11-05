@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -89,7 +90,7 @@ public class GiveCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 

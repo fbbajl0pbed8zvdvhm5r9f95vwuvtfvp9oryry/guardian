@@ -67,10 +67,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             j = 1;
         }
 
-        PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j);
-        PathNode pathNode4 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z, j);
-        PathNode pathNode5 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z, j);
-        PathNode pathNode6 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z - 1, j);
+        BlockPos blockPos = new BlockPos(pathNode.x, pathNode.y, pathNode.z).down();
+        double d = pathNode.y - (1.0 - this.world.getBlockState(blockPos).getShape(this.world, blockPos).maxY);
+        PathNode pathNode3 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z + 1, j, d);
+        PathNode pathNode4 = this.getValidNode(pathNode.x - 1, pathNode.y, pathNode.z, j, d);
+        PathNode pathNode5 = this.getValidNode(pathNode.x + 1, pathNode.y, pathNode.z, j, d);
+        PathNode pathNode6 = this.getValidNode(pathNode.x, pathNode.y, pathNode.z - 1, j, d);
         if (pathNode3 != null && !pathNode3.visited && pathNode3.distanceTo(pathNode2) < f) {
             pathNodes[i++] = pathNode3;
         }
@@ -90,8 +92,14 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return i;
     }
 
-    private PathNode getValidNode(int i, int j, int k, int l) {
+    private PathNode getValidNode(int i, int j, int k, int l, double d) {
         PathNode pathNode = null;
+        BlockPos blockPos = new BlockPos(i, j, k).down();
+        double e = j - (1.0 - this.world.getBlockState(blockPos).getShape(this.world, blockPos).maxY);
+        if (e - d > 1.0) {
+            return null;
+        }
+
         PathBlockingType pathBlockingType = this.getBlockingType(this.mob, i, j, k);
         float f = this.mob.getPathfindingPenalty(pathBlockingType);
         if (f >= 0.0F) {
@@ -105,7 +113,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         }
 
         if (pathNode == null && l > 0 && pathBlockingType != PathBlockingType.FENCE && pathBlockingType != PathBlockingType.TRAPDOOR) {
-            pathNode = this.getValidNode(i, j + 1, k, l - 1);
+            pathNode = this.getValidNode(i, j + 1, k, l - 1, d);
         }
 
         int m = 0;
@@ -146,11 +154,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             for (int p = j; p < j + m; p++) {
                 for (int q = k; q < k + n; q++) {
                     mutable.set(o, p, q);
+                    BlockPos blockPos2 = mutable.down();
                     BlockState blockState = worldView.getBlockState(mutable);
                     Block block = blockState.getBlock();
                     Material material = blockState.getMaterial();
                     if (material != Material.AIR) {
-                        if (block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR) {
+                        if (block != Blocks.TRAPDOOR && block != Blocks.IRON_TRAPDOOR && block != Blocks.LILY_PAD) {
                             if (block == Blocks.FLOWING_WATER || block == Blocks.WATER) {
                                 return PathBlockingType.WATER;
                             }

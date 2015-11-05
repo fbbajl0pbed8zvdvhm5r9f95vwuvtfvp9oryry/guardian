@@ -33,6 +33,7 @@ import net.minecraft.potion.PotionUtils;
 import net.minecraft.potion.Potions;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -68,17 +69,17 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return null;
+        return SoundEvents.ENTITY_WITCH_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        return null;
+        return SoundEvents.ENTITY_WITCH_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return null;
+        return SoundEvents.ENTITY_WITCH_DEATH;
     }
 
     public void setAgressive(boolean bl) {
@@ -134,6 +135,7 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                     this.setEquipment(EquipmentSlot.MAIN_HAND, PotionUtils.setPotion(new ItemStack(Items.POTION), potion));
                     this.drinkTimeLeft = this.getItemInMainHand().getUseDuration();
                     this.setAgressive(true);
+                    this.world.playSound(this, SoundEvents.ENTITY_WITCH_DRINK, 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
                     EntityAttributeInstance entityAttributeInstance = this.getAttribute(EntityAttributes.MOVEMENT_SPEED);
                     entityAttributeInstance.removeModifier(DRINKING_SPEED_PENALTY);
                     entityAttributeInstance.addModifier(DRINKING_SPEED_PENALTY);
@@ -205,9 +207,10 @@ public class WitchEntity extends MonsterEntity implements RangedAttackMob {
                 potion = Potions.WEAKNESS;
             }
 
-            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion), false);
+            PotionEntity potionEntity = new PotionEntity(this.world, this, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), potion));
             potionEntity.pitch -= -20.0F;
             potionEntity.dispense(e, g + i * 0.2F, h, 0.75F, 8.0F);
+            this.world.playSound(this, SoundEvents.ENTITY_WITCH_THROW, 1.0F, 0.8F + this.random.nextFloat() * 0.4F);
             this.world.addEntity(potionEntity);
         }
     }

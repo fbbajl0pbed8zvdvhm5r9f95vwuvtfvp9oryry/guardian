@@ -761,13 +761,17 @@ public abstract class LivingEntity extends Entity {
 
             this.die(damageSource);
         } else {
-            SoundEvent soundEvent2 = this.getHurtSound();
-            if (bl2 && soundEvent2 != null) {
-                this.playSound(soundEvent2, this.getSoundVolume(), this.getSoundPitch());
-            }
+            this.playHurtSound(bl2);
         }
 
         return !bl || f > 0.0F;
+    }
+
+    protected void playHurtSound(boolean bl) {
+        SoundEvent soundEvent = this.getHurtSound();
+        if (bl && soundEvent != null) {
+            this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
+        }
     }
 
     private boolean bypassesShield(DamageSource damageSource) {
@@ -1062,7 +1066,9 @@ public abstract class LivingEntity extends Entity {
             this.die(DamageSource.GENERIC);
         } else if (b == 30) {
             this.playSound(SoundEvents.ITEM_SHIELD_BREAK, 0.8F, 0.8F + this.world.random.nextFloat() * 0.4F);
-        } else if (b != 29) {
+        } else if (b == 29) {
+            this.playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.0F, 0.8F + this.world.random.nextFloat() * 0.4F);
+        } else {
             super.doEvent(b);
         }
     }
@@ -1602,15 +1608,15 @@ public abstract class LivingEntity extends Entity {
             this.velocityZ *= 0.98;
         }
 
-        if (Math.abs(this.velocityX) < 0.005) {
+        if (Math.abs(this.velocityX) < 0.003) {
             this.velocityX = 0.0;
         }
 
-        if (Math.abs(this.velocityY) < 0.005) {
+        if (Math.abs(this.velocityY) < 0.003) {
             this.velocityY = 0.0;
         }
 
-        if (Math.abs(this.velocityZ) < 0.005) {
+        if (Math.abs(this.velocityZ) < 0.003) {
             this.velocityZ = 0.0;
         }
 
@@ -1679,7 +1685,7 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void pushAwayCollidingEntities() {
-        List<Entity> list = this.world.getEntities(this, this.getShape().grown(0.2F, 0.0, 0.2F), EntityFilter.canBePushedBy(this));
+        List<Entity> list = this.world.getEntities(this, this.getShape(), EntityFilter.canBePushedBy(this));
         if (!list.isEmpty()) {
             for (int i = 0; i < list.size(); i++) {
                 Entity entity = list.get(i);

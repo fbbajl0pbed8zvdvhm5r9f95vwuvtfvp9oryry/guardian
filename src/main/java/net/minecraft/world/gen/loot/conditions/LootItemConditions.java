@@ -52,7 +52,7 @@ public class LootItemConditions {
         return true;
     }
 
-    public static LootItemCondition.Serializer getSerializer(Identifier identifier) {
+    public static LootItemCondition.Serializer<?> getSerializer(Identifier identifier) {
         LootItemCondition.Serializer<?> serializer = SERIALIZERS_BY_ID.get(identifier);
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot item condition '" + identifier + "'");
@@ -61,8 +61,8 @@ public class LootItemConditions {
         }
     }
 
-    public static <T extends LootItemCondition> LootItemCondition.Serializer getSerializer(T lootItemCondition) {
-        LootItemCondition.Serializer<?> serializer = SERIALIZERS_BY_TYPE.get(lootItemCondition.getClass());
+    public static <T extends LootItemCondition> LootItemCondition.Serializer<T> getSerializer(T lootItemCondition) {
+        LootItemCondition.Serializer<T> serializer = (LootItemCondition.Serializer<T>)SERIALIZERS_BY_TYPE.get(lootItemCondition.getClass());
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot item condition " + lootItemCondition);
         } else {
@@ -83,7 +83,7 @@ public class LootItemConditions {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "condition");
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "condition"));
 
-            LootItemCondition.Serializer serializer;
+            LootItemCondition.Serializer<?> serializer;
             try {
                 serializer = LootItemConditions.getSerializer(identifier);
             } catch (IllegalArgumentException illegalArgumentException) {
@@ -94,7 +94,7 @@ public class LootItemConditions {
         }
 
         public JsonElement serialize(LootItemCondition lootItemCondition, Type type, JsonSerializationContext jsonSerializationContext) {
-            LootItemCondition.Serializer serializer = LootItemConditions.getSerializer(lootItemCondition);
+            LootItemCondition.Serializer<LootItemCondition> serializer = LootItemConditions.getSerializer(lootItemCondition);
             JsonObject jsonObject = new JsonObject();
             serializer.serialize(jsonObject, lootItemCondition, jsonSerializationContext);
             jsonObject.addProperty("condition", serializer.getId().toString());

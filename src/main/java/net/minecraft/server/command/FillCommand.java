@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -183,7 +184,7 @@ public class FillCommand extends AbstractCommand {
         } else if (strings.length == 9) {
             return suggestMatching(strings, "replace", "destroy", "keep", "hollow", "outline");
         } else {
-            return strings.length == 10 && "replace".equals(strings[8]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : null;
+            return strings.length == 10 && "replace".equals(strings[8]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 }

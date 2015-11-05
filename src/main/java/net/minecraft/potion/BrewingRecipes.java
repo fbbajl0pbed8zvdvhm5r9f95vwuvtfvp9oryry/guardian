@@ -127,6 +127,7 @@ public class BrewingRecipes {
         Predicate<ItemStack> predicate13 = new BrewingRecipes.Ingredient(Items.BLAZE_POWDER);
         registerBottleItem(new BrewingRecipes.Ingredient(Items.POTION));
         registerBottleItem(new BrewingRecipes.Ingredient(Items.SPLASH_POTION));
+        registerBottleItem(new BrewingRecipes.Ingredient(Items.LINGERING_POTION));
         registerBottleRecipe(Items.POTION, new BrewingRecipes.Ingredient(Items.GUNPOWDER), Items.SPLASH_POTION);
         registerBottleRecipe(Items.SPLASH_POTION, new BrewingRecipes.Ingredient(Items.DRAGON_BREATH), Items.LINGERING_POTION);
         registerPotionRecipe(Potions.WATER, predicate10, Potions.MUNDANE);

@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.Entities;
 import net.minecraft.entity.Entity;
@@ -95,7 +96,7 @@ public class SummonCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, Entities.getKeys());
         } else {
-            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : null;
+            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
         }
     }
 }

@@ -23,7 +23,7 @@ public class LootEntityProperties {
         SERIALIZERS_BY_TYPE.put(class_, serializer);
     }
 
-    public static LootEntityProperty.Serializer getSerializer(Identifier identifier) {
+    public static LootEntityProperty.Serializer<?> getSerializer(Identifier identifier) {
         LootEntityProperty.Serializer<?> serializer = SERIALIZERS_BY_ID.get(identifier);
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot entity property '" + identifier + "'");
@@ -32,12 +32,12 @@ public class LootEntityProperties {
         }
     }
 
-    public static <T extends LootEntityProperty> LootEntityProperty.Serializer getSerializer(T lootEntityProperty) {
+    public static <T extends LootEntityProperty> LootEntityProperty.Serializer<T> getSerializer(T lootEntityProperty) {
         LootEntityProperty.Serializer<?> serializer = SERIALIZERS_BY_TYPE.get(lootEntityProperty.getClass());
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot entity property " + lootEntityProperty);
         } else {
-            return serializer;
+            return (LootEntityProperty.Serializer<T>)serializer;
         }
     }
 

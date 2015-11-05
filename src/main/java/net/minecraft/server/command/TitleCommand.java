@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.gson.JsonParseException;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.network.packet.s2c.play.TitlesS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -96,7 +97,7 @@ public class TitleCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length == 2 ? suggestMatching(strings, TitlesS2CPacket.Type.getNames()) : null;
+            return strings.length == 2 ? suggestMatching(strings, TitlesS2CPacket.Type.getNames()) : Collections.emptyList();
         }
     }
 

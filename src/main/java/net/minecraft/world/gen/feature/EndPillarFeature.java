@@ -9,7 +9,7 @@ import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 public class EndPillarFeature extends Feature {
-    private boolean crystalInvulnerable = true;
+    private boolean crystalInvulnerable = false;
     private EndPillarFeature.Instance instance = null;
     private BlockPos crystalBeamTarget;
 

@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntity;
@@ -106,7 +107,7 @@ public class TestForBlockCommand extends AbstractCommand {
         if (strings.length > 0 && strings.length <= 3) {
             return suggestCoordinate(strings, 0, blockPos);
         } else {
-            return strings.length == 4 ? suggestMatching(strings, Block.REGISTRY.keySet()) : null;
+            return strings.length == 4 ? suggestMatching(strings, Block.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 }

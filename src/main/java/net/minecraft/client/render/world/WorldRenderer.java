@@ -2052,6 +2052,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             case 1032:
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.of(SoundEvents.BLOCK_PORTAL_TRAVEL, random.nextFloat() * 0.4F + 0.8F));
                 break;
+            case 1033:
+                this.world.playSound(blockPos, SoundEvents.BLOCK_CHORUS_FLOWER_GROW, 1.0F, 1.0F, false);
+                break;
+            case 1034:
+                this.world.playSound(blockPos, SoundEvents.BLOCK_CHORUS_FLOWER_DEATH, 1.0F, 1.0F, false);
+                break;
+            case 1035:
+                this.world.playSound(blockPos, SoundEvents.BLOCK_BREWING_STAND_BREW, 1.0F, 1.0F, false);
+                break;
             case 2000:
                 int k = j % 3 - 1;
                 int l = j / 3 % 3 - 1;

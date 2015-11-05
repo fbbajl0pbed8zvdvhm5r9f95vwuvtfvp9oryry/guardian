@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.015625, 1.0);
+    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
 
     protected LilyPadBlock() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
@@ -59,7 +59,8 @@ public class LilyPadBlock extends PlantBlock {
     public boolean canSurvive(World world, BlockPos blockPos, BlockState blockState) {
         if (blockPos.getY() >= 0 && blockPos.getY() < 256) {
             BlockState blockState2 = world.getBlockState(blockPos.down());
-            return blockState2.getMaterial() == Material.WATER && blockState2.get(LiquidBlock.LEVEL) == 0;
+            Material material = blockState2.getMaterial();
+            return material == Material.WATER && blockState2.get(LiquidBlock.LEVEL) == 0 || material == Material.ICE;
         } else {
             return false;
         }

@@ -1,6 +1,7 @@
 package net.minecraft.server.dedicated.command;
 
 import com.mojang.authlib.GameProfile;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.AbstractCommand;
@@ -95,7 +96,7 @@ public class WhitelistCommand extends AbstractCommand {
             }
         }
 
-        return null;
+        return Collections.emptyList();
     }
 }
 

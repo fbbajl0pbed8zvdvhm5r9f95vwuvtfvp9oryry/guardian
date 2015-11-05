@@ -21,14 +21,14 @@ public class ClockItem extends Item {
             @Environment(EnvType.CLIENT)
             @Override
             public float apply(ItemStack itemStack, World world, LivingEntity livingEntity) {
-                if (livingEntity == null && !itemStack.isInItemFrame()) {
-                    return 0.0F;
-                }
-
                 boolean bl = livingEntity != null;
                 Entity entity = bl ? livingEntity : itemStack.getItemFrame();
-                if (world == null) {
+                if (world == null && entity != null) {
                     world = entity.world;
+                }
+
+                if (world == null) {
+                    return 0.0F;
                 }
 
                 double d;
@@ -47,9 +47,12 @@ public class ClockItem extends Item {
                 if (world.getTime() != this.time) {
                     this.time = world.getTime();
                     double e = d - this.rotation;
-                    e %= 1.0;
+                    if (e < -0.5) {
+                        e++;
+                    }
+
                     this.rotationStep += e * 0.1;
-                    this.rotationStep *= 0.8;
+                    this.rotationStep *= 0.9;
                     this.rotation = this.rotation + this.rotationStep;
                 }
 

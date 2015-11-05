@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.command;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import net.minecraft.server.MinecraftServer;
@@ -48,7 +49,7 @@ public class PardonIpCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getIpBans().getNames()) : null;
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerManager().getIpBans().getNames()) : Collections.emptyList();
     }
 }
 

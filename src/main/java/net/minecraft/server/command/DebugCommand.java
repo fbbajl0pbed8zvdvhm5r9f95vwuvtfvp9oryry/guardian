@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import java.io.File;
 import java.io.FileWriter;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
@@ -159,7 +160,7 @@ public class DebugCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "start", "stop") : null;
+        return strings.length == 1 ? suggestMatching(strings, "start", "stop") : Collections.emptyList();
     }
 }
 

@@ -84,7 +84,7 @@ public class SkullBlockEntity extends BlockEntity implements Tickable {
     }
 
     @Override
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
         this.writeNbt(nbtCompound);
         return new BlockEntityUpdateS2CPacket(this.pos, 4, nbtCompound);

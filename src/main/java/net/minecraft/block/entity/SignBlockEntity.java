@@ -119,7 +119,7 @@ public class SignBlockEntity extends BlockEntity {
     }
 
     @Override
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         Text[] texts = new Text[4];
         System.arraycopy(this.lines, 0, texts, 0, 4);
         return new SignUpdateS2CPacket(this.world, this.pos, texts);

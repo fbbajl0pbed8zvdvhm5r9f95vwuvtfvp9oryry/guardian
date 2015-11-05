@@ -1,8 +1,13 @@
 package net.minecraft.entity.projectile;
 
+import com.google.common.base.Optional;
 import java.util.List;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.AreaEffectCloudEntity;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
@@ -17,25 +22,50 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class PotionEntity extends ThrownEntity {
-    private ItemStack statusEffect = PotionUtils.setPotion(new ItemStack(Items.POTION), Potions.WATER);
-    private boolean f_27272281;
+    private static final DataAttribute<Optional<ItemStack>> ITEM = SyncedData.registerSerializer(ItemEntity.class, DataSerializers.ITEM_STACK);
+    private static final Logger LOGGER = LogManager.getLogger();
 
     public PotionEntity(World world) {
         super(world);
     }
 
-    public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack, boolean bl) {
+    public PotionEntity(World world, LivingEntity livingEntity, ItemStack itemStack) {
         super(world, livingEntity);
-        this.statusEffect = itemStack;
-        this.f_27272281 = bl;
+        this.setItem(itemStack);
     }
 
-    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack, boolean bl) {
+    public PotionEntity(World world, double d, double e, double f, ItemStack itemStack) {
         super(world, d, e, f);
-        this.statusEffect = itemStack;
-        this.f_27272281 = bl;
+        if (itemStack != null) {
+            this.setItem(itemStack);
+        }
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        this.getSyncedData().register(ITEM, Optional.absent());
+    }
+
+    public ItemStack getStatusEffect() {
+        ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
+        if (itemStack == null) {
+            if (this.world != null) {
+                LOGGER.error("ThrownPotion entity " + this.getNetworkId() + " has no item?!");
+            }
+
+            return new ItemStack(Items.SPLASH_POTION);
+        } else {
+            return itemStack;
+        }
+    }
+
+    public void setItem(ItemStack itemStack) {
+        this.getSyncedData().set(ITEM, Optional.fromNullable(itemStack));
+        this.getSyncedData().markDirty(ITEM);
     }
 
     @Override
@@ -46,8 +76,9 @@ public class PotionEntity extends ThrownEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         if (!this.world.isClient) {
-            Potion potion = PotionUtils.getPotion(this.statusEffect);
-            List<StatusEffectInstance> list = PotionUtils.getPotionEffects(this.statusEffect);
+            ItemStack itemStack = this.getStatusEffect();
+            Potion potion = PotionUtils.getPotion(itemStack);
+            List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
             if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER && list.isEmpty()) {
                 BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
                 this.extinguishFire(blockPos);
@@ -60,7 +91,7 @@ public class PotionEntity extends ThrownEntity {
                 this.remove();
             } else {
                 if (!list.isEmpty()) {
-                    if (this.f_27272281) {
+                    if (this.isLingering()) {
                         List<LivingEntity> list2 = this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(4.0, 2.0, 4.0));
                         AreaEffectCloudEntity areaEffectCloudEntity = new AreaEffectCloudEntity(this.world, this.x, this.y, this.z);
                         areaEffectCloudEntity.setOwner(this.getThrower());
@@ -70,7 +101,7 @@ public class PotionEntity extends ThrownEntity {
                         areaEffectCloudEntity.setRadiusPerTick(-areaEffectCloudEntity.getRadius() / areaEffectCloudEntity.getDuration());
                         areaEffectCloudEntity.setPotion(potion);
 
-                        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(this.statusEffect.getNbt())) {
+                        for (StatusEffectInstance statusEffectInstance : PotionUtils.getCustomPotionEffects(itemStack.getNbt())) {
                             areaEffectCloudEntity.addEffect(
                                 new StatusEffectInstance(
                                     statusEffectInstance.getEffect(), statusEffectInstance.getDuration(), statusEffectInstance.getAmplifier()
@@ -124,6 +155,10 @@ public class PotionEntity extends ThrownEntity {
         }
     }
 
+    private boolean isLingering() {
+        return this.getStatusEffect().getItem() == Items.LINGERING_POTION;
+    }
+
     private void extinguishFire(BlockPos blockPos) {
         if (this.world.getBlockState(blockPos).getBlock() == Blocks.FIRE) {
             this.world.setBlockState(blockPos, Blocks.AIR.defaultState(), 2);
@@ -133,25 +168,21 @@ public class PotionEntity extends ThrownEntity {
     @Override
     public void readCustomNbt(NbtCompound nbtCompound) {
         super.readCustomNbt(nbtCompound);
-        this.statusEffect = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
-        this.f_27272281 = nbtCompound.getBoolean("Linger");
-        if (this.statusEffect == null) {
+        ItemStack itemStack = ItemStack.fromNbt(nbtCompound.getCompound("Potion"));
+        if (itemStack == null) {
             this.remove();
+        } else {
+            this.setItem(itemStack);
         }
     }
 
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        if (this.statusEffect != null) {
-            nbtCompound.put("Potion", this.statusEffect.writeNbt(new NbtCompound()));
+        ItemStack itemStack = this.getStatusEffect();
+        if (itemStack != null) {
+            nbtCompound.put("Potion", itemStack.writeNbt(new NbtCompound()));
         }
-
-        nbtCompound.putBoolean("Linger", this.f_27272281);
-    }
-
-    public ItemStack getStatusEffect() {
-        return this.statusEffect;
     }
 }
 

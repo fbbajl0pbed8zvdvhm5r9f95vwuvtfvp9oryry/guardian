@@ -162,10 +162,7 @@ public class ConnectionListener {
             while (iterator.hasNext()) {
                 final Connection connection = iterator.next();
                 if (!connection.isConnecting()) {
-                    if (!connection.isConnected()) {
-                        iterator.remove();
-                        connection.handleDisconnection();
-                    } else {
+                    if (connection.isConnected()) {
                         try {
                             connection.tick();
                         } catch (Exception exception) {
@@ -190,6 +187,9 @@ public class ConnectionListener {
                             });
                             connection.disableAutoRead();
                         }
+                    } else {
+                        iterator.remove();
+                        connection.handleDisconnection();
                     }
                 }
             }

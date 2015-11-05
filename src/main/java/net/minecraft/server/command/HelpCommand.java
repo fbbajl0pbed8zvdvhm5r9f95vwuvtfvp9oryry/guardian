@@ -97,7 +97,7 @@ public class HelpCommand extends AbstractCommand {
             Set<String> set = this.getCommands(minecraftServer).keySet();
             return suggestMatching(strings, set.toArray(new String[set.size()]));
         } else {
-            return null;
+            return Collections.emptyList();
         }
     }
 }

@@ -325,7 +325,7 @@ public class ShulkerBulletEntity extends Entity {
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
         if (!this.world.isClient) {
-            this.playSound(SoundEvents.ENTITY_SHULKER_HURT, 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_SHULKER_BULLET_HURT, 1.0F, 1.0F);
             ((ServerWorld)this.world).addParticle(ParticleType.CRIT, this.x, this.y, this.z, 15, 0.2, 0.2, 0.2, 0.0);
             this.remove();
         }

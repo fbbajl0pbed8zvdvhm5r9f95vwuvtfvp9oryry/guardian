@@ -18,6 +18,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.potion.BrewingRecipes;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tickable;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
@@ -142,12 +143,13 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
 
         itemStack.size--;
+        BlockPos blockPos = this.getPos();
         if (itemStack.getItem().hasRecipeRemainder()) {
             ItemStack itemStack2 = new ItemStack(itemStack.getItem().getRecipeRemainder());
             if (itemStack.size <= 0) {
                 itemStack = itemStack2;
             } else {
-                InventoryUtils.dropItem(this.world, this.getPos().getX(), this.getPos().getY(), this.getPos().getZ(), itemStack2);
+                InventoryUtils.dropItem(this.world, blockPos.getX(), blockPos.getY(), blockPos.getZ(), itemStack2);
             }
         }
 
@@ -156,6 +158,7 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
 
         this.inventory[3] = itemStack;
+        this.world.doEvent(1035, blockPos, 0);
     }
 
     @Override
@@ -252,7 +255,9 @@ public class BrewingStandBlockEntity extends InventoryBlockEntity implements Tic
         }
 
         Item item = itemStack.getItem();
-        return i == 4 ? item == Items.BLAZE_POWDER : item == Items.POTION || item == Items.GLASS_BOTTLE;
+        return i == 4
+            ? item == Items.BLAZE_POWDER
+            : item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION || item == Items.GLASS_BOTTLE;
     }
 
     @Override

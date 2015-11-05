@@ -36,6 +36,13 @@ public class LeadKnotEntity extends DecorationEntity {
     }
 
     @Override
+    protected void updateShape() {
+        this.x = this.pos.getX() + 0.5;
+        this.y = this.pos.getY() + 0.5;
+        this.z = this.pos.getZ() + 0.5;
+    }
+
+    @Override
     public void setDirection(Direction direction) {
     }
 
