@@ -49,7 +49,7 @@ public abstract class DecorationEntity extends Entity {
         this.updateShape();
     }
 
-    private void updateShape() {
+    protected void updateShape() {
         if (this.dir != null) {
             double d = this.pos.getX() + 0.5;
             double e = this.pos.getY() + 0.5;

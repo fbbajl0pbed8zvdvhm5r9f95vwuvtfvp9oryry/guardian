@@ -86,6 +86,12 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             }
         }
 
+        for (Identifier identifier : this.registry.keySet()) {
+            if (SoundEvent.REGISTRY.get(identifier) == null) {
+                LOGGER.debug("Not having sound event for: {}", new Object[]{identifier});
+            }
+        }
+
         this.engine.reload();
     }
 

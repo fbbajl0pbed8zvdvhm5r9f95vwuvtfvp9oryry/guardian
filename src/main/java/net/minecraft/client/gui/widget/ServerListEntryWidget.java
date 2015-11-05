@@ -74,8 +74,8 @@ public class ServerListEntryWidget implements EntryListWidget.Entry {
             });
         }
 
-        boolean bl2 = this.entry.protocol > 84;
-        boolean bl3 = this.entry.protocol < 84;
+        boolean bl2 = this.entry.protocol > 85;
+        boolean bl3 = this.entry.protocol < 85;
         boolean bl4 = bl2 || bl3;
         this.minecraft.textRenderer.draw(this.entry.name, j + 32 + 3, k + 1, 16777215);
         List<String> list = this.minecraft.textRenderer.split(this.entry.motd, l - 32 - 2);

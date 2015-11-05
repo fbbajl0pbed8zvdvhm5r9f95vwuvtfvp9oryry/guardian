@@ -3,6 +3,7 @@ package net.minecraft.server.command.handler;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -142,7 +143,7 @@ public abstract class CommandRegistry implements CommandHandler {
                 }
             }
 
-            return null;
+            return Collections.emptyList();
         }
     }
 

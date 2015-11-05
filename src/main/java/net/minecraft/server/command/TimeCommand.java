@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -77,7 +78,7 @@ public class TimeCommand extends AbstractCommand {
         } else if (strings.length == 2 && strings[0].equals("set")) {
             return suggestMatching(strings, "day", "night");
         } else {
-            return strings.length == 2 && strings[0].equals("query") ? suggestMatching(strings, "daytime", "gametime") : null;
+            return strings.length == 2 && strings[0].equals("query") ? suggestMatching(strings, "daytime", "gametime") : Collections.emptyList();
         }
     }
 

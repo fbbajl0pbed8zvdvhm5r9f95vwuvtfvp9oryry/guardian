@@ -116,7 +116,7 @@ public class FurnaceMinecartEntity extends MinecartEntity {
 
     @Override
     public boolean interact(PlayerEntity playerEntity, ItemStack itemStack, InteractionHand interactionHand) {
-        if (itemStack != null && itemStack.getItem() == Items.COAL) {
+        if (itemStack != null && itemStack.getItem() == Items.COAL && this.fuel + 3600 <= 32000) {
             if (!playerEntity.abilities.creativeMode) {
                 itemStack.size--;
             }

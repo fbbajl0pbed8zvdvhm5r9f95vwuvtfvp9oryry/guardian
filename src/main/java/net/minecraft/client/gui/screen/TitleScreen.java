@@ -19,6 +19,7 @@ import net.minecraft.client.gui.screen.options.OptionsScreen;
 import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.LanguageButton;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.texture.DynamicTexture;
@@ -76,9 +77,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
     private int y2;
     private Identifier backgroundLocation;
     private ButtonWidget realmsButton;
+    private boolean realmsNotificationScreenCreated;
+    private Screen realmsNotifScreen;
 
     public TitleScreen() {
         this.warningInfo = MORE_INFO;
+        this.realmsNotificationScreenCreated = false;
         this.splashText = "missingno";
         Resource resource = null;
 
@@ -114,9 +118,16 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
     }
 
+    private boolean areRealmsNotificationsEnabled() {
+        return Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS) && this.realmsNotifScreen != null;
+    }
+
     @Override
     public void tick() {
         this.time++;
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotifScreen.tick();
+        }
     }
 
     @Override
@@ -164,6 +175,16 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
 
         this.minecraft.setConnectedToRealms(false);
+        if (Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS) && !this.realmsNotificationScreenCreated) {
+            RealmsBridge realmsBridge = new RealmsBridge();
+            this.realmsNotifScreen = realmsBridge.getNotificationScreen(this);
+            this.realmsNotificationScreenCreated = true;
+        }
+
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotifScreen.setSize(this.width, this.height);
+            this.realmsNotifScreen.init();
+        }
     }
 
     private void initWidgetsNormal(int i, int j) {
@@ -427,7 +448,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w44b";
+        String string = "Minecraft 15w45a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }
@@ -442,6 +463,9 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         }
 
         super.render(i, j, f);
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotifScreen.render(i, j, f);
+        }
     }
 
     @Override
@@ -453,6 +477,17 @@ public class TitleScreen extends Screen implements ConfirmationListener {
                 confirmChatLinkScreen.noWarning();
                 this.minecraft.openScreen(confirmChatLinkScreen);
             }
+        }
+
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotifScreen.mouseClicked(i, j, k);
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (this.realmsNotifScreen != null) {
+            this.realmsNotifScreen.removed();
         }
     }
 }

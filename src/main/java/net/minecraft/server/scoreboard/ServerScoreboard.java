@@ -150,8 +150,8 @@ public class ServerScoreboard extends Scoreboard {
         }
     }
 
-    public List<Packet> createStartDisplayingObjectivePackets(ScoreboardObjective scoreboardObjective) {
-        List<Packet> list = Lists.newArrayList();
+    public List<Packet<?>> createStartDisplayingObjectivePackets(ScoreboardObjective scoreboardObjective) {
+        List<Packet<?>> list = Lists.newArrayList();
         list.add(new ScoreboardObjectiveS2CPacket(scoreboardObjective, 0));
 
         for (int i = 0; i < 19; i++) {
@@ -168,10 +168,10 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void startDisplayingObjective(ScoreboardObjective scoreboardObjective) {
-        List<Packet> list = this.createStartDisplayingObjectivePackets(scoreboardObjective);
+        List<Packet<?>> list = this.createStartDisplayingObjectivePackets(scoreboardObjective);
 
         for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
-            for (Packet packet : list) {
+            for (Packet<?> packet : list) {
                 serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }
@@ -179,8 +179,8 @@ public class ServerScoreboard extends Scoreboard {
         this.displayedObjectives.add(scoreboardObjective);
     }
 
-    public List<Packet> createStopDisplayingObjectivePackets(ScoreboardObjective scoreboardObjective) {
-        List<Packet> list = Lists.newArrayList();
+    public List<Packet<?>> createStopDisplayingObjectivePackets(ScoreboardObjective scoreboardObjective) {
+        List<Packet<?>> list = Lists.newArrayList();
         list.add(new ScoreboardObjectiveS2CPacket(scoreboardObjective, 1));
 
         for (int i = 0; i < 19; i++) {
@@ -193,10 +193,10 @@ public class ServerScoreboard extends Scoreboard {
     }
 
     public void stopDisplayingObjective(ScoreboardObjective scoreboardObjective) {
-        List<Packet> list = this.createStopDisplayingObjectivePackets(scoreboardObjective);
+        List<Packet<?>> list = this.createStopDisplayingObjectivePackets(scoreboardObjective);
 
         for (ServerPlayerEntity serverPlayerEntity : this.server.getPlayerManager().getAll()) {
-            for (Packet packet : list) {
+            for (Packet<?> packet : list) {
                 serverPlayerEntity.networkHandler.sendPacket(packet);
             }
         }

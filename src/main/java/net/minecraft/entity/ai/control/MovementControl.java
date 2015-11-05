@@ -59,10 +59,9 @@ public class MovementControl {
             this.operation = MovementControl.Operation.WAIT;
         } else if (this.operation == MovementControl.Operation.MOVE_TO) {
             this.operation = MovementControl.Operation.WAIT;
-            int i = MathHelper.floor(this.mob.getShape().minY + 0.5);
             double d = this.x - this.mob.x;
             double e = this.z - this.mob.z;
-            double f = this.y - i;
+            double f = this.y - this.mob.y;
             double g = d * d + f * f + e * e;
             if (g < 2.5000003E-7F) {
                 this.mob.setForwardsSpeed(0.0F);
@@ -72,7 +71,7 @@ public class MovementControl {
             float h = (float)(MathHelper.fastAtan2(e, d) * 180.0 / (float) Math.PI) - 90.0F;
             this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, h, 30.0F);
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
-            if (f > 0.0 && d * d + e * e < 1.0) {
+            if (f > this.mob.stepHeight && d * d + e * e < 1.0) {
                 this.mob.getJumpControl().setActive();
             }
         } else {

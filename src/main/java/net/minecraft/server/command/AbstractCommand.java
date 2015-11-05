@@ -76,7 +76,7 @@ public abstract class AbstractCommand implements Command {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return null;
+        return Collections.emptyList();
     }
 
     public static int parseInt(String string) throws InvalidNumberException {
@@ -443,7 +443,7 @@ public abstract class AbstractCommand implements Command {
 
     public static List<String> suggestCoordinate(String[] strings, int i, BlockPos blockPos) {
         if (blockPos == null) {
-            return null;
+            return Lists.newArrayList("~");
         }
 
         int j = strings.length - 1;
@@ -454,7 +454,7 @@ public abstract class AbstractCommand implements Command {
             string = Integer.toString(blockPos.getY());
         } else {
             if (j != i + 2) {
-                return null;
+                return Collections.emptyList();
             }
 
             string = Integer.toString(blockPos.getZ());
@@ -465,7 +465,7 @@ public abstract class AbstractCommand implements Command {
 
     public static List<String> suggestHorizontalCoordinate(String[] strings, int i, BlockPos blockPos) {
         if (blockPos == null) {
-            return null;
+            return Lists.newArrayList("~");
         }
 
         int j = strings.length - 1;

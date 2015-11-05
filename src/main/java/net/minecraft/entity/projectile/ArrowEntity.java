@@ -70,57 +70,53 @@ public class ArrowEntity extends AbstractArrowEntity {
     @Override
     public void tick() {
         super.tick();
-        if (this.inGround) {
-            if (this.world.isClient) {
-                int i = this.getColor();
-                if (i > 0 && this.inGroundTicks % 5 == 0) {
-                    double d = (i >> 16 & 0xFF) / 255.0;
-                    double e = (i >> 8 & 0xFF) / 255.0;
-                    double f = (i >> 0 & 0xFF) / 255.0;
-                    this.world
-                        .addParticle(
-                            ParticleType.SPELL_MOB,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width,
-                            this.y + this.random.nextDouble() * this.height,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width,
-                            d,
-                            e,
-                            f
-                        );
+        if (this.world.isClient) {
+            if (this.inGround) {
+                if (this.inGroundTicks % 5 == 0) {
+                    this.spawnParticle(1);
                 }
-            } else if (!this.effects.isEmpty() && this.inGroundTicks >= 600) {
+            } else {
+                this.spawnParticle(2);
+            }
+        } else if (this.inGround && this.inGroundTicks != 0) {
+            if (!this.effects.isEmpty() && this.inGroundTicks >= 600) {
                 this.world.doEntityEvent(this, (byte)0);
+                this.potion = Potions.EMPTY;
                 this.effects.clear();
                 this.syncedData.set(COLOR, 0);
             }
-        } else if (this.world.isClient) {
-            int j = this.getColor();
-            if (j > 0) {
-                double g = (j >> 16 & 0xFF) / 255.0;
-                double h = (j >> 8 & 0xFF) / 255.0;
-                double k = (j >> 0 & 0xFF) / 255.0;
-
-                for (int l = 0; l < 2; l++) {
-                    this.world
-                        .addParticle(
-                            ParticleType.SPELL_MOB,
-                            this.x + (this.random.nextDouble() - 0.5) * this.width,
-                            this.y + this.random.nextDouble() * this.height,
-                            this.z + (this.random.nextDouble() - 0.5) * this.width,
-                            g,
-                            h,
-                            k
-                        );
+        } else if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
+            for (AreaEffectCloudEntity areaEffectCloudEntity : this.world
+                .getEntitiesOfType(AreaEffectCloudEntity.class, this.getShape().expanded(-this.velocityX, -this.velocityY, -this.velocityZ))) {
+                Potion potion = areaEffectCloudEntity.m_0833097();
+                if (potion != Potions.EMPTY && areaEffectCloudEntity.m_1301129() && areaEffectCloudEntity.m_2672801().isEmpty()) {
+                    this.potion = potion;
+                    this.syncedData.set(COLOR, PotionUtils.getColor(this.potion));
+                    areaEffectCloudEntity.m_2454038();
+                    break;
                 }
             }
-        } else if (this.potion == Potions.EMPTY && this.effects.isEmpty()) {
-            for (AreaEffectCloudEntity areaEffectCloudEntity : this.world.getEntitiesOfType(AreaEffectCloudEntity.class, this.getShape())) {
-                if (areaEffectCloudEntity.m_0833097() != Potions.EMPTY && areaEffectCloudEntity.m_2672801().isEmpty()) {
-                    this.potion = areaEffectCloudEntity.m_0833097();
-                    this.syncedData.set(COLOR, PotionUtils.getColor(this.potion));
-                    areaEffectCloudEntity.setDuration(areaEffectCloudEntity.getDuration() + areaEffectCloudEntity.m_6370943());
-                    areaEffectCloudEntity.setRadius(areaEffectCloudEntity.getRadius() + areaEffectCloudEntity.m_8566785());
-                }
+        }
+    }
+
+    private void spawnParticle(int i) {
+        int j = this.getColor();
+        if (j != 0 && i > 0) {
+            double d = (j >> 16 & 0xFF) / 255.0;
+            double e = (j >> 8 & 0xFF) / 255.0;
+            double f = (j >> 0 & 0xFF) / 255.0;
+
+            for (int k = 0; k < i; k++) {
+                this.world
+                    .addParticle(
+                        ParticleType.SPELL_MOB,
+                        this.x + (this.random.nextDouble() - 0.5) * this.width,
+                        this.y + this.random.nextDouble() * this.height,
+                        this.z + (this.random.nextDouble() - 0.5) * this.width,
+                        d,
+                        e,
+                        f
+                    );
             }
         }
     }

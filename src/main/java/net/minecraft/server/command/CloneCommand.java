@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import net.minecraft.block.Block;
@@ -210,7 +211,7 @@ public class CloneCommand extends AbstractCommand {
         } else if (strings.length == 11) {
             return suggestMatching(strings, "normal", "force", "move");
         } else {
-            return strings.length == 12 && "filtered".equals(strings[9]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : null;
+            return strings.length == 12 && "filtered".equals(strings[9]) ? suggestMatching(strings, Block.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 

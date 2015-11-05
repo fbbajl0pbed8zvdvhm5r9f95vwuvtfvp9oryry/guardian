@@ -1,6 +1,7 @@
 package net.minecraft.server.command;
 
 import com.google.gson.JsonParseException;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -46,7 +47,7 @@ public class TellRawCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
     }
 
     @Override

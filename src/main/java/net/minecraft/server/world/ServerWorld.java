@@ -1088,11 +1088,11 @@ public class ServerWorld extends World implements BlockableEventLoop {
         double k,
         int... is
     ) {
-        Packet packet = new ParticleS2CPacket(particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is);
+        Packet<?> packet = new ParticleS2CPacket(particleType, bl, (float)d, (float)e, (float)f, (float)g, (float)h, (float)j, (float)k, i, is);
         this.sendParticlePacket(serverPlayerEntity, bl, d, e, f, packet);
     }
 
-    private void sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet packet) {
+    private void sendParticlePacket(ServerPlayerEntity serverPlayerEntity, boolean bl, double d, double e, double f, Packet<?> packet) {
         BlockPos blockPos = serverPlayerEntity.getCommandSourceBlockPos();
         double g = blockPos.squaredDistanceTo(d, e, f);
         if (g <= 1024.0 || bl && g <= 262144.0) {

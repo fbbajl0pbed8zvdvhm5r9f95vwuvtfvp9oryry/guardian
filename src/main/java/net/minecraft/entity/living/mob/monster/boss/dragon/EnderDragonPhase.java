@@ -5,7 +5,7 @@ import java.util.Arrays;
 import net.minecraft.entity.living.mob.monster.boss.EnderDragonEntity;
 
 public class EnderDragonPhase<T extends EnderDragonPhaseInstance> {
-    private static EnderDragonPhase[] ALL = new EnderDragonPhase[0];
+    private static EnderDragonPhase<?>[] ALL = new EnderDragonPhase[0];
     public static final EnderDragonPhase<HoldingPatternPhase> HOLDING_PATTERN = register(HoldingPatternPhase.class, "HoldingPattern");
     public static final EnderDragonPhase<StrafePlayerPhase> STRAFE_PLAYER = register(StrafePlayerPhase.class, "StrafePlayer");
     public static final EnderDragonPhase<LandingApproachPhase> LANDING_APPROACH = register(LandingApproachPhase.class, "LandingApproach");
@@ -48,7 +48,7 @@ public class EnderDragonPhase<T extends EnderDragonPhaseInstance> {
         return this.key + " (#" + this.id + ")";
     }
 
-    public static EnderDragonPhase byId(int i) {
+    public static EnderDragonPhase<?> byId(int i) {
         return i >= 0 && i < ALL.length ? ALL[i] : HOLDING_PATTERN;
     }
 

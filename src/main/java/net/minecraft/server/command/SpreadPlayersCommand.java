@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import com.google.common.collect.Sets;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -234,7 +235,7 @@ public class SpreadPlayersCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length >= 1 && strings.length <= 2 ? suggestHorizontalCoordinate(strings, 0, blockPos) : null;
+        return strings.length >= 1 && strings.length <= 2 ? suggestHorizontalCoordinate(strings, 0, blockPos) : Collections.emptyList();
     }
 
     static class Pile {

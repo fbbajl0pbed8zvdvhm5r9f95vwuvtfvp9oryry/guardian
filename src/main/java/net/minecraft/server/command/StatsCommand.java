@@ -2,6 +2,7 @@ package net.minecraft.server.command;
 
 import com.google.common.collect.Lists;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
@@ -153,7 +154,7 @@ public class StatsCommand extends AbstractCommand {
         if ((strings.length != 3 || !strings[0].equals("entity")) && (strings.length != 5 || !strings[0].equals("block"))) {
             if ((strings.length != 4 || !strings[0].equals("entity")) && (strings.length != 6 || !strings[0].equals("block"))) {
                 return (strings.length != 6 || !strings[0].equals("entity")) && (strings.length != 8 || !strings[0].equals("block"))
-                    ? null
+                    ? Collections.emptyList()
                     : suggestMatching(strings, this.getObjectives(minecraftServer));
             } else {
                 return suggestMatching(strings, CommandResults.Type.getNames());

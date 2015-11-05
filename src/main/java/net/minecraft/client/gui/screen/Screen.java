@@ -358,6 +358,11 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
         this.init();
     }
 
+    public void setSize(int i, int j) {
+        this.width = i;
+        this.height = j;
+    }
+
     public void init() {
     }
 

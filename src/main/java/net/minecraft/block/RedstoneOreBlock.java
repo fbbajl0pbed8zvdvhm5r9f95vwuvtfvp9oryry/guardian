@@ -150,5 +150,10 @@ public class RedstoneOreBlock extends Block {
     protected ItemStack getSilkTouchDrop(BlockState blockState) {
         return new ItemStack(Blocks.REDSTONE_ORE);
     }
+
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return new ItemStack(Item.byBlock(Blocks.REDSTONE_ORE), 1, this.getDropItemMetadata(blockState));
+    }
 }
 

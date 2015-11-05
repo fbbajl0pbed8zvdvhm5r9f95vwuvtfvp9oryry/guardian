@@ -8,7 +8,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 
 public class EndExitPortalFeature extends Feature {
-    public static final BlockPos PORTAL_POS = new BlockPos(0, 0, 0);
+    public static final BlockPos PORTAL_POS = BlockPos.ORIGIN;
     public static final BlockPos CORNER_POS = new BlockPos(PORTAL_POS.getX() - 4 & -16, 0, PORTAL_POS.getZ() - 4 & -16);
     private final boolean active;
 

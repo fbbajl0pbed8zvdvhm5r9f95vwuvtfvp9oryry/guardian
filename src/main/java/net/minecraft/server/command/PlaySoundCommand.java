@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.server.MinecraftServer;
@@ -95,7 +96,7 @@ public class PlaySoundCommand extends AbstractCommand {
         if (strings.length == 2) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : null;
+            return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : Collections.emptyList();
         }
     }
 

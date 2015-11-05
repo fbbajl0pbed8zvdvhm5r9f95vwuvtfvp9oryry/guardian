@@ -181,7 +181,7 @@ public class SavedMapData extends SavedData {
         this.decorations.put(string, new MapDecoration((byte)i, b, c, l));
     }
 
-    public Packet createUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
+    public Packet<?> createUpdatePacket(ItemStack itemStack, World world, PlayerEntity playerEntity) {
         SavedMapData.Holder holder = this.holdersByPlayer.get(playerEntity);
         return holder == null ? null : holder.createUpdatePacket(itemStack);
     }
@@ -219,7 +219,7 @@ public class SavedMapData extends SavedData {
             this.player = playerEntity;
         }
 
-        public Packet createUpdatePacket(ItemStack itemStack) {
+        public Packet<?> createUpdatePacket(ItemStack itemStack) {
             if (this.dirty) {
                 this.dirty = false;
                 return new MapDataS2CPacket(

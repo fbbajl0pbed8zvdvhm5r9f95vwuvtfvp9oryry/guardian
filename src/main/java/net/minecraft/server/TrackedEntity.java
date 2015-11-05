@@ -64,8 +64,6 @@ import net.minecraft.network.packet.s2c.play.EntityStatusEffectS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityTeleportS2CPacket;
 import net.minecraft.network.packet.s2c.play.EntityVelocityS2CPacket;
 import net.minecraft.network.packet.s2c.play.PlayerSleepS2CPacket;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtils;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -152,7 +150,7 @@ public class TrackedEntity {
                 for (PlayerEntity playerEntity : list) {
                     ServerPlayerEntity serverPlayerEntity = (ServerPlayerEntity)playerEntity;
                     savedMapData.tickHolder(serverPlayerEntity, itemStack);
-                    Packet packet = Items.FILLED_MAP.getUpdatePacket(itemStack, this.entity.world, serverPlayerEntity);
+                    Packet<?> packet = Items.FILLED_MAP.getUpdatePacket(itemStack, this.entity.world, serverPlayerEntity);
                     if (packet != null) {
                         serverPlayerEntity.networkHandler.sendPacket(packet);
                     }
@@ -173,7 +171,7 @@ public class TrackedEntity {
                 int n = i - this.lastX;
                 int o = j - this.lastY;
                 int p = k - this.lastZ;
-                Packet packet2 = null;
+                Packet<?> packet2 = null;
                 boolean bl = Math.abs(n) >= 4 || Math.abs(o) >= 4 || Math.abs(p) >= 4 || this.ticks % 60 == 0;
                 boolean bl2 = Math.abs(l - this.lastYaw) >= 4 || Math.abs(m - this.lastPitch) >= 4;
                 if (this.ticks > 0 || this.entity instanceof AbstractArrowEntity) {
@@ -291,13 +289,13 @@ public class TrackedEntity {
         }
     }
 
-    public void sendPacket(Packet packet) {
+    public void sendPacket(Packet<?> packet) {
         for (ServerPlayerEntity serverPlayerEntity : this.players) {
             serverPlayerEntity.networkHandler.sendPacket(packet);
         }
     }
 
-    public void sendPacketToAll(Packet packet) {
+    public void sendPacketToAll(Packet<?> packet) {
         this.sendPacket(packet);
         if (this.entity instanceof ServerPlayerEntity) {
             ((ServerPlayerEntity)this.entity).networkHandler.sendPacket(packet);
@@ -324,7 +322,7 @@ public class TrackedEntity {
             if (this.broadcastTo(serverPlayerEntity)) {
                 if (!this.players.contains(serverPlayerEntity) && (this.isInViewOfPlayer(serverPlayerEntity) || this.entity.teleporting)) {
                     this.players.add(serverPlayerEntity);
-                    Packet packet = this.createAddEntityPacket();
+                    Packet<?> packet = this.createAddEntityPacket();
                     serverPlayerEntity.networkHandler.sendPacket(packet);
                     if (!this.entity.getSyncedData().isEmpty()) {
                         serverPlayerEntity.networkHandler.sendPacket(new EntityDataS2CPacket(this.entity.getNetworkId(), this.entity.getSyncedData(), true));
@@ -410,7 +408,7 @@ public class TrackedEntity {
         }
     }
 
-    private Packet createAddEntityPacket() {
+    private Packet<?> createAddEntityPacket() {
         if (this.entity.removed) {
             LOGGER.warn("Fetching addPacket for removed entity");
         }
@@ -444,12 +442,12 @@ public class TrackedEntity {
 
         if (this.entity instanceof SpectralArrowEntity) {
             Entity entity2 = ((SpectralArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 91, entity2 != null ? entity2.getNetworkId() : this.entity.getNetworkId());
+            return new AddEntityS2CPacket(this.entity, 91, 1 + (entity2 != null ? entity2.getNetworkId() : this.entity.getNetworkId()));
         }
 
         if (this.entity instanceof ArrowEntity) {
             Entity entity3 = ((AbstractArrowEntity)this.entity).shooter;
-            return new AddEntityS2CPacket(this.entity, 60, entity3 != null ? entity3.getNetworkId() : this.entity.getNetworkId());
+            return new AddEntityS2CPacket(this.entity, 60, 1 + (entity3 != null ? entity3.getNetworkId() : this.entity.getNetworkId()));
         }
 
         if (this.entity instanceof SnowballEntity) {
@@ -457,7 +455,7 @@ public class TrackedEntity {
         }
 
         if (this.entity instanceof PotionEntity) {
-            return new AddEntityS2CPacket(this.entity, 73, Potion.getId(PotionUtils.getPotion(((PotionEntity)this.entity).getStatusEffect())));
+            return new AddEntityS2CPacket(this.entity, 73);
         }
 
         if (this.entity instanceof ExperienceBottleEntity) {

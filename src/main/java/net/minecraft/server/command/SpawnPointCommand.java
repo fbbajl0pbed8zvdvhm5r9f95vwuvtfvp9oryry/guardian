@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -43,7 +44,7 @@ public class SpawnPointCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : null;
+            return strings.length > 1 && strings.length <= 4 ? suggestCoordinate(strings, 1, blockPos) : Collections.emptyList();
         }
     }
 

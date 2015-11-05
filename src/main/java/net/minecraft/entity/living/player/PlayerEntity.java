@@ -688,7 +688,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 143);
+        nbtCompound.putInt("DataVersion", 145);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -912,6 +912,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     int i = 0;
                     i += EnchantmentHelper.getKnockbackLevel(this);
                     if (this.isSprinting() && bl) {
+                        this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 1.0F);
                         i++;
                         bl2 = true;
                     }
@@ -988,6 +989,7 @@ public abstract class PlayerEntity extends LivingEntity {
                                 }
                             }
 
+                            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
                             this.doSweepAttackEffect();
                         }
 
@@ -1000,7 +1002,16 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         if (bl3) {
+                            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
                             this.addCritParticles(entity);
+                        }
+
+                        if (!bl3 && !bl4) {
+                            if (bl) {
+                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
+                            } else {
+                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
+                            }
                         }
 
                         if (g > 0.0F) {
@@ -1065,8 +1076,11 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         this.addFatigue(0.3F);
-                    } else if (bl5) {
-                        entity.extinguish();
+                    } else {
+                        this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 1.0F, 1.0F);
+                        if (bl5) {
+                            entity.extinguish();
+                        }
                     }
                 }
             }

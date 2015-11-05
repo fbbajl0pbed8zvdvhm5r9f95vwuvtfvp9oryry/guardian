@@ -30,7 +30,7 @@ public class StructureBlockEntity extends BlockEntity {
     private String author = "";
     private String structureMetadata = "";
     private BlockPos structurePos = new BlockPos(1, 1, 1);
-    private BlockPos size = new BlockPos(0, 0, 0);
+    private BlockPos size = BlockPos.ORIGIN;
     private BlockMirror mirror = BlockMirror.NONE;
     private BlockRotation rotation = BlockRotation.NONE;
     private StructureBlockEntity.Mode mode = StructureBlockEntity.Mode.DATA;
@@ -85,7 +85,7 @@ public class StructureBlockEntity extends BlockEntity {
     }
 
     @Override
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
         this.writeNbt(nbtCompound);
         return new BlockEntityUpdateS2CPacket(this.pos, 7, nbtCompound);

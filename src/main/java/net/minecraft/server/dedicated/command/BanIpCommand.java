@@ -1,5 +1,6 @@
 package net.minecraft.server.dedicated.command;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -61,7 +62,7 @@ public class BanIpCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
+        return strings.length == 1 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
     }
 
     protected void banIp(MinecraftServer minecraftServer, CommandSource commandSource, String string, String string2) {

@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.server.MinecraftServer;
@@ -69,7 +70,7 @@ public class WeatherCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length == 1 ? suggestMatching(strings, "clear", "rain", "thunder") : null;
+        return strings.length == 1 ? suggestMatching(strings, "clear", "rain", "thunder") : Collections.emptyList();
     }
 }
 

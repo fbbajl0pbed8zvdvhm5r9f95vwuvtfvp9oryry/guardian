@@ -34,7 +34,7 @@ public class LootItemFunctions {
         SERIALIZERS_BY_TYPE.put(class_, serializer);
     }
 
-    public static LootItemFunction.Serializer getSerializer(Identifier identifier) {
+    public static LootItemFunction.Serializer<?> getSerializer(Identifier identifier) {
         LootItemFunction.Serializer<?> serializer = SERIALIZERS_BY_ID.get(identifier);
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot item function '" + identifier + "'");
@@ -43,8 +43,8 @@ public class LootItemFunctions {
         }
     }
 
-    public static <T extends LootItemFunction> LootItemFunction.Serializer getSerializer(T lootItemFunction) {
-        LootItemFunction.Serializer<?> serializer = SERIALIZERS_BY_TYPE.get(lootItemFunction.getClass());
+    public static <T extends LootItemFunction> LootItemFunction.Serializer<T> getSerializer(T lootItemFunction) {
+        LootItemFunction.Serializer<T> serializer = (LootItemFunction.Serializer<T>)SERIALIZERS_BY_TYPE.get(lootItemFunction.getClass());
         if (serializer == null) {
             throw new IllegalArgumentException("Unknown loot item function " + lootItemFunction);
         } else {
@@ -69,7 +69,7 @@ public class LootItemFunctions {
             JsonObject jsonObject = JsonUtils.asJsonObject(jsonElement, "function");
             Identifier identifier = new Identifier(JsonUtils.getString(jsonObject, "function"));
 
-            LootItemFunction.Serializer serializer;
+            LootItemFunction.Serializer<?> serializer;
             try {
                 serializer = LootItemFunctions.getSerializer(identifier);
             } catch (IllegalArgumentException illegalArgumentException) {
@@ -84,7 +84,7 @@ public class LootItemFunctions {
         }
 
         public JsonElement serialize(LootItemFunction lootItemFunction, Type type, JsonSerializationContext jsonSerializationContext) {
-            LootItemFunction.Serializer serializer = LootItemFunctions.getSerializer(lootItemFunction);
+            LootItemFunction.Serializer<LootItemFunction> serializer = LootItemFunctions.getSerializer(lootItemFunction);
             JsonObject jsonObject = new JsonObject();
             serializer.serialize(jsonObject, lootItemFunction, jsonSerializationContext);
             jsonObject.addProperty("function", serializer.getId().toString());

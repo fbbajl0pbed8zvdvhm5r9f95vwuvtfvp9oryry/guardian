@@ -321,7 +321,7 @@ public class Village {
     private void updateCenterAndRadius() {
         int i = this.doors.size();
         if (i == 0) {
-            this.center = new BlockPos(0, 0, 0);
+            this.center = BlockPos.ORIGIN;
             this.radius = 0;
         } else {
             this.center = new BlockPos(this.combinedDoorPositions.getX() / i, this.combinedDoorPositions.getY() / i, this.combinedDoorPositions.getZ() / i);

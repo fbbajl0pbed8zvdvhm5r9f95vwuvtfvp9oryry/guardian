@@ -97,7 +97,7 @@ public class CommandBlockBlockEntity extends BlockEntity {
     }
 
     @Override
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         if (this.isSynced()) {
             this.setSynced(false);
             NbtCompound nbtCompound = new NbtCompound();

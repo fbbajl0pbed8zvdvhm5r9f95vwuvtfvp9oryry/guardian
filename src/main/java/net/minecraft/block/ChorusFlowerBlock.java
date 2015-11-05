@@ -36,70 +36,83 @@ public class ChorusFlowerBlock extends Block {
     public void tick(World world, BlockPos blockPos, BlockState blockState, Random random) {
         if (!this.canSurviveAt(world, blockPos)) {
             world.breakBlock(blockPos, true);
-        } else if (world.isAir(blockPos.up())) {
-            int i = blockState.get(AGE);
-            if (i < 5 && random.nextInt(1) == 0) {
-                boolean bl = false;
-                boolean bl2 = false;
-                Block block = world.getBlockState(blockPos.down()).getBlock();
-                if (block == Blocks.END_STONE) {
-                    bl = true;
-                } else if (block == Blocks.CHORUS_PLANT) {
-                    int j = 1;
+        } else {
+            BlockPos blockPos2 = blockPos.up();
+            if (world.isAir(blockPos2)) {
+                int i = blockState.get(AGE);
+                if (i < 5 && random.nextInt(1) == 0) {
+                    boolean bl = false;
+                    boolean bl2 = false;
+                    Block block = world.getBlockState(blockPos.down()).getBlock();
+                    if (block == Blocks.END_STONE) {
+                        bl = true;
+                    } else if (block == Blocks.CHORUS_PLANT) {
+                        int j = 1;
 
-                    for (int k = 0; k < 4; k++) {
-                        Block block2 = world.getBlockState(blockPos.down(j + 1)).getBlock();
-                        if (block2 != Blocks.CHORUS_PLANT) {
-                            if (block2 == Blocks.END_STONE) {
-                                bl2 = true;
+                        for (int k = 0; k < 4; k++) {
+                            Block block2 = world.getBlockState(blockPos.down(j + 1)).getBlock();
+                            if (block2 != Blocks.CHORUS_PLANT) {
+                                if (block2 == Blocks.END_STONE) {
+                                    bl2 = true;
+                                }
+                                break;
                             }
-                            break;
+
+                            j++;
                         }
 
-                        j++;
-                    }
+                        int l = 4;
+                        if (bl2) {
+                            l++;
+                        }
 
-                    int l = 4;
-                    if (bl2) {
-                        l++;
-                    }
-
-                    if (j < 2 || random.nextInt(l) >= j) {
+                        if (j < 2 || random.nextInt(l) >= j) {
+                            bl = true;
+                        }
+                    } else if (block == Blocks.AIR) {
                         bl = true;
                     }
-                } else if (block == Blocks.AIR) {
-                    bl = true;
-                }
 
-                if (bl && hasNoNeighbors(world, blockPos.up(), null) && world.isAir(blockPos.up(2))) {
-                    world.setBlockState(blockPos, Blocks.CHORUS_PLANT.defaultState(), 2);
-                    world.setBlockState(blockPos.up(), this.defaultState().set(AGE, i), 2);
-                } else if (i < 4) {
-                    int m = random.nextInt(4);
-                    boolean bl3 = false;
-                    if (bl2) {
-                        m++;
-                    }
-
-                    for (int n = 0; n < m; n++) {
-                        Direction direction = Direction.Plane.HORIZONTAL.pick(random);
-                        BlockPos blockPos2 = blockPos.offset(direction);
-                        if (world.isAir(blockPos2) && world.isAir(blockPos2.down()) && hasNoNeighbors(world, blockPos2, direction.getOpposite())) {
-                            world.setBlockState(blockPos2, this.defaultState().set(AGE, i + 1), 2);
-                            bl3 = true;
-                        }
-                    }
-
-                    if (bl3) {
+                    if (bl && hasNoNeighbors(world, blockPos2, null) && world.isAir(blockPos.up(2))) {
                         world.setBlockState(blockPos, Blocks.CHORUS_PLANT.defaultState(), 2);
-                    } else {
-                        world.setBlockState(blockPos, blockState.set(AGE, 5), 2);
+                        this.placeFlower(world, blockPos2, i);
+                    } else if (i < 4) {
+                        int m = random.nextInt(4);
+                        boolean bl3 = false;
+                        if (bl2) {
+                            m++;
+                        }
+
+                        for (int n = 0; n < m; n++) {
+                            Direction direction = Direction.Plane.HORIZONTAL.pick(random);
+                            BlockPos blockPos3 = blockPos.offset(direction);
+                            if (world.isAir(blockPos3) && world.isAir(blockPos3.down()) && hasNoNeighbors(world, blockPos3, direction.getOpposite())) {
+                                this.placeFlower(world, blockPos3, i + 1);
+                                bl3 = true;
+                            }
+                        }
+
+                        if (bl3) {
+                            world.setBlockState(blockPos, Blocks.CHORUS_PLANT.defaultState(), 2);
+                        } else {
+                            this.placeDeadFlower(world, blockPos);
+                        }
+                    } else if (i == 4) {
+                        this.placeDeadFlower(world, blockPos);
                     }
-                } else if (i == 4) {
-                    world.setBlockState(blockPos, blockState.set(AGE, 5), 2);
                 }
             }
         }
+    }
+
+    private void placeFlower(World world, BlockPos blockPos, int i) {
+        world.setBlockState(blockPos, this.defaultState().set(AGE, i), 2);
+        world.doEvent(1033, blockPos, 0);
+    }
+
+    private void placeDeadFlower(World world, BlockPos blockPos) {
+        world.setBlockState(blockPos, this.defaultState().set(AGE, 5), 2);
+        world.doEvent(1034, blockPos, 0);
     }
 
     private static boolean hasNoNeighbors(World world, BlockPos blockPos, Direction direction) {

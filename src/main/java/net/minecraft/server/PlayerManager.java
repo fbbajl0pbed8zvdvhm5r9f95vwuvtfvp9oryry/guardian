@@ -216,7 +216,7 @@ public abstract class PlayerManager {
         for (int i = 0; i < 19; i++) {
             ScoreboardObjective scoreboardObjective = serverScoreboard.getDisplayObjective(i);
             if (scoreboardObjective != null && !set.contains(scoreboardObjective)) {
-                for (Packet packet : serverScoreboard.createStartDisplayingObjectivePackets(scoreboardObjective)) {
+                for (Packet<?> packet : serverScoreboard.createStartDisplayingObjectivePackets(scoreboardObjective)) {
                     serverPlayerEntity.networkHandler.sendPacket(packet);
                 }
 
@@ -590,13 +590,13 @@ public abstract class PlayerManager {
         }
     }
 
-    public void sendPacket(Packet packet) {
+    public void sendPacket(Packet<?> packet) {
         for (int i = 0; i < this.players.size(); i++) {
             this.players.get(i).networkHandler.sendPacket(packet);
         }
     }
 
-    public void sendPacket(Packet packet, int i) {
+    public void sendPacket(Packet<?> packet, int i) {
         for (int j = 0; j < this.players.size(); j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);
             if (serverPlayerEntity.dimension == i) {
@@ -725,11 +725,11 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public void sendPacket(double d, double e, double f, double g, int i, Packet packet) {
+    public void sendPacket(double d, double e, double f, double g, int i, Packet<?> packet) {
         this.sendPacket(null, d, e, f, g, i, packet);
     }
 
-    public void sendPacket(PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet packet) {
+    public void sendPacket(PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
         for (int j = 0; j < this.players.size(); j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);
             if (serverPlayerEntity != playerEntity && serverPlayerEntity.dimension == i) {

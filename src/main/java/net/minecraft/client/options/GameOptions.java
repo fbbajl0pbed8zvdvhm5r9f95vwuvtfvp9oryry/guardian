@@ -104,6 +104,7 @@ public class GameOptions {
     public boolean renderClouds = true;
     public int attackIndicator = 0;
     public boolean showSubtitles = false;
+    public boolean realmsNotifications = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -387,6 +388,10 @@ public class GameOptions {
             this.showSubtitles = !this.showSubtitles;
         }
 
+        if (option == GameOptions.Option.REALMS_NOTIFICATIONS) {
+            this.realmsNotifications = !this.realmsNotifications;
+        }
+
         this.save();
     }
 
@@ -452,6 +457,8 @@ public class GameOptions {
                 return this.renderClouds;
             case SHOW_SUBTITLES:
                 return this.showSubtitles;
+            case REALMS_NOTIFICATIONS:
+                return this.realmsNotifications;
             default:
                 return false;
         }
@@ -791,6 +798,10 @@ public class GameOptions {
                         this.showSubtitles = strings[1].equals("true");
                     }
 
+                    if (strings[0].equals("realmsNotifications")) {
+                        this.realmsNotifications = strings[1].equals("true");
+                    }
+
                     for (KeyBinding keyBinding : this.keyBindings) {
                         if (strings[0].equals("key_" + keyBinding.getName())) {
                             keyBinding.setKeyCode(Integer.parseInt(strings[1]));
@@ -890,6 +901,7 @@ public class GameOptions {
             printWriter.println("mainHand:" + (this.mainArm == Arm.LEFT ? "left" : "right"));
             printWriter.println("attackIndicator:" + this.attackIndicator);
             printWriter.println("showSubtitles:" + this.showSubtitles);
+            printWriter.println("realmsNotifications:" + this.realmsNotifications);
 
             for (KeyBinding keyBinding : this.keyBindings) {
                 printWriter.println("key_" + keyBinding.getName() + ":" + keyBinding.getKeyCode());
@@ -1004,7 +1016,8 @@ public class GameOptions {
         ENTITY_SHADOWS("options.entityShadows", false, true),
         MAIN_HAND("options.mainHand", false, false),
         ATTACK_INDICATOR("options.attackIndicator", false, false),
-        SHOW_SUBTITLES("options.showSubtitles", false, true);
+        SHOW_SUBTITLES("options.showSubtitles", false, true),
+        REALMS_NOTIFICATIONS("options.realmsNotifications", false, true);
 
         private final boolean isFloat;
         private final boolean isBoolean;

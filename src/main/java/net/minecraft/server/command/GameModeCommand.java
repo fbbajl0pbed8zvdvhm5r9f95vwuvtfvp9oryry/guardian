@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.server.MinecraftServer;
@@ -68,7 +69,7 @@ public class GameModeCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, "survival", "creative", "adventure", "spectator");
         } else {
-            return strings.length == 2 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
+            return strings.length == 2 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
         }
     }
 

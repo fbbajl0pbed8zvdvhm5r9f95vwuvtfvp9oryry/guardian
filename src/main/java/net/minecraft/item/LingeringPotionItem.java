@@ -35,7 +35,7 @@ public class LingeringPotionItem extends PotionItem {
 
         world.playSound((Entity)playerEntity, SoundEvents.ENTITY_LINGERINGPOTION_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
         if (!world.isClient) {
-            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack, true);
+            PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack);
             potionEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
             world.addEntity(potionEntity);
         }

@@ -16,6 +16,7 @@ public class PathNode {
     public float weight;
     public PathNode prev;
     public boolean visited;
+    public float f_4782562 = 0.0F;
     public float f_4756572 = 0.0F;
     public float f_7376914 = 0.0F;
     public PathBlockingType type = PathBlockingType.BLOCKED;
@@ -79,6 +80,7 @@ public class PathNode {
     @Environment(EnvType.CLIENT)
     public static PathNode fromPacket(PacketByteBuf packetByteBuf) {
         PathNode pathNode = new PathNode(packetByteBuf.readInt(), packetByteBuf.readInt(), packetByteBuf.readInt());
+        pathNode.f_4782562 = packetByteBuf.readFloat();
         pathNode.f_4756572 = packetByteBuf.readFloat();
         pathNode.f_7376914 = packetByteBuf.readFloat();
         pathNode.visited = packetByteBuf.readBoolean();

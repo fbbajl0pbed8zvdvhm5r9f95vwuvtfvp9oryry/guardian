@@ -723,7 +723,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         }
     }
 
-    public void sendPacket(final Packet packet) {
+    public void sendPacket(final Packet<?> packet) {
         if (packet instanceof ChatMessageS2CPacket) {
             ChatMessageS2CPacket chatMessageS2CPacket = (ChatMessageS2CPacket)packet;
             PlayerEntity.ChatVisibility chatVisibility = this.player.getChatVisibility();

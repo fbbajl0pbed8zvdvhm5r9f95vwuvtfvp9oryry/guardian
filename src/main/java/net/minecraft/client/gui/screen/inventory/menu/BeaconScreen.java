@@ -17,6 +17,7 @@ import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.packet.c2s.play.CloseInventoryMenuC2SPacket;
 import net.minecraft.network.packet.c2s.play.CustomPayloadC2SPacket;
 import net.minecraft.resource.Identifier;
 import org.apache.logging.log4j.LogManager;
@@ -110,6 +111,7 @@ public class BeaconScreen extends InventoryMenuScreen {
     @Override
     protected void buttonClicked(ButtonWidget buttonWidget) {
         if (buttonWidget.id == -2) {
+            this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(this.minecraft.player.menu.networkId));
             this.minecraft.openScreen(null);
         } else if (buttonWidget.id == -1) {
             String string = "MC|Beacon";
@@ -117,6 +119,7 @@ public class BeaconScreen extends InventoryMenuScreen {
             packetByteBuf.writeInt(this.inventory.getData(1));
             packetByteBuf.writeInt(this.inventory.getData(2));
             this.minecraft.getNetworkHandler().sendPacket(new CustomPayloadC2SPacket(string, packetByteBuf));
+            this.minecraft.player.networkHandler.sendPacket(new CloseInventoryMenuC2SPacket(this.minecraft.player.menu.networkId));
             this.minecraft.openScreen(null);
         } else if (buttonWidget instanceof BeaconScreen.EffectButtonWidget) {
             BeaconScreen.EffectButtonWidget effectButtonWidget = (BeaconScreen.EffectButtonWidget)buttonWidget;

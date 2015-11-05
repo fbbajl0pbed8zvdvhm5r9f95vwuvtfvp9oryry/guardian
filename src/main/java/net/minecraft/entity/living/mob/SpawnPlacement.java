@@ -34,9 +34,9 @@ import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 
 public class SpawnPlacement {
-    private static final Map<Class, MobEntity.SpawnEnvironment> ENVIRONMENTS = Maps.newHashMap();
+    private static final Map<Class<?>, MobEntity.SpawnEnvironment> ENVIRONMENTS = Maps.newHashMap();
 
-    public static MobEntity.SpawnEnvironment getEnvironment(Class class_) {
+    public static MobEntity.SpawnEnvironment getEnvironment(Class<?> class_) {
         return ENVIRONMENTS.get(class_);
     }
 

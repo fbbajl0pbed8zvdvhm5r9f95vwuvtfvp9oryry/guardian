@@ -22,9 +22,28 @@ public class RealmsBridge extends RealmsScreen {
             constructor.setAccessible(true);
             Object object = constructor.newInstance(this);
             Minecraft.getInstance().openScreen(((RealmsScreen)object).getProxy());
+        } catch (ClassNotFoundException classNotFoundException) {
+            LOGGER.error("Realms module missing");
         } catch (Exception exception) {
-            LOGGER.error("Realms module missing", exception);
+            LOGGER.error("Failed to load Realms module", exception);
         }
+    }
+
+    public RealmsScreenProxy getNotificationScreen(Screen screen) {
+        try {
+            this.previousScreen = screen;
+            Class<?> class_ = Class.forName("com.mojang.realmsclient.gui.screens.RealmsNotificationsScreen");
+            Constructor<?> constructor = class_.getDeclaredConstructor(RealmsScreen.class);
+            constructor.setAccessible(true);
+            Object object = constructor.newInstance(this);
+            return ((RealmsScreen)object).getProxy();
+        } catch (ClassNotFoundException classNotFoundException) {
+            LOGGER.error("Realms module missing");
+        } catch (Exception exception) {
+            LOGGER.error("Failed to load Realms module", exception);
+        }
+
+        return null;
     }
 
     @Override

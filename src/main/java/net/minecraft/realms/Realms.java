@@ -8,6 +8,8 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Session;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.options.GameOptions;
 import net.minecraft.world.WorldSettings;
 
 @Environment(EnvType.CLIENT)
@@ -84,6 +86,14 @@ public class Realms {
 
     public static void clearResourcePack() {
         Minecraft.getInstance().getResourcePacks().removeServerPack();
+    }
+
+    public static boolean getRealmsNotificationsEnabled() {
+        return Minecraft.getInstance().options.getBoolean(GameOptions.Option.REALMS_NOTIFICATIONS);
+    }
+
+    public static boolean inTitleScreen() {
+        return Minecraft.getInstance().screen != null && Minecraft.getInstance().screen instanceof TitleScreen;
     }
 }
 

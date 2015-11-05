@@ -268,7 +268,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
             for (int i = 0; i < this.inventory.getSize(); i++) {
                 ItemStack itemStack = this.inventory.getItem(i);
                 if (itemStack != null && itemStack.getItem().isNetworkSynced()) {
-                    Packet packet = ((NetworkSyncedItem)itemStack.getItem()).getUpdatePacket(itemStack, this.world, this);
+                    Packet<?> packet = ((NetworkSyncedItem)itemStack.getItem()).getUpdatePacket(itemStack, this.world, this);
                     if (packet != null) {
                         this.networkHandler.sendPacket(packet);
                     }
@@ -487,7 +487,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     private void updateBlockEntity(BlockEntity blockEntity) {
         if (blockEntity != null) {
-            Packet packet = blockEntity.createUpdatePacket();
+            Packet<?> packet = blockEntity.createUpdatePacket();
             if (packet != null) {
                 this.networkHandler.sendPacket(packet);
             }
@@ -505,7 +505,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         PlayerEntity.SleepAllowedStatus sleepAllowedStatus = super.trySleep(blockPos);
         if (sleepAllowedStatus == PlayerEntity.SleepAllowedStatus.OK) {
             this.incrementStat(Stats.SLEEP_IN_BED);
-            Packet packet = new PlayerSleepS2CPacket(this, blockPos);
+            Packet<?> packet = new PlayerSleepS2CPacket(this, blockPos);
             this.getServerWorld().getEntityMap().sendPacket(this, packet);
             this.networkHandler.teleport(this.x, this.y, this.z, this.yaw, this.pitch);
             this.networkHandler.sendPacket(packet);

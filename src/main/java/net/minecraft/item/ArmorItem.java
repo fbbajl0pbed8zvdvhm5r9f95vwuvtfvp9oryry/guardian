@@ -39,7 +39,7 @@ public class ArmorItem extends Item {
         "minecraft:items/empty_armor_slot_chestplate",
         "minecraft:items/empty_armor_slot_helmet"
     };
-    private static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
+    public static final DispenseBehavior DISPENSE_BEHAVIOR = new DispenseItemBehavior() {
         @Override
         protected ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
             ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
@@ -59,21 +59,21 @@ public class ArmorItem extends Item {
         Box box = new Box(i, j, k, i + 1, j + 1, k + 1);
         List<LivingEntity> list = iBlockSource.getWorld()
             .getEntitiesOfType(LivingEntity.class, box, Predicates.and(EntityFilter.NOT_SPECTATOR, new EntityFilter.CanPickUpItemsFilter(itemStack)));
-        if (!list.isEmpty()) {
-            LivingEntity livingEntity = list.get(0);
-            EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
-            ItemStack itemStack2 = itemStack.copy();
-            itemStack2.size = 1;
-            livingEntity.setEquipment(equipmentSlot, itemStack2);
-            if (livingEntity instanceof MobEntity) {
-                ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
-            }
-
-            itemStack.size--;
-            return itemStack;
-        } else {
+        if (list.isEmpty()) {
             return null;
         }
+
+        LivingEntity livingEntity = list.get(0);
+        EquipmentSlot equipmentSlot = MobEntity.getEquipmentSlot(itemStack);
+        ItemStack itemStack2 = itemStack.copy();
+        itemStack2.size = 1;
+        livingEntity.setEquipment(equipmentSlot, itemStack2);
+        if (livingEntity instanceof MobEntity) {
+            ((MobEntity)livingEntity).setInventoryDropChances(equipmentSlot, 2.0F);
+        }
+
+        itemStack.size--;
+        return itemStack;
     }
 
     public ArmorItem(ArmorItem.Tier tier, int i, EquipmentSlot equipmentSlot) {

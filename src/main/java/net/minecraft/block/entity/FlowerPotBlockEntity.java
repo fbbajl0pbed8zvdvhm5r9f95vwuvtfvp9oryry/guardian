@@ -41,7 +41,7 @@ public class FlowerPotBlockEntity extends BlockEntity {
     }
 
     @Override
-    public Packet createUpdatePacket() {
+    public Packet<?> createUpdatePacket() {
         NbtCompound nbtCompound = new NbtCompound();
         this.writeNbt(nbtCompound);
         nbtCompound.remove("Item");

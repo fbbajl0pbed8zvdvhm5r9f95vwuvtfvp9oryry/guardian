@@ -7,9 +7,9 @@ import net.minecraft.util.math.Box;
 public class RevengeGoal extends TrackTargetGoal {
     private final boolean callOthersForRevenge;
     private int lastAttackedTime;
-    private final Class[] ignoredTypes;
+    private final Class<?>[] ignoredTypes;
 
-    public RevengeGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl, Class... classs) {
+    public RevengeGoal(PathFinderMobEntity pathFinderMobEntity, boolean bl, Class<?>... classs) {
         super(pathFinderMobEntity, true);
         this.callOthersForRevenge = bl;
         this.ignoredTypes = classs;
@@ -41,7 +41,7 @@ public class RevengeGoal extends TrackTargetGoal {
                  {
                     boolean bl = false;
 
-                    for (Class class_ : this.ignoredTypes) {
+                    for (Class<?> class_ : this.ignoredTypes) {
                         if (pathFinderMobEntity.getClass() == class_) {
                             bl = true;
                             break;

@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -113,7 +114,7 @@ public class SetBlockCommand extends AbstractCommand {
         } else if (strings.length == 4) {
             return suggestMatching(strings, Block.REGISTRY.keySet());
         } else {
-            return strings.length == 6 ? suggestMatching(strings, "replace", "destroy", "keep") : null;
+            return strings.length == 6 ? suggestMatching(strings, "replace", "destroy", "keep") : Collections.emptyList();
         }
     }
 }

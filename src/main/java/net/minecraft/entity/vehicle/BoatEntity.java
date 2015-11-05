@@ -55,6 +55,17 @@ public class BoatEntity extends Entity {
         this.setSize(1.375F, 0.455F);
     }
 
+    public BoatEntity(World world, double d, double e, double f) {
+        this(world);
+        this.setPosition(d, e, f);
+        this.velocityX = 0.0;
+        this.velocityY = 0.0;
+        this.velocityZ = 0.0;
+        this.lastX = d;
+        this.lastY = e;
+        this.lastZ = f;
+    }
+
     @Override
     protected boolean makesSteps() {
         return false;
@@ -85,17 +96,6 @@ public class BoatEntity extends Entity {
     @Override
     public boolean isPushable() {
         return true;
-    }
-
-    public BoatEntity(World world, double d, double e, double f) {
-        this(world);
-        this.setPosition(d, e, f);
-        this.velocityX = 0.0;
-        this.velocityY = 0.0;
-        this.velocityZ = 0.0;
-        this.lastX = d;
-        this.lastY = e;
-        this.lastZ = f;
     }
 
     @Override
@@ -131,6 +131,13 @@ public class BoatEntity extends Entity {
         }
 
         return true;
+    }
+
+    @Override
+    public void push(Entity entity) {
+        if (entity instanceof BoatEntity) {
+            super.push(entity);
+        }
     }
 
     private Item asItem() {
@@ -201,10 +208,10 @@ public class BoatEntity extends Entity {
         this.m_7922592(Arm.LEFT).f_7031247 = this.m_0143252(Arm.LEFT);
         this.m_7922592(Arm.RIGHT).f_7031247 = this.m_0143252(Arm.RIGHT);
         super.tick();
-        if (!this.isLogicalSideForUpdatingMovement()) {
-            this.updatePositionAndRotation();
-        } else {
+        if (this.isLogicalSideForUpdatingMovement()) {
             this.lerpSteps = 0;
+        } else {
+            this.updatePositionAndRotation();
         }
 
         this.m_6775881();
@@ -295,10 +302,12 @@ public class BoatEntity extends Entity {
 
     private void m_5250045() {
         if (this.hasPassengers()) {
-            if (this.f_9877179 < 25.0F) {
+            if (this.f_9877179 >= 25.0F) {
+                this.yeetPassengers();
+            } else {
                 Vec3d vec3d = new Vec3d(3.0, 0.0, 0.0);
-                Vec3d vec3d2 = new Vec3d(0.0, 0.0, 0.0);
-                Vec3d vec3d3 = new Vec3d(0.0, 0.0, 0.0);
+                Vec3d vec3d2 = Vec3d.ZERO;
+                Vec3d vec3d3 = Vec3d.ZERO;
                 float f = this.m_0333903(Arm.LEFT);
                 float g = this.m_0333903(Arm.RIGHT);
                 if (f > 0.0F) {
@@ -333,8 +342,6 @@ public class BoatEntity extends Entity {
                 this.velocityX = this.velocityX + vec3d2.x;
                 this.velocityY = this.velocityY + vec3d2.y;
                 this.velocityZ = this.velocityZ + vec3d2.z;
-            } else {
-                this.yeetPassengers();
             }
         }
     }
@@ -499,23 +506,23 @@ public class BoatEntity extends Entity {
         boolean bl2 = c_7524789.f_2484788 >= 0;
         boolean bl3;
         if (bl) {
-            if (!bl2) {
-                int i = this.ticks - c_7524789.f_5822575;
-                if (i >= 10) {
+            if (bl2) {
+                int i = this.ticks - c_7524789.f_2484788;
+                if (i < 10) {
                     c_7524789.f_7633739 = 1.5F;
                 } else {
                     c_7524789.f_7633739 = Math.max(c_7524789.f_7633739 - 0.05F, 1.0F);
+                }
+            } else {
+                int j = this.ticks - c_7524789.f_5822575;
+                if (j < 10) {
+                    c_7524789.f_7633739 = Math.max(c_7524789.f_7633739 - 0.05F, 1.0F);
+                } else {
+                    c_7524789.f_7633739 = 1.5F;
                 }
 
                 this.syncedData.set(LEFT_PADDLE_MOVING[arm.ordinal()], 0.0F);
                 c_7524789.f_2484788 = this.ticks;
-            } else {
-                int j = this.ticks - c_7524789.f_2484788;
-                if (j < 10) {
-                    c_7524789.f_7633739 = 1.5F;
-                } else {
-                    c_7524789.f_7633739 = Math.max(c_7524789.f_7633739 - 0.05F, 1.0F);
-                }
             }
 
             bl3 = true;

@@ -199,8 +199,6 @@ import net.minecraft.network.packet.s2c.play.WorldBorderS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldChunkS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.WorldTimeS2CPacket;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtils;
 import net.minecraft.realms.DisconnectedRealmsScreen;
 import net.minecraft.realms.RealmsScreenProxy;
 import net.minecraft.resource.Identifier;
@@ -375,9 +373,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (addEntityS2CPacket.getType() == 62) {
             entity = new EggEntity(this.world, d, e, f);
         } else if (addEntityS2CPacket.getType() == 73) {
-            entity = new PotionEntity(
-                this.world, d, e, f, PotionUtils.setPotion(new ItemStack(Items.SPLASH_POTION), Potion.get(addEntityS2CPacket.getData())), false
-            );
+            entity = new PotionEntity(this.world, d, e, f, null);
             addEntityS2CPacket.setData(0);
         } else if (addEntityS2CPacket.getType() == 75) {
             entity = new ExperienceBottleEntity(this.world, d, e, f);
@@ -419,7 +415,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.forceEntity(addEntityS2CPacket.getId(), entity);
             if (addEntityS2CPacket.getData() > 0) {
                 if (addEntityS2CPacket.getType() == 60 || addEntityS2CPacket.getType() == 91) {
-                    Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData());
+                    Entity entity3 = this.world.getEntity(addEntityS2CPacket.getData() - 1);
                     if (entity3 instanceof LivingEntity && entity instanceof AbstractArrowEntity) {
                         ((AbstractArrowEntity)entity).shooter = entity3;
                     }

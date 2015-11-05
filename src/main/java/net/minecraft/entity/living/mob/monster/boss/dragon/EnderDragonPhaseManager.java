@@ -15,13 +15,13 @@ public class EnderDragonPhaseManager {
         this.setPhase(EnderDragonPhase.HOLDING_PATTERN);
     }
 
-    public void setPhase(EnderDragonPhase enderDragonPhase) {
+    public void setPhase(EnderDragonPhase<?> enderDragonPhase) {
         if (this.currentPhase == null || enderDragonPhase != this.currentPhase.getPhase()) {
             if (this.currentPhase != null) {
                 this.currentPhase.end();
             }
 
-            this.currentPhase = this.getPhase(enderDragonPhase);
+            this.currentPhase = this.getPhase((EnderDragonPhase<EnderDragonPhaseInstance>)enderDragonPhase);
             if (!this.dragon.world.isClient) {
                 this.dragon.getSyncedData().set(EnderDragonEntity.PHASE_TYPE, enderDragonPhase.getId());
             }

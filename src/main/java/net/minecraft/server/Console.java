@@ -51,12 +51,12 @@ public class Console implements CommandSource {
 
     @Override
     public Vec3d getCommandSourcePos() {
-        return new Vec3d(0.0, 0.0, 0.0);
+        return Vec3d.ZERO;
     }
 
     @Override
     public BlockPos getCommandSourceBlockPos() {
-        return new BlockPos(0, 0, 0);
+        return BlockPos.ORIGIN;
     }
 
     @Override

@@ -31,7 +31,7 @@ import net.minecraft.world.gen.structure.StructureBox;
 public class StructureTemplate {
     private final List<StructureTemplate.StructureBlock> blocks = Lists.newArrayList();
     private final List<StructureTemplate.StructureEntity> entities = Lists.newArrayList();
-    private BlockPos size = new BlockPos(0, 0, 0);
+    private BlockPos size = BlockPos.ORIGIN;
     private String author = "?";
 
     public BlockPos getSize() {

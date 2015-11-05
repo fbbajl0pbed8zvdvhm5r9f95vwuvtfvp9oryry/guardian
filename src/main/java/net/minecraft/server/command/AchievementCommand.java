@@ -3,6 +3,7 @@ package net.minecraft.server.command;
 import com.google.common.base.Predicate;
 import com.google.common.collect.Iterators;
 import com.google.common.collect.Lists;
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.exception.CommandException;
@@ -133,7 +134,7 @@ public class AchievementCommand extends AbstractCommand {
         }
 
         if (strings.length != 2) {
-            return strings.length == 3 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : null;
+            return strings.length == 3 ? suggestMatching(strings, minecraftServer.getPlayerNames()) : Collections.emptyList();
         }
 
         List<String> list = Lists.newArrayList();

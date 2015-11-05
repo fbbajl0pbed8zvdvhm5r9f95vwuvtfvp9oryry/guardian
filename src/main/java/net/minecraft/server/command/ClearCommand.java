@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.item.Item;
 import net.minecraft.nbt.NbtCompound;
@@ -71,7 +72,7 @@ public class ClearCommand extends AbstractCommand {
         if (strings.length == 1) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
-            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : null;
+            return strings.length == 2 ? suggestMatching(strings, Item.REGISTRY.keySet()) : Collections.emptyList();
         }
     }
 
