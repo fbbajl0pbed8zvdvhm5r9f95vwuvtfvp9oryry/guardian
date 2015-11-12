@@ -693,7 +693,7 @@ public abstract class Entity implements CommandSource {
             }
 
             boolean bl3 = this.isInWaterOrRain();
-            if (this.world.containsFireSource(this.getShape().contract(0.001, 0.001, 0.001))) {
+            if (this.world.containsFireSource(this.getShape().contract(0.001))) {
                 this.takeFireDamage(1);
                 if (!bl3) {
                     this.onFireTimer++;
@@ -841,7 +841,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public boolean checkWaterCollisions() {
-        if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001, 0.001, 0.001), Material.WATER, this)) {
+        if (this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.4F, 0.0).contract(0.001), Material.WATER, this)) {
             if (!this.inWater && !this.firstTick) {
                 this.doSplashEffect();
             }

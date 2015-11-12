@@ -37,6 +37,7 @@ import net.minecraft.network.packet.c2s.play.SignUpdateC2SPacket;
 import net.minecraft.network.packet.c2s.play.VehicleMoveC2SPacket;
 import net.minecraft.network.packet.c2s.query.PingC2SPacket;
 import net.minecraft.network.packet.c2s.query.ServerStatusC2SPacket;
+import net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.login.HelloS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginFailS2CPacket;
 import net.minecraft.network.packet.s2c.login.LoginSuccessS2CPacket;
@@ -57,7 +58,6 @@ import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
-import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
@@ -157,7 +157,6 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, EntityEventS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, ExplosionS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, ForgetWorldChunkS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, GameEventS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, KeepAliveS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, WorldChunkS2CPacket.class);
@@ -250,7 +249,7 @@ public enum NetworkProtocol {
             this.register(PacketFlow.CLIENTBOUND, LoginFailS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, HelloS2CPacket.class);
             this.register(PacketFlow.CLIENTBOUND, LoginSuccessS2CPacket.class);
-            this.register(PacketFlow.CLIENTBOUND, net.minecraft.network.packet.s2c.login.CompressionThresholdS2CPacket.class);
+            this.register(PacketFlow.CLIENTBOUND, CompressionThresholdS2CPacket.class);
             this.register(PacketFlow.SERVERBOUND, HelloC2SPacket.class);
             this.register(PacketFlow.SERVERBOUND, KeyC2SPacket.class);
         }

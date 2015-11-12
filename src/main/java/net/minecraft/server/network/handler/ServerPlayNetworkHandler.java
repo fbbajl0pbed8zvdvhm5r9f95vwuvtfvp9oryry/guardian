@@ -305,13 +305,12 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                     return;
                 }
 
-                float q = 0.0625F;
-                boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(q, q, q)).isEmpty();
+                boolean bl = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625)).isEmpty();
                 l = g - this.vehicleLastGoodX;
                 m = h - this.vehicleLastGoodY;
                 n = i - this.vehicleLastGoodZ;
                 entity.move(l, m, n);
-                double r = m;
+                double q = m;
                 l = g - entity.x;
                 m = h - entity.y;
                 if (m > -0.5 || m < 0.5) {
@@ -327,7 +326,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 }
 
                 entity.updatePositionAndAngles(g, h, i, j, k);
-                boolean bl3 = serverWorld.getCollisions(entity, entity.getShape().contract(q, q, q)).isEmpty();
+                boolean bl3 = serverWorld.getCollisions(entity, entity.getShape().contract(0.0625)).isEmpty();
                 if (bl && (bl2 || !bl3)) {
                     entity.updatePositionAndAngles(d, e, f, j, k);
                     this.connection.send(new VehicleMoveS2CPacket(entity));
@@ -336,9 +335,9 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                 this.server.getPlayerManager().move(this.player);
                 this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
-                this.vehicleFloating = r >= -0.03125
+                this.vehicleFloating = q >= -0.03125
                     && !this.server.isFlightEnabled()
-                    && !serverWorld.containsNonAir(entity.getShape().grown(q, q, q).expanded(0.0, -0.55, 0.0));
+                    && !serverWorld.containsNonAir(entity.getShape().expand(0.0625).expanded(0.0, -0.55, 0.0));
                 this.vehicleLastGoodX = entity.x;
                 this.vehicleLastGoodY = entity.y;
                 this.vehicleLastGoodZ = entity.z;
@@ -410,8 +409,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             + this.player.velocityZ * this.player.velocityZ;
                         double q = m * m + n * n + o * o;
                         if (!(q - p > 100.0) || this.server.isSingleplayer() && this.server.getUsername().equals(this.player.getName())) {
-                            float r = 0.0625F;
-                            boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(r, r, r)).isEmpty();
+                            boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
                             o = j - this.lastGoodZ;
@@ -421,7 +419,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                             this.player.move(m, n, o);
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
-                            double s = n;
+                            double r = n;
                             m = h - this.player.x;
                             n = i - this.player.y;
                             if (n > -0.5 || n < 0.5) {
@@ -442,20 +440,20 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             this.player.updatePositionAndAngles(h, i, j, k, l);
                             this.player.tickNonRidingMovementRelatedStats(this.player.x - d, this.player.y - e, this.player.z - f);
                             if (!this.player.noClip && !this.player.isSleeping()) {
-                                boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(r, r, r)).isEmpty();
+                                boolean bl3 = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
                                 if (bl && (bl2 || !bl3)) {
                                     this.teleport(d, e, f, k, l);
                                     return;
                                 }
                             }
 
-                            this.floating = s >= -0.03125;
+                            this.floating = r >= -0.03125;
                             this.floating = this.floating & (!this.server.isFlightEnabled() && !this.player.abilities.canFly);
                             this.floating = this.floating
                                 & (
                                     !this.player.hasStatusEffect(StatusEffects.LEVITATION)
                                         && !this.player.isFallFlying()
-                                        && !serverWorld.containsNonAir(this.player.getShape().grown(r, r, r).expanded(0.0, -0.55, 0.0))
+                                        && !serverWorld.containsNonAir(this.player.getShape().expand(0.0625).expanded(0.0, -0.55, 0.0))
                                 );
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
                             this.server.getPlayerManager().move(this.player);

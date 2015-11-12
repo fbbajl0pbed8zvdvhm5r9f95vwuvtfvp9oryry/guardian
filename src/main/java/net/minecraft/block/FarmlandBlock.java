@@ -65,17 +65,15 @@ public class FarmlandBlock extends Block {
 
     @Override
     public void onFallenOn(World world, BlockPos blockPos, Entity entity, float f) {
-        if (entity instanceof LivingEntity) {
-            if (!world.isClient && world.random.nextFloat() < f - 0.5F) {
-                if (!(entity instanceof PlayerEntity) && !world.getGameRules().getBoolean("mobGriefing")) {
-                    return;
-                }
-
-                world.setBlockState(blockPos, Blocks.DIRT.defaultState());
-            }
-
-            super.onFallenOn(world, blockPos, entity, f);
+        if (!world.isClient
+            && world.random.nextFloat() < f - 0.5F
+            && entity instanceof LivingEntity
+            && (entity instanceof PlayerEntity || world.getGameRules().getBoolean("mobGriefing"))
+            && entity.width * entity.width * entity.height > 0.512F) {
+            world.setBlockState(blockPos, Blocks.DIRT.defaultState());
         }
+
+        super.onFallenOn(world, blockPos, entity, f);
     }
 
     private boolean isUnderCrop(World world, BlockPos blockPos) {

@@ -134,7 +134,7 @@ public class PaneBlock extends Block {
     }
 
     public final boolean shouldConnectTo(Block block) {
-        return block.defaultState().isOpaque()
+        return block.defaultState().isCube()
             || block == this
             || block == Blocks.GLASS
             || block == Blocks.STAINED_GLASS

@@ -58,38 +58,6 @@ public class BiomeSource {
         return this.cache.getBiome(blockPos.getX(), blockPos.getZ(), biome);
     }
 
-    public float[] getDownfalls(float[] fs, int i, int j, int k, int l) {
-        IntCache.pop();
-        if (fs == null || fs.length < k * l) {
-            fs = new float[k * l];
-        }
-
-        int[] is = this.biomes.getArea(i, j, k, l);
-
-        for (int m = 0; m < k * l; m++) {
-            try {
-                float f = Biome.byId(is[m], Biome.DEFAULT).getScaledDownfall() / 65536.0F;
-                if (f > 1.0F) {
-                    f = 1.0F;
-                }
-
-                fs[m] = f;
-            } catch (Throwable throwable) {
-                CrashReport crashReport = CrashReport.of(throwable, "Invalid Biome id");
-                CrashReportCategory crashReportCategory = crashReport.addCategory("DownfallBlock");
-                crashReportCategory.add("biome id", m);
-                crashReportCategory.add("downfalls[] size", fs.length);
-                crashReportCategory.add("x", i);
-                crashReportCategory.add("z", j);
-                crashReportCategory.add("w", k);
-                crashReportCategory.add("h", l);
-                throw new CrashException(crashReport);
-            }
-        }
-
-        return fs;
-    }
-
     @Environment(EnvType.CLIENT)
     public float adjustTemperatureForHeight(float f, int i) {
         return f;

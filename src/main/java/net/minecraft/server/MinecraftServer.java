@@ -365,11 +365,19 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
 
         if (this.worlds != null) {
             LOGGER.info("Saving worlds");
-            this.saveWorlds(false);
 
             for (int i = 0; i < this.worlds.length; i++) {
-                ServerWorld serverWorld = this.worlds[i];
-                serverWorld.forceSave();
+                if (this.worlds[i] != null) {
+                    this.worlds[i].savingDisabled = false;
+                }
+            }
+
+            this.saveWorlds(false);
+
+            for (int j = 0; j < this.worlds.length; j++) {
+                if (this.worlds[j] != null) {
+                    this.worlds[j].forceSave();
+                }
             }
         }
 
@@ -403,7 +411,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
                 this.nextTickTime = getTimeMillis();
                 long l = 0L;
                 this.status.setDescription(new LiteralText(this.motd));
-                this.status.setVersion(new ServerStatus.Version("15w45a", 85));
+                this.status.setVersion(new ServerStatus.Version("15w46a", 86));
                 this.setStatus(this.status);
 
                 while (this.running) {
@@ -760,7 +768,7 @@ public abstract class MinecraftServer implements Runnable, CommandSource, Blocka
     }
 
     public String getGameVersion() {
-        return "15w45a";
+        return "15w46a";
     }
 
     public int getPlayerCount() {

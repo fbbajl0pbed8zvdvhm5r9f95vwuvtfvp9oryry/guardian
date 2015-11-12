@@ -4,6 +4,7 @@ import com.google.common.collect.Sets;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
+import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
@@ -144,6 +145,16 @@ public final class NaturalSpawner {
         return new BlockPos(k, n, l);
     }
 
+    public static boolean canSpawnInside(BlockState blockState) {
+        if (blockState.blocksAmbientLight()) {
+            return false;
+        } else if (blockState.isSignalSource()) {
+            return false;
+        } else {
+            return blockState.getMaterial().isLiquid() ? false : !AbstractRailBlock.isRail(blockState);
+        }
+    }
+
     public static boolean isValidSpawnPos(MobEntity.SpawnEnvironment spawnEnvironment, World world, BlockPos blockPos) {
         if (!world.getWorldBorder().contains(blockPos)) {
             return false;
@@ -163,7 +174,7 @@ public final class NaturalSpawner {
 
         Block block = world.getBlockState(blockPos2).getBlock();
         boolean bl = block != Blocks.BEDROCK && block != Blocks.BARRIER;
-        return bl && !blockState.isSolid() && !blockState.getMaterial().isLiquid() && !world.getBlockState(blockPos.up()).isSolid();
+        return bl && canSpawnInside(blockState) && canSpawnInside(world.getBlockState(blockPos.up()));
     }
 
     public static void populateChunk(World world, Biome biome, int i, int j, int k, int l, Random random) {

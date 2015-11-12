@@ -1,5 +1,6 @@
 package net.minecraft.server.command;
 
+import java.util.Collections;
 import java.util.List;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.state.BlockState;
@@ -77,7 +78,7 @@ public class BlockDataCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : null;
+        return strings.length > 0 && strings.length <= 3 ? suggestCoordinate(strings, 0, blockPos) : Collections.emptyList();
     }
 }
 

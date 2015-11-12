@@ -666,7 +666,8 @@ public class TextRenderer implements ResourceReloadListener {
     }
 
     public int getColor(char c) {
-        return this.colors["0123456789abcdef".indexOf(c)];
+        int i = "0123456789abcdef".indexOf(c);
+        return i >= 0 && i < this.colors.length ? this.colors[i] : -1;
     }
 }
 

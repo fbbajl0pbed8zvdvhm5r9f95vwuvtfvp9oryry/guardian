@@ -95,6 +95,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
         if (bl2 && !bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
+            this.updateConnectedRails(world, blockPos, blockState, true);
             world.updateNeighbors(blockPos, this);
             world.updateNeighbors(blockPos.down(), this);
             world.notifyRegionChanged(blockPos, blockPos);
@@ -102,6 +103,7 @@ public class DetectorRailBlock extends AbstractRailBlock {
 
         if (!bl2 && bl) {
             world.setBlockState(blockPos, blockState.set(POWERED, false), 3);
+            this.updateConnectedRails(world, blockPos, blockState, false);
             world.updateNeighbors(blockPos, this);
             world.updateNeighbors(blockPos.down(), this);
             world.notifyRegionChanged(blockPos, blockPos);
@@ -112,6 +114,17 @@ public class DetectorRailBlock extends AbstractRailBlock {
         }
 
         world.updateNeighborComparators(blockPos, this);
+    }
+
+    protected void updateConnectedRails(World world, BlockPos blockPos, BlockState blockState, boolean bl) {
+        AbstractRailBlock.RailNode railNode = new AbstractRailBlock.RailNode(world, blockPos, blockState);
+
+        for (BlockPos blockPos2 : railNode.getConnections()) {
+            BlockState blockState2 = world.getBlockState(blockPos2);
+            if (blockState2 != null) {
+                blockState2.getBlock().neighborChanged(world, blockPos2, blockState2, blockState2.getBlock());
+            }
+        }
     }
 
     @Override

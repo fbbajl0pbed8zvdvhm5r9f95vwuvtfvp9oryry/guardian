@@ -2,7 +2,6 @@ package net.minecraft.client.render.entity;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.block.BlockRenderDispatcher;
@@ -29,7 +28,6 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
         if (fallingBlockEntity.getBlock() != null) {
             this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             BlockState blockState = fallingBlockEntity.getBlock();
-            Block block = blockState.getBlock();
             BlockPos blockPos = new BlockPos(fallingBlockEntity);
             World world = fallingBlockEntity.getWorld();
             if (blockState != world.getBlockState(blockPos) && blockState.getRenderType() != RenderType.INVISIBLE) {

@@ -29,6 +29,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -390,7 +391,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     @Override
     public void setSprinting(boolean bl) {
         super.setSprinting(bl);
-        this.sprintTimer = bl ? 600 : 0;
+        this.sprintTimer = 0;
     }
 
     public void setXp(float f, int i, int j) {
@@ -586,13 +587,7 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     @Override
     public void mobTick() {
-        if (this.sprintTimer > 0) {
-            this.sprintTimer--;
-            if (this.sprintTimer == 0) {
-                this.setSprinting(false);
-            }
-        }
-
+        this.sprintTimer++;
         if (this.doubleTapSprintTime > 0) {
             this.doubleTapSprintTime--;
         }
@@ -755,6 +750,14 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
 
     public boolean isRowing() {
         return this.rowing;
+    }
+
+    @Override
+    protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
+        super.onStatusEffectRemoved(statusEffectInstance);
+        if (statusEffectInstance.getEffect() == StatusEffects.NAUSEA) {
+            this.lastPortalTime = this.portalTime = 0.0F;
+        }
     }
 }
 

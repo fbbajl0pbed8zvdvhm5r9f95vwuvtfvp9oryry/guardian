@@ -364,39 +364,38 @@ public class Bootstrap {
                 Direction direction = DispenserBlock.getDirection(iBlockSource.getBlockMetadata());
                 BlockPos blockPos = iBlockSource.getPos().offset(direction);
                 SkullBlock skullBlock = Blocks.SKULL;
-                if (!world.isAir(blockPos) || !skullBlock.canSpawn(world, blockPos, itemStack)) {
-                    ItemStack itemStack2 = ArmorItem.dispense(iBlockSource, itemStack);
-                    if (itemStack2 == null) {
-                        this.spawnedWither = false;
-                    }
-                } else if (!world.isClient) {
-                    world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
-                    BlockEntity blockEntity = world.getBlockEntity(blockPos);
-                    if (blockEntity instanceof SkullBlockEntity) {
-                        if (itemStack.getMetadata() == 3) {
-                            GameProfile gameProfile = null;
-                            if (itemStack.hasNbt()) {
-                                NbtCompound nbtCompound = itemStack.getNbt();
-                                if (nbtCompound.contains("SkullOwner", 10)) {
-                                    gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
-                                } else if (nbtCompound.contains("SkullOwner", 8)) {
-                                    String string = nbtCompound.getString("SkullOwner");
-                                    if (!StringUtils.isStringEmpty(string)) {
-                                        gameProfile = new GameProfile(null, string);
+                if (world.isAir(blockPos) && skullBlock.canSpawn(world, blockPos, itemStack)) {
+                    if (!world.isClient) {
+                        world.setBlockState(blockPos, skullBlock.defaultState().set(SkullBlock.FACING, Direction.UP), 3);
+                        BlockEntity blockEntity = world.getBlockEntity(blockPos);
+                        if (blockEntity instanceof SkullBlockEntity) {
+                            if (itemStack.getMetadata() == 3) {
+                                GameProfile gameProfile = null;
+                                if (itemStack.hasNbt()) {
+                                    NbtCompound nbtCompound = itemStack.getNbt();
+                                    if (nbtCompound.contains("SkullOwner", 10)) {
+                                        gameProfile = NbtUtils.readProfile(nbtCompound.getCompound("SkullOwner"));
+                                    } else if (nbtCompound.contains("SkullOwner", 8)) {
+                                        String string = nbtCompound.getString("SkullOwner");
+                                        if (!StringUtils.isStringEmpty(string)) {
+                                            gameProfile = new GameProfile(null, string);
+                                        }
                                     }
                                 }
+
+                                ((SkullBlockEntity)blockEntity).setProfile(gameProfile);
+                            } else {
+                                ((SkullBlockEntity)blockEntity).setSkullType(itemStack.getMetadata());
                             }
 
-                            ((SkullBlockEntity)blockEntity).setProfile(gameProfile);
-                        } else {
-                            ((SkullBlockEntity)blockEntity).setSkullType(itemStack.getMetadata());
+                            ((SkullBlockEntity)blockEntity).setRotation(direction.getOpposite().getIdHorizontal() * 4);
+                            Blocks.SKULL.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
                         }
 
-                        ((SkullBlockEntity)blockEntity).setRotation(direction.getOpposite().getIdHorizontal() * 4);
-                        Blocks.SKULL.trySpawn(world, blockPos, (SkullBlockEntity)blockEntity);
+                        itemStack.size--;
                     }
-
-                    itemStack.size--;
+                } else if (ArmorItem.dispense(iBlockSource, itemStack) == null) {
+                    this.spawnedWither = false;
                 }
 
                 return itemStack;

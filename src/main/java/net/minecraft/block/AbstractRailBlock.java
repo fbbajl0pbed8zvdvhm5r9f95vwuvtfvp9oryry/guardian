@@ -154,6 +154,10 @@ public abstract class AbstractRailBlock extends Block {
             this.updateConnections(shape);
         }
 
+        public List<BlockPos> getConnections() {
+            return this.connections;
+        }
+
         private void updateConnections(AbstractRailBlock.Shape shape) {
             this.connections.clear();
             switch (shape) {

@@ -44,7 +44,9 @@ public abstract class MobSpawner {
     }
 
     public void tick() {
-        if (this.isNearPlayer()) {
+        if (!this.isNearPlayer()) {
+            this.lastRotation = this.rotation;
+        } else {
             BlockPos blockPos = this.getPos();
             if (this.getWorld().isClient) {
                 double d = blockPos.getX() + this.getWorld().random.nextFloat();
@@ -83,7 +85,7 @@ public abstract class MobSpawner {
                         .getEntitiesOfType(
                             entity.getClass(),
                             new Box(blockPos.getX(), blockPos.getY(), blockPos.getZ(), blockPos.getX() + 1, blockPos.getY() + 1, blockPos.getZ() + 1)
-                                .grown(this.spawnRange, this.spawnRange, this.spawnRange)
+                                .expand(this.spawnRange)
                         )
                         .size();
                     if (k >= this.maxNearbyEntities) {

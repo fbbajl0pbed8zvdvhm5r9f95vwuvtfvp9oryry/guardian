@@ -96,5 +96,10 @@ public class EndPortalFrameBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING, EYE);
     }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
 }
 

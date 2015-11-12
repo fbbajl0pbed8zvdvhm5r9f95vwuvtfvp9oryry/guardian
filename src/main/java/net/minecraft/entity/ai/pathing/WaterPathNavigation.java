@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
 import net.minecraft.entity.living.mob.MobEntity;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
@@ -54,6 +55,11 @@ public class WaterPathNavigation extends PathNavigation {
     protected boolean canMoveDirectly(Vec3d vec3d, Vec3d vec3d2, int i, int j, int k) {
         HitResult hitResult = this.world.rayTrace(vec3d, new Vec3d(vec3d2.x, vec3d2.y + this.mob.height * 0.5, vec3d2.z), false, true, false);
         return hitResult == null || hitResult.type == HitResult.Type.MISS;
+    }
+
+    @Override
+    public boolean isStableDestination(BlockPos blockPos) {
+        return !this.world.getBlockState(blockPos).isOpaque();
     }
 }
 

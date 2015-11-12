@@ -417,7 +417,7 @@ public class Block {
     }
 
     protected void dropXp(World world, BlockPos blockPos, int i) {
-        if (!world.isClient) {
+        if (!world.isClient && world.getGameRules().getBoolean("doTileDrops")) {
             while (i > 0) {
                 int j = ExperienceOrbEntity.roundSize(i);
                 i -= j;

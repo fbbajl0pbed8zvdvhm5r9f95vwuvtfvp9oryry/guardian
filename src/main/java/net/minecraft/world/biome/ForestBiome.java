@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.FlowerBlock;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -29,6 +30,7 @@ public class ForestBiome extends Biome {
             this.decorator.treeAttempts = 6;
             this.decorator.flowerAttempts = 100;
             this.decorator.grassAttempts = 1;
+            this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
         }
 
         this.setMutatedColor(5159473);

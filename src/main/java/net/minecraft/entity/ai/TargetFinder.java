@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai;
 
 import java.util.Random;
+import net.minecraft.entity.ai.pathing.PathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -24,6 +25,7 @@ public class TargetFinder {
     }
 
     private static Vec3d getTarget(PathFinderMobEntity pathFinderMobEntity, int i, int j, Vec3d vec3d) {
+        PathNavigation pathNavigation = pathFinderMobEntity.getNavigation();
         Random random = pathFinderMobEntity.getRandom();
         boolean bl = false;
         int k = 0;
@@ -67,7 +69,7 @@ public class TargetFinder {
                 p += MathHelper.floor(pathFinderMobEntity.y);
                 q += MathHelper.floor(pathFinderMobEntity.z);
                 BlockPos blockPos2 = new BlockPos(o, p, q);
-                if (!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos2)) {
+                if ((!bl2 || pathFinderMobEntity.isValidGoalTarget(blockPos2)) && pathNavigation.isStableDestination(blockPos2)) {
                     float g = pathFinderMobEntity.getPathfindingFavor(blockPos2);
                     if (g > f) {
                         f = g;

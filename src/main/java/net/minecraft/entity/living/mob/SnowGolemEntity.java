@@ -58,6 +58,10 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
                 this.takeDamage(DamageSource.ON_FIRE, 1.0F);
             }
 
+            if (!this.world.getGameRules().getBoolean("mobGriefing")) {
+                return;
+            }
+
             for (int l = 0; l < 4; l++) {
                 i = MathHelper.floor(this.x + (l % 2 * 2 - 1) * 0.25F);
                 j = MathHelper.floor(this.y);

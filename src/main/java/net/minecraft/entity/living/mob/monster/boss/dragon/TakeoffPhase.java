@@ -17,15 +17,15 @@ public class TakeoffPhase extends AbstractEnderDragonPhaseInstance {
 
     @Override
     public void serverTick() {
-        if (!this.ticked) {
+        if (this.ticked) {
+            this.ticked = false;
+            this.findTarget();
+        } else {
             BlockPos blockPos = this.dragon.world.getSurfaceHeight(EndExitPortalFeature.PORTAL_POS);
             double d = this.dragon.getSquaredDistanceToCenter(blockPos);
             if (d > 100.0) {
                 this.dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
-        } else {
-            this.ticked = false;
-            this.findTarget();
         }
     }
 

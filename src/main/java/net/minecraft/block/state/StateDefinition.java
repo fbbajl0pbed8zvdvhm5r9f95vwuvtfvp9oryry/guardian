@@ -147,6 +147,11 @@ public class StateDefinition {
         }
 
         @Override
+        public <T extends Comparable<T>> boolean has(Property<T> property) {
+            return this.values.containsKey(property);
+        }
+
+        @Override
         public <T extends Comparable<T>> T get(Property<T> property) {
             if (!this.values.containsKey(property)) {
                 throw new IllegalArgumentException("Cannot get property " + property + " as it does not exist in " + this.block.stateDefinition());

@@ -944,8 +944,7 @@ public abstract class World implements WorldView {
 
         pooledMutable.release();
         if (entity != null) {
-            double d = 0.25;
-            List<Entity> list2 = this.getEntities(entity, box.grown(d, d, d));
+            List<Entity> list2 = this.getEntities(entity, box.expand(0.25));
 
             for (int s = 0; s < list2.size(); s++) {
                 Entity entity2 = list2.get(s);

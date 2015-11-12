@@ -31,16 +31,6 @@ public class FixedBiomeSource extends BiomeSource {
     }
 
     @Override
-    public float[] getDownfalls(float[] fs, int i, int j, int k, int l) {
-        if (fs == null || fs.length < k * l) {
-            fs = new float[k * l];
-        }
-
-        Arrays.fill(fs, 0, k * l, this.downfall);
-        return fs;
-    }
-
-    @Override
     public Biome[] getBiomes(Biome[] biomes, int i, int j, int k, int l) {
         if (biomes == null || biomes.length < k * l) {
             biomes = new Biome[k * l];

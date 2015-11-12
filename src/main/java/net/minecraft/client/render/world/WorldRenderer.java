@@ -1736,14 +1736,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GL11.glLineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
-            float g = 0.002F;
             BlockPos blockPos = hitResult.getPos();
             BlockState blockState = this.world.getBlockState(blockPos);
             if (blockState.getMaterial() != Material.AIR && this.world.getWorldBorder().contains(blockPos)) {
                 double d = playerEntity.prevX + (playerEntity.x - playerEntity.prevX) * f;
                 double e = playerEntity.prevY + (playerEntity.y - playerEntity.prevY) * f;
-                double h = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
-                renderOutlineShape(blockState.getOutlineShape(this.world, blockPos).grown(0.002F, 0.002F, 0.002F).moved(-d, -e, -h));
+                double g = playerEntity.prevZ + (playerEntity.z - playerEntity.prevZ) * f;
+                renderOutlineShape(blockState.getOutlineShape(this.world, blockPos).expand(0.002F).moved(-d, -e, -g));
             }
 
             GlStateManager.depthMask(true);

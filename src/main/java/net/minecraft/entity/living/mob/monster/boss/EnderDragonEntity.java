@@ -268,8 +268,8 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
                 if (!this.world.isClient && this.damagedTimer == 0) {
                     this.flingMobs(this.world.getEntities(this, this.rightWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
                     this.flingMobs(this.world.getEntities(this, this.leftWing.getShape().grown(4.0, 2.0, 4.0).moved(0.0, -2.0, 0.0)));
-                    this.damageMobs(this.world.getEntities(this, this.head.getShape().grown(1.0, 1.0, 1.0)));
-                    this.damageMobs(this.world.getEntities(this, this.neck.getShape().grown(1.0, 1.0, 1.0)));
+                    this.damageMobs(this.world.getEntities(this, this.head.getShape().expand(1.0)));
+                    this.damageMobs(this.world.getEntities(this, this.neck.getShape().expand(1.0)));
                 }
 
                 double[] ds = this.getSegmentProperties(5, 1.0F);
@@ -342,8 +342,7 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
         }
 
         if (this.random.nextInt(10) == 0) {
-            float f = 32.0F;
-            List<EnderCrystalEntity> list = this.world.getEntitiesOfType(EnderCrystalEntity.class, this.getShape().grown(f, f, f));
+            List<EnderCrystalEntity> list = this.world.getEntitiesOfType(EnderCrystalEntity.class, this.getShape().expand(32.0));
             EnderCrystalEntity enderCrystalEntity = null;
             double d = Double.MAX_VALUE;
 

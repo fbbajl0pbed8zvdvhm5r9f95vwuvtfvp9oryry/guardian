@@ -351,8 +351,7 @@ public class GameRenderer implements ResourceReloadListener {
 
                 for (int j = 0; j < list.size(); j++) {
                     Entity entity2 = list.get(j);
-                    float k = entity2.getPickRadius();
-                    Box box = entity2.getShape().grown(k, k, k);
+                    Box box = entity2.getShape().expand(entity2.getPickRadius());
                     HitResult hitResult = box.clip(vec3d, vec3d3);
                     if (box.contains(vec3d)) {
                         if (h >= 0.0) {
@@ -361,8 +360,8 @@ public class GameRenderer implements ResourceReloadListener {
                             h = 0.0;
                         }
                     } else if (hitResult != null) {
-                        double l = vec3d.distanceTo(hitResult.facePos);
-                        if (l < h || h == 0.0) {
+                        double k = vec3d.distanceTo(hitResult.facePos);
+                        if (k < h || h == 0.0) {
                             if (entity2.getVehicle() == entity.getVehicle()) {
                                 if (h == 0.0) {
                                     this.targetEntity = entity2;
@@ -371,7 +370,7 @@ public class GameRenderer implements ResourceReloadListener {
                             } else {
                                 this.targetEntity = entity2;
                                 vec3d4 = hitResult.facePos;
-                                h = l;
+                                h = k;
                             }
                         }
                     }
@@ -536,7 +535,7 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.rotatef(l - entity.pitch, 1.0F, 0.0F, 0.0F);
             }
         } else {
-            GlStateManager.translatef(0.0F, 0.0F, -0.1F);
+            GlStateManager.translatef(0.0F, 0.0F, 0.05F);
         }
 
         if (!this.minecraft.options.debugCamera) {

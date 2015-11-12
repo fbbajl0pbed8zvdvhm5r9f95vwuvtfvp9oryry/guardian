@@ -14,6 +14,7 @@ import net.minecraft.entity.EntityFilter;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
 import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
@@ -82,7 +83,8 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
 
     @Override
     protected void initGoals() {
-        this.goalSelector.addGoal(0, new SwimGoal(this));
+        this.goalSelector.addGoal(0, new WitherEntity.DescendAtHalfHealthGoal());
+        this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(2, new ProjectileAttackGoal(this, 1.0, 40, 20.0F));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -560,6 +562,17 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
     @Override
     protected boolean canRide(Entity entity) {
         return false;
+    }
+
+    class DescendAtHalfHealthGoal extends Goal {
+        public DescendAtHalfHealthGoal() {
+            this.setControls(7);
+        }
+
+        @Override
+        public boolean canStart() {
+            return WitherEntity.this.getInvulnerabilityTimer() > 0;
+        }
     }
 }
 

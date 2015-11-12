@@ -23,7 +23,6 @@ import net.minecraft.util.JsonUtils;
 @Environment(EnvType.CLIENT)
 public class Main {
     public static void main(String[] strings) {
-        System.setProperty("java.net.preferIPv4Stack", "true");
         OptionParser optionParser = new OptionParser();
         optionParser.allowsUnrecognizedOptions();
         optionParser.accepts("demo");

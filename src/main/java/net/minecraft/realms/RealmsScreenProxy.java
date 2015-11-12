@@ -128,7 +128,7 @@ public class RealmsScreenProxy extends Screen {
     }
 
     public void removeButton(RealmsButton realmsButton) {
-        super.buttons.remove(realmsButton);
+        super.buttons.remove(realmsButton.getProxy());
     }
 
     @Override

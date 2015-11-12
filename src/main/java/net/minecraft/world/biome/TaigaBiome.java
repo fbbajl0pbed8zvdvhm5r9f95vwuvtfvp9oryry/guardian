@@ -5,6 +5,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.DirtBlock;
 import net.minecraft.block.DoublePlantBlock;
 import net.minecraft.block.TallPlantBlock;
+import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.tameable.WolfEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
@@ -29,6 +30,7 @@ public class TaigaBiome extends Biome {
         super(i);
         this.variant = j;
         this.passiveEntries.add(new Biome.SpawnEntry(WolfEntity.class, 8, 4, 4));
+        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 4, 2, 3));
         this.decorator.treeAttempts = 10;
         if (j != 1 && j != 2) {
             this.decorator.grassAttempts = 1;
