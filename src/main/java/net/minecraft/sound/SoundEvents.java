@@ -798,7 +798,7 @@ public class SoundEvents {
         ENTITY_ZOMBIE_HORSE_DEATH = getOrThrow("entity.zombie_horse.death");
         ENTITY_ZOMBIE_HORSE_HURT = getOrThrow("entity.zombie_horse.hurt");
         ENTITY_ZOMBIE_HURT = getOrThrow("entity.zombie.hurt");
-        ENTITY_ZOMBIE_INFECT = getOrThrow("enttiy.zombie.infect");
+        ENTITY_ZOMBIE_INFECT = getOrThrow("entity.zombie.infect");
         ENTITY_ZOMBIE_PIG_AMBIENT = getOrThrow("entity.zombie_pig.ambient");
         ENTITY_ZOMBIE_PIG_ANGRY = getOrThrow("entity.zombie_pig.angry");
         ENTITY_ZOMBIE_PIG_DEATH = getOrThrow("entity.zombie_pig.death");

@@ -58,7 +58,7 @@ public class Profiler {
 
     public List<Profiler.Result> getResults(String string) {
         if (!this.profiling) {
-            return null;
+            return Collections.emptyList();
         }
 
         String string2 = string;

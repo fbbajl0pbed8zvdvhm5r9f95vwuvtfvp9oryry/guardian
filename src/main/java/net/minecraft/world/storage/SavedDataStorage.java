@@ -145,8 +145,7 @@ public class SavedDataStorage {
                 NbtCompound nbtCompound = new NbtCompound();
 
                 for (String string2 : this.idCounts.keySet()) {
-                    short s = this.idCounts.get(string2);
-                    nbtCompound.putShort(string2, s);
+                    nbtCompound.putShort(string2, this.idCounts.get(string2));
                 }
 
                 DataOutputStream dataOutputStream = new DataOutputStream(new FileOutputStream(file));

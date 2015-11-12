@@ -1025,7 +1025,7 @@ public abstract class MobEntity extends LivingEntity {
             if (this.leashNbt.hasUuid("UUID")) {
                 UUID uUID = this.leashNbt.getUuid("UUID");
 
-                for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().grown(10.0, 10.0, 10.0))) {
+                for (LivingEntity livingEntity : this.world.getEntitiesOfType(LivingEntity.class, this.getShape().expand(10.0))) {
                     if (livingEntity.getUuid().equals(uUID)) {
                         this.leashHolder = livingEntity;
                         break;

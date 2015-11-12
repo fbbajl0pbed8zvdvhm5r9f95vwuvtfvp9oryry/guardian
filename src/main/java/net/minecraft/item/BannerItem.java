@@ -8,6 +8,7 @@ import net.minecraft.block.StandingSignBlock;
 import net.minecraft.block.WallSignBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.locale.I18n;
 import net.minecraft.nbt.NbtCompound;
@@ -40,7 +41,9 @@ public class BannerItem extends BlockItem {
         float g,
         float h
     ) {
-        if (direction != Direction.DOWN && world.getBlockState(blockPos).getMaterial().isSolid()) {
+        BlockState blockState = world.getBlockState(blockPos);
+        boolean bl = blockState.getBlock().canBeReplaced(world, blockPos);
+        if (direction != Direction.DOWN && (blockState.getMaterial().isSolid() || bl) && (!bl || direction == Direction.UP)) {
             blockPos = blockPos.offset(direction);
             if (!playerEntity.canUseItemOn(blockPos, direction, itemStack) || !Blocks.STANDING_BANNER.canBePlaced(world, blockPos)) {
                 return InteractionResult.FAIL;
@@ -50,6 +53,7 @@ public class BannerItem extends BlockItem {
                 return InteractionResult.SUCCESS;
             }
 
+            blockPos = bl ? blockPos.down() : blockPos;
             if (direction == Direction.UP) {
                 int i = MathHelper.floor((playerEntity.yaw + 180.0F) * 16.0F / 360.0F + 0.5) & 15;
                 world.setBlockState(blockPos, Blocks.STANDING_BANNER.defaultState().set(StandingSignBlock.ROTATION, i), 3);

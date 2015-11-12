@@ -32,7 +32,24 @@ public class RedstoneWireBlock extends Block {
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> SOUTH = EnumProperty.of("south", RedstoneWireBlock.ConnectionSide.class);
     public static final EnumProperty<RedstoneWireBlock.ConnectionSide> WEST = EnumProperty.of("west", RedstoneWireBlock.ConnectionSide.class);
     public static final IntegerProperty POWER = IntegerProperty.of("power", 0, 15);
-    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
+    protected static final Box[] SHAPES = new Box[]{
+        new Box(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
+        new Box(0.1875, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
+        new Box(0.0, 0.0, 0.1875, 0.8125, 0.0625, 0.8125),
+        new Box(0.0, 0.0, 0.1875, 0.8125, 0.0625, 1.0),
+        new Box(0.1875, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
+        new Box(0.1875, 0.0, 0.0, 0.8125, 0.0625, 1.0),
+        new Box(0.0, 0.0, 0.0, 0.8125, 0.0625, 0.8125),
+        new Box(0.0, 0.0, 0.0, 0.8125, 0.0625, 1.0),
+        new Box(0.1875, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
+        new Box(0.1875, 0.0, 0.1875, 1.0, 0.0625, 1.0),
+        new Box(0.0, 0.0, 0.1875, 1.0, 0.0625, 0.8125),
+        new Box(0.0, 0.0, 0.1875, 1.0, 0.0625, 1.0),
+        new Box(0.1875, 0.0, 0.0, 1.0, 0.0625, 0.8125),
+        new Box(0.1875, 0.0, 0.0, 1.0, 0.0625, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 0.8125),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0)
+    };
     private boolean shouldSignal = true;
     private final Set<BlockPos> neighborsToUpdate = Sets.newHashSet();
 
@@ -51,7 +68,32 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return SHAPES;
+        return SHAPES[getShapeIndex(blockState.resolveVirtualProperties(worldView, blockPos))];
+    }
+
+    private static int getShapeIndex(BlockState blockState) {
+        int i = 0;
+        boolean bl = blockState.get(NORTH) != RedstoneWireBlock.ConnectionSide.NONE;
+        boolean bl2 = blockState.get(EAST) != RedstoneWireBlock.ConnectionSide.NONE;
+        boolean bl3 = blockState.get(SOUTH) != RedstoneWireBlock.ConnectionSide.NONE;
+        boolean bl4 = blockState.get(WEST) != RedstoneWireBlock.ConnectionSide.NONE;
+        if (bl || bl3 && !bl && !bl2 && !bl4) {
+            i |= 1 << Direction.NORTH.getIdHorizontal();
+        }
+
+        if (bl2 || bl4 && !bl && !bl2 && !bl3) {
+            i |= 1 << Direction.EAST.getIdHorizontal();
+        }
+
+        if (bl3 || bl && !bl2 && !bl3 && !bl4) {
+            i |= 1 << Direction.SOUTH.getIdHorizontal();
+        }
+
+        if (bl4 || bl2 && !bl && !bl3 && !bl4) {
+            i |= 1 << Direction.WEST.getIdHorizontal();
+        }
+
+        return i;
     }
 
     @Override
@@ -65,13 +107,21 @@ public class RedstoneWireBlock extends Block {
     private RedstoneWireBlock.ConnectionSide getConnection(WorldView worldView, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = worldView.getBlockState(blockPos.offset(direction));
-        Block block = blockState.getBlock();
         if (!shouldConnectTo(worldView.getBlockState(blockPos2), direction)
             && (blockState.blocksAmbientLight() || !shouldConnectTo(worldView.getBlockState(blockPos2.down())))) {
             BlockState blockState2 = worldView.getBlockState(blockPos.up());
-            return !blockState2.blocksAmbientLight() && blockState.blocksAmbientLight() && shouldConnectTo(worldView.getBlockState(blockPos2.up()))
-                ? RedstoneWireBlock.ConnectionSide.UP
-                : RedstoneWireBlock.ConnectionSide.NONE;
+            if (!blockState2.blocksAmbientLight()) {
+                boolean bl = World.hasSolidTop(worldView, blockPos2) || worldView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
+                if (bl && shouldConnectTo(worldView.getBlockState(blockPos2.up()))) {
+                    if (blockState.blocksAmbientLight()) {
+                        return RedstoneWireBlock.ConnectionSide.UP;
+                    }
+
+                    return RedstoneWireBlock.ConnectionSide.SIDE;
+                }
+            }
+
+            return RedstoneWireBlock.ConnectionSide.NONE;
         } else {
             return RedstoneWireBlock.ConnectionSide.SIDE;
         }

@@ -22,7 +22,7 @@ public class GlassBottleItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> startUsing(ItemStack itemStack, World world, PlayerEntity playerEntity, InteractionHand interactionHand) {
         List<AreaEffectCloudEntity> list = world.getEntitiesOfType(
-            AreaEffectCloudEntity.class, playerEntity.getShape().grown(2.0, 2.0, 2.0), new Predicate<AreaEffectCloudEntity>() {
+            AreaEffectCloudEntity.class, playerEntity.getShape().expand(2.0), new Predicate<AreaEffectCloudEntity>() {
                 public boolean apply(AreaEffectCloudEntity areaEffectCloudEntity) {
                     return areaEffectCloudEntity != null && areaEffectCloudEntity.isAlive() && areaEffectCloudEntity.getOwner() instanceof EnderDragonEntity;
                 }

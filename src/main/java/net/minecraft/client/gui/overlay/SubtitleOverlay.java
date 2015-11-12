@@ -114,20 +114,18 @@ public class SubtitleOverlay extends GuiElement implements SoundEventListener {
                 }
             }
 
-            this.subtitles.add(new SubtitleOverlay.Subtitle(string, soundPool, new Vec3d(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ())));
+            this.subtitles.add(new SubtitleOverlay.Subtitle(string, new Vec3d(soundInstance.getX(), soundInstance.getY(), soundInstance.getZ())));
         }
     }
 
     @Environment(EnvType.CLIENT)
     public class Subtitle {
         private final String text;
-        private final SoundPool f_88834504;
         private long time;
         private Vec3d pos;
 
-        public Subtitle(String string, SoundPool soundPool, Vec3d vec3d) {
+        public Subtitle(String string, Vec3d vec3d) {
             this.text = string;
-            this.f_88834504 = soundPool;
             this.pos = vec3d;
             this.time = Minecraft.getTime();
         }

@@ -147,7 +147,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         }
 
         Entity entity = null;
-        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0));
         double d = 0.0;
         boolean bl = false;
 
@@ -161,8 +161,7 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
                     bl = true;
                 } else {
                     bl = false;
-                    float f = 0.3F;
-                    Box box = entity2.getShape().grown(f, f, f);
+                    Box box = entity2.getShape().expand(0.3F);
                     HitResult hitResult2 = box.clip(vec3d, vec3d2);
                     if (hitResult2 != null) {
                         double e = vec3d.squaredDistanceTo(hitResult2.facePos);
@@ -198,9 +197,9 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         this.x = this.x + this.velocityX;
         this.y = this.y + this.velocityY;
         this.z = this.z + this.velocityZ;
-        float g = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+        float f = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
         this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, g) * 180.0 / (float) Math.PI);
+        this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, f) * 180.0 / (float) Math.PI);
 
         while (this.pitch - this.lastPitch < -180.0F) {
             this.lastPitch -= 360.0F;
@@ -220,30 +219,30 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
 
         this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
         this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-        float h = 0.99F;
-        float j = this.getGravity();
+        float g = 0.99F;
+        float h = this.getGravity();
         if (this.isInWater()) {
-            for (int k = 0; k < 4; k++) {
-                float l = 0.25F;
+            for (int j = 0; j < 4; j++) {
+                float k = 0.25F;
                 this.world
                     .addParticle(
                         ParticleType.WATER_BUBBLE,
-                        this.x - this.velocityX * l,
-                        this.y - this.velocityY * l,
-                        this.z - this.velocityZ * l,
+                        this.x - this.velocityX * k,
+                        this.y - this.velocityY * k,
+                        this.z - this.velocityZ * k,
                         this.velocityX,
                         this.velocityY,
                         this.velocityZ
                     );
             }
 
-            h = 0.8F;
+            g = 0.8F;
         }
 
-        this.velocityX *= h;
-        this.velocityY *= h;
-        this.velocityZ *= h;
-        this.velocityY -= j;
+        this.velocityX *= g;
+        this.velocityY *= g;
+        this.velocityZ *= g;
+        this.velocityY -= h;
         this.setPosition(this.x, this.y, this.z);
     }
 

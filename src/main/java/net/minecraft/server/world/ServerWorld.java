@@ -402,7 +402,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
 
     protected BlockPos findLightningTarget(BlockPos blockPos) {
         BlockPos blockPos2 = this.getPrecipitationHeight(blockPos);
-        Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).grown(3.0, 3.0, 3.0);
+        Box box = new Box(blockPos2, new BlockPos(blockPos2.getX(), this.getHeight(), blockPos2.getZ())).expand(3.0);
         List<LivingEntity> list = this.getEntitiesOfType(LivingEntity.class, box, new Predicate<LivingEntity>() {
             public boolean apply(LivingEntity livingEntity) {
                 return livingEntity != null && livingEntity.isAlive() && ServerWorld.this.hasSkyAccess(livingEntity.getCommandSourceBlockPos());

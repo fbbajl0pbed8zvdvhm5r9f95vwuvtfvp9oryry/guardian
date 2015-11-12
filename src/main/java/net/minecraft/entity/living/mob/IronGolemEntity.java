@@ -96,6 +96,7 @@ public class IronGolemEntity extends GolemEntity {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(100.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.25);
+        this.getAttribute(EntityAttributes.KNOCKBACK_RESISTANCE).setBase(1.0);
     }
 
     @Override

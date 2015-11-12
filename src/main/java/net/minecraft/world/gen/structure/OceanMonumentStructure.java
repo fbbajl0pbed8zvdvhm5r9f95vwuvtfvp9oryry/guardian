@@ -11,7 +11,6 @@ import java.util.Map.Entry;
 import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -22,6 +21,7 @@ public class OceanMonumentStructure extends StructureFeature {
     private int spacing = 32;
     private int separation = 5;
     public static final List<Biome> VALID_BIOMES = Arrays.asList(Biome.OCEAN, Biome.DEEP_OCEAN, Biome.RIVER, Biome.FROZEN_OCEAN, Biome.FROZEN_RIVER);
+    public static final List<Biome> BIOMES = Arrays.asList(Biome.DEEP_OCEAN);
     private static final List<Biome.SpawnEntry> SPAWN_ENTRIES = Lists.newArrayList();
 
     public OceanMonumentStructure() {
@@ -66,7 +66,7 @@ public class OceanMonumentStructure extends StructureFeature {
         i = k;
         j = l;
         if (i == m && j == n) {
-            if (this.world.getBiomeSource().getBiome(new BlockPos(i * 16 + 8, 64, j * 16 + 8), null) != Biome.DEEP_OCEAN) {
+            if (!this.world.getBiomeSource().isBiomeWithin(i * 16 + 8, j * 16 + 8, 16, BIOMES)) {
                 return false;
             }
 

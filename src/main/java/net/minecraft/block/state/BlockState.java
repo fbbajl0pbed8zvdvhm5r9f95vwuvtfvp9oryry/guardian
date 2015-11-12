@@ -8,6 +8,8 @@ import net.minecraft.block.state.property.Property;
 public interface BlockState extends BlockProperties {
     Collection<Property> properties();
 
+    <T extends Comparable<T>> boolean has(Property<T> property);
+
     <T extends Comparable<T>> T get(Property<T> property);
 
     <T extends Comparable<T>, V extends T> BlockState set(Property<T> property, V comparable);

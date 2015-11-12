@@ -84,10 +84,9 @@ public abstract class MonsterEntity extends PathFinderMobEntity implements Monst
 
         boolean bl = entity.takeDamage(DamageSource.mob(this), f);
         if (bl) {
-            if (i > 0) {
-                entity.addVelocity(
-                    -MathHelper.sin(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F, 0.1, MathHelper.cos(this.yaw * (float) Math.PI / 180.0F) * i * 0.5F
-                );
+            if (i > 0 && entity instanceof LivingEntity) {
+                ((LivingEntity)entity)
+                    .applyKnockback(this, i * 0.5F, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F));
                 this.velocityX *= 0.6;
                 this.velocityZ *= 0.6;
             }

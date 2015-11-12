@@ -51,14 +51,12 @@ public class BoatItem extends Item {
 
         Vec3d vec3d3 = playerEntity.getRotationVec(f);
         boolean bl = false;
-        float r = 1.0F;
-        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().expanded(vec3d3.x * q, vec3d3.y * q, vec3d3.z * q).grown(r, r, r));
+        List<Entity> list = world.getEntities(playerEntity, playerEntity.getShape().expanded(vec3d3.x * q, vec3d3.y * q, vec3d3.z * q).expand(1.0));
 
-        for (int s = 0; s < list.size(); s++) {
-            Entity entity = list.get(s);
+        for (int r = 0; r < list.size(); r++) {
+            Entity entity = list.get(r);
             if (entity.hasCollision()) {
-                float t = entity.getPickRadius();
-                Box box = entity.getShape().grown(t, t, t);
+                Box box = entity.getShape().expand(entity.getPickRadius());
                 if (box.contains(vec3d)) {
                     bl = true;
                 }
@@ -78,7 +76,7 @@ public class BoatItem extends Item {
             BoatEntity boatEntity = new BoatEntity(world, blockPos.getX() + 0.5F, blockPos.getY() + 1.0F, blockPos.getZ() + 0.5F);
             boatEntity.setType(this.type);
             boatEntity.yaw = ((MathHelper.floor(playerEntity.yaw * 4.0F / 360.0F + 0.5) & 3) - 1) * 90;
-            if (!world.getCollisions(boatEntity, boatEntity.getShape().grown(-0.1, -0.1, -0.1)).isEmpty()) {
+            if (!world.getCollisions(boatEntity, boatEntity.getShape().expand(-0.1)).isEmpty()) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             }
 

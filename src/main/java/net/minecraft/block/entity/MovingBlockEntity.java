@@ -13,7 +13,7 @@ import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class MovingBlockEntity extends BlockEntity implements Tickable {
     private BlockState movedState;
@@ -83,13 +83,13 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
         return this.extending ? f - 1.0F : 1.0F - f;
     }
 
-    public Box getShape(World world, BlockPos blockPos) {
-        return this.getShape(world, blockPos, this.progress).union(this.getShape(world, blockPos, this.lastProgress));
+    public Box getShape(WorldView worldView, BlockPos blockPos) {
+        return this.getShape(worldView, blockPos, this.progress).union(this.getShape(worldView, blockPos, this.lastProgress));
     }
 
-    public Box getShape(World world, BlockPos blockPos, float f) {
+    public Box getShape(WorldView worldView, BlockPos blockPos, float f) {
         f = this.getAmountExtended(f);
-        return this.movedState.getShape(world, blockPos).moved(f * this.facing.getOffsetX(), f * this.facing.getOffsetY(), f * this.facing.getOffsetZ());
+        return this.movedState.getShape(worldView, blockPos).moved(f * this.facing.getOffsetX(), f * this.facing.getOffsetY(), f * this.facing.getOffsetZ());
     }
 
     private void moveEntities() {

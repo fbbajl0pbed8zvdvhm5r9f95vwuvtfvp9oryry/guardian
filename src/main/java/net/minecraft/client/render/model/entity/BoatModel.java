@@ -4,15 +4,22 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
+import net.minecraft.client.render.platform.MemoryTracker;
+import net.minecraft.client.render.vertex.BufferBuilder;
+import net.minecraft.client.render.vertex.DefaultVertexFormat;
+import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
+import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BoatModel extends Model {
     public ModelPart[] parts = new ModelPart[5];
     public ModelPart[] paddles = new ModelPart[2];
+    private int f_77194246 = MemoryTracker.getLists(1);
 
     public BoatModel() {
         this.parts[0] = new ModelPart(this, 0, 0).setTextureSize(128, 64);
@@ -45,6 +52,21 @@ public class BoatModel extends Model {
         this.paddles[1].setPos(3.0F, -5.0F, -9.0F);
         this.paddles[1].rotationY = (float) Math.PI;
         this.paddles[0].rotationZ = this.paddles[1].rotationZ = (float) (Math.PI / 16);
+        this.m_62941647(k, m);
+    }
+
+    private void m_62941647(int i, int j) {
+        GL11.glNewList(this.f_77194246, 4864);
+        BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
+        bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
+        int k = j / 2;
+        int l = (i - 4) / 2;
+        bufferBuilder.vertex(k / 16.0F, -0.1875, l / 16.0F).nextVertex();
+        bufferBuilder.vertex(-k / 16.0F, -0.1875, l / 16.0F).nextVertex();
+        bufferBuilder.vertex(-k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
+        bufferBuilder.vertex(k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
+        Tesselator.getInstance().end();
+        GL11.glEndList();
     }
 
     @Override
@@ -56,6 +78,9 @@ public class BoatModel extends Model {
             this.parts[l].render(k);
         }
 
+        GL11.glColorMask(false, false, false, false);
+        GlStateManager.callList(this.f_77194246);
+        GL11.glColorMask(true, true, true, true);
         this.animatePaddle(boatEntity, Arm.LEFT, k, f);
         this.animatePaddle(boatEntity, Arm.RIGHT, k, f);
     }

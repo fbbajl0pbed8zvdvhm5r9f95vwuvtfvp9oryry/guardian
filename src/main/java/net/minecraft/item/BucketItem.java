@@ -10,6 +10,7 @@ import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.HitResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -33,45 +34,46 @@ public class BucketItem extends Item {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
         }
 
-        if (hitResult.type == HitResult.Type.BLOCK) {
-            BlockPos blockPos = hitResult.getPos();
-            if (!world.canModify(playerEntity, blockPos)) {
-                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            }
+        if (hitResult.type != HitResult.Type.BLOCK) {
+            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+        }
 
-            if (bl) {
-                if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
-                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-                } else {
-                    BlockState blockState = world.getBlockState(blockPos);
-                    Material material = blockState.getMaterial();
-                    if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
-                        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
-                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
-                    } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
-                        world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
-                        return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
-                    } else {
-                        return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-                    }
-                }
+        BlockPos blockPos = hitResult.getPos();
+        if (!world.canModify(playerEntity, blockPos)) {
+            return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+        }
+
+        if (bl) {
+            if (!playerEntity.canUseItemOn(blockPos.offset(hitResult.face), hitResult.face, itemStack)) {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
             } else {
-                BlockPos blockPos2 = blockPos.offset(hitResult.face);
-                if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
-                    return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-                } else if (this.place(world, blockPos2)) {
+                BlockState blockState = world.getBlockState(blockPos);
+                Material material = blockState.getMaterial();
+                if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
+                    world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
                     playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
-                    return !playerEntity.abilities.creativeMode
-                        ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
-                        : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
+                } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
+                    world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
+                    playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                    return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
                 } else {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
                 }
             }
         } else {
-            return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
+            boolean bl2 = world.getBlockState(blockPos).getBlock().canBeReplaced(world, blockPos);
+            BlockPos blockPos2 = bl2 && hitResult.face == Direction.UP ? blockPos : blockPos.offset(hitResult.face);
+            if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            } else if (this.place(world, blockPos2)) {
+                playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                return !playerEntity.abilities.creativeMode
+                    ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
+                    : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
+            } else {
+                return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
+            }
         }
     }
 
@@ -96,9 +98,11 @@ public class BucketItem extends Item {
             return false;
         }
 
-        Material material = world.getBlockState(blockPos).getMaterial();
+        BlockState blockState = world.getBlockState(blockPos);
+        Material material = blockState.getMaterial();
         boolean bl = !material.isSolid();
-        if (!world.isAir(blockPos) && !bl) {
+        boolean bl2 = blockState.getBlock().canBeReplaced(world, blockPos);
+        if (!world.isAir(blockPos) && !bl && !bl2) {
             return false;
         }
 
@@ -112,7 +116,7 @@ public class BucketItem extends Item {
                 world.addParticle(ParticleType.SMOKE_LARGE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
             }
         } else {
-            if (!world.isClient && bl && !material.isLiquid()) {
+            if (!world.isClient && (bl || bl2) && !material.isLiquid()) {
                 world.breakBlock(blockPos, true);
             }
 

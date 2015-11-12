@@ -125,7 +125,7 @@ public class WolfEntity extends TameableEntity {
         super.registerSyncedData();
         this.syncedData.register(HEALTH, this.getHealth());
         this.syncedData.register(BEGGING, false);
-        this.syncedData.register(COLLAR_COLOR, DyeColor.RED.getId());
+        this.syncedData.register(COLLAR_COLOR, DyeColor.RED.getMetadata());
     }
 
     @Override

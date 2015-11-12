@@ -340,7 +340,7 @@ public class Connection extends SimpleChannelInboundHandler<Packet<?>> {
             }
 
             if (this.channel.pipeline().get("compress") instanceof CompressionEncoder) {
-                ((CompressionEncoder)this.channel.pipeline().get("decompress")).setThreshold(i);
+                ((CompressionEncoder)this.channel.pipeline().get("compress")).setThreshold(i);
             } else {
                 this.channel.pipeline().addBefore("encoder", "compress", new CompressionEncoder(i));
             }

@@ -98,7 +98,7 @@ public class ExperienceOrbEntity extends Entity {
 
         if (this.igniter != null) {
             double e = (this.igniter.x - this.x) / d;
-            double f = (this.igniter.y + this.igniter.getEyeHeight() - this.y) / d;
+            double f = (this.igniter.y + this.igniter.getEyeHeight() / 2.0 - this.y) / d;
             double g = (this.igniter.z - this.z) / d;
             double h = Math.sqrt(e * e + f * f + g * g);
             double i = 1.0 - h;

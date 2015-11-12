@@ -59,7 +59,6 @@ public class BiomeCache {
     }
 
     public class Entry {
-        public float[] downfalls = new float[256];
         public Biome[] biomes = new Biome[256];
         public int chunkX;
         public int chunkZ;
@@ -68,7 +67,6 @@ public class BiomeCache {
         public Entry(int i, int j) {
             this.chunkX = i;
             this.chunkZ = j;
-            BiomeCache.this.source.getDownfalls(this.downfalls, i << 4, j << 4, 16, 16);
             BiomeCache.this.source.getBiomes(this.biomes, i << 4, j << 4, 16, 16, false);
         }
 

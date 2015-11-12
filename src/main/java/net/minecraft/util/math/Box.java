@@ -109,6 +109,10 @@ public class Box {
         return new Box(g, h, i, j, k, l);
     }
 
+    public Box expand(double d) {
+        return this.grown(d, d, d);
+    }
+
     public Box union(Box box) {
         double d = Math.min(this.minX, box.minX);
         double e = Math.min(this.minY, box.minY);
@@ -217,8 +221,8 @@ public class Box {
         return (d + e + f) / 3.0;
     }
 
-    public Box contract(double d, double e, double f) {
-        return this.grown(-d, -e, -f);
+    public Box contract(double d) {
+        return this.expand(-d);
     }
 
     public HitResult clip(Vec3d vec3d, Vec3d vec3d2) {

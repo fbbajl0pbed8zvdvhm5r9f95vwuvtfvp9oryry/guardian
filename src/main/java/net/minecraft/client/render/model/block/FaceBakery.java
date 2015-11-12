@@ -17,6 +17,31 @@ import org.lwjgl.util.vector.Vector4f;
 public class FaceBakery {
     private static final float SCALE_22_5_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 8)) - 1.0F;
     private static final float SCALE_45_DEGREES = 1.0F / (float)Math.cos((float) (Math.PI / 4)) - 1.0F;
+    private static FaceBakery.CoordinateFixup[] FIXUPS = new FaceBakery.CoordinateFixup[ModelRotation.values().length * Direction.values().length];
+    private static final FaceBakery.CoordinateFixup ROTATE_0 = new FaceBakery.CoordinateFixup() {
+        @Override
+        BlockElementTexture apply(float f, float g, float h, float i) {
+            return new BlockElementTexture(new float[]{f, g, h, i}, 0);
+        }
+    };
+    private static final FaceBakery.CoordinateFixup ROTATE_90 = new FaceBakery.CoordinateFixup() {
+        @Override
+        BlockElementTexture apply(float f, float g, float h, float i) {
+            return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
+        }
+    };
+    private static final FaceBakery.CoordinateFixup ROTATE_180 = new FaceBakery.CoordinateFixup() {
+        @Override
+        BlockElementTexture apply(float f, float g, float h, float i) {
+            return new BlockElementTexture(new float[]{16.0F - f, 16.0F - g, 16.0F - h, 16.0F - i}, 0);
+        }
+    };
+    private static final FaceBakery.CoordinateFixup ROTATE_270 = new FaceBakery.CoordinateFixup() {
+        @Override
+        BlockElementTexture apply(float f, float g, float h, float i) {
+            return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
+        }
+    };
 
     public BakedQuad bakeQuad(
         Vector3f vector3f,
@@ -46,127 +71,7 @@ public class FaceBakery {
     }
 
     private BlockElementTexture applyFixup(BlockElementTexture blockElementTexture, Direction direction, ModelRotation modelRotation) {
-        float f = blockElementTexture.getU(blockElementTexture.reverseIndex(0));
-        float g = blockElementTexture.getV(blockElementTexture.reverseIndex(0));
-        float h = blockElementTexture.getU(blockElementTexture.reverseIndex(2));
-        float i = blockElementTexture.getV(blockElementTexture.reverseIndex(2));
-        switch (modelRotation) {
-            case X0_Y0:
-            case X90_Y0:
-            case X180_Y0:
-            case X270_Y0:
-            default:
-                break;
-            case X0_Y90:
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
-                }
-
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
-                }
-                break;
-            case X90_Y90:
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
-                }
-
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
-                }
-                break;
-            case X180_Y90:
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
-                }
-
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
-                }
-                break;
-            case X270_Y90:
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{16.0F - i, f, 16.0F - g, h}, 270);
-                }
-
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{i, 16.0F - f, g, 16.0F - h}, 270);
-                }
-                break;
-            case X0_Y180:
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-                break;
-            case X90_Y180:
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-                break;
-            case X180_Y180:
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-                break;
-            case X270_Y180:
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{16.0F - h, 16.0F - i, 16.0F - f, 16.0F - g}, 180);
-                }
-                break;
-            case X0_Y270:
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
-                }
-
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
-                }
-                break;
-            case X90_Y270:
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
-                }
-
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
-                }
-                break;
-            case X180_Y270:
-                if (direction == Direction.DOWN) {
-                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
-                }
-
-                if (direction == Direction.UP) {
-                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
-                }
-                break;
-            case X270_Y270:
-                if (direction == Direction.NORTH) {
-                    return new BlockElementTexture(new float[]{g, 16.0F - h, i, 16.0F - f}, 90);
-                }
-
-                if (direction == Direction.SOUTH) {
-                    return new BlockElementTexture(new float[]{16.0F - g, h, 16.0F - i, f}, 90);
-                }
-        }
-
-        return blockElementTexture;
+        return FIXUPS[calcFixupIndex(modelRotation, direction)].apply(blockElementTexture);
     }
 
     private int[] bakeVertices(
@@ -403,6 +308,129 @@ public class FaceBakery {
                 }
             }
         }
+    }
+
+    private static void setupFixup(ModelRotation modelRotation, Direction direction, FaceBakery.CoordinateFixup coordinateFixup) {
+        FIXUPS[calcFixupIndex(modelRotation, direction)] = coordinateFixup;
+    }
+
+    private static int calcFixupIndex(ModelRotation modelRotation, Direction direction) {
+        return ModelRotation.values().length * direction.ordinal() + modelRotation.ordinal();
+    }
+
+    static {
+        setupFixup(ModelRotation.X0_Y0, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y0, Direction.EAST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y0, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y0, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y0, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y0, Direction.WEST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y90, Direction.EAST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y90, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y90, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y90, Direction.WEST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y180, Direction.EAST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y180, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y180, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y180, Direction.WEST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y270, Direction.EAST, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y270, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y270, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y270, Direction.WEST, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y0, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y0, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y90, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y180, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y180, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X90_Y270, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X180_Y0, Direction.DOWN, ROTATE_0);
+        setupFixup(ModelRotation.X180_Y0, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y0, Direction.SOUTH, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y0, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y90, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y180, Direction.NORTH, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y180, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X270_Y270, Direction.UP, ROTATE_0);
+        setupFixup(ModelRotation.X0_Y270, Direction.UP, ROTATE_90);
+        setupFixup(ModelRotation.X0_Y90, Direction.DOWN, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y0, Direction.WEST, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y90, Direction.WEST, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y180, Direction.WEST, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y270, Direction.NORTH, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y270, Direction.SOUTH, ROTATE_90);
+        setupFixup(ModelRotation.X90_Y270, Direction.WEST, ROTATE_90);
+        setupFixup(ModelRotation.X180_Y90, Direction.UP, ROTATE_90);
+        setupFixup(ModelRotation.X180_Y270, Direction.DOWN, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y0, Direction.EAST, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y90, Direction.EAST, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y90, Direction.NORTH, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y90, Direction.SOUTH, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y180, Direction.EAST, ROTATE_90);
+        setupFixup(ModelRotation.X270_Y270, Direction.EAST, ROTATE_90);
+        setupFixup(ModelRotation.X0_Y180, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X0_Y180, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y0, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y0, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y90, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y180, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y180, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X90_Y270, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y0, Direction.EAST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y0, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y0, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y0, Direction.WEST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y90, Direction.EAST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y90, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y90, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y90, Direction.WEST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.EAST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.UP, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y180, Direction.WEST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y270, Direction.EAST, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y270, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y270, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X180_Y270, Direction.WEST, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y0, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y0, Direction.NORTH, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y90, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y180, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y180, Direction.SOUTH, ROTATE_180);
+        setupFixup(ModelRotation.X270_Y270, Direction.DOWN, ROTATE_180);
+        setupFixup(ModelRotation.X0_Y90, Direction.UP, ROTATE_270);
+        setupFixup(ModelRotation.X0_Y270, Direction.DOWN, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y0, Direction.EAST, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y90, Direction.EAST, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y90, Direction.NORTH, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y90, Direction.SOUTH, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y180, Direction.EAST, ROTATE_270);
+        setupFixup(ModelRotation.X90_Y270, Direction.EAST, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y0, Direction.WEST, ROTATE_270);
+        setupFixup(ModelRotation.X180_Y90, Direction.DOWN, ROTATE_270);
+        setupFixup(ModelRotation.X180_Y270, Direction.UP, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y90, Direction.WEST, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y180, Direction.WEST, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y270, Direction.NORTH, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y270, Direction.SOUTH, ROTATE_270);
+        setupFixup(ModelRotation.X270_Y270, Direction.WEST, ROTATE_270);
+    }
+
+    @Environment(EnvType.CLIENT)
+    abstract static class CoordinateFixup {
+        private CoordinateFixup() {
+        }
+
+        public BlockElementTexture apply(BlockElementTexture blockElementTexture) {
+            float f = blockElementTexture.getU(blockElementTexture.reverseIndex(0));
+            float g = blockElementTexture.getV(blockElementTexture.reverseIndex(0));
+            float h = blockElementTexture.getU(blockElementTexture.reverseIndex(2));
+            float i = blockElementTexture.getV(blockElementTexture.reverseIndex(2));
+            return this.apply(f, g, h, i);
+        }
+
+        abstract BlockElementTexture apply(float f, float g, float h, float i);
     }
 }
 

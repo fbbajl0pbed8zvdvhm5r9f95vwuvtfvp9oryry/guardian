@@ -10,8 +10,8 @@ import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public enum HorseType {
     HORSE("horse", "horse_white", SoundEvents.ENTITY_HORSE_AMBIENT, SoundEvents.ENTITY_HORSE_HURT, SoundEvents.ENTITY_HORSE_DEATH, BuiltInLootTables.HORSE),
-    DONKEY("donkey", "mule", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
-    MULE("mule", "donkey", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
+    DONKEY("donkey", "donkey", SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH, BuiltInLootTables.HORSE),
+    MULE("mule", "mule", SoundEvents.ENTITY_MULE_AMBIENT, SoundEvents.ENTITY_MULE_HURT, SoundEvents.ENTITY_MULE_DEATH, BuiltInLootTables.HORSE),
     ZOMBIE(
         "zombiehorse",
         "horse_zombie",

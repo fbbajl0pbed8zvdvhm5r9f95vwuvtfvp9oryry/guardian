@@ -373,15 +373,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
     protected Entity getEntityCollision(Vec3d vec3d, Vec3d vec3d2) {
         Entity entity = null;
-        List<Entity> list = this.world
-            .getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0), TARGETS);
+        List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0), TARGETS);
         double d = 0.0;
 
         for (int i = 0; i < list.size(); i++) {
             Entity entity2 = list.get(i);
             if (entity2 != this.shooter || this.inAirTicks >= 5) {
-                float f = 0.3F;
-                Box box = entity2.getShape().grown(f, f, f);
+                Box box = entity2.getShape().expand(0.3F);
                 HitResult hitResult = box.clip(vec3d, vec3d2);
                 if (hitResult != null) {
                     double e = vec3d.squaredDistanceTo(hitResult.facePos);

@@ -234,20 +234,19 @@ public class FishingBobberEntity extends Entity {
                 }
 
                 Entity entity = null;
-                List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).grown(1.0, 1.0, 1.0));
+                List<Entity> list = this.world.getEntities(this, this.getShape().expanded(this.velocityX, this.velocityY, this.velocityZ).expand(1.0));
                 double h = 0.0;
 
                 for (int j = 0; j < list.size(); j++) {
                     Entity entity2 = list.get(j);
                     if (entity2.hasCollision() && (entity2 != this.thrower || this.inAirTicks >= 5)) {
-                        float k = 0.3F;
-                        Box box = entity2.getShape().grown(k, k, k);
+                        Box box = entity2.getShape().expand(0.3F);
                         HitResult hitResult2 = box.clip(vec3d, vec3d2);
                         if (hitResult2 != null) {
-                            double l = vec3d.squaredDistanceTo(hitResult2.facePos);
-                            if (l < h || h == 0.0) {
+                            double k = vec3d.squaredDistanceTo(hitResult2.facePos);
+                            if (k < h || h == 0.0) {
                                 entity = entity2;
-                                h = l;
+                                h = k;
                             }
                         }
                     }
@@ -269,9 +268,9 @@ public class FishingBobberEntity extends Entity {
 
             if (!this.inGround) {
                 this.move(this.velocityX, this.velocityY, this.velocityZ);
-                float m = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
+                float l = MathHelper.sqrt(this.velocityX * this.velocityX + this.velocityZ * this.velocityZ);
                 this.yaw = (float)(MathHelper.fastAtan2(this.velocityX, this.velocityZ) * 180.0 / (float) Math.PI);
-                this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, m) * 180.0 / (float) Math.PI);
+                this.pitch = (float)(MathHelper.fastAtan2(this.velocityY, l) * 180.0 / (float) Math.PI);
 
                 while (this.pitch - this.lastPitch < -180.0F) {
                     this.lastPitch -= 360.0F;
@@ -291,35 +290,35 @@ public class FishingBobberEntity extends Entity {
 
                 this.pitch = this.lastPitch + (this.pitch - this.lastPitch) * 0.2F;
                 this.yaw = this.lastYaw + (this.yaw - this.lastYaw) * 0.2F;
-                float n = 0.92F;
+                float m = 0.92F;
                 if (this.onGround || this.collidingHorizontally) {
-                    n = 0.5F;
+                    m = 0.5F;
                 }
 
-                int o = 5;
-                double p = 0.0;
+                int n = 5;
+                double o = 0.0;
 
-                for (int q = 0; q < o; q++) {
+                for (int p = 0; p < n; p++) {
                     Box box2 = this.getShape();
-                    double r = box2.maxY - box2.minY;
-                    double s = box2.minY + r * q / o;
-                    double t = box2.minY + r * (q + 1) / o;
-                    Box box3 = new Box(box2.minX, s, box2.minZ, box2.maxX, t, box2.maxZ);
+                    double q = box2.maxY - box2.minY;
+                    double r = box2.minY + q * p / n;
+                    double s = box2.minY + q * (p + 1) / n;
+                    Box box3 = new Box(box2.minX, r, box2.minZ, box2.maxX, s, box2.maxZ);
                     if (this.world.containsLiquid(box3, Material.WATER)) {
-                        p += 1.0 / o;
+                        o += 1.0 / n;
                     }
                 }
 
-                if (!this.world.isClient && p > 0.0) {
+                if (!this.world.isClient && o > 0.0) {
                     ServerWorld serverWorld = (ServerWorld)this.world;
-                    int u = 1;
+                    int t = 1;
                     BlockPos blockPos = new BlockPos(this).up();
                     if (this.random.nextFloat() < 0.25F && this.world.isRaining(blockPos)) {
-                        u = 2;
+                        t = 2;
                     }
 
                     if (this.random.nextFloat() < 0.5F && !this.world.hasSkyAccess(blockPos)) {
-                        u--;
+                        t--;
                     }
 
                     if (this.selfHitTimer > 0) {
@@ -329,58 +328,58 @@ public class FishingBobberEntity extends Entity {
                             this.fishTravelTimer = 0;
                         }
                     } else if (this.fishTravelTimer > 0) {
-                        this.fishTravelTimer -= u;
+                        this.fishTravelTimer -= t;
                         if (this.fishTravelTimer <= 0) {
                             this.velocityY -= 0.2F;
                             this.playSound(SoundEvents.ENTITY_BOBBER_SPLASH, 0.25F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.4F);
-                            float v = MathHelper.floor(this.getShape().minY);
+                            float u = MathHelper.floor(this.getShape().minY);
                             serverWorld.addParticle(
-                                ParticleType.WATER_BUBBLE, this.x, v + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                                ParticleType.WATER_BUBBLE, this.x, u + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
                             );
                             serverWorld.addParticle(
-                                ParticleType.WATER_WAKE, this.x, v + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
+                                ParticleType.WATER_WAKE, this.x, u + 1.0F, this.z, (int)(1.0F + this.width * 20.0F), this.width, 0.0, this.width, 0.2F
                             );
                             this.selfHitTimer = MathHelper.nextInt(this.random, 10, 30);
                         } else {
                             this.fishAngle = (float)(this.fishAngle + this.random.nextGaussian() * 4.0);
-                            float w = this.fishAngle * (float) (Math.PI / 180.0);
-                            float x = MathHelper.sin(w);
-                            float y = MathHelper.cos(w);
-                            double z = this.x + x * this.fishTravelTimer * 0.1F;
-                            double ab = MathHelper.floor(this.getShape().minY) + 1.0F;
-                            double bb = this.z + y * this.fishTravelTimer * 0.1F;
-                            Block block = serverWorld.getBlockState(new BlockPos((int)z, (int)ab - 1, (int)bb)).getBlock();
+                            float v = this.fishAngle * (float) (Math.PI / 180.0);
+                            float w = MathHelper.sin(v);
+                            float x = MathHelper.cos(v);
+                            double y = this.x + w * this.fishTravelTimer * 0.1F;
+                            double z = MathHelper.floor(this.getShape().minY) + 1.0F;
+                            double ab = this.z + x * this.fishTravelTimer * 0.1F;
+                            Block block = serverWorld.getBlockState(new BlockPos((int)y, (int)z - 1, (int)ab)).getBlock();
                             if (block == Blocks.WATER || block == Blocks.FLOWING_WATER) {
                                 if (this.random.nextFloat() < 0.15F) {
-                                    serverWorld.addParticle(ParticleType.WATER_BUBBLE, z, ab - 0.1F, bb, 1, x, 0.1, y, 0.0);
+                                    serverWorld.addParticle(ParticleType.WATER_BUBBLE, y, z - 0.1F, ab, 1, w, 0.1, x, 0.0);
                                 }
 
+                                float bb = w * 0.04F;
                                 float cb = x * 0.04F;
-                                float db = y * 0.04F;
-                                serverWorld.addParticle(ParticleType.WATER_WAKE, z, ab, bb, 0, db, 0.01, -cb, 1.0);
-                                serverWorld.addParticle(ParticleType.WATER_WAKE, z, ab, bb, 0, -db, 0.01, cb, 1.0);
+                                serverWorld.addParticle(ParticleType.WATER_WAKE, y, z, ab, 0, cb, 0.01, -bb, 1.0);
+                                serverWorld.addParticle(ParticleType.WATER_WAKE, y, z, ab, 0, -cb, 0.01, bb, 1.0);
                             }
                         }
                     } else if (this.catchTimer > 0) {
-                        this.catchTimer -= u;
-                        float eb = 0.15F;
+                        this.catchTimer -= t;
+                        float db = 0.15F;
                         if (this.catchTimer < 20) {
-                            eb = (float)(eb + (20 - this.catchTimer) * 0.05);
+                            db = (float)(db + (20 - this.catchTimer) * 0.05);
                         } else if (this.catchTimer < 40) {
-                            eb = (float)(eb + (40 - this.catchTimer) * 0.02);
+                            db = (float)(db + (40 - this.catchTimer) * 0.02);
                         } else if (this.catchTimer < 60) {
-                            eb = (float)(eb + (60 - this.catchTimer) * 0.01);
+                            db = (float)(db + (60 - this.catchTimer) * 0.01);
                         }
 
-                        if (this.random.nextFloat() < eb) {
-                            float fb = MathHelper.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
-                            float gb = MathHelper.nextFloat(this.random, 25.0F, 60.0F);
-                            double hb = this.x + MathHelper.sin(fb) * gb * 0.1F;
-                            double ib = MathHelper.floor(this.getShape().minY) + 1.0F;
-                            double jb = this.z + MathHelper.cos(fb) * gb * 0.1F;
-                            Block block2 = serverWorld.getBlockState(new BlockPos((int)hb, (int)ib - 1, (int)jb)).getBlock();
+                        if (this.random.nextFloat() < db) {
+                            float eb = MathHelper.nextFloat(this.random, 0.0F, 360.0F) * (float) (Math.PI / 180.0);
+                            float fb = MathHelper.nextFloat(this.random, 25.0F, 60.0F);
+                            double gb = this.x + MathHelper.sin(eb) * fb * 0.1F;
+                            double hb = MathHelper.floor(this.getShape().minY) + 1.0F;
+                            double ib = this.z + MathHelper.cos(eb) * fb * 0.1F;
+                            Block block2 = serverWorld.getBlockState(new BlockPos((int)gb, (int)hb - 1, (int)ib)).getBlock();
                             if (block2 == Blocks.WATER || block2 == Blocks.FLOWING_WATER) {
-                                serverWorld.addParticle(ParticleType.WATER_SPLASH, hb, ib, jb, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
+                                serverWorld.addParticle(ParticleType.WATER_SPLASH, gb, hb, ib, 2 + this.random.nextInt(2), 0.1F, 0.0, 0.1F, 0.0);
                             }
                         }
 
@@ -398,16 +397,16 @@ public class FishingBobberEntity extends Entity {
                     }
                 }
 
-                double kb = p * 2.0 - 1.0;
-                this.velocityY += 0.04F * kb;
-                if (p > 0.0) {
-                    n = (float)(n * 0.9);
+                double jb = o * 2.0 - 1.0;
+                this.velocityY += 0.04F * jb;
+                if (o > 0.0) {
+                    m = (float)(m * 0.9);
                     this.velocityY *= 0.8;
                 }
 
-                this.velocityX *= n;
-                this.velocityY *= n;
-                this.velocityZ *= n;
+                this.velocityX *= m;
+                this.velocityY *= m;
+                this.velocityZ *= m;
                 this.setPosition(this.x, this.y, this.z);
             }
         }

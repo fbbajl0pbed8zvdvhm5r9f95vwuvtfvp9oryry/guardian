@@ -306,8 +306,7 @@ public abstract class PlayerManager {
         ServerWorld serverWorld = this.server.getWorld(serverPlayerEntity.dimension);
 
         for (int i = 0; i < this.players.size(); i++) {
-            ServerPlayerEntity serverPlayerEntity2 = this.players.get(i);
-            serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, serverPlayerEntity2));
+            serverPlayerEntity.networkHandler.sendPacket(new PlayerInfoS2CPacket(PlayerInfoS2CPacket.Action.ADD_PLAYER, this.players.get(i)));
         }
 
         serverWorld.addEntity(serverPlayerEntity);
@@ -520,6 +519,7 @@ public abstract class PlayerManager {
         serverPlayerEntity.networkHandler
             .teleport(serverPlayerEntity.x, serverPlayerEntity.y, serverPlayerEntity.z, serverPlayerEntity.yaw, serverPlayerEntity.pitch);
         serverPlayerEntity.interactionManager.setWorld(serverWorld2);
+        serverPlayerEntity.networkHandler.sendPacket(new PlayerAbilitiesS2CPacket(serverPlayerEntity.abilities));
         this.sendWorldInfo(serverPlayerEntity, serverWorld2);
         this.sendPlayerInfo(serverPlayerEntity);
 

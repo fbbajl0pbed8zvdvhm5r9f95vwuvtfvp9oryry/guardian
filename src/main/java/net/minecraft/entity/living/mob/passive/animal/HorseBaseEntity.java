@@ -671,7 +671,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     f = 10.0F;
                     i = 240;
                     j = 10;
-                    if (this.isTame() && this.getBreedingAge() == 0) {
+                    if (this.isTame() && this.getBreedingAge() == 0 && !this.isInLove()) {
                         bl = true;
                         this.lovePlayer(playerEntity);
                     }
@@ -687,7 +687,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                     bl = true;
                 }
 
-                if (j > 0 && (bl || !this.isTame()) && j < this.getMaxTemper()) {
+                if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper()) {
                     bl = true;
                     this.addTemper(j);
                 }

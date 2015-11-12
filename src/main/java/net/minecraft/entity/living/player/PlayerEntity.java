@@ -688,7 +688,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 145);
+        nbtCompound.putInt("DataVersion", 146);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -1008,9 +1008,9 @@ public abstract class PlayerEntity extends LivingEntity {
 
                         if (!bl3 && !bl4) {
                             if (bl) {
-                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
-                            } else {
                                 this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
+                            } else {
+                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
                             }
                         }
 

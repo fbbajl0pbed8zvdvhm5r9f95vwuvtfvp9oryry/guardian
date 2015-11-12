@@ -40,5 +40,10 @@ public class AirBlock extends Block {
     public boolean canBeReplaced(World world, BlockPos blockPos) {
         return true;
     }
+
+    @Override
+    public boolean isCube(BlockState blockState) {
+        return false;
+    }
 }
 

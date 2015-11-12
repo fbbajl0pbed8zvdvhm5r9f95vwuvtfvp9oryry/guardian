@@ -400,7 +400,7 @@ public class SoundEvent {
         register("entity.zombie_pig.angry");
         register("entity.zombie_pig.death");
         register("entity.zombie_pig.hurt");
-        register("enttiy.zombie.infect");
+        register("entity.zombie.infect");
         register("item.firecharge.use");
         register("item.flintandsteel.use");
         register("music.creative");

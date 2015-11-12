@@ -31,7 +31,6 @@ import net.minecraft.entity.living.mob.monster.ZombieEntity;
 import net.minecraft.entity.living.mob.passive.animal.ChickenEntity;
 import net.minecraft.entity.living.mob.passive.animal.CowEntity;
 import net.minecraft.entity.living.mob.passive.animal.PigEntity;
-import net.minecraft.entity.living.mob.passive.animal.RabbitEntity;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.mob.water.SquidEntity;
 import net.minecraft.util.WeightedPicker;
@@ -288,7 +287,6 @@ public abstract class Biome {
         BY_ID[i] = this;
         this.decorator = this.createDecorator();
         this.passiveEntries.add(new Biome.SpawnEntry(SheepEntity.class, 12, 4, 4));
-        this.passiveEntries.add(new Biome.SpawnEntry(RabbitEntity.class, 10, 3, 3));
         this.passiveEntries.add(new Biome.SpawnEntry(PigEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome.SpawnEntry(ChickenEntity.class, 10, 4, 4));
         this.passiveEntries.add(new Biome.SpawnEntry(CowEntity.class, 8, 4, 4));
@@ -414,15 +412,6 @@ public abstract class Biome {
         return 0.1F;
     }
 
-    public final int getScaledDownfall() {
-        return (int)(this.downfall * 65536.0F);
-    }
-
-    @Environment(EnvType.CLIENT)
-    public final float getDownfall() {
-        return this.downfall;
-    }
-
     public final float getTemperature(BlockPos blockPos) {
         if (blockPos.getY() > 64) {
             float f = (float)(TEMPERATURE_NOISE.getValue(blockPos.getX() * 1.0 / 8.0, blockPos.getZ() * 1.0 / 8.0) * 4.0);
@@ -432,8 +421,17 @@ public abstract class Biome {
         }
     }
 
+    @Environment(EnvType.CLIENT)
+    public final float getDownfall() {
+        return this.downfall;
+    }
+
     public void decorate(World world, Random random, BlockPos blockPos) {
         this.decorator.decorate(world, random, this, blockPos);
+    }
+
+    public boolean isCold() {
+        return this.snowy;
     }
 
     @Environment(EnvType.CLIENT)
@@ -448,10 +446,6 @@ public abstract class Biome {
         double d = MathHelper.clamp(this.getTemperature(blockPos), 0.0F, 1.0F);
         double e = MathHelper.clamp(this.getDownfall(), 0.0F, 1.0F);
         return FoliageColors.get(d, e);
-    }
-
-    public boolean isCold() {
-        return this.snowy;
     }
 
     public void prepareAndBuildSurfaces(World world, Random random, BlockStateStorage blockStateStorage, int i, int j, double d) {

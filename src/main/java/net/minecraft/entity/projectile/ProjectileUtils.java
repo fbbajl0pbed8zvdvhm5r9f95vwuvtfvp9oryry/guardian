@@ -26,20 +26,19 @@ public final class ProjectileUtils {
             }
 
             Entity entity3 = null;
-            List<Entity> list = world.getEntities(entity, entity.getShape().expanded(g, h, i).grown(1.0, 1.0, 1.0));
+            List<Entity> list = world.getEntities(entity, entity.getShape().expanded(g, h, i).expand(1.0));
             double j = 0.0;
 
             for (int k = 0; k < list.size(); k++) {
                 Entity entity4 = list.get(k);
                 if (entity4.hasCollision() && (bl2 || !entity4.is(entity2)) && !entity4.noClip) {
-                    float l = 0.3F;
-                    Box box = entity4.getShape().grown(l, l, l);
+                    Box box = entity4.getShape().expand(0.3F);
                     HitResult hitResult2 = box.clip(vec3d, vec3d2);
                     if (hitResult2 != null) {
-                        double m = vec3d.squaredDistanceTo(hitResult2.facePos);
-                        if (m < j || j == 0.0) {
+                        double l = vec3d.squaredDistanceTo(hitResult2.facePos);
+                        if (l < j || j == 0.0) {
                             entity3 = entity4;
-                            j = m;
+                            j = l;
                         }
                     }
                 }

@@ -141,7 +141,6 @@ import net.minecraft.network.packet.s2c.play.CameraS2CPacket;
 import net.minecraft.network.packet.s2c.play.ChatMessageS2CPacket;
 import net.minecraft.network.packet.s2c.play.CloseInventoryMenuS2CPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
-import net.minecraft.network.packet.s2c.play.CompressionThresholdS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomPayloadS2CPacket;
 import net.minecraft.network.packet.s2c.play.CustomSoundEventS2CPacket;
 import net.minecraft.network.packet.s2c.play.DifficultyS2CPacket;
@@ -1334,13 +1333,6 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         this.minecraft.gui.setTitles(string, string2, titlesS2CPacket.getFadeIn(), titlesS2CPacket.getDuration(), titlesS2CPacket.getFadeOut());
-    }
-
-    @Override
-    public void handleCompressionThreshold(CompressionThresholdS2CPacket compressionThresholdS2CPacket) {
-        if (!this.connection.isLocal()) {
-            this.connection.setCompressionThreshold(compressionThresholdS2CPacket.getCompressionThreshold());
-        }
     }
 
     @Override

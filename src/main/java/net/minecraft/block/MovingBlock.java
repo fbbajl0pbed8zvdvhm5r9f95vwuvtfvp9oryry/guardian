@@ -136,7 +136,7 @@ public class MovingBlock extends BlockWithBlockEntity {
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
         MovingBlockEntity movingBlockEntity = this.getMovingBlockEntity(worldView, blockPos);
-        return movingBlockEntity != null ? movingBlockEntity.getShape((World)worldView, blockPos) : FULL_BLOCK_SHAPE;
+        return movingBlockEntity != null ? movingBlockEntity.getShape(worldView, blockPos) : FULL_BLOCK_SHAPE;
     }
 
     private MovingBlockEntity getMovingBlockEntity(WorldView worldView, BlockPos blockPos) {

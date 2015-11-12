@@ -104,17 +104,18 @@ public class RabbitModel extends Model {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         this.setupAnimation(f, g, h, i, j, k, entity);
         if (this.isBaby) {
-            float l = 2.0F;
+            float l = 1.5F;
             GlStateManager.pushMatrix();
-            GlStateManager.translatef(0.0F, 5.0F * k, 2.0F * k);
+            GlStateManager.scalef(0.85F / l, 0.85F / l, 0.85F / l);
+            GlStateManager.translatef(0.0F, 22.0F * k, 2.0F * k);
             this.head.render(k);
             this.leftEar.render(k);
             this.rightEar.render(k);
             this.nose.render(k);
             GlStateManager.popMatrix();
             GlStateManager.pushMatrix();
-            GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);
-            GlStateManager.translatef(0.0F, 24.0F * k, 0.0F);
+            GlStateManager.scalef(0.6F / l, 0.6F / l, 0.6F / l);
+            GlStateManager.translatef(0.0F, 36.0F * k, 0.0F);
             this.backLeftLeg.render(k);
             this.backRightLeg.render(k);
             this.leftHaunch.render(k);
@@ -125,6 +126,9 @@ public class RabbitModel extends Model {
             this.tail.render(k);
             GlStateManager.popMatrix();
         } else {
+            GlStateManager.pushMatrix();
+            GlStateManager.scalef(0.6F, 0.6F, 0.6F);
+            GlStateManager.translatef(0.0F, 16.0F * k, 0.0F);
             this.backLeftLeg.render(k);
             this.backRightLeg.render(k);
             this.leftHaunch.render(k);
@@ -137,6 +141,7 @@ public class RabbitModel extends Model {
             this.leftEar.render(k);
             this.tail.render(k);
             this.nose.render(k);
+            GlStateManager.popMatrix();
         }
     }
 
@@ -156,6 +161,8 @@ public class RabbitModel extends Model {
 
     @Override
     public void prepare(LivingEntity livingEntity, float f, float g, float h) {
+        super.prepare(livingEntity, f, g, h);
+        this.jumpRotation = MathHelper.sin(((RabbitEntity)livingEntity).getJumpCompletion(h) * (float) Math.PI);
     }
 }
 

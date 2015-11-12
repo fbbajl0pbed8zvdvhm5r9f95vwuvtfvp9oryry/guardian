@@ -77,7 +77,7 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
             int j = this.pos.getX();
             int k = this.pos.getY();
             int l = this.pos.getZ();
-            Box box = new Box(j, k, l, j + 1, k + 1, l + 1).grown(d, d, d).expanded(0.0, this.world.getHeight(), 0.0);
+            Box box = new Box(j, k, l, j + 1, k + 1, l + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
             List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
 
             for (PlayerEntity playerEntity : list) {
