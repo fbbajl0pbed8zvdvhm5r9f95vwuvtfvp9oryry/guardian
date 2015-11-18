@@ -149,7 +149,11 @@ public abstract class DiodeBlock extends HorizontalFacingBlock {
         BlockState blockState = worldView.getBlockState(blockPos);
         Block block = blockState.getBlock();
         if (this.isValidSideInput(blockState)) {
-            return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : worldView.getDirectSignal(blockPos, direction);
+            if (block == Blocks.REDSTONE_BLOCK) {
+                return 15;
+            } else {
+                return block == Blocks.REDSTONE_WIRE ? blockState.get(RedstoneWireBlock.POWER) : worldView.getDirectSignal(blockPos, direction);
+            }
         } else {
             return 0;
         }

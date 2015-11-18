@@ -153,6 +153,7 @@ public class GameGui extends GuiElement {
             this.renderStatusBars(window);
         }
 
+        this.renderVehicleHealth(window);
         GlStateManager.disableBlend();
         if (this.minecraft.player.getSleepingTime() > 0) {
             this.minecraft.profiler.push("sleep");
@@ -757,60 +758,73 @@ public class GameGui extends GuiElement {
                         this.drawTexture(kb, hb, ib + 45, 27, 9, 9);
                     }
                 }
-            } else if (entity instanceof LivingEntity) {
-                this.minecraft.profiler.swap("mountHealth");
-                LivingEntity livingEntity = (LivingEntity)entity;
-                int lb = (int)Math.ceil(livingEntity.getHealth());
-                float g = livingEntity.getMaxHealth();
-                int mb = (int)(g + 0.5F) / 2;
-                if (mb > 30) {
-                    mb = 30;
-                }
-
-                int nb = o;
-
-                for (int ob = 0; mb > 0; ob += 20) {
-                    int pb = Math.min(mb, 10);
-                    mb -= pb;
-
-                    for (int qb = 0; qb < pb; qb++) {
-                        int rb = 52;
-                        int sb = 0;
-                        if (bl2) {
-                            sb = 1;
-                        }
-
-                        int tb = n - qb * 8 - 9;
-                        this.drawTexture(tb, nb, rb + sb * 9, 9, 9, 9);
-                        if (qb * 2 + 1 + ob < lb) {
-                            this.drawTexture(tb, nb, rb + 36, 9, 9, 9);
-                        }
-
-                        if (qb * 2 + 1 + ob == lb) {
-                            this.drawTexture(tb, nb, rb + 45, 9, 9, 9);
-                        }
-                    }
-
-                    nb -= 10;
-                }
             }
 
             this.minecraft.profiler.swap("air");
             if (playerEntity.isSubmergedIn(Material.WATER)) {
-                int ub = this.minecraft.player.getBreath();
-                int vb = MathHelper.ceil((ub - 2) * 10.0 / 300.0);
-                int wb = MathHelper.ceil(ub * 10.0 / 300.0) - vb;
+                int lb = this.minecraft.player.getBreath();
+                int mb = MathHelper.ceil((lb - 2) * 10.0 / 300.0);
+                int nb = MathHelper.ceil(lb * 10.0 / 300.0) - mb;
 
-                for (int xb = 0; xb < vb + wb; xb++) {
-                    if (xb < vb) {
-                        this.drawTexture(n - xb * 8 - 9, t, 16, 18, 9, 9);
+                for (int ob = 0; ob < mb + nb; ob++) {
+                    if (ob < mb) {
+                        this.drawTexture(n - ob * 8 - 9, t, 16, 18, 9, 9);
                     } else {
-                        this.drawTexture(n - xb * 8 - 9, t, 25, 18, 9, 9);
+                        this.drawTexture(n - ob * 8 - 9, t, 25, 18, 9, 9);
                     }
                 }
             }
 
             this.minecraft.profiler.pop();
+        }
+    }
+
+    private void renderVehicleHealth(Window window) {
+        if (this.minecraft.getCamera() instanceof PlayerEntity) {
+            PlayerEntity playerEntity = (PlayerEntity)this.minecraft.getCamera();
+            Entity entity = playerEntity.getMount();
+            if (entity instanceof LivingEntity) {
+                this.minecraft.profiler.swap("mountHealth");
+                LivingEntity livingEntity = (LivingEntity)entity;
+                int i = (int)Math.ceil(livingEntity.getHealth());
+                float f = livingEntity.getMaxHealth();
+                int j = (int)(f + 0.5F) / 2;
+                if (j > 30) {
+                    j = 30;
+                }
+
+                int k = window.getHeight() - 39;
+                int l = window.getWidth() / 2 + 91;
+                int m = k;
+                int n = 0;
+                boolean bl = false;
+
+                while (j > 0) {
+                    int o = Math.min(j, 10);
+                    j -= o;
+
+                    for (int p = 0; p < o; p++) {
+                        int q = 52;
+                        int r = 0;
+                        if (bl) {
+                            r = 1;
+                        }
+
+                        int s = l - p * 8 - 9;
+                        this.drawTexture(s, m, q + r * 9, 9, 9, 9);
+                        if (p * 2 + 1 + n < i) {
+                            this.drawTexture(s, m, q + 36, 9, 9, 9);
+                        }
+
+                        if (p * 2 + 1 + n == i) {
+                            this.drawTexture(s, m, q + 45, 9, 9, 9);
+                        }
+                    }
+
+                    m -= 10;
+                    n += 20;
+                }
+            }
         }
     }
 

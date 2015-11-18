@@ -11,6 +11,7 @@ import net.minecraft.block.PistonBaseBlock;
 import net.minecraft.block.PistonHeadBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityData;
 import net.minecraft.entity.ai.control.BodyControl;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
 import net.minecraft.entity.ai.goal.Goal;
@@ -37,6 +38,7 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -58,6 +60,18 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.bodyYaw = 180.0F;
         this.immuneToFire = true;
         this.prevAttachedBlock = null;
+        this.xpDrop = 5;
+    }
+
+    @Override
+    public EntityData initialize(LocalDifficulty localDifficulty, EntityData entityData) {
+        this.bodyYaw = 180.0F;
+        this.lastBodyYaw = 180.0F;
+        this.yaw = 180.0F;
+        this.lastYaw = 180.0F;
+        this.headYaw = 180.0F;
+        this.lastHeadYaw = 180.0F;
+        return super.initialize(localDifficulty, entityData);
     }
 
     @Override

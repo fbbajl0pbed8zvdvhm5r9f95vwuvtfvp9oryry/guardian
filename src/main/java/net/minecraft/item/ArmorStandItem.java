@@ -5,6 +5,7 @@ import java.util.Random;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.ArmorStandEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
@@ -65,6 +66,7 @@ public class ArmorStandItem extends Item {
             this.pickRotation(armorStandEntity, world.random);
             SpawnEggItem.updateEntityNbt(world, playerEntity, itemStack, armorStandEntity);
             world.addEntity(armorStandEntity);
+            world.playSound(armorStandEntity, SoundEvents.ENTITY_ARMORSTAND_PLACE, 0.75F, 0.8F);
         }
 
         itemStack.size--;

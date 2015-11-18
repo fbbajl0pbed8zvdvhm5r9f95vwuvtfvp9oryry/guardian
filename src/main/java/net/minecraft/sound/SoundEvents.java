@@ -5,6 +5,10 @@ import net.minecraft.resource.Identifier;
 
 public class SoundEvents {
     public static final SoundEvent AMBIENT_CAVE;
+    public static final SoundEvent ENTITY_ARMORSTAND_PLACE;
+    public static final SoundEvent ENTITY_ARMORSTAND_FALL;
+    public static final SoundEvent ENTITY_ARMORSTAND_HIT;
+    public static final SoundEvent ENTITY_ARMORSTAND_BREAK;
     public static final SoundEvent BLOCK_ANVIL_BREAK;
     public static final SoundEvent BLOCK_ANVIL_DESTROY;
     public static final SoundEvent BLOCK_ANVIL_FALL;
@@ -413,6 +417,10 @@ public class SoundEvents {
         }
 
         AMBIENT_CAVE = getOrThrow("ambient.cave");
+        ENTITY_ARMORSTAND_PLACE = getOrThrow("entity.armorstand.place");
+        ENTITY_ARMORSTAND_FALL = getOrThrow("entity.armorstand.fall");
+        ENTITY_ARMORSTAND_HIT = getOrThrow("entity.armorstand.hit");
+        ENTITY_ARMORSTAND_BREAK = getOrThrow("entity.armorstand.break");
         BLOCK_ANVIL_BREAK = getOrThrow("block.anvil.break");
         BLOCK_ANVIL_DESTROY = getOrThrow("block.anvil.destroy");
         BLOCK_ANVIL_FALL = getOrThrow("block.anvil.fall");

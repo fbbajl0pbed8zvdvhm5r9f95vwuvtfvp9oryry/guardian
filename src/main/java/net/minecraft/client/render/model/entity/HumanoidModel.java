@@ -77,6 +77,7 @@ public class HumanoidModel extends Model {
             this.leftArm.render(k);
             this.rightLeg.render(k);
             this.leftLeg.render(k);
+            GlStateManager.enableBlend();
             this.hat.render(k);
         } else {
             if (entity.isSneaking()) {
@@ -89,6 +90,7 @@ public class HumanoidModel extends Model {
             this.leftArm.render(k);
             this.rightLeg.render(k);
             this.leftLeg.render(k);
+            GlStateManager.enableBlend();
             this.hat.render(k);
         }
 

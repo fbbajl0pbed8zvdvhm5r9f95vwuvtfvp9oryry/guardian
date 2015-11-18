@@ -33,10 +33,10 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
     @Override
     public void render(LivingEntity livingEntity, float f, float g, float h, float i, float j, float k, float l) {
-        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.HEAD);
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.CHEST);
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.LEGS);
         this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.FEET);
+        this.renderArmor(livingEntity, f, g, h, i, j, k, l, EquipmentSlot.HEAD);
     }
 
     @Override
@@ -74,6 +74,8 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                         if (!this.hasColor && itemStack.hasEnchantments()) {
                             renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
                         }
+
+                        GlStateManager.disableBlend();
                 }
             }
         }

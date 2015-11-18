@@ -48,7 +48,7 @@ public class TallPlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBeReplaced(World world, BlockPos blockPos) {
+    public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
         return true;
     }
 

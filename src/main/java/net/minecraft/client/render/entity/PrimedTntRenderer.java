@@ -33,6 +33,7 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
 
         float k = (1.0F - (primedTntEntity.getFuse() - h + 1.0F) / 100.0F) * 0.8F;
         this.bindTexture(primedTntEntity);
+        GlStateManager.rotatef(-90.0F, 0.0F, 1.0F, 0.0F);
         GlStateManager.translatef(-0.5F, -0.5F, 0.5F);
         blockRenderDispatcher.renderAsItem(Blocks.TNT.defaultState(), primedTntEntity.getBrightness(h));
         GlStateManager.translatef(0.0F, 0.0F, 1.0F);

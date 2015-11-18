@@ -177,5 +177,10 @@ public class ChorusPlantBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }
+
+    @Override
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+        return false;
+    }
 }
 

@@ -146,6 +146,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
+        GlStateManager.enableBlend();
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.sneaking = false;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
@@ -153,6 +154,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         playerModel.rightArm.render(0.0625F);
         playerModel.rightSleeve.rotationX = 0.0F;
         playerModel.rightSleeve.render(0.0625F);
+        GlStateManager.disableBlend();
     }
 
     public void renderPlayerLeftHandModel(ClientPlayerEntity clientPlayerEntity) {
@@ -161,6 +163,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         float g = 0.0625F;
         PlayerModel playerModel = this.getModel();
         this.setModelStatus(clientPlayerEntity);
+        GlStateManager.enableBlend();
         playerModel.sneaking = false;
         playerModel.attackAnimationProgress = 0.0F;
         playerModel.setupAnimation(0.0F, 0.0F, 0.0F, 0.0F, 0.0F, 0.0625F, clientPlayerEntity);
@@ -168,6 +171,7 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
         playerModel.leftArm.render(0.0625F);
         playerModel.leftSleeve.rotationX = 0.0F;
         playerModel.leftSleeve.render(0.0625F);
+        GlStateManager.disableBlend();
     }
 
     protected void applyTranslation(ClientPlayerEntity clientPlayerEntity, double d, double e, double f) {

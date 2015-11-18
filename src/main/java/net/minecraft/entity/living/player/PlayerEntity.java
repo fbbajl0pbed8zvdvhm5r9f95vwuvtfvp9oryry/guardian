@@ -501,19 +501,21 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void takeKillScore(Entity entity, int i) {
-        this.addToScore(i);
-        Collection<ScoreboardObjective> collection = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
-        if (entity instanceof PlayerEntity) {
-            this.incrementStat(Stats.PLAYERS_KILLED);
-            collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
-            collection.addAll(this.handleTeamKill(entity));
-        } else {
-            this.incrementStat(Stats.MOBS_KILLED);
-        }
+        if (entity != this) {
+            this.addToScore(i);
+            Collection<ScoreboardObjective> collection = this.getScoreboard().getObjectives(ScoreboardCriterion.TOTAL_KILL_COUNT);
+            if (entity instanceof PlayerEntity) {
+                this.incrementStat(Stats.PLAYERS_KILLED);
+                collection.addAll(this.getScoreboard().getObjectives(ScoreboardCriterion.PLAYER_KILL_COUNT));
+                collection.addAll(this.handleTeamKill(entity));
+            } else {
+                this.incrementStat(Stats.MOBS_KILLED);
+            }
 
-        for (ScoreboardObjective scoreboardObjective : collection) {
-            ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
-            scoreboardScore.increment();
+            for (ScoreboardObjective scoreboardObjective : collection) {
+                ScoreboardScore scoreboardScore = this.getScoreboard().getScore(this.getName(), scoreboardObjective);
+                scoreboardScore.increment();
+            }
         }
     }
 
@@ -688,7 +690,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 146);
+        nbtCompound.putInt("DataVersion", 148);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);

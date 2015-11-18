@@ -43,7 +43,8 @@ public class BushFeature extends TreeFeature {
                         int o = n - blockPos.getZ();
                         if (Math.abs(m) != k || Math.abs(o) != k || random.nextInt(2) != 0) {
                             BlockPos blockPos2 = new BlockPos(l, i, n);
-                            if (!world.getBlockState(blockPos2).isOpaque()) {
+                            Material material = world.getBlockState(blockPos2).getMaterial();
+                            if (material == Material.AIR || material == Material.LEAVES) {
                                 this.setBlockState(world, blockPos2, this.leaves);
                             }
                         }

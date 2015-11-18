@@ -1553,7 +1553,7 @@ public abstract class Entity implements CommandSource {
     }
 
     public float getPickRadius() {
-        return 0.1F;
+        return 0.0F;
     }
 
     @Environment(EnvType.CLIENT)

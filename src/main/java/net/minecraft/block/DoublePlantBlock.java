@@ -65,13 +65,13 @@ public class DoublePlantBlock extends PlantBlock implements Fertilizable {
     }
 
     @Override
-    public boolean canBeReplaced(World world, BlockPos blockPos) {
-        BlockState blockState = world.getBlockState(blockPos);
+    public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
+        BlockState blockState = worldView.getBlockState(blockPos);
         if (blockState.getBlock() != this) {
             return true;
         }
 
-        DoublePlantBlock.Variant variant = blockState.resolveVirtualProperties(world, blockPos).get(VARIANT);
+        DoublePlantBlock.Variant variant = blockState.resolveVirtualProperties(worldView, blockPos).get(VARIANT);
         return variant == DoublePlantBlock.Variant.FERN || variant == DoublePlantBlock.Variant.GRASS;
     }
 

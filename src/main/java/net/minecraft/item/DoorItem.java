@@ -2,6 +2,7 @@ package net.minecraft.item;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.DoorBlock;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -42,6 +43,8 @@ public class DoorItem extends Item {
 
         if (playerEntity.canUseItemOn(blockPos, direction, itemStack) && this.block.canBePlaced(world, blockPos)) {
             place(world, blockPos, Direction.byRotation(playerEntity.yaw), this.block);
+            BlockSounds blockSounds = this.block.getSounds();
+            world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
             itemStack.size--;
             return InteractionResult.SUCCESS;
         } else {
