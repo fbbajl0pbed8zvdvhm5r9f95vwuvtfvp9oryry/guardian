@@ -106,7 +106,11 @@ public class PoweredRailBlock extends AbstractRailBlock {
 
     protected boolean isPoweredByRail(World world, BlockPos blockPos, boolean bl, int i, AbstractRailBlock.Shape shape) {
         BlockState blockState = world.getBlockState(blockPos);
-        if (!blockState.has(POWERED)) {
+        if (!blockState.has(POWERED) || !blockState.has(SHAPE)) {
+            return false;
+        }
+
+        if (!(blockState.getBlock() instanceof AbstractRailBlock)) {
             return false;
         }
 

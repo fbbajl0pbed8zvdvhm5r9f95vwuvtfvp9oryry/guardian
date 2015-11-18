@@ -6,6 +6,7 @@ import net.minecraft.client.render.block.RenderType;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class AirBlock extends Block {
     protected AirBlock() {
@@ -37,7 +38,7 @@ public class AirBlock extends Block {
     }
 
     @Override
-    public boolean canBeReplaced(World world, BlockPos blockPos) {
+    public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
         return true;
     }
 

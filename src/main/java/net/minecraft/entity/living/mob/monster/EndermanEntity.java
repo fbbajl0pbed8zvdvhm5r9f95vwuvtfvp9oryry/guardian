@@ -72,8 +72,8 @@ public class EndermanEntity extends MonsterEntity {
         this.goalSelector.addGoal(8, new LookAroundGoal(this));
         this.goalSelector.addGoal(10, new EndermanEntity.PlaceBlockGoal(this));
         this.goalSelector.addGoal(11, new EndermanEntity.PickUpBlockGoal(this));
-        this.targetSelector.addGoal(1, new RevengeGoal(this, false));
-        this.targetSelector.addGoal(2, new EndermanEntity.LookAtPlayerGoal(this));
+        this.targetSelector.addGoal(1, new EndermanEntity.LookAtPlayerGoal(this));
+        this.targetSelector.addGoal(2, new RevengeGoal(this, false));
         this.targetSelector.addGoal(3, new ActiveTargetGoal<>(this, EndermiteEntity.class, 10, true, false, new Predicate<EndermiteEntity>() {
             public boolean apply(EndermiteEntity endermiteEntity) {
                 return endermiteEntity.isPlayerSpawned();
@@ -423,7 +423,7 @@ public class EndermanEntity extends MonsterEntity {
                 this.enderman.lookAt(this.pendingTarget, 10.0F, 10.0F);
                 return true;
             } else {
-                return super.shouldContinue();
+                return this.target != null && this.target.isAlive() ? true : super.shouldContinue();
             }
         }
 

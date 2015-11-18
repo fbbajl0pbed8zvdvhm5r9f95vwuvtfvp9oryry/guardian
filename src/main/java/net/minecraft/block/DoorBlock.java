@@ -259,8 +259,17 @@ public class DoorBlock extends Block {
     @Override
     public void beforeMinedByPlayer(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         BlockPos blockPos2 = blockPos.down();
+        BlockPos blockPos3 = blockPos.up();
         if (playerEntity.abilities.creativeMode && blockState.get(HALF) == DoorBlock.Half.UPPER && world.getBlockState(blockPos2).getBlock() == this) {
             world.removeBlock(blockPos2);
+        }
+
+        if (blockState.get(HALF) == DoorBlock.Half.LOWER && world.getBlockState(blockPos3).getBlock() == this) {
+            if (playerEntity.abilities.creativeMode) {
+                world.removeBlock(blockPos);
+            }
+
+            world.removeBlock(blockPos3);
         }
     }
 

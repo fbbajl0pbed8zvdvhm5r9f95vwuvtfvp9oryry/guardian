@@ -150,6 +150,10 @@ public class SoundEvent {
         register("block.wooden_door.close");
         register("block.wooden_door.open");
         register("enchant.thorns.hit");
+        register("entity.armorstand.place");
+        register("entity.armorstand.fall");
+        register("entity.armorstand.break");
+        register("entity.armorstand.hit");
         register("entity.arrow.hit");
         register("entity.arrow.shoot");
         register("entity.arrow.successful_hit");

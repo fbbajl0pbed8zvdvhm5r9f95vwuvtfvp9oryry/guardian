@@ -25,6 +25,8 @@ import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Rotation;
 import net.minecraft.util.math.Vec3d;
@@ -54,7 +56,7 @@ public class ArmorStandEntity extends LivingEntity {
     private final ItemStack[] itemsInHands = new ItemStack[2];
     private final ItemStack[] armor = new ItemStack[4];
     private boolean invisible;
-    private long lastDamageTime;
+    public long lastDamageTime;
     private int getDisabledSlots;
     private boolean marker;
     private Rotation headRotation = DEFAULT_HEAD_ROTATION;
@@ -66,7 +68,6 @@ public class ArmorStandEntity extends LivingEntity {
 
     public ArmorStandEntity(World world) {
         super(world);
-        this.setSilent(true);
         this.noClip = this.isNoGravity();
         this.setSize(0.5F, 1.975F);
     }
@@ -389,7 +390,7 @@ public class ArmorStandEntity extends LivingEntity {
 
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
-        if (this.world.isClient) {
+        if (this.world.isClient || this.removed) {
             return false;
         }
 
@@ -444,6 +445,7 @@ public class ArmorStandEntity extends LivingEntity {
 
             long l = this.world.getTime();
             if (l - this.lastDamageTime > 5L && !bl) {
+                this.world.doEntityEvent(this, (byte)31);
                 this.lastDamageTime = l;
             } else {
                 this.onBrokenByPlayer();
@@ -452,6 +454,19 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             return false;
+        }
+    }
+
+    @Environment(EnvType.CLIENT)
+    @Override
+    public void doEvent(byte b) {
+        if (b == 31) {
+            if (this.world.isClient) {
+                this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_HIT, 0.3F, 1.0F, false);
+                this.lastDamageTime = this.world.getTime();
+            }
+        } else {
+            super.doEvent(b);
         }
     }
 
@@ -502,6 +517,8 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void onBroken() {
+        this.world.playSound(this, SoundEvents.ENTITY_ARMORSTAND_BREAK, 1.0F, 1.0F);
+
         for (int i = 0; i < this.itemsInHands.length; i++) {
             if (this.itemsInHands[i] != null && this.itemsInHands[i].size > 0) {
                 if (this.itemsInHands[i] != null) {
@@ -745,6 +762,21 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public Arm getMainArm() {
         return Arm.RIGHT;
+    }
+
+    @Override
+    protected SoundEvent getFallSound(int i) {
+        return SoundEvents.ENTITY_ARMORSTAND_FALL;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_ARMORSTAND_HIT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_ARMORSTAND_BREAK;
     }
 }
 

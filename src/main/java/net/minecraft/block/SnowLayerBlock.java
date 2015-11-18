@@ -139,8 +139,8 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
-    public boolean canBeReplaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).get(LAYERS) == 1;
+    public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
+        return worldView.getBlockState(blockPos).get(LAYERS) == 1;
     }
 
     @Override

@@ -21,10 +21,5 @@ public class RedstoneBlock extends Block {
     public int getSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
         return 15;
     }
-
-    @Override
-    public int getDirectSignal(BlockState blockState, WorldView worldView, BlockPos blockPos, Direction direction) {
-        return 15;
-    }
 }
 

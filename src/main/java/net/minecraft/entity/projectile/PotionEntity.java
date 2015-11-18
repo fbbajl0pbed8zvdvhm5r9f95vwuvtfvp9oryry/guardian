@@ -52,15 +52,15 @@ public class PotionEntity extends ThrownEntity {
 
     public ItemStack getStatusEffect() {
         ItemStack itemStack = this.getSyncedData().get(ITEM).orNull();
-        if (itemStack != null && itemStack.getItem() == Items.SPLASH_POTION && itemStack.getItem() == Items.LINGERING_POTION) {
+        if (itemStack == null || itemStack.getItem() != Items.SPLASH_POTION && itemStack.getItem() != Items.LINGERING_POTION) {
+            if (this.world != null) {
+                LOGGER.error("ThrownPotion entity " + this.getNetworkId() + " has no item?!");
+            }
+
+            return new ItemStack(Items.SPLASH_POTION);
+        } else {
             return itemStack;
         }
-
-        if (this.world != null) {
-            LOGGER.error("ThrownPotion entity " + this.getNetworkId() + " has no item?!");
-        }
-
-        return new ItemStack(Items.SPLASH_POTION);
     }
 
     public void setItem(ItemStack itemStack) {

@@ -69,6 +69,7 @@ public class PlayerModel extends HumanoidModel {
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
         super.render(entity, f, g, h, i, j, k);
         GlStateManager.pushMatrix();
+        GlStateManager.enableBlend();
         if (this.isBaby) {
             float l = 2.0F;
             GlStateManager.scalef(1.0F / l, 1.0F / l, 1.0F / l);

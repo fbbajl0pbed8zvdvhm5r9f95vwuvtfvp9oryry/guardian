@@ -683,13 +683,18 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
                 }
 
                 if (!this.isOldEnoughForBreeding() && i > 0) {
-                    this.growUp(i);
+                    if (!this.world.isClient) {
+                        this.growUp(i);
+                    }
+
                     bl = true;
                 }
 
                 if (j > 0 && (bl || !this.isTame()) && this.getTemper() < this.getMaxTemper()) {
                     bl = true;
-                    this.addTemper(j);
+                    if (!this.world.isClient) {
+                        this.addTemper(j);
+                    }
                 }
 
                 if (bl) {

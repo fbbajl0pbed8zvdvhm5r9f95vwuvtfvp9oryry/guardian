@@ -3,6 +3,7 @@ package net.minecraft.item;
 import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
@@ -62,6 +63,8 @@ public class BedItem extends Item {
                     world.setBlockState(blockPos2, blockState3, 11);
                 }
 
+                BlockSounds blockSounds = blockState2.getBlock().getSounds();
+                world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                 itemStack.size--;
                 return InteractionResult.SUCCESS;
             } else {

@@ -2,6 +2,7 @@ package net.minecraft.util.datafix;
 
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.datafix.fixes.ArmorStandSilentFix;
 import net.minecraft.util.datafix.fixes.EntityHealthFix;
 import net.minecraft.util.datafix.fixes.EntityInventoryFix;
 import net.minecraft.util.datafix.fixes.EntityRidingToPassengersFix;
@@ -34,10 +35,11 @@ public class DataFixes {
         dataFixerUpper.register(References.ENTITY, new PaintingItemFrameDirectionFix());
         dataFixerUpper.register(References.ENTITY, new RedundantChanceNbtFix());
         dataFixerUpper.register(References.ENTITY, new EntityRidingToPassengersFix());
+        dataFixerUpper.register(References.ENTITY, new ArmorStandSilentFix());
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(146);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(148);
         dataFixerUpper.register(References.LEVEL, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {

@@ -212,7 +212,7 @@ public class Block {
         return RenderType.MODEL;
     }
 
-    public boolean canBeReplaced(World world, BlockPos blockPos) {
+    public boolean canBeReplaced(WorldView worldView, BlockPos blockPos) {
         return false;
     }
 
@@ -758,7 +758,7 @@ public class Block {
         register(23, "dispenser", new DispenserBlock().setStrength(3.5F).setSounds(BlockSounds.STONE).setKey("dispenser"));
         Block block3 = new SandstoneBlock().setSounds(BlockSounds.STONE).setStrength(0.8F).setKey("sandStone");
         register(24, "sandstone", block3);
-        register(25, "noteblock", new NoteBlock().setStrength(0.8F).setKey("musicBlock"));
+        register(25, "noteblock", new NoteBlock().setSounds(BlockSounds.WOOD).setStrength(0.8F).setKey("musicBlock"));
         register(26, "bed", new BedBlock().setSounds(BlockSounds.WOOD).setStrength(0.2F).setKey("bed").disableStats());
         register(27, "golden_rail", new PoweredRailBlock().setStrength(0.7F).setSounds(BlockSounds.METAL).setKey("goldenRail"));
         register(28, "detector_rail", new DetectorRailBlock().setStrength(0.7F).setSounds(BlockSounds.METAL).setKey("detectorRail"));

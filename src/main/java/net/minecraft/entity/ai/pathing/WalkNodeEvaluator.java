@@ -226,7 +226,9 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             for (int t = i; t < i + l; t++) {
                 for (int u = k; u < k + n; u++) {
                     mutable.set(t, j - 1, u);
-                    Material material2 = worldView.getBlockState(mutable).getMaterial();
+                    BlockState blockState2 = worldView.getBlockState(mutable);
+                    Material material2 = blockState2.getMaterial();
+                    bl3 &= !blockState2.getBlock().canWalkThrough(worldView, mutable);
                     bl3 &= material2 != Material.AIR && material2 != Material.WATER && material2 != Material.LAVA;
                 }
             }

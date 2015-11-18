@@ -42,9 +42,10 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
             }
 
             boolean bl = livingEntity instanceof VillagerEntity || livingEntity instanceof ZombieEntity && ((ZombieEntity)livingEntity).isVillager();
-            if (!bl && livingEntity.isBaby()) {
+            if (livingEntity.isBaby() && !(livingEntity instanceof VillagerEntity)) {
                 float m = 2.0F;
                 float n = 1.4F;
+                GlStateManager.translatef(0.0F, 0.5F * l, 0.0F);
                 GlStateManager.scalef(n / m, n / m, n / m);
                 GlStateManager.translatef(0.0F, 16.0F * l, 0.0F);
             }

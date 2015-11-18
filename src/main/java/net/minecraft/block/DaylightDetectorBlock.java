@@ -55,14 +55,17 @@ public class DaylightDetectorBlock extends BlockWithBlockEntity {
             BlockState blockState = world.getBlockState(blockPos);
             int i = world.getLight(LightType.SKY, blockPos) - world.getAmbientDarkness();
             float f = world.getSunAngle(1.0F);
-            float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
-            f += (g - f) * 0.2F;
-            i = Math.round(i * MathHelper.cos(f));
-            i = MathHelper.clamp(i, 0, 15);
             if (this.inverted) {
                 i = 15 - i;
             }
 
+            if (i > 0 && !this.inverted) {
+                float g = f < (float) Math.PI ? 0.0F : (float) (Math.PI * 2);
+                f += (g - f) * 0.2F;
+                i = Math.round(i * MathHelper.cos(f));
+            }
+
+            i = MathHelper.clamp(i, 0, 15);
             if (blockState.get(POWER) != i) {
                 world.setBlockState(blockPos, blockState.set(POWER, i), 3);
             }
