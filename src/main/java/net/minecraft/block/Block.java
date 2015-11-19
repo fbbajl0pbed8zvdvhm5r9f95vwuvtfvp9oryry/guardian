@@ -379,7 +379,7 @@ public class Block {
         if (f < 0.0F) {
             return 0.0F;
         } else {
-            return !playerEntity.canMineBlock(this)
+            return !playerEntity.canMineBlock(blockState)
                 ? playerEntity.getMiningSpeed(blockState) / f / 100.0F
                 : playerEntity.getMiningSpeed(blockState) / f / 30.0F;
         }

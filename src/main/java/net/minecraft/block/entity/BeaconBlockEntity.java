@@ -74,19 +74,20 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
                 i = 1;
             }
 
-            int j = this.pos.getX();
-            int k = this.pos.getY();
-            int l = this.pos.getZ();
-            Box box = new Box(j, k, l, j + 1, k + 1, l + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
+            int j = (9 + this.levels * 2) * 20;
+            int k = this.pos.getX();
+            int l = this.pos.getY();
+            int m = this.pos.getZ();
+            Box box = new Box(k, l, m, k + 1, l + 1, m + 1).expand(d).expanded(0.0, this.world.getHeight(), 0.0);
             List<PlayerEntity> list = this.world.getEntitiesOfType(PlayerEntity.class, box);
 
             for (PlayerEntity playerEntity : list) {
-                playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, 180, i, true, true));
+                playerEntity.addStatusEffect(new StatusEffectInstance(this.primaryEffect, j, i, true, true));
             }
 
             if (this.levels >= 4 && this.primaryEffect != this.secondaryEffect && this.secondaryEffect != null) {
                 for (PlayerEntity playerEntity2 : list) {
-                    playerEntity2.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, 180, 0, true, true));
+                    playerEntity2.addStatusEffect(new StatusEffectInstance(this.secondaryEffect, j, 0, true, true));
                 }
             }
         }

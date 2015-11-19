@@ -34,7 +34,8 @@ public class ShovelItem extends ToolItem {
     }
 
     @Override
-    public boolean canMineBlock(Block block) {
+    public boolean canMineBlock(BlockState blockState) {
+        Block block = blockState.getBlock();
         return block == Blocks.SNOW_LAYER ? true : block == Blocks.SNOW;
     }
 

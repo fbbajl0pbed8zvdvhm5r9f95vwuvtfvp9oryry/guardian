@@ -4,6 +4,7 @@ import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -11,15 +12,14 @@ import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.WeightedPicker;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class WeightedBakedModel implements BakedModel {
     private final int totalWeight;
     private final List<WeightedBakedModel.ModelEntry> entries;
     private final BakedModel defaultModel;
+    private final Random f_31603701 = new Random();
 
     public WeightedBakedModel(List<WeightedBakedModel.ModelEntry> list) {
         this.entries = list;
@@ -27,19 +27,14 @@ public class WeightedBakedModel implements BakedModel {
         this.defaultModel = list.get(0).model;
     }
 
-    private BakedModel pick(BlockPos blockPos) {
-        long l = blockPos == null ? 0L : MathHelper.hashCode(blockPos);
-        return WeightedPicker.pick(this.entries, Math.abs((int)l >> 16) % this.totalWeight).model;
+    private BakedModel pick(long l) {
+        this.f_31603701.setSeed(l);
+        return WeightedPicker.pick(this.entries, this.f_31603701.nextInt(this.totalWeight)).model;
     }
 
     @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction) {
-        return this.pick(blockPos).getQuads(blockState, blockPos, direction);
-    }
-
-    @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos) {
-        return this.pick(blockPos).getQuads(blockState, blockPos);
+    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+        return this.pick(l).getQuads(blockState, direction, l);
     }
 
     @Override

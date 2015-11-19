@@ -413,7 +413,6 @@ public class GuardianEntity extends MonsterEntity {
             LivingEntity livingEntity = (LivingEntity)damageSource.getSource();
             if (!damageSource.isExplosive()) {
                 livingEntity.takeDamage(DamageSource.thorns(this), 2.0F);
-                livingEntity.playSound(SoundEvents.ENTITY_GUARDIAN_THORNS, 0.5F, 1.0F);
             }
         }
 

@@ -29,6 +29,7 @@ import net.minecraft.entity.MobType;
 import net.minecraft.entity.damage.DamageHelper;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTracker;
+import net.minecraft.entity.damage.EntityDamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -730,6 +731,8 @@ public abstract class LivingEntity extends Entity {
         if (bl2) {
             if (bl) {
                 this.world.doEntityEvent(this, (byte)29);
+            } else if (damageSource instanceof EntityDamageSource && ((EntityDamageSource)damageSource).hasThorns()) {
+                this.world.doEntityEvent(this, (byte)33);
             } else {
                 this.world.doEntityEvent(this, (byte)2);
             }
@@ -760,16 +763,16 @@ public abstract class LivingEntity extends Entity {
             }
 
             this.die(damageSource);
-        } else {
-            this.playHurtSound(bl2);
+        } else if (bl2) {
+            this.playHurtSound(damageSource);
         }
 
         return !bl || f > 0.0F;
     }
 
-    protected void playHurtSound(boolean bl) {
+    protected void playHurtSound(DamageSource damageSource) {
         SoundEvent soundEvent = this.getHurtSound();
-        if (bl && soundEvent != null) {
+        if (soundEvent != null) {
             this.playSound(soundEvent, this.getSoundVolume(), this.getSoundPitch());
         }
     }
@@ -1045,11 +1048,16 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
-        if (b == 2) {
+        boolean bl = b == 33;
+        if (b == 2 || bl) {
             this.walkAnimationSpeed = 1.5F;
             this.invulnerableTimer = this.invulnerableTicks;
             this.damagedTimer = this.damagedTime = 10;
             this.damagedSwingDir = 0.0F;
+            if (bl) {
+                this.playSound(SoundEvents.ENCHANT_THORNS_HIT, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
+            }
+
             SoundEvent soundEvent = this.getHurtSound();
             if (soundEvent != null) {
                 this.playSound(soundEvent, this.getSoundVolume(), (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);

@@ -76,7 +76,7 @@ public class Bootstrap {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
-                arrowEntity.pickup = 1;
+                arrowEntity.pickup = AbstractArrowEntity.Pickup.ALLOWED;
                 return arrowEntity;
             }
         });
@@ -85,7 +85,7 @@ public class Bootstrap {
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 ArrowEntity arrowEntity = new ArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
                 arrowEntity.setEffects(itemStack);
-                arrowEntity.pickup = 1;
+                arrowEntity.pickup = AbstractArrowEntity.Pickup.ALLOWED;
                 return arrowEntity;
             }
         });
@@ -93,7 +93,7 @@ public class Bootstrap {
             @Override
             protected Dispensable createProjectile(World world, IPosition iPosition, ItemStack itemStack) {
                 AbstractArrowEntity abstractArrowEntity = new SpectralArrowEntity(world, iPosition.getX(), iPosition.getY(), iPosition.getZ());
-                abstractArrowEntity.pickup = 1;
+                abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.ALLOWED;
                 return abstractArrowEntity;
             }
         });

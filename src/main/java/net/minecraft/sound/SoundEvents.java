@@ -154,7 +154,6 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_GUARDIAN_FLOP;
     public static final SoundEvent ENTITY_GUARDIAN_HURT;
     public static final SoundEvent ENTITY_GUARDIAN_HURT_LAND;
-    public static final SoundEvent ENTITY_GUARDIAN_THORNS;
     public static final SoundEvent ENTITY_HORSE_AMBIENT;
     public static final SoundEvent ENTITY_HORSE_ANGRY;
     public static final SoundEvent ENTITY_HORSE_ARMOR;
@@ -282,6 +281,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SHULKER_BULLET_HURT;
     public static final SoundEvent ENTITY_SHULKER_CLOSE;
     public static final SoundEvent ENTITY_SHULKER_DEATH;
+    public static final SoundEvent ENTITY_SHULKER_HURT_CLOSED;
     public static final SoundEvent ENTITY_SHULKER_HURT;
     public static final SoundEvent ENTITY_SHULKER_OPEN;
     public static final SoundEvent ENTITY_SHULKER_SHOOT;
@@ -566,7 +566,6 @@ public class SoundEvents {
         ENTITY_GUARDIAN_FLOP = getOrThrow("entity.guardian.flop");
         ENTITY_GUARDIAN_HURT = getOrThrow("entity.guardian.hurt");
         ENTITY_GUARDIAN_HURT_LAND = getOrThrow("entity.guardian.hurt_land");
-        ENTITY_GUARDIAN_THORNS = getOrThrow("entity.guardian.thorns");
         ENTITY_HORSE_AMBIENT = getOrThrow("entity.horse.ambient");
         ENTITY_HORSE_ANGRY = getOrThrow("entity.horse.angry");
         ENTITY_HORSE_ARMOR = getOrThrow("entity.horse.armor");
@@ -644,7 +643,7 @@ public class SoundEvents {
         BLOCK_PISTON_EXTEND = getOrThrow("block.piston.extend");
         ENTITY_PLAYER_ATTACK_CRIT = getOrThrow("entity.player.attack.crit");
         ENTITY_PLAYER_ATTACK_KNOCKBACK = getOrThrow("entity.player.attack.knockback");
-        ENTITY_PLAYER_ATTACK_NODAMAGE = getOrThrow("entity.player.attack.parry");
+        ENTITY_PLAYER_ATTACK_NODAMAGE = getOrThrow("entity.player.attack.nodamage");
         ENTITY_PLAYER_ATTACK_STRONG = getOrThrow("entity.player.attack.strong");
         ENTITY_PLAYER_ATTACK_SWEEP = getOrThrow("entity.player.attack.sweep");
         ENTITY_PLAYER_ATTACK_WEAK = getOrThrow("entity.player.attack.weak");
@@ -694,6 +693,7 @@ public class SoundEvents {
         ENTITY_SHULKER_BULLET_HURT = getOrThrow("entity.shulker_bullet.hurt");
         ENTITY_SHULKER_CLOSE = getOrThrow("entity.shulker.close");
         ENTITY_SHULKER_DEATH = getOrThrow("entity.shulker.death");
+        ENTITY_SHULKER_HURT_CLOSED = getOrThrow("entity.shulker.hurt_closed");
         ENTITY_SHULKER_HURT = getOrThrow("entity.shulker.hurt");
         ENTITY_SHULKER_OPEN = getOrThrow("entity.shulker.open");
         ENTITY_SHULKER_SHOOT = getOrThrow("entity.shulker.shoot");

@@ -4,7 +4,6 @@ import java.util.Arrays;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Block;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.InventoryHelper;
@@ -491,13 +490,13 @@ public class PlayerInventory implements Inventory {
         return 64;
     }
 
-    public boolean canMineBlock(Block block) {
-        if (block.defaultState().getMaterial().isToolNotRequired()) {
+    public boolean canMineBlock(BlockState blockState) {
+        if (blockState.getMaterial().isToolNotRequired()) {
             return true;
         }
 
         ItemStack itemStack = this.getItem(this.selectedSlot);
-        return itemStack != null ? itemStack.canMineBlock(block) : false;
+        return itemStack != null ? itemStack.canMineBlock(blockState) : false;
     }
 
     @Environment(EnvType.CLIENT)

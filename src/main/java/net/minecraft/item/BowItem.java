@@ -108,7 +108,7 @@ public class BowItem extends Item {
                     itemStack.takeDamageAndBreak(1, playerEntity);
                     world.playSound((Entity)playerEntity, SoundEvents.ENTITY_ARROW_SHOOT, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F);
                     if (bl) {
-                        abstractArrowEntity.pickup = 2;
+                        abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
                     } else {
                         itemStack2.size--;
                         if (itemStack2.size == 0) {

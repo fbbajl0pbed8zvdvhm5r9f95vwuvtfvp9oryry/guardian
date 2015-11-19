@@ -1,5 +1,6 @@
 package net.minecraft.client.render.entity;
 
+import java.util.List;
 import java.util.concurrent.Callable;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -112,10 +113,10 @@ public class ItemRenderer implements ResourceReloadListener {
         bufferBuilder.begin(7, DefaultVertexFormat.BLOCK_NORMALS);
 
         for (Direction direction : Direction.values()) {
-            this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, direction), i, itemStack);
+            this.renderQuads(bufferBuilder, bakedModel.getQuads(null, direction, 0L), i, itemStack);
         }
 
-        this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null), i, itemStack);
+        this.renderQuads(bufferBuilder, bakedModel.getQuads(null, null, 0L), i, itemStack);
         tesselator.end();
     }
 
@@ -178,21 +179,23 @@ public class ItemRenderer implements ResourceReloadListener {
         this.applyNormal(bufferBuilder, bakedQuad);
     }
 
-    private void renderQuads(BufferBuilder bufferBuilder, Iterable<BakedQuad> iterable, int i, ItemStack itemStack) {
+    private void renderQuads(BufferBuilder bufferBuilder, List<BakedQuad> list, int i, ItemStack itemStack) {
         boolean bl = i == -1 && itemStack != null;
+        int j = 0;
 
-        for (BakedQuad bakedQuad : iterable) {
-            int j = i;
+        for (int k = list.size(); j < k; j++) {
+            BakedQuad bakedQuad = list.get(j);
+            int l = i;
             if (bl && bakedQuad.hasTint()) {
-                j = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
+                l = itemStack.getItem().getDisplayColor(itemStack, bakedQuad.getTintIndex());
                 if (GameRenderer.anaglyphEnabled) {
-                    j = TextureUtil.getAnaglyphColor(j);
+                    l = TextureUtil.getAnaglyphColor(l);
                 }
 
-                j |= -16777216;
+                l |= -16777216;
             }
 
-            this.renderQuad(bufferBuilder, bakedQuad, j);
+            this.renderQuad(bufferBuilder, bakedQuad, l);
         }
     }
 

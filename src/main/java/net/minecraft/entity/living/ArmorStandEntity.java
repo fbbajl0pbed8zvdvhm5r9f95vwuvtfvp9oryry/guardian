@@ -445,7 +445,7 @@ public class ArmorStandEntity extends LivingEntity {
 
             long l = this.world.getTime();
             if (l - this.lastDamageTime > 5L && !bl) {
-                this.world.doEntityEvent(this, (byte)31);
+                this.world.doEntityEvent(this, (byte)32);
                 this.lastDamageTime = l;
             } else {
                 this.onBrokenByPlayer();
@@ -460,7 +460,7 @@ public class ArmorStandEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     @Override
     public void doEvent(byte b) {
-        if (b == 31) {
+        if (b == 32) {
             if (this.world.isClient) {
                 this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_HIT, 0.3F, 1.0F, false);
                 this.lastDamageTime = this.world.getTime();

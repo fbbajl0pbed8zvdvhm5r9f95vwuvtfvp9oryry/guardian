@@ -252,7 +252,6 @@ public class SoundEvent {
         register("entity.guardian.flop");
         register("entity.guardian.hurt");
         register("entity.guardian.hurt_land");
-        register("entity.guardian.thorns");
         register("entity.horse.ambient");
         register("entity.horse.angry");
         register("entity.horse.armor");
@@ -298,7 +297,7 @@ public class SoundEvent {
         register("entity.pig.step");
         register("entity.player.attack.crit");
         register("entity.player.attack.knockback");
-        register("entity.player.attack.parry");
+        register("entity.player.attack.nodamage");
         register("entity.player.attack.strong");
         register("entity.player.attack.sweep");
         register("entity.player.attack.weak");
@@ -326,6 +325,7 @@ public class SoundEvent {
         register("entity.shulker.close");
         register("entity.shulker.death");
         register("entity.shulker.hurt");
+        register("entity.shulker.hurt_closed");
         register("entity.shulker.open");
         register("entity.shulker.shoot");
         register("entity.shulker.teleport");

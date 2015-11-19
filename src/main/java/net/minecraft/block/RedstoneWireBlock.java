@@ -108,9 +108,9 @@ public class RedstoneWireBlock extends Block {
         BlockPos blockPos2 = blockPos.offset(direction);
         BlockState blockState = worldView.getBlockState(blockPos.offset(direction));
         if (!shouldConnectTo(worldView.getBlockState(blockPos2), direction)
-            && (blockState.blocksAmbientLight() || !shouldConnectTo(worldView.getBlockState(blockPos2.down())))) {
+            && (blockState.isSolid() || !shouldConnectTo(worldView.getBlockState(blockPos2.down())))) {
             BlockState blockState2 = worldView.getBlockState(blockPos.up());
-            if (!blockState2.blocksAmbientLight()) {
+            if (!blockState2.isSolid()) {
                 boolean bl = World.hasSolidTop(worldView, blockPos2) || worldView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
                 if (bl && shouldConnectTo(worldView.getBlockState(blockPos2.up()))) {
                     if (blockState.blocksAmbientLight()) {
