@@ -159,7 +159,6 @@ public class ServerPlayerInteractionManager {
         if (blockPos.equals(this.target)) {
             int i = this.ticks - this.miningStartTime;
             BlockState blockState = this.world.getBlockState(blockPos);
-            Block block = blockState.getBlock();
             if (blockState.getMaterial() != Material.AIR) {
                 float f = blockState.getMiningSpeed(this.player, this.player.world, blockPos) * (i + 1);
                 if (f >= 0.7F) {
@@ -228,7 +227,7 @@ public class ServerPlayerInteractionManager {
         } else {
             ItemStack itemStack2 = this.player.getItemInMainHand();
             ItemStack itemStack3 = itemStack2 == null ? null : itemStack2.copy();
-            boolean bl2 = this.player.canMineBlock(blockState.getBlock());
+            boolean bl2 = this.player.canMineBlock(blockState);
             if (itemStack2 != null) {
                 itemStack2.mineBlock(this.world, blockState, blockPos, this.player);
                 if (itemStack2.size == 0) {

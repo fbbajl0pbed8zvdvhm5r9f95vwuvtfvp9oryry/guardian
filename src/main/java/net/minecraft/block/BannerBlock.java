@@ -69,13 +69,7 @@ public class BannerBlock extends BlockWithBlockEntity {
         return Items.BANNER;
     }
 
-    @Override
-    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
-        return new ItemStack(Items.BANNER);
-    }
-
-    @Override
-    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+    private ItemStack getAsItem(World world, BlockPos blockPos, BlockState blockState) {
         BlockEntity blockEntity = world.getBlockEntity(blockPos);
         if (blockEntity instanceof BannerBlockEntity) {
             ItemStack itemStack = new ItemStack(Items.BANNER, 1, ((BannerBlockEntity)blockEntity).getBase());
@@ -86,6 +80,22 @@ public class BannerBlock extends BlockWithBlockEntity {
             nbtCompound.remove("z");
             nbtCompound.remove("id");
             itemStack.addToNbt("BlockEntityTag", nbtCompound);
+            return itemStack;
+        } else {
+            return null;
+        }
+    }
+
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
+        return itemStack != null ? itemStack : new ItemStack(Items.BANNER);
+    }
+
+    @Override
+    public void dropItems(World world, BlockPos blockPos, BlockState blockState, float f, int i) {
+        ItemStack itemStack = this.getAsItem(world, blockPos, blockState);
+        if (itemStack != null) {
             dropItem(world, blockPos, itemStack);
         } else {
             super.dropItems(world, blockPos, blockState, f, i);

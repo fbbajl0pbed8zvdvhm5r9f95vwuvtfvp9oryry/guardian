@@ -1,12 +1,13 @@
 package net.minecraft.client.resource.model;
 
+import java.util.Collections;
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -20,13 +21,8 @@ public class BuiltInModel implements BakedModel {
     }
 
     @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction) {
-        return null;
-    }
-
-    @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos) {
-        return null;
+    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+        return Collections.emptyList();
     }
 
     @Override

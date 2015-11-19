@@ -47,7 +47,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int blockData;
     protected boolean inGround;
     protected int inGroundTicks;
-    public int pickup;
+    public AbstractArrowEntity.Pickup pickup;
     public int shake;
     public Entity shooter;
     private int inBlockTicks;
@@ -69,7 +69,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this(world, livingEntity.x, livingEntity.y + livingEntity.getEyeHeight() - 0.1F, livingEntity.z);
         this.shooter = livingEntity;
         if (livingEntity instanceof PlayerEntity) {
-            this.pickup = 1;
+            this.pickup = AbstractArrowEntity.Pickup.ALLOWED;
         }
     }
 
@@ -177,7 +177,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
 
             if (hitResult != null && hitResult.entity != null && hitResult.entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)hitResult.entity;
-                if (playerEntity.abilities.invulnerable || this.shooter instanceof PlayerEntity && !((PlayerEntity)this.shooter).canAttack(playerEntity)) {
+                if (this.shooter instanceof PlayerEntity && !((PlayerEntity)this.shooter).canAttack(playerEntity)) {
                     hitResult = null;
                 }
             }
@@ -405,7 +405,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         nbtCompound.putByte("inData", (byte)this.blockData);
         nbtCompound.putByte("shake", (byte)this.shake);
         nbtCompound.putByte("inGround", (byte)(this.inGround ? 1 : 0));
-        nbtCompound.putByte("pickup", (byte)this.pickup);
+        nbtCompound.putByte("pickup", (byte)this.pickup.ordinal());
         nbtCompound.putDouble("damage", this.damage);
     }
 
@@ -429,17 +429,18 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         }
 
         if (nbtCompound.contains("pickup", 99)) {
-            this.pickup = nbtCompound.getByte("pickup");
+            this.pickup = AbstractArrowEntity.Pickup.byId(nbtCompound.getByte("pickup"));
         } else if (nbtCompound.contains("player", 99)) {
-            this.pickup = nbtCompound.getBoolean("player") ? 1 : 0;
+            this.pickup = nbtCompound.getBoolean("player") ? AbstractArrowEntity.Pickup.ALLOWED : AbstractArrowEntity.Pickup.DISALLOWED;
         }
     }
 
     @Override
     public void onPlayerCollision(PlayerEntity playerEntity) {
         if (!this.world.isClient && this.inGround && this.shake <= 0) {
-            boolean bl = this.pickup == 1 || this.pickup == 2 && playerEntity.abilities.creativeMode;
-            if (this.pickup == 1 && !playerEntity.inventory.addItem(this.asItemStack())) {
+            boolean bl = this.pickup == AbstractArrowEntity.Pickup.ALLOWED
+                || this.pickup == AbstractArrowEntity.Pickup.CREATIVE_ONLY && playerEntity.abilities.creativeMode;
+            if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED && !playerEntity.inventory.addItem(this.asItemStack())) {
                 bl = false;
             }
 
@@ -498,6 +499,20 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     public boolean isCritical() {
         byte b = this.syncedData.get(PROJECTILE_FLAGS);
         return (b & 1) != 0;
+    }
+
+    public enum Pickup {
+        DISALLOWED,
+        ALLOWED,
+        CREATIVE_ONLY;
+
+        public static AbstractArrowEntity.Pickup byId(int i) {
+            if (i < 0 || i > values().length) {
+                i = 0;
+            }
+
+            return values()[i];
+        }
     }
 }
 

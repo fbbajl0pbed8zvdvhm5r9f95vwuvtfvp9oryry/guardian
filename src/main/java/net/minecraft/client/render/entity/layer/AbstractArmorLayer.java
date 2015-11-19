@@ -74,8 +74,6 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
                         if (!this.hasColor && itemStack.hasEnchantments()) {
                             renderEnchantmentGlint(this.parent, livingEntity, model, f, g, h, i, j, k, l);
                         }
-
-                        GlStateManager.disableBlend();
                 }
             }
         }

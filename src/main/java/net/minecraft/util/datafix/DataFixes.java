@@ -39,7 +39,7 @@ public class DataFixes {
     }
 
     public static DataFixerUpper createDataFixerUpper() {
-        DataFixerUpper dataFixerUpper = new DataFixerUpper(148);
+        DataFixerUpper dataFixerUpper = new DataFixerUpper(149);
         dataFixerUpper.register(References.LEVEL, new Schema() {
             @Override
             public NbtCompound run(DataFixer dataFixer, NbtCompound nbtCompound, int i) {

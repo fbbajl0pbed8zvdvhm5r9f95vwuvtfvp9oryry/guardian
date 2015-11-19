@@ -260,8 +260,8 @@ public final class ItemStack {
         }
     }
 
-    public boolean canMineBlock(Block block) {
-        return this.item.canMineBlock(block);
+    public boolean canMineBlock(BlockState blockState) {
+        return this.item.canMineBlock(blockState);
     }
 
     public boolean interact(PlayerEntity playerEntity, LivingEntity livingEntity, InteractionHand interactionHand) {

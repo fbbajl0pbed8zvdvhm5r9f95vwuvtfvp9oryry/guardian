@@ -1,8 +1,6 @@
 package net.minecraft.enchantment;
 
 import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 
 public class SilkTouchEnchantment extends Enchantment {
     protected SilkTouchEnchantment(Enchantment.Rarity rarity, EquipmentSlot... equipmentSlots) {
@@ -28,11 +26,6 @@ public class SilkTouchEnchantment extends Enchantment {
     @Override
     public boolean isCompatible(Enchantment enchantment) {
         return super.isCompatible(enchantment) && enchantment != Enchantments.FORTUNE;
-    }
-
-    @Override
-    public boolean canEnchant(ItemStack itemStack) {
-        return itemStack.getItem() == Items.SHEARS ? true : super.canEnchant(itemStack);
     }
 }
 

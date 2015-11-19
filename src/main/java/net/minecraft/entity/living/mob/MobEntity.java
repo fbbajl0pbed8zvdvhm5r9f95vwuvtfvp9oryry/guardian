@@ -199,9 +199,9 @@ public abstract class MobEntity extends LivingEntity {
     }
 
     @Override
-    protected void playHurtSound(boolean bl) {
+    protected void playHurtSound(DamageSource damageSource) {
         this.resetAmbientSoundDelay();
-        super.playHurtSound(bl);
+        super.playHurtSound(damageSource);
     }
 
     private void resetAmbientSoundDelay() {

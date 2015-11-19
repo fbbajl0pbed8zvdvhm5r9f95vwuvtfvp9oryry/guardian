@@ -1,7 +1,9 @@
 package net.minecraft.client.resource.model;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import java.util.List;
+import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -11,11 +13,12 @@ import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.MathHelper;
 
 @Environment(EnvType.CLIENT)
 public class BasicBakedModel implements BakedModel {
     protected final List<BakedQuad> unculledFaces;
-    protected final List<List<BakedQuad>> culledFaces;
+    protected final Map<Direction, List<BakedQuad>> culledFaces;
     protected final boolean ambientOcclusion;
     protected final boolean gui3d;
     protected final TextureAtlasSprite particleIcon;
@@ -24,7 +27,7 @@ public class BasicBakedModel implements BakedModel {
 
     public BasicBakedModel(
         List<BakedQuad> list,
-        List<List<BakedQuad>> list2,
+        Map<Direction, List<BakedQuad>> map,
         boolean bl,
         boolean bl2,
         TextureAtlasSprite textureAtlasSprite,
@@ -32,7 +35,7 @@ public class BasicBakedModel implements BakedModel {
         ItemOverrides itemOverrides
     ) {
         this.unculledFaces = list;
-        this.culledFaces = list2;
+        this.culledFaces = map;
         this.ambientOcclusion = bl;
         this.gui3d = bl2;
         this.particleIcon = textureAtlasSprite;
@@ -41,13 +44,8 @@ public class BasicBakedModel implements BakedModel {
     }
 
     @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction) {
-        return this.culledFaces.get(direction.ordinal());
-    }
-
-    @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos) {
-        return this.unculledFaces;
+    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+        return direction == null ? this.unculledFaces : this.culledFaces.get(direction);
     }
 
     @Override
@@ -83,7 +81,7 @@ public class BasicBakedModel implements BakedModel {
     @Environment(EnvType.CLIENT)
     public static class Builder {
         private final List<BakedQuad> unculledFaces = Lists.newArrayList();
-        private final List<List<BakedQuad>> culledFaces = Lists.newArrayListWithCapacity(6);
+        private final Map<Direction, List<BakedQuad>> culledFaces = Maps.newEnumMap(Direction.class);
         private final ItemOverrides overrides;
         private final boolean ambientOcclusion;
         private TextureAtlasSprite particleIcon;
@@ -97,17 +95,18 @@ public class BasicBakedModel implements BakedModel {
         public Builder(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, BlockPos blockPos) {
             this(bakedModel.useAmbientOcclusion(), bakedModel.isGui3d(), bakedModel.getTransformations(), bakedModel.getItemOverrides());
             this.particleIcon = bakedModel.getParticleIcon();
+            long l = MathHelper.hashCode(blockPos);
 
             for (Direction direction : Direction.values()) {
-                this.culledMiningFaces(blockState, bakedModel, textureAtlasSprite, direction, blockPos);
+                this.culledMiningFaces(blockState, bakedModel, textureAtlasSprite, direction, l);
             }
 
-            this.unculledMiningFaces(blockState, bakedModel, textureAtlasSprite, blockPos);
+            this.unculledMiningFaces(blockState, bakedModel, textureAtlasSprite, l);
         }
 
         private Builder(boolean bl, boolean bl2, ModelTransformations modelTransformations, ItemOverrides itemOverrides) {
             for (Direction direction : Direction.values()) {
-                this.culledFaces.add(Lists.newArrayList());
+                this.culledFaces.put(direction, Lists.newArrayList());
             }
 
             this.overrides = itemOverrides;
@@ -116,22 +115,20 @@ public class BasicBakedModel implements BakedModel {
             this.transforms = modelTransformations;
         }
 
-        private void culledMiningFaces(
-            BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Direction direction, BlockPos blockPos
-        ) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, blockPos, direction)) {
+        private void culledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, Direction direction, long l) {
+            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, direction, l)) {
                 this.culledFace(direction, new MiningQuad(bakedQuad, textureAtlasSprite));
             }
         }
 
-        private void unculledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, BlockPos blockPos) {
-            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, blockPos)) {
+        private void unculledMiningFaces(BlockState blockState, BakedModel bakedModel, TextureAtlasSprite textureAtlasSprite, long l) {
+            for (BakedQuad bakedQuad : bakedModel.getQuads(blockState, null, l)) {
                 this.unculledFace(new MiningQuad(bakedQuad, textureAtlasSprite));
             }
         }
 
         public BasicBakedModel.Builder culledFace(Direction direction, BakedQuad bakedQuad) {
-            this.culledFaces.get(direction.ordinal()).add(bakedQuad);
+            this.culledFaces.get(direction).add(bakedQuad);
             return this;
         }
 

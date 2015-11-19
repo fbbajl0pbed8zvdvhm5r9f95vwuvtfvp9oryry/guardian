@@ -69,8 +69,8 @@ public class SwordItem extends Item {
     }
 
     @Override
-    public boolean canMineBlock(Block block) {
-        return block == Blocks.WEB;
+    public boolean canMineBlock(BlockState blockState) {
+        return blockState.getBlock() == Blocks.WEB;
     }
 
     @Override

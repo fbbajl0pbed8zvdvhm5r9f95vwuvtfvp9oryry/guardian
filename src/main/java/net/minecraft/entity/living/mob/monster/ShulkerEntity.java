@@ -96,13 +96,20 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     }
 
     @Override
+    public void playAmbientSound() {
+        if (!this.isClosed()) {
+            super.playAmbientSound();
+        }
+    }
+
+    @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_SHULKER_DEATH;
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        return SoundEvents.ENTITY_SHULKER_HURT;
+        return this.isClosed() ? SoundEvents.ENTITY_SHULKER_HURT_CLOSED : SoundEvents.ENTITY_SHULKER_HURT;
     }
 
     @Override
@@ -350,7 +357,7 @@ public class ShulkerEntity extends GolemEntity implements Monster {
 
     @Override
     public boolean takeDamage(DamageSource damageSource, float f) {
-        if (this.getPeekAmount() == 0) {
+        if (this.isClosed()) {
             Entity entity = damageSource.getSource();
             if (entity instanceof AbstractArrowEntity) {
                 return false;
@@ -366,6 +373,10 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         } else {
             return false;
         }
+    }
+
+    private boolean isClosed() {
+        return this.getPeekAmount() == 0;
     }
 
     @Override
@@ -403,11 +414,6 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         this.syncedData.set(PEEK_DELAY, (byte)i);
     }
 
-    @Override
-    public float getEyeHeight() {
-        return 0.5F;
-    }
-
     @Environment(EnvType.CLIENT)
     public float getOpenProgress(float f) {
         return this.prevOpenProgress + (this.openProgress - this.prevOpenProgress) * f;
@@ -421,6 +427,11 @@ public class ShulkerEntity extends GolemEntity implements Monster {
     @Environment(EnvType.CLIENT)
     public BlockPos getPrevAttachedBlock() {
         return this.prevAttachedBlock;
+    }
+
+    @Override
+    public float getEyeHeight() {
+        return 0.5F;
     }
 
     @Override
@@ -442,14 +453,14 @@ public class ShulkerEntity extends GolemEntity implements Monster {
         return 0.0F;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isAttachedToBlock() {
-        return this.prevAttachedBlock != null && this.getShulkerPos() != null;
-    }
-
     @Override
     protected Identifier getDefaultLootTable() {
         return BuiltInLootTables.SHULKER;
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isAttachedToBlock() {
+        return this.prevAttachedBlock != null && this.getShulkerPos() != null;
     }
 
     class PeekGoal extends Goal {

@@ -41,7 +41,8 @@ public class PickaxeItem extends ToolItem {
     }
 
     @Override
-    public boolean canMineBlock(Block block) {
+    public boolean canMineBlock(BlockState blockState) {
+        Block block = blockState.getBlock();
         if (block == Blocks.OBSIDIAN) {
             return this.tier.getLevel() == 3;
         }
@@ -67,7 +68,7 @@ public class PickaxeItem extends ToolItem {
         }
 
         if (block != Blocks.REDSTONE_ORE && block != Blocks.LIT_REDSTONE_ORE) {
-            Material material = block.defaultState().getMaterial();
+            Material material = blockState.getMaterial();
             if (material == Material.STONE) {
                 return true;
             } else {

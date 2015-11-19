@@ -1,9 +1,9 @@
 package net.minecraft.client.resource.model;
 
 import com.google.common.base.Predicate;
-import com.google.common.collect.Iterables;
+import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import net.fabricmc.api.EnvType;
@@ -12,7 +12,6 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
@@ -35,43 +34,17 @@ public class MultiPartBakedModel implements BakedModel {
     }
 
     @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction) {
-        Iterable<BakedQuad> iterable = Collections.emptyList();
-        BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
-        if (blockPos != null) {
-            mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        }
-
+    public List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l) {
+        List<BakedQuad> list = Lists.newArrayList();
         if (blockState != null) {
             for (Entry<Predicate<BlockState>, BakedModel> entry : this.selectors.entrySet()) {
-                mutable.set(mutable.getX() + 1, mutable.getY(), mutable.getZ());
                 if (entry.getKey().apply(blockState)) {
-                    iterable = Iterables.concat(iterable, entry.getValue().getQuads(blockState, mutable, direction));
+                    list.addAll(entry.getValue().getQuads(blockState, direction, l++));
                 }
             }
         }
 
-        return iterable;
-    }
-
-    @Override
-    public Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos) {
-        Iterable<BakedQuad> iterable = Collections.emptyList();
-        BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
-        if (blockPos != null) {
-            mutable.set(blockPos.getX(), blockPos.getY(), blockPos.getZ());
-        }
-
-        if (blockState != null) {
-            for (Entry<Predicate<BlockState>, BakedModel> entry : this.selectors.entrySet()) {
-                mutable.set(mutable.getX() + 1, mutable.getY(), mutable.getZ());
-                if (entry.getKey().apply(blockState)) {
-                    iterable = Iterables.concat(iterable, entry.getValue().getQuads(blockState, mutable));
-                }
-            }
-        }
-
-        return iterable;
+        return list;
     }
 
     @Override

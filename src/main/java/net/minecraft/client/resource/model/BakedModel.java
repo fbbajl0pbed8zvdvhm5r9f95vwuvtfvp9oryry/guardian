@@ -1,19 +1,17 @@
 package net.minecraft.client.resource.model;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.model.block.ItemOverrides;
 import net.minecraft.client.render.model.block.ModelTransformations;
 import net.minecraft.client.render.texture.TextureAtlasSprite;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 @Environment(EnvType.CLIENT)
 public interface BakedModel {
-    Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos, Direction direction);
-
-    Iterable<BakedQuad> getQuads(BlockState blockState, BlockPos blockPos);
+    List<BakedQuad> getQuads(BlockState blockState, Direction direction, long l);
 
     boolean useAmbientOcclusion();
 

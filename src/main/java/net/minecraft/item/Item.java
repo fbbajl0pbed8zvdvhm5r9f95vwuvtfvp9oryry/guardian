@@ -224,7 +224,7 @@ public class Item {
         return false;
     }
 
-    public boolean canMineBlock(Block block) {
+    public boolean canMineBlock(BlockState blockState) {
         return false;
     }
 
