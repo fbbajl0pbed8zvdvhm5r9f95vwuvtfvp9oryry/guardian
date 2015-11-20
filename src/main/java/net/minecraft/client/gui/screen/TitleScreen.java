@@ -448,7 +448,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w47b";
+        String string = "Minecraft 15w47c";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }
