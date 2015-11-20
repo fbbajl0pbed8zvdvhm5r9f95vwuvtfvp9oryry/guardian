@@ -143,6 +143,8 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
     private int floatingTicks;
     private boolean vehicleFloating;
     private int vehicleFloatingTicks;
+    private int receivedMovePacketCount;
+    private int lastReceivedMovePacketCount;
 
     public ServerPlayNetworkHandler(MinecraftServer minecraftServer, Connection connection, ServerPlayerEntity serverPlayerEntity) {
         this.server = minecraftServer;
@@ -158,6 +160,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
         this.player.tickPlayer();
         this.player.updatePositionAndAngles(this.firstGoodX, this.firstGoodY, this.firstGoodZ, this.player.yaw, this.player.pitch);
         this.ticks++;
+        this.lastReceivedMovePacketCount = this.receivedMovePacketCount;
         if (this.floating) {
             if (++this.floatingTicks > 80) {
                 LOGGER.warn(this.player.getName() + " was kicked for floating too long!");
@@ -408,7 +411,14 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                             + this.player.velocityY * this.player.velocityY
                             + this.player.velocityZ * this.player.velocityZ;
                         double q = m * m + n * n + o * o;
-                        if (!(q - p > 100.0) || this.server.isSingleplayer() && this.server.getUsername().equals(this.player.getName())) {
+                        this.receivedMovePacketCount++;
+                        int r = this.receivedMovePacketCount - this.lastReceivedMovePacketCount;
+                        if (r > 5) {
+                            LOGGER.warn(this.player.getName() + " is sending move packets too frequently (" + r + " packets since last tick)");
+                            r = 1;
+                        }
+
+                        if (!(q - p > 100.0F * r) || this.server.isSingleplayer() && this.server.getUsername().equals(this.player.getName())) {
                             boolean bl = serverWorld.getCollisions(this.player, this.player.getShape().contract(0.0625)).isEmpty();
                             m = h - this.lastGoodX;
                             n = i - this.lastGoodY;
@@ -419,7 +429,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
 
                             this.player.move(m, n, o);
                             this.player.onGround = playerMoveC2SPacket.getOnGround();
-                            double r = n;
+                            double s = n;
                             m = h - this.player.x;
                             n = i - this.player.y;
                             if (n > -0.5 || n < 0.5) {
@@ -447,7 +457,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 }
                             }
 
-                            this.floating = r >= -0.03125;
+                            this.floating = s >= -0.03125;
                             this.floating = this.floating & (!this.server.isFlightEnabled() && !this.player.abilities.canFly);
                             this.floating = this.floating
                                 & (
