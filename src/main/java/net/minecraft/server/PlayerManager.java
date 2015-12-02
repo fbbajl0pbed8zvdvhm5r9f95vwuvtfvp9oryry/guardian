@@ -725,10 +725,6 @@ public abstract class PlayerManager {
         return null;
     }
 
-    public void sendPacket(double d, double e, double f, double g, int i, Packet<?> packet) {
-        this.sendPacket(null, d, e, f, g, i, packet);
-    }
-
     public void sendPacket(PlayerEntity playerEntity, double d, double e, double f, double g, int i, Packet<?> packet) {
         for (int j = 0; j < this.players.size(); j++) {
             ServerPlayerEntity serverPlayerEntity = this.players.get(j);

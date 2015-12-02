@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.nbt.NbtCompound;
@@ -100,53 +101,55 @@ public class MovingBlockEntity extends BlockEntity implements Tickable {
 
             for (int i = 0; i < list.size(); i++) {
                 Entity entity = list.get(i);
-                if (this.movedState.getBlock() == Blocks.SLIME) {
+                if (entity.getPistonMoveBehavior() != PistonMoveBehavior.IGNORE) {
+                    if (this.movedState.getBlock() == Blocks.SLIME) {
+                        switch (direction.getAxis()) {
+                            case X:
+                                entity.velocityX = direction.getOffsetX();
+                                break;
+                            case Y:
+                                entity.velocityY = direction.getOffsetY();
+                                break;
+                            case Z:
+                                entity.velocityZ = direction.getOffsetZ();
+                        }
+                    }
+
+                    double d = 0.0;
+                    double e = 0.0;
+                    double f = 0.0;
+                    Box box2 = entity.getShape();
                     switch (direction.getAxis()) {
                         case X:
-                            entity.velocityX = direction.getOffsetX();
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                d = box.maxX - box2.minX;
+                            } else {
+                                d = box2.maxX - box.minX;
+                            }
+
+                            d += 0.01;
                             break;
                         case Y:
-                            entity.velocityY = direction.getOffsetY();
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                e = box.maxY - box2.minY;
+                            } else {
+                                e = box2.maxY - box.minY;
+                            }
+
+                            e += 0.01;
                             break;
                         case Z:
-                            entity.velocityZ = direction.getOffsetZ();
+                            if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
+                                f = box.maxZ - box2.minZ;
+                            } else {
+                                f = box2.maxZ - box.minZ;
+                            }
+
+                            f += 0.01;
                     }
+
+                    entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
                 }
-
-                double d = 0.0;
-                double e = 0.0;
-                double f = 0.0;
-                Box box2 = entity.getShape();
-                switch (direction.getAxis()) {
-                    case X:
-                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
-                            d = box.maxX - box2.minX;
-                        } else {
-                            d = box2.maxX - box.minX;
-                        }
-
-                        d += 0.01;
-                        break;
-                    case Y:
-                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
-                            e = box.maxY - box2.minY;
-                        } else {
-                            e = box2.maxY - box.minY;
-                        }
-
-                        e += 0.01;
-                        break;
-                    case Z:
-                        if (direction.getAxisDirection() == Direction.AxisDirection.POSITIVE) {
-                            f = box.maxZ - box2.minZ;
-                        } else {
-                            f = box2.maxZ - box.minZ;
-                        }
-
-                        f += 0.01;
-                }
-
-                entity.move(d * direction.getOffsetX(), e * direction.getOffsetY(), f * direction.getOffsetZ());
             }
         }
     }

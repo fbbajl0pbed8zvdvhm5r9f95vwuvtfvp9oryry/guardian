@@ -452,6 +452,14 @@ public class GlStateManager {
         GL11.glCallList(i);
     }
 
+    public static void setProfile(GlStateManager.Profile profile) {
+        profile.apply();
+    }
+
+    public static void unsetProfile(GlStateManager.Profile profile) {
+        profile.clean();
+    }
+
     static {
         for (int i = 0; i < 8; i++) {
             LIGHT_STATES[i] = new GlStateManager.GlState(16384 + i);
@@ -611,6 +619,46 @@ public class GlStateManager {
 
         private PolygonOffset() {
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    public enum Profile {
+        PLAYER_SKIN {
+            @Override
+            public void apply() {
+                GlStateManager.enableBlend();
+                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            }
+
+            @Override
+            public void clean() {
+                GlStateManager.disableBlend();
+            }
+        },
+        TRANSPARENT_MODEL {
+            @Override
+            public void apply() {
+                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.15F);
+                GlStateManager.depthMask(false);
+                GlStateManager.enableBlend();
+                GlStateManager.blendFunc(770, 771);
+                GlStateManager.alphaFunc(516, 0.003921569F);
+            }
+
+            @Override
+            public void clean() {
+                GlStateManager.disableBlend();
+                GlStateManager.alphaFunc(516, 0.1F);
+                GlStateManager.depthMask(true);
+            }
+        };
+
+        Profile() {
+        }
+
+        public abstract void apply();
+
+        public abstract void clean();
     }
 
     @Environment(EnvType.CLIENT)

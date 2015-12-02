@@ -65,7 +65,7 @@ public class CobwebBlock extends Block {
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
     ) {
         if (!world.isClient && itemStack != null && itemStack.getItem() == Items.SHEARS) {
-            playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
+            playerEntity.incrementStat(Stats.blockMined(this));
             dropItem(world, blockPos, new ItemStack(Item.byBlock(this), 1));
         } else {
             super.afterMinedByPlayer(world, playerEntity, blockPos, blockState, blockEntity, itemStack);

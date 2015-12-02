@@ -110,12 +110,6 @@ public class AnvilBlock extends FallingBlock {
         return true;
     }
 
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.SOUTH);
-    }
-
     @Override
     public BlockState getStateFromMetadata(int i) {
         return this.defaultState().set(FACING, Direction.byIdHorizontal(i & 3)).set(DAMAGE, (i & 15) >> 2);

@@ -76,24 +76,18 @@ public enum DragonRespawnStage {
         public void tick(ServerWorld serverWorld, DragonFight dragonFight, List<EnderCrystalEntity> list, int i, BlockPos blockPos) {
             if (i >= 100) {
                 dragonFight.setRespawnStage(END);
+                dragonFight.resetCrystals();
 
-                for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(serverWorld)) {
-                    for (EnderCrystalEntity enderCrystalEntity : serverWorld.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox())) {
-                        enderCrystalEntity.setInvulnerable(false);
-                        enderCrystalEntity.setBeamTarget(null);
-                    }
-                }
-
-                for (EnderCrystalEntity enderCrystalEntity2 : list) {
-                    enderCrystalEntity2.setBeamTarget(null);
-                    serverWorld.explode(enderCrystalEntity2, enderCrystalEntity2.x, enderCrystalEntity2.y, enderCrystalEntity2.z, 6.0F, false);
-                    enderCrystalEntity2.remove();
+                for (EnderCrystalEntity enderCrystalEntity : list) {
+                    enderCrystalEntity.setBeamTarget(null);
+                    serverWorld.explode(enderCrystalEntity, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, 6.0F, false);
+                    enderCrystalEntity.remove();
                 }
             } else if (i >= 80) {
                 serverWorld.doEvent(3001, new BlockPos(0, 128, 0), 0);
             } else if (i == 0) {
-                for (EnderCrystalEntity enderCrystalEntity3 : list) {
-                    enderCrystalEntity3.setBeamTarget(new BlockPos(0, 128, 0));
+                for (EnderCrystalEntity enderCrystalEntity2 : list) {
+                    enderCrystalEntity2.setBeamTarget(new BlockPos(0, 128, 0));
                 }
             } else if (i < 5) {
                 serverWorld.doEvent(3001, new BlockPos(0, 128, 0), 0);

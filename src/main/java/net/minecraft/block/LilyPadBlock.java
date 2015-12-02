@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
 
 public class LilyPadBlock extends PlantBlock {
-    protected static final Box SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.0625, 1.0);
+    protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 1.0, 0.05859375, 0.9375);
 
     protected LilyPadBlock() {
         this.setCreativeModeTab(CreativeModeTab.DECORATIONS);

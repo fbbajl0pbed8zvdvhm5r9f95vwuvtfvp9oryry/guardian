@@ -89,6 +89,11 @@ public class HopperBlock extends BlockWithBlockEntity {
     }
 
     @Override
+    public boolean isFullBlock(BlockState blockState) {
+        return true;
+    }
+
+    @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         this.updateEnabled(world, blockPos, blockState);
     }

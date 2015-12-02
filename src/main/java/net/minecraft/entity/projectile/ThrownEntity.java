@@ -66,11 +66,16 @@ public abstract class ThrownEntity extends Entity implements Dispensable {
         return d < e * e;
     }
 
-    public void thrown(float f, float g, float h, float i, float j) {
+    public void thrown(Entity entity, float f, float g, float h, float i, float j) {
         float k = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         float l = -MathHelper.sin((f + h) * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         this.dispense(k, l, m, i, j);
+        this.velocityX = this.velocityX + entity.velocityX;
+        this.velocityZ = this.velocityZ + entity.velocityZ;
+        if (!entity.onGround) {
+            this.velocityY = this.velocityY + entity.velocityY;
+        }
     }
 
     @Override

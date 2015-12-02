@@ -949,8 +949,7 @@ public class GameRenderer implements ResourceReloadListener {
     }
 
     private void takeScreenshotForServerIcon() {
-        if (this.minecraft.worldRenderer.countRenderedChunks() > 10
-            && this.minecraft.worldRenderer.hasRenderedAllChunks()
+        if ((this.minecraft.worldRenderer.countRenderedChunks() > 10 || this.minecraft.worldRenderer.hasRenderedAllChunks())
             && !this.minecraft.getServer().hasIcon()) {
             BufferedImage bufferedImage = Screenshot.take(this.minecraft.width, this.minecraft.height, this.minecraft.getRenderTarget());
             int i = bufferedImage.getWidth();
@@ -1252,7 +1251,7 @@ public class GameRenderer implements ResourceReloadListener {
                 }
             }
 
-            if (j > 0 && this.random.nextInt(3) < this.weatherSoundAttempts++) {
+            if (j > 0 && this.random.nextInt(40) < this.weatherSoundAttempts++) {
                 this.weatherSoundAttempts = 0;
                 if (e > blockPos.getY() + 1 && world.getPrecipitationHeight(blockPos).getY() > MathHelper.floor(blockPos.getY())) {
                     this.minecraft.world.playSound(d, e, g, SoundEvents.WEATHER_RAIN_ABOVE, 0.1F, 0.5F, false);
@@ -1333,7 +1332,7 @@ public class GameRenderer implements ResourceReloadListener {
                                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                double z = ((double)(this.ticks + q * q * 3121 + q * 45238971 + p * p * 418711 + p * 13761 & 31) + f)
+                                double z = -((double)(this.ticks + q * q * 3121 + q * 45238971 + p * p * 418711 + p * 13761 & 31) + f)
                                     / 32.0
                                     * (3.0 + this.random.nextDouble());
                                 double ab = q + 0.5F - entity.x;
@@ -1344,22 +1343,22 @@ public class GameRenderer implements ResourceReloadListener {
                                 int eb = world.getLightColor(mutable, 0);
                                 int fb = eb >> 16 & 65535;
                                 int gb = eb & 65535;
-                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
+                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
                                     .texture(0.0, v * 0.25 + z)
                                     .color(1.0F, 1.0F, 1.0F, db)
                                     .texture(fb, gb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
+                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
                                     .texture(1.0, v * 0.25 + z)
                                     .color(1.0F, 1.0F, 1.0F, db)
                                     .texture(fb, gb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
+                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
                                     .texture(1.0, w * 0.25 + z)
                                     .color(1.0F, 1.0F, 1.0F, db)
                                     .texture(fb, gb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
+                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
                                     .texture(0.0, w * 0.25 + z)
                                     .color(1.0F, 1.0F, 1.0F, db)
                                     .texture(fb, gb)
@@ -1375,7 +1374,7 @@ public class GameRenderer implements ResourceReloadListener {
                                     bufferBuilder.begin(7, DefaultVertexFormat.PARTICLE);
                                 }
 
-                                double hb = ((this.ticks & 511) + f) / 512.0F;
+                                double hb = -((this.ticks & 511) + f) / 512.0F;
                                 double ib = this.random.nextDouble() + o * 0.01 * (float)this.random.nextGaussian();
                                 double jb = this.random.nextDouble() + o * (float)this.random.nextGaussian() * 0.001;
                                 double kb = q + 0.5F - entity.x;
@@ -1386,22 +1385,22 @@ public class GameRenderer implements ResourceReloadListener {
                                 int ob = (world.getLightColor(mutable, 0) * 3 + 15728880) / 4;
                                 int pb = ob >> 16 & 65535;
                                 int qb = ob & 65535;
-                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
+                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
                                     .texture(0.0 + ib, v * 0.25 + hb + jb)
                                     .color(1.0F, 1.0F, 1.0F, nb)
                                     .texture(pb, qb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
+                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
                                     .texture(1.0 + ib, v * 0.25 + hb + jb)
                                     .color(1.0F, 1.0F, 1.0F, nb)
                                     .texture(pb, qb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q + s + 0.5, w, p + t + 0.5)
+                                bufferBuilder.vertex(q + s + 0.5, v, p + t + 0.5)
                                     .texture(1.0 + ib, w * 0.25 + hb + jb)
                                     .color(1.0F, 1.0F, 1.0F, nb)
                                     .texture(pb, qb)
                                     .nextVertex();
-                                bufferBuilder.vertex(q - s + 0.5, w, p - t + 0.5)
+                                bufferBuilder.vertex(q - s + 0.5, v, p - t + 0.5)
                                     .texture(0.0 + ib, w * 0.25 + hb + jb)
                                     .color(1.0F, 1.0F, 1.0F, nb)
                                     .texture(pb, qb)

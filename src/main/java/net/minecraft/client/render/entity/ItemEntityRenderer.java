@@ -43,13 +43,6 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
             GlStateManager.rotatef(l, 0.0F, 1.0F, 0.0F);
         }
 
-        if (!bl) {
-            float m = -0.0F * (i - 1) * 0.5F;
-            float n = -0.0F * (i - 1) * 0.5F;
-            float o = -0.046875F * (i - 1) * 0.5F;
-            GlStateManager.translatef(m, n, o);
-        }
-
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         return i;
     }
@@ -71,7 +64,14 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
 
     public void render(ItemEntity itemEntity, double d, double e, double f, float g, float h) {
         ItemStack itemStack = itemEntity.getItem();
-        this.random.setSeed(187L);
+        int i;
+        if (itemStack != null && itemStack.getItem() != null) {
+            i = Item.getId(itemStack.getItem()) + itemStack.getMetadata();
+        } else {
+            i = 187;
+        }
+
+        this.random.setSeed(i);
         boolean bl = false;
         if (this.bindTexture(itemEntity)) {
             this.dispatcher.textureManager.get(this.getTextureLocation(itemEntity)).pushFilter(false, false);
@@ -84,16 +84,26 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
         GlStateManager.blendFuncSeparate(770, 771, 1, 0);
         GlStateManager.pushMatrix();
         BakedModel bakedModel = this.itemRenderer.getModel(itemStack, itemEntity.world, null);
-        int i = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
+        int k = this.applyItemBobbing(itemEntity, d, e, f, h, bakedModel);
+        float l = bakedModel.getTransformations().ground.scale.x;
+        float m = bakedModel.getTransformations().ground.scale.y;
+        float n = bakedModel.getTransformations().ground.scale.z;
+        boolean bl2 = bakedModel.isGui3d();
+        if (!bl2) {
+            float o = -0.0F * (k - 1) * 0.5F * l;
+            float p = -0.0F * (k - 1) * 0.5F * m;
+            float q = -0.09375F * (k - 1) * 0.5F * n;
+            GlStateManager.translatef(o, p, q);
+        }
 
-        for (int j = 0; j < i; j++) {
-            if (bakedModel.isGui3d()) {
+        for (int r = 0; r < k; r++) {
+            if (bl2) {
                 GlStateManager.pushMatrix();
-                if (j > 0) {
-                    float k = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float l = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    float m = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
-                    GlStateManager.translatef(k, l, m);
+                if (r > 0) {
+                    float s = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float t = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    float u = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F;
+                    GlStateManager.translatef(s, t, u);
                 }
 
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
@@ -101,13 +111,16 @@ public class ItemEntityRenderer extends EntityRenderer<ItemEntity> {
                 GlStateManager.popMatrix();
             } else {
                 GlStateManager.pushMatrix();
+                if (r > 0) {
+                    float v = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    float w = (this.random.nextFloat() * 2.0F - 1.0F) * 0.15F * 0.5F;
+                    GlStateManager.translatef(v, w, 0.0F);
+                }
+
                 bakedModel.getTransformations().apply(ModelTransformations.Type.GROUND);
                 this.itemRenderer.renderItem(itemStack, bakedModel);
                 GlStateManager.popMatrix();
-                float n = bakedModel.getTransformations().ground.scale.x;
-                float o = bakedModel.getTransformations().ground.scale.y;
-                float p = bakedModel.getTransformations().ground.scale.z;
-                GlStateManager.translatef(0.0F * n, 0.0F * o, 0.046875F * p);
+                GlStateManager.translatef(0.0F * l, 0.0F * m, 0.09375F * n);
             }
         }
 

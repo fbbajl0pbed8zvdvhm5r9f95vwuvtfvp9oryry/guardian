@@ -159,7 +159,7 @@ public abstract class AbstractLeavesBlock extends TranslucentBlock {
     @Environment(EnvType.CLIENT)
     @Override
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
-        if (world.isRaining(blockPos.up()) && !World.hasSolidTop(world, blockPos.down()) && random.nextInt(15) == 1) {
+        if (world.isRaining(blockPos.up()) && !world.getBlockState(blockPos.down()).isFullBlock() && random.nextInt(15) == 1) {
             double d = blockPos.getX() + random.nextFloat();
             double e = blockPos.getY() - 0.05;
             double f = blockPos.getZ() + random.nextFloat();

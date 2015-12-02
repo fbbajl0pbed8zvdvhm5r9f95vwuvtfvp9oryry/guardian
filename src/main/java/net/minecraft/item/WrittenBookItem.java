@@ -78,7 +78,7 @@ public class WrittenBookItem extends Item {
         }
 
         playerEntity.openEditBookScreen(itemStack, interactionHand);
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 
@@ -93,15 +93,15 @@ public class WrittenBookItem extends Item {
                     for (int i = 0; i < nbtList.size(); i++) {
                         String string = nbtList.getString(i);
 
-                        Text text;
+                        Text text2;
                         try {
-                            text = Text.Serializer.fromJsonLenient(string);
-                            text = TextUtils.updateForEntity(playerEntity, text, playerEntity);
+                            text2 = Text.Serializer.fromJsonLenient(string);
+                            text2 = TextUtils.updateForEntity(playerEntity, text2, playerEntity);
                         } catch (Exception exception) {
-                            text = new LiteralText(string);
+                            text2 = new LiteralText(string);
                         }
 
-                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text)));
+                        nbtList.setElement(i, new NbtString(Text.Serializer.toJson(text2)));
                     }
 
                     nbtCompound.put("pages", nbtList);

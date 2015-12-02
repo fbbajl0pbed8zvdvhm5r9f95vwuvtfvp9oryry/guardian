@@ -930,7 +930,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (super.addGlobalEntity(entity)) {
             this.server
                 .getPlayerManager()
-                .sendPacket(entity.x, entity.y, entity.z, 512.0, this.dimension.getType().getId(), new AddGlobalEntityS2CPacket(entity));
+                .sendPacket(null, entity.x, entity.y, entity.z, 512.0, this.dimension.getType().getId(), new AddGlobalEntityS2CPacket(entity));
             return true;
         } else {
             return false;
@@ -989,6 +989,7 @@ public class ServerWorld extends World implements BlockableEventLoop {
                     this.server
                         .getPlayerManager()
                         .sendPacket(
+                            null,
                             blockEvent.getPos().getX(),
                             blockEvent.getPos().getY(),
                             blockEvent.getPos().getZ(),

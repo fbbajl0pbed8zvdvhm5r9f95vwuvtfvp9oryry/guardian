@@ -112,5 +112,13 @@ public class ServerProperties {
     public void set(String string, Object object) {
         this.properties.setProperty(string, "" + object);
     }
+
+    public boolean has(String string) {
+        return this.properties.containsKey(string);
+    }
+
+    public void remove(String string) {
+        this.properties.remove(string);
+    }
 }
 

@@ -4,6 +4,7 @@ import java.util.Random;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.block.state.StateDefinition;
 import net.minecraft.block.state.property.IntegerProperty;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
@@ -75,6 +76,11 @@ public class FrostedIceBlock extends IceBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AGE);
+    }
+
+    @Override
+    public ItemStack getPickItem(World world, BlockPos blockPos, BlockState blockState) {
+        return null;
     }
 }
 

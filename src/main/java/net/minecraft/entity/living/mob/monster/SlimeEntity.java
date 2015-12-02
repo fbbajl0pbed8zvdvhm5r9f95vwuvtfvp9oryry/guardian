@@ -12,6 +12,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.IronGolemEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -389,6 +390,7 @@ public class SlimeEntity extends MobEntity implements Monster {
         public MovementControl(SlimeEntity slimeEntity) {
             super(slimeEntity);
             this.entity = slimeEntity;
+            this.yaw = 180.0F * slimeEntity.yaw / (float) Math.PI;
         }
 
         public void setDirection(float f, boolean bl) {
@@ -450,7 +452,8 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         @Override
         public boolean canStart() {
-            return this.entity.getAttackTarget() == null && (this.entity.onGround || this.entity.isInWater() || this.entity.isInLava());
+            return this.entity.getAttackTarget() == null
+                && (this.entity.onGround || this.entity.isInWater() || this.entity.isInLava() || this.entity.hasStatusEffect(StatusEffects.LEVITATION));
         }
 
         @Override

@@ -1,6 +1,5 @@
 package net.minecraft.entity.ai.goal;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
@@ -15,16 +14,11 @@ public class MeleeAttackGoal extends Goal {
     double speed;
     boolean pauseWhenMobIdle;
     Path path;
-    Class<? extends Entity> targetType;
     private int updateCountdownTicks;
     private double targetX;
     private double targetY;
     private double targetZ;
-
-    public MeleeAttackGoal(PathFinderMobEntity pathFinderMobEntity, Class<? extends Entity> class_, double d, boolean bl) {
-        this(pathFinderMobEntity, d, bl);
-        this.targetType = class_;
-    }
+    protected final int lastUpdate = 20;
 
     public MeleeAttackGoal(PathFinderMobEntity pathFinderMobEntity, double d, boolean bl) {
         this.entity = pathFinderMobEntity;
@@ -42,10 +36,6 @@ public class MeleeAttackGoal extends Goal {
         }
 
         if (!livingEntity.isAlive()) {
-            return false;
-        }
-
-        if (this.targetType != null && !this.targetType.isAssignableFrom(livingEntity.getClass())) {
             return false;
         }
 

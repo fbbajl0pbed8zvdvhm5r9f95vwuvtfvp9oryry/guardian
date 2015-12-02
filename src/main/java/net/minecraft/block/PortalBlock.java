@@ -56,7 +56,7 @@ public class PortalBlock extends TransparentBlock {
             int i = blockPos.getY();
             BlockPos blockPos2 = blockPos;
 
-            while (!World.hasSolidTop(world, blockPos2) && blockPos2.getY() > 0) {
+            while (!world.getBlockState(blockPos2).isFullBlock() && blockPos2.getY() > 0) {
                 blockPos2 = blockPos2.down();
             }
 
@@ -163,7 +163,7 @@ public class PortalBlock extends TransparentBlock {
 
     @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isRiding() && !entity.hasPassengers()) {
+        if (!entity.isRiding() && !entity.hasPassengers() && entity.canUsePortals()) {
             entity.onPortalCollision(blockPos);
         }
     }

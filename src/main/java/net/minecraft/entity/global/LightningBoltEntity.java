@@ -47,8 +47,8 @@ public class LightningBoltEntity extends GlobalEntity {
     public void tick() {
         super.tick();
         if (this.stage == 2) {
-            this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_THUNDER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
-            this.world.playSound(this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_IMPACT, 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
+            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_THUNDER, 10000.0F, 0.8F + this.random.nextFloat() * 0.2F);
+            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_LIGHTNING_IMPACT, 2.0F, 0.5F + this.random.nextFloat() * 0.2F);
         }
 
         this.stage--;

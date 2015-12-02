@@ -5,10 +5,6 @@ import net.minecraft.resource.Identifier;
 
 public class SoundEvents {
     public static final SoundEvent AMBIENT_CAVE;
-    public static final SoundEvent ENTITY_ARMORSTAND_PLACE;
-    public static final SoundEvent ENTITY_ARMORSTAND_FALL;
-    public static final SoundEvent ENTITY_ARMORSTAND_HIT;
-    public static final SoundEvent ENTITY_ARMORSTAND_BREAK;
     public static final SoundEvent BLOCK_ANVIL_BREAK;
     public static final SoundEvent BLOCK_ANVIL_DESTROY;
     public static final SoundEvent BLOCK_ANVIL_FALL;
@@ -17,9 +13,19 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_ANVIL_PLACE;
     public static final SoundEvent BLOCK_ANVIL_STEP;
     public static final SoundEvent BLOCK_ANVIL_USE;
+    public static final SoundEvent ENTITY_ARMORSTAND_BREAK;
+    public static final SoundEvent ENTITY_ARMORSTAND_FALL;
+    public static final SoundEvent ENTITY_ARMORSTAND_HIT;
+    public static final SoundEvent ENTITY_ARMORSTAND_PLACE;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_CHAIN;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_DIAMOND;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_GENERIC;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_GOLD;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_IRON;
+    public static final SoundEvent ITEM_ARMOR_EQUIP_LEATHER;
     public static final SoundEvent ENTITY_ARROW_HIT;
-    public static final SoundEvent ENTITY_ARROW_SHOOT;
     public static final SoundEvent ENTITY_ARROW_HIT_PLAYER;
+    public static final SoundEvent ENTITY_ARROW_SHOOT;
     public static final SoundEvent ENTITY_BAT_AMBIENT;
     public static final SoundEvent ENTITY_BAT_DEATH;
     public static final SoundEvent ENTITY_BAT_HURT;
@@ -31,7 +37,13 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_BLAZE_SHOOT;
     public static final SoundEvent ENTITY_BOBBER_SPLASH;
     public static final SoundEvent ENTITY_BOBBER_THROW;
+    public static final SoundEvent ITEM_BOTTLE_FILL;
+    public static final SoundEvent ITEM_BOTTLE_FILL_DRAGONBREATH;
     public static final SoundEvent BLOCK_BREWING_STAND_BREW;
+    public static final SoundEvent ITEM_BUCKET_EMPTY;
+    public static final SoundEvent ITEM_BUCKET_EMPTY_LAVA;
+    public static final SoundEvent ITEM_BUCKET_FILL;
+    public static final SoundEvent ITEM_BUCKET_FILL_LAVA;
     public static final SoundEvent ENTITY_CAT_AMBIENT;
     public static final SoundEvent ENTITY_CAT_DEATH;
     public static final SoundEvent ENTITY_CAT_HURT;
@@ -47,6 +59,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_CHICKEN_STEP;
     public static final SoundEvent BLOCK_CHORUS_FLOWER_DEATH;
     public static final SoundEvent BLOCK_CHORUS_FLOWER_GROW;
+    public static final SoundEvent ITEM_CHORUS_FRUIT_TELEPORT;
     public static final SoundEvent BLOCK_CLOTH_BREAK;
     public static final SoundEvent BLOCK_CLOTH_FALL;
     public static final SoundEvent BLOCK_CLOTH_HIT;
@@ -56,6 +69,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_COW_AMBIENT;
     public static final SoundEvent ENTITY_COW_DEATH;
     public static final SoundEvent ENTITY_COW_HURT;
+    public static final SoundEvent ENTITY_COW_MILK;
     public static final SoundEvent ENTITY_COW_STEP;
     public static final SoundEvent ENTITY_CREEPER_DEATH;
     public static final SoundEvent ENTITY_CREEPER_HURT;
@@ -115,6 +129,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_FIRE_AMBIENT;
     public static final SoundEvent BLOCK_FIRE_EXTINGUISH;
     public static final SoundEvent ITEM_FLINTANDSTEEL_USE;
+    public static final SoundEvent BLOCK_FURNACE_FIRE_CRACKLE;
     public static final SoundEvent ENTITY_GENERIC_BIG_FALL;
     public static final SoundEvent ENTITY_GENERIC_BURN;
     public static final SoundEvent ENTITY_GENERIC_DEATH;
@@ -154,6 +169,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_GUARDIAN_FLOP;
     public static final SoundEvent ENTITY_GUARDIAN_HURT;
     public static final SoundEvent ENTITY_GUARDIAN_HURT_LAND;
+    public static final SoundEvent ITEM_HOE_TILL;
     public static final SoundEvent ENTITY_HORSE_AMBIENT;
     public static final SoundEvent ENTITY_HORSE_ANGRY;
     public static final SoundEvent ENTITY_HORSE_ARMOR;
@@ -179,6 +195,11 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_IRONGOLEM_STEP;
     public static final SoundEvent BLOCK_IRON_DOOR_CLOSE;
     public static final SoundEvent BLOCK_IRON_DOOR_OPEN;
+    public static final SoundEvent ENTITY_ITEMFRAME_ADD_ITEM;
+    public static final SoundEvent ENTITY_ITEMFRAME_BREAK;
+    public static final SoundEvent ENTITY_ITEMFRAME_PLACE;
+    public static final SoundEvent ENTITY_ITEMFRAME_REMOVE_ITEM;
+    public static final SoundEvent ENTITY_ITEMFRAME_ROTATE_ITEM;
     public static final SoundEvent ENTITY_ITEM_BREAK;
     public static final SoundEvent ENTITY_ITEM_PICKUP;
     public static final SoundEvent BLOCK_LADDER_BREAK;
@@ -189,6 +210,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_LAVA_AMBIENT;
     public static final SoundEvent BLOCK_LAVA_EXTINGUISH;
     public static final SoundEvent BLOCK_LAVA_POP;
+    public static final SoundEvent ENTITY_LEASHKNOT_PLACE;
     public static final SoundEvent BLOCK_LEVER_CLICK;
     public static final SoundEvent ENTITY_LIGHTNING_IMPACT;
     public static final SoundEvent ENTITY_LIGHTNING_THUNDER;
@@ -222,6 +244,8 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_NOTE_HARP;
     public static final SoundEvent BLOCK_NOTE_HAT;
     public static final SoundEvent BLOCK_NOTE_SNARE;
+    public static final SoundEvent ENTITY_PAINTING_BREAK;
+    public static final SoundEvent ENTITY_PAINTING_PLACE;
     public static final SoundEvent ENTITY_PIG_AMBIENT;
     public static final SoundEvent ENTITY_PIG_DEATH;
     public static final SoundEvent ENTITY_PIG_HURT;
@@ -276,13 +300,14 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SHEEP_STEP;
     public static final SoundEvent ITEM_SHIELD_BLOCK;
     public static final SoundEvent ITEM_SHIELD_BREAK;
+    public static final SoundEvent ITEM_SHOVEL_FLATTEN;
     public static final SoundEvent ENTITY_SHULKER_AMBIENT;
     public static final SoundEvent ENTITY_SHULKER_BULLET_HIT;
     public static final SoundEvent ENTITY_SHULKER_BULLET_HURT;
     public static final SoundEvent ENTITY_SHULKER_CLOSE;
     public static final SoundEvent ENTITY_SHULKER_DEATH;
-    public static final SoundEvent ENTITY_SHULKER_HURT_CLOSED;
     public static final SoundEvent ENTITY_SHULKER_HURT;
+    public static final SoundEvent ENTITY_SHULKER_HURT_CLOSED;
     public static final SoundEvent ENTITY_SHULKER_OPEN;
     public static final SoundEvent ENTITY_SHULKER_SHOOT;
     public static final SoundEvent ENTITY_SHULKER_TELEPORT;
@@ -315,6 +340,9 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SMALL_SLIME_HURT;
     public static final SoundEvent ENTITY_SMALL_SLIME_SQUISH;
     public static final SoundEvent ENTITY_SNOWBALL_THROW;
+    public static final SoundEvent ENTITY_SNOWMAN_AMBIENT;
+    public static final SoundEvent ENTITY_SNOWMAN_DEATH;
+    public static final SoundEvent ENTITY_SNOWMAN_HURT;
     public static final SoundEvent ENTITY_SNOWMAN_SHOOT;
     public static final SoundEvent BLOCK_SNOW_BREAK;
     public static final SoundEvent BLOCK_SNOW_FALL;
@@ -327,6 +355,9 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_SPIDER_STEP;
     public static final SoundEvent ENTITY_SPLASH_POTION_BREAK;
     public static final SoundEvent ENTITY_SPLASH_POTION_THROW;
+    public static final SoundEvent ENTITY_SQUID_AMBIENT;
+    public static final SoundEvent ENTITY_SQUID_DEATH;
+    public static final SoundEvent ENTITY_SQUID_HURT;
     public static final SoundEvent BLOCK_STONE_BREAK;
     public static final SoundEvent BLOCK_STONE_BUTTON_CLICK_OFF;
     public static final SoundEvent BLOCK_STONE_BUTTON_CLICK_ON;
@@ -351,6 +382,7 @@ public class SoundEvents {
     public static final SoundEvent ENTITY_VILLAGER_NO;
     public static final SoundEvent ENTITY_VILLAGER_TRADING;
     public static final SoundEvent ENTITY_VILLAGER_YES;
+    public static final SoundEvent BLOCK_WATERLILY_PLACE;
     public static final SoundEvent BLOCK_WATER_AMBIENT;
     public static final SoundEvent WEATHER_RAIN;
     public static final SoundEvent WEATHER_RAIN_ABOVE;
@@ -417,10 +449,6 @@ public class SoundEvents {
         }
 
         AMBIENT_CAVE = getOrThrow("ambient.cave");
-        ENTITY_ARMORSTAND_PLACE = getOrThrow("entity.armorstand.place");
-        ENTITY_ARMORSTAND_FALL = getOrThrow("entity.armorstand.fall");
-        ENTITY_ARMORSTAND_HIT = getOrThrow("entity.armorstand.hit");
-        ENTITY_ARMORSTAND_BREAK = getOrThrow("entity.armorstand.break");
         BLOCK_ANVIL_BREAK = getOrThrow("block.anvil.break");
         BLOCK_ANVIL_DESTROY = getOrThrow("block.anvil.destroy");
         BLOCK_ANVIL_FALL = getOrThrow("block.anvil.fall");
@@ -429,9 +457,19 @@ public class SoundEvents {
         BLOCK_ANVIL_PLACE = getOrThrow("block.anvil.place");
         BLOCK_ANVIL_STEP = getOrThrow("block.anvil.step");
         BLOCK_ANVIL_USE = getOrThrow("block.anvil.use");
+        ENTITY_ARMORSTAND_BREAK = getOrThrow("entity.armorstand.break");
+        ENTITY_ARMORSTAND_FALL = getOrThrow("entity.armorstand.fall");
+        ENTITY_ARMORSTAND_HIT = getOrThrow("entity.armorstand.hit");
+        ENTITY_ARMORSTAND_PLACE = getOrThrow("entity.armorstand.place");
+        ITEM_ARMOR_EQUIP_CHAIN = getOrThrow("item.armor.equip_chain");
+        ITEM_ARMOR_EQUIP_DIAMOND = getOrThrow("item.armor.equip_diamond");
+        ITEM_ARMOR_EQUIP_GENERIC = getOrThrow("item.armor.equip_generic");
+        ITEM_ARMOR_EQUIP_GOLD = getOrThrow("item.armor.equip_gold");
+        ITEM_ARMOR_EQUIP_IRON = getOrThrow("item.armor.equip_iron");
+        ITEM_ARMOR_EQUIP_LEATHER = getOrThrow("item.armor.equip_leather");
         ENTITY_ARROW_HIT = getOrThrow("entity.arrow.hit");
+        ENTITY_ARROW_HIT_PLAYER = getOrThrow("entity.arrow.hit_player");
         ENTITY_ARROW_SHOOT = getOrThrow("entity.arrow.shoot");
-        ENTITY_ARROW_HIT_PLAYER = getOrThrow("entity.arrow.successful_hit");
         ENTITY_BAT_AMBIENT = getOrThrow("entity.bat.ambient");
         ENTITY_BAT_DEATH = getOrThrow("entity.bat.death");
         ENTITY_BAT_HURT = getOrThrow("entity.bat.hurt");
@@ -443,7 +481,13 @@ public class SoundEvents {
         ENTITY_BLAZE_SHOOT = getOrThrow("entity.blaze.shoot");
         ENTITY_BOBBER_SPLASH = getOrThrow("entity.bobber.splash");
         ENTITY_BOBBER_THROW = getOrThrow("entity.bobber.throw");
+        ITEM_BOTTLE_FILL = getOrThrow("item.bottle.fill");
+        ITEM_BOTTLE_FILL_DRAGONBREATH = getOrThrow("item.bottle.fill_dragonbreath");
         BLOCK_BREWING_STAND_BREW = getOrThrow("block.brewing_stand.brew");
+        ITEM_BUCKET_EMPTY = getOrThrow("item.bucket.empty");
+        ITEM_BUCKET_EMPTY_LAVA = getOrThrow("item.bucket.empty_lava");
+        ITEM_BUCKET_FILL = getOrThrow("item.bucket.fill");
+        ITEM_BUCKET_FILL_LAVA = getOrThrow("item.bucket.fill_lava");
         ENTITY_CAT_AMBIENT = getOrThrow("entity.cat.ambient");
         ENTITY_CAT_DEATH = getOrThrow("entity.cat.death");
         ENTITY_CAT_HURT = getOrThrow("entity.cat.hurt");
@@ -459,6 +503,7 @@ public class SoundEvents {
         ENTITY_CHICKEN_STEP = getOrThrow("entity.chicken.step");
         BLOCK_CHORUS_FLOWER_DEATH = getOrThrow("block.chorus_flower.death");
         BLOCK_CHORUS_FLOWER_GROW = getOrThrow("block.chorus_flower.grow");
+        ITEM_CHORUS_FRUIT_TELEPORT = getOrThrow("item.chorus_fruit.teleport");
         BLOCK_CLOTH_BREAK = getOrThrow("block.cloth.break");
         BLOCK_CLOTH_FALL = getOrThrow("block.cloth.fall");
         BLOCK_CLOTH_HIT = getOrThrow("block.cloth.hit");
@@ -468,6 +513,7 @@ public class SoundEvents {
         ENTITY_COW_AMBIENT = getOrThrow("entity.cow.ambient");
         ENTITY_COW_DEATH = getOrThrow("entity.cow.death");
         ENTITY_COW_HURT = getOrThrow("entity.cow.hurt");
+        ENTITY_COW_MILK = getOrThrow("entity.cow.milk");
         ENTITY_COW_STEP = getOrThrow("entity.cow.step");
         ENTITY_CREEPER_DEATH = getOrThrow("entity.creeper.death");
         ENTITY_CREEPER_HURT = getOrThrow("entity.creeper.hurt");
@@ -527,6 +573,7 @@ public class SoundEvents {
         BLOCK_FIRE_AMBIENT = getOrThrow("block.fire.ambient");
         BLOCK_FIRE_EXTINGUISH = getOrThrow("block.fire.extinguish");
         ITEM_FLINTANDSTEEL_USE = getOrThrow("item.flintandsteel.use");
+        BLOCK_FURNACE_FIRE_CRACKLE = getOrThrow("block.furnace.fire_crackle");
         ENTITY_GENERIC_BIG_FALL = getOrThrow("entity.generic.big_fall");
         ENTITY_GENERIC_BURN = getOrThrow("entity.generic.burn");
         ENTITY_GENERIC_DEATH = getOrThrow("entity.generic.death");
@@ -566,6 +613,7 @@ public class SoundEvents {
         ENTITY_GUARDIAN_FLOP = getOrThrow("entity.guardian.flop");
         ENTITY_GUARDIAN_HURT = getOrThrow("entity.guardian.hurt");
         ENTITY_GUARDIAN_HURT_LAND = getOrThrow("entity.guardian.hurt_land");
+        ITEM_HOE_TILL = getOrThrow("item.hoe.till");
         ENTITY_HORSE_AMBIENT = getOrThrow("entity.horse.ambient");
         ENTITY_HORSE_ANGRY = getOrThrow("entity.horse.angry");
         ENTITY_HORSE_ARMOR = getOrThrow("entity.horse.armor");
@@ -591,6 +639,11 @@ public class SoundEvents {
         ENTITY_IRONGOLEM_STEP = getOrThrow("entity.irongolem.step");
         BLOCK_IRON_DOOR_CLOSE = getOrThrow("block.iron_door.close");
         BLOCK_IRON_DOOR_OPEN = getOrThrow("block.iron_door.open");
+        ENTITY_ITEMFRAME_ADD_ITEM = getOrThrow("entity.itemframe.add_item");
+        ENTITY_ITEMFRAME_BREAK = getOrThrow("entity.itemframe.break");
+        ENTITY_ITEMFRAME_PLACE = getOrThrow("entity.itemframe.place");
+        ENTITY_ITEMFRAME_REMOVE_ITEM = getOrThrow("entity.itemframe.remove_item");
+        ENTITY_ITEMFRAME_ROTATE_ITEM = getOrThrow("entity.itemframe.rotate_item");
         ENTITY_ITEM_BREAK = getOrThrow("entity.item.break");
         ENTITY_ITEM_PICKUP = getOrThrow("entity.item.pickup");
         BLOCK_LADDER_BREAK = getOrThrow("block.ladder.break");
@@ -601,6 +654,7 @@ public class SoundEvents {
         BLOCK_LAVA_AMBIENT = getOrThrow("block.lava.ambient");
         BLOCK_LAVA_EXTINGUISH = getOrThrow("block.lava.extinguish");
         BLOCK_LAVA_POP = getOrThrow("block.lava.pop");
+        ENTITY_LEASHKNOT_PLACE = getOrThrow("entity.leashknot.place");
         BLOCK_LEVER_CLICK = getOrThrow("block.lever.click");
         ENTITY_LIGHTNING_IMPACT = getOrThrow("entity.lightning.impact");
         ENTITY_LIGHTNING_THUNDER = getOrThrow("entity.lightning.thunder");
@@ -634,6 +688,8 @@ public class SoundEvents {
         BLOCK_NOTE_HARP = getOrThrow("block.note.harp");
         BLOCK_NOTE_HAT = getOrThrow("block.note.hat");
         BLOCK_NOTE_SNARE = getOrThrow("block.note.snare");
+        ENTITY_PAINTING_BREAK = getOrThrow("entity.painting.break");
+        ENTITY_PAINTING_PLACE = getOrThrow("entity.painting.place");
         ENTITY_PIG_AMBIENT = getOrThrow("entity.pig.ambient");
         ENTITY_PIG_DEATH = getOrThrow("entity.pig.death");
         ENTITY_PIG_HURT = getOrThrow("entity.pig.hurt");
@@ -688,13 +744,14 @@ public class SoundEvents {
         ENTITY_SHEEP_STEP = getOrThrow("entity.sheep.step");
         ITEM_SHIELD_BLOCK = getOrThrow("entity.shield.block");
         ITEM_SHIELD_BREAK = getOrThrow("entity.shield.break");
+        ITEM_SHOVEL_FLATTEN = getOrThrow("item.shovel.flatten");
         ENTITY_SHULKER_AMBIENT = getOrThrow("entity.shulker.ambient");
         ENTITY_SHULKER_BULLET_HIT = getOrThrow("entity.shulker_bullet.hit");
         ENTITY_SHULKER_BULLET_HURT = getOrThrow("entity.shulker_bullet.hurt");
         ENTITY_SHULKER_CLOSE = getOrThrow("entity.shulker.close");
         ENTITY_SHULKER_DEATH = getOrThrow("entity.shulker.death");
-        ENTITY_SHULKER_HURT_CLOSED = getOrThrow("entity.shulker.hurt_closed");
         ENTITY_SHULKER_HURT = getOrThrow("entity.shulker.hurt");
+        ENTITY_SHULKER_HURT_CLOSED = getOrThrow("entity.shulker.hurt_closed");
         ENTITY_SHULKER_OPEN = getOrThrow("entity.shulker.open");
         ENTITY_SHULKER_SHOOT = getOrThrow("entity.shulker.shoot");
         ENTITY_SHULKER_TELEPORT = getOrThrow("entity.shulker.teleport");
@@ -727,6 +784,9 @@ public class SoundEvents {
         ENTITY_SMALL_SLIME_HURT = getOrThrow("entity.small_slime.hurt");
         ENTITY_SMALL_SLIME_SQUISH = getOrThrow("entity.small_slime.squish");
         ENTITY_SNOWBALL_THROW = getOrThrow("entity.snowball.throw");
+        ENTITY_SNOWMAN_AMBIENT = getOrThrow("entity.snowman.ambient");
+        ENTITY_SNOWMAN_DEATH = getOrThrow("entity.snowman.death");
+        ENTITY_SNOWMAN_HURT = getOrThrow("entity.snowman.hurt");
         ENTITY_SNOWMAN_SHOOT = getOrThrow("entity.snowman.shoot");
         BLOCK_SNOW_BREAK = getOrThrow("block.snow.break");
         BLOCK_SNOW_FALL = getOrThrow("block.snow.fall");
@@ -739,6 +799,9 @@ public class SoundEvents {
         ENTITY_SPIDER_STEP = getOrThrow("entity.spider.step");
         ENTITY_SPLASH_POTION_BREAK = getOrThrow("entity.splash_potion.break");
         ENTITY_SPLASH_POTION_THROW = getOrThrow("entity.splash_potion.throw");
+        ENTITY_SQUID_AMBIENT = getOrThrow("entity.squid.ambient");
+        ENTITY_SQUID_DEATH = getOrThrow("entity.squid.death");
+        ENTITY_SQUID_HURT = getOrThrow("entity.squid.hurt");
         BLOCK_STONE_BREAK = getOrThrow("block.stone.break");
         BLOCK_STONE_BUTTON_CLICK_OFF = getOrThrow("block.stone_button.click_off");
         BLOCK_STONE_BUTTON_CLICK_ON = getOrThrow("block.stone_button.click_on");
@@ -763,6 +826,7 @@ public class SoundEvents {
         ENTITY_VILLAGER_NO = getOrThrow("entity.villager.no");
         ENTITY_VILLAGER_TRADING = getOrThrow("entity.villager.trading");
         ENTITY_VILLAGER_YES = getOrThrow("entity.villager.yes");
+        BLOCK_WATERLILY_PLACE = getOrThrow("block.waterlily.place");
         BLOCK_WATER_AMBIENT = getOrThrow("block.water.ambient");
         WEATHER_RAIN = getOrThrow("weather.rain");
         WEATHER_RAIN_ABOVE = getOrThrow("weather.rain.above");

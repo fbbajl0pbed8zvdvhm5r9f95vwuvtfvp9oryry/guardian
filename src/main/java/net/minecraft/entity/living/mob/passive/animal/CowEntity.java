@@ -80,6 +80,7 @@ public class CowEntity extends AnimalEntity {
     @Override
     public boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.BUCKET && !playerEntity.abilities.creativeMode && !this.isBaby()) {
+            playerEntity.playSound(SoundEvents.ENTITY_COW_MILK, 1.0F, 1.0F);
             if (--itemStack.size == 0) {
                 playerEntity.setItemInHand(interactionHand, new ItemStack(Items.MILK_BUCKET));
             } else if (!playerEntity.inventory.addItem(new ItemStack(Items.MILK_BUCKET))) {

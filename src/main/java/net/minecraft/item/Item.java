@@ -99,10 +99,6 @@ public class Item {
     private Item recipeRemainder;
     private String key;
 
-    public static int m_73541582(Item item) {
-        return item == null ? 0 : REGISTRY.getId(item);
-    }
-
     public static int getId(Item item) {
         return item == null ? 0 : REGISTRY.getId(item);
     }
@@ -483,7 +479,6 @@ public class Item {
         register(Blocks.CRAFTING_TABLE);
         register(Blocks.FARMLAND);
         register(Blocks.FURNACE);
-        register(Blocks.LIT_FURNACE);
         register(Blocks.LADDER);
         register(Blocks.RAIL);
         register(Blocks.STONE_STAIRS);

@@ -25,7 +25,12 @@ public class TextureUtil {
     private static final IntBuffer BUFFER = MemoryTracker.createIntBuffer(4194304);
     public static final DynamicTexture MISSING_TEXTURE = new DynamicTexture(16, 16);
     public static final int[] MISSING_DATA = MISSING_TEXTURE.getPixels();
+    private static final float[] f_86245785;
     private static final int[] MIPMAP_BUFFER;
+
+    private static float m_24609868(int i) {
+        return f_86245785[i & 0xFF];
+    }
 
     public static int genTextures() {
         return GlStateManager.genTextures();
@@ -102,10 +107,10 @@ public class TextureUtil {
 
         for (int r = 0; r < 4; r++) {
             if (MIPMAP_BUFFER[r] >> 24 != 0) {
-                f += (float)Math.pow((MIPMAP_BUFFER[r] >> 24 & 0xFF) / 255.0F, 2.2);
-                g += (float)Math.pow((MIPMAP_BUFFER[r] >> 16 & 0xFF) / 255.0F, 2.2);
-                h += (float)Math.pow((MIPMAP_BUFFER[r] >> 8 & 0xFF) / 255.0F, 2.2);
-                q += (float)Math.pow((MIPMAP_BUFFER[r] >> 0 & 0xFF) / 255.0F, 2.2);
+                f += m_24609868(MIPMAP_BUFFER[r] >> 24);
+                g += m_24609868(MIPMAP_BUFFER[r] >> 16);
+                h += m_24609868(MIPMAP_BUFFER[r] >> 8);
+                q += m_24609868(MIPMAP_BUFFER[r] >> 0);
             }
         }
 
@@ -125,11 +130,11 @@ public class TextureUtil {
     }
 
     private static int blendPixelComponents(int i, int j, int k, int l, int m) {
-        float f = (float)Math.pow((i >> m & 0xFF) / 255.0F, 2.2);
-        float g = (float)Math.pow((j >> m & 0xFF) / 255.0F, 2.2);
-        float h = (float)Math.pow((k >> m & 0xFF) / 255.0F, 2.2);
-        float n = (float)Math.pow((l >> m & 0xFF) / 255.0F, 2.2);
-        float o = (float)Math.pow((f + g + h + n) * 0.25, 0.45454545454545453);
+        float f = m_24609868(i >> m);
+        float g = m_24609868(j >> m);
+        float h = m_24609868(k >> m);
+        float n = m_24609868(l >> m);
+        float o = (float)((float)Math.pow((f + g + h + n) * 0.25, 0.45454545454545453));
         return (int)(o * 255.0);
     }
 
@@ -316,6 +321,12 @@ public class TextureUtil {
         }
 
         MISSING_TEXTURE.upload();
+        f_86245785 = new float[256];
+
+        for (int m = 0; m < f_86245785.length; m++) {
+            f_86245785[m] = (float)Math.pow(m / 255.0F, 2.2);
+        }
+
         MIPMAP_BUFFER = new int[4];
     }
 }

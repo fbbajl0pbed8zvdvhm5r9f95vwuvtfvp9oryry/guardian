@@ -2,7 +2,6 @@ package net.minecraft.entity.living.mob.monster;
 
 import java.util.Random;
 import net.minecraft.block.Block;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.MobType;
 import net.minecraft.entity.ai.goal.ActiveTargetGoal;
@@ -46,8 +45,7 @@ public class SpiderEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(3, new PounceAtTargetGoal(this, 0.4F));
-        this.goalSelector.addGoal(4, new SpiderEntity.SpiderAttackGoal(this, PlayerEntity.class));
-        this.goalSelector.addGoal(4, new SpiderEntity.SpiderAttackGoal(this, IronGolemEntity.class));
+        this.goalSelector.addGoal(4, new SpiderEntity.SpiderAttackGoal(this));
         this.goalSelector.addGoal(5, new WanderAroundGoal(this, 0.8));
         this.goalSelector.addGoal(6, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
         this.goalSelector.addGoal(6, new LookAroundGoal(this));
@@ -197,8 +195,8 @@ public class SpiderEntity extends MonsterEntity {
     }
 
     static class SpiderAttackGoal extends MeleeAttackGoal {
-        public SpiderAttackGoal(SpiderEntity spiderEntity, Class<? extends Entity> class_) {
-            super(spiderEntity, class_, 1.0, true);
+        public SpiderAttackGoal(SpiderEntity spiderEntity) {
+            super(spiderEntity, 1.0, true);
         }
 
         @Override

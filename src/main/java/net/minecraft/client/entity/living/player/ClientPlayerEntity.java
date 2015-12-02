@@ -36,6 +36,12 @@ public abstract class ClientPlayerEntity extends PlayerEntity {
         return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.SPECTATOR;
     }
 
+    @Override
+    public boolean isCreative() {
+        PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
+        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.CREATIVE;
+    }
+
     public boolean hasInfo() {
         return this.getInfo() != null;
     }

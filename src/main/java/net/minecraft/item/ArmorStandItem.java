@@ -66,7 +66,7 @@ public class ArmorStandItem extends Item {
             this.pickRotation(armorStandEntity, world.random);
             SpawnEggItem.updateEntityNbt(world, playerEntity, itemStack, armorStandEntity);
             world.addEntity(armorStandEntity);
-            world.playSound(armorStandEntity, SoundEvents.ENTITY_ARMORSTAND_PLACE, 0.75F, 0.8F);
+            world.playSound(null, armorStandEntity.x, armorStandEntity.y, armorStandEntity.z, SoundEvents.ENTITY_ARMORSTAND_PLACE, 0.75F, 0.8F);
         }
 
         itemStack.size--;

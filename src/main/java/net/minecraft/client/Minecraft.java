@@ -58,6 +58,7 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.SleepingChatScreen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SurvivalInventoryScreen;
+import net.minecraft.client.gui.screen.multiplayer.MultiplayerScreen;
 import net.minecraft.client.gui.screen.options.ControlsOptionsScreen;
 import net.minecraft.client.main.RunArgs;
 import net.minecraft.client.network.handler.ClientLoginNetworkHandler;
@@ -493,7 +494,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w47c");
+        Display.setTitle("Minecraft 15w49a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -763,7 +764,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             screen = new DeathScreen(null);
         }
 
-        if (screen instanceof TitleScreen) {
+        if (screen instanceof TitleScreen || screen instanceof MultiplayerScreen) {
             this.options.debugEnabled = false;
             this.gui.getChat().clear();
         }
@@ -1590,7 +1591,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             if (i == 49) {
                 if (!this.player.canUseCommand(2, "")) {
                     this.addDebugChatMessage("Unable to switch gamemode, no permission");
-                } else if (this.player.m_48408566()) {
+                } else if (this.player.isCreative()) {
                     this.player.sendChat("/gamemode spectator");
                 } else if (this.player.isSpectator()) {
                     this.player.sendChat("/gamemode creative");
@@ -1827,7 +1828,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(89, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(90, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2330,7 +2331,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GL11.glGetError();
         snooper.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(34930));
         GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(35071));
+        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GL11.glGetInteger(35071));
         GL11.glGetError();
         snooper.putFixed("gl_max_texture_size", getMaxTextureSize());
     }
@@ -2544,7 +2545,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w47c");
+        map.put("X-Minecraft-Version", "15w49a");
         return map;
     }
 

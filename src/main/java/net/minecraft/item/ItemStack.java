@@ -111,7 +111,7 @@ public final class ItemStack {
     ) {
         InteractionResult interactionResult = this.getItem().useOn(this, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         if (interactionResult == InteractionResult.SUCCESS) {
-            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
+            playerEntity.incrementStat(Stats.itemUsed(this.item));
         }
 
         return interactionResult;
@@ -233,7 +233,7 @@ public final class ItemStack {
                     this.size--;
                     if (livingEntity instanceof PlayerEntity) {
                         PlayerEntity playerEntity = (PlayerEntity)livingEntity;
-                        playerEntity.incrementStat(Stats.itemBroken(Item.getId(this.item)));
+                        playerEntity.incrementStat(Stats.itemBroken(this.item));
                     }
 
                     if (this.size < 0) {
@@ -249,14 +249,14 @@ public final class ItemStack {
     public void attack(LivingEntity livingEntity, PlayerEntity playerEntity) {
         boolean bl = this.item.attack(this, livingEntity, playerEntity);
         if (bl) {
-            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
+            playerEntity.incrementStat(Stats.itemUsed(this.item));
         }
     }
 
     public void mineBlock(World world, BlockState blockState, BlockPos blockPos, PlayerEntity playerEntity) {
         boolean bl = this.item.mineBlock(this, world, blockState, blockPos, playerEntity);
         if (bl) {
-            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this.item)));
+            playerEntity.incrementStat(Stats.itemUsed(this.item));
         }
     }
 
@@ -355,7 +355,7 @@ public final class ItemStack {
     }
 
     public void onResult(World world, PlayerEntity playerEntity, int i) {
-        playerEntity.incrementStat(Stats.itemCrafted(Item.getId(this.item)), i);
+        playerEntity.incrementStat(Stats.itemCrafted(this.item), i);
         this.item.onResult(this, world, playerEntity);
     }
 
@@ -501,7 +501,7 @@ public final class ItemStack {
                 NbtCompound nbtCompound = this.nbt.getCompound("display");
                 if (nbtCompound.contains("color", 3)) {
                     if (bl) {
-                        list.add("Color: #" + Integer.toHexString(nbtCompound.getInt("color")).toUpperCase());
+                        list.add("Color: #" + String.format("%06X", nbtCompound.getInt("color")));
                     } else {
                         list.add(Formatting.ITALIC + I18n.translate("item.dyed"));
                     }

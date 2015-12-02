@@ -17,6 +17,8 @@ import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.IBlockSource;
@@ -204,22 +206,24 @@ public class ArmorItem extends Item {
     }
 
     public enum Tier {
-        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15),
-        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12),
-        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9),
-        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25),
-        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10);
+        CLOTH("leather", 5, new int[]{1, 2, 3, 1}, 15, SoundEvents.ITEM_ARMOR_EQUIP_LEATHER),
+        CHAIN("chainmail", 15, new int[]{1, 4, 5, 2}, 12, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN),
+        IRON("iron", 15, new int[]{2, 5, 6, 2}, 9, SoundEvents.ITEM_ARMOR_EQUIP_IRON),
+        GOLD("gold", 7, new int[]{1, 3, 5, 2}, 25, SoundEvents.ITEM_ARMOR_EQUIP_GOLD),
+        DIAMOND("diamond", 33, new int[]{3, 6, 8, 3}, 10, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND);
 
         private final String key;
         private final int durability;
         private final int[] protection;
         private final int enchantability;
+        private final SoundEvent equipSound;
 
-        Tier(String string, int i, int[] is, int j) {
+        Tier(String string, int i, int[] is, int j, SoundEvent soundEvent) {
             this.key = string;
             this.durability = i;
             this.protection = is;
             this.enchantability = j;
+            this.equipSound = soundEvent;
         }
 
         public int getDurability(EquipmentSlot equipmentSlot) {
@@ -232,6 +236,10 @@ public class ArmorItem extends Item {
 
         public int getEnchantability() {
             return this.enchantability;
+        }
+
+        public SoundEvent getEquipSound() {
+            return this.equipSound;
         }
 
         public Item getRepairIngredient() {

@@ -28,7 +28,7 @@ public class ItemCooldownS2CPacket implements Packet<ClientPlayPacketHandler> {
 
     @Override
     public void write(PacketByteBuf packetByteBuf) throws IOException {
-        packetByteBuf.writeVarInt(Item.m_73541582(this.item));
+        packetByteBuf.writeVarInt(Item.getId(this.item));
         packetByteBuf.writeVarInt(this.cooldown);
     }
 

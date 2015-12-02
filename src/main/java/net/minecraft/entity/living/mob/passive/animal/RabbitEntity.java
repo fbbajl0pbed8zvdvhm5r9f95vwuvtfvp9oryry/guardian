@@ -416,7 +416,7 @@ public class RabbitEntity extends AnimalEntity {
 
     static class EvilAttackGoal extends MeleeAttackGoal {
         public EvilAttackGoal(RabbitEntity rabbitEntity) {
-            super(rabbitEntity, LivingEntity.class, 1.4, true);
+            super(rabbitEntity, 1.4, true);
         }
 
         @Override

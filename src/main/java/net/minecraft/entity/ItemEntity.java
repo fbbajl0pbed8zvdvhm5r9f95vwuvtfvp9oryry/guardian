@@ -305,7 +305,10 @@ public class ItemEntity extends Entity {
                 if (!this.isSilent()) {
                     this.world
                         .playSound(
-                            (Entity)playerEntity,
+                            null,
+                            playerEntity.x,
+                            playerEntity.y,
+                            playerEntity.z,
                             SoundEvents.ENTITY_ITEM_PICKUP,
                             0.2F,
                             ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F
@@ -317,7 +320,7 @@ public class ItemEntity extends Entity {
                     this.remove();
                 }
 
-                playerEntity.incrementStat(Stats.itemPickedUp(Item.getId(itemStack.getItem())), i);
+                playerEntity.incrementStat(Stats.itemPickedUp(itemStack.getItem()), i);
             }
         }
     }

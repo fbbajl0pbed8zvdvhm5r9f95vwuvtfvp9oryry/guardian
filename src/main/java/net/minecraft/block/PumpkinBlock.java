@@ -111,7 +111,7 @@ public class PumpkinBlock extends HorizontalFacingBlock {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return world.getBlockState(blockPos).getBlock().material.isReplaceable() && World.hasSolidTop(world, blockPos.down());
+        return world.getBlockState(blockPos).getBlock().material.isReplaceable() && world.getBlockState(blockPos.down()).isFullBlock();
     }
 
     @Override

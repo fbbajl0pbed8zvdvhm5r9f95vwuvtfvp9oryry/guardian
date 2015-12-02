@@ -47,7 +47,7 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
     private int blockData;
     protected boolean inGround;
     protected int inGroundTicks;
-    public AbstractArrowEntity.Pickup pickup;
+    public AbstractArrowEntity.Pickup pickup = AbstractArrowEntity.Pickup.DISALLOWED;
     public int shake;
     public Entity shooter;
     private int inBlockTicks;
@@ -90,11 +90,18 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
         this.syncedData.register(PROJECTILE_FLAGS, (byte)0);
     }
 
-    public void shoot(float f, float g, float h, float i, float j) {
+    public void shoot(Entity entity, float f, float g, float h, float i, float j) {
         float k = -MathHelper.sin(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         float l = -MathHelper.sin(f * (float) (Math.PI / 180.0));
         float m = MathHelper.cos(g * (float) (Math.PI / 180.0)) * MathHelper.cos(f * (float) (Math.PI / 180.0));
         this.dispense(k, l, m, i, j);
+        this.velocityX = this.velocityX + entity.velocityX;
+        this.velocityZ = this.velocityZ + entity.velocityZ;
+        if (!entity.onGround) {
+            this.velocityY = this.velocityY + entity.velocityY;
+        }
+
+        System.out.println("added speed " + entity.velocityX + ", " + entity.velocityY + ", " + entity.velocityZ);
     }
 
     @Override
@@ -342,6 +349,13 @@ public abstract class AbstractArrowEntity extends Entity implements Dispensable 
                 this.yaw += 180.0F;
                 this.lastYaw += 180.0F;
                 this.inAirTicks = 0;
+                if (!this.world.isClient && this.velocityX * this.velocityX + this.velocityY * this.velocityY + this.velocityZ * this.velocityZ < 0.001F) {
+                    if (this.pickup == AbstractArrowEntity.Pickup.ALLOWED) {
+                        this.dropItem(this.asItemStack(), 0.1F);
+                    }
+
+                    this.remove();
+                }
             }
         } else {
             BlockPos blockPos = hitResult.getPos();

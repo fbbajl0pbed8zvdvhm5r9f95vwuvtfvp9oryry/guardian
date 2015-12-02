@@ -50,7 +50,7 @@ public class CarrotOnAStickItem extends Item {
             }
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);
     }
 }

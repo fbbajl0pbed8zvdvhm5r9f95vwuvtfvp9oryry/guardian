@@ -16,7 +16,16 @@ import net.minecraft.world.WorldView;
 
 public class WheatBlock extends PlantBlock implements Fertilizable {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 7);
-    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
+    private static final Box[] SHAPES = new Box[]{
+        new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.625, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.75, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 1.0, 1.0)
+    };
 
     protected WheatBlock() {
         this.setDefaultState(this.stateDefinition.any().set(this.getAgeProperty(), 0));
@@ -29,7 +38,7 @@ public class WheatBlock extends PlantBlock implements Fertilizable {
 
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return SHAPES;
+        return SHAPES[blockState.get(this.getAgeProperty())];
     }
 
     @Override

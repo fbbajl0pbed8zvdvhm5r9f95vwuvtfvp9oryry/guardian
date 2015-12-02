@@ -415,10 +415,10 @@ public class MathHelper {
                 throw new RuntimeException("Something went wrong when converting from HSV to RGB. Input was " + f + ", " + g + ", " + h);
         }
 
-        int q = clamp((int)(n * 255.0F), 0, 255);
-        int r = clamp((int)(o * 255.0F), 0, 255);
-        int s = clamp((int)(p * 255.0F), 0, 255);
-        return q << 16 | r << 8 | s;
+        int ib = clamp((int)(n * 255.0F), 0, 255);
+        int jb = clamp((int)(o * 255.0F), 0, 255);
+        int kb = clamp((int)(p * 255.0F), 0, 255);
+        return ib << 16 | jb << 8 | kb;
     }
 
     static {

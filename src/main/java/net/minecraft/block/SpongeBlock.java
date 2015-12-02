@@ -119,7 +119,7 @@ public class SpongeBlock extends Block {
     public void randomDisplayTick(BlockState blockState, World world, BlockPos blockPos, Random random) {
         if (blockState.get(WET)) {
             Direction direction = Direction.pick(random);
-            if (direction != Direction.UP && !World.hasSolidTop(world, blockPos.offset(direction))) {
+            if (direction != Direction.UP && !world.getBlockState(blockPos.offset(direction)).isFullBlock()) {
                 double d = blockPos.getX();
                 double e = blockPos.getY();
                 double f = blockPos.getZ();

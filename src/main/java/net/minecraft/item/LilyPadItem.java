@@ -8,6 +8,7 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
@@ -42,7 +43,8 @@ public class LilyPadItem extends PlantBlockItem {
                     itemStack.size--;
                 }
 
-                playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                playerEntity.incrementStat(Stats.itemUsed(this));
+                world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_WATERLILY_PLACE, 1.0F, 1.0F);
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }

@@ -20,7 +20,7 @@ public abstract class PathNavigation {
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = Vec3d.ZERO;
-    private float offset = 0.75F;
+    private float offset = 1.0F;
     private Vec3d timeoutCacheNode = Vec3d.ZERO;
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
@@ -45,6 +45,13 @@ public abstract class PathNavigation {
 
     public float getFollowRange() {
         return (float)this.followRange.get();
+    }
+
+    public void recomputePath() {
+        if (this.target != null) {
+            this.path = null;
+            this.path = this.findPath(this.target);
+        }
     }
 
     public final Path findPath(double d, double e, double f) {

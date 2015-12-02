@@ -92,7 +92,7 @@ public class WornSkullLayer implements EntityRenderLayer<LivingEntity> {
 
     @Override
     public boolean colorsWhenDamaged() {
-        return true;
+        return false;
     }
 }
 

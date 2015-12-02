@@ -331,7 +331,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
     private void playEatingAnimation() {
         this.setEating();
         if (!this.isSilent()) {
-            this.world.playSound(this, SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
+            this.world
+                .playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_HORSE_EAT, 1.0F, 1.0F + (this.random.nextFloat() - this.random.nextFloat()) * 0.2F);
         }
     }
 
@@ -354,7 +355,7 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
             Block block = blockState.getBlock();
             if (blockState.getMaterial() != Material.AIR && !this.isSilent()) {
                 BlockSounds blockSounds = block.getSounds();
-                this.world.playSound(this, blockSounds.getStepping(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
+                this.world.playSound(null, this.x, this.y, this.z, blockSounds.getStepping(), blockSounds.getVolume() * 0.5F, blockSounds.getPitch() * 0.75F);
             }
         }
     }
@@ -1337,6 +1338,8 @@ public class HorseBaseEntity extends AnimalEntity implements InventoryListener {
         double d = super.getMountHeight();
         if (this.getType() == HorseType.SKELETON) {
             d -= 0.1875;
+        } else if (this.getType() == HorseType.DONKEY) {
+            d -= 0.25;
         }
 
         return d;

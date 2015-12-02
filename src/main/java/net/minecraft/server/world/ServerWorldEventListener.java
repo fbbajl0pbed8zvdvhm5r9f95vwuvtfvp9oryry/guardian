@@ -43,13 +43,6 @@ public class ServerWorldEventListener implements WorldEventListener {
     }
 
     @Override
-    public void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
-        this.server
-            .getPlayerManager()
-            .sendPacket(d, e, f, g > 1.0F ? 16.0F * g : 16.0, this.world.dimension.getType().getId(), new SoundEventS2CPacket(soundEvent, d, e, f, g, h));
-    }
-
-    @Override
     public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h) {
         this.server
             .getPlayerManager()

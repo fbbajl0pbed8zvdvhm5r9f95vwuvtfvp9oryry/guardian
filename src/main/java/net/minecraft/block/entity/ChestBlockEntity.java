@@ -1,8 +1,6 @@
 package net.minecraft.block.entity;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -37,18 +35,16 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     public float lastAnimationProgress;
     public int viewerCount;
     private int ticks;
-    private int chestType;
+    private ChestBlock.Type type;
     private String customName;
     private Identifier f_43164212;
     private long f_33765439;
 
     public ChestBlockEntity() {
-        this.chestType = -1;
     }
 
-    @Environment(EnvType.CLIENT)
-    public ChestBlockEntity(int i) {
-        this.chestType = i;
+    public ChestBlockEntity(ChestBlock.Type type) {
+        this.type = type;
     }
 
     @Override
@@ -252,7 +248,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         }
 
         Block block = this.world.getBlockState(blockPos).getBlock();
-        return block instanceof ChestBlock && ((ChestBlock)block).type == this.getChestType();
+        return block instanceof ChestBlock && ((ChestBlock)block).type == this.getType();
     }
 
     @Override
@@ -289,7 +285,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                 d += 0.5;
             }
 
-            this.world.playSound(d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+            this.world.playSound(null, d, j + 0.5, e, SoundEvents.BLOCK_CHEST_OPEN, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
         }
 
         if (this.viewerCount == 0 && this.animationProgress > 0.0F || this.viewerCount > 0 && this.animationProgress < 1.0F) {
@@ -316,7 +312,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
                     m += 0.5;
                 }
 
-                this.world.playSound(m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
+                this.world.playSound(null, m, j + 0.5, n, SoundEvents.BLOCK_CHEST_CLOSE, 0.5F, this.world.random.nextFloat() * 0.1F + 0.9F);
             }
 
             if (this.animationProgress < 0.0F) {
@@ -371,16 +367,16 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
         this.updateShape();
     }
 
-    public int getChestType() {
-        if (this.chestType == -1) {
+    public ChestBlock.Type getType() {
+        if (this.type == null) {
             if (this.world == null || !(this.getBlock() instanceof ChestBlock)) {
-                return 0;
+                return ChestBlock.Type.BASIC;
             }
 
-            this.chestType = ((ChestBlock)this.getBlock()).type;
+            this.type = ((ChestBlock)this.getBlock()).type;
         }
 
-        return this.chestType;
+        return this.type;
     }
 
     @Override

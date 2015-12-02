@@ -731,14 +731,25 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             if (entity instanceof ExperienceOrbEntity) {
                 this.world
                     .playSound(
-                        (Entity)entity,
+                        entity.x,
+                        entity.y,
+                        entity.z,
                         SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP,
                         0.2F,
-                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F
+                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
+                        false
                     );
             } else {
                 this.world
-                    .playSound((Entity)entity, SoundEvents.ENTITY_ITEM_PICKUP, 0.2F, ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F);
+                    .playSound(
+                        entity.x,
+                        entity.y,
+                        entity.z,
+                        SoundEvents.ENTITY_ITEM_PICKUP,
+                        0.2F,
+                        ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.0F) * 2.0F,
+                        false
+                    );
             }
 
             this.minecraft.particleManager.add(new EntityPickupParticle(this.world, entity, livingEntity, 0.5F));
@@ -1195,7 +1206,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if (i == 6) {
             this.world
                 .playSound(
-                    playerEntity.x, playerEntity.y + playerEntity.getEyeHeight(), playerEntity.z, SoundEvents.ENTITY_ARROW_HIT_PLAYER, 0.18F, 0.45F, false
+                    playerEntity,
+                    playerEntity.x,
+                    playerEntity.y + playerEntity.getEyeHeight(),
+                    playerEntity.z,
+                    SoundEvents.ENTITY_ARROW_HIT_PLAYER,
+                    0.18F,
+                    0.45F
                 );
         } else if (i == 7) {
             this.world.setRain(f);
@@ -1203,7 +1220,7 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
             this.world.setThunder(f);
         } else if (i == 10) {
             this.world.addParticle(ParticleType.MOB_APPEARANCE, playerEntity.x, playerEntity.y, playerEntity.z, 0.0, 0.0, 0.0);
-            this.world.playSound(playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 1.0F, 1.0F, false);
+            this.world.playSound(playerEntity, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, 1.0F, 1.0F);
         }
     }
 
@@ -1416,13 +1433,13 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         this.minecraft
             .world
             .playSound(
+                this.minecraft.player,
                 soundEventS2CPacket.getX(),
                 soundEventS2CPacket.getY(),
                 soundEventS2CPacket.getZ(),
                 soundEventS2CPacket.getSound(),
                 soundEventS2CPacket.getVolume(),
-                soundEventS2CPacket.getPitch(),
-                false
+                soundEventS2CPacket.getPitch()
             );
     }
 

@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
@@ -76,50 +75,62 @@ public class BowItem extends Item {
             PlayerEntity playerEntity = (PlayerEntity)livingEntity;
             boolean bl = playerEntity.abilities.creativeMode || EnchantmentHelper.getLevel(Enchantments.INFINITY, itemStack) > 0;
             ItemStack itemStack2 = this.getSlotWithArrow(playerEntity);
-            if (bl || itemStack2 != null) {
+            if (itemStack2 != null || bl) {
                 if (itemStack2 == null) {
                     itemStack2 = new ItemStack(Items.ARROW);
                 }
 
-                ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
                 int j = this.getUseDuration(itemStack) - i;
                 float f = getPower(j);
                 if (!(f < 0.1)) {
-                    AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(world, itemStack2, playerEntity);
-                    abstractArrowEntity.shoot(playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
-                    if (f == 1.0F) {
-                        abstractArrowEntity.setCritical(true);
+                    boolean bl2 = bl && itemStack2.getItem() == Items.ARROW;
+                    if (!world.isClient) {
+                        ArrowItem arrowItem = (ArrowItem)(itemStack2.getItem() instanceof ArrowItem ? itemStack2.getItem() : Items.ARROW);
+                        AbstractArrowEntity abstractArrowEntity = arrowItem.asEntity(world, itemStack2, playerEntity);
+                        abstractArrowEntity.shoot(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, f * 3.0F, 1.0F);
+                        if (f == 1.0F) {
+                            abstractArrowEntity.setCritical(true);
+                        }
+
+                        int k = EnchantmentHelper.getLevel(Enchantments.POWER, itemStack);
+                        if (k > 0) {
+                            abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + k * 0.5 + 0.5);
+                        }
+
+                        int l = EnchantmentHelper.getLevel(Enchantments.PUNCH, itemStack);
+                        if (l > 0) {
+                            abstractArrowEntity.setPunchLevel(l);
+                        }
+
+                        if (EnchantmentHelper.getLevel(Enchantments.FLAME, itemStack) > 0) {
+                            abstractArrowEntity.setOnFireFor(100);
+                        }
+
+                        itemStack.takeDamageAndBreak(1, playerEntity);
+                        if (bl2) {
+                            abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
+                        }
+
+                        world.addEntity(abstractArrowEntity);
                     }
 
-                    int k = EnchantmentHelper.getLevel(Enchantments.POWER, itemStack);
-                    if (k > 0) {
-                        abstractArrowEntity.setDamage(abstractArrowEntity.getDamage() + k * 0.5 + 0.5);
-                    }
-
-                    int l = EnchantmentHelper.getLevel(Enchantments.PUNCH, itemStack);
-                    if (l > 0) {
-                        abstractArrowEntity.setPunchLevel(l);
-                    }
-
-                    if (EnchantmentHelper.getLevel(Enchantments.FLAME, itemStack) > 0) {
-                        abstractArrowEntity.setOnFireFor(100);
-                    }
-
-                    itemStack.takeDamageAndBreak(1, playerEntity);
-                    world.playSound((Entity)playerEntity, SoundEvents.ENTITY_ARROW_SHOOT, 1.0F, 1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F);
-                    if (bl) {
-                        abstractArrowEntity.pickup = AbstractArrowEntity.Pickup.CREATIVE_ONLY;
-                    } else {
+                    world.playSound(
+                        null,
+                        playerEntity.x,
+                        playerEntity.y,
+                        playerEntity.z,
+                        SoundEvents.ENTITY_ARROW_SHOOT,
+                        1.0F,
+                        1.0F / (random.nextFloat() * 0.4F + 1.2F) + f * 0.5F
+                    );
+                    if (!bl2) {
                         itemStack2.size--;
                         if (itemStack2.size == 0) {
                             playerEntity.inventory.removeItem(itemStack2);
                         }
                     }
 
-                    playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
-                    if (!world.isClient) {
-                        world.addEntity(abstractArrowEntity);
-                    }
+                    playerEntity.incrementStat(Stats.itemUsed(this));
                 }
             }
         }

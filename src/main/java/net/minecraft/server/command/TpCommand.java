@@ -103,22 +103,13 @@ public class TpCommand extends AbstractCommand {
                         g = MathHelper.wrapDegrees(g);
                     }
 
-                    if (g > 90.0F || g < -90.0F) {
-                        g = MathHelper.wrapDegrees(180.0F - g);
-                        f = MathHelper.wrapDegrees(f + 180.0F);
-                    }
-
                     entity2.stopRiding();
                     ((ServerPlayerEntity)entity2).networkHandler.teleport(coordinate.getInput(), coordinate2.getInput(), coordinate3.getInput(), f, g, set);
                     entity2.setHeadYaw(f);
                 } else {
                     float h = (float)MathHelper.wrapDegrees(coordinate4.getCoordinate());
                     float k = (float)MathHelper.wrapDegrees(coordinate5.getCoordinate());
-                    if (k > 90.0F || k < -90.0F) {
-                        k = MathHelper.wrapDegrees(180.0F - k);
-                        h = MathHelper.wrapDegrees(h + 180.0F);
-                    }
-
+                    k = MathHelper.clamp(k, -90.0F, 90.0F);
                     entity2.setPositionAndAngles(coordinate.getCoordinate(), coordinate2.getCoordinate(), coordinate3.getCoordinate(), h, k);
                     entity2.setHeadYaw(h);
                 }

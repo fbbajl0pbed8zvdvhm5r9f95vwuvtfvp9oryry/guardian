@@ -129,7 +129,7 @@ public class TntMinecartEntity extends MinecartEntity {
         if (!this.world.isClient) {
             this.world.doEntityEvent(this, (byte)10);
             if (!this.isSilent()) {
-                this.world.playSound(this, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
+                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
             }
         }
     }

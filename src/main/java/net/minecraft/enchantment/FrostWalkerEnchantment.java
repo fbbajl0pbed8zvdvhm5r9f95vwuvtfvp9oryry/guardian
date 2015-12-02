@@ -38,7 +38,7 @@ public class FrostWalkerEnchantment extends Enchantment {
     }
 
     public static void apply(LivingEntity livingEntity, World world, BlockPos blockPos, int i) {
-        if (!world.getBlockState(blockPos).blocksAmbientLight() && world.getBlockState(blockPos.down()).blocksAmbientLight()) {
+        if (livingEntity.onGround) {
             float f = 2 + i;
 
             for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {

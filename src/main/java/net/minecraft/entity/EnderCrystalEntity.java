@@ -99,17 +99,27 @@ public class EnderCrystalEntity extends Entity {
             this.remove();
             if (!this.world.isClient) {
                 this.world.explode(null, this.x, this.y, this.z, 6.0F, true);
-                if (this.world.dimension instanceof TheEndDimension) {
-                    TheEndDimension theEndDimension = (TheEndDimension)this.world.dimension;
-                    DragonFight dragonFight = theEndDimension.getDragonFight();
-                    if (dragonFight != null) {
-                        dragonFight.onCrystalDestroyed(this, damageSource);
-                    }
-                }
+                this.removed(damageSource);
             }
         }
 
         return true;
+    }
+
+    @Override
+    public void discard() {
+        this.removed(DamageSource.GENERIC);
+        super.discard();
+    }
+
+    private void removed(DamageSource damageSource) {
+        if (this.world.dimension instanceof TheEndDimension) {
+            TheEndDimension theEndDimension = (TheEndDimension)this.world.dimension;
+            DragonFight dragonFight = theEndDimension.getDragonFight();
+            if (dragonFight != null) {
+                dragonFight.onCrystalDestroyed(this, damageSource);
+            }
+        }
     }
 
     public void setBeamTarget(BlockPos blockPos) {

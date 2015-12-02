@@ -2,11 +2,12 @@ package net.minecraft.entity.living.mob.water;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.material.Material;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.resource.Identifier;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
@@ -52,17 +53,17 @@ public class SquidEntity extends WaterMobEntity {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return null;
+        return SoundEvents.ENTITY_SQUID_AMBIENT;
     }
 
     @Override
     protected SoundEvent getHurtSound() {
-        return null;
+        return SoundEvents.ENTITY_SQUID_HURT;
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return null;
+        return SoundEvents.ENTITY_SQUID_DEATH;
     }
 
     @Override
@@ -82,7 +83,7 @@ public class SquidEntity extends WaterMobEntity {
 
     @Override
     public boolean isInWater() {
-        return this.world.applyLiquidDrag(this.getShape().grown(0.0, -0.6F, 0.0), Material.WATER, this);
+        return super.isInWater();
     }
 
     @Override
@@ -137,9 +138,14 @@ public class SquidEntity extends WaterMobEntity {
             this.tentacleRotation = MathHelper.abs(MathHelper.sin(this.tentacleMovement)) * (float) Math.PI * 0.25F;
             if (!this.world.isClient) {
                 this.velocityX = 0.0;
-                this.velocityY -= 0.08;
-                this.velocityY *= 0.98F;
                 this.velocityZ = 0.0;
+                if (this.hasStatusEffect(StatusEffects.LEVITATION)) {
+                    this.velocityY = this.velocityY + (0.05 * (this.getEffectInstance(StatusEffects.LEVITATION).getAmplifier() + 1) - this.velocityY) * 1.0;
+                } else {
+                    this.velocityY -= 0.08;
+                }
+
+                this.velocityY *= 0.98F;
             }
 
             this.bodyPitch = (float)(this.bodyPitch + (-90.0F - this.bodyPitch) * 0.02);

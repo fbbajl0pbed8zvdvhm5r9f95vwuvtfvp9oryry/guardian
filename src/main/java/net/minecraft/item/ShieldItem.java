@@ -19,7 +19,6 @@ public class ShieldItem extends Item {
     public ShieldItem() {
         this.maxStackSize = 1;
         this.setCreativeModeTab(CreativeModeTab.COMBAT);
-        this.setHasCustomData(true);
         this.setMaxDamage(180);
         this.addProperty(new Identifier("blocking"), new ItemProperty() {
             @Environment(EnvType.CLIENT)

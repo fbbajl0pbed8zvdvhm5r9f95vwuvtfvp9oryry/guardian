@@ -172,7 +172,7 @@ public class BedBlock extends HorizontalFacingBlock {
     }
 
     protected static boolean isValidSpawnPos(World world, BlockPos blockPos) {
-        return World.hasSolidTop(world, blockPos.down())
+        return world.getBlockState(blockPos.down()).isFullBlock()
             && !world.getBlockState(blockPos).getMaterial().isSolid()
             && !world.getBlockState(blockPos.up()).getMaterial().isSolid();
     }

@@ -4,7 +4,6 @@ import com.google.common.collect.ComparisonChain;
 import com.google.common.collect.Lists;
 import java.util.Collections;
 import java.util.List;
-import java.util.Random;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.state.BlockState;
@@ -19,7 +18,6 @@ public class WeightedBakedModel implements BakedModel {
     private final int totalWeight;
     private final List<WeightedBakedModel.ModelEntry> entries;
     private final BakedModel defaultModel;
-    private final Random f_31603701 = new Random();
 
     public WeightedBakedModel(List<WeightedBakedModel.ModelEntry> list) {
         this.entries = list;
@@ -28,8 +26,7 @@ public class WeightedBakedModel implements BakedModel {
     }
 
     private BakedModel pick(long l) {
-        this.f_31603701.setSeed(l);
-        return WeightedPicker.pick(this.entries, this.f_31603701.nextInt(this.totalWeight)).model;
+        return WeightedPicker.pick(this.entries, Math.abs((int)l >> 16) % this.totalWeight).model;
     }
 
     @Override

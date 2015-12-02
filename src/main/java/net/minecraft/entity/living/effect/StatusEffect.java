@@ -291,7 +291,7 @@ public class StatusEffect {
             new Identifier("health_boost"),
             new HealthBoostStatusEffect(false, 16284963)
                 .setKey("effect.healthBoost")
-                .setIcon(2, 2)
+                .setIcon(7, 2)
                 .addModifier(EntityAttributes.MAX_HEALTH, "5D6F0BA2-1186-46AC-B896-C61C5CEE99CC", 4.0, 0)
                 .setUsable()
         );

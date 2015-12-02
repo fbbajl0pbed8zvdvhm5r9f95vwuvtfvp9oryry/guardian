@@ -1272,19 +1272,17 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                 if (commandExecutor2 != null) {
                     Direction direction = this.player.world.getBlockState(blockPos).get(CommandBlock.FACING);
                     switch (mode) {
-                        case SEQUENCE: {
+                        case SEQUENCE:
                             BlockState blockState = Blocks.CHAIN_COMMAND_BLOCK.defaultState();
                             this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
-                        }
                         case AUTO:
-                            BlockState var155 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, var155.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
+                            BlockState blockState2 = Blocks.REPEATING_COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, blockState2.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                             break;
-                        case REDSTONE: {
-                            BlockState blockState = Blocks.COMMAND_BLOCK.defaultState();
-                            this.player.world.setBlockState(blockPos, blockState.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
-                        }
+                        case REDSTONE:
+                            BlockState blockState3 = Blocks.COMMAND_BLOCK.defaultState();
+                            this.player.world.setBlockState(blockPos, blockState3.set(CommandBlock.FACING, direction).set(CommandBlock.CONDITIONAL, bl3), 2);
                     }
 
                     blockEntity2.cancelRemoval();
@@ -1343,7 +1341,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
             try {
                 if (this.player.canUseCommand(4, "") && this.player.abilities.creativeMode) {
                     BlockPos blockPos2 = new BlockPos(packetByteBuf6.readInt(), packetByteBuf6.readInt(), packetByteBuf6.readInt());
-                    BlockState blockState2 = this.player.world.getBlockState(blockPos2);
+                    BlockState blockState4 = this.player.world.getBlockState(blockPos2);
                     BlockEntity blockEntity3 = this.player.world.getBlockEntity(blockPos2);
                     if (blockEntity3 instanceof StructureBlockEntity) {
                         StructureBlockEntity structureBlockEntity = (StructureBlockEntity)blockEntity3;
@@ -1376,7 +1374,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                         }
 
                         structureBlockEntity.markDirty();
-                        this.player.world.notifyBlockChanged(blockPos2, blockState2, blockState2, 3);
+                        this.player.world.notifyBlockChanged(blockPos2, blockState4, blockState4, 3);
                     }
                 }
             } catch (Exception exception7) {

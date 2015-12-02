@@ -62,7 +62,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
                     GlStateManager.matrixMode(5888);
                 } else if (this.isChristmas) {
                     this.bindTexture(CHRISTMAS_CHEST_LOCATION);
-                } else if (chestBlockEntity.getChestType() == 1) {
+                } else if (chestBlockEntity.getType() == ChestBlock.Type.TRAP) {
                     this.bindTexture(TRAPPED_CHEST_LOCATION);
                 } else {
                     this.bindTexture(CHEST_LOCATION);
@@ -78,7 +78,7 @@ public class ChestRenderer extends BlockEntityRenderer<ChestBlockEntity> {
                     GlStateManager.matrixMode(5888);
                 } else if (this.isChristmas) {
                     this.bindTexture(CHRISTMAS_DOUBLE_CHEST_LOCATION);
-                } else if (chestBlockEntity.getChestType() == 1) {
+                } else if (chestBlockEntity.getType() == ChestBlock.Type.TRAP) {
                     this.bindTexture(TRAPPED_DOUBLE_CHEST_LOCATION);
                 } else {
                     this.bindTexture(DOUBLE_CHEST_LOCATION);

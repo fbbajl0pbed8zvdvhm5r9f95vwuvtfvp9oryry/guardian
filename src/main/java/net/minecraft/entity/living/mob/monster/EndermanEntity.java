@@ -29,7 +29,6 @@ import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.AttributeModifier;
 import net.minecraft.entity.living.attribute.EntityAttributeInstance;
 import net.minecraft.entity.living.attribute.EntityAttributes;
-import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.item.Item;
@@ -41,6 +40,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.HitResult;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
@@ -222,7 +222,7 @@ public class EndermanEntity extends MonsterEntity {
         double d = this.x + (this.random.nextDouble() - 0.5) * 64.0;
         double e = this.y + (this.random.nextInt(64) - 32);
         double f = this.z + (this.random.nextDouble() - 0.5) * 64.0;
-        return teleportTo(this, d, e, f);
+        return this.teleportTo(d, e, f);
     }
 
     protected boolean teleportTo(Entity entity) {
@@ -232,67 +232,17 @@ public class EndermanEntity extends MonsterEntity {
         double e = this.x + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.x * d;
         double f = this.y + (this.random.nextInt(16) - 8) - vec3d.y * d;
         double g = this.z + (this.random.nextDouble() - 0.5) * 8.0 - vec3d.z * d;
-        return teleportTo(this, e, f, g);
+        return this.teleportTo(e, f, g);
     }
 
-    public static boolean teleportTo(LivingEntity livingEntity, double d, double e, double f) {
-        double g = livingEntity.x;
-        double h = livingEntity.y;
-        double i = livingEntity.z;
-        livingEntity.x = d;
-        livingEntity.y = e;
-        livingEntity.z = f;
-        boolean bl = false;
-        BlockPos blockPos = new BlockPos(livingEntity);
-        World world = livingEntity.world;
-        Random random = livingEntity.getRandom();
-        if (world.isChunkLoaded(blockPos)) {
-            boolean bl2 = false;
-
-            while (!bl2 && blockPos.getY() > 0) {
-                BlockPos blockPos2 = blockPos.down();
-                BlockState blockState = world.getBlockState(blockPos2);
-                if (blockState.getMaterial().blocksMovement()) {
-                    bl2 = true;
-                } else {
-                    livingEntity.y--;
-                    blockPos = blockPos2;
-                }
-            }
-
-            if (bl2) {
-                livingEntity.teleport(livingEntity.x, livingEntity.y, livingEntity.z);
-                if (world.getCollisions(livingEntity, livingEntity.getShape()).isEmpty() && !world.containsLiquid(livingEntity.getShape())) {
-                    bl = true;
-                }
-            }
+    private boolean teleportTo(double d, double e, double f) {
+        boolean bl = this.tryTeleport(d, e, f);
+        if (bl) {
+            this.world.playSound(null, this.lastX, this.lastY, this.lastZ, SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
+            this.playSound(SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
         }
 
-        if (!bl) {
-            livingEntity.teleport(g, h, i);
-            return false;
-        }
-
-        int j = 128;
-
-        for (int k = 0; k < j; k++) {
-            double l = k / (j - 1.0);
-            float m = (random.nextFloat() - 0.5F) * 0.2F;
-            float n = (random.nextFloat() - 0.5F) * 0.2F;
-            float o = (random.nextFloat() - 0.5F) * 0.2F;
-            double p = g + (livingEntity.x - g) * l + (random.nextDouble() - 0.5) * livingEntity.width * 2.0;
-            double q = h + (livingEntity.y - h) * l + random.nextDouble() * livingEntity.height;
-            double r = i + (livingEntity.z - i) * l + (random.nextDouble() - 0.5) * livingEntity.width * 2.0;
-            world.addParticle(ParticleType.PORTAL, p, q, r, m, n, o);
-        }
-
-        world.playSound(g, h, i, SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
-        livingEntity.playSound(SoundEvents.ENTITY_ENDERMEN_TELEPORT, 1.0F, 1.0F);
-        if (livingEntity instanceof PathFinderMobEntity) {
-            ((PathFinderMobEntity)livingEntity).getNavigation().stop();
-        }
-
-        return true;
+        return bl;
     }
 
     @Override
@@ -481,7 +431,15 @@ public class EndermanEntity extends MonsterEntity {
             BlockPos blockPos = new BlockPos(i, j, k);
             BlockState blockState = world.getBlockState(blockPos);
             Block block = blockState.getBlock();
-            if (EndermanEntity.HOLDABLE_BLOCKS.contains(block)) {
+            HitResult hitResult = world.rayTrace(
+                new Vec3d(MathHelper.floor(this.enderman.x) + 0.5F, j + 0.5F, MathHelper.floor(this.enderman.z) + 0.5F),
+                new Vec3d(i + 0.5F, j + 0.5F, k + 0.5F),
+                false,
+                true,
+                false
+            );
+            boolean bl = hitResult != null && hitResult.getPos().equals(blockPos);
+            if (EndermanEntity.HOLDABLE_BLOCKS.contains(block) && bl) {
                 this.enderman.setCarriedBlock(blockState);
                 world.removeBlock(blockPos);
             }

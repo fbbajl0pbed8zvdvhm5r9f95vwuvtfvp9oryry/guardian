@@ -82,7 +82,7 @@ public class LeverBlock extends Block {
             }
         }
 
-        return World.hasSolidTop(world, blockPos.down())
+        return world.getBlockState(blockPos.down()).isFullBlock()
             ? blockState.set(FACING, LeverBlock.Facing.byAttachmentAndFacing(Direction.UP, livingEntity.getHorizontalFacing()))
             : blockState;
     }
@@ -145,7 +145,8 @@ public class LeverBlock extends Block {
 
         blockState = blockState.next(POWERED);
         world.setBlockState(blockPos, blockState, 3);
-        world.playSound(blockPos, SoundEvents.BLOCK_LEVER_CLICK, 0.3F, blockState.get(POWERED) ? 0.6F : 0.5F);
+        float i = blockState.get(POWERED) ? 0.6F : 0.5F;
+        world.playSound(null, blockPos, SoundEvents.BLOCK_LEVER_CLICK, 0.3F, i);
         world.updateNeighbors(blockPos, this);
         Direction direction2 = blockState.get(FACING).getAttachmentDirection();
         world.updateNeighbors(blockPos.offset(direction2.getOpposite()), this);

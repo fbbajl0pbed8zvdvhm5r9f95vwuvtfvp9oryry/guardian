@@ -168,7 +168,7 @@ public final class NaturalSpawner {
         }
 
         BlockPos blockPos2 = blockPos.down();
-        if (!World.hasSolidTop(world, blockPos2)) {
+        if (!world.getBlockState(blockPos2).isFullBlock()) {
             return false;
         }
 

@@ -88,7 +88,7 @@ public class BoatItem extends Item {
                 itemStack.size--;
             }
 
-            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+            playerEntity.incrementStat(Stats.itemUsed(this));
             return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
         } else {
             return new InteractionResultHolder<>(InteractionResult.PASS, itemStack);

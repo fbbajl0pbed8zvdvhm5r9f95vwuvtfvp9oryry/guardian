@@ -46,6 +46,17 @@ public class BeaconMenu extends InventoryMenu {
     }
 
     @Override
+    public void close(PlayerEntity playerEntity) {
+        super.close(playerEntity);
+        if (playerEntity != null && !playerEntity.world.isClient) {
+            ItemStack itemStack = this.paymentSlot.removeItem(this.paymentSlot.getMaxStackSize());
+            if (itemStack != null) {
+                playerEntity.dropItem(itemStack, false);
+            }
+        }
+    }
+
+    @Override
     public boolean isValid(PlayerEntity playerEntity) {
         return this.inventory.isValid(playerEntity);
     }

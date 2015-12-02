@@ -22,15 +22,13 @@ import net.minecraft.world.WorldView;
 
 public class TripwireBlock extends Block {
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
-    public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
     public static final BooleanProperty DISARMED = BooleanProperty.of("disarmed");
     public static final BooleanProperty NORTH = BooleanProperty.of("north");
     public static final BooleanProperty EAST = BooleanProperty.of("east");
     public static final BooleanProperty SOUTH = BooleanProperty.of("south");
     public static final BooleanProperty WEST = BooleanProperty.of("west");
-    protected static final Box NOT_SUSPENDED_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.09375, 1.0);
-    protected static final Box ATTACHED_SHAPE = new Box(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0);
+    protected static final Box NOT_SUSPENDED_SHAPE = new Box(0.0, 0.0625, 0.0, 1.0, 0.15625, 1.0);
     protected static final Box FREE_SHAPE = new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
 
     public TripwireBlock() {
@@ -39,7 +37,6 @@ public class TripwireBlock extends Block {
             this.stateDefinition
                 .any()
                 .set(POWERED, false)
-                .set(SUSPENDED, false)
                 .set(ATTACHED, false)
                 .set(DISARMED, false)
                 .set(NORTH, false)
@@ -52,11 +49,7 @@ public class TripwireBlock extends Block {
 
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        if (!blockState.get(SUSPENDED)) {
-            return NOT_SUSPENDED_SHAPE;
-        } else {
-            return !blockState.get(ATTACHED) ? FREE_SHAPE : ATTACHED_SHAPE;
-        }
+        return !blockState.get(ATTACHED) ? FREE_SHAPE : NOT_SUSPENDED_SHAPE;
     }
 
     @Override
@@ -99,18 +92,7 @@ public class TripwireBlock extends Block {
     }
 
     @Override
-    public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        boolean bl = blockState.get(SUSPENDED);
-        boolean bl2 = !World.hasSolidTop(world, blockPos.down());
-        if (bl != bl2) {
-            this.dropItems(world, blockPos, blockState, 0);
-            world.removeBlock(blockPos);
-        }
-    }
-
-    @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
-        blockState = blockState.set(SUSPENDED, !World.hasSolidTop(world, blockPos.down()));
         world.setBlockState(blockPos, blockState, 3);
         this.updateTripwireHooks(world, blockPos, blockState);
     }
@@ -202,18 +184,14 @@ public class TripwireBlock extends Block {
         if (block == Blocks.TRIPWIRE_HOOK) {
             Direction direction2 = direction.getOpposite();
             return blockState2.get(TripwireHookBlock.FACING) == direction2;
-        } else if (block == Blocks.TRIPWIRE) {
-            boolean bl = blockState.get(SUSPENDED);
-            boolean bl2 = blockState2.get(SUSPENDED);
-            return bl == bl2;
         } else {
-            return false;
+            return block == Blocks.TRIPWIRE;
         }
     }
 
     @Override
     public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(POWERED, (i & 1) > 0).set(SUSPENDED, (i & 2) > 0).set(ATTACHED, (i & 4) > 0).set(DISARMED, (i & 8) > 0);
+        return this.defaultState().set(POWERED, (i & 1) > 0).set(ATTACHED, (i & 4) > 0).set(DISARMED, (i & 8) > 0);
     }
 
     @Override
@@ -221,10 +199,6 @@ public class TripwireBlock extends Block {
         int i = 0;
         if (blockState.get(POWERED)) {
             i |= 1;
-        }
-
-        if (blockState.get(SUSPENDED)) {
-            i |= 2;
         }
 
         if (blockState.get(ATTACHED)) {
@@ -275,7 +249,7 @@ public class TripwireBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, POWERED, SUSPENDED, ATTACHED, DISARMED, NORTH, EAST, WEST, SOUTH);
+        return new StateDefinition(this, POWERED, ATTACHED, DISARMED, NORTH, EAST, WEST, SOUTH);
     }
 }
 

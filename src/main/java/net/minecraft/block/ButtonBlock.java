@@ -81,7 +81,7 @@ public abstract class ButtonBlock extends FacingBlock {
 
     protected static boolean canSurvive(World world, BlockPos blockPos, Direction direction) {
         BlockPos blockPos2 = blockPos.offset(direction);
-        return direction == Direction.DOWN ? World.hasSolidTop(world, blockPos2) : world.getBlockState(blockPos2).isSolid();
+        return direction == Direction.DOWN ? world.getBlockState(blockPos2).isFullBlock() : world.getBlockState(blockPos2).isSolid();
     }
 
     @Override
@@ -149,13 +149,13 @@ public abstract class ButtonBlock extends FacingBlock {
 
         world.setBlockState(blockPos, blockState.set(POWERED, true), 3);
         world.notifyRegionChanged(blockPos, blockPos);
-        this.playPressSound(world, blockPos);
+        this.playPressSound(playerEntity, world, blockPos);
         this.updateNeighbors(world, blockPos, blockState.get(FACING));
         world.scheduleTick(blockPos, this, this.getTickRate(world));
         return true;
     }
 
-    protected abstract void playPressSound(World world, BlockPos blockPos);
+    protected abstract void playPressSound(PlayerEntity playerEntity, World world, BlockPos blockPos);
 
     protected abstract void playUnpressSound(World world, BlockPos blockPos);
 
@@ -226,7 +226,7 @@ public abstract class ButtonBlock extends FacingBlock {
             world.setBlockState(blockPos, blockState.set(POWERED, true));
             this.updateNeighbors(world, blockPos, blockState.get(FACING));
             world.notifyRegionChanged(blockPos, blockPos);
-            this.playPressSound(world, blockPos);
+            this.playPressSound(null, world, blockPos);
         }
 
         if (!bl && bl2) {

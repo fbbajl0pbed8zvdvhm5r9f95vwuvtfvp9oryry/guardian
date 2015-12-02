@@ -10,7 +10,6 @@ import net.minecraft.world.village.VillageDoor;
 public class StayIndoorsGoal extends Goal {
     private PathFinderMobEntity entity;
     private VillageDoor door;
-    private boolean f_31049453;
     private int x = -1;
     private int y = -1;
 
@@ -24,25 +23,22 @@ public class StayIndoorsGoal extends Goal {
         BlockPos blockPos = new BlockPos(this.entity);
         if ((!this.entity.world.isSunny() || this.entity.world.isRaining() && !this.entity.world.getBiome(blockPos).isRainy())
             && !this.entity.world.dimension.hasNoSky()) {
-            if (!this.f_31049453 && this.entity.getRandom().nextInt(50) != 0) {
-                this.f_31049453 = false;
+            if (this.entity.getRandom().nextInt(50) != 0) {
                 return false;
-            } else if (this.x != -1 && this.entity.squaredDistanceTo(this.x, this.entity.y, this.y) < 4.0) {
-                this.f_31049453 = false;
-                return false;
-            } else {
-                Village village = this.entity.world.getVillages().getNearestVillage(blockPos, 14);
-                if (village == null) {
-                    this.f_31049453 = false;
-                    return false;
-                } else {
-                    this.door = village.getNearestTickingDoor(blockPos);
-                    this.f_31049453 = this.door != null;
-                    return this.f_31049453;
-                }
             }
+
+            if (this.x != -1 && this.entity.squaredDistanceTo(this.x, this.entity.y, this.y) < 4.0) {
+                return false;
+            }
+
+            Village village = this.entity.world.getVillages().getNearestVillage(blockPos, 14);
+            if (village == null) {
+                return false;
+            }
+
+            this.door = village.getNearestTickingDoor(blockPos);
+            return this.door != null;
         } else {
-            this.f_31049453 = false;
             return false;
         }
     }

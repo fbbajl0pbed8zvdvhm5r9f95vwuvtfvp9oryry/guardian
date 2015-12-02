@@ -5,6 +5,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.ChestBlock;
 import net.minecraft.block.entity.BannerBlockEntity;
 import net.minecraft.block.entity.ChestBlockEntity;
 import net.minecraft.block.entity.EnderChestBlockEntity;
@@ -24,8 +25,8 @@ import net.minecraft.util.math.Direction;
 @Environment(EnvType.CLIENT)
 public class BlockEntityItemRenderer {
     public static BlockEntityItemRenderer INSTANCE = new BlockEntityItemRenderer();
-    private ChestBlockEntity chest = new ChestBlockEntity(0);
-    private ChestBlockEntity trappedChest = new ChestBlockEntity(1);
+    private ChestBlockEntity chest = new ChestBlockEntity(ChestBlock.Type.BASIC);
+    private ChestBlockEntity trappedChest = new ChestBlockEntity(ChestBlock.Type.TRAP);
     private EnderChestBlockEntity enderChest = new EnderChestBlockEntity();
     private BannerBlockEntity banner = new BannerBlockEntity();
     private SkullBlockEntity skull = new SkullBlockEntity();

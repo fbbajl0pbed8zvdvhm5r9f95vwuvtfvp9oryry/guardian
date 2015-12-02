@@ -38,12 +38,12 @@ public class WeightedPressurePlateBlock extends AbstractPressurePlateBlock {
 
     @Override
     protected void playPressSound(World world, BlockPos blockPos) {
-        world.playSound(blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, 0.3F, 0.90000004F);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_ON, 0.3F, 0.90000004F);
     }
 
     @Override
     protected void playUnpressSound(World world, BlockPos blockPos) {
-        world.playSound(blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.75F);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_METAL_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.75F);
     }
 
     @Override

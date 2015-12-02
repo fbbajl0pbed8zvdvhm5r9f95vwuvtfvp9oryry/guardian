@@ -65,6 +65,9 @@ public class Stats {
     public static final Stat CM_HORSE = new DistanceStat("stat.horseOneCm", new TranslatableText("stat.horseOneCm"), Stat.DISTANCE_FORMATTER)
         .setLocal()
         .register();
+    public static final Stat CM_AVIATED = new DistanceStat("stat.aviateOneCm", new TranslatableText("stat.aviateOneCm"), Stat.DISTANCE_FORMATTER)
+        .setLocal()
+        .register();
     public static final Stat JUMPS = new DistanceStat("stat.jump", new TranslatableText("stat.jump")).setLocal().register();
     public static final Stat DROPS = new DistanceStat("stat.drop", new TranslatableText("stat.drop")).setLocal().register();
     public static final Stat DAMAGE_DEALT = new DistanceStat("stat.damageDealt", new TranslatableText("stat.damageDealt"), Stat.DIVIDE_BY_TEN_FORMATTER)
@@ -111,28 +114,28 @@ public class Stats {
     private static final Stat[] ITEMS_PICKED_UP = new Stat[32000];
     private static final Stat[] ITEMS_DROPPED = new Stat[32000];
 
-    public static Stat blockMined(int i) {
-        return BLOCKS_MINED[i];
+    public static Stat blockMined(Block block) {
+        return BLOCKS_MINED[Block.getId(block)];
     }
 
-    public static Stat itemCrafted(int i) {
-        return ITEMS_CRAFTED[i];
+    public static Stat itemCrafted(Item item) {
+        return ITEMS_CRAFTED[Item.getId(item)];
     }
 
-    public static Stat itemUsed(int i) {
-        return ITEMS_USED[i];
+    public static Stat itemUsed(Item item) {
+        return ITEMS_USED[Item.getId(item)];
     }
 
-    public static Stat itemBroken(int i) {
-        return ITEMS_BROKEN[i];
+    public static Stat itemBroken(Item item) {
+        return ITEMS_BROKEN[Item.getId(item)];
     }
 
-    public static Stat itemPickedUp(int i) {
-        return ITEMS_PICKED_UP[i];
+    public static Stat itemPickedUp(Item item) {
+        return ITEMS_PICKED_UP[Item.getId(item)];
     }
 
-    public static Stat itemDropped(int i) {
-        return ITEMS_DROPPED[i];
+    public static Stat itemDropped(Item item) {
+        return ITEMS_DROPPED[Item.getId(item)];
     }
 
     public static void init() {

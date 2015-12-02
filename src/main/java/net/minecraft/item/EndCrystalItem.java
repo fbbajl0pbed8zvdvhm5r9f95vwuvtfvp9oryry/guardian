@@ -1,12 +1,15 @@
 package net.minecraft.item;
 
+import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderCrystalEntity;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -34,6 +37,26 @@ public class EndCrystalItem extends Item {
     ) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() != Blocks.OBSIDIAN && blockState.getBlock() != Blocks.BEDROCK) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPos blockPos2 = blockPos.up();
+        if (!playerEntity.canUseItemOn(blockPos2, direction, itemStack)) {
+            return InteractionResult.FAIL;
+        }
+
+        BlockPos blockPos3 = blockPos2.up();
+        boolean bl = !world.isAir(blockPos2) && !world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
+        bl |= !world.isAir(blockPos3) && !world.getBlockState(blockPos3).getBlock().canBeReplaced(world, blockPos3);
+        if (bl) {
+            return InteractionResult.FAIL;
+        }
+
+        double d = blockPos2.getX();
+        double e = blockPos2.getY();
+        double i = blockPos2.getZ();
+        List<Entity> list = world.getEntities(null, new Box(d, e, i, d + 1.0, e + 2.0, i + 1.0));
+        if (!list.isEmpty()) {
             return InteractionResult.FAIL;
         }
 

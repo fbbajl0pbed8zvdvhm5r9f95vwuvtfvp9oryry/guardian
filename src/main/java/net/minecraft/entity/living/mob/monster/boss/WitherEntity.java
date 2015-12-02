@@ -564,6 +564,11 @@ public class WitherEntity extends MonsterEntity implements RangedAttackMob {
         return false;
     }
 
+    @Override
+    public boolean canUsePortals() {
+        return false;
+    }
+
     class DescendAtHalfHealthGoal extends Goal {
         public DescendAtHalfHealthGoal() {
             this.setControls(7);

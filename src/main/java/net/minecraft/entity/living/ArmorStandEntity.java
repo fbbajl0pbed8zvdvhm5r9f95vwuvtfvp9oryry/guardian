@@ -13,6 +13,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
@@ -122,9 +123,11 @@ public class ArmorStandEntity extends LivingEntity {
     public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         switch (equipmentSlot.getType()) {
             case HAND:
+                this.playEquipSound(itemStack);
                 this.itemsInHands[equipmentSlot.getId()] = itemStack;
                 break;
             case ARMOR:
+                this.playEquipSound(itemStack);
                 this.armor[equipmentSlot.getId()] = itemStack;
         }
     }
@@ -517,7 +520,7 @@ public class ArmorStandEntity extends LivingEntity {
     }
 
     private void onBroken() {
-        this.world.playSound(this, SoundEvents.ENTITY_ARMORSTAND_BREAK, 1.0F, 1.0F);
+        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_ARMORSTAND_BREAK, 1.0F, 1.0F);
 
         for (int i = 0; i < this.itemsInHands.length; i++) {
             if (this.itemsInHands[i] != null && this.itemsInHands[i].size > 0) {
@@ -595,12 +598,14 @@ public class ArmorStandEntity extends LivingEntity {
         boolean bl = this.isMarker();
         if (!this.marker && bl) {
             this.updateSize(false);
+            this.blocksBuilding = false;
         } else {
             if (!this.marker || bl) {
                 return;
             }
 
             this.updateSize(true);
+            this.blocksBuilding = true;
         }
 
         this.marker = bl;
@@ -777,6 +782,10 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     protected SoundEvent getDeathSound() {
         return SoundEvents.ENTITY_ARMORSTAND_BREAK;
+    }
+
+    @Override
+    public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
     }
 }
 

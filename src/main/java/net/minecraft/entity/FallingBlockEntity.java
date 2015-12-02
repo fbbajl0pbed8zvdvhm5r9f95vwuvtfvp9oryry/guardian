@@ -13,6 +13,9 @@ import net.minecraft.block.entity.BlockEntityProvider;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
@@ -32,6 +35,7 @@ public class FallingBlockEntity extends Entity {
     private int maxFallHurt = 40;
     private float fallHurtAmount = 2.0F;
     public NbtCompound nbt;
+    protected static final DataAttribute<BlockPos> START_POS = SyncedData.registerSerializer(FallingBlockEntity.class, DataSerializers.BLOCK_POS);
 
     public FallingBlockEntity(World world) {
         super(world);
@@ -49,6 +53,16 @@ public class FallingBlockEntity extends Entity {
         this.lastX = d;
         this.lastY = e;
         this.lastZ = f;
+        this.setStartPos(new BlockPos(this));
+    }
+
+    public void setStartPos(BlockPos blockPos) {
+        this.syncedData.set(START_POS, blockPos);
+    }
+
+    @Environment(EnvType.CLIENT)
+    public BlockPos getStartPos() {
+        return this.syncedData.get(START_POS);
     }
 
     @Override
@@ -58,6 +72,7 @@ public class FallingBlockEntity extends Entity {
 
     @Override
     protected void registerSyncedData() {
+        this.syncedData.register(START_POS, BlockPos.ORIGIN);
     }
 
     @Override
@@ -220,13 +235,19 @@ public class FallingBlockEntity extends Entity {
         }
     }
 
+    public void setHurtingEntities(boolean bl) {
+        this.hurtingEntities = bl;
+    }
+
     @Environment(EnvType.CLIENT)
     public World getWorld() {
         return this.world;
     }
 
-    public void setHurtingEntities(boolean bl) {
-        this.hurtingEntities = bl;
+    @Environment(EnvType.CLIENT)
+    @Override
+    public boolean shouldRenderOnFire() {
+        return false;
     }
 
     @Override
@@ -237,12 +258,6 @@ public class FallingBlockEntity extends Entity {
             crashReportCategory.add("Immitating block ID", Block.getId(block));
             crashReportCategory.add("Immitating block data", block.getMetadataFromState(this.state));
         }
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public boolean shouldRenderOnFire() {
-        return false;
     }
 
     public BlockState getBlock() {

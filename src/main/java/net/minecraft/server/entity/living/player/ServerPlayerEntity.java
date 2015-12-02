@@ -874,6 +874,11 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
     }
 
     @Override
+    public boolean isCreative() {
+        return this.interactionManager.getGameMode() == WorldSettings.GameMode.CREATIVE;
+    }
+
+    @Override
     public void sendMessage(Text text) {
         this.networkHandler.sendPacket(new ChatMessageS2CPacket(text));
     }

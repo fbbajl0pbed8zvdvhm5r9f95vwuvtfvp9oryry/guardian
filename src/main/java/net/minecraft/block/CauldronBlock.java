@@ -187,9 +187,12 @@ public class CauldronBlock extends Block {
     @Override
     public void randomPrecipitationTick(World world, BlockPos blockPos) {
         if (world.random.nextInt(20) == 1) {
-            BlockState blockState = world.getBlockState(blockPos);
-            if (blockState.get(LEVEL) < 3) {
-                world.setBlockState(blockPos, blockState.next(LEVEL), 2);
+            float f = world.getBiome(blockPos).getTemperature(blockPos);
+            if (!(world.getBiomeSource().adjustTemperatureForHeight(f, blockPos.getY()) < 0.15F)) {
+                BlockState blockState = world.getBlockState(blockPos);
+                if (blockState.get(LEVEL) < 3) {
+                    world.setBlockState(blockPos, blockState.next(LEVEL), 2);
+                }
             }
         }
     }

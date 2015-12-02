@@ -470,7 +470,8 @@ public abstract class Screen extends GuiElement implements ConfirmationListener 
             Object object = class_.getMethod("getDesktop").invoke(null);
             class_.getMethod("browse", URI.class).invoke(object, uRI);
         } catch (Throwable throwable) {
-            LOGGER.error("Couldn't open link", throwable);
+            Throwable throwable2 = throwable.getCause();
+            LOGGER.error("Couldn't open link: {}", new Object[]{throwable2 == null ? "<UNKNOWN>" : throwable2.getMessage()});
         }
     }
 

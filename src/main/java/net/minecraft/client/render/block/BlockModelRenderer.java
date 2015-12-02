@@ -288,7 +288,7 @@ public class BlockModelRenderer {
     public void render(BakedModel bakedModel, BlockState blockState, float f, boolean bl) {
         Block block = blockState.getBlock();
         GlStateManager.rotatef(90.0F, 0.0F, 1.0F, 0.0F);
-        int i = block.getColor(block.getStateForRendering(blockState));
+        int i = block.getColor(blockState);
         if (GameRenderer.anaglyphEnabled) {
             i = TextureUtil.getAnaglyphColor(i);
         }
@@ -329,20 +329,92 @@ public class BlockModelRenderer {
         DOWN(
             new Direction[]{Direction.WEST, Direction.EAST, Direction.NORTH, Direction.SOUTH},
             0.5F,
-            false,
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0]
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.SOUTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.SOUTH
+            }
         ),
         UP(
             new Direction[]{Direction.EAST, Direction.WEST, Direction.NORTH, Direction.SOUTH},
             1.0F,
-            false,
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0],
-            new BlockModelRenderer.SizeData[0]
+            true,
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.SOUTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.EAST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_EAST,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.NORTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_NORTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.NORTH
+            },
+            new BlockModelRenderer.SizeData[]{
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.SOUTH,
+                BlockModelRenderer.SizeData.WEST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.FLIP_SOUTH,
+                BlockModelRenderer.SizeData.FLIP_WEST,
+                BlockModelRenderer.SizeData.SOUTH
+            }
         ),
         NORTH(
             new Direction[]{Direction.UP, Direction.DOWN, Direction.EAST, Direction.WEST},

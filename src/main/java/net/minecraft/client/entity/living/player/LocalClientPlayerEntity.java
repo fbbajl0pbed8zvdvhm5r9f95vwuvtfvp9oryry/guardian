@@ -20,7 +20,6 @@ import net.minecraft.client.gui.screen.inventory.menu.HopperScreen;
 import net.minecraft.client.gui.screen.inventory.menu.HorseScreen;
 import net.minecraft.client.gui.screen.inventory.menu.SignEditScreen;
 import net.minecraft.client.gui.screen.inventory.menu.VillagerScreen;
-import net.minecraft.client.network.PlayerInfo;
 import net.minecraft.client.network.handler.ClientPlayNetworkHandler;
 import net.minecraft.client.sound.instance.MinecartWithPlayerSoundInstance;
 import net.minecraft.client.sound.instance.SimpleSoundInstance;
@@ -29,6 +28,7 @@ import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.living.Arm;
+import net.minecraft.entity.living.effect.StatusEffect;
 import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.HorseBaseEntity;
@@ -61,7 +61,6 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldSettings;
 import net.minecraft.world.village.trade.Trader;
 
 @Environment(EnvType.CLIENT)
@@ -220,7 +219,8 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    protected void spawnItem(ItemEntity itemEntity) {
+    protected ItemStack spawnItem(ItemEntity itemEntity) {
+        return null;
     }
 
     public void sendChat(String string) {
@@ -732,11 +732,6 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
         }
     }
 
-    public boolean m_48408566() {
-        PlayerInfo playerInfo = Minecraft.getInstance().getNetworkHandler().getOnlinePlayer(this.getGameProfile().getId());
-        return playerInfo != null && playerInfo.getGameMode() == WorldSettings.GameMode.CREATIVE;
-    }
-
     @Override
     public void rideTick() {
         super.rideTick();
@@ -753,11 +748,13 @@ public class LocalClientPlayerEntity extends ClientPlayerEntity {
     }
 
     @Override
-    protected void onStatusEffectRemoved(StatusEffectInstance statusEffectInstance) {
-        super.onStatusEffectRemoved(statusEffectInstance);
-        if (statusEffectInstance.getEffect() == StatusEffects.NAUSEA) {
-            this.lastPortalTime = this.portalTime = 0.0F;
+    public StatusEffectInstance removeEffect(StatusEffect statusEffect) {
+        if (statusEffect == StatusEffects.NAUSEA) {
+            this.lastPortalTime = 0.0F;
+            this.portalTime = 0.0F;
         }
+
+        return super.removeEffect(statusEffect);
     }
 }
 

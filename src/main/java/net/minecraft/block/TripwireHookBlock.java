@@ -24,15 +24,14 @@ public class TripwireHookBlock extends Block {
     public static final DirectionProperty FACING = HorizontalFacingBlock.FACING;
     public static final BooleanProperty POWERED = BooleanProperty.of("powered");
     public static final BooleanProperty ATTACHED = BooleanProperty.of("attached");
-    public static final BooleanProperty SUSPENDED = BooleanProperty.of("suspended");
-    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.2F, 0.625, 0.6875, 0.8F, 1.0);
-    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.2F, 0.0, 0.6875, 0.8F, 0.375);
-    protected static final Box WEST_SHAPE = new Box(0.625, 0.2F, 0.3125, 1.0, 0.8F, 0.6875);
-    protected static final Box EAST_SHAPE = new Box(0.0, 0.2F, 0.3125, 0.375, 0.8F, 0.6875);
+    protected static final Box NORTH_SHAPE = new Box(0.3125, 0.0, 0.625, 0.6875, 0.625, 1.0);
+    protected static final Box SOUTH_SHAPE = new Box(0.3125, 0.0, 0.0, 0.6875, 0.625, 0.375);
+    protected static final Box WEST_SHAPE = new Box(0.625, 0.0, 0.3125, 1.0, 0.625, 0.6875);
+    protected static final Box EAST_SHAPE = new Box(0.0, 0.0, 0.3125, 0.375, 0.625, 0.6875);
 
     public TripwireHookBlock() {
         super(Material.DECORATION);
-        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false));
+        this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH).set(POWERED, false).set(ATTACHED, false));
         this.setCreativeModeTab(CreativeModeTab.REDSTONE);
         this.setTicksRandomly(true);
     }
@@ -50,11 +49,6 @@ public class TripwireHookBlock extends Block {
             case NORTH:
                 return NORTH_SHAPE;
         }
-    }
-
-    @Override
-    public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return blockState.set(SUSPENDED, !World.hasSolidTop(worldView, blockPos.down()));
     }
 
     @Override
@@ -90,7 +84,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     public BlockState getPlacementState(World world, BlockPos blockPos, Direction direction, float f, float g, float h, int i, LivingEntity livingEntity) {
-        BlockState blockState = this.defaultState().set(POWERED, false).set(ATTACHED, false).set(SUSPENDED, false);
+        BlockState blockState = this.defaultState().set(POWERED, false).set(ATTACHED, false);
         if (direction.getAxis().isHorizontal()) {
             blockState = blockState.set(FACING, direction);
         }
@@ -120,9 +114,8 @@ public class TripwireHookBlock extends Block {
         Direction direction = blockState.get(FACING);
         boolean bl3 = blockState.get(ATTACHED);
         boolean bl4 = blockState.get(POWERED);
-        boolean bl5 = !World.hasSolidTop(world, blockPos.down());
-        boolean bl6 = !bl;
-        boolean bl7 = false;
+        boolean bl5 = !bl;
+        boolean bl6 = false;
         int j = 0;
         BlockState[] blockStates = new BlockState[42];
 
@@ -138,37 +131,35 @@ public class TripwireHookBlock extends Block {
 
             if (blockState3.getBlock() != Blocks.TRIPWIRE && k != i) {
                 blockStates[k] = null;
-                bl6 = false;
+                bl5 = false;
             } else {
                 if (k == i) {
                     blockState3 = (BlockState)Objects.firstNonNull(blockState2, blockState3);
                 }
 
-                boolean bl8 = !blockState3.get(TripwireBlock.DISARMED);
-                boolean bl9 = blockState3.get(TripwireBlock.POWERED);
-                boolean bl10 = blockState3.get(TripwireBlock.SUSPENDED);
-                bl6 &= bl10 == bl5;
-                bl7 |= bl8 && bl9;
+                boolean bl7 = !blockState3.get(TripwireBlock.DISARMED);
+                boolean bl8 = blockState3.get(TripwireBlock.POWERED);
+                bl6 |= bl7 && bl8;
                 blockStates[k] = blockState3;
                 if (k == i) {
                     world.scheduleTick(blockPos, this, this.getTickRate(world));
-                    bl6 &= bl8;
+                    bl5 &= bl7;
                 }
             }
         }
 
-        bl6 &= j > 1;
-        bl7 &= bl6;
-        BlockState blockState4 = this.defaultState().set(ATTACHED, bl6).set(POWERED, bl7);
+        bl5 &= j > 1;
+        bl6 &= bl5;
+        BlockState blockState4 = this.defaultState().set(ATTACHED, bl5).set(POWERED, bl6);
         if (j > 0) {
             BlockPos blockPos3 = blockPos.offset(direction, j);
             Direction direction2 = direction.getOpposite();
             world.setBlockState(blockPos3, blockState4.set(FACING, direction2), 3);
             this.updateNeighbors(world, blockPos3, direction2);
-            this.playClickSound(world, blockPos3, bl6, bl7, bl3, bl4);
+            this.playClickSound(world, blockPos3, bl5, bl6, bl3, bl4);
         }
 
-        this.playClickSound(world, blockPos, bl6, bl7, bl3, bl4);
+        this.playClickSound(world, blockPos, bl5, bl6, bl3, bl4);
         if (!bl) {
             world.setBlockState(blockPos, blockState4.set(FACING, direction), 3);
             if (bl2) {
@@ -176,12 +167,12 @@ public class TripwireHookBlock extends Block {
             }
         }
 
-        if (bl3 != bl6) {
+        if (bl3 != bl5) {
             for (int l = 1; l < j; l++) {
                 BlockPos blockPos4 = blockPos.offset(direction, l);
                 BlockState blockState5 = blockStates[l];
                 if (blockState5 != null && world.getBlockState(blockPos4).getBlock() != Blocks.AIR) {
-                    world.setBlockState(blockPos4, blockState5.set(ATTACHED, bl6), 3);
+                    world.setBlockState(blockPos4, blockState5.set(ATTACHED, bl5), 3);
                 }
             }
         }
@@ -198,13 +189,13 @@ public class TripwireHookBlock extends Block {
 
     private void playClickSound(World world, BlockPos blockPos, boolean bl, boolean bl2, boolean bl3, boolean bl4) {
         if (bl2 && !bl4) {
-            world.playSound(blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_ON, 0.4F, 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_ON, 0.4F, 0.6F);
         } else if (!bl2 && bl4) {
-            world.playSound(blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_OFF, 0.4F, 0.5F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_CLICK_OFF, 0.4F, 0.5F);
         } else if (bl && !bl3) {
-            world.playSound(blockPos, SoundEvents.BLOCK_TRIPWIRE_ATTACH, 0.4F, 0.7F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_ATTACH, 0.4F, 0.7F);
         } else if (!bl && bl3) {
-            world.playSound(blockPos, SoundEvents.BLOCK_TRIPWIRE_DETACH, 0.4F, 1.2F / (world.random.nextFloat() * 0.2F + 0.9F));
+            world.playSound(null, blockPos, SoundEvents.BLOCK_TRIPWIRE_DETACH, 0.4F, 1.2F / (world.random.nextFloat() * 0.2F + 0.9F));
         }
     }
 
@@ -296,7 +287,7 @@ public class TripwireHookBlock extends Block {
 
     @Override
     protected StateDefinition createStateDefinition() {
-        return new StateDefinition(this, FACING, POWERED, ATTACHED, SUSPENDED);
+        return new StateDefinition(this, FACING, POWERED, ATTACHED);
     }
 }
 

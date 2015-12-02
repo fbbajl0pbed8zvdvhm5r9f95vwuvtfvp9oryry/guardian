@@ -48,7 +48,9 @@ public class SnowLayerItem extends BlockItem {
                     Box box = blockState2.getCollisionShape(world, blockPos2);
                     if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos2)) && world.setBlockState(blockPos2, blockState2, 10)) {
                         BlockSounds blockSounds = this.block.getSounds();
-                        world.playSound(blockPos2, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                        world.playSound(
+                            playerEntity, blockPos2, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+                        );
                         itemStack.size--;
                         return InteractionResult.SUCCESS;
                     }

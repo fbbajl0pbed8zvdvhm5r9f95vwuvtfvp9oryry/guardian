@@ -20,6 +20,7 @@ import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
+import net.minecraft.entity.living.effect.StatusEffectInstance;
 import net.minecraft.entity.living.mob.MobEntity;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.boss.dragon.EnderDragonPhase;
@@ -847,6 +848,20 @@ public class EnderDragonEntity extends MobEntity implements EnderDragon, Monster
 
     public DragonFight getFight() {
         return this.fight;
+    }
+
+    @Override
+    public void addStatusEffect(StatusEffectInstance statusEffectInstance) {
+    }
+
+    @Override
+    protected boolean canRide(Entity entity) {
+        return false;
+    }
+
+    @Override
+    public boolean canUsePortals() {
+        return false;
     }
 }
 

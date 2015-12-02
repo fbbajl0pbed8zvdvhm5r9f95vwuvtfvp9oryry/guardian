@@ -84,6 +84,11 @@ public class DragonFight {
             if (nbtCompound.contains("ExitPortalLocation", 10)) {
                 this.exitPortalPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortalLocation"));
             }
+
+            if (this.dragonKilled && !nbtCompound.contains("ExitPortalLocation", 10)) {
+                this.dragonKilled = false;
+                this.dragonPreviouslyKilled = false;
+            }
         } else {
             this.shouldScanForLegacyFight = true;
             this.dragonKilled = true;
@@ -375,6 +380,7 @@ public class DragonFight {
             LOGGER.debug("Aborting respawn sequence");
             this.respawnStage = null;
             this.respawnTime = 0;
+            this.resetCrystals();
             this.placeExitPortal(true);
         } else {
             this.updateAliveCrystalCount();
@@ -441,6 +447,15 @@ public class DragonFight {
             this.respawnTime = 0;
             this.placeExitPortal(false);
             this.respawnCrystals = list;
+        }
+    }
+
+    public void resetCrystals() {
+        for (EndPillarFeature.Instance instance : EndIslandDecorator.getPillars(this.world)) {
+            for (EnderCrystalEntity enderCrystalEntity : this.world.getEntitiesOfType(EnderCrystalEntity.class, instance.getCrystalBox())) {
+                enderCrystalEntity.setInvulnerable(false);
+                enderCrystalEntity.setBeamTarget(null);
+            }
         }
     }
 }

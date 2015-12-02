@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.PotionEntity;
 import net.minecraft.locale.I18n;
@@ -24,14 +23,16 @@ public class SplashPotionItem extends PotionItem {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_SPLASH_POTION_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound(
+            null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_SPLASH_POTION_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+        );
         if (!world.isClient) {
             PotionEntity potionEntity = new PotionEntity(world, playerEntity, itemStack);
-            potionEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
+            potionEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.5F, 1.0F);
             world.addEntity(potionEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

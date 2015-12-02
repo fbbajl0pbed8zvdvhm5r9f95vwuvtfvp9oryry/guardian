@@ -7,10 +7,18 @@ import net.minecraft.block.state.property.IntegerProperty;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
 
 public class BeetrootsBlock extends WheatBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
+    private static final Box[] SHAPES = new Box[]{
+        new Box(0.0, 0.0, 0.0, 1.0, 0.125, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.375, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0)
+    };
 
     @Override
     protected IntegerProperty getAgeProperty() {
@@ -49,6 +57,11 @@ public class BeetrootsBlock extends WheatBlock {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, AGE);
+    }
+
+    @Override
+    public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
+        return SHAPES[blockState.get(this.getAgeProperty())];
     }
 }
 

@@ -36,7 +36,7 @@ public class SilverfishEntity extends MonsterEntity {
     protected void initGoals() {
         this.goalSelector.addGoal(1, new SwimGoal(this));
         this.goalSelector.addGoal(3, this.wakeUpFriendsGoal = new SilverfishEntity.WakeUpFriendsGoal(this));
-        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(4, new MeleeAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new SilverfishEntity.InfestStoneGoal(this));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));

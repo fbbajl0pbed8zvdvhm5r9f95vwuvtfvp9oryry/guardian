@@ -26,6 +26,11 @@ public final class EntityFilter {
             return entity instanceof Inventory && entity.isAlive();
         }
     };
+    public static final Predicate<Entity> NOT_SPECTATOR_NOT_CREATIVE = new Predicate<Entity>() {
+        public boolean apply(Entity entity) {
+            return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator() && !((PlayerEntity)entity).isCreative();
+        }
+    };
     public static final Predicate<Entity> NOT_SPECTATOR = new Predicate<Entity>() {
         public boolean apply(Entity entity) {
             return !(entity instanceof PlayerEntity) || !((PlayerEntity)entity).isSpectator();

@@ -62,7 +62,9 @@ public class SlabItem extends BlockItem {
                     Box box = blockState2.getCollisionShape(world, blockPos);
                     if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
                         BlockSounds blockSounds = this.doubleSlab.getSounds();
-                        world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                        world.playSound(
+                            playerEntity, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F
+                        );
                         itemStack.size--;
                     }
 
@@ -70,7 +72,7 @@ public class SlabItem extends BlockItem {
                 }
             }
 
-            return this.combineSlabs(itemStack, world, blockPos.offset(direction), object)
+            return this.combineSlabs(playerEntity, itemStack, world, blockPos.offset(direction), object)
                 ? InteractionResult.SUCCESS
                 : super.useOn(itemStack, playerEntity, world, blockPos, interactionHand, direction, f, g, h);
         } else {
@@ -99,7 +101,7 @@ public class SlabItem extends BlockItem {
             : super.onPlace(world, blockPos2, direction, playerEntity, itemStack);
     }
 
-    private boolean combineSlabs(ItemStack itemStack, World world, BlockPos blockPos, Object object) {
+    private boolean combineSlabs(PlayerEntity playerEntity, ItemStack itemStack, World world, BlockPos blockPos, Object object) {
         BlockState blockState = world.getBlockState(blockPos);
         if (blockState.getBlock() == this.singleSlab) {
             Comparable comparable = blockState.get((Property<Comparable>)this.singleSlab.getVariantProperty());
@@ -108,7 +110,7 @@ public class SlabItem extends BlockItem {
                 Box box = blockState2.getCollisionShape(world, blockPos);
                 if (box != Block.EMPTY_BLOCK_SHAPE && world.isUnobstructed(box.move(blockPos)) && world.setBlockState(blockPos, blockState2, 11)) {
                     BlockSounds blockSounds = this.doubleSlab.getSounds();
-                    world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                    world.playSound(playerEntity, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                     itemStack.size--;
                 }
 

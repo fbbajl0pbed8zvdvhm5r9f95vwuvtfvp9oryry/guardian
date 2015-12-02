@@ -49,7 +49,7 @@ public class FleeEntityGoal<T extends Entity> extends Goal {
             .getEntitiesOfType(
                 this.targetType,
                 this.mob.getShape().grown(this.range, 3.0, this.range),
-                Predicates.and(EntityFilter.NOT_SPECTATOR, this.entityFilter, this.targetFilter)
+                Predicates.and(EntityFilter.NOT_SPECTATOR_NOT_CREATIVE, this.entityFilter, this.targetFilter)
             );
         if (list.isEmpty()) {
             return false;

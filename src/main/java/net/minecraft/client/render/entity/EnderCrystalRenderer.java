@@ -43,7 +43,7 @@ public class EnderCrystalRenderer extends EntityRenderer<EnderCrystalEntity> {
             float l = blockPos.getY() + 0.5F;
             float m = blockPos.getZ() + 0.5F;
             EnderDragonRenderer.renderCrystalBeam(
-                d, e, f, h, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, enderCrystalEntity.renderTicks, k, l, m
+                d, e - 1.3F + j * 0.4F, f, h, enderCrystalEntity.x, enderCrystalEntity.y, enderCrystalEntity.z, enderCrystalEntity.renderTicks, k, l, m
             );
         }
 

@@ -108,7 +108,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
             this.applyScale(livingEntity, h);
             float o = 0.0625F;
-            GlStateManager.translatef(0.0F, -1.5078125F, 0.0F);
+            GlStateManager.translatef(0.0F, -1.501F, 0.0F);
             float p = 0.0F;
             float q = 0.0F;
             if (!livingEntity.isRiding()) {
@@ -201,20 +201,12 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             }
 
             if (bl2) {
-                GlStateManager.pushMatrix();
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.15F);
-                GlStateManager.depthMask(false);
-                GlStateManager.enableBlend();
-                GlStateManager.blendFunc(770, 771);
-                GlStateManager.alphaFunc(516, 0.003921569F);
+                GlStateManager.setProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
 
             this.model.render(livingEntity, f, g, h, i, j, k);
             if (bl2) {
-                GlStateManager.disableBlend();
-                GlStateManager.alphaFunc(516, 0.1F);
-                GlStateManager.popMatrix();
-                GlStateManager.depthMask(true);
+                GlStateManager.unsetProfile(GlStateManager.Profile.TRANSPARENT_MODEL);
             }
         }
     }

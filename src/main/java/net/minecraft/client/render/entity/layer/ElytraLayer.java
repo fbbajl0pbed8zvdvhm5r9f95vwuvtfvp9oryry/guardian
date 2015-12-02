@@ -22,26 +22,24 @@ public class ElytraLayer implements EntityRenderLayer<ClientPlayerEntity> {
     }
 
     public void render(ClientPlayerEntity clientPlayerEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (!clientPlayerEntity.isInvisible()) {
-            ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
-            if (itemStack != null && itemStack.getItem() == Items.ELYTRA) {
-                GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-                if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {
-                    this.renderer.bindTexture(clientPlayerEntity.getElytraTexture());
-                } else {
-                    this.renderer.bindTexture(ELYTRA_LOCATION);
-                }
-
-                GlStateManager.pushMatrix();
-                GlStateManager.translatef(0.0F, 0.0F, 0.125F);
-                this.model.setupAnimation(f, g, i, j, k, l, clientPlayerEntity);
-                this.model.render(clientPlayerEntity, f, g, i, j, k, l);
-                if (itemStack.hasEnchantments()) {
-                    AbstractArmorLayer.renderEnchantmentGlint(this.renderer, clientPlayerEntity, this.model, f, g, h, i, j, k, l);
-                }
-
-                GlStateManager.popMatrix();
+        ItemStack itemStack = clientPlayerEntity.getEquipment(EquipmentSlot.CHEST);
+        if (itemStack != null && itemStack.getItem() == Items.ELYTRA) {
+            GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
+            if (clientPlayerEntity.canRenderElytraTexture() && clientPlayerEntity.getElytraTexture() != null) {
+                this.renderer.bindTexture(clientPlayerEntity.getElytraTexture());
+            } else {
+                this.renderer.bindTexture(ELYTRA_LOCATION);
             }
+
+            GlStateManager.pushMatrix();
+            GlStateManager.translatef(0.0F, 0.0F, 0.125F);
+            this.model.setupAnimation(f, g, i, j, k, l, clientPlayerEntity);
+            this.model.render(clientPlayerEntity, f, g, i, j, k, l);
+            if (itemStack.hasEnchantments()) {
+                AbstractArmorLayer.renderEnchantmentGlint(this.renderer, clientPlayerEntity, this.model, f, g, h, i, j, k, l);
+            }
+
+            GlStateManager.popMatrix();
         }
     }
 

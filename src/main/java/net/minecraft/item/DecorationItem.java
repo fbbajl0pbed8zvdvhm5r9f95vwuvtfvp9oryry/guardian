@@ -35,6 +35,7 @@ public class DecorationItem extends Item {
             DecorationEntity decorationEntity = this.place(world, blockPos2, direction);
             if (decorationEntity != null && decorationEntity.canSurvive()) {
                 if (!world.isClient) {
+                    decorationEntity.playPlacementSound();
                     world.addEntity(decorationEntity);
                 }
 

@@ -180,7 +180,10 @@ public class ExperienceOrbEntity extends Entity {
                 playerEntity.xpCooldown = 2;
                 this.world
                     .playSound(
-                        (Entity)playerEntity,
+                        null,
+                        playerEntity.x,
+                        playerEntity.y,
+                        playerEntity.z,
                         SoundEvents.ENTITY_EXPERIENCE_ORB_TOUCH,
                         0.1F,
                         0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F)

@@ -13,8 +13,6 @@ public interface WorldEventListener {
 
     void notifyRegionChanged(int i, int j, int k, int l, int m, int n);
 
-    void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h);
-
     void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h);
 
     void playGlobalSound(SoundEvent soundEvent, BlockPos blockPos);

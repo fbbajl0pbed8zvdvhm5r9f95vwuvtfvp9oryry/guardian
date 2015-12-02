@@ -86,5 +86,7 @@ public interface BlockProperties {
     Box getShape(WorldView worldView, BlockPos blockPos);
 
     HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2);
+
+    boolean isFullBlock();
 }
 

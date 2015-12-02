@@ -3,6 +3,7 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.Optional;
 import java.util.List;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.data.DataAttribute;
@@ -79,12 +80,31 @@ public class PotionEntity extends ThrownEntity {
             ItemStack itemStack = this.getStatusEffect();
             Potion potion = PotionUtils.getPotion(itemStack);
             List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
+            if (hitResult.type == HitResult.Type.BLOCK) {
+                BlockPos blockPos = hitResult.getPos();
+                BlockState blockState = this.world.getBlockState(blockPos);
+                if (blockState.getBlock() == Blocks.WEB) {
+                    if (!this.world.isClient) {
+                        ItemStack itemStack2 = itemStack.copy();
+                        itemStack2.size = 1;
+                        this.world.addEntity(new ItemEntity(this.world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, itemStack2));
+                        this.remove();
+                    }
+
+                    return;
+                }
+
+                if (!blockState.isOpaque()) {
+                    return;
+                }
+            }
+
             if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER && list.isEmpty()) {
-                BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
-                this.extinguishFire(blockPos);
+                BlockPos blockPos2 = hitResult.getPos().offset(hitResult.face);
+                this.extinguishFire(blockPos2);
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    this.extinguishFire(blockPos.offset(direction));
+                    this.extinguishFire(blockPos2.offset(direction));
                 }
 
                 this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));

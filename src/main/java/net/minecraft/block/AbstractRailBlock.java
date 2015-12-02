@@ -60,7 +60,7 @@ public abstract class AbstractRailBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return World.hasSolidTop(world, blockPos.down());
+        return world.getBlockState(blockPos.down()).isFullBlock();
     }
 
     @Override
@@ -78,17 +78,17 @@ public abstract class AbstractRailBlock extends Block {
         if (!world.isClient) {
             AbstractRailBlock.Shape shape = blockState.get(this.getShapeProperty());
             boolean bl = false;
-            if (!World.hasSolidTop(world, blockPos.down())) {
+            if (!world.getBlockState(blockPos.down()).isFullBlock()) {
                 bl = true;
             }
 
-            if (shape == AbstractRailBlock.Shape.ASCENDING_EAST && !World.hasSolidTop(world, blockPos.east())) {
+            if (shape == AbstractRailBlock.Shape.ASCENDING_EAST && !world.getBlockState(blockPos.east()).isFullBlock()) {
                 bl = true;
-            } else if (shape == AbstractRailBlock.Shape.ASCENDING_WEST && !World.hasSolidTop(world, blockPos.west())) {
+            } else if (shape == AbstractRailBlock.Shape.ASCENDING_WEST && !world.getBlockState(blockPos.west()).isFullBlock()) {
                 bl = true;
-            } else if (shape == AbstractRailBlock.Shape.ASCENDING_NORTH && !World.hasSolidTop(world, blockPos.north())) {
+            } else if (shape == AbstractRailBlock.Shape.ASCENDING_NORTH && !world.getBlockState(blockPos.north()).isFullBlock()) {
                 bl = true;
-            } else if (shape == AbstractRailBlock.Shape.ASCENDING_SOUTH && !World.hasSolidTop(world, blockPos.south())) {
+            } else if (shape == AbstractRailBlock.Shape.ASCENDING_SOUTH && !world.getBlockState(blockPos.south()).isFullBlock()) {
                 bl = true;
             }
 
