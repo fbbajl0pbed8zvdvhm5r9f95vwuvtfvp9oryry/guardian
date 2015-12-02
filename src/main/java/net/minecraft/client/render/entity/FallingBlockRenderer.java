@@ -11,7 +11,6 @@ import net.minecraft.client.render.texture.TextureAtlas;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import net.minecraft.client.resource.model.BakedModel;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -26,26 +25,23 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
 
     public void render(FallingBlockEntity fallingBlockEntity, double d, double e, double f, float g, float h) {
         if (fallingBlockEntity.getBlock() != null) {
-            this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
             BlockState blockState = fallingBlockEntity.getBlock();
-            BlockPos blockPos = new BlockPos(fallingBlockEntity);
-            World world = fallingBlockEntity.getWorld();
-            if (blockState != world.getBlockState(blockPos) && blockState.getRenderType() != RenderType.INVISIBLE) {
-                if (blockState.getRenderType() == RenderType.MODEL) {
+            if (blockState.getRenderType() == RenderType.MODEL) {
+                World world = fallingBlockEntity.getWorld();
+                BlockPos blockPos = new BlockPos(fallingBlockEntity);
+                if (blockState != world.getBlockState(blockPos) && blockState.getRenderType() != RenderType.INVISIBLE) {
+                    this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
                     GlStateManager.pushMatrix();
-                    GlStateManager.translatef((float)d, (float)e, (float)f);
                     GlStateManager.disableLighting();
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
-                    int i = blockPos.getX();
-                    int j = blockPos.getY();
-                    int k = blockPos.getZ();
-                    bufferBuilder.offset(-i - 0.5F, -j, -k - 0.5F);
+                    GlStateManager.translatef(
+                        (float)(d - fallingBlockEntity.x), (float)(e - fallingBlockEntity.getStartPos().getY()), (float)(f - fallingBlockEntity.z)
+                    );
                     BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
-                    BakedModel bakedModel = blockRenderDispatcher.getModel(blockState);
-                    blockRenderDispatcher.getModelRenderer().render(world, bakedModel, blockState, blockPos, bufferBuilder, false);
-                    bufferBuilder.offset(0.0, 0.0, 0.0);
+                    blockRenderDispatcher.getModelRenderer()
+                        .render(world, blockRenderDispatcher.getModel(blockState), blockState, fallingBlockEntity.getStartPos(), bufferBuilder, false);
                     tesselator.end();
                     GlStateManager.enableLighting();
                     GlStateManager.popMatrix();

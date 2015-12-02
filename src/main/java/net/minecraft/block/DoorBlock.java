@@ -177,7 +177,7 @@ public class DoorBlock extends Block {
                 bl = true;
             }
 
-            if (!World.hasSolidTop(world, blockPos.down())) {
+            if (!world.getBlockState(blockPos.down()).isFullBlock()) {
                 world.removeBlock(blockPos);
                 bl = true;
                 if (blockState3.getBlock() == this) {
@@ -212,7 +212,7 @@ public class DoorBlock extends Block {
     public boolean canBePlaced(World world, BlockPos blockPos) {
         return blockPos.getY() >= 255
             ? false
-            : World.hasSolidTop(world, blockPos.down()) && super.canBePlaced(world, blockPos) && super.canBePlaced(world, blockPos.up());
+            : world.getBlockState(blockPos.down()).isFullBlock() && super.canBePlaced(world, blockPos) && super.canBePlaced(world, blockPos.up());
     }
 
     @Override

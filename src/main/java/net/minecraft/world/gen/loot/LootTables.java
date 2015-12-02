@@ -57,7 +57,8 @@ public class LootTables {
 
         public LootTable load(Identifier identifier) throws Exception {
             if (identifier.getPath().contains(".")) {
-                throw new IllegalArgumentException("Invalid loot table name '" + identifier + "' (can't contain periods)");
+                LootTables.LOGGER.debug("Invalid loot table name '" + identifier + "' (can't contain periods)");
+                return LootTable.EMPTY;
             }
 
             LootTable lootTable = this.loadFromDir(identifier);

@@ -121,7 +121,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             String string = sound.getName();
             Identifier identifier2 = new Identifier(string);
             final String string2 = string.contains(":") ? identifier2.getNamespace() : identifier.getNamespace();
-            SoundContainer<SoundEvent> soundContainer;
+            SoundContainer<SoundEvent> soundContainer2;
             switch (sound.getType()) {
                 case FILE:
                     Identifier identifier3 = new Identifier(string2, "sounds/" + identifier2.getPath() + ".ogg");
@@ -129,10 +129,10 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                         continue;
                     }
 
-                    soundContainer = new FileSoundContainer(new SoundEvent(identifier3, sound.isStream()), sound.getWeight());
+                    soundContainer2 = new FileSoundContainer(new SoundEvent(identifier3, sound.isStream()), sound.getWeight());
                     break;
                 case EVENT:
-                    soundContainer = new SoundContainer<SoundEvent>() {
+                    soundContainer2 = new SoundContainer<SoundEvent>() {
                         final Identifier id = new Identifier(string2, sound.getName());
 
                         @Override
@@ -151,7 +151,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                     throw new IllegalStateException("Unknown SoundEventRegistration type: " + sound.getType());
             }
 
-            soundPool2.add(soundContainer);
+            soundPool2.add(soundContainer2);
         }
     }
 

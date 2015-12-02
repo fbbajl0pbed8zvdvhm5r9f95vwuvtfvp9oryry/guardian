@@ -8,6 +8,7 @@ import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.global.LightningBoltEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -192,6 +193,8 @@ public abstract class DecorationEntity extends Entity {
 
     public abstract void onAttack(Entity entity);
 
+    public abstract void playPlacementSound();
+
     @Override
     public ItemEntity dropItem(ItemStack itemStack, float f) {
         ItemEntity itemEntity = new ItemEntity(
@@ -220,7 +223,7 @@ public abstract class DecorationEntity extends Entity {
 
     @Override
     public float rotate(BlockRotation blockRotation) {
-        if (this.dir.getAxis() != Direction.Axis.Y) {
+        if (this.dir != null && this.dir.getAxis() != Direction.Axis.Y) {
             switch (blockRotation) {
                 case CLOCKWISE_180:
                     this.dir = this.dir.getOpposite();
@@ -239,6 +242,10 @@ public abstract class DecorationEntity extends Entity {
     @Override
     public float mirror(BlockMirror blockMirror) {
         return this.rotate(blockMirror.rotation(this.dir));
+    }
+
+    @Override
+    public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
     }
 }
 

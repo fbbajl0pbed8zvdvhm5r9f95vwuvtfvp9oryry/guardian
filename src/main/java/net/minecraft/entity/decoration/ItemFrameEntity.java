@@ -14,6 +14,7 @@ import net.minecraft.item.FilledMapItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.InteractionHand;
@@ -54,6 +55,7 @@ public class ItemFrameEntity extends DecorationEntity {
         if (!damageSource.isExplosive() && this.getDisplayItem() != null) {
             if (!this.world.isClient) {
                 this.dropItemOrItemFrame(damageSource.getAttacker(), false);
+                this.playSound(SoundEvents.ENTITY_ITEMFRAME_REMOVE_ITEM, 1.0F, 1.0F);
                 this.setDisplayItem(null);
             }
 
@@ -86,9 +88,15 @@ public class ItemFrameEntity extends DecorationEntity {
         this.dropItemOrItemFrame(entity, true);
     }
 
+    @Override
+    public void playPlacementSound() {
+        this.playSound(SoundEvents.ENTITY_ITEMFRAME_PLACE, 1.0F, 1.0F);
+    }
+
     public void dropItemOrItemFrame(Entity entity, boolean bl) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = this.getDisplayItem();
+            this.playSound(SoundEvents.ENTITY_ITEMFRAME_BREAK, 1.0F, 1.0F);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 if (playerEntity.abilities.creativeMode) {
@@ -137,6 +145,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
         this.getSyncedData().set(STACK, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(STACK);
+        this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }
@@ -202,6 +211,7 @@ public class ItemFrameEntity extends DecorationEntity {
                 }
             }
         } else if (!this.world.isClient) {
+            this.playSound(SoundEvents.ENTITY_ITEMFRAME_ROTATE_ITEM, 1.0F, 1.0F);
             this.setItemRotation(this.rotation() + 1);
         }
 

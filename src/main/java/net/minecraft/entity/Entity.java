@@ -22,6 +22,7 @@ import net.minecraft.block.LiquidBlock;
 import net.minecraft.block.WallBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.pattern.BlockPattern;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.block.sound.BlockSounds;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.client.render.block.RenderType;
@@ -771,7 +772,7 @@ public abstract class Entity implements CommandSource {
 
     public void playSound(SoundEvent soundEvent, float f, float g) {
         if (!this.isSilent()) {
-            this.world.playSound(this, soundEvent, f, g);
+            this.world.playSound(null, this.x, this.y, this.z, soundEvent, f, g);
         }
     }
 
@@ -979,6 +980,7 @@ public abstract class Entity implements CommandSource {
         this.lastX = this.x = MathHelper.clamp(d, -3.0E7, 3.0E7);
         this.lastY = this.y = e;
         this.lastZ = this.z = MathHelper.clamp(f, -3.0E7, 3.0E7);
+        h = MathHelper.clamp(h, -90.0F, 90.0F);
         this.lastYaw = this.yaw = g;
         this.lastPitch = this.pitch = h;
         double i = this.lastYaw - g;
@@ -1923,6 +1925,10 @@ public abstract class Entity implements CommandSource {
         }
     }
 
+    public boolean canUsePortals() {
+        return true;
+    }
+
     public float getBlastResistance(Explosion explosion, World world, BlockPos blockPos, BlockState blockState) {
         return blockState.getBlock().getBlastResistance(this);
     }
@@ -1976,13 +1982,13 @@ public abstract class Entity implements CommandSource {
         });
     }
 
-    public void setUuid(UUID uUID) {
-        this.uuid = uUID;
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldRenderOnFire() {
         return this.isOnFire();
+    }
+
+    public void setUuid(UUID uUID) {
+        this.uuid = uUID;
     }
 
     public UUID getUuid() {
@@ -1993,6 +1999,14 @@ public abstract class Entity implements CommandSource {
         return true;
     }
 
+    @Override
+    public Text getDisplayName() {
+        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
+        literalText.getStyle().setHoverEvent(this.getHoverEvent());
+        literalText.getStyle().setInsertion(this.getUuid().toString());
+        return literalText;
+    }
+
     @Environment(EnvType.CLIENT)
     public static double getViewDistanceScaling() {
         return viewDistanceScaling;
@@ -2001,14 +2015,6 @@ public abstract class Entity implements CommandSource {
     @Environment(EnvType.CLIENT)
     public static void setViewDistanceScaling(double d) {
         viewDistanceScaling = d;
-    }
-
-    @Override
-    public Text getDisplayName() {
-        LiteralText literalText = new LiteralText(Team.getMemberDisplayName(this.getTeam(), this.getName()));
-        literalText.getStyle().setHoverEvent(this.getHoverEvent());
-        literalText.getStyle().setInsertion(this.getUuid().toString());
-        return literalText;
     }
 
     public void setCustomName(String string) {
@@ -2037,12 +2043,12 @@ public abstract class Entity implements CommandSource {
         this.world.tickEntity(this, false);
     }
 
-    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
-    }
-
     @Environment(EnvType.CLIENT)
     public boolean shouldShowNameTag() {
         return this.isCustomNameVisible();
+    }
+
+    public void onDataValueChanged(DataAttribute<?> dataAttribute) {
     }
 
     public Direction getHorizontalFacing() {
@@ -2280,6 +2286,10 @@ public abstract class Entity implements CommandSource {
 
     public Entity getMount() {
         return this.mount;
+    }
+
+    public PistonMoveBehavior getPistonMoveBehavior() {
+        return PistonMoveBehavior.NORMAL;
     }
 }
 

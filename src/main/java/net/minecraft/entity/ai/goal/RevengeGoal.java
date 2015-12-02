@@ -2,6 +2,7 @@ package net.minecraft.entity.ai.goal;
 
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.mob.passive.animal.tameable.TameableEntity;
 import net.minecraft.util.math.Box;
 
 public class RevengeGoal extends TrackTargetGoal {
@@ -19,7 +20,8 @@ public class RevengeGoal extends TrackTargetGoal {
     @Override
     public boolean canStart() {
         int i = this.mob.getLastAttackedTime();
-        return i != this.lastAttackedTime && this.canTarget(this.mob.getAttacker(), false);
+        LivingEntity livingEntity = this.mob.getAttacker();
+        return i != this.lastAttackedTime && livingEntity != null && this.canTarget(livingEntity, false);
     }
 
     @Override
@@ -36,9 +38,10 @@ public class RevengeGoal extends TrackTargetGoal {
                 .getEntitiesOfType(
                     this.mob.getClass(), new Box(this.mob.x, this.mob.y, this.mob.z, this.mob.x + 1.0, this.mob.y + 1.0, this.mob.z + 1.0).grown(d, 10.0, d)
                 )) {
-                if (this.mob != pathFinderMobEntity && pathFinderMobEntity.getAttackTarget() == null && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())
-                    )
-                 {
+                if (this.mob != pathFinderMobEntity
+                    && pathFinderMobEntity.getAttackTarget() == null
+                    && (!(this.mob instanceof TameableEntity) || ((TameableEntity)this.mob).getOwner() == ((TameableEntity)pathFinderMobEntity).getOwner())
+                    && !pathFinderMobEntity.isAlliedTo(this.mob.getAttacker())) {
                     boolean bl = false;
 
                     for (Class<?> class_ : this.ignoredTypes) {

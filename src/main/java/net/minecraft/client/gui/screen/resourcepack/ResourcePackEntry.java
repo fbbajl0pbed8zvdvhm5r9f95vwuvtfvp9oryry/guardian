@@ -42,7 +42,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
         GuiElement.drawTexture(j, k, 0.0F, 0.0F, 32, 32, 32.0F, 32.0F);
         String string = this.getName();
         String string2 = this.getDescription();
-        if ((this.minecraft.options.touchscreen || bl) && this.canMove()) {
+        if (this.canMove() && (this.minecraft.options.touchscreen || bl)) {
             this.minecraft.getTextureManager().bind(RESOURCE_PACKS_LOCATION);
             GuiElement.fill(j, k, j + 32, k + 32, -1601138544);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
@@ -139,10 +139,11 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
         if (this.canMove() && m <= 32) {
             if (this.canMoveRight()) {
                 this.parent.setChanged();
-                int o = this.getFormat();
-                if (o != 2) {
+                final int o = this.parent.getAppliedPacks().get(0) instanceof ServerResourcePackEntry ? 1 : 0;
+                int p = this.getFormat();
+                if (p != 2) {
                     String string = I18n.translate("resourcePack.incompatible.confirm.title");
-                    String string2 = I18n.translate("resourcePack.incompatible.confirm." + (o > 2 ? "new" : "old"));
+                    String string2 = I18n.translate("resourcePack.incompatible.confirm." + (p > 2 ? "new" : "old"));
                     this.minecraft.openScreen(new ConfirmScreen(new ConfirmationListener() {
                         @Override
                         public void confirmResult(boolean bl, int ix) {
@@ -150,13 +151,13 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
                             ResourcePackEntry.this.minecraft.openScreen(ResourcePackEntry.this.parent);
                             if (bl) {
                                 list.remove(ResourcePackEntry.this);
-                                ResourcePackEntry.this.parent.getAppliedPacks().add(0, ResourcePackEntry.this);
+                                ResourcePackEntry.this.parent.getAppliedPacks().add(o, ResourcePackEntry.this);
                             }
                         }
                     }, string, string2, 0));
                 } else {
                     this.parent.getSiblingPacks(this).remove(this);
-                    this.parent.getAppliedPacks().add(0, this);
+                    this.parent.getAppliedPacks().add(o, this);
                 }
 
                 return true;
@@ -171,18 +172,18 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
 
             if (m > 16 && n < 16 && this.canMoveUp()) {
                 List<ResourcePackEntry> list = this.parent.getSiblingPacks(this);
-                int p = list.indexOf(this);
+                int q = list.indexOf(this);
                 list.remove(this);
-                list.add(p - 1, this);
+                list.add(q - 1, this);
                 this.parent.setChanged();
                 return true;
             }
 
             if (m > 16 && n > 16 && this.canMoveDown()) {
                 List<ResourcePackEntry> list2 = this.parent.getSiblingPacks(this);
-                int q = list2.indexOf(this);
+                int r = list2.indexOf(this);
                 list2.remove(this);
-                list2.add(q + 1, this);
+                list2.add(r + 1, this);
                 this.parent.setChanged();
                 return true;
             }

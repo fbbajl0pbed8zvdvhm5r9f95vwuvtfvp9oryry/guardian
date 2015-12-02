@@ -238,7 +238,7 @@ public class Bootstrap {
             public ItemStack dispenseItem(IBlockSource iBlockSource, ItemStack itemStack) {
                 BucketItem bucketItem = (BucketItem)itemStack.getItem();
                 BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
-                if (bucketItem.place(iBlockSource.getWorld(), blockPos)) {
+                if (bucketItem.place(null, iBlockSource.getWorld(), blockPos)) {
                     itemStack.setItem(Items.BUCKET);
                     itemStack.size = 1;
                     return itemStack;
@@ -350,7 +350,7 @@ public class Bootstrap {
                 BlockPos blockPos = iBlockSource.getPos().offset(DispenserBlock.getDirection(iBlockSource.getBlockMetadata()));
                 PrimedTntEntity primedTntEntity = new PrimedTntEntity(world, blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, null);
                 world.addEntity(primedTntEntity);
-                world.playSound(primedTntEntity, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
+                world.playSound(null, primedTntEntity.x, primedTntEntity.y, primedTntEntity.z, SoundEvents.ENTITY_TNT_PRIMED, 1.0F, 1.0F);
                 itemStack.size--;
                 return itemStack;
             }

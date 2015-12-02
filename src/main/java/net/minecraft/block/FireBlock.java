@@ -33,7 +33,7 @@ public class FireBlock extends Block {
 
     @Override
     public BlockState resolveVirtualProperties(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return !World.hasSolidTop(worldView, blockPos.down()) && !Blocks.FIRE.isFlammable(worldView, blockPos.down())
+        return !worldView.getBlockState(blockPos.down()).isFullBlock() && !Blocks.FIRE.isFlammable(worldView, blockPos.down())
             ? blockState.set(NORTH, this.isFlammable(worldView, blockPos.north()))
                 .set(EAST, this.isFlammable(worldView, blockPos.east()))
                 .set(SOUTH, this.isFlammable(worldView, blockPos.south()))
@@ -130,7 +130,7 @@ public class FireBlock extends Block {
             }
 
             int i = blockState.get(AGE);
-            if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < i * 0.03F) {
+            if (!bl && world.isRaining() && this.shouldExtinguish(world, blockPos) && random.nextFloat() < 0.2F + i * 0.03F) {
                 world.removeBlock(blockPos);
             } else {
                 if (i < 15) {
@@ -141,7 +141,7 @@ public class FireBlock extends Block {
                 world.scheduleTick(blockPos, this, this.getTickRate(world) + random.nextInt(10));
                 if (!bl) {
                     if (!this.hasFlammableNeighbor(world, blockPos)) {
-                        if (!World.hasSolidTop(world, blockPos.down()) || i > 3) {
+                        if (!world.getBlockState(blockPos.down()).isFullBlock() || i > 3) {
                             world.removeBlock(blockPos);
                         }
 
@@ -280,12 +280,12 @@ public class FireBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return World.hasSolidTop(world, blockPos.down()) || this.hasFlammableNeighbor(world, blockPos);
+        return world.getBlockState(blockPos.down()).isFullBlock() || this.hasFlammableNeighbor(world, blockPos);
     }
 
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        if (!World.hasSolidTop(world, blockPos.down()) && !this.hasFlammableNeighbor(world, blockPos)) {
+        if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.hasFlammableNeighbor(world, blockPos)) {
             world.removeBlock(blockPos);
         }
     }
@@ -293,7 +293,7 @@ public class FireBlock extends Block {
     @Override
     public void onAdded(World world, BlockPos blockPos, BlockState blockState) {
         if (world.dimension.getType().getId() > 0 || !Blocks.NETHER_PORTAL.create(world, blockPos)) {
-            if (!World.hasSolidTop(world, blockPos.down()) && !this.hasFlammableNeighbor(world, blockPos)) {
+            if (!world.getBlockState(blockPos.down()).isFullBlock() && !this.hasFlammableNeighbor(world, blockPos)) {
                 world.removeBlock(blockPos);
             } else {
                 world.scheduleTick(blockPos, this, this.getTickRate(world) + world.random.nextInt(10));
@@ -316,7 +316,7 @@ public class FireBlock extends Block {
             );
         }
 
-        if (!World.hasSolidTop(world, blockPos.down()) && !Blocks.FIRE.isFlammable(world, blockPos.down())) {
+        if (!world.getBlockState(blockPos.down()).isFullBlock() && !Blocks.FIRE.isFlammable(world, blockPos.down())) {
             if (Blocks.FIRE.isFlammable(world, blockPos.west())) {
                 for (int j = 0; j < 2; j++) {
                     double g = blockPos.getX() + random.nextDouble() * 0.1F;

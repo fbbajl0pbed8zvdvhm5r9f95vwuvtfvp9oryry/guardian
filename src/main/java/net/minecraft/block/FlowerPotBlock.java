@@ -145,12 +145,12 @@ public class FlowerPotBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return super.canBePlaced(world, blockPos) && World.hasSolidTop(world, blockPos.down());
+        return super.canBePlaced(world, blockPos) && world.getBlockState(blockPos.down()).isFullBlock();
     }
 
     @Override
     public void neighborChanged(World world, BlockPos blockPos, BlockState blockState, Block block) {
-        if (!World.hasSolidTop(world, blockPos.down())) {
+        if (!world.getBlockState(blockPos.down()).isFullBlock()) {
             this.dropItems(world, blockPos, blockState, 0);
             world.removeBlock(blockPos);
         }

@@ -106,7 +106,7 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtCompound nbtCompound = new NbtCompound();
             NbtCompound nbtCompound2 = new NbtCompound();
             nbtCompound.put("Level", nbtCompound2);
-            nbtCompound.putInt("DataVersion", 150);
+            nbtCompound.putInt("DataVersion", 151);
             this.writeChunkToNbt(worldChunk, world, nbtCompound2);
             this.queueChunkSave(worldChunk.getPos(), nbtCompound);
         } catch (Exception exception) {
@@ -356,9 +356,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtList nbtList = nbtCompound.getList("Passengers", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntity(nbtList.getCompound(i), world, worldChunk);
-                if (entity2 != null) {
-                    entity2.startRiding(entity, true);
+                Entity entity3 = loadEntity(nbtList.getCompound(i), world, worldChunk);
+                if (entity3 != null) {
+                    entity3.startRiding(entity, true);
                 }
             }
         }
@@ -387,9 +387,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtList nbtList = nbtCompound.getList("Passengers", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntity(nbtList.getCompound(i), world, d, e, f, bl);
-                if (entity2 != null) {
-                    entity2.startRiding(entity, true);
+                Entity entity3 = loadEntity(nbtList.getCompound(i), world, d, e, f, bl);
+                if (entity3 != null) {
+                    entity3.startRiding(entity, true);
                 }
             }
         }
@@ -425,9 +425,9 @@ public class AnvilChunkStorage implements ChunkStorage, ChunkIoTask {
             NbtList nbtList = nbtCompound.getList("Passengers", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
-                Entity entity2 = loadEntity(nbtList.getCompound(i), world, bl);
-                if (entity2 != null) {
-                    entity2.startRiding(entity, true);
+                Entity entity3 = loadEntity(nbtList.getCompound(i), world, bl);
+                if (entity3 != null) {
+                    entity3.startRiding(entity, true);
                 }
             }
         }

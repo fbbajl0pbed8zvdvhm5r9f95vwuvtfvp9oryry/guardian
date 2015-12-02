@@ -76,7 +76,7 @@ public class ZombieEntity extends MonsterEntity {
     @Override
     protected void initGoals() {
         this.goalSelector.addGoal(0, new SwimGoal(this));
-        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, PlayerEntity.class, 1.0, false));
+        this.goalSelector.addGoal(2, new ZombieAttackGoal(this, 1.0, false));
         this.goalSelector.addGoal(5, new WanderThroughVillageGoal(this, 1.0));
         this.goalSelector.addGoal(7, new WanderAroundGoal(this, 1.0));
         this.goalSelector.addGoal(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0F));
@@ -85,8 +85,6 @@ public class ZombieEntity extends MonsterEntity {
     }
 
     protected void initMoveGoals() {
-        this.goalSelector.addGoal(4, new ZombieAttackGoal(this, VillagerEntity.class, 1.0, true));
-        this.goalSelector.addGoal(4, new ZombieAttackGoal(this, IronGolemEntity.class, 1.0, true));
         this.goalSelector.addGoal(6, new WanderThroughVillageAtNightGoal(this, 1.0, false));
         this.targetSelector.addGoal(1, new RevengeGoal(this, true, ZombiePigmanEntity.class));
         this.targetSelector.addGoal(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
@@ -239,7 +237,7 @@ public class ZombieEntity extends MonsterEntity {
                     int m = i + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     int n = j + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
                     int o = k + MathHelper.nextInt(this.random, 7, 40) * MathHelper.nextInt(this.random, -1, 1);
-                    if (World.hasSolidTop(this.world, new BlockPos(m, n - 1, o)) && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
+                    if (this.world.getBlockState(new BlockPos(m, n - 1, o)).isFullBlock() && this.world.getRawBrightness(new BlockPos(m, n, o)) < 10) {
                         zombieEntity.setPosition(m, n, o);
                         if (!this.world.isPlayerWithinRange(m, n, o, 7.0)
                             && this.world.isUnobstructed(zombieEntity.getShape(), zombieEntity)
@@ -382,12 +380,9 @@ public class ZombieEntity extends MonsterEntity {
             ZombieEntity zombieEntity = new ZombieEntity(this.world);
             zombieEntity.copyPositionAndRotationFrom(livingEntity);
             this.world.removeEntity(livingEntity);
-            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), null);
+            zombieEntity.initialize(this.world.getLocalDifficulty(new BlockPos(zombieEntity)), new ZombieEntity.Data(false, true));
             zombieEntity.setType(villagerEntity.getProfession());
-            if (livingEntity.isBaby()) {
-                zombieEntity.setBaby(true);
-            }
-
+            zombieEntity.setBaby(livingEntity.isBaby());
             zombieEntity.setNoAi(villagerEntity.isNoAi());
             if (villagerEntity.hasCustomName()) {
                 zombieEntity.setCustomName(villagerEntity.getCustomName());

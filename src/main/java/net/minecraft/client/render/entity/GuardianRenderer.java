@@ -93,8 +93,8 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             double r = k * 0.05 * (1.0 - (q & 1) * 2.5);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
             float s = i * i;
-            int t = 64 + (int)(s * 240.0F);
-            int u = 32 + (int)(s * 192.0F);
+            int t = 64 + (int)(s * 191.0F);
+            int u = 32 + (int)(s * 191.0F);
             int v = 128 - (int)(s * 64.0F);
             double w = q * 0.2;
             double x = w * 1.41;

@@ -54,7 +54,6 @@ import net.minecraft.inventory.menu.PlayerMenu;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.ElytraItem;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.item.SwordItem;
@@ -317,7 +316,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
     @Override
     public void playSound(SoundEvent soundEvent, float f, float g) {
-        this.world.playSound(this, soundEvent, f, g);
+        this.world.playSound(this, this.x, this.y, this.z, soundEvent, f, g);
     }
 
     @Environment(EnvType.CLIENT)
@@ -588,18 +587,21 @@ public abstract class PlayerEntity extends LivingEntity {
             itemEntity.velocityZ = itemEntity.velocityZ + Math.sin(i) * h;
         }
 
-        this.spawnItem(itemEntity);
+        ItemStack itemStack2 = this.spawnItem(itemEntity);
         if (bl2) {
+            if (itemStack2 != null) {
+                this.incrementStat(Stats.itemDropped(itemStack2.getItem()), itemStack.size);
+            }
+
             this.incrementStat(Stats.DROPS);
         }
 
         return itemEntity;
     }
 
-    protected void spawnItem(ItemEntity itemEntity) {
+    protected ItemStack spawnItem(ItemEntity itemEntity) {
         this.world.addEntity(itemEntity);
-        ItemStack itemStack = itemEntity.getItem();
-        this.incrementStat(Stats.itemDropped(Item.getId(itemStack.getItem())), itemStack.size);
+        return itemEntity.getItem();
     }
 
     public float getMiningSpeed(BlockState blockState) {
@@ -690,7 +692,7 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void writeCustomNbt(NbtCompound nbtCompound) {
         super.writeCustomNbt(nbtCompound);
-        nbtCompound.putInt("DataVersion", 150);
+        nbtCompound.putInt("DataVersion", 151);
         nbtCompound.put("Inventory", this.inventory.writeNbt(new NbtList()));
         nbtCompound.putInt("SelectedItemSlot", this.inventory.selectedSlot);
         nbtCompound.putBoolean("Sleeping", this.sleeping);
@@ -914,7 +916,7 @@ public abstract class PlayerEntity extends LivingEntity {
                     int i = 0;
                     i += EnchantmentHelper.getKnockbackLevel(this);
                     if (this.isSprinting() && bl) {
-                        this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 1.0F);
+                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1.0F, 1.0F);
                         i++;
                         bl2 = true;
                     }
@@ -988,10 +990,11 @@ public abstract class PlayerEntity extends LivingEntity {
                                     livingEntity.applyKnockback(
                                         this, 0.4F, MathHelper.sin(this.yaw * (float) Math.PI / 180.0F), -MathHelper.cos(this.yaw * (float) Math.PI / 180.0F)
                                     );
+                                    livingEntity.takeDamage(DamageSource.player(this), 1.0F);
                                 }
                             }
 
-                            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
+                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.0F, 1.0F);
                             this.doSweepAttackEffect();
                         }
 
@@ -1004,15 +1007,15 @@ public abstract class PlayerEntity extends LivingEntity {
                         }
 
                         if (bl3) {
-                            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
+                            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.0F, 1.0F);
                             this.addCritParticles(entity);
                         }
 
                         if (!bl3 && !bl4) {
                             if (bl) {
-                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
+                                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0F, 1.0F);
                             } else {
-                                this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
+                                this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_WEAK, 1.0F, 1.0F);
                             }
                         }
 
@@ -1079,7 +1082,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
                         this.addFatigue(0.3F);
                     } else {
-                        this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 1.0F, 1.0F);
+                        this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_ATTACK_NODAMAGE, 1.0F, 1.0F);
                         if (bl5) {
                             entity.extinguish();
                         }
@@ -1382,22 +1385,24 @@ public abstract class PlayerEntity extends LivingEntity {
             } else if (this.onGround) {
                 int k = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
                 if (k > 0) {
-                    this.incrementStat(Stats.CM_WALKED, k);
                     if (this.isSprinting()) {
                         this.incrementStat(Stats.SPRINT_ONE_CM, k);
                         this.addFatigue(0.099999994F * k * 0.01F);
+                    } else if (this.isSneaking()) {
+                        this.incrementStat(Stats.CROUCH_ONE_CM, k);
+                        this.addFatigue(0.005F * k * 0.01F);
                     } else {
-                        if (this.isSneaking()) {
-                            this.incrementStat(Stats.CROUCH_ONE_CM, k);
-                        }
-
+                        this.incrementStat(Stats.CM_WALKED, k);
                         this.addFatigue(0.01F * k * 0.01F);
                     }
                 }
+            } else if (this.isFallFlying()) {
+                int l = Math.round(MathHelper.sqrt(d * d + e * e + f * f) * 100.0F);
+                this.incrementStat(Stats.CM_AVIATED, l);
             } else {
-                int l = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
-                if (l > 25) {
-                    this.incrementStat(Stats.CM_FLOWN, l);
+                int m = Math.round(MathHelper.sqrt(d * d + f * f) * 100.0F);
+                if (m > 25) {
+                    this.incrementStat(Stats.CM_FLOWN, m);
                 }
             }
         }
@@ -1508,7 +1513,7 @@ public abstract class PlayerEntity extends LivingEntity {
 
         if (i > 0 && this.xpLevel % 5 == 0 && this.lastXpSoundTime < this.ticks - 100.0F) {
             float f = this.xpLevel > 30 ? 1.0F : this.xpLevel / 30.0F;
-            this.world.playSound((Entity)this, SoundEvents.ENTITY_PLAYER_LEVELUP, f * 0.75F, 1.0F);
+            this.world.playSound(null, this.x, this.y, this.z, SoundEvents.ENTITY_PLAYER_LEVELUP, f * 0.75F, 1.0F);
             this.lastXpSoundTime = this.ticks;
         }
     }
@@ -1639,10 +1644,13 @@ public abstract class PlayerEntity extends LivingEntity {
     @Override
     public void setEquipment(EquipmentSlot equipmentSlot, ItemStack itemStack) {
         if (equipmentSlot == EquipmentSlot.MAIN_HAND) {
+            this.playEquipSound(itemStack);
             this.inventory.items[this.inventory.selectedSlot] = itemStack;
         } else if (equipmentSlot == EquipmentSlot.OFF_HAND) {
+            this.playEquipSound(itemStack);
             this.inventory.offhand[0] = itemStack;
         } else if (equipmentSlot.getType() == EquipmentSlot.Type.ARMOR) {
+            this.playEquipSound(itemStack);
             this.inventory.armor[equipmentSlot.getId()] = itemStack;
         }
     }
@@ -1673,6 +1681,8 @@ public abstract class PlayerEntity extends LivingEntity {
         AbstractTeam abstractTeam = this.getTeam();
         return abstractTeam == null || playerEntity == null || playerEntity.getTeam() != abstractTeam || !abstractTeam.showFriendlyInvisibles();
     }
+
+    public abstract boolean isCreative();
 
     @Override
     public boolean hasLiquidCollision() {
@@ -1747,14 +1757,14 @@ public abstract class PlayerEntity extends LivingEntity {
         return itemStack != null && itemStack.hasCustomHoverName() ? itemStack.getHoverName().equals(inventoryLock.getKey()) : false;
     }
 
-    @Environment(EnvType.CLIENT)
-    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
-        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
-    }
-
     @Override
     public boolean sendCommandSuccessToOps() {
         return this.getServer().worlds[0].getGameRules().getBoolean("sendCommandFeedback");
+    }
+
+    @Environment(EnvType.CLIENT)
+    public boolean isModelPartVisible(PlayerModelPart playerModelPart) {
+        return (this.getSyncedData().get(MODEL_PARTS) & playerModelPart.getFlag()) == playerModelPart.getFlag();
     }
 
     @Override
@@ -1811,6 +1821,11 @@ public abstract class PlayerEntity extends LivingEntity {
         }
     }
 
+    @Override
+    public Arm getMainArm() {
+        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
+    }
+
     @Environment(EnvType.CLIENT)
     public boolean hasReducedDebugInfo() {
         return this.reducedDebugInfo;
@@ -1819,11 +1834,6 @@ public abstract class PlayerEntity extends LivingEntity {
     @Environment(EnvType.CLIENT)
     public void setReducedDebugInfo(boolean bl) {
         this.reducedDebugInfo = bl;
-    }
-
-    @Override
-    public Arm getMainArm() {
-        return this.syncedData.get(MAIN_ARM) == 0 ? Arm.LEFT : Arm.RIGHT;
     }
 
     public void setMainArm(Arm arm) {

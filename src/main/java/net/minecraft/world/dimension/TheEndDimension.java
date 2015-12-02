@@ -26,7 +26,7 @@ public class TheEndDimension extends Dimension {
 
     @Override
     public ChunkGenerator createChunkGenerator() {
-        return new TheEndChunkGenerator(this.world, this.world.getSeed());
+        return new TheEndChunkGenerator(this.world, this.world.getData().allowStructures(), this.world.getSeed());
     }
 
     @Override

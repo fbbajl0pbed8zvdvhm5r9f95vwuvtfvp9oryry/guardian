@@ -100,7 +100,7 @@ public class RedstoneTorchBlock extends TorchBlock {
                 world.setBlockState(blockPos, Blocks.UNLIT_REDSTONE_TORCH.defaultState().set(FACING, blockState.get(FACING)), 3);
                 if (this.shouldBurnOut(world, blockPos, true)) {
                     world.playSound(
-                        blockPos, SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+                        null, blockPos, SoundEvents.BLOCK_REDSTONE_TORCH_BURNOUT, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
                     );
 
                     for (int i = 0; i < 5; i++) {

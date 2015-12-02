@@ -11,6 +11,7 @@ import net.minecraft.client.gui.screen.resourcepack.AvailableResourcePackListWid
 import net.minecraft.client.gui.screen.resourcepack.CustomResourcePackEntry;
 import net.minecraft.client.gui.screen.resourcepack.DefaultResourcePackEntry;
 import net.minecraft.client.gui.screen.resourcepack.ResourcePackEntry;
+import net.minecraft.client.gui.screen.resourcepack.ServerResourcePackEntry;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.OptionButtonWidget;
 import net.minecraft.client.render.platform.GLX;
@@ -46,8 +47,13 @@ public class ResourcePacksScreen extends Screen {
                 this.availablePacks.add(new CustomResourcePackEntry(this, entry));
             }
 
-            for (ResourcePacks.Entry entry2 : Lists.reverse(resourcePacks.getApplied())) {
-                this.appliedPacks.add(new CustomResourcePackEntry(this, entry2));
+            ResourcePacks.Entry entry2 = resourcePacks.getServerResourcePack();
+            if (entry2 != null) {
+                this.appliedPacks.add(new ServerResourcePackEntry(this, resourcePacks.getServerPack()));
+            }
+
+            for (ResourcePacks.Entry entry3 : Lists.reverse(resourcePacks.getApplied())) {
+                this.appliedPacks.add(new CustomResourcePackEntry(this, entry3));
             }
 
             this.appliedPacks.add(new DefaultResourcePackEntry(this));

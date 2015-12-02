@@ -117,8 +117,8 @@ public class EnderDragonRenderer extends MobRenderer<EnderDragonEntity> {
             float x = MathHelper.sin(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
             float y = MathHelper.cos(w % 8 * (float) Math.PI * 2.0F / 8.0F) * 0.75F;
             float z = w % 8 * 1.0F / 8.0F;
-            bufferBuilder.vertex(x * 0.2F, y * 0.2F, 0.0).texture(z, u).color(0, 0, 0, 255).nextVertex();
-            bufferBuilder.vertex(x, y, s).texture(z, t).color(255, 255, 255, 255).nextVertex();
+            bufferBuilder.vertex(x * 0.2F, y * 0.2F, 0.0).texture(z, t).color(0, 0, 0, 255).nextVertex();
+            bufferBuilder.vertex(x, y, s).texture(z, u).color(255, 255, 255, 255).nextVertex();
         }
 
         tesselator.end();

@@ -2,8 +2,6 @@ package net.minecraft.client.resource.pack;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
-import com.google.common.hash.Hashing;
-import com.google.common.io.Files;
 import com.google.common.util.concurrent.FutureCallback;
 import com.google.common.util.concurrent.Futures;
 import com.google.common.util.concurrent.ListenableFuture;
@@ -12,6 +10,7 @@ import java.awt.image.BufferedImage;
 import java.io.Closeable;
 import java.io.File;
 import java.io.FileFilter;
+import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -31,6 +30,7 @@ import net.minecraft.client.resource.metadata.ResourcePackMetadata;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Formatting;
 import net.minecraft.util.HttpUtil;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.io.comparator.LastModifiedFileComparator;
@@ -130,6 +130,20 @@ public class ResourcePacks {
         this.availablePacks = list;
     }
 
+    public ResourcePacks.Entry getServerResourcePack() {
+        if (this.serverPack != null) {
+            ResourcePacks.Entry entry = new ResourcePacks.Entry(this.serverPack);
+
+            try {
+                entry.load();
+                return entry;
+            } catch (IOException var3) {
+            }
+        }
+
+        return null;
+    }
+
     public List<ResourcePacks.Entry> getAvailable() {
         return ImmutableList.copyOf(this.availablePacks);
     }
@@ -148,27 +162,28 @@ public class ResourcePacks {
     }
 
     public ListenableFuture<Object> downloadServerPack(String string, String string2) {
-        String string3;
-        if (string2.matches("^[a-f0-9]{40}$")) {
-            string3 = string2;
-        } else {
-            string3 = "legacy";
-        }
-
+        String string3 = DigestUtils.sha1Hex(string);
+        String string4 = string2.matches("^[a-f0-9]{40}$") ? string2 : "";
         final File file = new File(this.serverPackDir, string3);
         this.lock.lock();
 
         try {
             this.removeServerPack();
-            if (file.exists() && string2.length() == 40) {
+            if (file.exists()) {
                 try {
-                    String string5 = Hashing.sha1().hashBytes(Files.toByteArray(file)).toString();
-                    if (string5.equals(string2)) {
+                    String string5 = DigestUtils.sha1Hex(new FileInputStream(file));
+                    if (!string4.equals("") && string5.equals(string4)) {
+                        LOGGER.info("Found file " + file + " matching requested hash " + string4);
                         return this.applyServerPack(file);
                     }
 
-                    LOGGER.warn("File " + file + " had wrong hash (expected " + string2 + ", found " + string5 + "). Deleting it.");
-                    FileUtils.deleteQuietly(file);
+                    if (!string4.equals("") && !string5.equals(string4)) {
+                        LOGGER.warn("File " + file + " had wrong hash (expected " + string4 + ", found " + string5 + "). Deleting it.");
+                        FileUtils.deleteQuietly(file);
+                    } else if (string4.equals("")) {
+                        LOGGER.info("Found file " + file + " without verification hash");
+                        return this.applyServerPack(file);
+                    }
                 } catch (IOException iOException) {
                     LOGGER.warn("File " + file + " couldn't be hashed. Deleting it.", iOException);
                     FileUtils.deleteQuietly(file);
@@ -206,15 +221,19 @@ public class ResourcePacks {
     }
 
     private void clearOldDownloads() {
-        List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, null));
-        Collections.sort(list, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
-        int i = 0;
+        try {
+            List<File> list = Lists.newArrayList(FileUtils.listFiles(this.serverPackDir, TrueFileFilter.TRUE, null));
+            Collections.sort(list, LastModifiedFileComparator.LASTMODIFIED_REVERSE);
+            int i = 0;
 
-        for (File file : list) {
-            if (i++ >= 10) {
-                LOGGER.info("Deleting old server resource pack " + file.getName());
-                FileUtils.deleteQuietly(file);
+            for (File file : list) {
+                if (i++ >= 10) {
+                    LOGGER.info("Deleting old server resource pack " + file.getName());
+                    FileUtils.deleteQuietly(file);
+                }
             }
+        } catch (IllegalArgumentException illegalArgumentException) {
+            LOGGER.error("Error while deleting old server resource pack : " + illegalArgumentException.getMessage());
         }
     }
 
@@ -247,17 +266,19 @@ public class ResourcePacks {
 
     @Environment(EnvType.CLIENT)
     public class Entry {
-        private final File file;
         private ResourcePack pack;
         private ResourcePackMetadata metadata;
         private Identifier iconLocation;
 
         private Entry(File file) {
-            this.file = file;
+            this(file.isDirectory() ? new DirectoryResourcePack(file) : new ZippedResourcePack(file));
+        }
+
+        private Entry(ResourcePack resourcePack) {
+            this.pack = resourcePack;
         }
 
         public void load() throws IOException {
-            this.pack = this.file.isDirectory() ? new DirectoryResourcePack(this.file) : new ZippedResourcePack(this.file);
             this.metadata = this.pack.getMetadataSection(ResourcePacks.this.metadataSerializers, "pack");
             this.close();
         }
@@ -325,7 +346,7 @@ public class ResourcePacks {
 
         @Override
         public String toString() {
-            return String.format("%s:%s:%d", this.file.getName(), this.file.isDirectory() ? "folder" : "zip", this.file.lastModified());
+            return String.format("%s:%s", this.pack.getName(), this.pack instanceof DirectoryResourcePack ? "folder" : "zip");
         }
     }
 }

@@ -2,8 +2,6 @@ package net.minecraft.block;
 
 import com.google.common.collect.Lists;
 import java.util.List;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.MovingBlockEntity;
 import net.minecraft.block.material.Material;
@@ -65,6 +63,11 @@ public class PistonBaseBlock extends FacingBlock {
         } else {
             return FULL_BLOCK_SHAPE;
         }
+    }
+
+    @Override
+    public boolean isFullBlock(BlockState blockState) {
+        return !blockState.get(EXTENDED) || blockState.get(FACING) == Direction.DOWN;
     }
 
     @Override
@@ -159,7 +162,7 @@ public class PistonBaseBlock extends FacingBlock {
             }
 
             world.setBlockState(blockPos, blockState.set(EXTENDED, true), 2);
-            world.playSound(blockPos, SoundEvents.BLOCK_PISTON_EXTEND, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_EXTEND, 0.5F, world.random.nextFloat() * 0.25F + 0.6F);
         } else if (i == 1) {
             BlockEntity blockEntity = world.getBlockEntity(blockPos.offset(direction));
             if (blockEntity instanceof MovingBlockEntity) {
@@ -201,7 +204,7 @@ public class PistonBaseBlock extends FacingBlock {
                 world.removeBlock(blockPos.offset(direction));
             }
 
-            world.playSound(blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_PISTON_CONTRACT, 0.5F, world.random.nextFloat() * 0.15F + 0.6F);
         }
 
         return true;
@@ -336,12 +339,6 @@ public class PistonBaseBlock extends FacingBlock {
         }
 
         return true;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.UP);
     }
 
     @Override

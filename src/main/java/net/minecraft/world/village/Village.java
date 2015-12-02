@@ -84,7 +84,7 @@ public class Village {
     }
 
     private boolean canIronGolemSpawn(BlockPos blockPos, BlockPos blockPos2) {
-        if (!World.hasSolidTop(this.world, blockPos2.down())) {
+        if (!this.world.getBlockState(blockPos2.down()).isFullBlock()) {
             return false;
         }
 

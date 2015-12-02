@@ -8,20 +8,29 @@ import net.minecraft.entity.ai.goal.LookAtEntityGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.ai.goal.WanderAroundGoal;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.data.DataAttribute;
+import net.minecraft.entity.data.DataSerializers;
+import net.minecraft.entity.data.SyncedData;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.attribute.EntityAttributes;
 import net.minecraft.entity.living.mob.monster.Monster;
 import net.minecraft.entity.living.mob.monster.RangedAttackMob;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.resource.Identifier;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.BuiltInLootTables;
 
 public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
+    private static final DataAttribute<Byte> SHEARED = SyncedData.registerSerializer(SnowGolemEntity.class, DataSerializers.BYTE);
+
     public SnowGolemEntity(World world) {
         super(world);
         this.setSize(0.7F, 1.9F);
@@ -41,6 +50,12 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
         super.initAttributes();
         this.getAttribute(EntityAttributes.MAX_HEALTH).setBase(4.0);
         this.getAttribute(EntityAttributes.MOVEMENT_SPEED).setBase(0.2F);
+    }
+
+    @Override
+    protected void registerSyncedData() {
+        super.registerSyncedData();
+        this.syncedData.register(SHEARED, (byte)0);
     }
 
     @Override
@@ -97,6 +112,44 @@ public class SnowGolemEntity extends GolemEntity implements RangedAttackMob {
     @Override
     public float getEyeHeight() {
         return 1.7F;
+    }
+
+    @Override
+    protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
+        if (itemStack != null && itemStack.getItem() == Items.SHEARS && !this.isSheared() && !this.world.isClient) {
+            this.setSheared(true);
+            itemStack.takeDamageAndBreak(1, playerEntity);
+        }
+
+        return super.interactMob(playerEntity, interactionHand, itemStack);
+    }
+
+    public boolean isSheared() {
+        return (this.syncedData.get(SHEARED) & 16) != 0;
+    }
+
+    public void setSheared(boolean bl) {
+        byte b = this.syncedData.get(SHEARED);
+        if (bl) {
+            this.syncedData.set(SHEARED, (byte)(b | 16));
+        } else {
+            this.syncedData.set(SHEARED, (byte)(b & -17));
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return SoundEvents.ENTITY_SNOWMAN_AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound() {
+        return SoundEvents.ENTITY_SNOWMAN_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return SoundEvents.ENTITY_SNOWMAN_DEATH;
     }
 }
 

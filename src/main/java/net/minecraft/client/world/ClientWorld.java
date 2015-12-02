@@ -18,6 +18,7 @@ import net.minecraft.client.sound.instance.SimpleSoundInstance;
 import net.minecraft.client.world.chunk.ClientChunkCache;
 import net.minecraft.client.world.storage.ClientSavedDataStorage;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.entity.vehicle.MinecartEntity;
 import net.minecraft.item.ItemStack;
@@ -365,6 +366,13 @@ public class ClientWorld extends World {
             }
         });
         return crashReportCategory;
+    }
+
+    @Override
+    public void playSound(PlayerEntity playerEntity, double d, double e, double f, SoundEvent soundEvent, float g, float h) {
+        if (playerEntity == this.minecraft.player) {
+            this.playSound(d, e, f, soundEvent, g, h, false);
+        }
     }
 
     public void playSound(BlockPos blockPos, SoundEvent soundEvent, float f, float g, boolean bl) {

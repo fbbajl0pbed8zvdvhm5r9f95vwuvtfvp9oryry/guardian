@@ -31,6 +31,7 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     public PerlinNoise scaleNoise;
     public PerlinNoise depthNoise;
     private final World world;
+    private final boolean placeStructures;
     private final EndCityStructure endCity = new EndCityStructure(this);
     private final SimplexNoise islandNoise;
     private double[] heightMap;
@@ -40,8 +41,9 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     double[] maxLimitPerlinNoiseBuffer;
     private final EndIslandFeature endIsland = new EndIslandFeature();
 
-    public TheEndChunkGenerator(World world, long l) {
+    public TheEndChunkGenerator(World world, boolean bl, long l) {
         this.world = world;
+        this.placeStructures = bl;
         this.random = new Random(l);
         this.minLimitPerlinNoise = new PerlinNoise(this.random, 16);
         this.maxLimitPerlinNoise = new PerlinNoise(this.random, 16);
@@ -152,7 +154,10 @@ public class TheEndChunkGenerator implements ChunkGenerator {
         this.biomes = this.world.getBiomeSource().getBiomes(this.biomes, i * 16, j * 16, 16, 16);
         this.buildTerrain(i, j, blockStateStorage);
         this.buildSurfaces(blockStateStorage);
-        this.endCity.place(this.world, i, j, blockStateStorage);
+        if (this.placeStructures) {
+            this.endCity.place(this.world, i, j, blockStateStorage);
+        }
+
         WorldChunk worldChunk = new WorldChunk(this.world, blockStateStorage, i, j);
         byte[] bs = worldChunk.getBiomes();
 
@@ -267,7 +272,10 @@ public class TheEndChunkGenerator implements ChunkGenerator {
     public void populateChunk(int i, int j) {
         FallingBlock.fallImmediately = true;
         BlockPos blockPos = new BlockPos(i * 16, 0, j * 16);
-        this.endCity.place(this.world, this.random, new ChunkPos(i, j));
+        if (this.placeStructures) {
+            this.endCity.place(this.world, this.random, new ChunkPos(i, j));
+        }
+
         this.world.getBiome(blockPos.add(16, 0, 16)).decorate(this.world, this.world.random, blockPos);
         long l = (long)i * i + (long)j * j;
         if (l > 4096L) {

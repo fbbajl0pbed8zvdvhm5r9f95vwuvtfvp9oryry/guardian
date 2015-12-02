@@ -206,7 +206,7 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     protected boolean interactMob(PlayerEntity playerEntity, InteractionHand interactionHand, ItemStack itemStack) {
         if (itemStack != null && itemStack.getItem() == Items.FLINT_AND_STEEL) {
-            this.world.playSound(this.x, this.y, this.z, SoundEvents.ITEM_FLINTANDSTEEL_USE, 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
+            this.world.playSound(playerEntity, this.x, this.y, this.z, SoundEvents.ITEM_FLINTANDSTEEL_USE, 1.0F, this.random.nextFloat() * 0.4F + 0.8F);
             playerEntity.swingArm(interactionHand);
             if (!this.world.isClient) {
                 this.setIgnited();
@@ -222,6 +222,7 @@ public class CreeperEntity extends MonsterEntity {
         if (!this.world.isClient) {
             boolean bl = this.world.getGameRules().getBoolean("mobGriefing");
             float f = this.isCharged() ? 2.0F : 1.0F;
+            this.dead = true;
             this.world.explode(this, this.x, this.y, this.z, this.explosionRadius * f, bl);
             this.remove();
         }

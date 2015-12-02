@@ -19,7 +19,7 @@ public class SnowGolemHeadLayer implements EntityRenderLayer<SnowGolemEntity> {
     }
 
     public void render(SnowGolemEntity snowGolemEntity, float f, float g, float h, float i, float j, float k, float l) {
-        if (!snowGolemEntity.isInvisible()) {
+        if (!snowGolemEntity.isInvisible() && !snowGolemEntity.isSheared()) {
             GlStateManager.pushMatrix();
             this.parent.getModel().head.transform(0.0625F);
             float m = 0.625F;

@@ -101,7 +101,7 @@ public class FollowOwnerGoal extends Goal {
                             for (int l = 0; l <= 4; l++) {
                                 for (int m = 0; m <= 4; m++) {
                                     if ((l < 1 || m < 1 || l > 3 || m > 3)
-                                        && World.hasSolidTop(this.world, new BlockPos(i + l, k - 1, j + m))
+                                        && this.world.getBlockState(new BlockPos(i + l, k - 1, j + m)).isFullBlock()
                                         && this.canTeleportTo(new BlockPos(i + l, k, j + m))
                                         && this.canTeleportTo(new BlockPos(i + l, k + 1, j + m))) {
                                         this.pet.setPositionAndAngles(i + l + 0.5F, k, j + m + 0.5F, this.pet.yaw, this.pet.pitch);

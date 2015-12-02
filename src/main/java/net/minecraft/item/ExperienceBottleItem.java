@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.ExperienceBottleEntity;
 import net.minecraft.sound.SoundEvents;
@@ -29,14 +28,16 @@ public class ExperienceBottleItem extends Item {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_EXPERIENCE_BOTTLE_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound(
+            null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_EXPERIENCE_BOTTLE_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+        );
         if (!world.isClient) {
             ExperienceBottleEntity experienceBottleEntity = new ExperienceBottleEntity(world, playerEntity);
-            experienceBottleEntity.thrown(playerEntity.pitch, playerEntity.yaw, -20.0F, 0.7F, 1.0F);
+            experienceBottleEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, -20.0F, 0.7F, 1.0F);
             world.addEntity(experienceBottleEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

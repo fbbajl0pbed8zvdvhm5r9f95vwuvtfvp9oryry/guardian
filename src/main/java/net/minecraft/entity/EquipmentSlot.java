@@ -5,7 +5,7 @@ public enum EquipmentSlot {
     OFF_HAND(EquipmentSlot.Type.HAND, 1, 5, "offhand"),
     FEET(EquipmentSlot.Type.ARMOR, 0, 1, "feet"),
     LEGS(EquipmentSlot.Type.ARMOR, 1, 2, "legs"),
-    CHEST(EquipmentSlot.Type.ARMOR, 2, 3, "torso"),
+    CHEST(EquipmentSlot.Type.ARMOR, 2, 3, "chest"),
     HEAD(EquipmentSlot.Type.ARMOR, 3, 4, "head");
 
     private final EquipmentSlot.Type type;

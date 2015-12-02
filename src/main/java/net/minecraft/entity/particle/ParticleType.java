@@ -1,9 +1,8 @@
 package net.minecraft.entity.particle;
 
-import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
-import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public enum ParticleType {
     EXPLOSION_NORMAL("explode", 0, true),
@@ -42,9 +41,9 @@ public enum ParticleType {
     SLIME("slime", 33, false),
     HEART("heart", 34, false),
     BARRIER("barrier", 35, false),
-    ITEM_CRACK("iconcrack_", 36, false, 2),
-    BLOCK_CRACK("blockcrack_", 37, false, 1),
-    BLOCK_DUST("blockdust_", 38, false, 1),
+    ITEM_CRACK("iconcrack", 36, false, 2),
+    BLOCK_CRACK("blockcrack", 37, false, 1),
+    BLOCK_DUST("blockdust", 38, false, 1),
     WATER_DROP("droplet", 39, false),
     ITEM_TAKE("take", 40, false),
     MOB_APPEARANCE("mobappearance", 41, true),
@@ -58,7 +57,7 @@ public enum ParticleType {
     private final boolean ignoreDistance;
     private final int parameterCount;
     private static final Map<Integer, ParticleType> BY_ID = Maps.newHashMap();
-    private static final String[] BASIC_TYPES;
+    private static final Map<String, ParticleType> BY_NAME = Maps.newHashMap();
 
     ParticleType(String string, int i, boolean bl, int j) {
         this.key = string;
@@ -71,8 +70,8 @@ public enum ParticleType {
         this(string, i, bl, 0);
     }
 
-    public static String[] getBasicTypes() {
-        return BASIC_TYPES;
+    public static Set<String> getNames() {
+        return BY_NAME.keySet();
     }
 
     public String getKey() {
@@ -91,25 +90,19 @@ public enum ParticleType {
         return this.ignoreDistance;
     }
 
-    public boolean hasParameters() {
-        return this.parameterCount > 0;
-    }
-
     public static ParticleType byId(int i) {
         return BY_ID.get(i);
     }
 
-    static {
-        List<String> list = Lists.newArrayList();
+    public static ParticleType byName(String string) {
+        return BY_NAME.get(string);
+    }
 
+    static {
         for (ParticleType particleType : values()) {
             BY_ID.put(particleType.getId(), particleType);
-            if (!particleType.getKey().endsWith("_")) {
-                list.add(particleType.getKey());
-            }
+            BY_NAME.put(particleType.getKey(), particleType);
         }
-
-        BASIC_TYPES = list.toArray(new String[list.size()]);
     }
 }
 

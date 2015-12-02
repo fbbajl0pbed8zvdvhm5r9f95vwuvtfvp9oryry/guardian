@@ -137,7 +137,7 @@ public class FlowingLiquidBlock extends LiquidBlock {
                         return i;
                     }
 
-                    if (i < 4) {
+                    if (i < this.getLevelDecrease(world)) {
                         int k = this.getDistanceToGap(world, blockPos2, i + 1, direction2.getOpposite());
                         if (k < j) {
                             j = k;
@@ -148,6 +148,10 @@ public class FlowingLiquidBlock extends LiquidBlock {
         }
 
         return j;
+    }
+
+    private int getLevelDecrease(World world) {
+        return this.material == Material.LAVA && !world.dimension.yeetsWater() ? 2 : 4;
     }
 
     private Set<Direction> getSpread(World world, BlockPos blockPos) {

@@ -252,7 +252,7 @@ public abstract class LiquidBlock extends Block {
             }
         }
 
-        if (random.nextInt(10) == 0 && World.hasSolidTop(world, blockPos.down())) {
+        if (random.nextInt(10) == 0 && world.getBlockState(blockPos.down()).isFullBlock()) {
             Material material = world.getBlockState(blockPos.down(2)).getMaterial();
             if (!material.blocksMovement() && !material.isLiquid()) {
                 double k = d + random.nextFloat();
@@ -312,7 +312,7 @@ public abstract class LiquidBlock extends Block {
         double d = blockPos.getX();
         double e = blockPos.getY();
         double f = blockPos.getZ();
-        world.playSound(blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+        world.playSound(null, blockPos, SoundEvents.BLOCK_LAVA_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
 
         for (int i = 0; i < 8; i++) {
             world.addParticle(ParticleType.SMOKE_LARGE, d + Math.random(), e + 1.2, f + Math.random(), 0.0, 0.0, 0.0);

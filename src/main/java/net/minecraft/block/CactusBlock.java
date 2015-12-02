@@ -19,6 +19,7 @@ import net.minecraft.world.World;
 public class CactusBlock extends Block {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 15);
     protected static final Box COLLISION_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.9375, 0.9375);
+    protected static final Box OUTLINE_SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
 
     protected CactusBlock() {
         super(Material.CACTUS);
@@ -59,8 +60,7 @@ public class CactusBlock extends Block {
     @Environment(EnvType.CLIENT)
     @Override
     public Box getOutlineShape(BlockState blockState, World world, BlockPos blockPos) {
-        float f = 0.0625F;
-        return new Box(blockPos.getX() + f, blockPos.getY(), blockPos.getZ() + f, blockPos.getX() + 1 - f, blockPos.getY() + 1, blockPos.getZ() + 1 - f);
+        return OUTLINE_SHAPE.move(blockPos);
     }
 
     @Override
@@ -87,13 +87,14 @@ public class CactusBlock extends Block {
 
     public boolean canSurvive(World world, BlockPos blockPos) {
         for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (world.getBlockState(blockPos.offset(direction)).getMaterial().isSolid()) {
+            Material material = world.getBlockState(blockPos.offset(direction)).getMaterial();
+            if (material.isSolid() || material == Material.LAVA) {
                 return false;
             }
         }
 
         Block block = world.getBlockState(blockPos.down()).getBlock();
-        return block == Blocks.CACTUS || block == Blocks.SAND;
+        return block == Blocks.CACTUS || block == Blocks.SAND && !world.getBlockState(blockPos.up()).getMaterial().isLiquid();
     }
 
     @Override

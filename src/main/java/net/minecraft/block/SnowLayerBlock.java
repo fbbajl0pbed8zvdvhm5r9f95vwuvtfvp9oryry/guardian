@@ -53,6 +53,11 @@ public class SnowLayerBlock extends Block {
     }
 
     @Override
+    public boolean isFullBlock(BlockState blockState) {
+        return blockState.get(LAYERS) == 7;
+    }
+
+    @Override
     public Box getCollisionShape(BlockState blockState, World world, BlockPos blockPos) {
         int i = blockState.get(LAYERS) - 1;
         float f = 0.125F;
@@ -106,7 +111,7 @@ public class SnowLayerBlock extends Block {
     ) {
         dropItem(world, blockPos, new ItemStack(Items.SNOWBALL, blockState.get(LAYERS) + 1, 0));
         world.removeBlock(blockPos);
-        playerEntity.incrementStat(Stats.blockMined(Block.getId(this)));
+        playerEntity.incrementStat(Stats.blockMined(this));
     }
 
     @Override

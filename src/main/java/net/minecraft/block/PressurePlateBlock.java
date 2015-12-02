@@ -35,18 +35,18 @@ public class PressurePlateBlock extends AbstractPressurePlateBlock {
     @Override
     protected void playPressSound(World world, BlockPos blockPos) {
         if (this.material == Material.WOOD) {
-            world.playSound(blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_ON, 0.3F, 0.8F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_ON, 0.3F, 0.8F);
         } else {
-            world.playSound(blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_ON, 0.3F, 0.6F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_ON, 0.3F, 0.6F);
         }
     }
 
     @Override
     protected void playUnpressSound(World world, BlockPos blockPos) {
         if (this.material == Material.WOOD) {
-            world.playSound(blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.7F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_WOOD_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.7F);
         } else {
-            world.playSound(blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.5F);
+            world.playSound(null, blockPos, SoundEvents.BLOCK_STONE_PRESSUREPLATE_CLICK_OFF, 0.3F, 0.5F);
         }
     }
 

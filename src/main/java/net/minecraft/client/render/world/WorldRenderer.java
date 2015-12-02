@@ -1852,10 +1852,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     @Override
-    public void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
-    }
-
-    @Override
     public void playSound(PlayerEntity playerEntity, SoundEvent soundEvent, double d, double e, double f, float g, float h) {
     }
 

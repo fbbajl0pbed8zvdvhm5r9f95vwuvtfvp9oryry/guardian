@@ -111,7 +111,7 @@ public class RedstoneWireBlock extends Block {
             && (blockState.isSolid() || !shouldConnectTo(worldView.getBlockState(blockPos2.down())))) {
             BlockState blockState2 = worldView.getBlockState(blockPos.up());
             if (!blockState2.isSolid()) {
-                boolean bl = World.hasSolidTop(worldView, blockPos2) || worldView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
+                boolean bl = worldView.getBlockState(blockPos2).isFullBlock() || worldView.getBlockState(blockPos2).getBlock() == Blocks.GLOWSTONE;
                 if (bl && shouldConnectTo(worldView.getBlockState(blockPos2.up()))) {
                     if (blockState.blocksAmbientLight()) {
                         return RedstoneWireBlock.ConnectionSide.UP;
@@ -151,7 +151,7 @@ public class RedstoneWireBlock extends Block {
 
     @Override
     public boolean canBePlaced(World world, BlockPos blockPos) {
-        return World.hasSolidTop(world, blockPos.down()) || world.getBlockState(blockPos.down()).getBlock() == Blocks.GLOWSTONE;
+        return world.getBlockState(blockPos.down()).isFullBlock() || world.getBlockState(blockPos.down()).getBlock() == Blocks.GLOWSTONE;
     }
 
     private BlockState updatePower(World world, BlockPos blockPos, BlockState blockState) {

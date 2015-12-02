@@ -19,7 +19,7 @@ import net.minecraft.entity.living.effect.StatusEffects;
 import net.minecraft.entity.living.mob.passive.animal.SheepEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.living.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SidedInventory;
 import net.minecraft.inventory.menu.BeaconMenu;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.DyeColor;
@@ -33,8 +33,9 @@ import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 
-public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
+public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable, SidedInventory {
     public static final StatusEffect[][] EFFECTS = new StatusEffect[][]{
         {StatusEffects.SPEED, StatusEffects.HASTE},
         {StatusEffects.RESISTANCE, StatusEffects.JUMP_BOOST},
@@ -230,9 +231,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         this.primaryEffect = getBeaconEffect(nbtCompound.getInt("Primary"));
         this.secondaryEffect = getBeaconEffect(nbtCompound.getInt("Secondary"));
         this.levels = nbtCompound.getInt("Levels");
-        if (nbtCompound.contains("PaymentItem", 10)) {
-            this.inventory = ItemStack.fromNbt(nbtCompound.getCompound("PaymentItem"));
-        }
     }
 
     @Override
@@ -241,11 +239,6 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         nbtCompound.putInt("Primary", StatusEffect.getId(this.primaryEffect));
         nbtCompound.putInt("Secondary", StatusEffect.getId(this.secondaryEffect));
         nbtCompound.putInt("Levels", this.levels);
-        if (this.inventory != null && this.inventory.getItem() != null) {
-            NbtCompound nbtCompound2 = new NbtCompound();
-            this.inventory.writeNbt(nbtCompound2);
-            nbtCompound.put("PaymentItem", nbtCompound2);
-        }
     }
 
     @Override
@@ -388,6 +381,21 @@ public class BeaconBlockEntity extends InventoryBlockEntity implements Tickable,
         } else {
             return super.doEvent(i, j);
         }
+    }
+
+    @Override
+    public int[] getSlots(Direction direction) {
+        return new int[0];
+    }
+
+    @Override
+    public boolean canPushItem(int i, ItemStack itemStack, Direction direction) {
+        return false;
+    }
+
+    @Override
+    public boolean canPullItem(int i, ItemStack itemStack, Direction direction) {
+        return false;
     }
 
     static {

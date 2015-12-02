@@ -1,6 +1,5 @@
 package net.minecraft.item;
 
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.projectile.SnowballEntity;
 import net.minecraft.sound.SoundEvents;
@@ -22,14 +21,16 @@ public class SnowballItem extends Item {
             itemStack.size--;
         }
 
-        world.playSound((Entity)playerEntity, SoundEvents.ENTITY_SNOWBALL_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+        world.playSound(
+            null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_SNOWBALL_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+        );
         if (!world.isClient) {
             SnowballEntity snowballEntity = new SnowballEntity(world, playerEntity);
-            snowballEntity.thrown(playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
+            snowballEntity.thrown(playerEntity, playerEntity.pitch, playerEntity.yaw, 0.0F, 1.5F, 1.0F);
             world.addEntity(snowballEntity);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

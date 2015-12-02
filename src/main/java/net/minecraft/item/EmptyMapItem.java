@@ -33,7 +33,7 @@ public class EmptyMapItem extends NetworkSyncedItem {
             playerEntity.dropItem(itemStack2, false);
         }
 
-        playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+        playerEntity.incrementStat(Stats.itemUsed(this));
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
     }
 }

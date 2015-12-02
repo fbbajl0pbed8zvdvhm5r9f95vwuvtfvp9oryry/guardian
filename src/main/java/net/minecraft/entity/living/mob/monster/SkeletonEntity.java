@@ -54,7 +54,7 @@ public class SkeletonEntity extends MonsterEntity implements RangedAttackMob {
     private static final DataAttribute<Integer> TYPE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.INTEGER);
     private static final DataAttribute<Boolean> AGGRESSIVE = SyncedData.registerSerializer(SkeletonEntity.class, DataSerializers.BOOLEAN);
     private final BowAttackGoal rangeAttackGoal = new BowAttackGoal(this, 1.0, 20, 15.0F);
-    private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, PlayerEntity.class, 1.2, false) {
+    private final MeleeAttackGoal meleeAttackGoal = new MeleeAttackGoal(this, 1.2, false) {
         @Override
         public void stop() {
             super.stop();

@@ -179,7 +179,15 @@ public class ExperienceOrbEntity extends Entity {
             if (this.pickupDelay == 0 && playerEntity.xpCooldown == 0) {
                 playerEntity.xpCooldown = 2;
                 this.world
-                    .playSound((Entity)playerEntity, SoundEvents.f_8169994, 0.1F, 0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F));
+                    .playSound(
+                        null,
+                        playerEntity.x,
+                        playerEntity.y,
+                        playerEntity.z,
+                        SoundEvents.f_8169994,
+                        0.1F,
+                        0.5F * ((this.random.nextFloat() - this.random.nextFloat()) * 0.7F + 1.8F)
+                    );
                 playerEntity.sendPickup(this, 1);
                 ItemStack itemStack = EnchantmentHelper.getEquipmentWithEnchantment(Enchantments.MENDING, playerEntity);
                 if (itemStack != null && itemStack.isDamaged()) {

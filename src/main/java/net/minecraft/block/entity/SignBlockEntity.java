@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import com.google.gson.JsonParseException;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.entity.Entity;
@@ -101,17 +100,12 @@ public class SignBlockEntity extends BlockEntity {
 
         for (int i = 0; i < 4; i++) {
             String string = nbtCompound.getString("Text" + (i + 1));
+            Text text = Text.Serializer.fromJson(string);
 
             try {
-                Text text = Text.Serializer.fromJson(string);
-
-                try {
-                    this.lines[i] = TextUtils.updateForEntity(commandSource, text, null);
-                } catch (CommandException commandException) {
-                    this.lines[i] = text;
-                }
-            } catch (JsonParseException jsonParseException) {
-                this.lines[i] = new LiteralText(string);
+                this.lines[i] = TextUtils.updateForEntity(commandSource, text, null);
+            } catch (CommandException commandException) {
+                this.lines[i] = text;
             }
         }
 

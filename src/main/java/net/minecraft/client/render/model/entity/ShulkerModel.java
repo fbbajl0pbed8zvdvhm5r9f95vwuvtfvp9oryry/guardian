@@ -49,7 +49,12 @@ public class ShulkerModel extends Model {
         }
 
         this.lid.setPos(0.0F, 16.0F + MathHelper.sin(m) * 8.0F + o, 0.0F);
-        this.lid.rotationY = n * n * n * n * (float) Math.PI * 0.125F;
+        if (shulkerEntity.getOpenProgress(l) > 0.3F) {
+            this.lid.rotationY = n * n * n * n * (float) Math.PI * 0.125F;
+        } else {
+            this.lid.rotationY = 0.0F;
+        }
+
         float p = 180.0F / (float)Math.PI;
         this.head.rotationX = j / (180.0F / (float)Math.PI);
         this.head.rotationY = i / (180.0F / (float)Math.PI);

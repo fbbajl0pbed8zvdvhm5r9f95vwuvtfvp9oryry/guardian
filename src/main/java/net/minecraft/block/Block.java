@@ -101,6 +101,10 @@ public class Block {
         }
     }
 
+    public boolean isFullBlock(BlockState blockState) {
+        return blockState.getMaterial().isSolidBlocking() && blockState.isCube();
+    }
+
     public boolean isOpaque(BlockState blockState) {
         return this.opaqueCube;
     }
@@ -532,7 +536,7 @@ public class Block {
     public void afterMinedByPlayer(
         World world, PlayerEntity playerEntity, BlockPos blockPos, BlockState blockState, BlockEntity blockEntity, ItemStack itemStack
     ) {
-        playerEntity.incrementStat(Stats.blockMined(getId(this)));
+        playerEntity.incrementStat(Stats.blockMined(this));
         playerEntity.addFatigue(0.025F);
         if (this.hasSilkTouchDrops() && EnchantmentHelper.getLevel(Enchantments.SILK_TOUCH, itemStack) > 0) {
             ItemStack itemStack2 = this.getSilkTouchDrop(blockState);
@@ -668,11 +672,6 @@ public class Block {
 
     public int getAnalogSignal(BlockState blockState, World world, BlockPos blockPos) {
         return 0;
-    }
-
-    @Environment(EnvType.CLIENT)
-    public BlockState getStateForRendering(BlockState blockState) {
-        return blockState;
     }
 
     protected StateDefinition createStateDefinition() {
@@ -824,7 +823,7 @@ public class Block {
         register(51, "fire", new FireBlock().setStrength(0.0F).setLight(1.0F).setSounds(BlockSounds.CLOTH).setKey("fire").disableStats());
         register(52, "mob_spawner", new MobSpawnerBlock().setStrength(5.0F).setSounds(BlockSounds.METAL).setKey("mobSpawner").disableStats());
         register(53, "oak_stairs", new StairsBlock(block2.defaultState().set(PlanksBlock.VARIANT, PlanksBlock.Variant.OAK)).setKey("stairsWood"));
-        register(54, "chest", new ChestBlock(0).setStrength(2.5F).setSounds(BlockSounds.WOOD).setKey("chest"));
+        register(54, "chest", new ChestBlock(ChestBlock.Type.BASIC).setStrength(2.5F).setSounds(BlockSounds.WOOD).setKey("chest"));
         register(55, "redstone_wire", new RedstoneWireBlock().setStrength(0.0F).setSounds(BlockSounds.STONE).setKey("redstoneDust").disableStats());
         register(56, "diamond_ore", new OreBlock().setStrength(3.0F).setBlastResistance(5.0F).setSounds(BlockSounds.STONE).setKey("oreDiamond"));
         register(
@@ -1045,7 +1044,7 @@ public class Block {
         register(143, "wooden_button", new WoodenButtonBlock().setStrength(0.5F).setSounds(BlockSounds.WOOD).setKey("button"));
         register(144, "skull", new SkullBlock().setStrength(1.0F).setSounds(BlockSounds.STONE).setKey("skull"));
         register(145, "anvil", new AnvilBlock().setStrength(5.0F).setSounds(BlockSounds.ANVIL).setBlastResistance(2000.0F).setKey("anvil"));
-        register(146, "trapped_chest", new ChestBlock(1).setStrength(2.5F).setSounds(BlockSounds.WOOD).setKey("chestTrap"));
+        register(146, "trapped_chest", new ChestBlock(ChestBlock.Type.TRAP).setStrength(2.5F).setSounds(BlockSounds.WOOD).setKey("chestTrap"));
         register(
             147,
             "light_weighted_pressure_plate",

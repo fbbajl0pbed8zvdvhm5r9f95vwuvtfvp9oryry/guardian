@@ -2,7 +2,6 @@ package net.minecraft.server.command;
 
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -58,7 +57,10 @@ public class GiveCommand extends AbstractCommand {
         if (bl) {
             playerEntity.world
                 .playSound(
-                    (Entity)playerEntity,
+                    null,
+                    playerEntity.x,
+                    playerEntity.y,
+                    playerEntity.z,
                     SoundEvents.ENTITY_ITEM_PICKUP,
                     0.2F,
                     ((playerEntity.getRandom().nextFloat() - playerEntity.getRandom().nextFloat()) * 0.7F + 1.0F) * 2.0F

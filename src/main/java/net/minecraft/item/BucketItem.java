@@ -7,6 +7,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
@@ -51,11 +52,13 @@ public class BucketItem extends Item {
                 Material material = blockState.getMaterial();
                 if (material == Material.WATER && blockState.get(LiquidBlock.LEVEL) == 0) {
                     world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                    playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                    playerEntity.incrementStat(Stats.itemUsed(this));
+                    playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL, 1.0F, 1.0F);
                     return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.WATER_BUCKET));
                 } else if (material == Material.LAVA && blockState.get(LiquidBlock.LEVEL) == 0) {
+                    playerEntity.playSound(SoundEvents.ITEM_BUCKET_FILL_LAVA, 1.0F, 1.0F);
                     world.setBlockState(blockPos, Blocks.AIR.defaultState(), 11);
-                    playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                    playerEntity.incrementStat(Stats.itemUsed(this));
                     return new InteractionResultHolder<>(InteractionResult.SUCCESS, this.fill(itemStack, playerEntity, Items.LAVA_BUCKET));
                 } else {
                     return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
@@ -66,8 +69,8 @@ public class BucketItem extends Item {
             BlockPos blockPos2 = bl2 && hitResult.face == Direction.UP ? blockPos : blockPos.offset(hitResult.face);
             if (!playerEntity.canUseItemOn(blockPos2, hitResult.face, itemStack)) {
                 return new InteractionResultHolder<>(InteractionResult.FAIL, itemStack);
-            } else if (this.place(world, blockPos2)) {
-                playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+            } else if (this.place(playerEntity, world, blockPos2)) {
+                playerEntity.incrementStat(Stats.itemUsed(this));
                 return !playerEntity.abilities.creativeMode
                     ? new InteractionResultHolder<>(InteractionResult.SUCCESS, new ItemStack(Items.BUCKET))
                     : new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
@@ -93,7 +96,7 @@ public class BucketItem extends Item {
         return itemStack;
     }
 
-    public boolean place(World world, BlockPos blockPos) {
+    public boolean place(PlayerEntity playerEntity, World world, BlockPos blockPos) {
         if (this.liquid == Blocks.AIR) {
             return false;
         }
@@ -110,7 +113,9 @@ public class BucketItem extends Item {
             int i = blockPos.getX();
             int j = blockPos.getY();
             int k = blockPos.getZ();
-            world.playSound(blockPos, SoundEvents.BLOCK_FIRE_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F);
+            world.playSound(
+                playerEntity, blockPos, SoundEvents.BLOCK_FIRE_EXTINGUISH, 0.5F, 2.6F + (world.random.nextFloat() - world.random.nextFloat()) * 0.8F
+            );
 
             for (int l = 0; l < 8; l++) {
                 world.addParticle(ParticleType.SMOKE_LARGE, i + Math.random(), j + Math.random(), k + Math.random(), 0.0, 0.0, 0.0);
@@ -120,6 +125,8 @@ public class BucketItem extends Item {
                 world.breakBlock(blockPos, true);
             }
 
+            SoundEvent soundEvent = this.liquid == Blocks.FLOWING_LAVA ? SoundEvents.ITEM_BUCKET_EMPTY_LAVA : SoundEvents.ITEM_BUCKET_EMPTY;
+            world.playSound(playerEntity, blockPos, soundEvent, 1.0F, 1.0F);
             world.setBlockState(blockPos, this.liquid.defaultState(), 11);
         }
 

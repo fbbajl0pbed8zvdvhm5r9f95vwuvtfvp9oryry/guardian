@@ -60,7 +60,7 @@ public class BlockItem extends Item {
                 }
 
                 BlockSounds blockSounds = this.block.getSounds();
-                world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                world.playSound(playerEntity, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                 itemStack.size--;
             }
 

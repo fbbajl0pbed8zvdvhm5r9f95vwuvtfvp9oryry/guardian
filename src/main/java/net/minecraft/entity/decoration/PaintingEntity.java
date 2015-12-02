@@ -9,6 +9,7 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
@@ -89,6 +90,7 @@ public class PaintingEntity extends DecorationEntity {
     @Override
     public void onAttack(Entity entity) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
+            this.playSound(SoundEvents.ENTITY_PAINTING_BREAK, 1.0F, 1.0F);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 if (playerEntity.abilities.creativeMode) {
@@ -98,6 +100,11 @@ public class PaintingEntity extends DecorationEntity {
 
             this.dropItem(new ItemStack(Items.PAINTING), 0.0F);
         }
+    }
+
+    @Override
+    public void playPlacementSound() {
+        this.playSound(SoundEvents.ENTITY_PAINTING_PLACE, 1.0F, 1.0F);
     }
 
     @Override

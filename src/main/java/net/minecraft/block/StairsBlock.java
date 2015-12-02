@@ -253,6 +253,11 @@ public class StairsBlock extends Block {
     }
 
     @Override
+    public boolean isFullBlock(BlockState blockState) {
+        return blockState.get(HALF) == StairsBlock.Half.TOP;
+    }
+
+    @Override
     public MapColor getMapColor(BlockState blockState) {
         return this.baseBlock.getMapColor(this.baseState);
     }

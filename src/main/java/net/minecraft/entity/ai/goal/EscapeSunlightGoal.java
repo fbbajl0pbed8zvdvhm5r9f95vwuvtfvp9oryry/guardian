@@ -1,6 +1,7 @@
 package net.minecraft.entity.ai.goal;
 
 import java.util.Random;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
@@ -32,6 +33,10 @@ public class EscapeSunlightGoal extends Goal {
         }
 
         if (!this.world.hasSkyAccess(new BlockPos(this.entity.x, this.entity.getShape().minY, this.entity.z))) {
+            return false;
+        }
+
+        if (this.entity.getEquipment(EquipmentSlot.HEAD) != null) {
             return false;
         }
 

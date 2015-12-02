@@ -235,10 +235,10 @@ public abstract class AbstractCommand implements Command {
         try {
             return parsePlayer(minecraftServer, commandSource, string).getName();
         } catch (PlayerNotFoundException playerNotFoundException) {
-            if (TargetSelector.isValid(string)) {
-                throw playerNotFoundException;
-            } else {
+            if (string != null && !string.startsWith("@")) {
                 return string;
+            } else {
+                throw playerNotFoundException;
             }
         }
     }
@@ -250,10 +250,10 @@ public abstract class AbstractCommand implements Command {
             try {
                 return parseEntity(minecraftServer, commandSource, string).getUuid().toString();
             } catch (EntityNotFoundException entityNotFoundException) {
-                if (TargetSelector.isValid(string)) {
-                    throw entityNotFoundException;
-                } else {
+                if (string != null && !string.startsWith("@")) {
                     return string;
+                } else {
+                    throw entityNotFoundException;
                 }
             }
         }

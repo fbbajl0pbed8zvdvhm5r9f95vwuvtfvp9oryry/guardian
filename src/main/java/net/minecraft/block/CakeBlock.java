@@ -76,11 +76,6 @@ public class CakeBlock extends Block {
         return true;
     }
 
-    @Override
-    public void startMining(World world, BlockPos blockPos, PlayerEntity playerEntity) {
-        this.eat(world, blockPos, world.getBlockState(blockPos), playerEntity);
-    }
-
     private void eat(World world, BlockPos blockPos, BlockState blockState, PlayerEntity playerEntity) {
         if (playerEntity.canEat(false)) {
             playerEntity.incrementStat(Stats.CAKE_SLICES_EATEN);
@@ -125,15 +120,15 @@ public class CakeBlock extends Block {
         return new ItemStack(Items.CAKE);
     }
 
-    @Override
-    public BlockState getStateFromMetadata(int i) {
-        return this.defaultState().set(BITES, i);
-    }
-
     @Environment(EnvType.CLIENT)
     @Override
     public BlockLayer getRenderLayer() {
         return BlockLayer.CUTOUT;
+    }
+
+    @Override
+    public BlockState getStateFromMetadata(int i) {
+        return this.defaultState().set(BITES, i);
     }
 
     @Override

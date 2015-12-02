@@ -52,7 +52,7 @@ public class BedItem extends Item {
             boolean bl2 = world.getBlockState(blockPos2).getBlock().canBeReplaced(world, blockPos2);
             boolean bl3 = bl || world.isAir(blockPos);
             boolean bl4 = bl2 || world.isAir(blockPos2);
-            if (bl3 && bl4 && World.hasSolidTop(world, blockPos.down()) && World.hasSolidTop(world, blockPos2.down())) {
+            if (bl3 && bl4 && world.getBlockState(blockPos.down()).isFullBlock() && world.getBlockState(blockPos2.down()).isFullBlock()) {
                 BlockState blockState2 = Blocks.BED
                     .defaultState()
                     .set(BedBlock.OCCUPIED, false)
@@ -64,7 +64,7 @@ public class BedItem extends Item {
                 }
 
                 BlockSounds blockSounds = blockState2.getBlock().getSounds();
-                world.playSound(blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
+                world.playSound(null, blockPos, blockSounds.getPlacing(), (blockSounds.getVolume() + 1.0F) / 2.0F, blockSounds.getPitch() * 0.8F);
                 itemStack.size--;
                 return InteractionResult.SUCCESS;
             } else {

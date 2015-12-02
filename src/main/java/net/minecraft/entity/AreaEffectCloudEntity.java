@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.Map.Entry;
+import net.minecraft.block.piston.PistonMoveBehavior;
 import net.minecraft.entity.data.DataAttribute;
 import net.minecraft.entity.data.DataSerializers;
 import net.minecraft.entity.data.SyncedData;
@@ -135,6 +136,8 @@ public class AreaEffectCloudEntity extends Entity {
             ParticleType particleType = this.getParticleType();
             if (bl) {
                 if (this.random.nextBoolean()) {
+                    int[] is = new int[particleType.getParameterCount()];
+
                     for (int i = 0; i < 2; i++) {
                         float g = this.random.nextFloat() * (float) (Math.PI * 2);
                         float h = MathHelper.sqrt(this.random.nextFloat()) * 0.2F;
@@ -147,12 +150,13 @@ public class AreaEffectCloudEntity extends Entity {
                             int o = l & 0xFF;
                             this.world.addParticle(ParticleType.SPELL_MOB, this.x + j, this.y, this.z + k, m / 255.0F, n / 255.0F, o / 255.0F);
                         } else {
-                            this.world.addParticle(particleType, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0);
+                            this.world.addParticle(particleType, this.x + j, this.y, this.z + k, 0.0, 0.0, 0.0, is);
                         }
                     }
                 }
             } else {
                 float p = (float) Math.PI * f * f;
+                int[] js = new int[particleType.getParameterCount()];
 
                 for (int q = 0; q < p; q++) {
                     float r = this.random.nextFloat() * (float) (Math.PI * 2);
@@ -174,7 +178,8 @@ public class AreaEffectCloudEntity extends Entity {
                                 this.z + u,
                                 (0.5 - this.random.nextDouble()) * 0.15,
                                 0.01F,
-                                (0.5 - this.random.nextDouble()) * 0.15
+                                (0.5 - this.random.nextDouble()) * 0.15,
+                                js
                             );
                     }
                 }
@@ -326,13 +331,9 @@ public class AreaEffectCloudEntity extends Entity {
         this.setRadius(nbtCompound.getFloat("Radius"));
         this.ownerUuid = nbtCompound.getUuid("OwnerUUID");
         if (nbtCompound.contains("Particle", 8)) {
-            String string = nbtCompound.getString("Particle");
-
-            for (ParticleType particleType : ParticleType.values()) {
-                if (particleType.getKey().equals(string)) {
-                    this.setParticleType(particleType);
-                    break;
-                }
+            ParticleType particleType = ParticleType.byName(nbtCompound.getString("Particle"));
+            if (particleType != null) {
+                this.setParticleType(particleType);
             }
         }
 
@@ -348,8 +349,8 @@ public class AreaEffectCloudEntity extends Entity {
             NbtList nbtList = nbtCompound.getList("Effects", 10);
             this.effects.clear();
 
-            for (int k = 0; k < nbtList.size(); k++) {
-                StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtList.getCompound(k));
+            for (int i = 0; i < nbtList.size(); i++) {
+                StatusEffectInstance statusEffectInstance = StatusEffectInstance.fromNbt(nbtList.getCompound(i));
                 if (statusEffectInstance != null) {
                     this.addEffect(statusEffectInstance);
                 }
@@ -406,6 +407,11 @@ public class AreaEffectCloudEntity extends Entity {
 
     public List<StatusEffectInstance> m_2672801() {
         return this.effects;
+    }
+
+    @Override
+    public PistonMoveBehavior getPistonMoveBehavior() {
+        return PistonMoveBehavior.IGNORE;
     }
 }
 

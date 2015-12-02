@@ -16,7 +16,12 @@ import net.minecraft.world.WorldView;
 
 public class NetherWartBlock extends PlantBlock {
     public static final IntegerProperty AGE = IntegerProperty.of("age", 0, 3);
-    protected static final Box SHAPES = new Box(0.0, 0.0, 0.0, 1.0, 0.25, 1.0);
+    private static final Box[] SHAPES = new Box[]{
+        new Box(0.0, 0.0, 0.0, 1.0, 0.3125, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.6875, 1.0),
+        new Box(0.0, 0.0, 0.0, 1.0, 0.875, 1.0)
+    };
 
     protected NetherWartBlock() {
         super(Material.PLANT, MapColor.RED);
@@ -27,7 +32,7 @@ public class NetherWartBlock extends PlantBlock {
 
     @Override
     public Box getShape(BlockState blockState, WorldView worldView, BlockPos blockPos) {
-        return SHAPES;
+        return SHAPES[blockState.get(AGE)];
     }
 
     @Override

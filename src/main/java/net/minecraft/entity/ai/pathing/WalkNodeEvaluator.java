@@ -1,5 +1,7 @@
 package net.minecraft.entity.ai.pathing;
 
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.block.AbstractRailBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
@@ -46,11 +48,42 @@ public class WalkNodeEvaluator extends NodeEvaluator {
             ) {
                 mutable.set(MathHelper.floor(this.mob.x), ++i, MathHelper.floor(this.mob.z));
             }
+        } else if (!this.mob.onGround) {
+            BlockPos blockPos = new BlockPos(this.mob);
+
+            while (
+                (
+                        this.world.getBlockState(blockPos).getMaterial() == Material.AIR
+                            || this.world.getBlockState(blockPos).getBlock().canWalkThrough(this.world, blockPos)
+                    )
+                    && blockPos.getY() > 0
+            ) {
+                blockPos = blockPos.down();
+            }
+
+            i = blockPos.up().getY();
         } else {
             i = MathHelper.floor(this.mob.getShape().minY + 0.5);
         }
 
-        return this.getNode(MathHelper.floor(this.mob.getShape().minX), i, MathHelper.floor(this.mob.getShape().minZ));
+        BlockPos blockPos2 = new BlockPos(this.mob);
+        PathBlockingType pathBlockingType = this.getBlockingType(this.mob, blockPos2.getX(), i, blockPos2.getZ());
+        if (this.mob.getPathfindingPenalty(pathBlockingType) < 0.0F) {
+            Set<BlockPos> set = new HashSet<>();
+            set.add(new BlockPos(this.mob.getShape().minX, i, this.mob.getShape().minZ));
+            set.add(new BlockPos(this.mob.getShape().minX, i, this.mob.getShape().maxZ));
+            set.add(new BlockPos(this.mob.getShape().maxX, i, this.mob.getShape().minZ));
+            set.add(new BlockPos(this.mob.getShape().maxX, i, this.mob.getShape().maxZ));
+
+            for (BlockPos blockPos3 : set) {
+                PathBlockingType pathBlockingType2 = this.getBlockingType(this.mob, blockPos3);
+                if (this.mob.getPathfindingPenalty(pathBlockingType2) >= 0.0F) {
+                    return this.getNode(blockPos3.getX(), blockPos3.getY(), blockPos3.getZ());
+                }
+            }
+        }
+
+        return this.getNode(blockPos2.getX(), i, blockPos2.getZ());
     }
 
     @Override
@@ -141,6 +174,21 @@ public class WalkNodeEvaluator extends NodeEvaluator {
         return pathNode;
     }
 
+    private PathBlockingType getBlockingType(Entity entity, BlockPos blockPos) {
+        return getBlockingType(
+            this.world,
+            entity,
+            blockPos.getX(),
+            blockPos.getY(),
+            blockPos.getZ(),
+            this.entityWidth,
+            this.entityHeight,
+            this.entityDepth,
+            this.canOpenDoors,
+            this.canPassThroughDoors
+        );
+    }
+
     private PathBlockingType getBlockingType(Entity entity, int i, int j, int k) {
         return getBlockingType(this.world, entity, i, j, k, this.entityWidth, this.entityHeight, this.entityDepth, this.canOpenDoors, this.canPassThroughDoors);
     }
@@ -184,21 +232,23 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 && !(worldView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return PathBlockingType.FENCE;
                             }
-                        } else if (!block.canWalkThrough(worldView, mutable) && (!bl || !(block instanceof DoorBlock) || material != Material.WOOD)) {
+                        } else {
                             if (block instanceof FenceBlock || block instanceof FenceGateBlock || block instanceof WallBlock) {
                                 return PathBlockingType.FENCE;
                             }
 
-                            if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
-                                return PathBlockingType.TRAPDOOR;
-                            }
+                            if (!block.canWalkThrough(worldView, mutable) && (!bl || !(block instanceof DoorBlock) || material != Material.WOOD)) {
+                                if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
+                                    return PathBlockingType.TRAPDOOR;
+                                }
 
-                            if (material != Material.LAVA) {
-                                return PathBlockingType.BLOCKED;
-                            }
+                                if (material != Material.LAVA) {
+                                    return PathBlockingType.BLOCKED;
+                                }
 
-                            if (!entity.isInLava()) {
-                                return PathBlockingType.LAVA;
+                                if (!entity.isInLava()) {
+                                    return PathBlockingType.LAVA;
+                                }
                             }
                         }
                     }

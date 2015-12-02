@@ -17,6 +17,7 @@ import net.minecraft.inventory.InventoryUtils;
 import net.minecraft.inventory.menu.InventoryMenu;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -75,6 +76,7 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             double f = blockPos.getZ() + 0.5;
             double g = 0.52;
             double h = random.nextDouble() * 0.6 - 0.3;
+            world.playSound(null, blockPos, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
             switch (direction) {
                 case WEST:
                     world.addParticle(ParticleType.SMOKE_NORMAL, d - g, e, f + h, 0.0, 0.0, 0.0);
@@ -192,12 +194,6 @@ public class FurnaceBlock extends BlockWithBlockEntity {
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.SOUTH);
     }
 
     @Override

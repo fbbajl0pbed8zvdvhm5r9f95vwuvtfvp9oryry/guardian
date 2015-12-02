@@ -3,8 +3,6 @@ package net.minecraft.world.biome.source;
 import com.google.common.collect.Lists;
 import java.util.List;
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.util.crash.CrashException;
 import net.minecraft.util.crash.CrashReport;
 import net.minecraft.util.crash.CrashReportCategory;
@@ -58,7 +56,6 @@ public class BiomeSource {
         return this.cache.getBiome(blockPos.getX(), blockPos.getZ(), biome);
     }
 
-    @Environment(EnvType.CLIENT)
     public float adjustTemperatureForHeight(float f, int i) {
         return f;
     }

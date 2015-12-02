@@ -333,18 +333,39 @@ public class StrongholdPieces {
             BlockState blockState3 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.SOUTH);
             BlockState blockState4 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.EAST);
             BlockState blockState5 = Blocks.END_PORTAL_FRAME.defaultState().set(EndPortalFrameBlock.FACING, Direction.WEST);
-            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 8, structureBox);
-            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 8, structureBox);
-            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 8, structureBox);
-            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 4, 3, 12, structureBox);
-            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 5, 3, 12, structureBox);
-            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 6, 3, 12, structureBox);
-            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 9, structureBox);
-            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 10, structureBox);
-            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 3, 3, 11, structureBox);
-            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 9, structureBox);
-            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 10, structureBox);
-            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, random.nextFloat() > 0.9F), 7, 3, 11, structureBox);
+            boolean bl = true;
+            boolean[] bls = new boolean[12];
+
+            for (int m = 0; m < bls.length; m++) {
+                bls[m] = random.nextFloat() > 0.9F;
+                bl &= bls[m];
+            }
+
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, bls[0]), 4, 3, 8, structureBox);
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, bls[1]), 5, 3, 8, structureBox);
+            this.setBlockState(world, blockState2.set(EndPortalFrameBlock.EYE, bls[2]), 6, 3, 8, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, bls[3]), 4, 3, 12, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, bls[4]), 5, 3, 12, structureBox);
+            this.setBlockState(world, blockState3.set(EndPortalFrameBlock.EYE, bls[5]), 6, 3, 12, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, bls[6]), 3, 3, 9, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, bls[7]), 3, 3, 10, structureBox);
+            this.setBlockState(world, blockState4.set(EndPortalFrameBlock.EYE, bls[8]), 3, 3, 11, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, bls[9]), 7, 3, 9, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, bls[10]), 7, 3, 10, structureBox);
+            this.setBlockState(world, blockState5.set(EndPortalFrameBlock.EYE, bls[11]), 7, 3, 11, structureBox);
+            if (bl) {
+                BlockState blockState6 = Blocks.END_PORTAL.defaultState();
+                this.setBlockState(world, blockState6, 4, 3, 9, structureBox);
+                this.setBlockState(world, blockState6, 5, 3, 9, structureBox);
+                this.setBlockState(world, blockState6, 6, 3, 9, structureBox);
+                this.setBlockState(world, blockState6, 4, 3, 10, structureBox);
+                this.setBlockState(world, blockState6, 5, 3, 10, structureBox);
+                this.setBlockState(world, blockState6, 6, 3, 10, structureBox);
+                this.setBlockState(world, blockState6, 4, 3, 11, structureBox);
+                this.setBlockState(world, blockState6, 5, 3, 11, structureBox);
+                this.setBlockState(world, blockState6, 6, 3, 11, structureBox);
+            }
+
             if (!this.hasSpawner) {
                 i = this.transformY(3);
                 BlockPos blockPos = new BlockPos(this.transformX(5, 6), i, this.transformZ(5, 6));

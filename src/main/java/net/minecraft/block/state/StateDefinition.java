@@ -147,11 +147,6 @@ public class StateDefinition {
         }
 
         @Override
-        public <T extends Comparable<T>> boolean has(Property<T> property) {
-            return this.values.containsKey(property);
-        }
-
-        @Override
         public <T extends Comparable<T>> T get(Property<T> property) {
             if (!this.values.containsKey(property)) {
                 throw new IllegalArgumentException("Cannot get property " + property + " as it does not exist in " + this.block.stateDefinition());
@@ -375,6 +370,11 @@ public class StateDefinition {
         @Override
         public HitResult rayTrace(World world, BlockPos blockPos, Vec3d vec3d, Vec3d vec3d2) {
             return this.block.rayTrace(this, world, blockPos, vec3d, vec3d2);
+        }
+
+        @Override
+        public boolean isFullBlock() {
+            return this.block.isFullBlock(this);
         }
     }
 }

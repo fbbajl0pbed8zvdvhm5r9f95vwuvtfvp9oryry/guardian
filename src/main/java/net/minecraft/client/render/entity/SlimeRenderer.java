@@ -23,10 +23,12 @@ public class SlimeRenderer extends MobRenderer<SlimeEntity> {
     }
 
     protected void applyScale(SlimeEntity slimeEntity, float f) {
-        float g = slimeEntity.getSize();
-        float h = (slimeEntity.lastStretch + (slimeEntity.stretch - slimeEntity.lastStretch) * f) / (g * 0.5F + 1.0F);
-        float i = 1.0F / (h + 1.0F);
-        GlStateManager.scalef(i * g, 1.0F / i * g, i * g);
+        float g = 0.999F;
+        GlStateManager.scalef(g, g, g);
+        float h = slimeEntity.getSize();
+        float i = (slimeEntity.lastStretch + (slimeEntity.stretch - slimeEntity.lastStretch) * f) / (h * 0.5F + 1.0F);
+        float j = 1.0F / (i + 1.0F);
+        GlStateManager.scalef(j * h, 1.0F / j * h, j * h);
     }
 
     protected Identifier getTextureLocation(SlimeEntity slimeEntity) {

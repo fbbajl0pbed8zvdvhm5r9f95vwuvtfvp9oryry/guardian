@@ -25,7 +25,7 @@ public class MilkBucketItem extends Item {
         }
 
         if (livingEntity instanceof PlayerEntity) {
-            ((PlayerEntity)livingEntity).incrementStat(Stats.itemUsed(Item.getId(this)));
+            ((PlayerEntity)livingEntity).incrementStat(Stats.itemUsed(this));
         }
 
         return itemStack.size <= 0 ? new ItemStack(Items.BUCKET) : itemStack;

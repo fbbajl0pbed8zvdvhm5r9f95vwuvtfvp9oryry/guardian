@@ -2,7 +2,6 @@ package net.minecraft.item;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.FishingBobberEntity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -56,13 +55,15 @@ public class FishingRodItem extends Item {
             itemStack.takeDamageAndBreak(i, playerEntity);
             playerEntity.swingArm(interactionHand);
         } else {
-            world.playSound((Entity)playerEntity, SoundEvents.ENTITY_BOBBER_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+            world.playSound(
+                null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_BOBBER_THROW, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+            );
             if (!world.isClient) {
                 world.addEntity(new FishingBobberEntity(world, playerEntity));
             }
 
             playerEntity.swingArm(interactionHand);
-            playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+            playerEntity.incrementStat(Stats.itemUsed(this));
         }
 
         return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);

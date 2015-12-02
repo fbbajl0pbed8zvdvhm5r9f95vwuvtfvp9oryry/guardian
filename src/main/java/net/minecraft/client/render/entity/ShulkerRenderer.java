@@ -100,8 +100,8 @@ public class ShulkerRenderer extends MobRenderer<ShulkerEntity> {
     }
 
     protected void applyScale(ShulkerEntity shulkerEntity, float f) {
-        float g = 0.99F;
-        GlStateManager.scalef(0.99F, 0.99F, 0.99F);
+        float g = 0.999F;
+        GlStateManager.scalef(0.999F, 0.999F, 0.999F);
     }
 
     @Environment(EnvType.CLIENT)

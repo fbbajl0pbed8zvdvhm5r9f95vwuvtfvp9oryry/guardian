@@ -8,6 +8,7 @@ import net.minecraft.server.command.exception.CommandException;
 import net.minecraft.server.command.exception.IncorrectUsageException;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 
@@ -93,7 +94,9 @@ public class PlaySoundCommand extends AbstractCommand {
 
     @Override
     public List<String> getSuggestions(MinecraftServer minecraftServer, CommandSource commandSource, String[] strings, BlockPos blockPos) {
-        if (strings.length == 2) {
+        if (strings.length == 1) {
+            return suggestMatching(strings, SoundEvent.REGISTRY.keySet());
+        } else if (strings.length == 2) {
             return suggestMatching(strings, minecraftServer.getPlayerNames());
         } else {
             return strings.length > 2 && strings.length <= 5 ? suggestCoordinate(strings, 2, blockPos) : Collections.emptyList();

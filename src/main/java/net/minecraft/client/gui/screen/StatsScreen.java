@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
+import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screen.menu.StatsListener;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -505,16 +506,16 @@ public class StatsScreen extends Screen implements StatsListener {
 
             for (ItemStat itemStat : Stats.USED) {
                 boolean bl = false;
-                int i = Item.getId(itemStat.getItem());
+                Item item = itemStat.getItem();
                 if (StatsScreen.this.stats.get(itemStat) > 0) {
                     bl = true;
-                } else if (Stats.itemBroken(i) != null && StatsScreen.this.stats.get(Stats.itemBroken(i)) > 0) {
+                } else if (Stats.itemBroken(item) != null && StatsScreen.this.stats.get(Stats.itemBroken(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemCrafted(i) != null && StatsScreen.this.stats.get(Stats.itemCrafted(i)) > 0) {
+                } else if (Stats.itemCrafted(item) != null && StatsScreen.this.stats.get(Stats.itemCrafted(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemPickedUp(i) != null && StatsScreen.this.stats.get(Stats.itemPickedUp(i)) > 0) {
+                } else if (Stats.itemPickedUp(item) != null && StatsScreen.this.stats.get(Stats.itemPickedUp(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemDropped(i) != null && StatsScreen.this.stats.get(Stats.itemDropped(i)) > 0) {
+                } else if (Stats.itemDropped(item) != null && StatsScreen.this.stats.get(Stats.itemDropped(item)) > 0) {
                     bl = true;
                 }
 
@@ -525,25 +526,27 @@ public class StatsScreen extends Screen implements StatsListener {
 
             this.statComparator = new Comparator<ItemStat>() {
                 public int compare(ItemStat itemStat, ItemStat itemStat2) {
-                    int i = Item.getId(itemStat.getItem());
-                    int j = Item.getId(itemStat2.getItem());
+                    Item item = itemStat.getItem();
+                    Item item2 = itemStat2.getItem();
+                    int i = Item.getId(item);
+                    int j = Item.getId(item2);
                     Stat stat = null;
                     Stat stat2 = null;
                     if (ItemStatsListWidget.this.selectedTab == 0) {
-                        stat = Stats.itemBroken(i);
-                        stat2 = Stats.itemBroken(j);
+                        stat = Stats.itemBroken(item);
+                        stat2 = Stats.itemBroken(item2);
                     } else if (ItemStatsListWidget.this.selectedTab == 1) {
-                        stat = Stats.itemCrafted(i);
-                        stat2 = Stats.itemCrafted(j);
+                        stat = Stats.itemCrafted(item);
+                        stat2 = Stats.itemCrafted(item2);
                     } else if (ItemStatsListWidget.this.selectedTab == 2) {
-                        stat = Stats.itemUsed(i);
-                        stat2 = Stats.itemUsed(j);
+                        stat = Stats.itemUsed(item);
+                        stat2 = Stats.itemUsed(item2);
                     } else if (ItemStatsListWidget.this.selectedTab == 3) {
-                        stat = Stats.itemPickedUp(i);
-                        stat2 = Stats.itemPickedUp(j);
+                        stat = Stats.itemPickedUp(item);
+                        stat2 = Stats.itemPickedUp(item2);
                     } else if (ItemStatsListWidget.this.selectedTab == 4) {
-                        stat = Stats.itemDropped(i);
-                        stat2 = Stats.itemDropped(j);
+                        stat = Stats.itemDropped(item);
+                        stat2 = Stats.itemDropped(item2);
                     }
 
                     if (stat != null || stat2 != null) {
@@ -606,12 +609,11 @@ public class StatsScreen extends Screen implements StatsListener {
             ItemStat itemStat = this.getEntry(i);
             Item item = itemStat.getItem();
             StatsScreen.this.renderStatIcon(j + 40, k, item);
-            int o = Item.getId(item);
-            this.renderStat(Stats.itemBroken(o), j + 115, k, i % 2 == 0);
-            this.renderStat(Stats.itemCrafted(o), j + 165, k, i % 2 == 0);
+            this.renderStat(Stats.itemBroken(item), j + 115, k, i % 2 == 0);
+            this.renderStat(Stats.itemCrafted(item), j + 165, k, i % 2 == 0);
             this.renderStat(itemStat, j + 215, k, i % 2 == 0);
-            this.renderStat(Stats.itemPickedUp(o), j + 265, k, i % 2 == 0);
-            this.renderStat(Stats.itemDropped(o), j + 315, k, i % 2 == 0);
+            this.renderStat(Stats.itemPickedUp(item), j + 265, k, i % 2 == 0);
+            this.renderStat(Stats.itemDropped(item), j + 315, k, i % 2 == 0);
         }
 
         @Override
@@ -636,16 +638,16 @@ public class StatsScreen extends Screen implements StatsListener {
 
             for (ItemStat itemStat : Stats.MINED) {
                 boolean bl = false;
-                int i = Item.getId(itemStat.getItem());
+                Item item = itemStat.getItem();
                 if (StatsScreen.this.stats.get(itemStat) > 0) {
                     bl = true;
-                } else if (Stats.itemUsed(i) != null && StatsScreen.this.stats.get(Stats.itemUsed(i)) > 0) {
+                } else if (Stats.itemUsed(item) != null && StatsScreen.this.stats.get(Stats.itemUsed(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemCrafted(i) != null && StatsScreen.this.stats.get(Stats.itemCrafted(i)) > 0) {
+                } else if (Stats.itemCrafted(item) != null && StatsScreen.this.stats.get(Stats.itemCrafted(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemPickedUp(i) != null && StatsScreen.this.stats.get(Stats.itemPickedUp(i)) > 0) {
+                } else if (Stats.itemPickedUp(item) != null && StatsScreen.this.stats.get(Stats.itemPickedUp(item)) > 0) {
                     bl = true;
-                } else if (Stats.itemDropped(i) != null && StatsScreen.this.stats.get(Stats.itemDropped(i)) > 0) {
+                } else if (Stats.itemDropped(item) != null && StatsScreen.this.stats.get(Stats.itemDropped(item)) > 0) {
                     bl = true;
                 }
 
@@ -656,25 +658,25 @@ public class StatsScreen extends Screen implements StatsListener {
 
             this.statComparator = new Comparator<ItemStat>() {
                 public int compare(ItemStat itemStat, ItemStat itemStat2) {
-                    int i = Item.getId(itemStat.getItem());
-                    int j = Item.getId(itemStat2.getItem());
+                    Item item = itemStat.getItem();
+                    Item item2 = itemStat2.getItem();
                     Stat stat = null;
                     Stat stat2 = null;
                     if (StatsListWidget.this.selectedTab == 2) {
-                        stat = Stats.blockMined(i);
-                        stat2 = Stats.blockMined(j);
+                        stat = Stats.blockMined(Block.byItem(item));
+                        stat2 = Stats.blockMined(Block.byItem(item2));
                     } else if (StatsListWidget.this.selectedTab == 0) {
-                        stat = Stats.itemCrafted(i);
-                        stat2 = Stats.itemCrafted(j);
+                        stat = Stats.itemCrafted(item);
+                        stat2 = Stats.itemCrafted(item2);
                     } else if (StatsListWidget.this.selectedTab == 1) {
-                        stat = Stats.itemUsed(i);
-                        stat2 = Stats.itemUsed(j);
+                        stat = Stats.itemUsed(item);
+                        stat2 = Stats.itemUsed(item2);
                     } else if (StatsListWidget.this.selectedTab == 3) {
-                        stat = Stats.itemPickedUp(i);
-                        stat2 = Stats.itemPickedUp(j);
+                        stat = Stats.itemPickedUp(item);
+                        stat2 = Stats.itemPickedUp(item2);
                     } else if (StatsListWidget.this.selectedTab == 4) {
-                        stat = Stats.itemDropped(i);
-                        stat2 = Stats.itemDropped(j);
+                        stat = Stats.itemDropped(item);
+                        stat2 = Stats.itemDropped(item2);
                     }
 
                     if (stat != null || stat2 != null) {
@@ -686,14 +688,14 @@ public class StatsScreen extends Screen implements StatsListener {
                             return -1;
                         }
 
-                        int k = StatsScreen.this.stats.get(stat);
-                        int l = StatsScreen.this.stats.get(stat2);
-                        if (k != l) {
-                            return (k - l) * StatsListWidget.this.statSortOrder;
+                        int i = StatsScreen.this.stats.get(stat);
+                        int j = StatsScreen.this.stats.get(stat2);
+                        if (i != j) {
+                            return (i - j) * StatsListWidget.this.statSortOrder;
                         }
                     }
 
-                    return i - j;
+                    return Item.getId(item) - Item.getId(item2);
                 }
             };
         }
@@ -737,12 +739,11 @@ public class StatsScreen extends Screen implements StatsListener {
             ItemStat itemStat = this.getEntry(i);
             Item item = itemStat.getItem();
             StatsScreen.this.renderStatIcon(j + 40, k, item);
-            int o = Item.getId(item);
-            this.renderStat(Stats.itemCrafted(o), j + 115, k, i % 2 == 0);
-            this.renderStat(Stats.itemUsed(o), j + 165, k, i % 2 == 0);
+            this.renderStat(Stats.itemCrafted(item), j + 115, k, i % 2 == 0);
+            this.renderStat(Stats.itemUsed(item), j + 165, k, i % 2 == 0);
             this.renderStat(itemStat, j + 215, k, i % 2 == 0);
-            this.renderStat(Stats.itemPickedUp(o), j + 265, k, i % 2 == 0);
-            this.renderStat(Stats.itemDropped(o), j + 315, k, i % 2 == 0);
+            this.renderStat(Stats.itemPickedUp(item), j + 265, k, i % 2 == 0);
+            this.renderStat(Stats.itemDropped(item), j + 315, k, i % 2 == 0);
         }
 
         @Override

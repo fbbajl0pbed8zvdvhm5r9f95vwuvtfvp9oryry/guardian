@@ -57,10 +57,9 @@ public class PlayerRenderer extends LivingEntityRenderer<ClientPlayerEntity> {
             }
 
             this.setModelStatus(clientPlayerEntity);
-            GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
             super.render(clientPlayerEntity, d, i, f, g, h);
-            GlStateManager.disableBlend();
+            GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
         }
     }
 

@@ -154,6 +154,7 @@ public class Explosion {
     public void damageBlocks(boolean bl) {
         this.world
             .playSound(
+                null,
                 this.x,
                 this.y,
                 this.z,

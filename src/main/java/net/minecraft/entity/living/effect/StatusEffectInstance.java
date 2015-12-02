@@ -195,11 +195,17 @@ public class StatusEffectInstance implements Comparable<StatusEffectInstance> {
     }
 
     public int compareTo(StatusEffectInstance statusEffectInstance) {
-        return ComparisonChain.start()
-            .compare((Comparable<?>)this.isAmbient(), (Comparable<?>)statusEffectInstance.isAmbient())
-            .compare(this.getDuration(), statusEffectInstance.getDuration())
-            .compare(this.getEffect().getPotionColor(), statusEffectInstance.getEffect().getPotionColor())
-            .result();
+        int i = 32147;
+        return (this.getDuration() <= 32147 || statusEffectInstance.getDuration() <= 32147) && (!this.isAmbient() || !statusEffectInstance.isAmbient())
+            ? ComparisonChain.start()
+                .compare((Comparable<?>)this.isAmbient(), (Comparable<?>)statusEffectInstance.isAmbient())
+                .compare(this.getDuration(), statusEffectInstance.getDuration())
+                .compare(this.getEffect().getPotionColor(), statusEffectInstance.getEffect().getPotionColor())
+                .result()
+            : ComparisonChain.start()
+                .compare((Comparable<?>)this.isAmbient(), (Comparable<?>)statusEffectInstance.isAmbient())
+                .compare(this.getEffect().getPotionColor(), statusEffectInstance.getEffect().getPotionColor())
+                .result();
     }
 }
 

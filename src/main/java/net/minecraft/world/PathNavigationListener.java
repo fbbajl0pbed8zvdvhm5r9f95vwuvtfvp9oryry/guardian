@@ -29,7 +29,7 @@ public class PathNavigationListener implements WorldEventListener {
                 );
                 int j = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
                 if (d < j) {
-                    pathNavigation.path = null;
+                    pathNavigation.recomputePath();
                 }
             }
         }
@@ -41,10 +41,6 @@ public class PathNavigationListener implements WorldEventListener {
 
     @Override
     public void notifyRegionChanged(int i, int j, int k, int l, int m, int n) {
-    }
-
-    @Override
-    public void playSound(SoundEvent soundEvent, double d, double e, double f, float g, float h) {
     }
 
     @Override

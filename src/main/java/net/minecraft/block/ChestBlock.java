@@ -34,13 +34,13 @@ public class ChestBlock extends BlockWithBlockEntity {
     protected static final Box WEST_SHAPE = new Box(0.0, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
     protected static final Box EAST_SHAPE = new Box(0.0625, 0.0, 0.0625, 1.0, 0.875, 0.9375);
     protected static final Box SHAPE = new Box(0.0625, 0.0, 0.0625, 0.9375, 0.875, 0.9375);
-    public final int type;
+    public final ChestBlock.Type type;
 
-    protected ChestBlock(int i) {
+    protected ChestBlock(ChestBlock.Type type) {
         super(Material.WOOD);
         this.setDefaultState(this.stateDefinition.any().set(FACING, Direction.NORTH));
-        this.type = i;
-        this.setCreativeModeTab(CreativeModeTab.DECORATIONS);
+        this.type = type;
+        this.setCreativeModeTab(type == ChestBlock.Type.TRAP ? CreativeModeTab.REDSTONE : CreativeModeTab.DECORATIONS);
     }
 
     @Override
@@ -333,9 +333,9 @@ public class ChestBlock extends BlockWithBlockEntity {
         LockableMenuProvider lockableMenuProvider = this.getInventory(world, blockPos);
         if (lockableMenuProvider != null) {
             playerEntity.openChestMenu(lockableMenuProvider);
-            if (this.type == 0) {
+            if (this.type == ChestBlock.Type.BASIC) {
                 playerEntity.incrementStat(Stats.CHESTS_OPENED);
-            } else if (this.type == 1) {
+            } else if (this.type == ChestBlock.Type.TRAP) {
                 playerEntity.incrementStat(Stats.TRAPPED_CHESTS_TRIGGERED);
             }
         }
@@ -383,7 +383,7 @@ public class ChestBlock extends BlockWithBlockEntity {
 
     @Override
     public boolean isSignalSource(BlockState blockState) {
-        return this.type == 1;
+        return this.type == ChestBlock.Type.TRAP;
     }
 
     @Override
@@ -465,6 +465,11 @@ public class ChestBlock extends BlockWithBlockEntity {
     @Override
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, FACING);
+    }
+
+    public enum Type {
+        BASIC,
+        TRAP;
     }
 }
 

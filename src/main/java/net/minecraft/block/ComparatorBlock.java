@@ -162,7 +162,8 @@ public class ComparatorBlock extends DiodeBlock implements BlockEntityProvider {
         }
 
         blockState = blockState.next(MODE);
-        world.playSound(blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, 0.3F, blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT ? 0.55F : 0.5F);
+        float i = blockState.get(MODE) == ComparatorBlock.Mode.SUBTRACT ? 0.55F : 0.5F;
+        world.playSound(playerEntity, blockPos, SoundEvents.BLOCK_COMPARATOR_CLICK, 0.3F, i);
         world.setBlockState(blockPos, blockState, 2);
         this.updateOutputState(world, blockPos, blockState);
         return true;

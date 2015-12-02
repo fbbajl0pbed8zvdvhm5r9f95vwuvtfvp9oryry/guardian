@@ -277,16 +277,33 @@ public class ItemInHandRenderer {
         InteractionHand interactionHand = (InteractionHand)Objects.firstNonNull(clientPlayerEntity.swingingArm, InteractionHand.MAIN_HAND);
         float h = clientPlayerEntity.lastPitch + (clientPlayerEntity.pitch - clientPlayerEntity.lastPitch) * f;
         float i = clientPlayerEntity.lastYaw + (clientPlayerEntity.yaw - clientPlayerEntity.lastYaw) * f;
+        boolean bl = true;
+        boolean bl2 = true;
+        if (clientPlayerEntity.isUsingItem()) {
+            ItemStack itemStack = clientPlayerEntity.getItemInUse();
+            if (itemStack.getItem() == Items.BOW) {
+                InteractionHand interactionHand2 = clientPlayerEntity.getHandInUse();
+                bl = interactionHand2 == InteractionHand.MAIN_HAND;
+                bl2 = !bl;
+            }
+        }
+
         this.rotate(h, i);
         this.setHandLightColor();
         this.applyHandSway(f);
         GlStateManager.enableRescaleNormal();
-        float j = interactionHand == InteractionHand.MAIN_HAND ? g : 0.0F;
-        float k = 1.0F - (this.lastMainHandHeight + (this.mainHandHeight - this.lastMainHandHeight) * f);
-        this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.MAIN_HAND, j, this.itemInMainHand, k);
-        float l = interactionHand == InteractionHand.OFF_HAND ? g : 0.0F;
-        float m = 1.0F - (this.lastOffHandHeight + (this.offHandHeight - this.lastOffHandHeight) * f);
-        this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.OFF_HAND, l, this.itemInOffHand, m);
+        if (bl) {
+            float j = interactionHand == InteractionHand.MAIN_HAND ? g : 0.0F;
+            float k = 1.0F - (this.lastMainHandHeight + (this.mainHandHeight - this.lastMainHandHeight) * f);
+            this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.MAIN_HAND, j, this.itemInMainHand, k);
+        }
+
+        if (bl2) {
+            float l = interactionHand == InteractionHand.OFF_HAND ? g : 0.0F;
+            float m = 1.0F - (this.lastOffHandHeight + (this.offHandHeight - this.lastOffHandHeight) * f);
+            this.renderHandInFirstPerson(clientPlayerEntity, f, h, InteractionHand.OFF_HAND, l, this.itemInOffHand, m);
+        }
+
         GlStateManager.disableRescaleNormal();
         Lighting.turnOff();
     }

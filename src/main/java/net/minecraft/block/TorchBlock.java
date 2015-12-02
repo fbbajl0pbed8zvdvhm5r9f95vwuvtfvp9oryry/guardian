@@ -69,7 +69,7 @@ public class TorchBlock extends Block {
     }
 
     private boolean canSitOnTop(World world, BlockPos blockPos) {
-        if (World.hasSolidTop(world, blockPos)) {
+        if (world.getBlockState(blockPos).isFullBlock()) {
             return true;
         }
 

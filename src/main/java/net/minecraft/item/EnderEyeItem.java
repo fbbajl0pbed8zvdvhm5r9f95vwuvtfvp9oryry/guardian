@@ -4,7 +4,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.EndPortalFrameBlock;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.EnderEyeEntity;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
 import net.minecraft.server.world.ServerWorld;
@@ -137,13 +136,15 @@ public class EnderEyeItem extends Item {
                 EnderEyeEntity enderEyeEntity = new EnderEyeEntity(world, playerEntity.x, playerEntity.y, playerEntity.z);
                 enderEyeEntity.setTarget(blockPos);
                 world.addEntity(enderEyeEntity);
-                world.playSound((Entity)playerEntity, SoundEvents.ENTITY_ENDEREYE_LAUNCH, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F));
+                world.playSound(
+                    null, playerEntity.x, playerEntity.y, playerEntity.z, SoundEvents.ENTITY_ENDEREYE_LAUNCH, 0.5F, 0.4F / (random.nextFloat() * 0.4F + 0.8F)
+                );
                 world.doEvent(null, 1003, new BlockPos(playerEntity), 0);
                 if (!playerEntity.abilities.creativeMode) {
                     itemStack.size--;
                 }
 
-                playerEntity.incrementStat(Stats.itemUsed(Item.getId(this)));
+                playerEntity.incrementStat(Stats.itemUsed(this));
                 return new InteractionResultHolder<>(InteractionResult.SUCCESS, itemStack);
             }
         }

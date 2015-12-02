@@ -78,7 +78,7 @@ public abstract class AbstractPressurePlateBlock extends Block {
     }
 
     private boolean canSitOnTop(World world, BlockPos blockPos) {
-        return World.hasSolidTop(world, blockPos) || world.getBlockState(blockPos).getBlock() instanceof FenceBlock;
+        return world.getBlockState(blockPos).isFullBlock() || world.getBlockState(blockPos).getBlock() instanceof FenceBlock;
     }
 
     @Override

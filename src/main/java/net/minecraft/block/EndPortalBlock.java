@@ -63,7 +63,7 @@ public class EndPortalBlock extends BlockWithBlockEntity {
 
     @Override
     public void onEntityCollision(World world, BlockPos blockPos, BlockState blockState, Entity entity) {
-        if (!entity.isRiding() && !entity.hasPassengers() && !world.isClient) {
+        if (!entity.isRiding() && !entity.hasPassengers() && entity.canUsePortals() && !world.isClient) {
             entity.changeDimension(1, null);
         }
     }

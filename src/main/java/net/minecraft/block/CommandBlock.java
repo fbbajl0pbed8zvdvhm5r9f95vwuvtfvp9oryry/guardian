@@ -1,8 +1,6 @@
 package net.minecraft.block;
 
 import java.util.Random;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.CommandBlockBlockEntity;
 import net.minecraft.block.material.MapColor;
@@ -187,12 +185,6 @@ public class CommandBlock extends BlockWithBlockEntity {
     @Override
     public RenderType getRenderType(BlockState blockState) {
         return RenderType.MODEL;
-    }
-
-    @Environment(EnvType.CLIENT)
-    @Override
-    public BlockState getStateForRendering(BlockState blockState) {
-        return this.defaultState().set(FACING, Direction.UP).set(CONDITIONAL, false);
     }
 
     @Override
