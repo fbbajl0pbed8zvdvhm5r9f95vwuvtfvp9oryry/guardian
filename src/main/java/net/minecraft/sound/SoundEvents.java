@@ -211,6 +211,7 @@ public class SoundEvents {
     public static final SoundEvent BLOCK_LAVA_EXTINGUISH;
     public static final SoundEvent BLOCK_LAVA_POP;
     public static final SoundEvent ENTITY_LEASHKNOT_PLACE;
+    public static final SoundEvent ENTITY_LEASHKNOT_BREAK;
     public static final SoundEvent BLOCK_LEVER_CLICK;
     public static final SoundEvent ENTITY_LIGHTNING_IMPACT;
     public static final SoundEvent ENTITY_LIGHTNING_THUNDER;
@@ -655,6 +656,7 @@ public class SoundEvents {
         BLOCK_LAVA_EXTINGUISH = getOrThrow("block.lava.extinguish");
         BLOCK_LAVA_POP = getOrThrow("block.lava.pop");
         ENTITY_LEASHKNOT_PLACE = getOrThrow("entity.leashknot.place");
+        ENTITY_LEASHKNOT_BREAK = getOrThrow("entity.leashknot.break");
         BLOCK_LEVER_CLICK = getOrThrow("block.lever.click");
         ENTITY_LIGHTNING_IMPACT = getOrThrow("entity.lightning.impact");
         ENTITY_LIGHTNING_THUNDER = getOrThrow("entity.lightning.thunder");

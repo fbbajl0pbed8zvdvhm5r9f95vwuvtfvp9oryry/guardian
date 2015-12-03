@@ -255,8 +255,6 @@ public class SoundEvent {
         register("entity.guardian.flop");
         register("entity.guardian.hurt");
         register("entity.guardian.hurt_land");
-        register("entity.hanging.place");
-        register("entity.hanging.pop");
         register("entity.horse.ambient");
         register("entity.horse.angry");
         register("entity.horse.armor");
@@ -287,6 +285,7 @@ public class SoundEvent {
         register("entity.itemframe.place");
         register("entity.itemframe.remove_item");
         register("entity.itemframe.rotate_item");
+        register("entity.leashknot.break");
         register("entity.leashknot.place");
         register("entity.lightning.impact");
         register("entity.lightning.thunder");

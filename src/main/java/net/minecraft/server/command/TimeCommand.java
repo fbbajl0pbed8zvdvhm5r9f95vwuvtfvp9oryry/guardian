@@ -59,10 +59,17 @@ public class TimeCommand extends AbstractCommand {
                     return;
                 }
 
-                if (strings[1].equals("gametime")) {
-                    int n = (int)(commandSource.getCommandSourceWorld().getTime() % 2147483647L);
+                if (strings[1].equals("day")) {
+                    int n = (int)(commandSource.getCommandSourceWorld().getTimeOfDay() / 24000L % 2147483647L);
                     commandSource.addResult(CommandResults.Type.QUERY_RESULT, n);
                     sendSuccess(commandSource, this, "commands.time.query", n);
+                    return;
+                }
+
+                if (strings[1].equals("gametime")) {
+                    int o = (int)(commandSource.getCommandSourceWorld().getTime() % 2147483647L);
+                    commandSource.addResult(CommandResults.Type.QUERY_RESULT, o);
+                    sendSuccess(commandSource, this, "commands.time.query", o);
                     return;
                 }
             }
@@ -78,7 +85,7 @@ public class TimeCommand extends AbstractCommand {
         } else if (strings.length == 2 && strings[0].equals("set")) {
             return suggestMatching(strings, "day", "night");
         } else {
-            return strings.length == 2 && strings[0].equals("query") ? suggestMatching(strings, "daytime", "gametime") : Collections.emptyList();
+            return strings.length == 2 && strings[0].equals("query") ? suggestMatching(strings, "daytime", "gametime", "day") : Collections.emptyList();
         }
     }
 

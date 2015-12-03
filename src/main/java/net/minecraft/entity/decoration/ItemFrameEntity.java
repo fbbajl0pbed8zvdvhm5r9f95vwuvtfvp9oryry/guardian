@@ -85,6 +85,7 @@ public class ItemFrameEntity extends DecorationEntity {
 
     @Override
     public void onAttack(Entity entity) {
+        this.playSound(SoundEvents.ENTITY_ITEMFRAME_BREAK, 1.0F, 1.0F);
         this.dropItemOrItemFrame(entity, true);
     }
 
@@ -96,7 +97,6 @@ public class ItemFrameEntity extends DecorationEntity {
     public void dropItemOrItemFrame(Entity entity, boolean bl) {
         if (this.world.getGameRules().getBoolean("doEntityDrops")) {
             ItemStack itemStack = this.getDisplayItem();
-            this.playSound(SoundEvents.ENTITY_ITEMFRAME_BREAK, 1.0F, 1.0F);
             if (entity instanceof PlayerEntity) {
                 PlayerEntity playerEntity = (PlayerEntity)entity;
                 if (playerEntity.abilities.creativeMode) {
@@ -145,7 +145,10 @@ public class ItemFrameEntity extends DecorationEntity {
 
         this.getSyncedData().set(STACK, Optional.fromNullable(itemStack));
         this.getSyncedData().markDirty(STACK);
-        this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
+        if (itemStack != null) {
+            this.playSound(SoundEvents.ENTITY_ITEMFRAME_ADD_ITEM, 1.0F, 1.0F);
+        }
+
         if (bl && this.pos != null) {
             this.world.updateNeighborComparators(this.pos, Blocks.AIR);
         }

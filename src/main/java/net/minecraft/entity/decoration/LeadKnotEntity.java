@@ -70,6 +70,7 @@ public class LeadKnotEntity extends DecorationEntity {
 
     @Override
     public void onAttack(Entity entity) {
+        this.playSound(SoundEvents.ENTITY_LEASHKNOT_BREAK, 1.0F, 1.0F);
     }
 
     @Override
@@ -130,6 +131,7 @@ public class LeadKnotEntity extends DecorationEntity {
         LeadKnotEntity leadKnotEntity = new LeadKnotEntity(world, blockPos);
         leadKnotEntity.teleporting = true;
         world.addEntity(leadKnotEntity);
+        leadKnotEntity.playPlacementSound();
         return leadKnotEntity;
     }
 

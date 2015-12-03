@@ -36,6 +36,10 @@ public class Path {
         return this.nodes[i];
     }
 
+    public void setNode(int i, PathNode pathNode) {
+        this.nodes[i] = pathNode;
+    }
+
     public int length() {
         return this.length;
     }

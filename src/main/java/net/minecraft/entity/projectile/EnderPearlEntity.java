@@ -2,18 +2,13 @@ package net.minecraft.entity.projectile;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.EndGatewayBlockEntity;
-import net.minecraft.block.state.BlockState;
-import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.monster.EndermiteEntity;
 import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.entity.particle.ParticleType;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.HitResult;
@@ -49,21 +44,6 @@ public class EnderPearlEntity extends ThrownEntity {
 
         if (hitResult.type == HitResult.Type.BLOCK) {
             BlockPos blockPos = hitResult.getPos();
-            BlockState blockState = this.world.getBlockState(blockPos);
-            if (blockState.getBlock() == Blocks.WEB) {
-                if (!this.world.isClient) {
-                    ItemStack itemStack = new ItemStack(Items.ENDER_PEARL);
-                    this.world.addEntity(new ItemEntity(this.world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, itemStack));
-                    this.remove();
-                }
-
-                return;
-            }
-
-            if (!blockState.isOpaque()) {
-                return;
-            }
-
             BlockEntity blockEntity = this.world.getBlockEntity(blockPos);
             if (blockEntity instanceof EndGatewayBlockEntity) {
                 EndGatewayBlockEntity endGatewayBlockEntity = (EndGatewayBlockEntity)blockEntity;

@@ -20,16 +20,20 @@ public class PathNavigationListener implements WorldEventListener {
 
     @Override
     public void notifyBlockChanged(BlockPos blockPos, BlockState blockState, BlockState blockState2, int i) {
-        for (PathNavigation pathNavigation : this.f_4798101.keySet()) {
-            Path path = pathNavigation.getPath();
-            if (path != null && !path.isDone() && path.length() != 0) {
-                PathNode pathNode = pathNavigation.path.getTarget();
-                double d = blockPos.squaredDistanceTo(
-                    (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
-                );
-                int j = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
-                if (d < j) {
-                    pathNavigation.recomputePath();
+        PathNavigation[] pathNavigations = this.f_4798101.keySet().toArray(new PathNavigation[0]);
+
+        for (PathNavigation pathNavigation : pathNavigations) {
+            if (pathNavigation != null) {
+                Path path = pathNavigation.getPath();
+                if (path != null && !path.isDone() && path.length() != 0) {
+                    PathNode pathNode = pathNavigation.path.getTarget();
+                    double d = blockPos.squaredDistanceTo(
+                        (pathNode.x + pathNavigation.mob.x) / 2.0, (pathNode.y + pathNavigation.mob.y) / 2.0, (pathNode.z + pathNavigation.mob.z) / 2.0
+                    );
+                    int l = (path.length() - path.getCurrentIndex()) * (path.length() - path.getCurrentIndex());
+                    if (d < l) {
+                        pathNavigation.recomputePath();
+                    }
                 }
             }
         }

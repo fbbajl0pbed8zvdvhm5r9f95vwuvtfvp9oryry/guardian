@@ -231,5 +231,10 @@ public class CauldronBlock extends Block {
     protected StateDefinition createStateDefinition() {
         return new StateDefinition(this, LEVEL);
     }
+
+    @Override
+    public boolean canWalkThrough(WorldView worldView, BlockPos blockPos) {
+        return true;
+    }
 }
 

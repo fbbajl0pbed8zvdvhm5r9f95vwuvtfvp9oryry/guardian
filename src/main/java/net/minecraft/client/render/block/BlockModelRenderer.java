@@ -27,12 +27,16 @@ import net.minecraft.world.WorldView;
 @Environment(EnvType.CLIENT)
 public class BlockModelRenderer {
     public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl) {
+        return this.render(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, MathHelper.hashCode(blockPos));
+    }
+
+    public boolean render(WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l) {
         boolean bl2 = Minecraft.isAmbientOcclusionEnabled() && blockState.getLight() == 0 && bakedModel.useAmbientOcclusion();
 
         try {
             return bl2
-                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl)
-                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl);
+                ? this.tesselateWithAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, l)
+                : this.tesselateWithoutAmbientOcclusion(worldView, bakedModel, blockState, blockPos, bufferBuilder, bl, l);
         } catch (Throwable throwable) {
             CrashReport crashReport = CrashReport.of(throwable, "Tesselating block model");
             CrashReportCategory crashReportCategory = crashReport.addCategory("Block model being tesselated");
@@ -43,13 +47,12 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
     ) {
         boolean bl2 = false;
         float[] fs = new float[Direction.values().length * 2];
         BitSet bitSet = new BitSet(3);
         BlockModelRenderer.AmbientOcclusionFace ambientOcclusionFace = new BlockModelRenderer.AmbientOcclusionFace();
-        long l = MathHelper.hashCode(blockPos);
 
         for (Direction direction : Direction.values()) {
             List<BakedQuad> list = bakedModel.getQuads(blockState, direction, l);
@@ -69,10 +72,9 @@ public class BlockModelRenderer {
     }
 
     public boolean tesselateWithoutAmbientOcclusion(
-        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl
+        WorldView worldView, BakedModel bakedModel, BlockState blockState, BlockPos blockPos, BufferBuilder bufferBuilder, boolean bl, long l
     ) {
         boolean bl2 = false;
-        long l = MathHelper.hashCode(blockPos);
         BitSet bitSet = new BitSet(3);
 
         for (Direction direction : Direction.values()) {

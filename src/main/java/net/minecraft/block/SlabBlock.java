@@ -43,7 +43,7 @@ public abstract class SlabBlock extends Block {
 
     @Override
     public boolean isFullBlock(BlockState blockState) {
-        return blockState.get(HALF) == SlabBlock.Half.TOP;
+        return ((SlabBlock)blockState.getBlock()).isDouble() || blockState.get(HALF) == SlabBlock.Half.TOP;
     }
 
     @Override

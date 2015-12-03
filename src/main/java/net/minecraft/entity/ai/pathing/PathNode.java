@@ -28,6 +28,21 @@ public class PathNode {
         this.hash = hash(i, j, k);
     }
 
+    public PathNode clone(int i, int j, int k) {
+        PathNode pathNode = new PathNode(i, j, k);
+        pathNode.heapIndex = this.heapIndex;
+        pathNode.distanceFromStart = this.distanceFromStart;
+        pathNode.distanceToTarget = this.distanceToTarget;
+        pathNode.weight = this.weight;
+        pathNode.prev = this.prev;
+        pathNode.visited = this.visited;
+        pathNode.f_4782562 = this.f_4782562;
+        pathNode.f_4756572 = this.f_4756572;
+        pathNode.f_7376914 = this.f_7376914;
+        pathNode.type = this.type;
+        return pathNode;
+    }
+
     public static int hash(int i, int j, int k) {
         return j & 0xFF | (i & 32767) << 8 | (k & 32767) << 24 | (i < 0 ? Integer.MIN_VALUE : 0) | (k < 0 ? 32768 : 0);
     }

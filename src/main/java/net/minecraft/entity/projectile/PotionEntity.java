@@ -3,7 +3,6 @@ package net.minecraft.entity.projectile;
 import com.google.common.base.Optional;
 import java.util.List;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.AreaEffectCloudEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.data.DataAttribute;
@@ -80,31 +79,12 @@ public class PotionEntity extends ThrownEntity {
             ItemStack itemStack = this.getStatusEffect();
             Potion potion = PotionUtils.getPotion(itemStack);
             List<StatusEffectInstance> list = PotionUtils.getPotionEffects(itemStack);
-            if (hitResult.type == HitResult.Type.BLOCK) {
-                BlockPos blockPos = hitResult.getPos();
-                BlockState blockState = this.world.getBlockState(blockPos);
-                if (blockState.getBlock() == Blocks.WEB) {
-                    if (!this.world.isClient) {
-                        ItemStack itemStack2 = itemStack.copy();
-                        itemStack2.size = 1;
-                        this.world.addEntity(new ItemEntity(this.world, blockPos.getX() + 0.5F, blockPos.getY(), blockPos.getZ() + 0.5F, itemStack2));
-                        this.remove();
-                    }
-
-                    return;
-                }
-
-                if (!blockState.isOpaque()) {
-                    return;
-                }
-            }
-
             if (hitResult.type == HitResult.Type.BLOCK && potion == Potions.WATER && list.isEmpty()) {
-                BlockPos blockPos2 = hitResult.getPos().offset(hitResult.face);
-                this.extinguishFire(blockPos2);
+                BlockPos blockPos = hitResult.getPos().offset(hitResult.face);
+                this.extinguishFire(blockPos);
 
                 for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    this.extinguishFire(blockPos2.offset(direction));
+                    this.extinguishFire(blockPos.offset(direction));
                 }
 
                 this.world.doEvent(2002, new BlockPos(this), Potion.getId(potion));
@@ -131,10 +111,12 @@ public class PotionEntity extends ThrownEntity {
 
                         if (!list2.isEmpty()) {
                             for (LivingEntity livingEntity : list2) {
-                                double d = this.squaredDistanceTo(livingEntity);
-                                if (d < 16.0) {
-                                    areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
-                                    break;
+                                if (livingEntity.isAffectedBySplashPotions()) {
+                                    double d = this.squaredDistanceTo(livingEntity);
+                                    if (d < 16.0) {
+                                        areaEffectCloudEntity.setPosition(livingEntity.x, livingEntity.y, livingEntity.z);
+                                        break;
+                                    }
                                 }
                             }
                         }
@@ -145,21 +127,25 @@ public class PotionEntity extends ThrownEntity {
                         List<LivingEntity> list3 = this.world.getEntitiesOfType(LivingEntity.class, box);
                         if (!list3.isEmpty()) {
                             for (LivingEntity livingEntity2 : list3) {
-                                double e = this.squaredDistanceTo(livingEntity2);
-                                if (e < 16.0) {
-                                    double f = 1.0 - Math.sqrt(e) / 4.0;
-                                    if (livingEntity2 == hitResult.entity) {
-                                        f = 1.0;
-                                    }
+                                if (livingEntity2.isAffectedBySplashPotions()) {
+                                    double e = this.squaredDistanceTo(livingEntity2);
+                                    if (e < 16.0) {
+                                        double f = 1.0 - Math.sqrt(e) / 4.0;
+                                        if (livingEntity2 == hitResult.entity) {
+                                            f = 1.0;
+                                        }
 
-                                    for (StatusEffectInstance statusEffectInstance2 : list) {
-                                        StatusEffect statusEffect = statusEffectInstance2.getEffect();
-                                        if (statusEffect.isInstant()) {
-                                            statusEffect.affectHealth(this, this.getThrower(), livingEntity2, statusEffectInstance2.getAmplifier(), f);
-                                        } else {
-                                            int i = (int)(f * statusEffectInstance2.getDuration() + 0.5);
-                                            if (i > 20) {
-                                                livingEntity2.addStatusEffect(new StatusEffectInstance(statusEffect, i, statusEffectInstance2.getAmplifier()));
+                                        for (StatusEffectInstance statusEffectInstance2 : list) {
+                                            StatusEffect statusEffect = statusEffectInstance2.getEffect();
+                                            if (statusEffect.isInstant()) {
+                                                statusEffect.affectHealth(this, this.getThrower(), livingEntity2, statusEffectInstance2.getAmplifier(), f);
+                                            } else {
+                                                int i = (int)(f * statusEffectInstance2.getDuration() + 0.5);
+                                                if (i > 20) {
+                                                    livingEntity2.addStatusEffect(
+                                                        new StatusEffectInstance(statusEffect, i, statusEffectInstance2.getAmplifier())
+                                                    );
+                                                }
                                             }
                                         }
                                     }
