@@ -14,6 +14,7 @@ import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.FallingBlockEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
 @Environment(EnvType.CLIENT)
@@ -28,20 +29,26 @@ public class FallingBlockRenderer extends EntityRenderer<FallingBlockEntity> {
             BlockState blockState = fallingBlockEntity.getBlock();
             if (blockState.getRenderType() == RenderType.MODEL) {
                 World world = fallingBlockEntity.getWorld();
-                BlockPos blockPos = new BlockPos(fallingBlockEntity);
-                if (blockState != world.getBlockState(blockPos) && blockState.getRenderType() != RenderType.INVISIBLE) {
+                if (blockState != world.getBlockState(new BlockPos(fallingBlockEntity)) && blockState.getRenderType() != RenderType.INVISIBLE) {
                     this.bindTexture(TextureAtlas.BLOCKS_LOCATION);
                     GlStateManager.pushMatrix();
                     GlStateManager.disableLighting();
                     Tesselator tesselator = Tesselator.getInstance();
                     BufferBuilder bufferBuilder = tesselator.getBuffer();
                     bufferBuilder.begin(7, DefaultVertexFormat.BLOCK);
-                    GlStateManager.translatef(
-                        (float)(d - fallingBlockEntity.x), (float)(e - fallingBlockEntity.getStartPos().getY()), (float)(f - fallingBlockEntity.z)
-                    );
+                    BlockPos blockPos = new BlockPos(fallingBlockEntity.x, fallingBlockEntity.getShape().maxY, fallingBlockEntity.z);
+                    GlStateManager.translatef((float)(d - blockPos.getX() - 0.5), (float)(e - blockPos.getY()), (float)(f - blockPos.getZ() - 0.5));
                     BlockRenderDispatcher blockRenderDispatcher = Minecraft.getInstance().getBlockRenderDispatcher();
                     blockRenderDispatcher.getModelRenderer()
-                        .render(world, blockRenderDispatcher.getModel(blockState), blockState, fallingBlockEntity.getStartPos(), bufferBuilder, false);
+                        .render(
+                            world,
+                            blockRenderDispatcher.getModel(blockState),
+                            blockState,
+                            blockPos,
+                            bufferBuilder,
+                            false,
+                            MathHelper.hashCode(fallingBlockEntity.getStartPos())
+                        );
                     tesselator.end();
                     GlStateManager.enableLighting();
                     GlStateManager.popMatrix();

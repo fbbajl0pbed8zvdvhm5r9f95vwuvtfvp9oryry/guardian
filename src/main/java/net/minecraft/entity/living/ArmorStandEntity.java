@@ -787,5 +787,10 @@ public class ArmorStandEntity extends LivingEntity {
     @Override
     public void struckByLightning(LightningBoltEntity lightningBoltEntity) {
     }
+
+    @Override
+    public boolean isAffectedBySplashPotions() {
+        return false;
+    }
 }
 

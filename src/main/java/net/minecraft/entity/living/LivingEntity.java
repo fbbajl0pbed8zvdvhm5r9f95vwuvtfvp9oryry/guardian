@@ -405,13 +405,15 @@ public abstract class LivingEntity extends Entity {
     }
 
     protected void playEquipSound(ItemStack itemStack) {
-        SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
-        Item item = itemStack.getItem();
-        if (item instanceof ArmorItem) {
-            soundEvent = ((ArmorItem)item).getTier().getEquipSound();
-        }
+        if (itemStack != null) {
+            SoundEvent soundEvent = SoundEvents.ITEM_ARMOR_EQUIP_GENERIC;
+            Item item = itemStack.getItem();
+            if (item instanceof ArmorItem) {
+                soundEvent = ((ArmorItem)item).getTier().getEquipSound();
+            }
 
-        this.playSound(soundEvent, 1.0F, 1.0F);
+            this.playSound(soundEvent, 1.0F, 1.0F);
+        }
     }
 
     @Override
@@ -2086,6 +2088,10 @@ public abstract class LivingEntity extends Entity {
     @Environment(EnvType.CLIENT)
     public int getFlyingTicks() {
         return this.flyingTicks;
+    }
+
+    public boolean isAffectedBySplashPotions() {
+        return true;
     }
 }
 
