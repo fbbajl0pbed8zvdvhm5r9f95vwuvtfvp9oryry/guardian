@@ -10,8 +10,10 @@ public enum PathBlockingType {
     WATER(8.0F),
     DANGER_FIRE(8.0F),
     DAMAGE_FIRE(16.0F),
+    DANGER_CACTUS(8.0F),
+    DAMAGE_CACTUS(-1.0F),
     DANGER_OTHER(8.0F),
-    DAMAGE_OTHER(16.0F);
+    DAMAGE_OTHER(-1.0F);
 
     private float penalty;
 

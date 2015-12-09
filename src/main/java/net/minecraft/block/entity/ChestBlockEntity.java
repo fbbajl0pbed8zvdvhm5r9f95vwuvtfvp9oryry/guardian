@@ -1,6 +1,5 @@
 package net.minecraft.block.entity;
 
-import java.util.Random;
 import net.minecraft.block.Block;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.entity.living.player.PlayerEntity;
@@ -15,16 +14,13 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.Tickable;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
-import net.minecraft.world.gen.loot.LootContext;
-import net.minecraft.world.gen.loot.LootTable;
 
-public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, Inventory {
+public class ChestBlockEntity extends LootInventoryBlockEntity implements Tickable, Inventory {
     private ItemStack[] inventory = new ItemStack[27];
     public boolean doubleChest;
     public ChestBlockEntity northNeighbor;
@@ -37,8 +33,6 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     private int ticks;
     private ChestBlock.Type type;
     private String customName;
-    private Identifier f_43164212;
-    private long f_33765439;
 
     public ChestBlockEntity() {
     }
@@ -54,13 +48,13 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack getItem(int i) {
-        this.m_27148622(null);
+        this.unpackLoot(null);
         return this.inventory[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
-        this.m_27148622(null);
+        this.unpackLoot(null);
         ItemStack itemStack = InventoryHelper.split(this.inventory, i, j);
         if (itemStack != null) {
             this.markDirty();
@@ -71,13 +65,13 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public ItemStack removeItemQuietly(int i) {
-        this.m_27148622(null);
+        this.unpackLoot(null);
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
-        this.m_27148622(null);
+        this.unpackLoot(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -108,10 +102,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
             this.customName = nbtCompound.getString("CustomName");
         }
 
-        if (nbtCompound.contains("LootTable", 8)) {
-            this.f_43164212 = new Identifier(nbtCompound.getString("LootTable"));
-            this.f_33765439 = nbtCompound.getLong("LootTableSeed");
-        } else {
+        if (!this.readLootTable(nbtCompound)) {
             NbtList nbtList = nbtCompound.getList("Items", 10);
 
             for (int i = 0; i < nbtList.size(); i++) {
@@ -127,12 +118,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        if (this.f_43164212 != null) {
-            nbtCompound.putString("LootTable", this.f_43164212.toString());
-            if (this.f_33765439 != 0L) {
-                nbtCompound.putLong("LootTableSeed", this.f_33765439);
-            }
-        } else {
+        if (!this.writeLootTable(nbtCompound)) {
             NbtList nbtList = new NbtList();
 
             for (int i = 0; i < this.inventory.length; i++) {
@@ -149,26 +135,6 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
-        }
-    }
-
-    public void m_27148622(PlayerEntity playerEntity) {
-        if (this.f_43164212 != null) {
-            LootTable lootTable = this.world.getLootTables().get(this.f_43164212);
-            this.f_43164212 = null;
-            Random random;
-            if (this.f_33765439 == 0L) {
-                random = new Random();
-            } else {
-                random = new Random(this.f_33765439);
-            }
-
-            LootContext.Builder builder = new LootContext.Builder((ServerWorld)this.world);
-            if (playerEntity != null) {
-                builder.setLuck(playerEntity.getLuck());
-            }
-
-            lootTable.fill(this, random, builder.build());
         }
     }
 
@@ -386,7 +352,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
-        this.m_27148622(playerEntity);
+        this.unpackLoot(playerEntity);
         return new ChestMenu(playerInventory, this, playerEntity);
     }
 
@@ -406,7 +372,7 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
 
     @Override
     public void clear() {
-        this.m_27148622(null);
+        this.unpackLoot(null);
 
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;
@@ -414,8 +380,8 @@ public class ChestBlockEntity extends InventoryBlockEntity implements Tickable, 
     }
 
     public void m_55752100(Identifier identifier, long l) {
-        this.f_43164212 = identifier;
-        this.f_33765439 = l;
+        this.lootTableId = identifier;
+        this.lootTableSeed = l;
     }
 }
 

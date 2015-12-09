@@ -76,7 +76,10 @@ public class FurnaceBlock extends BlockWithBlockEntity {
             double f = blockPos.getZ() + 0.5;
             double g = 0.52;
             double h = random.nextDouble() * 0.6 - 0.3;
-            world.playSound(null, blockPos, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 1.0F, 1.0F);
+            if (random.nextDouble() < 0.1) {
+                world.playSound(blockPos.getX() + 0.5, blockPos.getY(), blockPos.getZ() + 0.5, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, 1.0F, 1.0F, false);
+            }
+
             switch (direction) {
                 case WEST:
                     world.addParticle(ParticleType.SMOKE_NORMAL, d - g, e, f + h, 0.0, 0.0, 0.0);

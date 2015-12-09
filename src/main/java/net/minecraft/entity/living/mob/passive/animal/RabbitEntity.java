@@ -60,7 +60,6 @@ public class RabbitEntity extends AnimalEntity {
         this.setSize(0.4F, 0.5F);
         this.jumpControl = new RabbitEntity.JumpControl(this);
         this.movementControl = new RabbitEntity.MovementControl(this);
-        this.entityNavigation.setOffset(2.5F);
         this.setSpeed(0.0);
     }
 

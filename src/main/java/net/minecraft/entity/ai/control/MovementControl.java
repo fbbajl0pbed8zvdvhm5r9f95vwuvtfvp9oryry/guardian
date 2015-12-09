@@ -69,7 +69,7 @@ public class MovementControl {
             }
 
             float h = (float)(MathHelper.fastAtan2(e, d) * 180.0 / (float) Math.PI) - 90.0F;
-            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, h, 30.0F);
+            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, h, 90.0F);
             this.mob.setSpeed((float)(this.speed * this.mob.getAttribute(EntityAttributes.MOVEMENT_SPEED).get()));
             if (f > this.mob.stepHeight && d * d + e * e < 1.0) {
                 this.mob.getJumpControl().setActive();

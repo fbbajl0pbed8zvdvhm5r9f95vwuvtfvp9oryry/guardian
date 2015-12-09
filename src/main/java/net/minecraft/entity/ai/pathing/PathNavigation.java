@@ -20,7 +20,6 @@ public abstract class PathNavigation {
     private int ticks;
     private int lastStuckCheckTime;
     private Vec3d lastStuckCheckPos = Vec3d.ZERO;
-    private float offset = 1.0F;
     private Vec3d timeoutCacheNode = Vec3d.ZERO;
     private long timeoutTimer = 0L;
     private long lastTimeoutCheck = 0L;
@@ -99,10 +98,6 @@ public abstract class PathNavigation {
         return path;
     }
 
-    public void setOffset(float f) {
-        this.offset = f;
-    }
-
     public boolean moveTo(double d, double e, double f, double g) {
         Path path = this.findPath(MathHelper.floor(d), (int)e, MathHelper.floor(f));
         return this.moveAlong(path, g);
@@ -172,28 +167,25 @@ public abstract class PathNavigation {
         int i = this.path.length();
 
         for (int j = this.path.getCurrentIndex(); j < this.path.length(); j++) {
-            if (this.path.getNode(j).y != (int)vec3d.y) {
+            if (this.path.getNode(j).y != Math.floor(vec3d.y)) {
                 i = j;
                 break;
             }
         }
 
-        float f = this.mob.width * this.mob.width * this.offset;
-
-        for (int k = this.path.getCurrentIndex(); k < i; k++) {
-            Vec3d vec3d2 = this.path.getPos(this.mob, k);
-            if (vec3d.squaredDistanceTo(vec3d2) < f) {
-                this.path.setCurrentIndex(k + 1);
-            }
+        float f = this.mob.width > 0.75 ? 0.125F : 0.5F - this.mob.width / 2.0F;
+        Vec3d vec3d2 = this.path.getCurrentPos();
+        if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < f && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < f) {
+            this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
         }
 
-        int l = MathHelper.ceil(this.mob.width);
-        int m = (int)this.mob.height + 1;
-        int n = l;
+        int k = MathHelper.ceil(this.mob.width);
+        int l = (int)this.mob.height + 1;
+        int m = k;
 
-        for (int o = i - 1; o >= this.path.getCurrentIndex(); o--) {
-            if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, o), l, m, n)) {
-                this.path.setCurrentIndex(o);
+        for (int n = i - 1; n >= this.path.getCurrentIndex(); n--) {
+            if (this.canMoveDirectly(vec3d, this.path.getPos(this.mob, n), k, l, m)) {
+                this.path.setCurrentIndex(n);
                 break;
             }
         }

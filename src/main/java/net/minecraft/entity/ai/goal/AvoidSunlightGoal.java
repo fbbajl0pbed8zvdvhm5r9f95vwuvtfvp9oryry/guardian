@@ -1,5 +1,6 @@
 package net.minecraft.entity.ai.goal;
 
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.pathing.GroundPathNavigation;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
 
@@ -12,7 +13,7 @@ public class AvoidSunlightGoal extends Goal {
 
     @Override
     public boolean canStart() {
-        return this.entity.world.isSunny();
+        return this.entity.world.isSunny() && this.entity.getEquipment(EquipmentSlot.HEAD) == null;
     }
 
     @Override
