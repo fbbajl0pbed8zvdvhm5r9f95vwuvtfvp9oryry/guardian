@@ -405,7 +405,7 @@ public class SlimeEntity extends MobEntity implements Monster {
 
         @Override
         public void tick() {
-            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, this.yaw, 30.0F);
+            this.mob.yaw = this.clampAndWrapAngle(this.mob.yaw, this.yaw, 90.0F);
             this.mob.headYaw = this.mob.yaw;
             this.mob.bodyYaw = this.mob.yaw;
             if (this.operation != net.minecraft.entity.ai.control.MovementControl.Operation.MOVE_TO) {

@@ -217,7 +217,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                             }
 
                             if (block == Blocks.CACTUS) {
-                                return PathBlockingType.DAMAGE_OTHER;
+                                return PathBlockingType.DAMAGE_CACTUS;
                             }
 
                             if (!bl2 && block instanceof DoorBlock && material == Material.WOOD) {
@@ -232,12 +232,12 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                                 && !(worldView.getBlockState(blockPos.down()).getBlock() instanceof AbstractRailBlock)) {
                                 return PathBlockingType.FENCE;
                             }
-                        } else {
+                        } else if (!block.canWalkThrough(worldView, mutable)) {
                             if (block instanceof FenceBlock || block instanceof FenceGateBlock || block instanceof WallBlock) {
                                 return PathBlockingType.FENCE;
                             }
 
-                            if (!block.canWalkThrough(worldView, mutable) && (!bl || !(block instanceof DoorBlock) || material != Material.WOOD)) {
+                            if (!bl || !(block instanceof DoorBlock) || material != Material.WOOD) {
                                 if (block == Blocks.TRAPDOOR || block == Blocks.IRON_TRAPDOOR) {
                                     return PathBlockingType.TRAPDOOR;
                                 }
@@ -265,7 +265,7 @@ public class WalkNodeEvaluator extends NodeEvaluator {
                 }
 
                 if (block2 == Blocks.CACTUS) {
-                    return PathBlockingType.DANGER_OTHER;
+                    return PathBlockingType.DANGER_CACTUS;
                 }
             }
         }

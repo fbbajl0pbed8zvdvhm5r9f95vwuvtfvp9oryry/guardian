@@ -536,7 +536,7 @@ public class GuardianEntity extends MonsterEntity {
                 g = MathHelper.sqrt(g);
                 e /= g;
                 float h = (float)(MathHelper.fastAtan2(f, d) * 180.0 / (float) Math.PI) - 90.0F;
-                this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 30.0F);
+                this.guardianEntity.yaw = this.clampAndWrapAngle(this.guardianEntity.yaw, h, 90.0F);
                 this.guardianEntity.bodyYaw = this.guardianEntity.yaw;
                 float i = (float)(this.speed * this.guardianEntity.getAttribute(EntityAttributes.MOVEMENT_SPEED).get());
                 this.guardianEntity.setSpeed(this.guardianEntity.getSpeed() + (i - this.guardianEntity.getSpeed()) * 0.125F);

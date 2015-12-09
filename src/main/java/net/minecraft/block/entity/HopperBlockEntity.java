@@ -26,7 +26,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, Tickable {
+public class HopperBlockEntity extends LootInventoryBlockEntity implements Hopper, Tickable {
     private ItemStack[] inventory = new ItemStack[5];
     private String customName;
     private int transferCooldown = -1;
@@ -34,19 +34,21 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
     @Override
     public void readNbt(MinecraftServer minecraftServer, NbtCompound nbtCompound) {
         super.readNbt(minecraftServer, nbtCompound);
-        NbtList nbtList = nbtCompound.getList("Items", 10);
         this.inventory = new ItemStack[this.getSize()];
         if (nbtCompound.contains("CustomName", 8)) {
             this.customName = nbtCompound.getString("CustomName");
         }
 
         this.transferCooldown = nbtCompound.getInt("TransferCooldown");
+        if (!this.readLootTable(nbtCompound)) {
+            NbtList nbtList = nbtCompound.getList("Items", 10);
 
-        for (int i = 0; i < nbtList.size(); i++) {
-            NbtCompound nbtCompound2 = nbtList.getCompound(i);
-            int j = nbtCompound2.getByte("Slot");
-            if (j >= 0 && j < this.inventory.length) {
-                this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+            for (int i = 0; i < nbtList.size(); i++) {
+                NbtCompound nbtCompound2 = nbtList.getCompound(i);
+                int j = nbtCompound2.getByte("Slot");
+                if (j >= 0 && j < this.inventory.length) {
+                    this.inventory[j] = ItemStack.fromNbt(nbtCompound2);
+                }
             }
         }
     }
@@ -54,18 +56,21 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
     @Override
     public void writeNbt(NbtCompound nbtCompound) {
         super.writeNbt(nbtCompound);
-        NbtList nbtList = new NbtList();
+        if (!this.writeLootTable(nbtCompound)) {
+            NbtList nbtList = new NbtList();
 
-        for (int i = 0; i < this.inventory.length; i++) {
-            if (this.inventory[i] != null) {
-                NbtCompound nbtCompound2 = new NbtCompound();
-                nbtCompound2.putByte("Slot", (byte)i);
-                this.inventory[i].writeNbt(nbtCompound2);
-                nbtList.addElement(nbtCompound2);
+            for (int i = 0; i < this.inventory.length; i++) {
+                if (this.inventory[i] != null) {
+                    NbtCompound nbtCompound2 = new NbtCompound();
+                    nbtCompound2.putByte("Slot", (byte)i);
+                    this.inventory[i].writeNbt(nbtCompound2);
+                    nbtList.addElement(nbtCompound2);
+                }
             }
+
+            nbtCompound.put("Items", nbtList);
         }
 
-        nbtCompound.put("Items", nbtList);
         nbtCompound.putInt("TransferCooldown", this.transferCooldown);
         if (this.hasCustomName()) {
             nbtCompound.putString("CustomName", this.customName);
@@ -79,21 +84,25 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     @Override
     public ItemStack getItem(int i) {
+        this.unpackLoot(null);
         return this.inventory[i];
     }
 
     @Override
     public ItemStack removeItem(int i, int j) {
+        this.unpackLoot(null);
         return InventoryHelper.split(this.inventory, i, j);
     }
 
     @Override
     public ItemStack removeItemQuietly(int i) {
+        this.unpackLoot(null);
         return InventoryHelper.remove(this.inventory, i);
     }
 
     @Override
     public void setItem(int i, ItemStack itemStack) {
+        this.unpackLoot(null);
         this.inventory[i] = itemStack;
         if (itemStack != null && itemStack.size > this.getMaxStackSize()) {
             itemStack.size = this.getMaxStackSize();
@@ -491,6 +500,7 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     @Override
     public InventoryMenu createMenu(PlayerInventory playerInventory, PlayerEntity playerEntity) {
+        this.unpackLoot(playerEntity);
         return new HopperMenu(playerInventory, this, playerEntity);
     }
 
@@ -510,6 +520,8 @@ public class HopperBlockEntity extends InventoryBlockEntity implements Hopper, T
 
     @Override
     public void clear() {
+        this.unpackLoot(null);
+
         for (int i = 0; i < this.inventory.length; i++) {
             this.inventory[i] = null;
         }
