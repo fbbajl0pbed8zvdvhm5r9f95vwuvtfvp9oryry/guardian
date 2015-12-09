@@ -7,6 +7,8 @@ import java.net.Proxy;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.util.Session;
 import net.minecraft.world.level.LevelInfo;
 
@@ -87,6 +89,14 @@ public class Realms {
 
     public static void clearResourcePack() {
         MinecraftClient.getInstance().getResourcePackLoader().clear();
+    }
+
+    public static boolean getRealmsNotificationsEnabled() {
+        return MinecraftClient.getInstance().options.getIntVideoOptions(GameOptions.Option.REALMS_NOTIFICATIONS);
+    }
+
+    public static boolean inTitleScreen() {
+        return MinecraftClient.getInstance().currentScreen != null && MinecraftClient.getInstance().currentScreen instanceof TitleScreen;
     }
 }
 

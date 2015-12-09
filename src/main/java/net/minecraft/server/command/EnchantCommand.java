@@ -51,7 +51,7 @@ public class EnchantCommand extends AbstractCommand {
             i = enchantment.id;
         }
 
-        int j = 1;
+        int k = 1;
         ItemStack itemStack = playerEntity.getMainHandStack();
         if (itemStack == null) {
             throw new CommandException("commands.enchant.noItem");
@@ -67,21 +67,21 @@ public class EnchantCommand extends AbstractCommand {
         }
 
         if (args.length >= 3) {
-            j = parseClampedInt(args[2], enchantment2.getMinimumLevel(), enchantment2.getMaximumLevel());
+            k = parseClampedInt(args[2], enchantment2.getMinimumLevel(), enchantment2.getMaximumLevel());
         }
 
         if (itemStack.hasNbt()) {
             NbtList nbtList = itemStack.getEnchantments();
             if (nbtList != null) {
-                for (int k = 0; k < nbtList.size(); k++) {
-                    int l = nbtList.getCompound(k).getShort("id");
-                    if (Enchantment.byRawId(l) != null) {
-                        Enchantment enchantment3 = Enchantment.byRawId(l);
+                for (int l = 0; l < nbtList.size(); l++) {
+                    int m = nbtList.getCompound(l).getShort("id");
+                    if (Enchantment.byRawId(m) != null) {
+                        Enchantment enchantment3 = Enchantment.byRawId(m);
                         if (!enchantment3.differs(enchantment2)) {
                             throw new CommandException(
                                 "commands.enchant.cantCombine",
-                                enchantment2.getTranslatedName(j),
-                                enchantment3.getTranslatedName(nbtList.getCompound(k).getShort("lvl"))
+                                enchantment2.getTranslatedName(k),
+                                enchantment3.getTranslatedName(nbtList.getCompound(l).getShort("lvl"))
                             );
                         }
                     }
@@ -89,7 +89,7 @@ public class EnchantCommand extends AbstractCommand {
             }
         }
 
-        itemStack.addEnchantment(enchantment2, j);
+        itemStack.addEnchantment(enchantment2, k);
         run(source, this, "commands.enchant.success");
         source.setStat(CommandStats.Type.AFFECTED_ITEMS, 1);
     }

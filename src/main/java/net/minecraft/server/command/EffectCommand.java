@@ -56,24 +56,24 @@ public class EffectCommand extends AbstractCommand {
                 i = statusEffect.id;
             }
 
-            int j = 600;
-            int k = 30;
-            int l = 0;
+            int k = 600;
+            int l = 30;
+            int m = 0;
             if (i >= 0 && i < StatusEffect.STATUS_EFFECTS.length && StatusEffect.STATUS_EFFECTS[i] != null) {
                 StatusEffect statusEffect2 = StatusEffect.STATUS_EFFECTS[i];
                 if (args.length >= 3) {
-                    k = parseClampedInt(args[2], 0, 1000000);
+                    l = parseClampedInt(args[2], 0, 1000000);
                     if (statusEffect2.isInstant()) {
-                        j = k;
+                        k = l;
                     } else {
-                        j = k * 20;
+                        k = l * 20;
                     }
                 } else if (statusEffect2.isInstant()) {
-                    j = 1;
+                    k = 1;
                 }
 
                 if (args.length >= 4) {
-                    l = parseClampedInt(args[3], 0, 255);
+                    m = parseClampedInt(args[3], 0, 255);
                 }
 
                 boolean bl = true;
@@ -81,8 +81,8 @@ public class EffectCommand extends AbstractCommand {
                     bl = false;
                 }
 
-                if (k > 0) {
-                    StatusEffectInstance statusEffectInstance = new StatusEffectInstance(i, j, l, false, bl);
+                if (l > 0) {
+                    StatusEffectInstance statusEffectInstance = new StatusEffectInstance(i, k, m, false, bl);
                     livingEntity.addStatusEffect(statusEffectInstance);
                     run(
                         source,
@@ -90,9 +90,9 @@ public class EffectCommand extends AbstractCommand {
                         "commands.effect.success",
                         new TranslatableText(statusEffectInstance.getTranslationKey()),
                         i,
-                        l,
+                        m,
                         livingEntity.getTranslationKey(),
-                        k
+                        l
                     );
                 } else if (livingEntity.hasStatusEffect(i)) {
                     livingEntity.method_6149(i);

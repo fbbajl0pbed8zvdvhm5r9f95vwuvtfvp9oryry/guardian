@@ -64,10 +64,10 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer<ChestBlockEnti
                     GlStateManager.scale(4.0F, 4.0F, 1.0F);
                     GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
                     GlStateManager.matrixMode(5888);
-                } else if (chestBlockEntity.getChestType() == 1) {
-                    this.bindTexture(TRAPPED_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_TEXTURE);
+                } else if (chestBlockEntity.getChestType() == 1) {
+                    this.bindTexture(TRAPPED_TEXTURE);
                 } else {
                     this.bindTexture(NORMAL_TEXTURE);
                 }
@@ -80,10 +80,10 @@ public class ChestBlockEntityRenderer extends BlockEntityRenderer<ChestBlockEnti
                     GlStateManager.scale(8.0F, 4.0F, 1.0F);
                     GlStateManager.translate(0.0625F, 0.0625F, 0.0625F);
                     GlStateManager.matrixMode(5888);
-                } else if (chestBlockEntity.getChestType() == 1) {
-                    this.bindTexture(TRAPPED_DOUBLE_TEXTURE);
                 } else if (this.christmas) {
                     this.bindTexture(CHRISTMAS_DOUBLE_TEXTURE);
+                } else if (chestBlockEntity.getChestType() == 1) {
+                    this.bindTexture(TRAPPED_DOUBLE_TEXTURE);
                 } else {
                     this.bindTexture(NORMAL_DOUBLE_TEXTURE);
                 }

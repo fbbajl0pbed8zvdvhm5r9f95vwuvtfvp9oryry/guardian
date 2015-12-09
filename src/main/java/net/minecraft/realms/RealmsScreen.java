@@ -45,7 +45,11 @@ public class RealmsScreen {
     }
 
     public void drawString(String text, int x, int y, int color) {
-        this.proxy.method_9544(text, x, y, color);
+        this.drawString(text, x, y, color, true);
+    }
+
+    public void drawString(String text, int x, int y, int color, boolean shadow) {
+        this.proxy.drawString(text, x, y, color, false);
     }
 
     public void blit(int x, int y, int u, int v, int width, int height) {

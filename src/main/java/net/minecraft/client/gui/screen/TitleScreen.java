@@ -21,6 +21,7 @@ import net.minecraft.client.gui.screen.world.SelectWorldScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.IdentifiableBooleanConsumer;
 import net.minecraft.client.gui.widget.LanguageButton;
+import net.minecraft.client.option.GameOptions;
 import net.minecraft.client.render.BufferBuilder;
 import net.minecraft.client.render.Tessellator;
 import net.minecraft.client.render.VertexFormats;
@@ -74,9 +75,12 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
     private int oldGlBottom;
     private Identifier backgroundTextureId;
     private ButtonWidget realmsButton;
+    private boolean realmsNotificationsInitialized;
+    private Screen realmsNotificationScreen;
 
     public TitleScreen() {
         this.oldGl2 = MORE_INFO_MESSAGE;
+        this.realmsNotificationsInitialized = false;
         this.splashText = "missingno";
         BufferedReader bufferedReader = null;
 
@@ -118,9 +122,16 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         }
     }
 
+    private boolean areRealmsNotificationsEnabled() {
+        return MinecraftClient.getInstance().options.getIntVideoOptions(GameOptions.Option.REALMS_NOTIFICATIONS) && this.realmsNotificationScreen != null;
+    }
+
     @Override
     public void tick() {
         this.ticks++;
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotificationScreen.tick();
+        }
     }
 
     @Override
@@ -168,6 +179,16 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         }
 
         this.client.setConnectedToRealms(false);
+        if (MinecraftClient.getInstance().options.getIntVideoOptions(GameOptions.Option.REALMS_NOTIFICATIONS) && !this.realmsNotificationsInitialized) {
+            RealmsBridge realmsBridge = new RealmsBridge();
+            this.realmsNotificationScreen = realmsBridge.getNotificationScreen(this);
+            this.realmsNotificationsInitialized = true;
+        }
+
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotificationScreen.setScreenBounds(this.width, this.height);
+            this.realmsNotificationScreen.init();
+        }
     }
 
     private void initWidgetsNormal(int y, int spacingY) {
@@ -422,7 +443,7 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         GlStateManager.scale(f, f, f);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 1.8.8";
+        String string = "Minecraft 1.8.9";
         if (this.client.isDemo()) {
             string = string + " Demo";
         }
@@ -437,6 +458,9 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
         }
 
         super.render(mouseX, mouseY, tickDelta);
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotificationScreen.render(mouseX, mouseY, tickDelta);
+        }
     }
 
     @Override
@@ -448,6 +472,17 @@ public class TitleScreen extends Screen implements IdentifiableBooleanConsumer {
                 confirmChatLinkScreen.disableWarning();
                 this.client.setScreen(confirmChatLinkScreen);
             }
+        }
+
+        if (this.areRealmsNotificationsEnabled()) {
+            this.realmsNotificationScreen.mouseClicked(mouseX, mouseY, button);
+        }
+    }
+
+    @Override
+    public void removed() {
+        if (this.realmsNotificationScreen != null) {
+            this.realmsNotificationScreen.removed();
         }
     }
 }

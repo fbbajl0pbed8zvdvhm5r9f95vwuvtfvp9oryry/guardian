@@ -122,6 +122,7 @@ public class GameOptions {
     public int streamMicToggleBehavior = 0;
     public boolean useNativeTransport = true;
     public boolean entityShadows = true;
+    public boolean realmsNotifications = true;
     public KeyBinding forwardKey = new KeyBinding("key.forward", 17, "key.categories.movement");
     public KeyBinding leftKey = new KeyBinding("key.left", 30, "key.categories.movement");
     public KeyBinding backKey = new KeyBinding("key.back", 31, "key.categories.movement");
@@ -447,6 +448,10 @@ public class GameOptions {
             this.entityShadows = !this.entityShadows;
         }
 
+        if (option == GameOptions.Option.REALMS_NOTIFICATIONS) {
+            this.realmsNotifications = !this.realmsNotifications;
+        }
+
         this.save();
     }
 
@@ -524,6 +529,8 @@ public class GameOptions {
                 return this.reducedDebugInfo;
             case ENTITY_SHADOWS:
                 return this.entityShadows;
+            case REALMS_NOTIFICATIONS:
+                return this.realmsNotifications;
             default:
                 return false;
         }
@@ -911,6 +918,10 @@ public class GameOptions {
                         this.entityShadows = strings[1].equals("true");
                     }
 
+                    if (strings[0].equals("realmsNotifications")) {
+                        this.realmsNotifications = strings[1].equals("true");
+                    }
+
                     for (KeyBinding keyBinding : this.allKeys) {
                         if (strings[0].equals("key_" + keyBinding.getTranslationKey())) {
                             keyBinding.setCode(Integer.parseInt(strings[1]));
@@ -1019,6 +1030,7 @@ public class GameOptions {
             printWriter.println("reducedDebugInfo:" + this.reducedDebugInfo);
             printWriter.println("useNativeTransport:" + this.useNativeTransport);
             printWriter.println("entityShadows:" + this.entityShadows);
+            printWriter.println("realmsNotifications:" + this.realmsNotifications);
 
             for (KeyBinding keyBinding : this.allKeys) {
                 printWriter.println("key_" + keyBinding.getTranslationKey() + ":" + keyBinding.getCode());
@@ -1141,7 +1153,8 @@ public class GameOptions {
         STREAM_MIC_TOGGLE_BEHAVIOR("options.stream.micToggleBehavior", false, false),
         BLOCK_ALTERNATIVES("options.blockAlternatives", false, true),
         REDUCED_DEBUG_INFO("options.reducedDebugInfo", false, true),
-        ENTITY_SHADOWS("options.entityShadows", false, true);
+        ENTITY_SHADOWS("options.entityShadows", false, true),
+        REALMS_NOTIFICATIONS("options.realmsNotifications", false, true);
 
         private final boolean numeric;
         private final boolean booleanToggle;

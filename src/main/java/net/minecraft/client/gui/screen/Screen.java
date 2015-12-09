@@ -367,6 +367,11 @@ public abstract class Screen extends DrawableHelper implements IdentifiableBoole
         this.init();
     }
 
+    public void setScreenBounds(int width, int height) {
+        this.width = width;
+        this.height = height;
+    }
+
     public void init() {
     }
 

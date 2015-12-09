@@ -93,20 +93,20 @@ public class SummonCommand extends AbstractCommand {
             }
 
             world.spawnEntity(entity);
-            Entity entity2 = entity;
+            Entity entity3 = entity;
 
             for (NbtCompound nbtCompound2 = nbtCompound;
-                entity2 != null && nbtCompound2.contains("Riding", 10);
+                entity3 != null && nbtCompound2.contains("Riding", 10);
                 nbtCompound2 = nbtCompound2.getCompound("Riding")
             ) {
-                Entity entity3 = EntityType.createInstanceFromNbt(nbtCompound2.getCompound("Riding"), world);
-                if (entity3 != null) {
-                    entity3.refreshPositionAndAngles(d, e, f, entity3.yaw, entity3.pitch);
-                    world.spawnEntity(entity3);
-                    entity2.startRiding(entity3);
+                Entity entity4 = EntityType.createInstanceFromNbt(nbtCompound2.getCompound("Riding"), world);
+                if (entity4 != null) {
+                    entity4.refreshPositionAndAngles(d, e, f, entity4.yaw, entity4.pitch);
+                    world.spawnEntity(entity4);
+                    entity3.startRiding(entity4);
                 }
 
-                entity2 = entity3;
+                entity3 = entity4;
             }
 
             run(source, this, "commands.summon.success");

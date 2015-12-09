@@ -24,11 +24,11 @@ public class ServerHandshakeNetworkHandler implements ServerHandshakePacketListe
             case LOGIN:
                 this.connection.setState(NetworkState.LOGIN);
                 if (packet.getProtocolVersion() > 47) {
-                    LiteralText literalText = new LiteralText("Outdated server! I'm still on 1.8.8");
+                    LiteralText literalText = new LiteralText("Outdated server! I'm still on 1.8.9");
                     this.connection.send(new LoginDisconnectS2CPacket(literalText));
                     this.connection.disconnect(literalText);
                 } else if (packet.getProtocolVersion() < 47) {
-                    LiteralText literalText2 = new LiteralText("Outdated client! Please use 1.8.8");
+                    LiteralText literalText2 = new LiteralText("Outdated client! Please use 1.8.9");
                     this.connection.send(new LoginDisconnectS2CPacket(literalText2));
                     this.connection.disconnect(literalText2);
                 } else {

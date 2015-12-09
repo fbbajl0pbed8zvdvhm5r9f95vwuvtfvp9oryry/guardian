@@ -71,6 +71,15 @@ public class SettingsScreen extends Screen implements IdentifiableBooleanConsume
             } else {
                 this.difficultyButton.active = false;
             }
+        } else {
+            OptionButtonWidget optionButtonWidget2 = new OptionButtonWidget(
+                GameOptions.Option.REALMS_NOTIFICATIONS.getOrdinal(),
+                this.width / 2 - 155 + i % 2 * 160,
+                this.height / 6 - 12 + 24 * (i >> 1),
+                GameOptions.Option.REALMS_NOTIFICATIONS,
+                this.options.getValueMessage(GameOptions.Option.REALMS_NOTIFICATIONS)
+            );
+            this.buttons.add(optionButtonWidget2);
         }
 
         this.buttons.add(new ButtonWidget(110, this.width / 2 - 155, this.height / 6 + 48 - 6, 150, 20, I18n.translate("options.skinCustomisation")));

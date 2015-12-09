@@ -107,7 +107,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
             String string = entry2.method_7059();
             Identifier identifier = new Identifier(string);
             final String string2 = string.contains(":") ? identifier.getNamespace() : id.getNamespace();
-            SoundContainer<Sound> soundContainer;
+            SoundContainer<Sound> soundContainer2;
             switch (entry2.getType()) {
                 case FILE:
                     Identifier identifier2 = new Identifier(string2, "sounds/" + identifier.getPath() + ".ogg");
@@ -125,12 +125,12 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                         IOUtils.closeQuietly(inputStream);
                     }
 
-                    soundContainer = new SoundContainerImpl(
+                    soundContainer2 = new SoundContainerImpl(
                         new Sound(identifier2, entry2.method_7067(), entry2.method_7065(), entry2.method_7070()), entry2.method_7068()
                     );
                     break;
                 case EVENT:
-                    soundContainer = new SoundContainer<Sound>() {
+                    soundContainer2 = new SoundContainer<Sound>() {
                         final Identifier field_8219 = new Identifier(string2, entry2.method_7059());
 
                         @Override
@@ -149,7 +149,7 @@ public class SoundManager implements ResourceReloadListener, Tickable {
                     throw new IllegalStateException("IN YOU FACE");
             }
 
-            weightedSoundSet2.add(soundContainer);
+            weightedSoundSet2.add(soundContainer2);
         }
     }
 
