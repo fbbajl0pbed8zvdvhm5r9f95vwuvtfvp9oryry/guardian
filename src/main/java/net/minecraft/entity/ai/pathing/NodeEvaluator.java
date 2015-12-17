@@ -45,7 +45,9 @@ public abstract class NodeEvaluator {
 
     public abstract int getNeighbors(PathNode[] pathNodes, PathNode pathNode, PathNode pathNode2, float f);
 
-    public abstract PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k);
+    public abstract PathBlockingType getBlockingType(
+        WorldView worldView, int i, int j, int k, MobEntity mobEntity, int l, int m, int n, boolean bl, boolean bl2
+    );
 
     public void setCanPassThroughDoors(boolean bl) {
         this.canPassThroughDoors = bl;
@@ -61,6 +63,10 @@ public abstract class NodeEvaluator {
 
     public boolean canPassThroughDoors() {
         return this.canPassThroughDoors;
+    }
+
+    public boolean canOpenDoors() {
+        return this.canOpenDoors;
     }
 
     public boolean canFloat() {

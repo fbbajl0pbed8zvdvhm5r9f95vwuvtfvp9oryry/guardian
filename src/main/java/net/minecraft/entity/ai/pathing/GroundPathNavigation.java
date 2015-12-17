@@ -199,7 +199,7 @@ public class GroundPathNavigation extends PathNavigation {
                 double f = q + 0.5 - vec3d.x;
                 double g = r + 0.5 - vec3d.z;
                 if (!(f * d + g * e < 0.0)) {
-                    PathBlockingType pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j - 1, r);
+                    PathBlockingType pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j - 1, r, this.mob, l, m, n, true, true);
                     if (pathBlockingType == PathBlockingType.WATER) {
                         return false;
                     }
@@ -212,7 +212,7 @@ public class GroundPathNavigation extends PathNavigation {
                         return false;
                     }
 
-                    pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j, r);
+                    pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j, r, this.mob, l, m, n, true, true);
                     float h = this.mob.getPathfindingPenalty(pathBlockingType);
                     if (h < 0.0F || h >= 8.0F) {
                         return false;

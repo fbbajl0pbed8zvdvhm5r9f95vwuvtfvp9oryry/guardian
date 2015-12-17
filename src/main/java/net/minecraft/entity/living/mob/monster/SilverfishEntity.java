@@ -147,6 +147,10 @@ public class SilverfishEntity extends MonsterEntity {
 
         @Override
         public boolean canStart() {
+            if (!this.silverfish.world.getGameRules().getBoolean("mobGriefing")) {
+                return false;
+            }
+
             if (this.silverfish.getAttackTarget() != null) {
                 return false;
             }
