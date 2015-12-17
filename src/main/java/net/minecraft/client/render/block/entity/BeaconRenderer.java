@@ -10,7 +10,6 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
@@ -43,13 +42,15 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
 
     public static void renderBeamSection(double d, double e, double f, double g, double h, double i, int j, int k, float[] fs, double l, double m) {
         int n = j + k;
-        GL11.glTexParameterf(3553, 10242, 10497.0F);
-        GL11.glTexParameterf(3553, 10243, 10497.0F);
+        GlStateManager.texParameter(3553, 10242, 10497);
+        GlStateManager.texParameter(3553, 10243, 10497);
         GlStateManager.disableLighting();
         GlStateManager.disableCull();
         GlStateManager.disableBlend();
         GlStateManager.depthMask(true);
-        GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+        );
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
         double o = i + g;
@@ -90,7 +91,12 @@ public class BeaconRenderer extends BlockEntityRenderer<BeaconBlockEntity> {
         bufferBuilder.vertex(d + v, e + n, f + w).texture(0.0, gb).color(r, s, t, 1.0F).nextVertex();
         tesselator.end();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.depthMask(false);
         u = 0.5 - m;
         v = 0.5 - m;

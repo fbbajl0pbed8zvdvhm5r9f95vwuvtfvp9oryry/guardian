@@ -2,7 +2,7 @@ package net.minecraft.client.render.texture;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.render.platform.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractTexture implements Texture {
@@ -26,8 +26,8 @@ public abstract class AbstractTexture implements Texture {
             var6 = 9728;
         }
 
-        GL11.glTexParameteri(3553, 10241, i);
-        GL11.glTexParameteri(3553, 10240, var6);
+        GlStateManager.texParameter(3553, 10241, i);
+        GlStateManager.texParameter(3553, 10240, var6);
     }
 
     @Override

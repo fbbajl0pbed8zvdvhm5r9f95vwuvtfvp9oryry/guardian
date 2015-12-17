@@ -11,15 +11,18 @@ import net.minecraft.entity.ai.pathing.Path;
 public class PathfindingRenderer {
     private final Minecraft minecraft;
     private Map<Integer, Path> paths = new HashMap<>();
+    private Map<Integer, Float> maxDistances = new HashMap<>();
     private Map<Integer, Long> startTimes = new HashMap<>();
+    private static float f_9966451 = 40.0F;
 
     public PathfindingRenderer(Minecraft minecraft) {
         this.minecraft = minecraft;
     }
 
-    public void addPath(int i, Path path) {
+    public void addPath(int i, Path path, float f) {
         this.paths.put(i, path);
         this.startTimes.put(i, System.currentTimeMillis());
+        this.maxDistances.put(i, f);
     }
 }
 

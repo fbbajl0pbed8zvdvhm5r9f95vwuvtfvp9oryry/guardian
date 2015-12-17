@@ -156,17 +156,19 @@ public class CreeperEntity extends MonsterEntity {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        if (damageSource.getAttacker() instanceof SkeletonEntity) {
-            int i = Item.getId(Items.RECORD_13);
-            int j = Item.getId(Items.RECORD_WAIT);
-            int k = i + this.random.nextInt(j - i + 1);
-            this.dropItem(Item.byId(k), 1);
-        } else if (damageSource.getAttacker() instanceof CreeperEntity
-            && damageSource.getAttacker() != this
-            && ((CreeperEntity)damageSource.getAttacker()).isCharged()
-            && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
-            ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
-            this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
+        if (this.world.getGameRules().getBoolean("doMobLoot")) {
+            if (damageSource.getAttacker() instanceof SkeletonEntity) {
+                int i = Item.getId(Items.RECORD_13);
+                int j = Item.getId(Items.RECORD_WAIT);
+                int k = i + this.random.nextInt(j - i + 1);
+                this.dropItem(Item.byId(k), 1);
+            } else if (damageSource.getAttacker() instanceof CreeperEntity
+                && damageSource.getAttacker() != this
+                && ((CreeperEntity)damageSource.getAttacker()).isCharged()
+                && ((CreeperEntity)damageSource.getAttacker()).shouldDropMobHead()) {
+                ((CreeperEntity)damageSource.getAttacker()).addMobHeadDrop();
+                this.dropItem(new ItemStack(Items.SKULL, 1, 4), 0.0F);
+            }
         }
     }
 

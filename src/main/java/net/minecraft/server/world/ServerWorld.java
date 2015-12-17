@@ -882,7 +882,6 @@ public class ServerWorld extends World implements BlockableEventLoop {
         if (this.entitiesByUuid.containsKey(uUID)) {
             Entity entity2 = this.entitiesByUuid.get(uUID);
             if (this.entitiesToRemove.contains(entity2)) {
-                LOGGER.warn("Tried to add entity " + Entities.getKey(entity2) + " with pending removal and duplicate UUID " + uUID.toString());
                 this.entitiesToRemove.remove(entity2);
             } else {
                 if (!(entity instanceof PlayerEntity)) {

@@ -89,5 +89,10 @@ public class ServerResourcePackEntry extends ResourcePackEntry {
     protected boolean canMove() {
         return false;
     }
+
+    @Override
+    public boolean m_1667313() {
+        return true;
+    }
 }
 

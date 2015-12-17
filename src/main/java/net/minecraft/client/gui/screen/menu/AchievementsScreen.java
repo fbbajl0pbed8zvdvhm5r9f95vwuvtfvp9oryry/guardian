@@ -358,7 +358,7 @@ public class AchievementsScreen extends Screen implements StatsListener {
                 GlStateManager.enableLighting();
                 GlStateManager.enableCull();
                 this.itemRenderer.renderGuiItem(achievementStat3.icon, nb + 3, ob + 3);
-                GlStateManager.blendFunc(770, 771);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
                 GlStateManager.disableLighting();
                 if (!this.stats.hasParentAchievement(achievementStat3)) {
                     this.itemRenderer.setUseCustomDisplayColor(true);

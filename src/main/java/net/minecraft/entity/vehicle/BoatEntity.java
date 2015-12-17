@@ -4,6 +4,7 @@ import java.util.List;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.PlanksBlock;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.BlockState;
 import net.minecraft.entity.Entity;
@@ -431,7 +432,7 @@ public class BoatEntity extends Entity {
                     this.remove();
                     if (this.world.getGameRules().getBoolean("doEntityDrops")) {
                         for (int i = 0; i < 3; i++) {
-                            this.dropItem(Item.byBlock(Blocks.PLANKS), 1, 0.0F);
+                            this.dropItem(new ItemStack(Item.byBlock(Blocks.PLANKS), 1, this.getType().getId()), 0.0F);
                         }
 
                         for (int j = 0; j < 2; j++) {
@@ -567,21 +568,27 @@ public class BoatEntity extends Entity {
     }
 
     public enum Type {
-        OAK("oak"),
-        SPRUCE("spruce"),
-        BIRCH("birch"),
-        JUNGLE("jungle"),
-        ACACIA("acacia"),
-        DARK_OAK("dark_oak");
+        OAK(PlanksBlock.Variant.OAK.getId(), "oak"),
+        SPRUCE(PlanksBlock.Variant.SPRUCE.getId(), "spruce"),
+        BIRCH(PlanksBlock.Variant.BIRCH.getId(), "birch"),
+        JUNGLE(PlanksBlock.Variant.JUNGLE.getId(), "jungle"),
+        ACACIA(PlanksBlock.Variant.ACACIA.getId(), "acacia"),
+        DARK_OAK(PlanksBlock.Variant.DARK_OAK.getId(), "dark_oak");
 
         private final String key;
+        private final int id;
 
-        Type(String string) {
+        Type(int i, String string) {
             this.key = string;
+            this.id = i;
         }
 
         public String getKey() {
             return this.key;
+        }
+
+        public int getId() {
+            return this.id;
         }
 
         @Override

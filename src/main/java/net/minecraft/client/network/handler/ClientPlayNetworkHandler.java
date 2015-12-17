@@ -212,7 +212,6 @@ import net.minecraft.stat.Stat;
 import net.minecraft.stat.achievement.AchievementStat;
 import net.minecraft.stat.achievement.Achievements;
 import net.minecraft.text.Formatting;
-import net.minecraft.text.LiteralText;
 import net.minecraft.text.StringUtils;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
@@ -1076,18 +1075,14 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         }
 
         if (!bl && this.minecraft.player != null) {
-            this.minecraft
-                .player
-                .sendMessage(
-                    new LiteralText(
-                        "Unable to locate sign at "
-                            + signUpdateS2CPacket.getPos().getX()
-                            + ", "
-                            + signUpdateS2CPacket.getPos().getY()
-                            + ", "
-                            + signUpdateS2CPacket.getPos().getZ()
-                    )
-                );
+            LOGGER.debug(
+                "Unable to locate sign at "
+                    + signUpdateS2CPacket.getPos().getX()
+                    + ", "
+                    + signUpdateS2CPacket.getPos().getY()
+                    + ", "
+                    + signUpdateS2CPacket.getPos().getZ()
+            );
         }
     }
 
@@ -1640,8 +1635,9 @@ public class ClientPlayNetworkHandler implements ClientPlayPacketHandler {
         } else if ("MC|DebugPath".equals(customPayloadS2CPacket.getChannel())) {
             PacketByteBuf packetByteBuf2 = customPayloadS2CPacket.getData();
             int j = packetByteBuf2.readInt();
+            float f = packetByteBuf2.readFloat();
             Path path = Path.fromPacket(packetByteBuf2);
-            this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path);
+            this.minecraft.debugRenderer.pathfindingRenderer.addPath(j, path, f);
         }
     }
 

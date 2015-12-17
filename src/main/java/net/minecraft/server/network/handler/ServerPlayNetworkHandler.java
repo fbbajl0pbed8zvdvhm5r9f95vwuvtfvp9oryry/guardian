@@ -394,6 +394,7 @@ public class ServerPlayNetworkHandler implements ServerPlayPacketHandler, Tickab
                                 playerMoveC2SPacket.getYaw(this.player.yaw),
                                 playerMoveC2SPacket.getPitch(this.player.pitch)
                             );
+                        this.server.getPlayerManager().move(this.player);
                     } else {
                         double d = this.player.x;
                         double e = this.player.y;

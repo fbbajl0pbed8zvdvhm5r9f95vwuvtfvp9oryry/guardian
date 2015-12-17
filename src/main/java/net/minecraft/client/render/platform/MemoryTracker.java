@@ -6,15 +6,14 @@ import java.nio.FloatBuffer;
 import java.nio.IntBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
 public class MemoryTracker {
     public static synchronized int getLists(int i) {
-        int j = GL11.glGenLists(i);
+        int j = GlStateManager.genLists(i);
         if (j == 0) {
-            int k = GL11.glGetError();
+            int k = GlStateManager.getError();
             String string = "No error code reported";
             if (k != 0) {
                 string = GLU.gluErrorString(k);
@@ -27,11 +26,11 @@ public class MemoryTracker {
     }
 
     public static synchronized void releaseLists(int i, int j) {
-        GL11.glDeleteLists(i, j);
+        GlStateManager.deleteLists(i, j);
     }
 
     public static synchronized void releaseList(int i) {
-        GL11.glDeleteLists(i, 1);
+        releaseLists(i, 1);
     }
 
     public static synchronized ByteBuffer createByteBuffer(int i) {

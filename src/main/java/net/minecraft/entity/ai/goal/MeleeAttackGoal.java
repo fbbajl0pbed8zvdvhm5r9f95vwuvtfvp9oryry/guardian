@@ -3,6 +3,7 @@ package net.minecraft.entity.ai.goal;
 import net.minecraft.entity.ai.pathing.Path;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.entity.living.mob.PathFinderMobEntity;
+import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.World;
@@ -50,8 +51,12 @@ public class MeleeAttackGoal extends Goal {
             return false;
         } else if (!livingEntity.isAlive()) {
             return false;
+        } else if (!this.pauseWhenMobIdle) {
+            return !this.entity.getNavigation().isDone();
         } else {
-            return !this.pauseWhenMobIdle ? !this.entity.getNavigation().isDone() : this.entity.isValidGoalTarget(new BlockPos(livingEntity));
+            return !this.entity.isValidGoalTarget(new BlockPos(livingEntity))
+                ? false
+                : !(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator() && !((PlayerEntity)livingEntity).isCreative();
         }
     }
 
@@ -63,6 +68,11 @@ public class MeleeAttackGoal extends Goal {
 
     @Override
     public void stop() {
+        LivingEntity livingEntity = this.entity.getAttackTarget();
+        if (livingEntity instanceof PlayerEntity && (((PlayerEntity)livingEntity).isSpectator() || ((PlayerEntity)livingEntity).isCreative())) {
+            this.entity.setAttackTarget(null);
+        }
+
         this.entity.getNavigation().stop();
     }
 

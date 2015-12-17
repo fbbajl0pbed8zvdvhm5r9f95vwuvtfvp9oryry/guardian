@@ -52,7 +52,7 @@ public class CloudParticle extends Particle {
         this.velocityX *= 0.96F;
         this.velocityY *= 0.96F;
         this.velocityZ *= 0.96F;
-        PlayerEntity playerEntity = this.world.getNearestPlayer(this.x, this.y, this.z, 2.0);
+        PlayerEntity playerEntity = this.world.getNearestPlayer(this.x, this.y, this.z, 2.0, false);
         if (playerEntity != null) {
             Box box = playerEntity.getShape();
             if (this.y > box.minY) {

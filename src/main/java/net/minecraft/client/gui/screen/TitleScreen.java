@@ -39,7 +39,6 @@ import org.apache.commons.io.Charsets;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
@@ -296,7 +295,12 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.disableAlphaTest();
         GlStateManager.disableCull();
         GlStateManager.depthMask(false);
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         int k = 8;
 
         for (int l = 0; l < k * k; l++) {
@@ -359,11 +363,16 @@ public class TitleScreen extends Screen implements ConfirmationListener {
 
     private void drawBackgroundImage(float f) {
         this.minecraft.getTextureManager().bind(this.backgroundLocation);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glCopyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
+        GlStateManager.texParameter(3553, 10241, 9729);
+        GlStateManager.texParameter(3553, 10240, 9729);
+        GlStateManager.copyTexSubImage2D(3553, 0, 0, 0, 0, 0, 256, 256);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.colorMask(true, true, true, false);
         Tesselator tesselator = Tesselator.getInstance();
         BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -448,7 +457,7 @@ public class TitleScreen extends Screen implements ConfirmationListener {
         GlStateManager.scalef(g, g, g);
         this.drawCenteredString(this.textRenderer, this.splashText, 0, -8, -256);
         GlStateManager.popMatrix();
-        String string = "Minecraft 15w50a";
+        String string = "Minecraft 15w51a";
         if (this.minecraft.isDemo()) {
             string = string + " Demo";
         }

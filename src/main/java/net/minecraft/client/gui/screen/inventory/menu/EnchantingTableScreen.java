@@ -146,22 +146,22 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
         for (int q = 0; q < 3; q++) {
             int r = k + 60;
             int s = r + 20;
-            int t = 86;
-            String string = EnchantingPhrases.getInstance().getRandomPhrase();
             this.drawOffset = 0.0F;
             this.minecraft.getTextureManager().bind(MENU_LOCATION);
-            int u = this.menu.enchantingCosts[q];
+            int t = this.menu.enchantingCosts[q];
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
-            if (u == 0) {
+            if (t == 0) {
                 this.drawTexture(r, l + 14 + 19 * q, 0, 185, 108, 19);
             } else {
-                String string2 = "" + u;
+                String string = "" + t;
+                int u = 86 - this.textRenderer.getWidth(string);
+                String string2 = EnchantingPhrases.getInstance().getRandomPhrase(this.textRenderer, u);
                 TextRenderer textRenderer = this.minecraft.enchantingPhraseRenderer;
                 int v = 6839882;
-                if ((p < q + 1 || this.minecraft.player.xpLevel < u) && !this.minecraft.player.abilities.creativeMode) {
+                if ((p < q + 1 || this.minecraft.player.xpLevel < t) && !this.minecraft.player.abilities.creativeMode) {
                     this.drawTexture(r, l + 14 + 19 * q, 0, 185, 108, 19);
                     this.drawTexture(r + 1, l + 15 + 19 * q, 16 * q, 239, 16, 16);
-                    textRenderer.splitAndDraw(string, s, l + 16 + 19 * q, t, (v & 16711422) >> 1);
+                    textRenderer.splitAndDraw(string2, s, l + 16 + 19 * q, u, (v & 16711422) >> 1);
                     v = 4226832;
                 } else {
                     int w = i - (k + 60);
@@ -174,12 +174,12 @@ public class EnchantingTableScreen extends InventoryMenuScreen {
                     }
 
                     this.drawTexture(r + 1, l + 15 + 19 * q, 16 * q, 223, 16, 16);
-                    textRenderer.splitAndDraw(string, s, l + 16 + 19 * q, t, v);
+                    textRenderer.splitAndDraw(string2, s, l + 16 + 19 * q, u, v);
                     v = 8453920;
                 }
 
                 textRenderer = this.minecraft.textRenderer;
-                textRenderer.drawWithShadow(string2, s + 86 - textRenderer.getWidth(string2), l + 16 + 19 * q + 7, v);
+                textRenderer.drawWithShadow(string, s + 86 - textRenderer.getWidth(string), l + 16 + 19 * q + 7, v);
             }
         }
     }

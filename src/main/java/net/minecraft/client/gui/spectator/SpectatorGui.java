@@ -57,7 +57,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
     protected void renderMenu(Window window, float f, int i, float g, SpectatorMenuPage spectatorMenuPage) {
         GlStateManager.enableRescaleNormal();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, f);
         this.minecraft.getTextureManager().bind(WIDGETS_LOCATION);
         this.drawTexture(i - 91, g, 0, 0, 182, 22);
@@ -107,7 +112,12 @@ public class SpectatorGui extends GuiElement implements SpectatorMenuListener {
                 int k = window.getHeight() - 35;
                 GlStateManager.pushMatrix();
                 GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.blendFuncSeparate(
+                    GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE,
+                    GlStateManager.DestFactor.ZERO
+                );
                 this.minecraft.textRenderer.drawWithShadow(string, j, k, 16777215 + (i << 24));
                 GlStateManager.disableBlend();
                 GlStateManager.popMatrix();

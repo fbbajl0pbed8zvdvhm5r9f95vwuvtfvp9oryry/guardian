@@ -14,7 +14,6 @@ import net.minecraft.entity.living.mob.monster.GuardianEntity;
 import net.minecraft.resource.Identifier;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GuardianRenderer extends MobRenderer<GuardianEntity> {
@@ -66,15 +65,17 @@ public class GuardianRenderer extends MobRenderer<GuardianEntity> {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             this.bindTexture(GUARDIAN_BEAM_LOCATION);
-            GL11.glTexParameterf(3553, 10242, 10497.0F);
-            GL11.glTexParameterf(3553, 10243, 10497.0F);
+            GlStateManager.texParameter(3553, 10242, 10497);
+            GlStateManager.texParameter(3553, 10243, 10497);
             GlStateManager.disableLighting();
             GlStateManager.disableCull();
             GlStateManager.disableBlend();
             GlStateManager.depthMask(true);
             float j = 240.0F;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, j, j);
-            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
             float k = (float)guardianEntity.world.getTime() + h;
             float l = k * 0.5F % 1.0F;
             float m = guardianEntity.getEyeHeight();

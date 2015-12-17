@@ -15,6 +15,7 @@ import java.util.Map;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.pipeline.RenderTarget;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.shaders.Uniform;
 import net.minecraft.client.render.texture.Texture;
 import net.minecraft.client.render.texture.TextureManager;
@@ -24,7 +25,6 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.ChainedJsonException;
 import net.minecraft.util.JsonUtils;
 import org.apache.commons.io.IOUtils;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Matrix4f;
 
 @Environment(EnvType.CLIENT)
@@ -162,11 +162,11 @@ public class PostChain {
                         int k = JsonUtils.getInteger(jsonObject2, "height");
                         boolean bl = JsonUtils.getBoolean(jsonObject2, "bilinear");
                         if (bl) {
-                            GL11.glTexParameteri(3553, 10241, 9729);
-                            GL11.glTexParameteri(3553, 10240, 9729);
+                            GlStateManager.texParameter(3553, 10241, 9729);
+                            GlStateManager.texParameter(3553, 10240, 9729);
                         } else {
-                            GL11.glTexParameteri(3553, 10241, 9728);
-                            GL11.glTexParameteri(3553, 10240, 9728);
+                            GlStateManager.texParameter(3553, 10241, 9728);
+                            GlStateManager.texParameter(3553, 10240, 9728);
                         }
 
                         postPass.addAuxAsset(string4, texture.getGlId(), j, k);

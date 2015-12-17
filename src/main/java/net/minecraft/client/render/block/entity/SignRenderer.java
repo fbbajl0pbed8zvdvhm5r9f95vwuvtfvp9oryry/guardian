@@ -12,7 +12,6 @@ import net.minecraft.client.render.model.block.entity.SignModel;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.resource.Identifier;
 import net.minecraft.text.Text;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
@@ -69,7 +68,7 @@ public class SignRenderer extends BlockEntityRenderer<SignBlockEntity> {
         float m = 0.015625F * h;
         GlStateManager.translatef(0.0F, 0.5F * h, 0.07F * h);
         GlStateManager.scalef(m, -m, m);
-        GL11.glNormal3f(0.0F, 0.0F, -1.0F * m);
+        GlStateManager.normal3f(0.0F, 0.0F, -1.0F * m);
         GlStateManager.depthMask(false);
         int n = 0;
         if (i < 0) {

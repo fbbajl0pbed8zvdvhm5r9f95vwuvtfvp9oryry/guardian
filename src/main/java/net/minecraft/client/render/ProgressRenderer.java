@@ -140,7 +140,12 @@ public class ProgressRenderer implements ProgressListener {
                 }
 
                 GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.blendFuncSeparate(
+                    GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE,
+                    GlStateManager.DestFactor.ZERO
+                );
                 this.minecraft.textRenderer.drawWithShadow(this.title, (k - this.minecraft.textRenderer.getWidth(this.title)) / 2, m / 2 - 4 - 16, 16777215);
                 this.minecraft.textRenderer.drawWithShadow(this.stage, (k - this.minecraft.textRenderer.getWidth(this.stage)) / 2, m / 2 - 4 + 8, 16777215);
                 this.target.unbindWrite();

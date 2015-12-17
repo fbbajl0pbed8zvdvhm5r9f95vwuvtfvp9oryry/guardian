@@ -21,7 +21,7 @@ public class EnderDragonEyesLayer implements EntityRenderLayer<EnderDragonEntity
         this.parent.bindTexture(DRAGON_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(1, 1);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.disableLighting();
         GlStateManager.depthFunc(514);
         int m = 61680;

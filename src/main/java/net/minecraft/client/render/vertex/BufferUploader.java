@@ -7,7 +7,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
 import net.minecraft.client.render.platform.GlStateManager;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BufferUploader {
@@ -26,26 +25,26 @@ public class BufferUploader {
                 ((Buffer)byteBuffer).position(vertexFormat.getOffset(j));
                 switch (usage) {
                     case POSITION:
-                        GL11.glVertexPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        GL11.glEnableClientState(32884);
+                        GlStateManager.vertexPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
+                        GlStateManager.enableClientState(32884);
                         break;
                     case UV:
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0 + l);
-                        GL11.glTexCoordPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        GL11.glEnableClientState(32888);
+                        GlStateManager.texCoordPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
+                        GlStateManager.enableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
-                        GL11.glColorPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
-                        GL11.glEnableClientState(32886);
+                        GlStateManager.colorPointer(vertexFormatElement.getCount(), k, i, byteBuffer);
+                        GlStateManager.enableClientState(32886);
                         break;
                     case NORMAL:
-                        GL11.glNormalPointer(k, i, byteBuffer);
-                        GL11.glEnableClientState(32885);
+                        GlStateManager.normalPointer(k, i, byteBuffer);
+                        GlStateManager.enableClientState(32885);
                 }
             }
 
-            GL11.glDrawArrays(bufferBuilder.getDrawMode(), 0, bufferBuilder.getVertexCount());
+            GlStateManager.drawArrays(bufferBuilder.getDrawMode(), 0, bufferBuilder.getVertexCount());
             int m = 0;
 
             for (int n = list.size(); m < n; m++) {
@@ -54,19 +53,19 @@ public class BufferUploader {
                 int o = vertexFormatElement2.getIndex();
                 switch (usage2) {
                     case POSITION:
-                        GL11.glDisableClientState(32884);
+                        GlStateManager.disableClientState(32884);
                         break;
                     case UV:
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0 + o);
-                        GL11.glDisableClientState(32888);
+                        GlStateManager.disableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
-                        GL11.glDisableClientState(32886);
+                        GlStateManager.disableClientState(32886);
                         GlStateManager.clearColor();
                         break;
                     case NORMAL:
-                        GL11.glDisableClientState(32885);
+                        GlStateManager.disableClientState(32885);
                 }
             }
         }

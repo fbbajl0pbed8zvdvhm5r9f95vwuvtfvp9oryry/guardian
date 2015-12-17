@@ -75,7 +75,7 @@ public class EndGatewayRenderer extends BlockEntityRenderer<EndGatewayBlockEntit
                 this.bindTexture(END_SKY_LOCATION);
                 w = 0.15F;
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(770, 771);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             }
 
             if (v >= 1) {
@@ -84,7 +84,7 @@ public class EndGatewayRenderer extends BlockEntityRenderer<EndGatewayBlockEntit
 
             if (v == 1) {
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(1, 1);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             }
 
             GlStateManager.texGenMode(GlStateManager.TexGenMode.S, 9216);

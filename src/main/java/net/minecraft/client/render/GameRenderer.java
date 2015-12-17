@@ -69,7 +69,6 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.input.Mouse;
 import org.lwjgl.opengl.Display;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.util.glu.Project;
 
@@ -672,10 +671,10 @@ public class GameRenderer implements ResourceReloadListener {
         GlStateManager.translatef(8.0F, 8.0F, 8.0F);
         GlStateManager.matrixMode(5888);
         this.minecraft.getTextureManager().bind(this.lightMapTextureLocation);
-        GL11.glTexParameteri(3553, 10241, 9729);
-        GL11.glTexParameteri(3553, 10240, 9729);
-        GL11.glTexParameteri(3553, 10242, 10496);
-        GL11.glTexParameteri(3553, 10243, 10496);
+        GlStateManager.texParameter(3553, 10241, 9729);
+        GlStateManager.texParameter(3553, 10240, 9729);
+        GlStateManager.texParameter(3553, 10242, 10496);
+        GlStateManager.texParameter(3553, 10243, 10496);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
@@ -1125,7 +1124,9 @@ public class GameRenderer implements ResourceReloadListener {
 
         this.minecraft.profiler.swap("destroyProgress");
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+        );
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).pushFilter(false, false);
         worldRenderer.renderMiningProgress(Tesselator.getInstance(), Tesselator.getInstance().getBuffer(), entity, f);
         this.minecraft.getTextureManager().get(TextureAtlas.BLOCKS_LOCATION).popFilter();
@@ -1149,7 +1150,12 @@ public class GameRenderer implements ResourceReloadListener {
         worldRenderer.renderWorldBorder(entity, f);
         GlStateManager.disableBlend();
         GlStateManager.enableCull();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.alphaFunc(516, 0.1F);
         this.setupFog(0, f);
         GlStateManager.enableBlend();
@@ -1274,9 +1280,14 @@ public class GameRenderer implements ResourceReloadListener {
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
             GlStateManager.disableCull();
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.alphaFunc(516, 0.1F);
             double d = entity.prevX + (entity.x - entity.prevX) * f;
             double e = entity.prevY + (entity.y - entity.prevY) * f;
@@ -1572,8 +1583,8 @@ public class GameRenderer implements ResourceReloadListener {
 
     private void setupFog(int i, float f) {
         Entity entity = this.minecraft.getCamera();
-        GL11.glFog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
-        GL11.glNormal3f(0.0F, -1.0F, 0.0F);
+        GlStateManager.fog(2918, this.updateColorBuffer(this.fogRed, this.fogGreen, this.fogBlue, 1.0F));
+        GlStateManager.normal3f(0.0F, -1.0F, 0.0F);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         BlockState blockState = Camera.getBlockInside(this.minecraft.world, entity, f);
         if (entity instanceof LivingEntity && ((LivingEntity)entity).hasStatusEffect(StatusEffects.BLINDNESS)) {
@@ -1583,7 +1594,7 @@ public class GameRenderer implements ResourceReloadListener {
                 g = 5.0F + (this.renderDistance - 5.0F) * (1.0F - j / 20.0F);
             }
 
-            GlStateManager.fogMode(9729);
+            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(g * 0.8F);
@@ -1593,13 +1604,13 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
-                GL11.glFogi(34138, 34139);
+                GlStateManager.fog(34138, 34139);
             }
         } else if (this.thiccFog) {
-            GlStateManager.fogMode(2048);
+            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(0.1F);
         } else if (blockState.getMaterial() == Material.WATER) {
-            GlStateManager.fogMode(2048);
+            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             if (entity instanceof LivingEntity) {
                 if (((LivingEntity)entity).hasStatusEffect(StatusEffects.WATER_BREATHING)) {
                     GlStateManager.fogDensity(0.01F);
@@ -1610,11 +1621,11 @@ public class GameRenderer implements ResourceReloadListener {
                 GlStateManager.fogDensity(0.1F);
             }
         } else if (blockState.getMaterial() == Material.LAVA) {
-            GlStateManager.fogMode(2048);
+            GlStateManager.fogMode(GlStateManager.FogMode.EXP);
             GlStateManager.fogDensity(2.0F);
         } else {
             float h = this.renderDistance;
-            GlStateManager.fogMode(9729);
+            GlStateManager.fogMode(GlStateManager.FogMode.LINEAR);
             if (i == -1) {
                 GlStateManager.fogStart(0.0F);
                 GlStateManager.fogEnd(h);
@@ -1624,7 +1635,7 @@ public class GameRenderer implements ResourceReloadListener {
             }
 
             if (GLContext.getCapabilities().GL_NV_fog_distance) {
-                GL11.glFogi(34138, 34139);
+                GlStateManager.fog(34138, 34139);
             }
 
             if (this.minecraft.world.dimension.isFogThick((int)entity.x, (int)entity.z) || this.minecraft.gui.getBossEventOverlay().hasFog()) {

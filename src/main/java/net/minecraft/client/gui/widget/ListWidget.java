@@ -189,7 +189,12 @@ public abstract class ListWidget {
             this.renderHoleBackground(0, this.minY, 255, 255);
             this.renderHoleBackground(this.maxY, this.height, 255, 255);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 0, 1);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ZERO,
+                GlStateManager.DestFactor.ONE
+            );
             GlStateManager.disableAlphaTest();
             GlStateManager.shadeModel(7425);
             GlStateManager.disableTexture();

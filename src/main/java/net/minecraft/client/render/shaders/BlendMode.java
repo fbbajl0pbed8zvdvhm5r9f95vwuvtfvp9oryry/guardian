@@ -5,7 +5,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.util.JsonUtils;
-import org.lwjgl.opengl.GL14;
 
 @Environment(EnvType.CLIENT)
 public class BlendMode {
@@ -52,7 +51,7 @@ public class BlendMode {
                 GlStateManager.enableBlend();
             }
 
-            GL14.glBlendEquation(this.blendFunc);
+            GlStateManager.blendEquation(this.blendFunc);
             if (this.separateBlend) {
                 GlStateManager.blendFuncSeparate(this.srcColorFactor, this.dstColorFactor, this.srcAlphaFactor, this.dstAlphaFactor);
             } else {

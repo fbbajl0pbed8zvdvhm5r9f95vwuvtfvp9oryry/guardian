@@ -179,12 +179,12 @@ public class EnderDragonModel extends Model {
             this.rearLeg.render(k);
             GlStateManager.scalef(-1.0F, 1.0F, 1.0F);
             if (w == 0) {
-                GlStateManager.cullFace(1028);
+                GlStateManager.cullFace(GlStateManager.CullFace.FRONT);
             }
         }
 
         GlStateManager.popMatrix();
-        GlStateManager.cullFace(1029);
+        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
         GlStateManager.disableCull();
         float y = -((float)Math.sin(l * (float) Math.PI * 2.0F)) * 0.0F;
         s = l * (float) Math.PI * 2.0F;

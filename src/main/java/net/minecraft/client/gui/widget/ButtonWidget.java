@@ -56,8 +56,13 @@ public class ButtonWidget extends GuiElement {
             this.hovered = i >= this.x && j >= this.y && i < this.x + this.width && j < this.y + this.height;
             int k = this.getYImage(this.hovered);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
-            GlStateManager.blendFunc(770, 771);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             this.drawTexture(this.x, this.y, 0, 46 + k * 20, this.width / 2, this.height);
             this.drawTexture(this.x + this.width / 2, this.y, 200 - this.width / 2, 46 + k * 20, this.width / 2, this.height);
             this.renderBackground(minecraft, i, j);

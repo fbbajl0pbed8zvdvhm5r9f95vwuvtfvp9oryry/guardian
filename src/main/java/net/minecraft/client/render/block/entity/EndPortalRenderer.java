@@ -41,7 +41,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
                 n = 65.0F;
                 o = 0.125F;
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(770, 771);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             }
 
             if (m >= 1) {
@@ -50,7 +50,7 @@ public class EndPortalRenderer extends BlockEntityRenderer<EndPortalBlockEntity>
 
             if (m == 1) {
                 GlStateManager.enableBlend();
-                GlStateManager.blendFunc(1, 1);
+                GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
                 o = 0.5F;
             }
 

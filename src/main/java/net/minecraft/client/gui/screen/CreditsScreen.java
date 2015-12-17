@@ -194,7 +194,7 @@ public class CreditsScreen extends Screen {
         GlStateManager.popMatrix();
         this.minecraft.getTextureManager().bind(VIGNETTE_LOCATION);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(0, 769);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR);
         int p = this.width;
         int q = this.height;
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);

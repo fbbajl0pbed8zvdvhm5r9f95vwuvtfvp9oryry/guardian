@@ -50,7 +50,7 @@ public class MobAppearanceParticle extends Particle {
             GlStateManager.depthMask(true);
             GlStateManager.enableBlend();
             GlStateManager.enableDepthTest();
-            GlStateManager.blendFunc(770, 771);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             float n = 240.0F;
             GLX.multiTexCoord2f(GLX.GL_TEXTURE1, n, n);
             GlStateManager.pushMatrix();

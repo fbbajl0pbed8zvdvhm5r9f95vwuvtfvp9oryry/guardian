@@ -5,10 +5,11 @@ import net.minecraft.entity.living.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.world.Lootable;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
-public abstract class LootInventoryBlockEntity extends InventoryBlockEntity {
+public abstract class LootInventoryBlockEntity extends InventoryBlockEntity implements Lootable {
     protected Identifier lootTableId;
     protected long lootTableSeed;
 
@@ -53,6 +54,11 @@ public abstract class LootInventoryBlockEntity extends InventoryBlockEntity {
 
             lootTable.fill(this, random, builder.build());
         }
+    }
+
+    @Override
+    public Identifier getLootTableId() {
+        return this.lootTableId;
     }
 }
 

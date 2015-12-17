@@ -13,7 +13,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.Arm;
 import net.minecraft.entity.vehicle.BoatEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class BoatModel extends Model {
@@ -56,7 +55,7 @@ public class BoatModel extends Model {
     }
 
     private void m_7560139(int i, int j) {
-        GL11.glNewList(this.f_6150040, 4864);
+        GlStateManager.newList(this.f_6150040, 4864);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION);
         int k = j / 2;
@@ -66,7 +65,7 @@ public class BoatModel extends Model {
         bufferBuilder.vertex(-k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
         bufferBuilder.vertex(k / 16.0F, -0.1875, -l / 16.0F).nextVertex();
         Tesselator.getInstance().end();
-        GL11.glEndList();
+        GlStateManager.endList();
     }
 
     @Override
@@ -78,9 +77,9 @@ public class BoatModel extends Model {
             this.parts[l].render(k);
         }
 
-        GL11.glColorMask(false, false, false, false);
+        GlStateManager.colorMask(false, false, false, false);
         GlStateManager.callList(this.f_6150040);
-        GL11.glColorMask(true, true, true, true);
+        GlStateManager.colorMask(true, true, true, true);
         this.animatePaddle(boatEntity, Arm.LEFT, k, f);
         this.animatePaddle(boatEntity, Arm.RIGHT, k, f);
     }

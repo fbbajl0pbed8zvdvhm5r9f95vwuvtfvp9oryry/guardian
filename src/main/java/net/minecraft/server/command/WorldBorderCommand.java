@@ -140,12 +140,12 @@ public class WorldBorderCommand extends AbstractCommand {
                 throw new IncorrectUsageException("commands.worldborder.warning.usage");
             }
 
-            int p = parseInt(strings[2], 0);
             if (strings[1].equals("time")) {
                 if (strings.length != 3) {
                     throw new IncorrectUsageException("commands.worldborder.warning.time.usage");
                 }
 
+                int p = parseInt(strings[2], 0);
                 int q = worldBorder.getWarningTime();
                 worldBorder.setWarningTime(p);
                 sendSuccess(commandSource, this, "commands.worldborder.warning.time.success", p, q);
@@ -154,18 +154,19 @@ public class WorldBorderCommand extends AbstractCommand {
                     throw new IncorrectUsageException("commands.worldborder.warning.distance.usage");
                 }
 
-                int r = worldBorder.getWarningDistance();
-                worldBorder.setWarningDistance(p);
-                sendSuccess(commandSource, this, "commands.worldborder.warning.distance.success", p, r);
+                int r = parseInt(strings[2], 0);
+                int s = worldBorder.getWarningDistance();
+                worldBorder.setWarningDistance(r);
+                sendSuccess(commandSource, this, "commands.worldborder.warning.distance.success", r, s);
             }
         } else {
             if (!strings[0].equals("get")) {
                 throw new IncorrectUsageException("commands.worldborder.usage");
             }
 
-            double s = worldBorder.getLerpSize();
-            commandSource.addResult(CommandResults.Type.QUERY_RESULT, MathHelper.floor(s + 0.5));
-            commandSource.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", s)));
+            double t = worldBorder.getLerpSize();
+            commandSource.addResult(CommandResults.Type.QUERY_RESULT, MathHelper.floor(t + 0.5));
+            commandSource.sendMessage(new TranslatableText("commands.worldborder.get.success", String.format("%.0f", t)));
         }
     }
 

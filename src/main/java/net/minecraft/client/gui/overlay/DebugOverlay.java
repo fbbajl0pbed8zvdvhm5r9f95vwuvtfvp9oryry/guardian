@@ -29,7 +29,6 @@ import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.world.gen.WorldGeneratorType;
 import org.lwjgl.opengl.Display;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class DebugOverlay extends GuiElement {
@@ -102,7 +101,7 @@ public class DebugOverlay extends GuiElement {
         BlockPos blockPos = new BlockPos(this.minecraft.getCamera().x, this.minecraft.getCamera().getShape().minY, this.minecraft.getCamera().z);
         if (this.showReducedInfo()) {
             return Lists.newArrayList(
-                "Minecraft 15w50a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+                "Minecraft 15w51a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
                 this.minecraft.fpsDebugInfo,
                 this.minecraft.worldRenderer.getChunkDebugInfo(),
                 this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -131,7 +130,7 @@ public class DebugOverlay extends GuiElement {
         }
 
         List<String> list = Lists.newArrayList(
-            "Minecraft 15w50a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
+            "Minecraft 15w51a (" + this.minecraft.getGameVersion() + "/" + ClientBrandRetriever.getClientModName() + ")",
             this.minecraft.fpsDebugInfo,
             this.minecraft.worldRenderer.getChunkDebugInfo(),
             this.minecraft.worldRenderer.getEntityDebugInfo(),
@@ -213,9 +212,9 @@ public class DebugOverlay extends GuiElement {
             "",
             String.format("CPU: %s", GLX.getCpuInfo()),
             "",
-            String.format("Display: %dx%d (%s)", Display.getWidth(), Display.getHeight(), GL11.glGetString(7936)),
-            GL11.glGetString(7937),
-            GL11.glGetString(7938)
+            String.format("Display: %dx%d (%s)", Display.getWidth(), Display.getHeight(), GlStateManager.getString(7936)),
+            GlStateManager.getString(7937),
+            GlStateManager.getString(7938)
         );
         if (this.showReducedInfo()) {
             return list;

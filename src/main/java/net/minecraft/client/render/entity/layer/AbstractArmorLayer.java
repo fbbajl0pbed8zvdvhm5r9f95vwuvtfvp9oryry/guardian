@@ -104,7 +104,7 @@ public abstract class AbstractArmorLayer<T extends Model> implements EntityRende
 
         for (int o = 0; o < 2; o++) {
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(768, 1);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
             float p = 0.76F;
             GlStateManager.color4f(0.5F * p, 0.25F * p, 0.8F * p, 1.0F);
             GlStateManager.matrixMode(5890);

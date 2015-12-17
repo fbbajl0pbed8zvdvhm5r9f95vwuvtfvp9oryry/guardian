@@ -14,7 +14,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.glu.GLU;
 
 @Environment(EnvType.CLIENT)
@@ -33,7 +32,7 @@ public class Camera {
     public static void setup(PlayerEntity playerEntity, boolean bl) {
         GlStateManager.getFloat(2982, glFloatBuffer1);
         GlStateManager.getFloat(2983, glFloatBuffer2);
-        GL11.glGetInteger(2978, glIntBuffer);
+        GlStateManager.getInteger(2978, glIntBuffer);
         float f = (glIntBuffer.get(0) + glIntBuffer.get(2)) / 2;
         float g = (glIntBuffer.get(1) + glIntBuffer.get(3)) / 2;
         GLU.gluUnProject(f, g, 0.0F, glFloatBuffer1, glFloatBuffer2, glIntBuffer, POSITION_BUFFER);

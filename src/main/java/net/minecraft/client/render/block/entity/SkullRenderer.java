@@ -128,7 +128,15 @@ public class SkullRenderer extends BlockEntityRenderer<SkullBlockEntity> {
         GlStateManager.enableRescaleNormal();
         GlStateManager.scalef(-1.0F, -1.0F, 1.0F);
         GlStateManager.enableAlphaTest();
+        if (j == 3) {
+            GlStateManager.setProfile(GlStateManager.Profile.PLAYER_SKIN);
+        }
+
         model.render(null, l, 0.0F, 0.0F, i, 0.0F, m);
+        if (j == 3) {
+            GlStateManager.unsetProfile(GlStateManager.Profile.PLAYER_SKIN);
+        }
+
         GlStateManager.popMatrix();
         if (k >= 0) {
             GlStateManager.matrixMode(5890);

@@ -90,7 +90,9 @@ public class MapRenderer {
             float f = 0.0F;
             MapRenderer.this.textureManager.bind(this.currentTexture);
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(1, 771, 0, 1);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA, GlStateManager.SourceFactor.ZERO, GlStateManager.DestFactor.ONE
+            );
             GlStateManager.disableAlphaTest();
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
             bufferBuilder.vertex(i + 0 + f, j + 128 - f, -0.01F).texture(0.0, 1.0).nextVertex();

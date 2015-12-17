@@ -49,7 +49,7 @@ public class GLX {
     public static int GL_FRAMEBUFFER_INCOMPLETE_MISSING_ATTACHMENT;
     public static int GL_FRAMEBUFFER_INCOMPLETE_DRAW_BUFFER;
     public static int GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER;
-    private static int fboMode;
+    private static GLX.FboMode fboMode;
     public static boolean useFramebufferObjects;
     private static boolean hasShaders;
     private static boolean useShaderArb;
@@ -161,7 +161,7 @@ public class GLX {
             glCapsInfo = glCapsInfo + "Using framebuffer objects because ";
             if (contextCapabilities.OpenGL30) {
                 glCapsInfo = glCapsInfo + "OpenGL 3.0 is supported and separate blending is supported.\n";
-                fboMode = 0;
+                fboMode = GLX.FboMode.BASE;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -173,7 +173,7 @@ public class GLX {
                 GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER = 36060;
             } else if (contextCapabilities.GL_ARB_framebuffer_object) {
                 glCapsInfo = glCapsInfo + "ARB_framebuffer_object is supported and separate blending is supported.\n";
-                fboMode = 1;
+                fboMode = GLX.FboMode.ARB;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -185,7 +185,7 @@ public class GLX {
                 GL_FRAMEBUFFER_INCOMPLETE_READ_BUFFER = 36060;
             } else if (contextCapabilities.GL_EXT_framebuffer_object) {
                 glCapsInfo = glCapsInfo + "EXT_framebuffer_object is supported.\n";
-                fboMode = 2;
+                fboMode = GLX.FboMode.EXT;
                 GL_FRAMEBUFFER = 36160;
                 GL_RENDERBUFFER = 36161;
                 GL_COLOR_ATTACHMENT0 = 36064;
@@ -493,13 +493,13 @@ public class GLX {
     public static void bindFramebuffer(int i, int j) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glBindFramebuffer(i, j);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glBindFramebuffer(i, j);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glBindFramebufferEXT(i, j);
             }
         }
@@ -508,13 +508,13 @@ public class GLX {
     public static void bindRenderbuffer(int i, int j) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glBindRenderbuffer(i, j);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glBindRenderbuffer(i, j);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glBindRenderbufferEXT(i, j);
             }
         }
@@ -523,13 +523,13 @@ public class GLX {
     public static void deleteRenderbuffers(int i) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glDeleteRenderbuffers(i);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glDeleteRenderbuffers(i);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glDeleteRenderbuffersEXT(i);
             }
         }
@@ -538,13 +538,13 @@ public class GLX {
     public static void deleteFramebuffers(int i) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glDeleteFramebuffers(i);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glDeleteFramebuffers(i);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glDeleteFramebuffersEXT(i);
             }
         }
@@ -556,11 +556,11 @@ public class GLX {
         }
 
         switch (fboMode) {
-            case 0:
+            case BASE:
                 return GL30.glGenFramebuffers();
-            case 1:
+            case ARB:
                 return ARBFramebufferObject.glGenFramebuffers();
-            case 2:
+            case EXT:
                 return EXTFramebufferObject.glGenFramebuffersEXT();
             default:
                 return -1;
@@ -573,11 +573,11 @@ public class GLX {
         }
 
         switch (fboMode) {
-            case 0:
+            case BASE:
                 return GL30.glGenRenderbuffers();
-            case 1:
+            case ARB:
                 return ARBFramebufferObject.glGenRenderbuffers();
-            case 2:
+            case EXT:
                 return EXTFramebufferObject.glGenRenderbuffersEXT();
             default:
                 return -1;
@@ -587,13 +587,13 @@ public class GLX {
     public static void renderbufferStorage(int i, int j, int k, int l) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glRenderbufferStorage(i, j, k, l);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glRenderbufferStorage(i, j, k, l);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glRenderbufferStorageEXT(i, j, k, l);
             }
         }
@@ -602,13 +602,13 @@ public class GLX {
     public static void framebufferRenderbuffer(int i, int j, int k, int l) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glFramebufferRenderbuffer(i, j, k, l);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glFramebufferRenderbuffer(i, j, k, l);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glFramebufferRenderbufferEXT(i, j, k, l);
             }
         }
@@ -620,11 +620,11 @@ public class GLX {
         }
 
         switch (fboMode) {
-            case 0:
+            case BASE:
                 return GL30.glCheckFramebufferStatus(i);
-            case 1:
+            case ARB:
                 return ARBFramebufferObject.glCheckFramebufferStatus(i);
-            case 2:
+            case EXT:
                 return EXTFramebufferObject.glCheckFramebufferStatusEXT(i);
             default:
                 return -1;
@@ -634,13 +634,13 @@ public class GLX {
     public static void framebufferTexture2D(int i, int j, int k, int l, int m) {
         if (useFramebufferObjects) {
             switch (fboMode) {
-                case 0:
+                case BASE:
                     GL30.glFramebufferTexture2D(i, j, k, l, m);
                     break;
-                case 1:
+                case ARB:
                     ARBFramebufferObject.glFramebufferTexture2D(i, j, k, l, m);
                     break;
-                case 2:
+                case EXT:
                     EXTFramebufferObject.glFramebufferTexture2DEXT(i, j, k, l, m);
             }
         }
@@ -745,6 +745,13 @@ public class GLX {
             LOGGER.info("Opening via system class!");
             Sys.openURL("file://" + string);
         }
+    }
+
+    @Environment(EnvType.CLIENT)
+    enum FboMode {
+        BASE,
+        ARB,
+        EXT;
     }
 }
 

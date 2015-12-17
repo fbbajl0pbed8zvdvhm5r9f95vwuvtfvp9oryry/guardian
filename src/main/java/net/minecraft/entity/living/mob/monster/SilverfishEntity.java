@@ -122,7 +122,7 @@ public class SilverfishEntity extends MonsterEntity {
     @Override
     public boolean canSpawn() {
         if (super.canSpawn()) {
-            PlayerEntity playerEntity = this.world.getNearestPlayer(this, 5.0);
+            PlayerEntity playerEntity = this.world.getNearestNonCreativePlayer(this, 5.0);
             return playerEntity == null;
         } else {
             return false;

@@ -24,7 +24,6 @@ import net.minecraft.text.Formatting;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class LivingEntityRenderer<T extends LivingEntity> extends EntityRenderer<T> {
@@ -128,7 +127,24 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
             this.model.setupAnimation(q, p, n, k, m, 0.0625F, livingEntity);
             if (this.solidRender) {
                 boolean bl = this.setupSolidState(livingEntity);
+                int r = 16777215;
+                Team team = (Team)livingEntity.getTeam();
+                if (team != null) {
+                    String string = TextRenderer.isolateFormatting(team.getPrefix());
+                    if (string.length() >= 2) {
+                        r = this.getTextRenderer().getColor(string.charAt(1));
+                    }
+                }
+
+                GlStateManager.enableColorMaterial();
+                GlStateManager.setupSolidRenderingTextureCombine(r);
                 this.renderModel(livingEntity, q, p, n, k, m, 0.0625F);
+                if (!(livingEntity instanceof PlayerEntity) || !((PlayerEntity)livingEntity).isSpectator()) {
+                    this.renderLayers(livingEntity, q, p, h, n, k, m, 0.0625F);
+                }
+
+                GlStateManager.tearDownSolidRenderingTextureCombine();
+                GlStateManager.disableColorMaterial();
                 if (bl) {
                     this.tearDownSolidState();
                 }
@@ -161,22 +177,7 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     }
 
     protected boolean setupSolidState(T livingEntity) {
-        int i = 16777215;
-        Team team = (Team)livingEntity.getTeam();
-        if (team != null) {
-            String string = TextRenderer.isolateFormatting(team.getPrefix());
-            if (string.length() >= 2) {
-                i = this.getTextRenderer().getColor(string.charAt(1));
-            }
-        }
-
-        float f = (i >> 16 & 0xFF) / 255.0F;
-        float g = (i >> 8 & 0xFF) / 255.0F;
-        float h = (i & 0xFF) / 255.0F;
         GlStateManager.disableLighting();
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GlStateManager.color4f(f, g, h, 1.0F);
-        GlStateManager.disableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GlStateManager.disableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
@@ -185,8 +186,6 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
     protected void tearDownSolidState() {
         GlStateManager.enableLighting();
-        GlStateManager.activeTexture(GLX.GL_TEXTURE0);
-        GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GlStateManager.enableTexture();
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
@@ -230,28 +229,28 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
 
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableTexture();
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
         GlStateManager.enableTexture();
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, GLX.GL_INTERPOLATE);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_CONSTANT);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE2_RGB, GLX.GL_CONSTANT);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND2_RGB, 770);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, GLX.GL_INTERPOLATE);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_CONSTANT);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE2_RGB, GLX.GL_CONSTANT);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND2_RGB, 770);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
         ((Buffer)this.tintBuffer).position(0);
         if (bl3) {
             this.tintBuffer.put(1.0F);
@@ -270,19 +269,19 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
         }
 
         ((Buffer)this.tintBuffer).flip();
-        GL11.glTexEnv(8960, 8705, this.tintBuffer);
+        GlStateManager.texEnv(8960, 8705, this.tintBuffer);
         GlStateManager.activeTexture(GLX.GL_TEXTURE2);
         GlStateManager.enableTexture();
         GlStateManager.bindTexture(WHITE_TEXTURE.getGlId());
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_TEXTURE1);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 7681);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_TEXTURE1);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 7681);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         return true;
     }
@@ -290,40 +289,40 @@ public abstract class LivingEntityRenderer<T extends LivingEntity> extends Entit
     protected void tearDownOverlayColor() {
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
         GlStateManager.enableTexture();
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_ALPHA, GLX.GL_PRIMARY_COLOR);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_ALPHA, 770);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PRIMARY_COLOR);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, GLX.GL_TEXTURE0);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_ALPHA, GLX.GL_PRIMARY_COLOR);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_ALPHA, 770);
         GlStateManager.activeTexture(GLX.GL_TEXTURE1);
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, 5890);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, 5890);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
         GlStateManager.activeTexture(GLX.GL_TEXTURE2);
         GlStateManager.disableTexture();
         GlStateManager.bindTexture(0);
-        GL11.glTexEnvi(8960, 8704, GLX.GL_COMBINE);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_RGB, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND1_RGB, 768);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_RGB, 5890);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
-        GL11.glTexEnvi(8960, GLX.GL_COMBINE_ALPHA, 8448);
-        GL11.glTexEnvi(8960, GLX.GL_OPERAND0_ALPHA, 770);
-        GL11.glTexEnvi(8960, GLX.GL_SOURCE0_ALPHA, 5890);
+        GlStateManager.texEnv(8960, 8704, GLX.GL_COMBINE);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_RGB, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND1_RGB, 768);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_RGB, 5890);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE1_RGB, GLX.GL_PREVIOUS);
+        GlStateManager.texEnv(8960, GLX.GL_COMBINE_ALPHA, 8448);
+        GlStateManager.texEnv(8960, GLX.GL_OPERAND0_ALPHA, 770);
+        GlStateManager.texEnv(8960, GLX.GL_SOURCE0_ALPHA, 5890);
         GlStateManager.activeTexture(GLX.GL_TEXTURE0);
     }
 

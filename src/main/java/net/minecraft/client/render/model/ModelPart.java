@@ -8,7 +8,6 @@ import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.client.render.platform.MemoryTracker;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.Tesselator;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ModelPart {
@@ -204,14 +203,14 @@ public class ModelPart {
 
     private void compile(float f) {
         this.glList = MemoryTracker.getLists(1);
-        GL11.glNewList(this.glList, 4864);
+        GlStateManager.newList(this.glList, 4864);
         BufferBuilder bufferBuilder = Tesselator.getInstance().getBuffer();
 
         for (int i = 0; i < this.boxes.size(); i++) {
             this.boxes.get(i).compile(bufferBuilder, f);
         }
 
-        GL11.glEndList();
+        GlStateManager.endList();
         this.compiled = true;
     }
 

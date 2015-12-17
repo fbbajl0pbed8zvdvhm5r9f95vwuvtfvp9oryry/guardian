@@ -76,6 +76,7 @@ public class IceBlock extends TransparentBlock {
         } else {
             this.dropItems(world, blockPos, world.getBlockState(blockPos), 0);
             world.setBlockState(blockPos, Blocks.WATER.defaultState());
+            world.neighborChanged(blockPos, Blocks.WATER);
         }
     }
 

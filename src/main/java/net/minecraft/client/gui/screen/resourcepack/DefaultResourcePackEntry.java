@@ -15,5 +15,10 @@ public class DefaultResourcePackEntry extends ServerResourcePackEntry {
     protected String getName() {
         return "Default";
     }
+
+    @Override
+    public boolean m_1667313() {
+        return false;
+    }
 }
 

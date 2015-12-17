@@ -25,6 +25,8 @@ public abstract class PathNavigation {
     private long lastTimeoutCheck = 0L;
     private double timeoutLimit;
     private int f_4612436 = 0;
+    private float maxDistanceToWaypoint = 0.5F;
+    protected NodeEvaluator nodeEvaluator;
     private BlockPos target;
     private final PathFinder pathFinder;
 
@@ -173,9 +175,10 @@ public abstract class PathNavigation {
             }
         }
 
-        float f = this.mob.width > 0.75 ? 0.125F : 0.5F - this.mob.width / 2.0F;
+        this.maxDistanceToWaypoint = this.mob.width > 0.75F ? this.mob.width / 2.0F : 0.75F - this.mob.width / 2.0F;
         Vec3d vec3d2 = this.path.getCurrentPos();
-        if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < f && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < f) {
+        if (MathHelper.abs((float)(this.mob.x - (vec3d2.x + 0.5))) < this.maxDistanceToWaypoint
+            && MathHelper.abs((float)(this.mob.z - (vec3d2.z + 0.5))) < this.maxDistanceToWaypoint) {
             this.path.setCurrentIndex(this.path.getCurrentIndex() + 1);
         }
 
@@ -247,6 +250,10 @@ public abstract class PathNavigation {
 
     public boolean isStableDestination(BlockPos blockPos) {
         return this.world.getBlockState(blockPos.down()).isOpaque();
+    }
+
+    public NodeEvaluator m_2988518() {
+        return this.nodeEvaluator;
     }
 }
 

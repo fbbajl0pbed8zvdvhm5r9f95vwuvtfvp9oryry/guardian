@@ -27,7 +27,7 @@ public class EnderDragonDeathLayer implements EntityRenderLayer<EnderDragonEntit
             GlStateManager.disableTexture();
             GlStateManager.shadeModel(7425);
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(770, 1);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             GlStateManager.disableAlphaTest();
             GlStateManager.enableCull();
             GlStateManager.depthMask(false);
