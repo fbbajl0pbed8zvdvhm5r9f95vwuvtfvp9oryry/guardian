@@ -21,7 +21,6 @@ import net.minecraft.text.TranslatableText;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.lwjgl.BufferUtils;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class Screenshot {
@@ -69,14 +68,14 @@ public class Screenshot {
             pixelBuffer = new int[k];
         }
 
-        GL11.glPixelStorei(3333, 1);
-        GL11.glPixelStorei(3317, 1);
+        GlStateManager.pixelStore(3333, 1);
+        GlStateManager.pixelStore(3317, 1);
         ((Buffer)pixels).clear();
         if (GLX.useFbo()) {
             GlStateManager.bindTexture(renderTarget.colorTextureId);
-            GL11.glGetTexImage(3553, 0, 32993, 33639, pixels);
+            GlStateManager.getTexImage(3553, 0, 32993, 33639, pixels);
         } else {
-            GL11.glReadPixels(0, 0, i, j, 32993, 33639, pixels);
+            GlStateManager.readPixels(0, 0, i, j, 32993, 33639, pixels);
         }
 
         pixels.get(pixelBuffer);

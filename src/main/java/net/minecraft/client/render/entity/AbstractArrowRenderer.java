@@ -8,7 +8,6 @@ import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
 import net.minecraft.entity.projectile.AbstractArrowEntity;
 import net.minecraft.util.math.MathHelper;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> extends EntityRenderer<T> {
@@ -46,14 +45,14 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
         GlStateManager.rotatef(45.0F, 1.0F, 0.0F, 0.0F);
         GlStateManager.scalef(r, r, r);
         GlStateManager.translatef(-4.0F, 0.0F, 0.0F);
-        GL11.glNormal3f(r, 0.0F, 0.0F);
+        GlStateManager.normal3f(r, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(-7.0, -2.0, -2.0).texture(n, p).nextVertex();
         bufferBuilder.vertex(-7.0, -2.0, 2.0).texture(o, p).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(o, q).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(n, q).nextVertex();
         tesselator.end();
-        GL11.glNormal3f(-r, 0.0F, 0.0F);
+        GlStateManager.normal3f(-r, 0.0F, 0.0F);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
         bufferBuilder.vertex(-7.0, 2.0, -2.0).texture(n, p).nextVertex();
         bufferBuilder.vertex(-7.0, 2.0, 2.0).texture(o, p).nextVertex();
@@ -63,7 +62,7 @@ public abstract class AbstractArrowRenderer<T extends AbstractArrowEntity> exten
 
         for (int u = 0; u < 4; u++) {
             GlStateManager.rotatef(90.0F, 1.0F, 0.0F, 0.0F);
-            GL11.glNormal3f(0.0F, 0.0F, r);
+            GlStateManager.normal3f(0.0F, 0.0F, r);
             bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX);
             bufferBuilder.vertex(-8.0, -2.0, 0.0).texture(j, l).nextVertex();
             bufferBuilder.vertex(8.0, -2.0, 0.0).texture(k, l).nextVertex();

@@ -17,7 +17,6 @@ import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextureUtil {
@@ -156,7 +155,7 @@ public class TextureUtil {
             int q = Math.min(n, k - p);
             int r = j * q;
             putInBufferAt(is, o, r);
-            GL11.glTexSubImage2D(3553, i, l, m + p, j, q, 32993, 33639, BUFFER);
+            GlStateManager.texSubImage2D(3553, i, l, m + p, j, q, 32993, 33639, BUFFER);
             o += j * q;
         }
     }
@@ -174,14 +173,14 @@ public class TextureUtil {
         deleteTextures(i);
         bind(i);
         if (j >= 0) {
-            GL11.glTexParameteri(3553, 33085, j);
-            GL11.glTexParameterf(3553, 33082, 0.0F);
-            GL11.glTexParameterf(3553, 33083, j);
-            GL11.glTexParameterf(3553, 34049, 0.0F);
+            GlStateManager.texParameter(3553, 33085, j);
+            GlStateManager.texParameter(3553, 33082, 0);
+            GlStateManager.texParameter(3553, 33083, j);
+            GlStateManager.texParameter(3553, 34049, 0.0F);
         }
 
         for (int m = 0; m <= j; m++) {
-            GL11.glTexImage2D(3553, m, 6408, k >> m, l >> m, 0, 32993, 33639, (IntBuffer)null);
+            GlStateManager.texImage2D(3553, m, 6408, k >> m, l >> m, 0, 32993, 33639, null);
         }
     }
 
@@ -205,17 +204,17 @@ public class TextureUtil {
             int q = k * p;
             bufferedImage.getRGB(0, o, k, p, is, 0, k);
             putInBuffer(is, q);
-            GL11.glTexSubImage2D(3553, 0, i, j + o, k, p, 32993, 33639, BUFFER);
+            GlStateManager.texSubImage2D(3553, 0, i, j + o, k, p, 32993, 33639, BUFFER);
         }
     }
 
     private static void setTextureClamp(boolean bl) {
         if (bl) {
-            GL11.glTexParameteri(3553, 10242, 10496);
-            GL11.glTexParameteri(3553, 10243, 10496);
+            GlStateManager.texParameter(3553, 10242, 10496);
+            GlStateManager.texParameter(3553, 10243, 10496);
         } else {
-            GL11.glTexParameteri(3553, 10242, 10497);
-            GL11.glTexParameteri(3553, 10243, 10497);
+            GlStateManager.texParameter(3553, 10242, 10497);
+            GlStateManager.texParameter(3553, 10243, 10497);
         }
     }
 
@@ -225,11 +224,11 @@ public class TextureUtil {
 
     private static void setTextureFilter(boolean bl, boolean bl2) {
         if (bl) {
-            GL11.glTexParameteri(3553, 10241, bl2 ? 9987 : 9729);
-            GL11.glTexParameteri(3553, 10240, 9729);
+            GlStateManager.texParameter(3553, 10241, bl2 ? 9987 : 9729);
+            GlStateManager.texParameter(3553, 10240, 9729);
         } else {
-            GL11.glTexParameteri(3553, 10241, bl2 ? 9986 : 9728);
-            GL11.glTexParameteri(3553, 10240, 9728);
+            GlStateManager.texParameter(3553, 10241, bl2 ? 9986 : 9728);
+            GlStateManager.texParameter(3553, 10240, 9728);
         }
     }
 

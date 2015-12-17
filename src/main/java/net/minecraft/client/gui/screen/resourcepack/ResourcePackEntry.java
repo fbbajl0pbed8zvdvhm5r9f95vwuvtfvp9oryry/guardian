@@ -139,7 +139,7 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
         if (this.canMove() && m <= 32) {
             if (this.canMoveRight()) {
                 this.parent.setChanged();
-                final int o = this.parent.getAppliedPacks().get(0) instanceof ServerResourcePackEntry ? 1 : 0;
+                final int o = this.parent.getAppliedPacks().get(0).m_42427629() ? 1 : 0;
                 int p = this.getFormat();
                 if (p != 2) {
                     String string = I18n.translate("resourcePack.incompatible.confirm.title");
@@ -198,6 +198,10 @@ public abstract class ResourcePackEntry implements EntryListWidget.Entry {
 
     @Override
     public void mouseReleased(int i, int j, int k, int l, int m, int n) {
+    }
+
+    public boolean m_42427629() {
+        return false;
     }
 }
 

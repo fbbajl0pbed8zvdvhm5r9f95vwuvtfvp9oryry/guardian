@@ -41,7 +41,7 @@ public class PrimedTntRenderer extends EntityRenderer<PrimedTntEntity> {
             GlStateManager.disableTexture();
             GlStateManager.disableLighting();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(770, 772);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.DST_ALPHA);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, k);
             GlStateManager.polygonOffset(-3.0F, -3.0F);
             GlStateManager.enablePolygonOffset();

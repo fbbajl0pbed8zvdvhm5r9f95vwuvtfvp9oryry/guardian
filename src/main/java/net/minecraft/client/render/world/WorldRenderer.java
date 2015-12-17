@@ -88,7 +88,6 @@ import net.minecraft.world.border.WorldBorder;
 import net.minecraft.world.chunk.WorldChunk;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.util.vector.Vector3f;
 import org.lwjgl.util.vector.Vector4f;
 
@@ -157,8 +156,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         this.entityRenderDispatcher = minecraft.getEntityRenderDispatcher();
         this.textureManager = minecraft.getTextureManager();
         this.textureManager.bind(WORLD_BORDER_LOCATION);
-        GL11.glTexParameteri(3553, 10242, 10497);
-        GL11.glTexParameteri(3553, 10243, 10497);
+        GlStateManager.texParameter(3553, 10242, 10497);
+        GlStateManager.texParameter(3553, 10243, 10497);
         GlStateManager.bindTexture(0);
         this.reloadMiningProgressTextures();
         this.useVbo = GLX.useVbo();
@@ -222,7 +221,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     public void renderEntityOutlines() {
         if (this.shouldRenderEntityOutlines()) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 0, 1);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ZERO,
+                GlStateManager.DestFactor.ONE
+            );
             this.entityOutlineRenderTarget.draw(this.minecraft.width, this.minecraft.height, false);
             GlStateManager.disableBlend();
         }
@@ -252,10 +256,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.darkSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.darkSkyGlList = MemoryTracker.getLists(1);
-            GL11.glNewList(this.darkSkyGlList, 4864);
+            GlStateManager.newList(this.darkSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, -16.0F, true);
             tesselator.end();
-            GL11.glEndList();
+            GlStateManager.endList();
         }
     }
 
@@ -279,10 +283,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             this.lightSkyBuffer.upload(bufferBuilder.getBuffer());
         } else {
             this.lightSkyGlList = MemoryTracker.getLists(1);
-            GL11.glNewList(this.lightSkyGlList, 4864);
+            GlStateManager.newList(this.lightSkyGlList, 4864);
             this.renderSkyHemisphere(bufferBuilder, 16.0F, false);
             tesselator.end();
-            GL11.glEndList();
+            GlStateManager.endList();
         }
     }
 
@@ -329,10 +333,10 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         } else {
             this.starsGlList = MemoryTracker.getLists(1);
             GlStateManager.pushMatrix();
-            GL11.glNewList(this.starsGlList, 4864);
+            GlStateManager.newList(this.starsGlList, 4864);
             this.renderStars(bufferBuilder);
             tesselator.end();
-            GL11.glEndList();
+            GlStateManager.endList();
             GlStateManager.popMatrix();
         }
     }
@@ -553,7 +557,6 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     this.entityOutline.process(f);
                     GlStateManager.enableLighting();
                     GlStateManager.depthMask(true);
-                    this.minecraft.getRenderTarget().bindWrite(false);
                     GlStateManager.enableFog();
                     GlStateManager.enableBlend();
                     GlStateManager.enableColorMaterial();
@@ -561,6 +564,8 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                     GlStateManager.enableDepthTest();
                     GlStateManager.enableAlphaTest();
                 }
+
+                this.minecraft.getRenderTarget().bindWrite(false);
             }
 
             this.world.profiler.swap("blockentities");
@@ -930,13 +935,13 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     private void renderLastChunks(BlockLayer blockLayer) {
         this.minecraft.gameRenderer.enableLightMap();
         if (GLX.useVbo()) {
-            GL11.glEnableClientState(32884);
+            GlStateManager.enableClientState(32884);
             GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            GL11.glEnableClientState(32888);
+            GlStateManager.enableClientState(32888);
             GLX.clientActiveTexture(GLX.GL_TEXTURE1);
-            GL11.glEnableClientState(32888);
+            GlStateManager.enableClientState(32888);
             GLX.clientActiveTexture(GLX.GL_TEXTURE0);
-            GL11.glEnableClientState(32886);
+            GlStateManager.enableClientState(32886);
         }
 
         this.chunkList.render(blockLayer);
@@ -946,15 +951,15 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 int i = vertexFormatElement.getIndex();
                 switch (usage) {
                     case POSITION:
-                        GL11.glDisableClientState(32884);
+                        GlStateManager.disableClientState(32884);
                         break;
                     case UV:
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0 + i);
-                        GL11.glDisableClientState(32888);
+                        GlStateManager.disableClientState(32888);
                         GLX.clientActiveTexture(GLX.GL_TEXTURE0);
                         break;
                     case COLOR:
-                        GL11.glDisableClientState(32886);
+                        GlStateManager.disableClientState(32886);
                         GlStateManager.clearColor();
                 }
             }
@@ -997,7 +1002,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         GlStateManager.disableFog();
         GlStateManager.disableAlphaTest();
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         Lighting.turnOff();
         GlStateManager.depthMask(false);
         this.textureManager.bind(END_SKY_LOCATION);
@@ -1066,11 +1076,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.color3f(g, h, j);
             if (this.useVbo) {
                 this.lightSkyBuffer.bind();
-                GL11.glEnableClientState(32884);
-                GL11.glVertexPointer(3, 5126, 12, 0L);
+                GlStateManager.enableClientState(32884);
+                GlStateManager.vertexPointer(3, 5126, 12, 0);
                 this.lightSkyBuffer.draw(7);
                 this.lightSkyBuffer.unbind();
-                GL11.glDisableClientState(32884);
+                GlStateManager.disableClientState(32884);
             } else {
                 GlStateManager.callList(this.lightSkyGlList);
             }
@@ -1078,7 +1088,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             GlStateManager.disableFog();
             GlStateManager.disableAlphaTest();
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             Lighting.turnOff();
             float[] fs = this.world.dimension.getSunriseColor(this.world.getTimeOfDay(f), f);
             if (fs != null) {
@@ -1117,7 +1132,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             }
 
             GlStateManager.enableTexture();
-            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.pushMatrix();
             float y = 1.0F - this.world.getRain(f);
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, y);
@@ -1152,11 +1169,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 GlStateManager.color4f(hb, hb, hb, hb);
                 if (this.useVbo) {
                     this.starsBuffer.bind();
-                    GL11.glEnableClientState(32884);
-                    GL11.glVertexPointer(3, 5126, 12, 0L);
+                    GlStateManager.enableClientState(32884);
+                    GlStateManager.vertexPointer(3, 5126, 12, 0);
                     this.starsBuffer.draw(7);
                     this.starsBuffer.unbind();
-                    GL11.glDisableClientState(32884);
+                    GlStateManager.disableClientState(32884);
                 } else {
                     GlStateManager.callList(this.starsGlList);
                 }
@@ -1175,11 +1192,11 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 GlStateManager.translatef(0.0F, 12.0F, 0.0F);
                 if (this.useVbo) {
                     this.darkSkyBuffer.bind();
-                    GL11.glEnableClientState(32884);
-                    GL11.glVertexPointer(3, 5126, 12, 0L);
+                    GlStateManager.enableClientState(32884);
+                    GlStateManager.vertexPointer(3, 5126, 12, 0);
                     this.darkSkyBuffer.draw(7);
                     this.darkSkyBuffer.unbind();
-                    GL11.glDisableClientState(32884);
+                    GlStateManager.disableClientState(32884);
                 } else {
                     GlStateManager.callList(this.darkSkyGlList);
                 }
@@ -1242,7 +1259,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
                 BufferBuilder bufferBuilder = tesselator.getBuffer();
                 this.textureManager.bind(CLOUDS_LOCATION);
                 GlStateManager.enableBlend();
-                GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+                GlStateManager.blendFuncSeparate(
+                    GlStateManager.SourceFactor.SRC_ALPHA,
+                    GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                    GlStateManager.SourceFactor.ONE,
+                    GlStateManager.DestFactor.ZERO
+                );
                 Vec3d vec3d = this.world.getCloudColor(f);
                 float h = (float)vec3d.x;
                 float l = (float)vec3d.y;
@@ -1320,7 +1342,12 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
         k -= n * 2048;
         this.textureManager.bind(CLOUDS_LOCATION);
         GlStateManager.enableBlend();
-        GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.SRC_ALPHA,
+            GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+            GlStateManager.SourceFactor.ONE,
+            GlStateManager.DestFactor.ZERO
+        );
         Vec3d vec3d = this.world.getCloudColor(f);
         float o = (float)vec3d.x;
         float p = (float)vec3d.y;
@@ -1575,7 +1602,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
             double h = entity.prevY + (entity.y - entity.prevY) * f;
             double i = entity.prevZ + (entity.z - entity.prevZ) * f;
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 1, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+            );
             this.textureManager.bind(WORLD_BORDER_LOCATION);
             GlStateManager.depthMask(false);
             GlStateManager.pushMatrix();
@@ -1669,7 +1698,9 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     }
 
     private void setupMiningProgressState() {
-        GlStateManager.blendFuncSeparate(774, 768, 1, 0);
+        GlStateManager.blendFuncSeparate(
+            GlStateManager.SourceFactor.DST_COLOR, GlStateManager.DestFactor.SRC_COLOR, GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO
+        );
         GlStateManager.enableBlend();
         GlStateManager.color4f(1.0F, 1.0F, 1.0F, 0.5F);
         GlStateManager.polygonOffset(-3.0F, -3.0F);
@@ -1731,9 +1762,14 @@ public class WorldRenderer implements WorldEventListener, ResourceReloadListener
     public void renderBlockOutline(PlayerEntity playerEntity, HitResult hitResult, int i, float f) {
         if (i == 0 && hitResult.type == HitResult.Type.BLOCK) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             GlStateManager.color4f(0.0F, 0.0F, 0.0F, 0.4F);
-            GL11.glLineWidth(2.0F);
+            GlStateManager.lineWidth(2.0F);
             GlStateManager.disableTexture();
             GlStateManager.depthMask(false);
             BlockPos blockPos = hitResult.getPos();

@@ -82,6 +82,8 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stat;
 import net.minecraft.stat.Stats;
 import net.minecraft.stat.achievement.Achievements;
+import net.minecraft.text.Formatting;
+import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.text.TranslatableText;
 import net.minecraft.util.AchievementProgress;
@@ -91,6 +93,7 @@ import net.minecraft.util.crash.CrashReportCategory;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Lootable;
 import net.minecraft.world.WorldSettings;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.village.trade.TradeOffers;
@@ -136,7 +139,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
         this.interactionManager = serverPlayerInteractionManager;
         BlockPos blockPos = serverWorld.getSpawnPoint();
         if (!serverWorld.dimension.hasNoSky() && serverWorld.getData().getDefaultGamemode() != WorldSettings.GameMode.ADVENTURE) {
-            int i = Math.max(5, minecraftServer.getSpawnProtectionRadius() - 6);
+            int i = Math.max(0, minecraftServer.getSpawnRadius(serverWorld));
             int j = MathHelper.floor(serverWorld.getWorldBorder().getDistanceFrom(blockPos.getX(), blockPos.getZ()));
             if (j < i) {
                 i = j;
@@ -146,7 +149,7 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
                 i = 1;
             }
 
-            blockPos = serverWorld.getSurfaceHeight(blockPos.add(this.random.nextInt(i * 2) - i, 0, this.random.nextInt(i * 2) - i));
+            blockPos = serverWorld.getSurfaceHeight(blockPos.add(this.random.nextInt(i * 2 + 1) - i, 0, this.random.nextInt(i * 2 + 1) - i));
         }
 
         this.server = minecraftServer;
@@ -593,42 +596,51 @@ public class ServerPlayerEntity extends PlayerEntity implements InventoryMenuLis
 
     @Override
     public void openMenu(MenuProvider menuProvider) {
-        this.incrementSyncId();
-        this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
-        this.menu = menuProvider.createMenu(this.inventory, this);
-        this.menu.networkId = this.menuId;
-        this.menu.addListener(this);
+        if (menuProvider instanceof Lootable && ((Lootable)menuProvider).getLootTableId() != null && this.isSpectator()) {
+            this.sendMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)));
+        } else {
+            this.incrementSyncId();
+            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, menuProvider.getMenuType(), menuProvider.getDisplayName()));
+            this.menu = menuProvider.createMenu(this.inventory, this);
+            this.menu.networkId = this.menuId;
+            this.menu.addListener(this);
+        }
     }
 
     @Override
     public void openChestMenu(Inventory inventory) {
-        if (this.menu != this.playerMenu) {
-            this.closeMenu();
-        }
-
-        if (inventory instanceof LockableMenuProvider) {
-            LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
-            if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
-                this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
-                this.networkHandler.sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, this.x, this.y, this.z, 1.0F, 1.0F));
-                return;
-            }
-        }
-
-        this.incrementSyncId();
-        if (inventory instanceof MenuProvider) {
-            this.networkHandler
-                .sendPacket(
-                    new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)inventory).getMenuType(), inventory.getDisplayName(), inventory.getSize())
-                );
-            this.menu = ((MenuProvider)inventory).createMenu(this.inventory, this);
+        if (inventory instanceof Lootable && ((Lootable)inventory).getLootTableId() != null && this.isSpectator()) {
+            this.sendMessage(new TranslatableText("container.spectatorCantOpen").setStyle(new Style().setColor(Formatting.RED)));
         } else {
-            this.networkHandler.sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", inventory.getDisplayName(), inventory.getSize()));
-            this.menu = new ChestMenu(this.inventory, inventory, this);
-        }
+            if (this.menu != this.playerMenu) {
+                this.closeMenu();
+            }
 
-        this.menu.networkId = this.menuId;
-        this.menu.addListener(this);
+            if (inventory instanceof LockableMenuProvider) {
+                LockableMenuProvider lockableMenuProvider = (LockableMenuProvider)inventory;
+                if (lockableMenuProvider.isLocked() && !this.canUnlockInventory(lockableMenuProvider.getLock()) && !this.isSpectator()) {
+                    this.networkHandler.sendPacket(new ChatMessageS2CPacket(new TranslatableText("container.isLocked", inventory.getDisplayName()), (byte)2));
+                    this.networkHandler.sendPacket(new SoundEventS2CPacket(SoundEvents.BLOCK_CHEST_LOCKED, this.x, this.y, this.z, 1.0F, 1.0F));
+                    return;
+                }
+            }
+
+            this.incrementSyncId();
+            if (inventory instanceof MenuProvider) {
+                this.networkHandler
+                    .sendPacket(
+                        new OpenInventoryMenuS2CPacket(this.menuId, ((MenuProvider)inventory).getMenuType(), inventory.getDisplayName(), inventory.getSize())
+                    );
+                this.menu = ((MenuProvider)inventory).createMenu(this.inventory, this);
+            } else {
+                this.networkHandler
+                    .sendPacket(new OpenInventoryMenuS2CPacket(this.menuId, "minecraft:container", inventory.getDisplayName(), inventory.getSize()));
+                this.menu = new ChestMenu(this.inventory, inventory, this);
+            }
+
+            this.menu.networkId = this.menuId;
+            this.menu.addListener(this);
+        }
     }
 
     @Override

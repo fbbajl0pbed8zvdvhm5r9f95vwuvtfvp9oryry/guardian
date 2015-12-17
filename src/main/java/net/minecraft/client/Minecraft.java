@@ -182,7 +182,6 @@ import org.lwjgl.input.Keyboard;
 import org.lwjgl.opengl.ContextCapabilities;
 import org.lwjgl.opengl.Display;
 import org.lwjgl.opengl.DisplayMode;
-import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GLContext;
 import org.lwjgl.opengl.OpenGLException;
 import org.lwjgl.opengl.PixelFormat;
@@ -433,7 +432,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         GlStateManager.depthFunc(515);
         GlStateManager.enableAlphaTest();
         GlStateManager.alphaFunc(516, 0.1F);
-        GlStateManager.cullFace(1029);
+        GlStateManager.cullFace(GlStateManager.CullFace.BACK);
         GlStateManager.matrixMode(5889);
         GlStateManager.loadIdentity();
         GlStateManager.matrixMode(5888);
@@ -494,7 +493,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void initDisplay() throws LWJGLException {
         Display.setResizable(true);
-        Display.setTitle("Minecraft 15w50a");
+        Display.setTitle("Minecraft 15w51a");
 
         try {
             Display.create(new PixelFormat().withDepthBits(24));
@@ -785,7 +784,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     private void logGlError(String string) {
         if (this.logGlErrors) {
-            int i = GL11.glGetError();
+            int i = GlStateManager.getError();
             if (i != 0) {
                 String string2 = GLU.gluErrorString(i);
                 LOGGER.error("########## GL ERROR ##########");
@@ -1011,7 +1010,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
             GlStateManager.matrixMode(5888);
             GlStateManager.loadIdentity();
             GlStateManager.translatef(0.0F, 0.0F, -2000.0F);
-            GL11.glLineWidth(1.0F);
+            GlStateManager.lineWidth(1.0F);
             GlStateManager.disableTexture();
             Tesselator tesselator = Tesselator.getInstance();
             BufferBuilder bufferBuilder = tesselator.getBuffer();
@@ -1828,7 +1827,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         SocketAddress socketAddress = this.server.getConnection().bindLocal();
         Connection connection = Connection.connectLocal(socketAddress);
         connection.setListener(new ClientLoginNetworkHandler(connection, this, null));
-        connection.send(new HandshakeC2SPacket(92, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
+        connection.send(new HandshakeC2SPacket(93, socketAddress.toString(), 0, NetworkProtocol.LOGIN));
         connection.send(new HelloC2SPacket(this.getSession().getProfile()));
         this.connection = connection;
     }
@@ -2103,7 +2102,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         });
         crashReport.getSystemDetails().add("OpenGL", new Callable<String>() {
             public String call() {
-                return GL11.glGetString(7937) + " GL version " + GL11.glGetString(7938) + ", " + GL11.glGetString(7936);
+                return GlStateManager.getString(7937) + " GL version " + GlStateManager.getString(7938) + ", " + GlStateManager.getString(7936);
             }
         });
         crashReport.getSystemDetails().add("GL Caps", new Callable<String>() {
@@ -2225,8 +2224,8 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
 
     @Override
     public void initSnooper(Snooper snooper) {
-        snooper.putFixed("opengl_version", GL11.glGetString(7938));
-        snooper.putFixed("opengl_vendor", GL11.glGetString(7936));
+        snooper.putFixed("opengl_version", GlStateManager.getString(7938));
+        snooper.putFixed("opengl_vendor", GlStateManager.getString(7936));
         snooper.putFixed("client_brand", ClientBrandRetriever.getClientModName());
         snooper.putFixed("launched_version", this.gameVersion);
         ContextCapabilities contextCapabilities = GLContext.getCapabilities();
@@ -2321,25 +2320,25 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         snooper.putFixed("gl_caps[EXT_texture_sRGB]", contextCapabilities.GL_EXT_texture_sRGB);
         snooper.putFixed("gl_caps[EXT_vertex_shader]", contextCapabilities.GL_EXT_vertex_shader);
         snooper.putFixed("gl_caps[EXT_vertex_weighting]", contextCapabilities.GL_EXT_vertex_weighting);
-        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GL11.glGetInteger(35658));
-        GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GL11.glGetInteger(35657));
-        GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GL11.glGetInteger(34921));
-        GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GL11.glGetInteger(35660));
-        GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GL11.glGetInteger(34930));
-        GL11.glGetError();
-        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GL11.glGetInteger(35071));
-        GL11.glGetError();
+        snooper.putFixed("gl_caps[gl_max_vertex_uniforms]", GlStateManager.getInteger(35658));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_fragment_uniforms]", GlStateManager.getInteger(35657));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_vertex_attribs]", GlStateManager.getInteger(34921));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_vertex_texture_image_units]", GlStateManager.getInteger(35660));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_texture_image_units]", GlStateManager.getInteger(34930));
+        GlStateManager.getError();
+        snooper.putFixed("gl_caps[gl_max_array_texture_layers]", GlStateManager.getInteger(35071));
+        GlStateManager.getError();
         snooper.putFixed("gl_max_texture_size", getMaxTextureSize());
     }
 
     public static int getMaxTextureSize() {
         for (int i = 16384; i > 0; i >>= 1) {
-            GL11.glTexImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, (ByteBuffer)null);
-            int j = GL11.glGetTexLevelParameteri(32868, 0, 4096);
+            GlStateManager.texImage2D(32868, 0, 6408, i, i, 0, 6408, 5121, null);
+            int j = GlStateManager.getTexLevelParameter(32868, 0, 4096);
             if (j != 0) {
                 return i;
             }
@@ -2545,7 +2544,7 @@ public class Minecraft implements BlockableEventLoop, SnooperPopulator {
         Map<String, String> map = Maps.newHashMap();
         map.put("X-Minecraft-Username", getInstance().getSession().getUsername());
         map.put("X-Minecraft-UUID", getInstance().getSession().getUuid());
-        map.put("X-Minecraft-Version", "15w50a");
+        map.put("X-Minecraft-Version", "15w51a");
         return map;
     }
 

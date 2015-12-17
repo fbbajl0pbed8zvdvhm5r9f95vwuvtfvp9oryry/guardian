@@ -40,15 +40,20 @@ public class FrostWalkerEnchantment extends Enchantment {
     public static void apply(LivingEntity livingEntity, World world, BlockPos blockPos, int i) {
         if (livingEntity.onGround) {
             float f = 2 + i;
+            BlockPos.Mutable mutable = new BlockPos.Mutable(0, 0, 0);
 
-            for (BlockPos.Mutable mutable : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
-                if (mutable.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
+            for (BlockPos.Mutable mutable2 : BlockPos.iterateRegionMutable(blockPos.add(-f, -1.0, -f), blockPos.add(f, -1.0, f))) {
+                if (mutable2.squaredDistanceToCenter(livingEntity.x, livingEntity.y, livingEntity.z) <= f * f) {
+                    mutable.set(mutable2.getX(), mutable2.getY() + 1, mutable2.getZ());
                     BlockState blockState = world.getBlockState(mutable);
-                    if (blockState.getMaterial() == Material.WATER
-                        && blockState.get(LiquidBlock.LEVEL) == 0
-                        && world.canPlace(Blocks.FROSTED_ICE, mutable, false, Direction.DOWN, null, null)) {
-                        world.setBlockState(mutable, Blocks.FROSTED_ICE.defaultState());
-                        world.scheduleTick(mutable.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                    if (blockState.getBlock() == Blocks.AIR) {
+                        BlockState blockState2 = world.getBlockState(mutable2);
+                        if (blockState2.getMaterial() == Material.WATER
+                            && blockState2.get(LiquidBlock.LEVEL) == 0
+                            && world.canPlace(Blocks.FROSTED_ICE, mutable2, false, Direction.DOWN, null, null)) {
+                            world.setBlockState(mutable2, Blocks.FROSTED_ICE.defaultState());
+                            world.scheduleTick(mutable2.immutable(), Blocks.FROSTED_ICE, MathHelper.nextInt(livingEntity.getRandom(), 60, 120));
+                        }
                     }
                 }
             }

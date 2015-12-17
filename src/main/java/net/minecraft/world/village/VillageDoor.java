@@ -93,5 +93,9 @@ public class VillageDoor {
     public void setOutSideVillage(boolean bl) {
         this.isOutsideVillage = bl;
     }
+
+    public Direction getFacing() {
+        return this.facing;
+    }
 }
 

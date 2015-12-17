@@ -4,7 +4,7 @@ import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
-import org.lwjgl.opengl.GL11;
+import net.minecraft.client.render.platform.GlStateManager;
 
 @Environment(EnvType.CLIENT)
 public class VertexBuffer {
@@ -29,7 +29,7 @@ public class VertexBuffer {
     }
 
     public void draw(int i) {
-        GL11.glDrawArrays(i, 0, this.vertexCount);
+        GlStateManager.drawArrays(i, 0, this.vertexCount);
     }
 
     public void unbind() {

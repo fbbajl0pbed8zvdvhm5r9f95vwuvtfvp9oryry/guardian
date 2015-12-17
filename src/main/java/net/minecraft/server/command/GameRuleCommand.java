@@ -53,7 +53,7 @@ public class GameRuleCommand extends AbstractCommand {
 
                 gameRules.set(string, string2);
                 dispatchEntityEvent(gameRules, string, minecraftServer);
-                sendSuccess(commandSource, this, "commands.gamerule.success");
+                sendSuccess(commandSource, this, "commands.gamerule.success", string, string2);
         }
     }
 

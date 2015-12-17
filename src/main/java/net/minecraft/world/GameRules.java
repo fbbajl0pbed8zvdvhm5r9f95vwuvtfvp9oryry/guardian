@@ -24,6 +24,7 @@ public class GameRules {
         this.add("sendCommandFeedback", "true", GameRules.Type.BOOLEAN_VALUE);
         this.add("reducedDebugInfo", "false", GameRules.Type.BOOLEAN_VALUE);
         this.add("spectatorsGenerateChunks", "true", GameRules.Type.BOOLEAN_VALUE);
+        this.add("spawnRadius", "10", GameRules.Type.NUMERICAL_VALUE);
     }
 
     public void add(String string, String string2, GameRules.Type type) {

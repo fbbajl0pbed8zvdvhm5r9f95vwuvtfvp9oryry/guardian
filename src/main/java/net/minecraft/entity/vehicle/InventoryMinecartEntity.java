@@ -16,11 +16,12 @@ import net.minecraft.resource.Identifier;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.Lootable;
 import net.minecraft.world.World;
 import net.minecraft.world.gen.loot.LootContext;
 import net.minecraft.world.gen.loot.LootTable;
 
-public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider {
+public abstract class InventoryMinecartEntity extends MinecartEntity implements LockableMenuProvider, Lootable {
     private ItemStack[] items = new ItemStack[36];
     private boolean dropContents = true;
     private Identifier lootTableId;
@@ -253,6 +254,11 @@ public abstract class InventoryMinecartEntity extends MinecartEntity implements 
     public void setLoot(Identifier identifier, long l) {
         this.lootTableId = identifier;
         this.lootSeed = l;
+    }
+
+    @Override
+    public Identifier getLootTableId() {
+        return this.lootTableId;
     }
 }
 

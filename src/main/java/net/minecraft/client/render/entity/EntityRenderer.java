@@ -21,7 +21,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public abstract class EntityRenderer<T extends Entity> {
@@ -130,7 +129,7 @@ public abstract class EntityRenderer<T extends Entity> {
 
     private void renderShadow(Entity entity, double d, double e, double f, float g, float h) {
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(770, 771);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         this.dispatcher.textureManager.bind(SHADOW_LOCATION);
         World world = this.getWorld();
         GlStateManager.depthMask(false);
@@ -267,7 +266,7 @@ public abstract class EntityRenderer<T extends Entity> {
             GlStateManager.pushMatrix();
             float h = bl ? 0.25F : 0.0F;
             GlStateManager.translatef((float)d, (float)e + entity.height + 0.5F - h, (float)f);
-            GL11.glNormal3f(0.0F, 1.0F, 0.0F);
+            GlStateManager.normal3f(0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef(-this.dispatcher.cameraYaw, 0.0F, 1.0F, 0.0F);
             GlStateManager.rotatef((this.dispatcher.options.perspective == 2 ? -1 : 1) * this.dispatcher.cameraPitch, 1.0F, 0.0F, 0.0F);
             GlStateManager.scalef(-0.025F, -0.025F, 0.025F);
@@ -278,7 +277,12 @@ public abstract class EntityRenderer<T extends Entity> {
             }
 
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             int j = string.equals("deadmau5") ? -10 : 0;
             TextRenderer textRenderer = this.getTextRenderer();
             int k = textRenderer.getWidth(string) / 2;

@@ -5,6 +5,7 @@ import net.fabricmc.api.Environment;
 import net.minecraft.client.entity.living.player.ClientPlayerEntity;
 import net.minecraft.client.render.model.Model;
 import net.minecraft.client.render.model.ModelPart;
+import net.minecraft.client.render.platform.GlStateManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.living.LivingEntity;
 import net.minecraft.util.math.Vec3d;
@@ -23,6 +24,8 @@ public class ElytraModel extends Model {
 
     @Override
     public void render(Entity entity, float f, float g, float h, float i, float j, float k) {
+        GlStateManager.disableRescaleNormal();
+        GlStateManager.disableCull();
         this.rightWing.render(k);
         this.leftWing.render(k);
     }

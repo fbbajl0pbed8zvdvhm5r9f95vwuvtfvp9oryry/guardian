@@ -115,7 +115,7 @@ public class BatEntity extends AmbientMobEntity {
                     this.headYaw = this.random.nextInt(360);
                 }
 
-                if (this.world.getNearestPlayer(this, 4.0) != null) {
+                if (this.world.getNearestNonCreativePlayer(this, 4.0) != null) {
                     this.setRoosting(false);
                     this.world.doEvent(null, 1025, blockPos, 0);
                 }

@@ -21,7 +21,7 @@ public class SpiderEyesLayer implements EntityRenderLayer<SpiderEntity> {
         this.parent.bindTexture(SPIDER_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(1, 1);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         if (spiderEntity.isInvisible()) {
             GlStateManager.depthMask(false);
         } else {

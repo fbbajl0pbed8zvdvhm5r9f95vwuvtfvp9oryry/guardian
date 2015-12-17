@@ -21,7 +21,7 @@ public class EndermanEyesLayer implements EntityRenderLayer<EndermanEntity> {
         this.parent.bindTexture(ENDERMAN_EYES_LOCATION);
         GlStateManager.enableBlend();
         GlStateManager.disableAlphaTest();
-        GlStateManager.blendFunc(1, 1);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
         GlStateManager.disableLighting();
         GlStateManager.depthMask(!endermanEntity.isInvisible());
         int m = 61680;

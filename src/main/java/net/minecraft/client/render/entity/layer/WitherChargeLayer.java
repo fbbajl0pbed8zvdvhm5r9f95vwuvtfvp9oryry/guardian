@@ -34,7 +34,7 @@ public class WitherChargeLayer implements EntityRenderLayer<WitherEntity> {
             float p = 0.5F;
             GlStateManager.color4f(p, p, p, 1.0F);
             GlStateManager.disableLighting();
-            GlStateManager.blendFunc(1, 1);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ONE);
             this.model.prepare(witherEntity, f, g, h);
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(witherEntity, f, g, i, j, k, l);

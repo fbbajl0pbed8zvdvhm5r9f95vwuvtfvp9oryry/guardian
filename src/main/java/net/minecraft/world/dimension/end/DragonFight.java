@@ -84,11 +84,6 @@ public class DragonFight {
             if (nbtCompound.contains("ExitPortalLocation", 10)) {
                 this.exitPortalPos = NbtUtils.readBlockPos(nbtCompound.getCompound("ExitPortalLocation"));
             }
-
-            if (this.dragonKilled && !nbtCompound.contains("ExitPortalLocation", 10)) {
-                this.dragonKilled = false;
-                this.dragonPreviouslyKilled = false;
-            }
         } else {
             this.shouldScanForLegacyFight = true;
             this.dragonKilled = true;

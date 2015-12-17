@@ -57,7 +57,12 @@ public class LabelWidget extends GuiElement {
     public void render(Minecraft minecraft, int i, int j) {
         if (this.visible) {
             GlStateManager.enableBlend();
-            GlStateManager.blendFuncSeparate(770, 771, 1, 0);
+            GlStateManager.blendFuncSeparate(
+                GlStateManager.SourceFactor.SRC_ALPHA,
+                GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA,
+                GlStateManager.SourceFactor.ONE,
+                GlStateManager.DestFactor.ZERO
+            );
             this.renderBorder(minecraft, i, j);
             int k = this.y + this.height / 2 + this.offset / 2;
             int l = k - this.text.size() * 10 / 2;

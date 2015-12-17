@@ -45,7 +45,7 @@ public class FootstepParticle extends Particle {
         float r = this.world.getBrightness(new BlockPos(this.x, this.y, this.z));
         this.textureManager.bind(FOOTPRINT_LOCATION);
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(770, 771);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         bufferBuilder.begin(7, DefaultVertexFormat.POSITION_TEX_COLOR);
         bufferBuilder.vertex(o - 0.125F, p, q + 0.125F).texture(0.0, 1.0).color(r, r, r, m).nextVertex();
         bufferBuilder.vertex(o + 0.125F, p, q + 0.125F).texture(1.0, 1.0).color(r, r, r, m).nextVertex();

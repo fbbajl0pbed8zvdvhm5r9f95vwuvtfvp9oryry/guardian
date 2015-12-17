@@ -19,6 +19,7 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.server.GameProfileCache;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -195,8 +196,21 @@ public class Village {
             }
 
             if (j < i) {
-                villageDoor = villageDoor2;
-                i = j;
+                BlockPos blockPos2 = villageDoor2.getPos();
+                Direction direction = villageDoor2.getFacing();
+                if (this.world.getBlockState(blockPos2.offset(direction, 1)).getBlock().canWalkThrough(this.world, blockPos2.offset(direction, 1))
+                    && this.world.getBlockState(blockPos2.offset(direction, -1)).getBlock().canWalkThrough(this.world, blockPos2.offset(direction, -1))
+                    && this.world.getBlockState(blockPos2.up().offset(direction, 1)).getBlock().canWalkThrough(this.world, blockPos2.up().offset(direction, 1))
+                    && this.world
+                        .getBlockState(blockPos2.up().offset(direction, -1))
+                        .getBlock()
+                        .canWalkThrough(this.world, blockPos2.up().offset(direction, -1))) {
+                    villageDoor = villageDoor2;
+                    i = j;
+                    System.out.println("Using : " + villageDoor2);
+                } else {
+                    System.out.println("Not using : " + villageDoor2);
+                }
             }
         }
 

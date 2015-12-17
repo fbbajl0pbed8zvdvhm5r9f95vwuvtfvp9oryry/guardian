@@ -1,6 +1,5 @@
 package net.minecraft.client.render.pipeline;
 
-import java.nio.ByteBuffer;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.platform.GLX;
@@ -9,7 +8,6 @@ import net.minecraft.client.render.texture.TextureUtil;
 import net.minecraft.client.render.vertex.BufferBuilder;
 import net.minecraft.client.render.vertex.DefaultVertexFormat;
 import net.minecraft.client.render.vertex.Tesselator;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class RenderTarget {
@@ -91,7 +89,7 @@ public class RenderTarget {
 
             this.setFilterMode(9728);
             GlStateManager.bindTexture(this.colorTextureId);
-            GL11.glTexImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, (ByteBuffer)null);
+            GlStateManager.texImage2D(3553, 0, 32856, this.width, this.height, 0, 6408, 5121, null);
             GLX.bindFramebuffer(GLX.GL_FRAMEBUFFER, this.frameBufferId);
             GLX.framebufferTexture2D(GLX.GL_FRAMEBUFFER, GLX.GL_COLOR_ATTACHMENT0, 3553, this.colorTextureId, 0);
             if (this.useDepth) {
@@ -109,10 +107,10 @@ public class RenderTarget {
         if (GLX.useFbo()) {
             this.filterMode = i;
             GlStateManager.bindTexture(this.colorTextureId);
-            GL11.glTexParameterf(3553, 10241, i);
-            GL11.glTexParameterf(3553, 10240, i);
-            GL11.glTexParameterf(3553, 10242, 10496.0F);
-            GL11.glTexParameterf(3553, 10243, 10496.0F);
+            GlStateManager.texParameter(3553, 10241, i);
+            GlStateManager.texParameter(3553, 10240, i);
+            GlStateManager.texParameter(3553, 10242, 10496);
+            GlStateManager.texParameter(3553, 10243, 10496);
             GlStateManager.bindTexture(0);
         }
     }

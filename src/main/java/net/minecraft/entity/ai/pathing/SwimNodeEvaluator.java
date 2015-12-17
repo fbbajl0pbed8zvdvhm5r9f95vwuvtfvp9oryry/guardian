@@ -47,6 +47,11 @@ public class SwimNodeEvaluator extends NodeEvaluator {
         return i;
     }
 
+    @Override
+    public PathBlockingType getBlockingType(WorldView worldView, int i, int j, int k) {
+        return PathBlockingType.WATER;
+    }
+
     private PathNode getValidNode(int i, int j, int k) {
         PathBlockingType pathBlockingType = this.getBlockingType(i, j, k);
         return pathBlockingType == PathBlockingType.WATER ? this.getNode(i, j, k) : null;

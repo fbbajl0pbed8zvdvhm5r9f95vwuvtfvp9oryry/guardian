@@ -25,7 +25,6 @@ import net.minecraft.client.render.vertex.VertexBufferUploader;
 import net.minecraft.util.math.MathHelper;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class ChunkRenderDispatcher {
@@ -215,12 +214,12 @@ public class ChunkRenderDispatcher {
     }
 
     private void uploadGlList(BufferBuilder bufferBuilder, int i, RenderChunk renderChunk) {
-        GL11.glNewList(i, 4864);
+        GlStateManager.newList(i, 4864);
         GlStateManager.pushMatrix();
         renderChunk.glMultMatrix();
         this.bufferUploader.end(bufferBuilder);
         GlStateManager.popMatrix();
-        GL11.glEndList();
+        GlStateManager.endList();
     }
 
     private void uploadBuffer(BufferBuilder bufferBuilder, VertexBuffer vertexBuffer) {

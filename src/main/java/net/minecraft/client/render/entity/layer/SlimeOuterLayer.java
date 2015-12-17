@@ -22,7 +22,7 @@ public class SlimeOuterLayer implements EntityRenderLayer<SlimeEntity> {
             GlStateManager.color4f(1.0F, 1.0F, 1.0F, 1.0F);
             GlStateManager.enableNormalize();
             GlStateManager.enableBlend();
-            GlStateManager.blendFunc(770, 771);
+            GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
             this.model.copyPropertiesFrom(this.parent.getModel());
             this.model.render(slimeEntity, f, g, i, j, k, l);
             GlStateManager.disableBlend();

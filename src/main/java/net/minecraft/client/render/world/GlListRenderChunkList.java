@@ -4,7 +4,6 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.render.block.BlockLayer;
 import net.minecraft.client.render.platform.GlStateManager;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class GlListRenderChunkList extends RenderChunkList {
@@ -15,7 +14,7 @@ public class GlListRenderChunkList extends RenderChunkList {
                 GlListRenderChunk glListRenderChunk = (GlListRenderChunk)renderChunk;
                 GlStateManager.pushMatrix();
                 this.glTranslatefOrigin(renderChunk);
-                GL11.glCallList(glListRenderChunk.getGlList(blockLayer, glListRenderChunk.getCompiledChunk()));
+                GlStateManager.callList(glListRenderChunk.getGlList(blockLayer, glListRenderChunk.getCompiledChunk()));
                 GlStateManager.popMatrix();
             }
 

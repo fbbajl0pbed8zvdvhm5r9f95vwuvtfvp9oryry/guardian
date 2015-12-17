@@ -338,15 +338,10 @@ public class ArmorStandEntity extends LivingEntity {
             }
 
             boolean bl3 = this.getEquipment(equipmentSlot2) != null;
-            boolean bl4 = this.isDisabled(equipmentSlot2);
-            if (bl4 || this.isDisabled(equipmentSlot)) {
+            if (this.isDisabled(equipmentSlot2) || this.isDisabled(equipmentSlot)) {
                 equipmentSlot2 = equipmentSlot;
-                if (bl4) {
-                    if (this.isDisabled(EquipmentSlot.MAIN_HAND)) {
-                        return InteractionResult.FAIL;
-                    }
-
-                    equipmentSlot2 = EquipmentSlot.MAIN_HAND;
+                if (this.isDisabled(equipmentSlot2)) {
+                    return InteractionResult.FAIL;
                 }
             }
 

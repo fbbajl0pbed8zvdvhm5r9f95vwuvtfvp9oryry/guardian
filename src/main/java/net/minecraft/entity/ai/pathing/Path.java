@@ -97,29 +97,31 @@ public class Path {
 
     @Environment(EnvType.CLIENT)
     public static Path fromPacket(PacketByteBuf packetByteBuf) {
+        int i = packetByteBuf.readInt();
         PathNode pathNode = PathNode.fromPacket(packetByteBuf);
         PathNode[] pathNodes = new PathNode[packetByteBuf.readInt()];
 
-        for (int i = 0; i < pathNodes.length; i++) {
-            pathNodes[i] = PathNode.fromPacket(packetByteBuf);
+        for (int j = 0; j < pathNodes.length; j++) {
+            pathNodes[j] = PathNode.fromPacket(packetByteBuf);
         }
 
         PathNode[] pathNodes2 = new PathNode[packetByteBuf.readInt()];
 
-        for (int j = 0; j < pathNodes2.length; j++) {
-            pathNodes2[j] = PathNode.fromPacket(packetByteBuf);
+        for (int k = 0; k < pathNodes2.length; k++) {
+            pathNodes2[k] = PathNode.fromPacket(packetByteBuf);
         }
 
         PathNode[] pathNodes3 = new PathNode[packetByteBuf.readInt()];
 
-        for (int k = 0; k < pathNodes3.length; k++) {
-            pathNodes3[k] = PathNode.fromPacket(packetByteBuf);
+        for (int l = 0; l < pathNodes3.length; l++) {
+            pathNodes3[l] = PathNode.fromPacket(packetByteBuf);
         }
 
         Path path = new Path(pathNodes);
         path.open = pathNodes2;
         path.closed = pathNodes3;
         path.debugTarget = pathNode;
+        path.currentIndex = i;
         return path;
     }
 }

@@ -24,7 +24,6 @@ import net.minecraft.client.resource.manager.ResourceManager;
 import net.minecraft.client.resource.manager.ResourceReloadListener;
 import net.minecraft.resource.Identifier;
 import org.apache.commons.io.IOUtils;
-import org.lwjgl.opengl.GL11;
 
 @Environment(EnvType.CLIENT)
 public class TextRenderer implements ResourceReloadListener {
@@ -172,16 +171,16 @@ public class TextRenderer implements ResourceReloadListener {
         this.textureManager.bind(this.fontLocation);
         int m = this.characterWidths[i];
         float f = m - 0.01F;
-        GL11.glBegin(5);
-        GL11.glTexCoord2f(j / 128.0F, k / 128.0F);
-        GL11.glVertex3f(this.x + l, this.y, 0.0F);
-        GL11.glTexCoord2f(j / 128.0F, (k + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x - l, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((j + f - 1.0F) / 128.0F, k / 128.0F);
-        GL11.glVertex3f(this.x + f - 1.0F + l, this.y, 0.0F);
-        GL11.glTexCoord2f((j + f - 1.0F) / 128.0F, (k + 7.99F) / 128.0F);
-        GL11.glVertex3f(this.x + f - 1.0F - l, this.y + 7.99F, 0.0F);
-        GL11.glEnd();
+        GlStateManager.begin(5);
+        GlStateManager.texCoord2f(j / 128.0F, k / 128.0F);
+        GlStateManager.vertex3f(this.x + l, this.y, 0.0F);
+        GlStateManager.texCoord2f(j / 128.0F, (k + 7.99F) / 128.0F);
+        GlStateManager.vertex3f(this.x - l, this.y + 7.99F, 0.0F);
+        GlStateManager.texCoord2f((j + f - 1.0F) / 128.0F, k / 128.0F);
+        GlStateManager.vertex3f(this.x + f - 1.0F + l, this.y, 0.0F);
+        GlStateManager.texCoord2f((j + f - 1.0F) / 128.0F, (k + 7.99F) / 128.0F);
+        GlStateManager.vertex3f(this.x + f - 1.0F - l, this.y + 7.99F, 0.0F);
+        GlStateManager.end();
         return m;
     }
 
@@ -204,24 +203,25 @@ public class TextRenderer implements ResourceReloadListener {
 
         int i = c / 256;
         this.bindFontPageTexture(i);
-        int j = this.glyphSizes[c] >>> 4;
-        int k = this.glyphSizes[c] & 15;
-        float f = j;
-        float g = k + 1;
+        int j = this.glyphSizes[c] < 0 ? this.glyphSizes[c] & 15 : this.glyphSizes[c];
+        int k = j >>> 4;
+        int l = j & 15;
+        float f = k;
+        float g = l + 1;
         float h = c % 16 * 16 + f;
-        float l = (c & 255) / 16 * 16;
-        float m = g - f - 0.02F;
-        float n = bl ? 1.0F : 0.0F;
-        GL11.glBegin(5);
-        GL11.glTexCoord2f(h / 256.0F, l / 256.0F);
-        GL11.glVertex3f(this.x + n, this.y, 0.0F);
-        GL11.glTexCoord2f(h / 256.0F, (l + 15.98F) / 256.0F);
-        GL11.glVertex3f(this.x - n, this.y + 7.99F, 0.0F);
-        GL11.glTexCoord2f((h + m) / 256.0F, l / 256.0F);
-        GL11.glVertex3f(this.x + m / 2.0F + n, this.y, 0.0F);
-        GL11.glTexCoord2f((h + m) / 256.0F, (l + 15.98F) / 256.0F);
-        GL11.glVertex3f(this.x + m / 2.0F - n, this.y + 7.99F, 0.0F);
-        GL11.glEnd();
+        float m = (c & 255) / 16 * 16;
+        float n = g - f - 0.02F;
+        float o = bl ? 1.0F : 0.0F;
+        GlStateManager.begin(5);
+        GlStateManager.texCoord2f(h / 256.0F, m / 256.0F);
+        GlStateManager.vertex3f(this.x + o, this.y, 0.0F);
+        GlStateManager.texCoord2f(h / 256.0F, (m + 15.98F) / 256.0F);
+        GlStateManager.vertex3f(this.x - o, this.y + 7.99F, 0.0F);
+        GlStateManager.texCoord2f((h + n) / 256.0F, m / 256.0F);
+        GlStateManager.vertex3f(this.x + n / 2.0F + o, this.y, 0.0F);
+        GlStateManager.texCoord2f((h + n) / 256.0F, (m + 15.98F) / 256.0F);
+        GlStateManager.vertex3f(this.x + n / 2.0F - o, this.y + 7.99F, 0.0F);
+        GlStateManager.end();
         return (g - f) / 2.0F + 1.0F;
     }
 
@@ -473,15 +473,16 @@ public class TextRenderer implements ResourceReloadListener {
         }
 
         if (this.glyphSizes[c] != 0) {
-            int j = this.glyphSizes[c] >>> 4;
-            int k = this.glyphSizes[c] & 15;
-            if (k > 7) {
-                k = 15;
-                j = 0;
+            int j = this.glyphSizes[c] < 0 ? this.glyphSizes[c] & 15 : this.glyphSizes[c];
+            int k = j >>> 4;
+            int l = j & 15;
+            if (l > 7) {
+                l = 15;
+                k = 0;
             }
 
-            k++;
-            return (k - j) / 2 + 1;
+            l++;
+            return (l - k) / 2 + 1;
         } else {
             return 0;
         }

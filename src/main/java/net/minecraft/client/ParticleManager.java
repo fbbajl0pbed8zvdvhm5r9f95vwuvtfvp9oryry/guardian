@@ -263,7 +263,7 @@ public class ParticleManager {
         Particle.lerpCameraY = entity.prevY + (entity.y - entity.prevY) * f;
         Particle.lerpCameraZ = entity.prevZ + (entity.z - entity.prevZ) * f;
         GlStateManager.enableBlend();
-        GlStateManager.blendFunc(770, 771);
+        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
         GlStateManager.alphaFunc(516, 0.003921569F);
 
         for (int l = 0; l < 3; l++) {

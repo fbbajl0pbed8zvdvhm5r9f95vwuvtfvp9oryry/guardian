@@ -12,7 +12,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 public class GroundPathNavigation extends PathNavigation {
-    protected WalkNodeEvaluator nodeEvaluator;
     private boolean avoidSunLight;
 
     public GroundPathNavigation(MobEntity mobEntity, World world) {
@@ -200,7 +199,7 @@ public class GroundPathNavigation extends PathNavigation {
                 double f = q + 0.5 - vec3d.x;
                 double g = r + 0.5 - vec3d.z;
                 if (!(f * d + g * e < 0.0)) {
-                    PathBlockingType pathBlockingType = WalkNodeEvaluator.getBlockingType(this.world, this.mob, q, j - 1, r, l, m, n, true, true);
+                    PathBlockingType pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j - 1, r);
                     if (pathBlockingType == PathBlockingType.WATER) {
                         return false;
                     }
@@ -213,17 +212,15 @@ public class GroundPathNavigation extends PathNavigation {
                         return false;
                     }
 
-                    pathBlockingType = WalkNodeEvaluator.getBlockingType(this.world, this.mob, q, j, r, l, m, n, true, true);
+                    pathBlockingType = this.nodeEvaluator.getBlockingType(this.world, q, j, r);
                     float h = this.mob.getPathfindingPenalty(pathBlockingType);
                     if (h < 0.0F || h >= 8.0F) {
                         return false;
                     }
 
-                    if (pathBlockingType == PathBlockingType.DAMAGE_FIRE || pathBlockingType == PathBlockingType.DANGER_FIRE) {
-                        return false;
-                    }
-
-                    if (pathBlockingType == PathBlockingType.DAMAGE_OTHER || pathBlockingType == PathBlockingType.DANGER_OTHER) {
+                    if (pathBlockingType == PathBlockingType.DAMAGE_FIRE
+                        || pathBlockingType == PathBlockingType.DANGER_FIRE
+                        || pathBlockingType == PathBlockingType.DAMAGE_OTHER) {
                         return false;
                     }
                 }
